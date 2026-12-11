@@ -31,7 +31,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Manages the logging system, loading (and reloading) the configuration file,
+ * <p>Manages the logging system, loading (and reloading) the configuration file,
  * coordinating the log limits, and storing the set of log records pending.
  * This also fires off a LogWriter thread that pulls pending records off and
  * writes them where appropriate.
@@ -40,78 +40,78 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class LogManager implements Flushable {
     /**
-     * Property name for the logger config file location.
+     * <p>Property name for the logger config file location.
      */
     public static final String CONFIG_LOCATION_PROP = "loggerConfigLocation";
     /**
-     * Property name to override the log filename.
+     * <p>Property name to override the log filename.
      */
     public static final String FILENAME_OVERRIDE_PROP = "loggerFilenameOverride";
     /**
-     * Default logger config file name.
+     * <p>Default logger config file name.
      */
     public static final String CONFIG_LOCATION_DEFAULT = "logger.config";
 
     /**
-     * These define the characters in the format line of the config file.
+     * <p>These define the characters in the format line of the config file.
      */
     public static final char DATE = 'd';
     /**
-     * Format placeholder that expands to the logging class name.
+     * <p>Format placeholder that expands to the logging class name.
      */
     public static final char CLASS = 'c';
     /**
-     * Format placeholder that expands to the logging thread name.
+     * <p>Format placeholder that expands to the logging thread name.
      */
     public static final char THREAD = 't';
     /**
-     * Format placeholder that expands to the log record's priority.
+     * <p>Format placeholder that expands to the log record's priority.
      */
     public static final char PRIORITY = 'p';
     /**
-     * Format placeholder that expands to the log record's message.
+     * <p>Format placeholder that expands to the log record's message.
      */
     public static final char MESSAGE = 'm';
 
     /**
-     * Property name for the log record format string.
+     * <p>Property name for the log record format string.
      */
     public static final String PROP_FORMAT = "logger.format";
     /**
-     * Property name for the date format pattern.
+     * <p>Property name for the date format pattern.
      */
     public static final String PROP_DATEFORMAT = "logger.dateFormat";
     /**
-     * Property name for the log file name pattern.
+     * <p>Property name for the log file name pattern.
      */
     public static final String PROP_FILENAME = "logger.logFileName";
     /**
-     * Property name for the log file size limit.
+     * <p>Property name for the log file size limit.
      */
     public static final String PROP_FILESIZE = "logger.logFileSize";
     /**
-     * Property name for the log rotation limit.
+     * <p>Property name for the log rotation limit.
      */
     public static final String PROP_ROTATIONLIMIT = "logger.logRotationLimit";
     /**
-     * Property name to enable or disable on-screen display.
+     * <p>Property name to enable or disable on-screen display.
      */
     public static final String PROP_DISPLAYONSCREEN = "logger.displayOnScreen";
     /**
-     * Property name for the console buffer size.
+     * <p>Property name for the console buffer size.
      */
     public static final String PROP_CONSOLEBUFFERSIZE = "logger.consoleBufferSize";
     /**
-     * Property name for the minimum log level displayed on screen.
+     * <p>Property name for the minimum log level displayed on screen.
      */
     public static final String PROP_DISPLAYONSCREENLEVEL = "logger.minimumOnScreenLevel";
     /**
-     * Property name for the default log level.
+     * <p>Property name for the default log level.
      */
     public static final String PROP_DEFAULTLEVEL = "logger.defaultLevel";
 
     /**
-     * Property name for group-readable (660) log files. When enabled, the
+     * <p>Property name for group-readable (660) log files. When enabled, the
      * current log and rotated .gz files are readable/writable by the group
      * the router runs under, so sysadmins who are members of that group can
      * inspect the logs. The files are never world-readable.
@@ -121,195 +121,193 @@ public class LogManager implements Flushable {
     public static final String PROP_GROUP_READABLE = "logger.groupReadable";
 
     /**
-     * Config key for the log buffer size.
+     * <p>Config key for the log buffer size.
      *
      * @since 0.9.2
      */
     private static final String PROP_LOG_BUFFER_SIZE = "logger.logBufferSize";
 
     /**
-     * Config key to drop messages on buffer overflow.
+     * <p>Config key to drop messages on buffer overflow.
      *
      * @since 0.9.2
      */
     private static final String PROP_DROP = "logger.dropOnOverflow";
 
     /**
-     * Config key for dropping duplicate messages.
+     * <p>Config key for dropping duplicate messages.
      *
      * @since 0.9.3
      */
     private static final String PROP_DUP = "logger.dropDuplicates";
 
     /**
-     * Config key for the log flush interval.
+     * <p>Config key for the log flush interval.
      *
      * @since 0.9.18
      */
     private static final String PROP_FLUSH = "logger.flushInterval";
 
     /**
-     * Config key for log gzipping.
+     * <p>Config key for log gzipping.
      *
      * @since 0.9.56
      */
     private static final String PROP_GZIP = "logger.gzip";
 
     /**
-     * Config key for the minimum log size to gzip.
+     * <p>Config key for the minimum log size to gzip.
      *
      * @since 0.9.56
      */
     private static final String PROP_MIN_GZIP_SIZE = "logger.minGzipSize";
 
     /**
-     * Prefix for per-logger level override properties.
+     * <p>Prefix for per-logger level override properties.
      */
     public static final String PROP_RECORD_PREFIX = "logger.record.";
 
     /**
-     * Default log record format string.
+     * <p>Default log record format string.
      */
     public static final String DEFAULT_FORMAT = DATE + " " + PRIORITY + "[" + THREAD + "] " + CLASS + ": " + MESSAGE;
 
     /**
-     * Default date format pattern; blank means default short date and medium time for the locale.
-     */
-    /**
-     * Date pattern used when none is configured.
+     * <p>Date pattern used when none is configured - date and time to millisecond
+     * precision, in the JVM's default zone.
      */
     public static final String DEFAULT_DATEFORMAT = "yyyy/MM/dd HH:mm:ss.SSS";
 
     /**
-     * Default log file name pattern - a name in the log dir, with no directory
+     * <p>Default log file name pattern - a name in the log dir, with no directory
      * part. The log dir is the directory of logs; the pattern names the file.
      */
     public static final String DEFAULT_FILENAME = "log-@.txt";
     /**
-     * Default log file size limit as a string.
+     * <p>Default log file size limit as a string.
      */
     public static final String DEFAULT_FILESIZE = "5m";
     /**
-     * Default setting for on-screen log display.
+     * <p>Default setting for on-screen log display.
      */
     public static final boolean DEFAULT_DISPLAYONSCREEN = true;
     /**
-     * Default number of entries in the console buffer.
+     * <p>Default number of entries in the console buffer.
      */
     public static final int DEFAULT_CONSOLEBUFFERSIZE = 25;
     /**
-     * Default log rotation limit.
+     * <p>Default log rotation limit.
      */
     public static final String DEFAULT_ROTATIONLIMIT = "3";
     /**
-     * Default log level string.
+     * <p>Default log level string.
      */
     public static final String DEFAULT_DEFAULTLEVEL = Log.STR_ERROR;
     /**
-     * Default on-screen log level string.
+     * <p>Default on-screen log level string.
      */
     public static final String DEFAULT_ONSCREENLEVEL = Log.STR_ERROR;
-    /** Smallest log file size allowed. */
+    /** <p>Smallest log file size allowed. */
     private static final int MIN_FILESIZE_LIMIT = 16 * 1024;
-    /** Default for compressing the rotated logs. */
+    /** <p>Default for compressing the rotated logs. */
     private static final boolean DEFAULT_GZIP = false;
-    /** Default smallest log size to compress. */
+    /** <p>Default smallest log size to compress. */
     private static final int DEFAULT_MIN_GZIP_SIZE = 64 * 1024;
 
-    /** The app context. */
+    /** <p>The app context. */
     private final I2PAppContext _context;
-    /** Logger for the log manager itself. */
+    /** <p>Logger for the log manager itself. */
     private final Log _log;
 
-    /** When was the config file last read (or -1 if never). */
+    /** <p>When was the config file last read (or -1 if never). */
     private long _configLastRead;
 
-    /** The config file. */
+    /** <p>The config file. */
     private File _locationFile;
 
-    /** Max LogRecords to buffer in memory before we start blocking. */
+    /** <p>Max LogRecords to buffer in memory before we start blocking. */
     private static final int MAX_BUFFER = 1024;
 
-    /** Ordered list of LogRecord elements that have not been written out yet. */
+    /** <p>Ordered list of LogRecord elements that have not been written out yet. */
     private final LinkedBlockingQueue<LogRecord> _records;
 
-    /** List of explicit overrides of log levels (LogLimit objects). */
+    /** <p>List of explicit overrides of log levels (LogLimit objects). */
     private final Set<LogLimit> _limits;
 
-    /** String (scope) or Log.LogScope to Log object. */
+    /** <p>String (scope) or Log.LogScope to Log object. */
     private final ConcurrentHashMap<Object, Log> _logs;
 
     /**
-     * Who clears and writes our records. Volatile so the writer started here
+     * <p>Who clears and writes our records. Volatile so the writer started here
      * is safely published to the callers that read the field without holding
      * this object's monitor.
      */
     private volatile LogWriter _writer;
 
-    /** True once the manager has shut down. */
+    /** <p>True once the manager has shut down. */
     private volatile boolean _shutdown;
 
     /**
-     * Default log level for logs that aren't explicitly controlled
+     * <p>Default log level for logs that aren't explicitly controlled
      * through a LogLimit in _limits.
      */
     private volatile int _defaultLimit;
 
-    /** Log record format string. */
+    /** <p>Log record format string. */
     private volatile char[] _format;
 
-    /** Date format instance. */
+    /** <p>Date format instance. */
     private SimpleDateFormat _dateFormat;
 
-    /** Date format string (for the SimpleDateFormat instance). */
+    /** <p>Date format string (for the SimpleDateFormat instance). */
     private String _dateFormatPattern;
 
-    /** Log filename pattern. */
+    /** <p>Log filename pattern. */
     private String _baseLogfilename;
 
-    /** Max bytes in the logfile before rotation. */
+    /** <p>Max bytes in the logfile before rotation. */
     private volatile int _fileSize;
 
-    /** Max rotated logs. */
+    /** <p>Max rotated logs. */
     private int _rotationLimit;
 
-    /** Minimum log level to be displayed on stdout. */
+    /** <p>Minimum log level to be displayed on stdout. */
     private volatile int _onScreenLimit;
 
-    /** Whether or not we even want to display anything on stdout. */
+    /** <p>Whether or not we even want to display anything on stdout. */
     private volatile boolean _displayOnScreen;
 
-    /** How many records we want to buffer in the "recent logs" list. */
+    /** <p>How many records we want to buffer in the "recent logs" list. */
     private int _consoleBufferSize = DEFAULT_CONSOLEBUFFERSIZE;
 
-    /** The actual "recent logs" list. */
+    /** <p>The actual "recent logs" list. */
     private final LogConsoleBuffer _consoleBuffer;
 
-    /** Size of the in memory log buffer. */
+    /** <p>Size of the in memory log buffer. */
     private int _logBufferSize = MAX_BUFFER;
     /**
-     * True to drop records when the buffer is full. Default true, so a caller
+     * <p>True to drop records when the buffer is full. Default true, so a caller
      * thread never stalls behind the writer's file or console I/O once the
      * buffer is full; set logger.dropOnOverflow=false to block the caller and
      * never lose a message.
      */
     private volatile boolean _dropOnOverflow = true;
-    /** True to drop repeated records. */
+    /** <p>True to drop repeated records. */
     private boolean _dropDuplicates;
-    /** Records dropped since startup. */
+    /** <p>Records dropped since startup. */
     private final AtomicLong _droppedRecords = new AtomicLong();
-    /** Flush interval of the writers, in seconds. */
+    /** <p>Flush interval of the writers, in seconds. */
     private int _flushInterval = (int) (LogWriter.FLUSH_INTERVAL / 1000);
-    /** True to compress the rotated logs. */
+    /** <p>True to compress the rotated logs. */
     private volatile boolean _gzip;
-    /** Smallest rotated log that gets compressed. */
+    /** <p>Smallest rotated log that gets compressed. */
     private long _minGzipSize;
 
-    /** True once the missing config file was logged. */
+    /** <p>True once the missing config file was logged. */
     private boolean _alreadyNoticedMissingConfig;
 
     /**
-     * Create the log manager for the given context.
+     * <p>Create the log manager for the given context.
      *
      * @param context the I2P app context
      */
@@ -345,7 +343,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Start the log writer thread, if it isn't running already.
+     * <p>Start the log writer thread, if it isn't running already.
      * Synchronized so only one writer is started; the field itself is volatile
      * because the threads that use the writer do not hold this monitor.
      *
@@ -384,7 +382,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Log for the given class.
+     * <p>Log for the given class.
      *
      * @param cls the class to get the log for
      * @return the shared Log instance scoped to that class
@@ -394,7 +392,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Log with the given name.
+     * <p>Log with the given name.
      *
      * @param name the scope suffix distinguishing this log from other logs in the same manager
      * @return the shared Log instance scoped to that name
@@ -404,7 +402,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Log for the given class and name, creating it if necessary.
+     * <p>Log for the given class and name, creating it if necessary.
      *
      * @param cls the class (may be null)
      * @param name the scope suffix, or null to scope the log by class name alone
@@ -429,7 +427,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Return all currently cached Log instances.
+     * <p>Return all currently cached Log instances.
      * Now used by ConfigLogingHelper.
      *
      * @return list of all Log objects tracked by this manager
@@ -439,7 +437,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * If the log already exists, its priority is set here but cannot
+     * <p>If the log already exists, its priority is set here but cannot
      * be changed later, as it becomes an "orphan" not tracked by the manager.
      *
      * @param log the Log to add and track
@@ -455,7 +453,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Return the circular buffer holding recent log records for console display.
+     * <p>Return the circular buffer holding recent log records for console display.
      *
      * @return the console buffer
      */
@@ -464,7 +462,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Whether log messages should be printed to stdout.
+     * <p>Whether log messages should be printed to stdout.
      *
      * @return whether to display log on screen
      */
@@ -473,7 +471,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Minimum log level for messages printed to stdout.
+     * <p>Minimum log level for messages printed to stdout.
      *
      * @return the minimum level for on-screen display
      */
@@ -482,7 +480,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Maximum number of entries held in the console buffer.
+     * <p>Maximum number of entries held in the console buffer.
      *
      * @return the console buffer size
      */
@@ -491,7 +489,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Configure the logger from the given config file, reloading the configuration.
+     * <p>Configure the logger from the given config file, reloading the configuration.
      *
      * @param filename the config file path
      */
@@ -502,7 +500,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * File may not exist or have old logs in it if not opened yet.
+     * <p>File may not exist or have old logs in it if not opened yet.
      *
      * @return non-null
      */
@@ -512,7 +510,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Used by Log to add records to the queue.
+     * <p>Used by Log to add records to the queue.
      * This is generally nonblocking and unsyncrhonized but may block when under
      * massive logging load as a way of throttling logging threads.
      *
@@ -562,7 +560,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Called periodically by the LogWriter thread to reload the config file.
+     * <p>Called periodically by the LogWriter thread to reload the config file.
      * Do not log here, deadlock of LogWriter.
      */
     void rereadConfig() {
@@ -570,7 +568,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Whether duplicate log records should be dropped.
+     * <p>Whether duplicate log records should be dropped.
      *
      * @return true if duplicate records are dropped
      * @since 0.9.3
@@ -580,7 +578,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Load and parse the logger configuration file if it has changed.
+     * <p>Load and parse the logger configuration file if it has changed.
      * Do not log here, deadlock of LogWriter via rereadConfig().
      */
     private synchronized void loadConfig() {
@@ -611,7 +609,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Parse all configuration properties and set internal state accordingly.
+     * <p>Parse all configuration properties and set internal state accordingly.
      * Do not log here, deadlock of LogWriter via rereadConfig().
      *
      * @param config the configuration properties to parse
@@ -705,7 +703,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Do not log here, deadlock of LogWriter via rereadConfig().
+     * <p>Do not log here, deadlock of LogWriter via rereadConfig().
      *
      * @param config the properties to read the log limits from, may be null
      */
@@ -714,7 +712,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Do not log here, deadlock of LogWriter via rereadConfig().
+     * <p>Do not log here, deadlock of LogWriter via rereadConfig().
      *
      * @param config the properties to read the log limits from, may be null
      * @param recordPrefix required key prefix, stripped before matching; null for any key
@@ -746,7 +744,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Update the existing limit overrides.
+     * <p>Update the existing limit overrides.
      *
      * @param limits mapping of prefix to log level string (not the log #)
      */
@@ -755,7 +753,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Update the date format
+     * <p>Update the date format
      * Do not log here, deadlock of LogWriter via rereadConfig().
      *
      * @param format null or empty string means use default format for the locale
@@ -783,7 +781,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Update the log file size limit.
+     * <p>Update the log file size limit.
      * @param numBytes the requested limit in bytes, raised to the 16 KiB minimum; zero or negative is ignored
      */
     public void setFileSize(int numBytes) {
@@ -793,7 +791,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Default limit for logs without explicit overrides, as a text string.
+     * <p>Default limit for logs without explicit overrides, as a text string.
      *
      * @return the default log limit as a string
      */
@@ -802,7 +800,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Configure the default log limit from a text string.
+     * <p>Configure the default log limit from a text string.
      *
      * @param lim the default log limit string
      */
@@ -812,7 +810,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Return a mapping of the explicit overrides - path prefix to (text
+     * <p>Return a mapping of the explicit overrides - path prefix to (text
      * formatted) limit.
      *
      * @return the explicit overrides, keyed by path prefix, with text-formatted limits
@@ -826,7 +824,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Determine how many bytes are in the given formatted string (5m, 60g, 100k, etc)
+     * <p>Determine how many bytes are in the given formatted string (5m, 60g, 100k, etc)
      * Size may be k, m, or g. A trailing b is ignored. Upper-case is allowed.
      * Spaces between the number and letter is are allowed.
      * The number may be in floating point.
@@ -864,7 +862,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Do not log here, deadlock of LogWriter via rereadConfig().
+     * <p>Do not log here, deadlock of LogWriter via rereadConfig().
      */
     private void updateLimits() {
         for (Log log : _logs.values()) {
@@ -873,7 +871,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Do not log here, deadlock of LogWriter via rereadConfig().
+     * <p>Do not log here, deadlock of LogWriter via rereadConfig().
      *
      * @param log the log to apply the longest matching limit to
      */
@@ -898,7 +896,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Do not log here, deadlock of LogWriter via rereadConfig().
+     * <p>Do not log here, deadlock of LogWriter via rereadConfig().
      *
      * @param log the log to match the configured limits against
      * @return null if no matches
@@ -915,7 +913,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Base log filename pattern.
+     * <p>Base log filename pattern.
      *
      * @return the pattern with the substitutions unexpanded
      */
@@ -924,7 +922,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Configure the base log filename pattern.
+     * <p>Configure the base log filename pattern.
      *
      * @param filenamePattern the base log filename pattern, a name in the log dir
      *                        or an absolute path
@@ -935,7 +933,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * The file a configured log filename pattern names. A relative pattern carries
+     * <p>The file a configured log filename pattern names. A relative pattern carries
      * no directory of its own - the log dir supplies it - so any directory in the
      * value is dropped. That matters because the shipped default and the shipped
      * override both used to spell the path out as <code>logs/log-router-@.txt</code>
@@ -953,7 +951,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Maximum log file size in bytes before rotation.
+     * <p>Maximum log file size in bytes before rotation.
      *
      * @return the maximum log file size in bytes
      */
@@ -962,7 +960,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Number of rotated log files to keep.
+     * <p>Number of rotated log files to keep.
      *
      * @return the rotation limit (number of log files to keep)
      */
@@ -971,7 +969,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Check if gzip compression should be used for rotated log files.
+     * <p>Check if gzip compression should be used for rotated log files.
      *
      * @return true if rotated log files should be gzip compressed
      * @since 0.9.56, public since 0.9.57, was pkg private
@@ -981,7 +979,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Enable or disable gzip compression for rotated log files.
+     * <p>Enable or disable gzip compression for rotated log files.
      *
      * @param yes true to enable gzip compression
      * @since 0.9.57
@@ -991,7 +989,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Minimum size for gzip compression.
+     * <p>Minimum size for gzip compression.
      *
      * @return the minimum size in bytes, or Long.MAX_VALUE if gzip is disabled
      * @since 0.9.56
@@ -1001,7 +999,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Save the current logging configuration to disk.
+     * <p>Save the current logging configuration to disk.
      *
      * @return true if the configuration was saved successfully
      */
@@ -1021,7 +1019,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Writes the default logging configuration.
+     * <p>Writes the default logging configuration.
      *
      * @return the properties written
      */
@@ -1060,7 +1058,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Zero-copy.
+     * <p>Zero-copy.
      * For the LogWriter.
      *
      * @return the live bounded record queue the LogWriter drains, handed over without copying
@@ -1071,7 +1069,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Log format characters.
+     * <p>Log format characters.
      *
      * @return the format, as a character array
      */
@@ -1080,7 +1078,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Configure the log format characters.
+     * <p>Configure the log format characters.
      *
      * @param fmt the log format characters
      */
@@ -1089,7 +1087,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Any usage of returned formatter must be synchronized!
+     * <p>Any usage of returned formatter must be synchronized!
      * @return the date format
      */
     public SimpleDateFormat getDateFormat() {
@@ -1097,7 +1095,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Date format pattern string.
+     * <p>Date format pattern string.
      *
      * @return the pattern used for the log dates
      */
@@ -1106,7 +1104,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Flush any pending records to disk.
+     * <p>Flush any pending records to disk.
      * Blocking up to 250 ms.
      *
      * @since 0.9.3
@@ -1129,7 +1127,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Shut down the log manager, flushing and stopping the writer.
+     * <p>Shut down the log manager, flushing and stopping the writer.
      */
     public synchronized void shutdown() {
         _shutdown = true;
@@ -1152,13 +1150,13 @@ public class LogManager implements Flushable {
         _consoleBuffer.clear();
     }
 
-    /** Thread flushing the logs at shutdown. */
+    /** <p>Thread flushing the logs at shutdown. */
     private class ShutdownHook extends I2PAppThread {
-        /** Flushes the logs when the JVM exits. */
+        /** <p>Flushes the logs when the JVM exits. */
         private ShutdownHook() {}
 
         /**
-         * Shut down the log manager.
+         * <p>Shut down the log manager.
          */
         @Override
         public void run() {
@@ -1168,7 +1166,7 @@ public class LogManager implements Flushable {
     }
 
     /**
-     * Convenience method for LogRecordFormatter.
+     * <p>Convenience method for LogRecordFormatter.
      *
      * @return the router context this LogManager was created in
      * @since 0.7.14

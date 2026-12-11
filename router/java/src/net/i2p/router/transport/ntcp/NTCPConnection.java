@@ -48,7 +48,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * Coordinates a connection to a single peer using NTCP 1 or NTCP 2 protocols.
+ * <p>Coordinates a connection to a single peer using NTCP 1 or NTCP 2 protocols.
  * Manages the complete connection lifecycle including establishment,
  * message encryption/decryption, bandwidth management, and graceful shutdown.
  * <p>
@@ -57,49 +57,49 @@ import net.i2p.util.SystemVersion;
  * @since 0.9.16
  */
 public class NTCPConnection implements Closeable {
-    /** The router running this transport. */
+    /** <p>The router running this transport. */
     private final RouterContext _context;
-    /** Logger for this class. */
+    /** <p>Logger for this class. */
     private final Log _log;
-    /** Logger for peers banned by this transport. */
+    /** <p>Logger for peers banned by this transport. */
     private static BanLogger _banLogger;
-    /** The socket channel, null once closed. */
+    /** <p>The socket channel, null once closed. */
     private volatile SocketChannel _chan;
-    /** The selector key for this connection. */
+    /** <p>The selector key for this connection. */
     private volatile SelectionKey _conKey;
-    /** Bandwidth callback fired after inbound reads. */
+    /** <p>Bandwidth callback fired after inbound reads. */
     private final FIFOBandwidthLimiter.CompleteListener _inboundListener;
-    /** Bandwidth callback fired after outbound writes. */
+    /** <p>Bandwidth callback fired after outbound writes. */
     private final FIFOBandwidthLimiter.CompleteListener _outboundListener;
     /**
-     * Queue of ByteBuffer containing data we have read and are ready to process, oldest first.
+     * <p>Queue of ByteBuffer containing data we have read and are ready to process, oldest first.
      * Lockless. Reads are paused at MAX_READ_BUFS entries so a peer that sends faster
      * than we process applies backpressure to the socket instead of growing the queue
      * without bound; the pause lifts once the queue has drained.
      */
     private final Queue<ByteBuffer> _readBufs;
     /**
-     * Read buffers queued before the socket read interest is dropped (8 KB each),
+     * <p>Read buffers queued before the socket read interest is dropped (8 KB each),
      * so one connection can hold at most about 256 KB of read-ahead.
      *
      * @since 0.9.71+
      */
     private static final int MAX_READ_BUFS = 32;
     /**
-     * True while read interest is cleared because _readBufs is full.
+     * <p>True while read interest is cleared because _readBufs is full.
      *
      * @since 0.9.71+
      */
     private volatile boolean _readPaused;
     /**
-     * List of ByteBuffers containing fully populated and encrypted data, ready to write,
+     * <p>List of ByteBuffers containing fully populated and encrypted data, ready to write,
      * and already cleared through the bandwidth limiter.
      * Unbounded and lockless.
      */
     private static volatile int MAX_WRITE_BUFS = 512;
 
     /**
-     * Current max write buffers per NTCP connection.
+     * <p>Current max write buffers per NTCP connection.
      *
      * @return the current max write buffers
      * @since 0.9.70+
@@ -107,7 +107,7 @@ public class NTCPConnection implements Closeable {
     public static int getMaxWriteBufs() { return MAX_WRITE_BUFS; }
 
     /**
-     * Current max read buffers per NTCP connection.
+     * <p>Current max read buffers per NTCP connection.
      *
      * @return the current max read buffers
      * @since 0.9.71+
@@ -115,7 +115,7 @@ public class NTCPConnection implements Closeable {
     public static int getMaxReadBufs() { return MAX_READ_BUFS; }
 
     /**
-     * Max write buffers per NTCP connection (called by Tuner).
+     * <p>Max write buffers per NTCP connection (called by Tuner).
      *
      * @param max the maximum write buffers
      * @since 0.9.70+
@@ -123,48 +123,48 @@ public class NTCPConnection implements Closeable {
     public static void setMaxWriteBufs(int max) {
         MAX_WRITE_BUFS = Math.max(128, Math.min(2048, max));
     }
-    /** Buffers queued for writing. */
+    /** <p>Buffers queued for writing. */
     private final Queue<ByteBuffer> _writeBufs;
-    /** Requests that were not granted immediately. */
+    /** <p>Requests that were not granted immediately. */
     private final Set<FIFOBandwidthLimiter.Request> _bwInRequests;
-    /** Outstanding outbound bandwidth requests. */
+    /** <p>Outstanding outbound bandwidth requests. */
     private final Set<FIFOBandwidthLimiter.Request> _bwOutRequests;
-    /** Time the handshake completed. */
+    /** <p>Time the handshake completed. */
     private long _establishedOn;
-    /** Phase of the handshake. */
+    /** <p>Phase of the handshake. */
     private volatile EstablishState _establishState;
-    /** The transport that owns this connection. */
+    /** <p>The transport that owns this connection. */
     private final NTCPTransport _transport;
-    /** True if the peer connected to us. */
+    /** <p>True if the peer connected to us. */
     private final boolean _isInbound;
-    /** True once the connection is closed. */
+    /** <p>True once the connection is closed. */
     private final AtomicBoolean _closed = new AtomicBoolean();
-    /** The peer's address as configured. */
+    /** <p>The peer's address as configured. */
     private final RouterAddress _remAddr;
-    /** The peer's identity, once established. */
+    /** <p>The peer's identity, once established. */
     private RouterIdentity _remotePeer;
-    /** Our clock minus the peer's, in seconds. */
+    /** <p>Our clock minus the peer's, in seconds. */
     private long _clockSkew; // in seconds
     /**
-     * Pending unprepared OutNetMessage instances.
+     * <p>Pending unprepared OutNetMessage instances.
      */
     private final PriBlockingQueue<OutNetMessage> _outbound;
     /**
-     * Current prepared OutNetMessages, or empty - synchronize on _writeLock.
+     * <p>Current prepared OutNetMessages, or empty - synchronize on _writeLock.
      */
     private final List<OutNetMessage> _currentOutbound;
-    /** Current partially read I2NP message. */
+    /** <p>Current partially read I2NP message. */
     private ReadState _curReadState;
-    /** Messages read on this connection. */
+    /** <p>Messages read on this connection. */
     private final AtomicInteger _messagesRead = new AtomicInteger();
-    /** Messages written on this connection. */
+    /** <p>Messages written on this connection. */
     private final AtomicInteger _messagesWritten = new AtomicInteger();
-    /** Time of the last write. */
+    /** <p>Time of the last write. */
     private long _lastSendTime;
-    /** Time of the last read. */
+    /** <p>Time of the last read. */
     private long _lastReceiveTime;
     /**
-     * Round trip time of the handshake that established this session, in ms, or
+     * <p>Round trip time of the handshake that established this session, in ms, or
      * 0 when it has not been measured.
      * <p>Both NTCP2 establishment paths already compute this to derive clock
      * skew - {@code now - getCreated()} at the point the peer's timestamp
@@ -184,7 +184,7 @@ public class NTCPConnection implements Closeable {
     private volatile int _establishmentRtt;
 
     /**
-     * When {@link #_establishmentRtt} was measured, on the router clock, so a
+     * <p>When {@link #_establishmentRtt} was measured, on the router clock, so a
      * reader can tell a handshake-time reading from a current one.
      * <p>Kept beside the value rather than derived from session age, so the
      * measurement's timestamp is the handshake's own and cannot drift if the
@@ -193,164 +193,164 @@ public class NTCPConnection implements Closeable {
      * @since 0.9.71+
      */
     private volatile long _establishmentRttTime;
-    /** Time the byte rates were last computed. */
+    /** <p>Time the byte rates were last computed. */
     private long _lastRateUpdated;
     /**
-     * Last time "{@code ntcp.writeBufs.size}" was recorded, to throttle the per-frame
+     * <p>Last time "{@code ntcp.writeBufs.size}" was recorded, to throttle the per-frame
      * RateStat call on the write path (sample at most once per second).
      * Best-effort throttle only; no _writeLock needed.
      */
     private long _lastWriteBufsStat;
-    /** Time the connection object was created. */
+    /** <p>Time the connection object was created. */
     private final long _created;
-    /** Time before which metadata must not be sent, kept past establish. */
+    /** <p>Time before which metadata must not be sent, kept past establish. */
     private long _nextMetaTime = Long.MAX_VALUE;
-    /** Reads returning zero in a row. */
+    /** <p>Reads returning zero in a row. */
     private final AtomicInteger _consecutiveZeroReads = new AtomicInteger();
-    /** Lock guarding _curReadState, the current read state. */
+    /** <p>Lock guarding _curReadState, the current read state. */
     private final Object _readLock = new Object();
     /**
-     * Lock guarding _currentOutbound, _outbound, _sendSipk1, _sendSipk2,
+     * <p>Lock guarding _currentOutbound, _outbound, _sendSipk1, _sendSipk2,
      * _sendSipIV and _sender. _writeBufs is drained only by the pumper
      * thread (ConcurrentLinkedQueue), so it no longer needs this lock.
      */
     private final Object _writeLock = new Object();
     /**
-     * Lock guarding the byte and rate counters: _bytesReceived, _bytesSent,
+     * <p>Lock guarding the byte and rate counters: _bytesReceived, _bytesSent,
      * _lastBytesReceived, _lastBytesSent, _sendBps and _recvBps.
      */
     private final Object _statLock = new Object();
 
-    /** How many consecutive sends were failed due to (estimated) send queue time. */
+    /** <p>How many consecutive sends were failed due to (estimated) send queue time. */
     private long _nextInfoTime;
-    /** True once either side may disconnect. */
+    /** <p>True once either side may disconnect. */
     private volatile boolean _mayDisconnect;
-    /** True while a write-interest change awaits the selector. */
+    /** <p>True while a write-interest change awaits the selector. */
     private final AtomicBoolean _writeInterestPending = new AtomicBoolean(false);
-    /** Time of the last read or write. */
+    /** <p>Time of the last read or write. */
     private volatile long _lastActiveTime = System.currentTimeMillis();
-    /** Time of the last zero-length read. */
+    /** <p>Time of the last zero-length read. */
     private volatile long _lastZeroReadTime = 0;
 
-    /** How often send and receive rates are recomputed for the console peers page. */
+    /** <p>How often send and receive rates are recomputed for the console peers page. */
     private static final long STAT_UPDATE_TIME_MS = 60*1000L;
 
     /**
-     * Interval between the pool test messages, longer than twice the
+     * <p>Interval between the pool test messages, longer than twice the
      * pumper maximum idle time so it does not interfere with the
      * idle timeout.
      */
     private static final int META_FREQUENCY = 45*60*1000;
 
-    /** How often we send our routerinfo unsolicited. */
+    /** <p>How often we send our routerinfo unsolicited. */
     private static final int INFO_FREQUENCY = 50*60*1000;
 
     /**
-     * Why this is 16K, and where it is documented, good question?
+     * <p>Why this is 16K, and where it is documented, good question?
      * We claim we can do 32K datagrams so this is a problem.
      * Needs to be fixed. But SSU can handle it?
      * In the meantime, don't let the transport bid on big messages.
      */
     static final int BUFFER_SIZE = 16*1024;
-    /** Size of the pooled read-buffer cache. */
+    /** <p>Size of the pooled read-buffer cache. */
     private static final int MAX_DATA_READ_BUFS = SystemVersion.isSlow() ? 4 : 16;
-    /** The cache supplying the data read buffers. */
+    /** <p>The cache supplying the data read buffers. */
     private static final ByteCache _dataReadBufs = ByteCache.getInstance(MAX_DATA_READ_BUFS, BUFFER_SIZE);
-    /** Source of unique connection ids. */
+    /** <p>Source of unique connection ids. */
     private static final AtomicLong __connID = new AtomicLong();
-    /** Id of this connection, for logs. */
+    /** <p>Id of this connection, for logs. */
     private final long _connID = __connID.incrementAndGet();
 
     /**
-     * See spec. Max Noise payload 65535,
+     * <p>See spec. Max Noise payload 65535,
      * minus 16 byte MAC and 3 byte block header.
      * Includes 9-byte I2NP header.
      */
     static final int NTCP2_MAX_MSG_SIZE = 65516;
-    /** Largest padding a single message may carry, in bytes. */
+    /** <p>Largest padding a single message may carry, in bytes. */
     private static final int PADDING_MAX = 64;
-    /** Length of the SipHash IV, in bytes. */
+    /** <p>Length of the SipHash IV, in bytes. */
     private static final int SIP_IV_LENGTH = 8;
-    /** Cap on the junk read after a failed handshake, in bytes. */
+    /** <p>Cap on the junk read after a failed handshake, in bytes. */
     private static final int NTCP2_FAIL_READ = 1024;
-    /** Time allowed for that junk read, in ms. */
+    /** <p>Time allowed for that junk read, in ms. */
     private static final long NTCP2_FAIL_TIMEOUT = 8*1000L;
-    /** Delay before closing after a termination block, in ms. */
+    /** <p>Delay before closing after a termination block, in ms. */
     private static final long NTCP2_TERMINATION_CLOSE_DELAY = 50;
-    /** Preferred cap for a combined payload, in bytes. Tunnel data messages are 1024 + 4 + 9 + 3 = 1040, so five fit; keeping combined messages small minimizes latency. */
+    /** <p>Preferred cap for a combined payload, in bytes. Tunnel data messages are 1024 + 4 + 9 + 3 = 1040, so five fit; keeping combined messages small minimizes latency. */
     private static final int NTCP2_PREFERRED_PAYLOAD_MAX = 5 * 1040;
-    /** Unspecified reason. */
+    /** <p>Unspecified reason. */
     static final int REASON_UNSPEC = 0;
-    /** Termination reason. */
+    /** <p>Termination reason. */
     static final int REASON_TERMINATION = 1;
-    /** Timeout reason. */
+    /** <p>Timeout reason. */
     static final int REASON_TIMEOUT = 2;
-    /** AEAD failure reason. */
+    /** <p>AEAD failure reason. */
     static final int REASON_AEAD = 4;
-    /** Options mismatch reason. */
+    /** <p>Options mismatch reason. */
     static final int REASON_OPTIONS = 5;
-    /** Signature type mismatch reason. */
+    /** <p>Signature type mismatch reason. */
     static final int REASON_SIGTYPE = 6;
-    /** Clock skew reason. */
+    /** <p>Clock skew reason. */
     static final int REASON_SKEW = 7;
-    /** Padding violation reason. */
+    /** <p>Padding violation reason. */
     static final int REASON_PADDING = 8;
-    /** Framing error reason. */
+    /** <p>Framing error reason. */
     static final int REASON_FRAMING = 9;
-    /** Payload error reason. */
+    /** <p>Payload error reason. */
     static final int REASON_PAYLOAD = 10;
-    /** Message 1 error reason. */
+    /** <p>Message 1 error reason. */
     static final int REASON_MSG1 = 11;
-    /** Message 2 error reason. */
+    /** <p>Message 2 error reason. */
     static final int REASON_MSG2 = 12;
-    /** Message 3 error reason. */
+    /** <p>Message 3 error reason. */
     static final int REASON_MSG3 = 13;
-    /** Frame timeout reason. */
+    /** <p>Frame timeout reason. */
     static final int REASON_FRAME_TIMEOUT = 14;
-    /** Signature failure reason. */
+    /** <p>Signature failure reason. */
     static final int REASON_SIGFAIL = 15;
-    /** S mismatch reason. */
+    /** <p>S mismatch reason. */
     static final int REASON_S_MISMATCH = 16;
-    /** Banned reason. */
+    /** <p>Banned reason. */
     static final int REASON_BANNED = 17;
-    /** Shutdown in progress reason, in the shared registry but never sent by us. */
+    /** <p>Shutdown in progress reason, in the shared registry but never sent by us. */
     static final int REASON_SHUTDOWN = 3;
-    /** Default minimum padding integer. */
+    /** <p>Default minimum padding integer. */
     static final int PADDING_MIN_DEFAULT_INT = 0;
-    /** Default maximum padding integer. */
+    /** <p>Default maximum padding integer. */
     static final int PADDING_MAX_DEFAULT_INT = 1;
-    /** Default minimum padding, as a fraction of the message. */
+    /** <p>Default minimum padding, as a fraction of the message. */
     private static final float PADDING_MIN_DEFAULT = PADDING_MIN_DEFAULT_INT / 16.0f;
-    /** Default maximum padding, as a fraction of the message. */
+    /** <p>Default maximum padding, as a fraction of the message. */
     private static final float PADDING_MAX_DEFAULT = PADDING_MAX_DEFAULT_INT / 16.0f;
-    /** Default dummy value. */
+    /** <p>Default dummy value. */
     static final int DUMMY_DEFAULT = 0;
-    /** Default delay value. */
+    /** <p>Default delay value. */
     static final int DELAY_DEFAULT = 0;
-    /** The padding options we advertise. */
+    /** <p>The padding options we advertise. */
     private static final NTCP2Options OUR_PADDING = new NTCP2Options(PADDING_MIN_DEFAULT, PADDING_MAX_DEFAULT,
                                                                      PADDING_MIN_DEFAULT, PADDING_MAX_DEFAULT,
                                                                      DUMMY_DEFAULT, DUMMY_DEFAULT,
                                                                      DELAY_DEFAULT, DELAY_DEFAULT);
-    /** Smallest padding range allowed. */
+    /** <p>Smallest padding range allowed. */
     private static final int MIN_PADDING_RANGE = 16;
-    /** Largest padding range allowed. */
+    /** <p>Largest padding range allowed. */
     private static final int MAX_PADDING_RANGE = 128;
-    /** The padding options in effect for this connection. */
+    /** <p>The padding options in effect for this connection. */
     private volatile NTCP2Options _paddingConfig = OUR_PADDING;
-    /** The NTCP version in use. */
+    /** <p>The NTCP version in use. */
     private int _version;
-    /** Cipher state for outbound data. */
+    /** <p>Cipher state for outbound data. */
     private CipherState _sender;
-    /** First SipHash ratchet key for outbound data. */
+    /** <p>First SipHash ratchet key for outbound data. */
     private long _sendSipk1;
-    /** Second SipHash ratchet key for outbound data. */
+    /** <p>Second SipHash ratchet key for outbound data. */
     private long _sendSipk2;
-    /** SipHash IV for outbound data. */
+    /** <p>SipHash IV for outbound data. */
     private byte[] _sendSipIV;
 
     /**
-     * Create an inbound connected (though not established) NTCP connection.
+     * <p>Create an inbound connected (though not established) NTCP connection.
      * Caller MUST call {@code transport.establishing}(this) after construction.
      * Caller MUST key.attach(this) after construction.
      * @param ctx the router context
@@ -367,7 +367,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Create an outbound unconnected NTCP connection.
+     * <p>Create an outbound unconnected NTCP connection.
      * Caller MUST call {@code transport.establishing}(this) after construction.
      *
      * @param ctx the router context
@@ -394,7 +394,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Base constructor for an inbound or outbound connection.
+     * <p>Base constructor for an inbound or outbound connection.
      *
      * @param ctx the router context
      * @param transport the NTCP transport
@@ -427,47 +427,47 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Valid for inbound; valid for outbound shortly after creation.
+     * <p>Valid for inbound; valid for outbound shortly after creation.
      *
      * @return the socket channel
      */
     public SocketChannel getChannel() { return _chan; }
 
     /**
-     * Valid for inbound; valid for outbound shortly after creation.
+     * <p>Valid for inbound; valid for outbound shortly after creation.
      *
      * @return the selection key
      */
     public SelectionKey getKey() { return _conKey; }
 
     /**
-     * Socket channel for this connection.
+     * <p>Socket channel for this connection.
      * @param chan the channel this connection reads and writes through
      */
     public void setChannel(SocketChannel chan) { _chan = chan; }
 
     /**
-     * Selection key for this connection.
+     * <p>Selection key for this connection.
      * @param key the selection key registering this connection with the pumper
      */
     public void setKey(SelectionKey key) { _conKey = key; }
 
     /**
-     * Whether this is an inbound connection.
+     * <p>Whether this is an inbound connection.
      *
      * @return true if inbound
      */
     public boolean isInbound() { return _isInbound; }
 
     /**
-     * Whether the connection is established.
+     * <p>Whether the connection is established.
      *
      * @return true if established
      */
     public boolean isEstablished() { return _establishState.isComplete(); }
 
     /**
-     * Whether the connection is over IPv6.
+     * <p>Whether the connection is over IPv6.
      *
      * @return true if IPv6
      * @since IPv6
@@ -477,7 +477,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Return the remote peer's IP address.
+     * <p>Return the remote peer's IP address.
      *
      * @return null if unknown
      * @since 0.9.53
@@ -492,7 +492,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Return the remote peer's UDP port.
+     * <p>Return the remote peer's UDP port.
      *
      * @return 0 if unknown
      * @since 2.11.0
@@ -504,7 +504,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Only valid during establishment;
+     * <p>Only valid during establishment;
      * replaced with {@link EstablishState}.VERIFIED or FAILED afterwards.
      *
      * @return the establish state
@@ -512,34 +512,34 @@ public class NTCPConnection implements Closeable {
     EstablishState getEstablishState() { return _establishState; }
 
     /**
-     * Only valid for outbound; null for inbound.
+     * <p>Only valid for outbound; null for inbound.
      *
      * @return the remote address
      */
     public RouterAddress getRemoteAddress() { return _remAddr; }
 
     /**
-     * Valid for outbound; valid for inbound after handshake.
+     * <p>Valid for outbound; valid for inbound after handshake.
      *
      * @return the remote peer identity
      */
     public RouterIdentity getRemotePeer() { return _remotePeer; }
 
     /**
-     * Valid for outbound; valid for inbound after handshake.
+     * <p>Valid for outbound; valid for inbound after handshake.
      *
      * @param ident the remote peer identity
      */
     public void setRemotePeer(RouterIdentity ident) { _remotePeer = ident; }
 
     /**
-     * A positive number means our clock is ahead of theirs.
+     * <p>A positive number means our clock is ahead of theirs.
      * @return the clock skew in seconds, positive if our clock runs ahead
      */
     public long getClockSkew() { return _clockSkew; }
 
     /**
-     * Connection uptime in milliseconds.
+     * <p>Connection uptime in milliseconds.
      *
      * @return the uptime in ms
      */
@@ -554,7 +554,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Time this connection was established.
+     * <p>Time this connection was established.
      * @return established timestamp, or 0 if not yet established
      * @since 0.9.55
      */
@@ -567,21 +567,21 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Messages sent on this connection.
+     * <p>Messages sent on this connection.
      *
      * @return how many messages have been written on this connection
      */
     public int getMessagesSent() { return _messagesWritten.get(); }
 
     /**
-     * Messages received on this connection.
+     * <p>Messages received on this connection.
      *
      * @return how many messages have been read on this connection
      */
     public int getMessagesReceived() { return _messagesRead.get(); }
 
     /**
-     * Return the number of messages waiting to be sent.
+     * <p>Return the number of messages waiting to be sent.
      *
      * @return outbound queue size
      */
@@ -594,7 +594,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Check if there are pending outbound messages.
+     * <p>Check if there are pending outbound messages.
      *
      * @return true if a message is still held for the current outbound write
      */
@@ -605,7 +605,7 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Drain any pending outbound messages to a new queue.
+     * <p>Drain any pending outbound messages to a new queue.
      * @param to the queue the pending messages are moved into
      * @return how many pending messages were moved into the given queue
      * @since 0.9.46
@@ -624,14 +624,14 @@ public class NTCPConnection implements Closeable {
     }
 
     /**
-     * Time since last send in milliseconds.
+     * <p>Time since last send in milliseconds.
      *
      * @return time since last send in ms
      */
     public long getTimeSinceSend() { return _context.clock().now()-_lastSendTime; }
 
     /**
-     * Time since last send in milliseconds.
+     * <p>Time since last send in milliseconds.
      * @param now the current time in milliseconds since the epoch
      * @return how many milliseconds have passed since the last send
      * @since 0.9.38
@@ -639,14 +639,14 @@ public class NTCPConnection implements Closeable {
     public long getTimeSinceSend(long now) { return now - _lastSendTime; }
 
     /**
-     * Time since last receive in milliseconds.
+     * <p>Time since last receive in milliseconds.
      *
      * @return time since last receive in ms
      */
     public long getTimeSinceReceive() { return _context.clock().now()-_lastReceiveTime; }
 
     /**
-     * Time since last receive in milliseconds.
+     * <p>Time since last receive in milliseconds.
      * @param now the current time in milliseconds since the epoch
      * @return how many milliseconds have passed since the last receive
      * @since 0.9.38
@@ -654,14 +654,14 @@ public class NTCPConnection implements Closeable {
     public long getTimeSinceReceive(long now) { return now - _lastReceiveTime; }
 
     /**
-     * Time since connection creation in milliseconds.
+     * <p>Time since connection creation in milliseconds.
      *
      * @return time since creation in ms
      */
     public long getTimeSinceCreated() { return _context.clock().now()-_created; }
 
   /**
-   * Round trip time of the handshake that established this session.
+   * <p>Round trip time of the handshake that established this session.
    * <p>Recorded once when establishment completes, from the same
    * {@code now - getCreated()} interval the clock-skew calculation already
    * performs, and not refreshed for the life of the session. The session's
@@ -675,7 +675,7 @@ public class NTCPConnection implements Closeable {
   public int getEstimatedRTT() { return _establishmentRtt; }
 
   /**
-   * Record the handshake round trip time, once the establishment completes.
+   * <p>Record the handshake round trip time, once the establishment completes.
    * <p>First writer wins. Both establishment directions converge here, so
    * whichever observes VERIFIED first supplies the sample and a late second
    * observation cannot overwrite it - the value has exactly one source per
@@ -697,7 +697,7 @@ void noteEstablishmentRtt(int rttMs) {
    }
 
    /**
-    * When {@link #getEstimatedRTT} was measured, on the router clock.
+    * <p>When {@link #getEstimatedRTT} was measured, on the router clock.
     *
     * @return the handshake completion time in ms, or
     * {@code Transport.RTT_TIME_UNKNOWN} before establishment has
@@ -709,7 +709,7 @@ void noteEstablishmentRtt(int rttMs) {
    }
 
   /**
-   * Whether a candidate handshake timing should become this session's recorded
+   * <p>Whether a candidate handshake timing should become this session's recorded
    * latency.
    * <p>Extracted as a pure predicate so the rule is testable without a router
    * context and a live socket. Two rejections, both about not inventing a
@@ -728,7 +728,7 @@ void noteEstablishmentRtt(int rttMs) {
   }
 
     /**
-     * Time since connection creation in milliseconds.
+     * <p>Time since connection creation in milliseconds.
      * @param now the current time in milliseconds since the epoch
      * @return how many milliseconds have passed since the connection was created
      * @since 0.9.38
@@ -736,7 +736,7 @@ void noteEstablishmentRtt(int rttMs) {
     public long getTimeSinceCreated(long now) { return now -_created; }
 
     /**
-     * When this connection was created (not established).
+     * <p>When this connection was created (not established).
      *
      * @return the creation timestamp
      * @since 0.9.20
@@ -744,7 +744,7 @@ void noteEstablishmentRtt(int rttMs) {
     public long getCreated() { return _created; }
 
     /**
-     * The NTCP2 version, for the console.
+     * <p>The NTCP2 version, for the console.
      * For outbound, will not change.
      * For inbound, defaults to 1, may change to 2 after establishment.
      *
@@ -754,7 +754,7 @@ void noteEstablishmentRtt(int rttMs) {
     public int getVersion() { return _version; }
 
     /**
-     * Records version 2 from {@link InboundEstablishState}.
+     * <p>Records version 2 from {@link InboundEstablishState}.
      * Just for logging, so we know before finishInboundEstablish() is called.
      *
      * @param ver the version to set
@@ -763,13 +763,13 @@ void noteEstablishmentRtt(int rttMs) {
     public void setVersion(int ver) { _version = ver; }
 
     /**
-     * The may-disconnect flag, set to true.
+     * <p>The may-disconnect flag, set to true.
      * @since 0.9.24
      */
     public void setMayDisconnect() { _mayDisconnect = true; }
 
     /**
-     * Whether the connection may be disconnected.
+     * <p>Whether the connection may be disconnected.
      *
      * @return true if may disconnect
      * @since 0.9.24
@@ -777,7 +777,7 @@ void noteEstablishmentRtt(int rttMs) {
     public boolean getMayDisconnect() { return _mayDisconnect; }
 
     /**
-     * Reset the zero-read counters the EventPumper uses to spot a stalled peer.
+     * <p>Reset the zero-read counters the EventPumper uses to spot a stalled peer.
      * @since 0.8.12
      */
     public void clearZeroRead() {
@@ -786,7 +786,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Track time of zero-reads to avoid closing healthy connections.
+     * <p>Track time of zero-reads to avoid closing healthy connections.
      * @return current count after incrementing
      */
     public int gotZeroRead() {
@@ -800,7 +800,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Time of the last zero-byte read.
+     * <p>Time of the last zero-byte read.
      *
      * @return last zero read time
      */
@@ -809,7 +809,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the connection is closed.
+     * <p>Whether the connection is closed.
      *
      * @return true if closed
      */
@@ -819,7 +819,7 @@ void noteEstablishmentRtt(int rttMs) {
     public void close() { close(false); }
 
     /**
-     * Close the connection, dropping or requeueing whatever is still pending.
+     * <p>Close the connection, dropping or requeueing whatever is still pending.
      * @param allowRequeue if true, requeue pending messages for another tunnel
      */
     public void close(boolean allowRequeue) {
@@ -850,7 +850,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Close and release EstablishState resources.
+     * <p>Close and release EstablishState resources.
      * @param cause the cause of the timeout
      * @param e may be null
      * @since 0.9.16
@@ -870,7 +870,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The connection; usually this, but could be a second connection with the same peer.
+     * <p>The connection; usually this, but could be a second connection with the same peer.
      * @param allowRequeue whether to hand the unsent messages back for requeueing
      * @return usually this, but could be a second connection with the same peer...
      *         only this or null as of 0.9.37
@@ -954,7 +954,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Queue the message onto the connection's send queue.
+     * <p>Queue the message onto the connection's send queue.
      *
      * @param msg the message to send
      */
@@ -974,13 +974,14 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the outbound queue is backlogged.
+     * <p>Whether the outbound queue is backlogged.
      *
      * @return true if outbound queue is backlogged
      */
     public boolean isBacklogged() { return _outbound.isBacklogged(); }
 
     /**
+     * <p>
      * Returns true if the outbound connection is currently too backlogged to accept new messages,
      * allowing a short grace period after connection establishment and optionally logging details.
      *
@@ -1015,7 +1016,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Inject a DatabaseStoreMessage with our RouterInfo. NTCP 1 or 2.
+     * <p>Inject a DatabaseStoreMessage with our RouterInfo. NTCP 1 or 2.
      * <p>
      * Externally, this is only called by {@link NTCPTransport} for outbound cons,
      * before the con is established, but we know what version it is.
@@ -1033,7 +1034,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Prepare the next I2NP message for transmission.  This should be run from
+     * <p>Prepare the next I2NP message for transmission.  This should be run from
      * the Writer thread pool. NTCP 1 or 2.
      * <p>
      * This is the entry point as called from {@code Writer.Runner.run()}.
@@ -1058,27 +1059,27 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Buffer for preparing data to be written to the connection.
+     * <p>Buffer for preparing data to be written to the connection.
      * Contains unencrypted data that will be encrypted before transmission.
      */
     static class PrepBuffer {
-        /** Unencrypted data buffer. */
+        /** <p>Unencrypted data buffer. */
         final byte[] unencrypted;
 
         /**
-         * Allocate a buffer large enough for one maximum-sized frame.
+         * <p>Allocate a buffer large enough for one maximum-sized frame.
          */
         public PrepBuffer() {
             unencrypted = new byte[BUFFER_SIZE];
         }
 
-        /** Initialize (no-op). */
+        /** <p>Initialize (no-op). */
         public void init() {
         }
     }
 
     /**
-     * Reusable NTCP2 payload block list and blocks, per writer thread.
+     * <p>Reusable NTCP2 payload block list and blocks, per writer thread.
      * The list and the pooled blocks are only used within the
      * prepareNextWriteNTCP2(), sendRouterInfo(), and sendTermination()
      * call stacks, so no other thread can observe or modify them mid-write.
@@ -1086,21 +1087,21 @@ void noteEstablishmentRtt(int rttMs) {
      * @since 0.9.71+
      */
     static class BlockPool {
-        /** Blocks allocated for the frame being built. */
+        /** <p>Blocks allocated for the frame being built. */
         final List<Block> blocks = new ArrayList<>(4);
-        /** I2NP blocks of the payload being built. */
+        /** <p>I2NP blocks of the payload being built. */
         private final List<NTCP2Payload.I2NPBlock> i2npBlocks = new ArrayList<>(4);
-        /** Padding blocks of the payload being built. */
+        /** <p>Padding blocks of the payload being built. */
         private final List<NTCP2Payload.PaddingBlock> paddingBlocks = new ArrayList<>(4);
 
         /**
-         * A pool with nothing reclaimed yet; all three lists start empty and grow only
+         * <p>A pool with nothing reclaimed yet; all three lists start empty and grow only
          * through {@link #release(List)}.
          */
         BlockPool() {}
 
         /**
-         * Get an I2NP block, reusing a pooled one if available.
+         * <p>Get an I2NP block, reusing a pooled one if available.
          *
          * @param m the message the block will carry on the wire
          * @return a pooled block rebound to the message, or a newly allocated one
@@ -1114,7 +1115,7 @@ void noteEstablishmentRtt(int rttMs) {
         }
 
         /**
-         * Get a padding block, reusing a pooled one if available.
+         * <p>Get a padding block, reusing a pooled one if available.
          *
          * @param size the number of padding bytes the block must hold
          * @return a pooled block resized to the requested length, or a newly allocated one
@@ -1128,7 +1129,7 @@ void noteEstablishmentRtt(int rttMs) {
         }
 
         /**
-         * Return the pooled block types to the pool; other types are dropped.
+         * <p>Return the pooled block types to the pool; other types are dropped.
          *
          * @param blocks the blocks written this frame, to be reclaimed for later reuse
          */
@@ -1142,7 +1143,7 @@ void noteEstablishmentRtt(int rttMs) {
         }
     }
 
-    /** Per-thread pool of payload blocks, avoiding allocator churn. */
+    /** <p>Per-thread pool of payload blocks, avoiding allocator churn. */
     private static final ThreadLocal<BlockPool> _blockPool = new ThreadLocal<BlockPool>() {
         @Override
         protected BlockPool initialValue() {
@@ -1152,7 +1153,7 @@ void noteEstablishmentRtt(int rttMs) {
 
 
     /**
-     * NTCP2 frame-size contribution of one message.
+     * <p>NTCP2 frame-size contribution of one message.
      * <p>The NTCP2 block header (3 bytes, see {@link NTCP2Payload#BLOCK_HEADER_SIZE})
      * replaces NTCP1's 16-byte I2NP framing, so a message adds roughly 7 bytes less
      * than its serialized size to a frame. The exact figure mirrors the established
@@ -1168,7 +1169,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether a secondary message fits within the preferred NTCP2 payload cap.
+     * <p>Whether a secondary message fits within the preferred NTCP2 payload cap.
      * <p>The cap keeps frames near the preferred 5 KB working size instead of
      * filling the whole 16 KB buffer, so a trailing message is added only while
      * the accumulated frame size (MAC plus already-packed blocks) stays under
@@ -1184,7 +1185,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether an unsolicited datetime block may be packed into the frame.
+     * <p>Whether an unsolicited datetime block may be packed into the frame.
      * <p>Scheduled by {@link #_nextMetaTime}; the block is a 2-byte type, 2-byte
      * length and 4-byte datetime, and is only added while the frame still fits in
      * the full 16 KB buffer after its 3-byte block header.
@@ -1201,7 +1202,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether an unsolicited RouterInfo block may be attempted.
+     * <p>Whether an unsolicited RouterInfo block may be attempted.
      * <p>Scheduled by {@link #_nextInfoTime}; the heuristic estimate of 1024 bytes
      * is only a first gate - the block is discarded and retried later if its real
      * size does not fit (see {@link #canFitRouterInfoBlock}).
@@ -1218,7 +1219,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the serialized RouterInfo block actually fits in the frame.
+     * <p>Whether the serialized RouterInfo block actually fits in the frame.
      * <p>This is the authoritative check after the 1024-byte estimate in
      * {@link #canSendRouterInfoBlock}.
      *
@@ -1232,7 +1233,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether a received NTCP2 frame length is sane.
+     * <p>Whether a received NTCP2 frame length is sane.
      * <p>A frame always carries a 16-byte MAC at minimum; anything shorter is
      * definitely corrupt and the connection is torn down rather than buffered.
      *
@@ -1245,7 +1246,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The payload length of a data-phase frame: the announced frame length minus
+     * <p>The payload length of a data-phase frame: the announced frame length minus
      * the trailing 16-byte AEAD MAC.
      *
      * @param framelen the full frame length, including the MAC
@@ -1257,7 +1258,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the outbound queue is too backlogged to accept new messages.
+     * <p>Whether the outbound queue is too backlogged to accept new messages.
      * <p>There is a 15 second grace period right after connection establishment so
      * messages queued for a brand-new connection are not refused, then the decision
      * is delegated to the bandwidth limiter's backlog flag.
@@ -1272,7 +1273,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether a received RouterInfo's hash identifies the peer we are talking to.
+     * <p>Whether a received RouterInfo's hash identifies the peer we are talking to.
      *
      * @param h the hash of the received RouterInfo
      * @param peerHash the hash of the remote peer of this connection
@@ -1284,7 +1285,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether a received RouterInfo's hash identifies us.
+     * <p>Whether a received RouterInfo's hash identifies us.
      *
      * @param h the hash of the received RouterInfo
      * @param ourHash our own router hash
@@ -1296,7 +1297,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether a RouterInfo we just stored is strictly newer than whatever was
+     * <p>Whether a RouterInfo we just stored is strictly newer than whatever was
      * stored before (or there was no previous copy, so the store is new).
      * copy claims a later publication time.
      * <p>Used on the flood path in {@link NTCP2Payload.PayloadCallback#gotRI}.
@@ -1311,7 +1312,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the whole frame can be decrypted in place, bypassing the scratch
+     * <p>Whether the whole frame can be decrypted in place, bypassing the scratch
      * buffer.
      * <p>Requires being at a frame boundary ({@code received == 0}) with the full
      * announced frame already present in the pumper's buffer, so the ciphertext
@@ -1328,7 +1329,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the buffered (split-frame) read path needs a fresh destination
+     * <p>Whether the buffered (split-frame) read path needs a fresh destination
      * buffer for the announced frame.
      * <p>Only at a frame boundary with no existing buffer large enough does the
      * read state allocate. Otherwise the partially filled buffer is reused.
@@ -1344,7 +1345,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Prepare the next I2NP message for transmission.  This should be run from
+     * <p>Prepare the next I2NP message for transmission.  This should be run from
      * the Writer thread pool.
      * <p>
      * Caller must synchronize on _writeLock.
@@ -1451,7 +1452,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * NTCP2 only.
+     * <p>NTCP2 only.
      *
      * @param dataSize the total size of the data we are sending
      * @param availForPad the available size for padding, not including padding block header,
@@ -1492,7 +1493,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * NTCP2 only.
+     * <p>NTCP2 only.
      *
      * @param shouldFlood whether to flood the router info
      * @since 0.9.36, pkg private since 0.9.55 for EventPumper
@@ -1505,7 +1506,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * NTCP2 only.
+     * <p>NTCP2 only.
      *
      * @param ri the router info to send to this peer
      * @param shouldFlood whether to flood the router info
@@ -1544,7 +1545,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * NTCP2.
+     * <p>NTCP2.
      * For NTCP2, sends termination and then closes the connection after a brief delay.
      *
      * @since 0.9.36
@@ -1563,7 +1564,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * NTCP2 only. Also closes the connection after a brief delay.
+     * <p>NTCP2 only. Also closes the connection after a brief delay.
      *
      * @param reason the termination reason code, one of the REASON_* constants
      * @param validFramesRcvd how many valid frames were received, reported to the peer
@@ -1610,7 +1611,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * This constructs the payload from the blocks, using the
+     * <p>This constructs the payload from the blocks, using the
      * tmp byte array, then encrypts the payload and
      * passes it to the pumper for writing.
      * <p>The frame bytes go into a fixed-size pooled buffer (see
@@ -1679,7 +1680,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Async callback after the outbound connection was completed (this should NOT block,
+     * <p>Async callback after the outbound connection was completed (this should NOT block,
      * as it occurs in the selector thread).
      */
     synchronized void outboundConnected() {
@@ -1702,7 +1703,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The FifoBandwidthLimiter.CompleteListener callback.
+     * <p>The FifoBandwidthLimiter.CompleteListener callback.
      * Does the delayed read.
      * <p>
      * Fires on the limiter thread when the throttled request completes, and
@@ -1711,7 +1712,7 @@ void noteEstablishmentRtt(int rttMs) {
      * read buffer is delivered or released exactly once across those racers.
      */
     private class InboundListener implements FIFOBandwidthLimiter.CompleteListener {
-        /** Runs when the limiter releases read bandwidth. */
+        /** <p>Runs when the limiter releases read bandwidth. */
         private InboundListener() {}
         @Override
         public void complete(FIFOBandwidthLimiter.Request req) {
@@ -1736,11 +1737,11 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The FifoBandwidthLimiter.CompleteListener callback.
+     * <p>The FifoBandwidthLimiter.CompleteListener callback.
      * Does the delayed write.
      */
     private class OutboundListener implements FIFOBandwidthLimiter.CompleteListener {
-        /** Runs when the limiter releases write bandwidth. */
+        /** <p>Runs when the limiter releases write bandwidth. */
         private OutboundListener() {}
         @Override
         public void complete(FIFOBandwidthLimiter.Request req) {
@@ -1755,7 +1756,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Hands off ownership of an in-flight read bandwidth request back to the
+     * <p>Hands off ownership of an in-flight read bandwidth request back to the
      * caller. Exactly one caller - the limiter thread when the request is
      * fully allocated, or the closing thread via abort() -&gt; notifyAllocation()
      * - receives true and thereby owns the request's attached read buffer;
@@ -1771,7 +1772,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Tracks an inbound bandwidth request.
+     * <p>Tracks an inbound bandwidth request.
      *
      * @param req the request to track
      */
@@ -1780,7 +1781,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Stops tracking an outbound bandwidth request.
+     * <p>Stops tracking an outbound bandwidth request.
      *
      * @param req the request to forget
      */
@@ -1789,7 +1790,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Tracks an outbound bandwidth request.
+     * <p>Tracks an outbound bandwidth request.
      *
      * @param req the request to track
      */
@@ -1798,7 +1799,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Call when there is data ready to write.
+     * <p>Call when there is data ready to write.
      * If we have bandwidth, calls write() which calls {@code EventPumnper.wantsWrite(}con).
      * If no bandwidth, calls {@link #queuedWrite}.
      *
@@ -1810,7 +1811,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Call when there is data ready to write.
+     * <p>Call when there is data ready to write.
      * If we have bandwidth, calls write() which calls {@code EventPumnper.wantsWrite(}con).
      * If no bandwidth, calls queuedWrite().
      *
@@ -1834,7 +1835,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * We have read the data in the buffer, but we can't process it locally yet,
+     * <p>We have read the data in the buffer, but we can't process it locally yet,
      * because we're choked by the bandwidth limiter.  Cache the contents of
      * the buffer (not copy) and register ourselves to be notified when the
      * contents have been fully allocated
@@ -1854,7 +1855,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Queue a buffer for writing once its bandwidth has been allocated, the
+     * <p>Queue a buffer for writing once its bandwidth has been allocated, the
      * outbound counterpart of
      * {@link #queuedRecv(ByteBuffer, FIFOBandwidthLimiter.Request)}.
      *
@@ -1868,7 +1869,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The contents of the buffer have been read and can be processed asap.
+     * <p>The contents of the buffer have been read and can be processed asap.
      * This should not block, and the NTCP connection now owns the buffer
      * to do with as it pleases BUT it should eventually copy out the data
      * and call {@link net.i2p.router.transport.ntcp.EventPumper#releaseBuf}.
@@ -1903,7 +1904,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Decide whether socket reads should stop because the queue of unread
+     * <p>Decide whether socket reads should stop because the queue of unread
      * buffers has reached the limit. Once paused, reads stay paused until the
      * queue drains, so a peer cannot push us back over the limit repeatedly.
      *
@@ -1917,7 +1918,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the read queue is full and the socket should stop being read
+     * <p>Whether the read queue is full and the socket should stop being read
      * until the queue has drained.
      *
      * @return true if reads are paused
@@ -1928,7 +1929,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The contents of the buffer have been encrypted / padded / etc and have
+     * <p>The contents of the buffer have been encrypted / padded / etc and have
      * been fully allocated for the bandwidth limiter.
      * <p>
      * Only enqueues the buffer and registers write interest. The socket write
@@ -1965,7 +1966,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Next read buffer, or null if none available.
+     * <p>Next read buffer, or null if none available.
      *
      * @return the next read buffer, or null
      */
@@ -1980,7 +1981,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Decide whether socket reads should start again after the read queue
+     * <p>Decide whether socket reads should start again after the read queue
      * paused them. Only the empty queue ends the pause, so a slow reader keeps
      * applying backpressure until it has caught up.
      *
@@ -1994,7 +1995,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Replaces getWriteBufCount().
+     * <p>Replaces getWriteBufCount().
      * Lock-free; backed by {@link ConcurrentLinkedQueue}, and only the pumper's drain
      * loop consumes. No synchronization required.
      *
@@ -2006,7 +2007,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Returns but does not remove the buffer.
+     * <p>Returns but does not remove the buffer.
      * Call removeWriteBuf() after write complete.
      * Lock-free; backed by ConcurrentLinkedQueue, and only the pumper's drain
      * loop consumes. No synchronization required.
@@ -2018,7 +2019,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Remove the buffer, which must be the current head of _writeBufs.
+     * <p>Remove the buffer, which must be the current head of _writeBufs.
      * Called only from the pumper's drain loop ({@link net.i2p.router.transport.ntcp.EventPumper#processWrite}).
      * Removal is O(1) via poll(): the single-writer drain guarantees the
      * buffer is at the head (producers only add, the pumper is the only
@@ -2079,34 +2080,34 @@ void noteEstablishmentRtt(int rttMs) {
         } // synchronized(_writeLock)
     }
 
-    /** Bytes received so far, guarded by _statLock. */
+    /** <p>Bytes received so far, guarded by _statLock. */
     private long _bytesReceived;
-    /** Bytes sent so far, guarded by _statLock. */
+    /** <p>Bytes sent so far, guarded by _statLock. */
     private long _bytesSent;
-    /** _bytesReceived when we last updated the rate. */
+    /** <p>_bytesReceived when we last updated the rate. */
     private long _lastBytesReceived;
-    /** _bytesSent when we last updated the rate. */
+    /** <p>_bytesSent when we last updated the rate. */
     private long _lastBytesSent;
-    /** Current send rate, in bytes per second. */
+    /** <p>Current send rate, in bytes per second. */
     private float _sendBps;
-    /** Current receive rate, in bytes per second. */
+    /** <p>Current receive rate, in bytes per second. */
     private float _recvBps;
 
     /**
-     * Current send rate in Bps.
+     * <p>Current send rate in Bps.
      *
      * @return the rate, in bytes per second
      */
     public float getSendRate() { synchronized(_statLock) { return _sendBps; } }
     /**
-     * Current receive rate in Bps.
+     * <p>Current receive rate in Bps.
      *
      * @return the rate, in bytes per second
      */
     public float getRecvRate() { synchronized(_statLock) { return _recvBps; } }
 
     /**
-     * Stats only for console.
+     * <p>Stats only for console.
      */
     private void updateStats() {
         synchronized(_statLock) {
@@ -2131,7 +2132,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Connection must be established!
+     * <p>Connection must be established!
      * <p>
      * The contents of the buffer include some fraction of one or more
      * encrypted and encoded I2NP messages.  Individual I2NP messages are
@@ -2157,7 +2158,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Handle a received timestamp, NTCP 1 or 2.
+     * <p>Handle a received timestamp, NTCP 1 or 2.
      * Caller must synch.
      *
      * @param ts his timestamp in seconds, NOT ms
@@ -2181,7 +2182,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Takes a read buffer from the cache.
+     * <p>Takes a read buffer from the cache.
      *
      * @return the buffer, zeroed
      */
@@ -2190,7 +2191,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Returns a read buffer to the cache.
+     * <p>Returns a read buffer to the cache.
      *
      * @param buf the buffer to return
      */
@@ -2198,18 +2199,18 @@ void noteEstablishmentRtt(int rttMs) {
         _dataReadBufs.release(buf, false);
     }
 
-    /** The current phase of reading from the socket. */
+    /** <p>The current phase of reading from the socket. */
     private interface ReadState {
         /**
-         * Feeds freshly read data to this state.
+         * <p>Feeds freshly read data to this state.
          *
          * @param buf the data read
          */
         public void receive(ByteBuffer buf);
-        /** Releases the buffers this state holds. */
+        /** <p>Releases the buffers this state holds. */
         public void destroy();
         /**
-         * Gives the valid frames read so far.
+         * <p>Gives the valid frames read so far.
          *
          * @return the frame count
          */
@@ -2217,7 +2218,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * How long a connection's ban/blocklist verdict stays cached, in ms.
+     * <p>How long a connection's ban/blocklist verdict stays cached, in ms.
      * <p>
      * isBanned() is called on every data-phase frame, and each call copies the
      * remote IP and binary-searches the blocklist's range array before it looks
@@ -2229,13 +2230,13 @@ void noteEstablishmentRtt(int rttMs) {
      */
     static final long BAN_RECHECK_MS = 5000;
 
-    /** Cached ban/blocklist verdict, valid until {@link #_nextBanCheck}. */
+    /** <p>Cached ban/blocklist verdict, valid until {@link #_nextBanCheck}. */
     private volatile boolean _banned;
-    /** Clock time after which the cached verdict is stale, in ms. */
+    /** <p>Clock time after which the cached verdict is stale, in ms. */
     private volatile long _nextBanCheck;
 
     /**
-     * Whether the cached ban/blocklist verdict has to be re-read.
+     * <p>Whether the cached ban/blocklist verdict has to be re-read.
      * <p>
      * Pure and static so the boundary can be pinned without a socket: the
      * deadline is inclusive, so a verdict cached at T is re-read at T + interval
@@ -2252,7 +2253,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Check if the peer is blocklisted or banned.
+     * <p>Check if the peer is blocklisted or banned.
      * If so, log and close the connection.
      * <p>
      * The answer is cached for {@link #BAN_RECHECK_MS}, so a caller on a frame
@@ -2301,7 +2302,7 @@ void noteEstablishmentRtt(int rttMs) {
 
 
     /**
-     * We are Alice. NTCP2 only.
+     * <p>We are Alice. NTCP2 only.
      * <p>
      * Caller MUST call recvEncryptedI2NP() after, for any remaining bytes in receive buffer.
      *
@@ -2328,7 +2329,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * We are Bob. NTCP2 only.
+     * <p>We are Bob. NTCP2 only.
      * <p>
      * Caller MUST call recvEncryptedI2NP() after, for any remaining bytes in receive buffer.
      *
@@ -2367,7 +2368,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * We are Bob. NTCP2 only.
+     * <p>We are Bob. NTCP2 only.
      * This is only for invalid payload received in message 3. We send a termination and close.
      * There will be no receiving.
      *
@@ -2393,7 +2394,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * We are Alice or Bob. NTCP2 only.
+     * <p>We are Alice or Bob. NTCP2 only.
      *
      * @param sender use to send
      * @param receiver use to receive
@@ -2426,36 +2427,36 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Read the encrypted message
+     * <p>Read the encrypted message
      * <p>
      * Call all methods from synchronized parent method.
      *
      * @since 0.9.36
      */
     private class NTCP2ReadState implements ReadState, NTCP2Payload.PayloadCallback {
-        /** Scratch buffer for the encrypted frame length. */
+        /** <p>Scratch buffer for the encrypted frame length. */
         private final byte[] _recvLen = new byte[2];
-        /** First SipHash ratchet key for inbound data. */
+        /** <p>First SipHash ratchet key for inbound data. */
         private final long _sipk1;
-        /** Second SipHash ratchet key for inbound data. */
+        /** <p>Second SipHash ratchet key for inbound data. */
         private final long _sipk2;
-        /** The SipHash ratchet IV, as a byte array. */
+        /** <p>The SipHash ratchet IV, as a byte array. */
         private final byte[] _sipIV = new byte[SIP_IV_LENGTH];
-        /** Cipher state for inbound data. */
+        /** <p>Cipher state for inbound data. */
         private final CipherState _rcvr;
-        /** Size of the next frame, valid only once _received is non-negative. */
+        /** <p>Size of the next frame, valid only once _received is non-negative. */
         private int _framelen;
-        /** Bytes received of the current frame, -2 until the length is known. */
+        /** <p>Bytes received of the current frame, -2 until the length is known. */
         private int _received = -2;
-        /** Buffer holding the frame being read. */
+        /** <p>Buffer holding the frame being read. */
         private ByteArray _dataBuf;
-        /** Valid frames received in this data phase. */
+        /** <p>Valid frames received in this data phase. */
         private int _frameCount;
-        /** True once a termination block was seen, logging only. */
+        /** <p>True once a termination block was seen, logging only. */
         private boolean _terminated;
 
         /**
-         * NTCP2 read state initialized from the given key data.
+         * <p>NTCP2 read state initialized from the given key data.
          *
          * @param rcvr the cipher state receiving the data
          * @param keyData using first 24 bytes
@@ -2550,7 +2551,7 @@ void noteEstablishmentRtt(int rttMs) {
         }
 
         /**
-         * Allocate the scratch buffer for the announced frame on the buffered
+         * <p>Allocate the scratch buffer for the announced frame on the buffered
          * (split-frame) read path.
          * <p>A pooled 16 KB buffer is used for regular frames; oversized frames get
          * a one-off allocation since the pool only holds the fixed 16 KB class and
@@ -2574,7 +2575,7 @@ void noteEstablishmentRtt(int rttMs) {
         }
 
         /**
-         * Decrypts in place.
+         * <p>Decrypts in place.
          * Length is _framelen
          * Side effects: Sets _received = -2, increments _frameCount and _blockCount if valid,
          * calls {@link #destroy()} and sets _terminated if termination block received or if invalid.
@@ -2613,7 +2614,7 @@ void noteEstablishmentRtt(int rttMs) {
         }
 
         /**
-         * Process the decrypted payload of the current frame, delivering each
+         * <p>Process the decrypted payload of the current frame, delivering each
          * block to the PayloadCallback.  Payload errors are logged but never
          * escalate to a connection close; only AEAD failures (handled by the
          * caller before this point) are fatal.
@@ -2777,7 +2778,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * After an AEAD failure, read a random number of bytes,
+     * <p>After an AEAD failure, read a random number of bytes,
      * with a brief timeout, and then fail.
      * This replaces _curReadState, so no more messages will be received.
      * <p>
@@ -2806,7 +2807,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * After an AEAD failure, read a random number of bytes,
+     * <p>After an AEAD failure, read a random number of bytes,
      * with a brief timeout, and then fail.
      * <p>
      * Call all methods from synchronized parent method.
@@ -2814,15 +2815,15 @@ void noteEstablishmentRtt(int rttMs) {
      * @since 0.9.36
      */
     private class NTCP2FailState extends SimpleTimer2.TimedEvent implements ReadState {
-        /** Bytes still to read in this handshake phase. */
+        /** <p>Bytes still to read in this handshake phase. */
         private final int _toRead;
-        /** Valid frames received before this phase. */
+        /** <p>Valid frames received before this phase. */
         private final int _validFramesRcvd;
-        /** Bytes read so far in this phase. */
+        /** <p>Bytes read so far in this phase. */
         private int _read;
 
         /**
-         * Read state for the NTCP2 failure message.
+         * <p>Read state for the NTCP2 failure message.
          *
          * @param toRead how much left to read
          * @param validFramesRcvd to be sent in termination message
@@ -2866,14 +2867,14 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Close after a brief timeout.
+     * <p>Close after a brief timeout.
      * Construct after sending termination.
      *
      * @since 0.9.36
      */
     private class DelayedCloser extends SimpleTimer2.TimedEvent {
 
-        /** Schedules itself. */
+        /** <p>Schedules itself. */
         public DelayedCloser() {
             super(_context.simpleTimer2());
             schedule(NTCP2_TERMINATION_CLOSE_DELAY);
@@ -2887,7 +2888,7 @@ void noteEstablishmentRtt(int rttMs) {
 
 
     /**
-     * Little endian.
+     * <p>Little endian.
      * Same as {@link net.i2p.data.DataHelper#fromLongLE(byte[], int, int)} called with
      * 8 bytes, but allows a negative result.
      *
@@ -2907,7 +2908,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Little endian.
+     * <p>Little endian.
      * Same as {@link net.i2p.data.DataHelper#toLongLE(byte[], int, int, long)} called
      * with 8 bytes, but allows a negative value.
      *
@@ -2924,7 +2925,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Whether the pumper has registered write interest.
+     * <p>Whether the pumper has registered write interest.
      *
      * @return true if write interest is pending
      */
@@ -2933,7 +2934,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Atomically updates the write-interest-pending flag.
+     * <p>Atomically updates the write-interest-pending flag.
      *
      * @param expected the flag value currently stored, compared against for equality
      * @param update the flag value to store if the comparison succeeds
@@ -2943,13 +2944,13 @@ void noteEstablishmentRtt(int rttMs) {
         return _writeInterestPending.compareAndSet(expected, update);
     }
 
-    /** Update last active time to now. */
+    /** <p>Update last active time to now. */
     public void updateLastActiveTime() {
         _lastActiveTime = System.currentTimeMillis();
     }
 
     /**
-     * Time of the last activity.
+     * <p>Time of the last activity.
      *
      * @return last active time
      */
@@ -2957,11 +2958,11 @@ void noteEstablishmentRtt(int rttMs) {
         return _lastActiveTime;
     }
 
-    /** The interest ops currently set on the selector key. */
+    /** <p>The interest ops currently set on the selector key. */
     private volatile int _currentInterestOps = 0;
 
     /**
-     * Check if the given interest op is not already set.
+     * <p>Check if the given interest op is not already set.
      *
      * @param ops the interest ops to check
      * @return true if the op is not already set
@@ -2971,7 +2972,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Update the cached interest ops.
+     * <p>Update the cached interest ops.
      *
      * @param ops the new interest ops
      */
@@ -2980,14 +2981,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * Compact one-line connection identifier for log output: direction,
-     * remote address, connection id and peer hash. No stats, no newlines.
-     *
-     * @return the identifier, never null
-     * @since 0.9.71+
-     */
-    /**
-     * The TERMINATION block's reason byte in words.  The log site keeps the
+     * <p>The TERMINATION block's reason byte in words.  The log site keeps the
      * number beside the words for grepping.  NTCP2 and SSU2 share the
      * termination-reason registry, so this wording matches the SSU2 map; it is
      * its own method here so the two transports stay independent packages.
@@ -3021,7 +3015,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * This connection as a fragment for a log line: direction, peer address,
+     * <p>This connection as a fragment for a log line: direction, peer address,
      * connection id and the remote peer's hash, so one row identifies one
      * session without naming a class.
      *
@@ -3033,7 +3027,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * The peer's address alone, for a line that is already about one frame on one
+     * <p>The peer's address alone, for a line that is already about one frame on one
      * connection and does not need the connection id or the peer hash to name it.
      *
      * @return "ip:port", or "null_channel" when the channel is already gone
@@ -3049,6 +3043,11 @@ void noteEstablishmentRtt(int rttMs) {
         return _remAddr.getHost() + ':' + _remAddr.getPort();
     }
 
+    /**
+     * <p>Connection identifier for log output: the direction, the address for
+     * that direction, and the peer's short hash. At DEBUG it adds the connection
+     * id and the traffic counters on continuation lines.
+     */
     @Override
     public String toString() {
         String fromIP;

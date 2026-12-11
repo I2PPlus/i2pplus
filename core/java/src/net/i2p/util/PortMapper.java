@@ -17,94 +17,94 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Map services to internal or external application ports
+ * <p>Map services to internal or external application ports
  * for this context. Not intended for the router's NTCP or SSU ports.
  *
  * @since 0.8.12
  */
 public class PortMapper {
-    /** Mapped ports, by tunnel name. */
+    /** <p>Mapped ports, by tunnel name. */
     private final ConcurrentHashMap<String, InetSocketAddress> _dir;
-    /** Names that get the eepsite port mapping. */
+    /** <p>Names that get the eepsite port mapping. */
     private final Set<String> _eepsites;
 
-    /** Property to prefer HTTPS. */
+    /** <p>Property to prefer HTTPS. */
     public static final String PROP_PREFER_HTTPS = "routerconsole.preferHTTPS";
 
-    /** Console service. */
+    /** <p>Console service. */
     public static final String SVC_CONSOLE = "console";
-    /** HTTPS console service. */
+    /** <p>HTTPS console service. */
     public static final String SVC_HTTPS_CONSOLE = "https_console";
-    /** HTTP proxy service. */
+    /** <p>HTTP proxy service. */
     public static final String SVC_HTTP_PROXY = "HTTP";
-    /** HTTPS proxy service. */
+    /** <p>HTTPS proxy service. */
     public static final String SVC_HTTPS_PROXY = "HTTPS";
-    /** Eepsite service. */
+    /** <p>Eepsite service. */
     public static final String SVC_EEPSITE = "eepsite";
 
     /**
-     * HTTPS eepsite service name.
+     * <p>HTTPS eepsite service name.
      *
      * @since 0.9.34
      */
     public static final String SVC_HTTPS_EEPSITE = "https_eepsite";
 
-    /** IRC service. */
+    /** <p>IRC service. */
     public static final String SVC_IRC = "irc";
-    /** SOCKS service. */
+    /** <p>SOCKS service. */
     public static final String SVC_SOCKS = "socks";
-    /** Tahoe-LAFS service. */
+    /** <p>Tahoe-LAFS service. */
     public static final String SVC_TAHOE = "tahoe-lafs";
-    /** SMTP service. */
+    /** <p>SMTP service. */
     public static final String SVC_SMTP = "SMTP";
-    /** POP3 service. */
+    /** <p>POP3 service. */
     public static final String SVC_POP = "POP3";
-    /** SAM service. */
+    /** <p>SAM service. */
     public static final String SVC_SAM = "SAM";
 
     /**
-     * SAM-UDP service name.
+     * <p>SAM-UDP service name.
      *
      * @since 0.9.24
      */
     public static final String SVC_SAM_UDP = "SAM-UDP";
 
     /**
-     * SAM-SSL service name.
+     * <p>SAM-SSL service name.
      *
      * @since 0.9.24
      */
     public static final String SVC_SAM_SSL = "SAM-SSL";
 
-    /** BOB service. */
+    /** <p>BOB service. */
     public static final String SVC_BOB = "BOB";
 
-    /** Not necessary, already in config? */
+    /** <p>Not necessary, already in config? */
     public static final String SVC_I2CP = "I2CP";
 
     /**
-     * I2CP-SSL service name.
+     * <p>I2CP-SSL service name.
      *
      * @since 0.9.23
      */
     public static final String SVC_I2CP_SSL = "I2CP-SSL";
 
     /**
-     * HTTP I2PControl service name.
+     * <p>HTTP I2PControl service name.
      *
      * @since 0.9.34
      */
     public static final String SVC_HTTP_I2PCONTROL = "http_i2pcontrol";
 
     /**
-     * HTTPS I2PControl service name.
+     * <p>HTTPS I2PControl service name.
      *
      * @since 0.9.34
      */
     public static final String SVC_HTTPS_I2PCONTROL = "https_i2pcontrol";
 
     /**
-     * To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
+     * <p>To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
      * For actual base URL, use {@link #getConsoleURL()}.
      *
      * @since 0.9.34
@@ -112,7 +112,7 @@ public class PortMapper {
     public static final String SVC_I2PSNARK = "i2psnark";
 
     /**
-     * To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
+     * <p>To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
      * For actual base URL, use getConsoleURL()
      * <p>
      * Note: This is only the webapp. Also requires TCG running to be useful.
@@ -123,7 +123,7 @@ public class PortMapper {
     public static final String SVC_I2PTUNNEL = "i2ptunnel";
 
     /**
-     * To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
+     * <p>To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
      * For actual base URL, use getConsoleURL().
      *
      * @since 0.9.34
@@ -131,7 +131,7 @@ public class PortMapper {
     public static final String SVC_IMAGEGEN = "imagegen";
 
     /**
-     * To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
+     * <p>To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
      * For actual base URL, use getConsoleURL().
      *
      * @since 0.9.34
@@ -139,7 +139,7 @@ public class PortMapper {
     public static final String SVC_SUSIDNS = "susidns";
 
     /**
-     * To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
+     * <p>To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
      * For actual base URL, use getConsoleURL().
      *
      * @since 0.9.34
@@ -147,7 +147,7 @@ public class PortMapper {
     public static final String SVC_SUSIMAIL = "susimail";
 
     /**
-     * To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
+     * <p>To indicate presence, alternative to {@code WebAppStarter.isWebappRunning()}.
      * For actual base URL, use getConsoleURL().
      *
      * @since 0.9.39
@@ -155,28 +155,28 @@ public class PortMapper {
     public static final String SVC_JSONRPC = "jsonrpc";
 
     /**
-     * Default HTTP console port.
+     * <p>Default HTTP console port.
      *
      * @since 0.9.34
      */
     public static final int DEFAULT_CONSOLE_PORT = 7657;
 
     /**
-     * Default HTTPS console port.
+     * <p>Default HTTPS console port.
      *
      * @since 0.9.34
      */
     public static final int DEFAULT_HTTPS_CONSOLE_PORT = 7667;
 
     /**
-     * Default host for local services.
+     * <p>Default host for local services.
      *
      * @since 0.9.34
      */
     public static final String DEFAULT_HOST = "127.0.0.1";
 
     /**
-     * Create a port mapper.
+     * <p>Create a port mapper.
      *
      * @param context unused for now
      */
@@ -186,7 +186,7 @@ public class PortMapper {
     }
 
     /**
-     * Add the service.
+     * <p>Add the service.
      *
      * @param service the service name
      * @param port &gt; 0
@@ -197,7 +197,7 @@ public class PortMapper {
     }
 
     /**
-     * Add the service.
+     * <p>Add the service.
      * If service is SVC_EEPSITE or SVC_HTTPS_EEPSITE,
      * the URL will be included in {@link #getEepsites()}.
      *
@@ -215,7 +215,7 @@ public class PortMapper {
     }
 
     /**
-     * Is the service registered?
+     * <p>Is the service registered?
      *
      * @param service the service name
      * @return true if registered
@@ -226,7 +226,7 @@ public class PortMapper {
     }
 
     /**
-     * Remove the service.
+     * <p>Remove the service.
      *
      * @param service the service name
      */
@@ -235,7 +235,7 @@ public class PortMapper {
     }
 
     /**
-     * Remove the service,
+     * <p>Remove the service,
      * only if it is registered with the supplied port.
      * If service is SVC_EEPSITE or SVC_HTTPS_EEPSITE,
      * the URL will be removed from getEepsites().
@@ -256,7 +256,7 @@ public class PortMapper {
     }
 
     /**
-     * The registered port for a service.
+     * <p>The registered port for a service.
      *
      * @param service the service name
      * @return -1 if not registered
@@ -267,7 +267,7 @@ public class PortMapper {
     }
 
     /**
-     * The registered port for a service.
+     * <p>The registered port for a service.
      *
      * @param service the service name
      * @param def value to return when the service is unregistered
@@ -280,7 +280,7 @@ public class PortMapper {
     }
 
     /**
-     * The registered host for a service.
+     * <p>The registered host for a service.
      * Will return "127.0.0.1" if the service was registered without a host.
      *
      * @param service the registered service name to look up
@@ -295,7 +295,7 @@ public class PortMapper {
     }
 
     /**
-     * The actual host for a service.
+     * <p>The actual host for a service.
      * Will return "127.0.0.1" if the service was registered without a host.
      * If the service was registered with the host "0.0.0.0", "::", or "0:0:0:0:0:0:0:0",
      * it will return a public IP if we have one,
@@ -314,7 +314,7 @@ public class PortMapper {
     }
 
     /**
-     * Like the public convertWildcard above, for the case where the caller
+     * <p>Like the public convertWildcard above, for the case where the caller
      * already knows there is more than one address.
      *
      * @param ip the address to convert
@@ -360,7 +360,7 @@ public class PortMapper {
     }
 
     /**
-     * If PROP_PREFER_HTTPS is true or unset,
+     * <p>If PROP_PREFER_HTTPS is true or unset,
      * return https URL unless console is http only. Default https://127.0.0.1:7667/
      * If PROP_PREFER_HTTPS is set to false,
      * return http URL unless console is https only. Default http://127.0.0.1:7657/
@@ -373,7 +373,7 @@ public class PortMapper {
     }
 
     /**
-     * If preferHTTPS is true,
+     * <p>If preferHTTPS is true,
      * return https URL unless console is http only. Default https://127.0.0.1:7667/
      * If preferHTTPS is false,
      * return http URL unless console is https only. Default http://127.0.0.1:7657/
@@ -388,7 +388,7 @@ public class PortMapper {
     }
 
     /**
-     * The console URL, https if the console is https only.
+     * <p>The console URL, https if the console is https only.
      *
      * @return http URL unless console is https only. Default http://127.0.0.1:7657/
      */
@@ -409,7 +409,7 @@ public class PortMapper {
     }
 
     /**
-     * The console URL, http if the console is http only.
+     * <p>The console URL, http if the console is http only.
      *
      * @return https URL unless console is http only. Default http://127.0.0.1:7657/
      * @since 0.9.34
@@ -431,7 +431,7 @@ public class PortMapper {
     }
 
     /**
-     * Eepsite URLs configured in this port mapper.
+     * <p>Eepsite URLs configured in this port mapper.
      *
      * @return unsorted, non-empty, or null if none
      * @since 0.9.50
@@ -442,7 +442,7 @@ public class PortMapper {
     }
 
     /**
-     * Control URL for the mapped service.
+     * <p>Control URL for the mapped service.
      *
      * @param svc the service name, https:// is used only for the HTTPS eepsite
      * @param host the bound host, wildcards become 127.0.0.1 and IPv6 hosts get brackets
@@ -462,14 +462,7 @@ public class PortMapper {
     }
 
     /**
-     * For debugging only.
-     *
-     * @param out the writer to render the debug table to
-     * @throws IOException if the writer rejects any of the table's write calls
-     * @since 0.9.20
-     */
-    /**
-     * Snapshot of the service names registered for port forwarding with their
+     * <p>Snapshot of the service names registered for port forwarding with their
      * bound addresses, for the consolidated debug view.
      *
      * @return a copy of the map of service name to address, never null
@@ -478,7 +471,7 @@ public class PortMapper {
     public Map<String, InetSocketAddress> getForwardedServices() {return new HashMap<>(_dir);}
 
     /**
-     * Snapshot of the eepsite URLs registered with the port mapper.
+     * <p>Snapshot of the eepsite URLs registered with the port mapper.
      *
      * @return a copy of the set of URLs, never null
      * @since 0.9.71
@@ -486,7 +479,7 @@ public class PortMapper {
     public Set<String> getEepsites() {return new HashSet<>(_eepsites);}
 
     /**
-     * Render a bind address the way the status tables show it: a wildcard
+     * <p>Render a bind address the way the status tables show it: a wildcard
      * becomes the router's display address or the default host.
      *
      * @param ip bound address, may be a wildcard
@@ -496,7 +489,7 @@ public class PortMapper {
     public static String displayHost(String ip) {return convertWildcard(ip, DEFAULT_HOST);}
 
     /**
-     * Table of registered services with host and port, plus eepsites.
+     * <p>Table of registered services with host and port, plus eepsites.
      *
      * @param out writer to write HTML output to
      * @throws IOException if writing to output fails

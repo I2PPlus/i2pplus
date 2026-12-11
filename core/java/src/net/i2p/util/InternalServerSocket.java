@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * A simple in-JVM ServerSocket using Piped Streams.
+ * <p>A simple in-JVM ServerSocket using Piped Streams.
  * We use port numbers just like regular sockets.
  * Can only be connected by {@link InternalSocket}.
  * <p>
@@ -30,20 +30,20 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class InternalServerSocket extends ServerSocket {
-    /** The open sockets, by port. */
+    /** <p>The open sockets, by port. */
     private static final ConcurrentHashMap<Integer, InternalServerSocket> _sockets =
             new ConcurrentHashMap<>(4);
-    /** Connections waiting to be accepted. */
+    /** <p>Connections waiting to be accepted. */
     private final BlockingQueue<InternalSocket> _acceptQueue;
-    /** The port being listened on. */
+    /** <p>The port being listened on. */
     private final Integer _port;
-    /** Name shown in the logs for this socket. */
+    /** <p>Name shown in the logs for this socket. */
     private final String _label;
-    /** False once the socket is closed. */
+    /** <p>False once the socket is closed. */
     private volatile boolean _running;
 
     /**
-     * Claim an internal port for this router. The claim is tracked in a static map,
+     * <p>Claim an internal port for this router. The claim is tracked in a static map,
      * so the same port cannot be taken twice even across routers in one JVM.
      *
      * @param port &gt; 0
@@ -54,7 +54,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * Claim an internal port, naming the service that holds it so debug views
+     * <p>Claim an internal port, naming the service that holds it so debug views
      * can show what listens there instead of a bare port number.
      *
      * @param port &gt; 0
@@ -108,7 +108,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * This is how the client connects.
+     * <p>This is how the client connects.
      *
      * @param port &gt; 0
      * @param clientSock the client socket to wire the paired piped streams onto
@@ -127,7 +127,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * Hands a new connection to the accept queue.
+     * <p>Hands a new connection to the accept queue.
      *
      * @param sock the connection to queue
      * @throws IOException if the socket is closed
@@ -144,7 +144,7 @@ public class InternalServerSocket extends ServerSocket {
         return _port.intValue();
     }
 
-    /** Unsupported, ignored. */
+    /** <p>Unsupported, ignored. */
     @Override
     public void setSoTimeout(int timeout) {
         // TODO
@@ -155,7 +155,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * Returns null as of 0.9.33, prior to that threw IllegalArgumentException.
+     * <p>Returns null as of 0.9.33, prior to that threw IllegalArgumentException.
      * @return null, as this socket does not wrap a channel
      */
     @Override
@@ -164,7 +164,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * Returns true as of 0.9.33, prior to that threw IllegalArgumentException.
+     * <p>Returns true as of 0.9.33, prior to that threw IllegalArgumentException.
      * @return always true, as the socket is listening from construction
      */
     @Override
@@ -173,7 +173,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * Supported as of 0.9.33, prior to that threw IllegalArgumentException.
+     * <p>Supported as of 0.9.33, prior to that threw IllegalArgumentException.
      * @return true once {@link #close} has run, false while still listening
      */
     @Override
@@ -182,14 +182,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * For debugging only.
-     *
-     * @param out the writer to render the table of open ports into
-     * @throws IOException if the writer rejects the HTML fragment
-     * @since 0.9.33
-     */
-    /**
-     * The service name given at construction, if any.
+     * <p>The service name given at construction, if any.
      *
      * @return the label, or null for an unlabelled socket
      * @since 0.9.71
@@ -197,7 +190,7 @@ public class InternalServerSocket extends ServerSocket {
     public String getLabel() {return _label;}
 
     /**
-     * All currently claimed internal ports with their optional service labels.
+     * <p>All currently claimed internal ports with their optional service labels.
      *
      * @return a copy of the map of port to label (null value for unlabelled sockets), never null
      * @since 0.9.71
@@ -211,7 +204,7 @@ public class InternalServerSocket extends ServerSocket {
     }
 
     /**
-     * Table of the ports currently claimed by internal server sockets.
+     * <p>Table of the ports currently claimed by internal server sockets.
      *
      * @param out writer to write HTML output to
      * @throws IOException if writing to output fails

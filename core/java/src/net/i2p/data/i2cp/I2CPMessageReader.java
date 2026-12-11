@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * The I2CPMessageReader reads an InputStream (using
+ * <p>The I2CPMessageReader reads an InputStream (using
  * {@link I2CPMessageHandler I2CPMessageHandler}) and passes out events to a registered
  * listener, where events are either messages being received, exceptions being
  * thrown, or the connection being closed.  Applications should use this rather
@@ -26,29 +26,29 @@ import java.io.InputStream;
  */
 @SuppressWarnings("PMD.CloseResource")
 public class I2CPMessageReader {
-    /** Stream the messages are read from. */
+    /** <p>Stream the messages are read from. */
     private InputStream _stream;
     /**
-     * Listener notified of incoming messages, read errors and disconnects.
+     * <p>Listener notified of incoming messages, read errors and disconnects.
      */
     protected I2CPMessageEventListener _listener;
     /**
-     * Runnable doing the reading, owned by the reader thread.
+     * <p>Runnable doing the reading, owned by the reader thread.
      */
     protected I2CPMessageReaderRunner _reader;
     /**
-     * Thread running the read loop.
+     * <p>Thread running the read loop.
      */
     protected Thread _readerThread;
 
     /**
-     * Source of the unique suffix each reader thread name carries.
+     * <p>Source of the unique suffix each reader thread name carries, with the
+     * numbers harvested back when a reader thread finishes.
      */
-    /** The reader thread numbers, harvested back when a reader thread finishes. */
     protected static final ThreadNames.Pool _readerNames = new ThreadNames.Pool();
 
     /**
-     * I2CPMessageReader.
+     * <p>I2CPMessageReader.
      *
      * @param stream the stream to read length-prefixed I2CP messages from
      * @param lsnr the listener notified of messages, errors and disconnects
@@ -61,7 +61,7 @@ public class I2CPMessageReader {
     }
 
     /**
-     * For internal extension only. No stream.
+     * <p>For internal extension only. No stream.
      *
      * @param lsnr the listener to notify of messages, errors and disconnects
      * @since 0.8.3
@@ -71,7 +71,7 @@ public class I2CPMessageReader {
     }
 
     /**
-     * Listener for message events.
+     * <p>Listener for message events.
      *
      * @param lsnr the listener to notify of messages, errors and disconnects
      */
@@ -80,7 +80,7 @@ public class I2CPMessageReader {
     }
 
     /**
-     * Current message event listener.
+     * <p>Current message event listener.
      * @return the listener passed to the constructor or {@link #setListener}, notified of
      *         messages, errors and disconnects read from the stream
      */
@@ -89,7 +89,7 @@ public class I2CPMessageReader {
     }
 
     /**
-     * Instruct the reader to begin reading messages off the stream.
+     * <p>Instruct the reader to begin reading messages off the stream.
      *
      */
     public void startReading() {
@@ -97,19 +97,19 @@ public class I2CPMessageReader {
     }
 
     /**
-     * Cancel reading.
+     * <p>Cancel reading.
      */
     public void stopReading() {
         _reader.cancelRunner();
     }
 
     /**
-     * Defines the different events the reader produces while reading the stream.
+     * <p>Defines the different events the reader produces while reading the stream.
      *
      */
     public static interface I2CPMessageEventListener {
         /**
-         * Notify the listener that a message has been received from the given
+         * <p>Notify the listener that a message has been received from the given
          * reader.
          *
          * @param reader I2CPMessageReader to notify
@@ -118,7 +118,7 @@ public class I2CPMessageReader {
         public void messageReceived(I2CPMessageReader reader, I2CPMessage message);
 
         /**
-         * Notify the listener that an exception was thrown while reading from the given
+         * <p>Notify the listener that an exception was thrown while reading from the given
          * reader. For most errors, {@link #disconnected} will also be called, as of 0.9.41.
          *
          * @param reader I2CPMessageReader to notify
@@ -127,7 +127,7 @@ public class I2CPMessageReader {
         public void readError(I2CPMessageReader reader, Exception error);
 
         /**
-         * Notify the listener that the stream this reader was reading was
+         * <p>Notify the listener that the stream this reader was reading was
          * closed. For most errors, {@link #readError} will be called first, as of 0.9.41.
          *
          * @param reader I2CPMessageReader to notify
@@ -136,40 +136,40 @@ public class I2CPMessageReader {
     }
 
     /**
-     * I2CPMessageReaderRunner.
+     * <p>I2CPMessageReaderRunner.
      */
     protected class I2CPMessageReaderRunner implements Runnable {
         /**
-         * Whether the read loop should keep reading.
+         * <p>Whether the read loop should keep reading.
          */
         protected volatile boolean _doRun;
         /**
-         * Whether the reader thread should stay alive past the last message.
+         * <p>Whether the reader thread should stay alive past the last message.
          */
         protected volatile boolean _stayAlive;
-        /** Logger for this class. */
+        /** <p>Logger for this class. */
         private final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(I2CPMessageReader.class);
 
         /**
-         * I2CPMessageReaderRunner.
+         * <p>I2CPMessageReaderRunner.
          */
         public I2CPMessageReaderRunner() {
             _doRun = true;
             _stayAlive = true;
         }
 
-        /** Pause the reader loop. */
+        /** <p>Pause the reader loop. */
         public void pauseRunner() {
             _doRun = false;
         }
 
-        /** Resume the reader loop. */
+        /** <p>Resume the reader loop. */
         public void resumeRunner() {
             _doRun = true;
         }
 
         /**
-         * Cancel the message reading loop and close the stream.
+         * <p>Cancel the message reading loop and close the stream.
          */
         public void cancelRunner() {
             _doRun = false;
@@ -186,7 +186,7 @@ public class I2CPMessageReader {
         }
 
         /**
-         * Run the message reading loop.
+         * <p>Run the message reading loop.
          */
         @Override
         public void run() {
@@ -201,7 +201,7 @@ public class I2CPMessageReader {
         }
 
         /**
-         * Called by run().
+         * <p>Called by run().
          *
          * @since 0.9.21
          */

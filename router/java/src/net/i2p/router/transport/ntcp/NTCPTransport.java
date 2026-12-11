@@ -59,7 +59,7 @@ import net.i2p.util.OrderedProperties;
 import net.i2p.util.VersionComparator;
 
 /**
- * Non-blocking TCP (NTCP) transport implementation for I2P.
+ * <p>Non-blocking TCP (NTCP) transport implementation for I2P.
  * <p>
  * This class provides the primary TCP-based transport for I2P
  * communication using Java NIO for non-blocking I/O operations.
@@ -99,164 +99,164 @@ import net.i2p.util.VersionComparator;
 public class NTCPTransport extends TransportImpl {
 
     /**
-     * Stat name for an outbound send NTCP gave up on because the peer publishes
+     * <p>Stat name for an outbound send NTCP gave up on because the peer publishes
      * no usable NTCP address - the bid found no transport that could reach it,
      * so the message was failed and the peer marked unreachable.
      */
     static final String STAT_NO_BID_NO_ADDRESS = "ntcp.noBidNoAddress";
 
-    /** Logger for NTCP connections. */
+    /** <p>Logger for NTCP connections. */
     private final Log _log;
-    /** Records why routers were banned. */
+    /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** Peer selection bid for fast peers. */
+    /** <p>Peer selection bid for fast peers. */
     private final SharedBid _fastBid;
-    /** Peer selection bid for slow peers. */
+    /** <p>Peer selection bid for slow peers. */
     private final SharedBid _slowBid;
-    /** Bid raising the cost of slow peers. */
+    /** <p>Bid raising the cost of slow peers. */
     private final SharedBid _slowCostBid;
-    /** Save some conns for inbound. */
+    /** <p>Save some conns for inbound. */
     private final SharedBid _nearCapacityBid;
-    /** Bid raising costs when near capacity. */
+    /** <p>Bid raising costs when near capacity. */
     private final SharedBid _nearCapacityCostBid;
-    /** Bid for peers with transient failures. */
+    /** <p>Bid for peers with transient failures. */
     private final SharedBid _transientFail;
-    /** Lock for the connection maps. */
+    /** <p>Lock for the connection maps. */
     private final Object _conLock;
-    /** Open connections, by peer hash. */
+    /** <p>Open connections, by peer hash. */
     private final ConcurrentHashMap<Hash, NTCPConnection> _conByIdent;
-    /** NIO event pumper for the connections. */
+    /** <p>NIO event pumper for the connections. */
     private final EventPumper _pumper;
-    /** The accept and connect thread. */
+    /** <p>The accept and connect thread. */
     private final Reader _reader;
-    /** The write thread, null until started. */
+    /** <p>The write thread, null until started. */
     private Writer _writer;
-    /** SSU port advertised in NTCP2 handshakes. */
+    /** <p>SSU port advertised in NTCP2 handshakes. */
     private int _ssuPort;
     /**
-     * Bound listening endpoints. All entries MUST be resolved InetSocketAddress
+     * <p>Bound listening endpoints. All entries MUST be resolved InetSocketAddress
      * instances (created via port-only or InetAddress constructors), NOT unresolved
      * hostname-based addresses. {@link java.net.InetSocketAddress#equals} returns false when
      * comparing resolved vs. unresolved, so contains() checks would silently fail
      * on unresolved entries.
      */
     private final Set<InetSocketAddress> _endpoints;
-    /** The network id we communicate on. */
+    /** <p>The network id we communicate on. */
     private final int _networkID;
 
     /**
-     * List of NTCPConnection of connections not yet established that we
+     * <p>List of NTCPConnection of connections not yet established that we
      * want to remove on establishment or close on timeout.
      */
     private final Set<NTCPConnection> _establishing;
-    /** "bloom filter". */
+    /** <p>"bloom filter". */
     private final DecayingBloomFilter _replayFilter;
 
     /**
-     * Do we have a public IPv6 address?
+     * <p>Do we have a public IPv6 address?
      */
     private boolean _haveIPv6Address;
-    /** When the last inbound IPv4 connection arrived. */
+    /** <p>When the last inbound IPv4 connection arrived. */
     private long _lastInboundIPv4;
-    /** When the last inbound IPv6 connection arrived. */
+    /** <p>When the last inbound IPv6 connection arrived. */
     private long _lastInboundIPv6;
 
     /**
-     * Config key for an explicitly configured hostname the NTCP transport advertises.
+     * <p>Config key for an explicitly configured hostname the NTCP transport advertises.
      * The SSU equivalent is {@code i2np.udp.host}, not hostname.
      * Value sourced from {@link Transport#PROP_I2NP_NTCP_HOSTNAME}.
      */
     public static final String PROP_I2NP_NTCP_HOSTNAME = Transport.PROP_I2NP_NTCP_HOSTNAME;
     /**
-     * Config key for the port the NTCP transport listens for inbound connections on.
+     * <p>Config key for the port the NTCP transport listens for inbound connections on.
      * Value sourced from {@link Transport#PROP_I2NP_NTCP_PORT}.
      */
     public static final String PROP_I2NP_NTCP_PORT = Transport.PROP_I2NP_NTCP_PORT;
     /**
-     * Config key controlling whether NTCP may auto-update its advertised port
+     * <p>Config key controlling whether NTCP may auto-update its advertised port
      * based on peer feedback.
      * Value sourced from {@link Transport#PROP_I2NP_NTCP_AUTO_PORT}.
      */
     public static final String PROP_I2NP_NTCP_AUTO_PORT = Transport.PROP_I2NP_NTCP_AUTO_PORT;
     /**
-     * Config key controlling whether NTCP may auto-update its advertised IP
+     * <p>Config key controlling whether NTCP may auto-update its advertised IP
      * based on peer feedback.
      * Value sourced from {@link Transport#PROP_I2NP_NTCP_AUTO_IP}.
      */
     public static final String PROP_I2NP_NTCP_AUTO_IP = Transport.PROP_I2NP_NTCP_AUTO_IP;
-    /** Default peer selection cost for NTCP. */
+    /** <p>Default peer selection cost for NTCP. */
     private static final int DEFAULT_COST = 10;
-    /** Peer selection cost for outbound NTCP2. */
+    /** <p>Peer selection cost for outbound NTCP2. */
     private static final int NTCP2_OUTBOUND_COST = 14;
 
-    /** This is rarely if ever used, default is to bind to wildcard address. */
+    /** <p>This is rarely if ever used, default is to bind to wildcard address. */
     public static final String PROP_BIND_INTERFACE = "i2np.ntcp.bindInterface";
 
-    /** Closes connections after their writes finish. */
+    /** <p>Closes connections after their writes finish. */
     private final NTCPSendFinisher _finisher;
-    /** Factory for the NTCP2 ephemeral key pairs. */
+    /** <p>Factory for the NTCP2 ephemeral key pairs. */
     private final X25519KeyFactory _xdhFactory;
-    /** When a bad clock skew was last logged. */
+    /** <p>When a bad clock skew was last logged. */
     private long _lastBadSkew;
-    /** Rate stat periods for the connection statistics. */
+    /** <p>Rate stat periods for the connection statistics. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
-    /** Disconnect reasons with repetitive log suppression. */
+    /** <p>Disconnect reasons with repetitive log suppression. */
     private static final Set<String> SUPPRESSION_PATTERNS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
         "Old and slow",
         "RouterInfo store fail"
     )));
 
     /**
-     * RI sigtypes supported in 0.9.16.
+     * <p>RI sigtypes supported in 0.9.16.
      */
     public static final String MIN_SIGTYPE_VERSION = "0.9.16";
 
     /**
-     * Style identifier for the NTCP transport.
+     * <p>Style identifier for the NTCP transport.
      * Value sourced from {@link Transport#STYLE_NTCP}.
      */
     public static final String STYLE = Transport.STYLE_NTCP;
     /**
-     * Style identifier for the NTCP2 protocol variant.
+     * <p>Style identifier for the NTCP2 protocol variant.
      * Value sourced from {@link Transport#STYLE_NTCP2}.
      */
     public static final String STYLE2 = Transport.STYLE_NTCP2;
-    /** NTCP2 protocol version. */
+    /** <p>NTCP2 protocol version. */
     static final int NTCP2_INT_VERSION = 2;
-    /** "2". */
+    /** <p>"2". */
     static final String NTCP2_VERSION = Integer.toString(NTCP2_INT_VERSION);
-    /** "2,". */
+    /** <p>"2,". */
     static final String NTCP2_VERSION_ALT = NTCP2_VERSION + ',';
-    /** 0 to disable, or 3/4/5 for enctypes 5/6/7. */
+    /** <p>0 to disable, or 3/4/5 for enctypes 5/6/7. */
     static final int PQ_INT_VERSION = 4;
-    /** PQ protocol version string. */
+    /** <p>PQ protocol version string. */
     static final String PQ_VERSION = Integer.toString(PQ_INT_VERSION);
-    /** Config key for the base-64 NTCP2 static private key. Value sourced from {@link Transport#PROP_NTCP2_SP}. */
+    /** <p>Config key for the base-64 NTCP2 static private key. Value sourced from {@link Transport#PROP_NTCP2_SP}. */
     public static final String PROP_NTCP2_SP = Transport.PROP_NTCP2_SP;
-    /** Config key for the base-64 NTCP2 static IV. Value sourced from {@link Transport#PROP_NTCP2_IV}. */
+    /** <p>Config key for the base-64 NTCP2 static IV. Value sourced from {@link Transport#PROP_NTCP2_IV}. */
     public static final String PROP_NTCP2_IV = Transport.PROP_NTCP2_IV;
-    /** NTCP2 handshake IV length, in bytes. */
+    /** <p>NTCP2 handshake IV length, in bytes. */
     private static final int NTCP2_IV_LEN = OutboundNTCP2State.IV_SIZE;
-    /** NTCP2 handshake key length, in bytes. */
+    /** <p>NTCP2 handshake key length, in bytes. */
     private static final int NTCP2_KEY_LEN = OutboundNTCP2State.KEY_SIZE;
-    /** Downtime after which the NTCP2 static key is replaced. */
+    /** <p>Downtime after which the NTCP2 static key is replaced. */
     private static final long MIN_DOWNTIME_TO_REKEY = 7*24*60*60*1000L;
-    /** Downtime after which a hidden router rekeys. */
+    /** <p>Downtime after which a hidden router rekeys. */
     private static final long MIN_DOWNTIME_TO_REKEY_HIDDEN = 24*60*60*1000L;
-    /** Our NTCP2 static public key. */
+    /** <p>Our NTCP2 static public key. */
     private final byte[] _ntcp2StaticPubkey;
-    /** Our NTCP2 static private key. */
+    /** <p>Our NTCP2 static private key. */
     private final byte[] _ntcp2StaticPrivkey;
-    /** Our NTCP2 static initialization vector. */
+    /** <p>Our NTCP2 static initialization vector. */
     private final byte[] _ntcp2StaticIV;
-    /** Static public key, base64, for the router info. */
+    /** <p>Static public key, base64, for the router info. */
     private final String _b64Ntcp2StaticPubkey;
-    /** Static IV, base64, for the router info. */
+    /** <p>Static IV, base64, for the router info. */
     private final String _b64Ntcp2StaticIV;
 
     /**
-     * Create the counters this transport writes.
+     * <p>Create the counters this transport writes.
      * <p>
      * {@link net.i2p.stat.StatManager#addRateData(String, long)} looks the name
      * up and drops the write when no such stat was created, so a counter written
@@ -322,7 +322,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Registers the NTCP rate statistics and loads or creates the NTCP2 static
+     * <p>Registers the NTCP rate statistics and loads or creates the NTCP2 static
      * keys; nothing is started until {@link #startListening()}.
      *
      * @param ctx the router context
@@ -410,7 +410,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Pick a port if not previously configured.
+     * <p>Pick a port if not previously configured.
      * Only if UDP is disabled.
      *
      * @return the port or -1
@@ -445,7 +445,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Registers a newly established inbound connection, replacing any existing connection
+     * <p>Registers a newly established inbound connection, replacing any existing connection
      * for the same peer. Updates reachability status and connection statistics.
      *
      * @param con The newly established NTCPConnection.
@@ -464,7 +464,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Updates statistics and reachability status related to inbound connections
+     * <p>Updates statistics and reachability status related to inbound connections
      * based on IP version and connection creation time. Triggers address change
      * notification if this is the first inbound connection of the IP family.
      *
@@ -494,7 +494,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Processes the next outbound message by retrieving or creating a connection,
+     * <p>Processes the next outbound message by retrieving or creating a connection,
      * preparing it for sending, and handling related failures or bans.
      */
     protected void outboundMessageReady() {
@@ -527,7 +527,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Retrieves an existing NTCPConnection for the given peer hash or creates a new one.
+     * <p>Retrieves an existing NTCPConnection for the given peer hash or creates a new one.
      * Synchronizes minimally on the connection map to avoid race conditions.
      *
      * @param ih The hash identifier of the target router identity.
@@ -566,7 +566,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Extract IP:port from {@link RouterInfo} for NTCP transport.
+     * <p>Extract IP:port from {@link RouterInfo} for NTCP transport.
      *
      * @param ri the router info to read the NTCP host and port from, null yields "UNKNOWN"
      * @return the IP port from router info
@@ -588,7 +588,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Prepares the given NTCPConnection for sending the specified message,
+     * <p>Prepares the given NTCPConnection for sending the specified message,
      * including checking message types and connection version, sending
      * control info if needed, and ensuring the channel is open.
      *
@@ -647,7 +647,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Logs errors or warnings related to connection setup failures, differentiating
+     * <p>Logs errors or warnings related to connection setup failures, differentiating
      * between IOExceptions and IllegalStateExceptions with appropriate log levels.
      *
      * @param e The exception that occurred during connection setup.
@@ -671,7 +671,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Notify after the message send attempt completes.
+     * <p>Notify after the message send attempt completes.
      */
     @Override
     public void afterSend(OutNetMessage msg, boolean sendSuccessful, boolean allowRequeue, long msToSend) {
@@ -679,7 +679,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Bid on sending the message to the target.
+     * <p>Bid on sending the message to the target.
      */
     public TransportBid bid(RouterInfo toAddress, int dataSize) {
         if (!isAlive()) {return null;}
@@ -752,38 +752,38 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * The bid tier selected by the capacity/cost cascade, in order from most to
+     * <p>The bid tier selected by the capacity/cost cascade, in order from most to
      * least attractive.  Each tier maps to one of the shared cached bids.
      */
     static enum BidTier {
-        /** Have capacity, normal cost. */
+        /** <p>Have capacity, normal cost. */
         SLOW,
-        /** Have capacity, high cost. */
+        /** <p>Have capacity, high cost. */
         SLOW_COST,
-        /** At capacity, normal cost. */
+        /** <p>At capacity, normal cost. */
         NEAR_CAPACITY,
-        /** At capacity, high cost. */
+        /** <p>At capacity, high cost. */
         NEAR_CAPACITY_COST
     }
 
     /**
-     * How a peer's announced network id compares with ours: the same, absent, or
+     * <p>How a peer's announced network id compares with ours: the same, absent, or
      * a different network, which {@link #bid(RouterInfo, int)} treats as grounds
      * for a ban rather than an unreachable peer.
      *
      * @since 0.9.71+
      */
     static enum NetworkIdIssue {
-        /** The peer is in our network. */
+        /** <p>The peer is in our network. */
         OK,
-        /** The peer did not specify a network. */
+        /** <p>The peer did not specify a network. */
         NO_NETWORK,
-        /** The peer specifies a different network. */
+        /** <p>The peer specifies a different network. */
         WRONG_NETWORK
     }
 
     /**
-     * Whether the message is too large for NTCP2 to carry.
+     * <p>Whether the message is too large for NTCP2 to carry.
      * <p>The passed-in dataSize assumes a 16-byte header; NTCP2 uses a 9-byte
      * header, so there are 7 bytes to spare over the NTCP2 maximum.
      *
@@ -796,7 +796,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Classify the peer's network id relative to ours, for the ban-on-mismatch
+     * <p>Classify the peer's network id relative to ours, for the ban-on-mismatch
      * decision in {@link #bid(RouterInfo, int)}.
      *
      * @param nid the peer's announced network id
@@ -812,7 +812,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the peer's signature type is usable: it must exist and be
+     * <p>Whether the peer's signature type is usable: it must exist and be
      * available on this build.
      *
      * @param type the peer's signature type
@@ -824,7 +824,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether we can connect on signatures: if we ourselves advertise a
+     * <p>Whether we can connect on signatures: if we ourselves advertise a
      * non-DSA signature type, the peer must announce a version at least as new
      * as {@link #MIN_SIGTYPE_VERSION}.  A DSA-signing router never has a
      * version restriction.
@@ -839,7 +839,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Select the bid tier from the capacity/cost cascade, in the stable order
+     * <p>Select the bid tier from the capacity/cost cascade, in the stable order
      * SLOW &gt; SLOW_COST &gt; NEAR_CAPACITY &gt; NEAR_CAPACITY_COST.
      *
      * @param haveCapacity whether the transport has spare connection capacity
@@ -854,7 +854,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Map a bid tier to the cached shared bid, so the compare-and-log hot path
+     * <p>Map a bid tier to the cached shared bid, so the compare-and-log hot path
      * allocates nothing.
      *
      * @param tier the tier selected by {@link #chooseBidTier}
@@ -870,7 +870,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the exception is the expected channel-setup race: the peer
+     * <p>Whether the exception is the expected channel-setup race: the peer
      * started building the tunnel before we called prepareOutbound().
      *
      * @param e the exception thrown during connection setup
@@ -883,7 +883,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether a DatabaseStoreMessage stored our own RouterInfo under our own key.
+     * <p>Whether a DatabaseStoreMessage stored our own RouterInfo under our own key.
      * <p>Such a store is looped-back control info: the router already has its own
      * RouterInfo, so the message must not be handed to the send pipeline as data;
      * only the optional flood spike (see {@link #isRouterInfoStoreFlood}) is relevant.
@@ -899,7 +899,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether a DatabaseStoreMessage of our own RouterInfo carries a flood reply
+     * <p>Whether a DatabaseStoreMessage of our own RouterInfo carries a flood reply
      * token.  Only meaningful when {@link #isOwnRouterInfoStore} already returned
      * true for the same message.
      *
@@ -913,7 +913,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the outbound message should be sent on the connection instead of
+     * <p>Whether the outbound message should be sent on the connection instead of
      * skipped.  A store of our own RouterInfo is skipped unless it carries a
      * flood request, or until the NTCP2 version 1 behavior is in use.
      *
@@ -928,7 +928,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the connection's outbound establishment has already left the
+     * <p>Whether the connection's outbound establishment has already left the
      * initial state, in which case prepareOutbound() must not be called again.
      *
      * @param est the connection's establishment state, or null
@@ -940,7 +940,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Get first available address we can use.
+     * <p>Get first available address we can use.
      *
      * @param target the peer whose first usable NTCP address is returned
      * @return address or null
@@ -969,7 +969,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * An IPv6 address is only valid if we are configured to support IPv6
+     * <p>An IPv6 address is only valid if we are configured to support IPv6
      * AND we have a public IPv6 address.
      *
      * @param addr may be null, returns false
@@ -984,7 +984,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether an additional outbound connection may be accepted.
+     * <p>Whether an additional outbound connection may be accepted.
      *
      * @return true if the connection count is below {@link #getMaxConnections}
      */
@@ -993,7 +993,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Queue up the afterSend call, which can take some time with jobs, etc.
+     * <p>Queue up the afterSend call, which can take some time with jobs, etc.
      *
      * @param msg the message that finished sending, whose afterSend runs later
      *            on the finisher thread
@@ -1001,12 +1001,7 @@ public class NTCPTransport extends TransportImpl {
     void sendComplete(OutNetMessage msg) {_finisher.add(msg);}
 
     /**
-     * Whether an established connection exists to the given peer.
-     * @return true if the connection is not closed and has completed the
-     *         handshake
-     */
-    /**
-     * How far back a failsafe close keeps its peer attributable.
+     * <p>How far back a failsafe close keeps its peer attributable.
      * <p>Long enough that a pool noticing the loss later in its own walk still
      * finds the cause, short enough that the structure stays small and a peer
      * reconnecting is not blamed for the connection it lost minutes ago.
@@ -1016,7 +1011,7 @@ public class NTCPTransport extends TransportImpl {
     private static final long FAILSAFE_CLOSE_MEMORY_MS = 10 * 60 * 1000L;
 
     /**
-     * Upper bound on peers remembered for failsafe closes. Chosen so the worst-case
+     * <p>Upper bound on peers remembered for failsafe closes. Chosen so the worst-case
      * scan finds an evictable entry in bounded time on the close path, which is
      * already the expensive one.
      *
@@ -1025,7 +1020,7 @@ public class NTCPTransport extends TransportImpl {
     private static final int MAX_FAILSAFE_CLOSE_MEMORY = 1024;
 
     /**
-     * Peers this transport closed an idle session to, and when.
+     * <p>Peers this transport closed an idle session to, and when.
      * <p>A closed session is indistinguishable from a dead peer by anyone who only
      * sees the absence, so the fact is recorded here and read back by the pool that
      * has to attribute the loss. Bounded by age and by count. Once full the oldest
@@ -1037,7 +1032,7 @@ public class NTCPTransport extends TransportImpl {
     private final Map<Hash, Long> _failsafeClosesAt = new ConcurrentHashMap<>(64);
 
     /**
-     * Record that an idle session to this peer was just closed.
+     * <p>Record that an idle session to this peer was just closed.
      *
      * @param peer the peer whose session was closed
      * @param now current time in ms
@@ -1061,7 +1056,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Drop remembered closes that have aged out of the memory window.
+     * <p>Drop remembered closes that have aged out of the memory window.
      *
      * @param now current time in ms
      * @return true when at least one entry was removed
@@ -1080,7 +1075,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether a remembered close is still inside its memory window. Pure decision
+     * <p>Whether a remembered close is still inside its memory window. Pure decision
      * helper for unit tests.
      *
      * @param closedAt when the session was closed in ms, or 0 when never
@@ -1097,7 +1092,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the peer's most recent connection was closed by the failsafe.
+     * <p>Whether the peer's most recent connection was closed by the failsafe.
      *
      * @since 0.9.71+
      */
@@ -1108,6 +1103,13 @@ public class NTCPTransport extends TransportImpl {
         return failsafeCloseStillRemembered(at.longValue(), _context.clock().now(), withinMs);
     }
 
+    /**
+     * <p>Whether an established connection exists to the given peer.
+     *
+     * @param dest the peer's hash
+     * @return true if a connection to that peer is open and has completed the
+     *         handshake
+     */
     @Override
     public boolean isEstablished(Hash dest) {
             NTCPConnection con = _conByIdent.get(dest);
@@ -1115,7 +1117,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether a connection attempt is in progress to the given peer.
+     * <p>Whether a connection attempt is in progress to the given peer.
      * @return true if the connection is not closed and has not completed the
      *         handshake
      */
@@ -1126,7 +1128,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Whether the connection to the given peer is backlogged.
+     * <p>Whether the connection to the given peer is backlogged.
      *
      * @return true if the connection is established, has been up at least 15
      *         seconds, and the bandwidth limiter flags its outbound queue
@@ -1138,7 +1140,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Tell the transport that we may disconnect from this peer.
+     * <p>Tell the transport that we may disconnect from this peer.
      * This is advisory only.
      *
      * @since 0.9.24
@@ -1153,7 +1155,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Tell the transport to disconnect from this peer.
+     * <p>Tell the transport to disconnect from this peer.
      *
      * @since 0.9.38
      */
@@ -1162,7 +1164,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Tell the transport to disconnect from this peer with a reason for logging.
+     * <p>Tell the transport to disconnect from this peer with a reason for logging.
      *
      * @param peer the peer to drop, identified by its router hash
      * @param reason reason for disconnection (for logging), may be null
@@ -1197,6 +1199,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
+     * <p>
      * The connection removed; usually the con passed in, but possibly a second connection with the same peer.
      * @param con the connection being torn down, whose remote peer identifies it
      * @return usually the con passed in, but possibly a second connection with the same peer...
@@ -1216,14 +1219,14 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * Number of known connections.
+     * <p>Number of known connections.
      */
     public int countPeers() {
             return _conByIdent.size();
     }
 
     /**
-     * Peer counts by transport type and direction.
+     * <p>Peer counts by transport type and direction.
      * @return 8 bytes: version 1 4 bytes all zeros, version 2 ipv4 in/out, ipv6 in/out
      * @since 0.9.57
      */
@@ -1245,7 +1248,7 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * For /peers UI only. Not a public API, not for external use.
+     * <p>For /peers UI only. Not a public API, not for external use.
      *
      * @return not a copy, do not modify
      * @since 0.9.31
@@ -1255,7 +1258,7 @@ public Collection<NTCPConnection> getPeers() {
       }
 
   /**
-   * Round trip time measured for this peer during the NTCP2 handshake.
+   * <p>Round trip time measured for this peer during the NTCP2 handshake.
    * <p>Answers from the session itself rather than from any estimate, so the
    * value has exactly one source: {@link NTCPConnection#getEstimatedRTT},
    * written once when the handshake completes. Previously this inherited the
@@ -1278,7 +1281,7 @@ public int getEstimatedRTT(Hash peer) {
    }
 
    /**
-    * When {@link #getEstimatedRTT(Hash)} was measured for this peer.
+    * <p>When {@link #getEstimatedRTT(Hash)} was measured for this peer.
     * <p>NTCP2 has no acknowledgement to refresh its reading, so the value is
     * the handshake's for the life of the session and this reports when that
     * handshake completed. A caller that stamps the present onto the value
@@ -1301,7 +1304,7 @@ public int getEstimatedRTT(Hash peer) {
    }
 
     /**
-     * Connected peers.
+     * <p>Connected peers.
      *
      * @return a copy, modifiable
      * @since 0.9.34
@@ -1317,7 +1320,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * How many peers have we talked to in the last minute?
+     * <p>How many peers have we talked to in the last minute?
      * As of 0.9.20, actually returns active peer count, not total.
      */
     public int countActivePeers() {
@@ -1334,7 +1337,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * How many peers are we actively sending messages to (this minute).
+     * <p>How many peers are we actively sending messages to (this minute).
      */
     public int countActiveSendPeers() {
         final long now = _context.clock().now();
@@ -1347,14 +1350,14 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * A positive number means our clock is ahead of theirs.
+     * <p>A positive number means our clock is ahead of theirs.
      *
      * @param skew the rejected clock skew in seconds
      */
     void setLastBadSkew(long skew) {_lastBadSkew = skew;}
 
     /**
-     * Peer clock skews on this transport.
+     * <p>Peer clock skews on this transport.
      * List composed of Long, each element representing a peer skew in seconds.
      * A positive number means our clock is ahead of theirs.
      * @return the clock skews
@@ -1381,7 +1384,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Incoming connection replay detection.
+     * <p>Incoming connection replay detection.
      * As there is no timestamp in the first message, we can't detect
      * something long-delayed. To be fixed in next version of NTCP.
      *
@@ -1394,7 +1397,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Starts the NTCP transport listening process, ensuring only one pumper is running
+     * <p>Starts the NTCP transport listening process, ensuring only one pumper is running
      * by checking existing state since the caller may not stop the transport correctly.
      * It configures and binds local addresses, handles firewall and network interface
      * settings, and sets fallback addresses as needed. This method is synchronized
@@ -1430,7 +1433,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Selects the port to listen on.
+     * <p>Selects the port to listen on.
      * Private helper for {@link #startListening}.
      * <p>An address handed back by SSU configuration wins; otherwise the NTCP
      * port is used if SSU (the usual port oracle) is disabled, falling back to
@@ -1450,7 +1453,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether a saved local address should be skipped for publishing.
+     * <p>Whether a saved local address should be skipped for publishing.
      * Pure decision helper for {@link #restoreSavedLocalAddresses(int, boolean)}.
      * <p>Internet-facing saved addresses are skipped when their family is
      * firewalled; IPv6 additionally honors the explicit {@code i2p.ipv6.firewalled}
@@ -1472,7 +1475,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Restores the saved local addresses as the published address set.
+     * <p>Restores the saved local addresses as the published address set.
      * Private helper for {@link #startListening}.
      * <p>Only reached when no address could be bound or configured. Firewalled
      * families are dropped from the set; if no publishable address remains, an
@@ -1514,7 +1517,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Fills in an outbound-only NTCP2 address when saved addresses were
+     * <p>Fills in an outbound-only NTCP2 address when saved addresses were
      * partially or fully skipped. Private helper for
      * {@link #restoreSavedLocalAddresses(int, boolean)}.
      * <p>With nothing published an outbound NTCP2 address covering both families
@@ -1537,7 +1540,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Outbound only, both IPv4 and IPv6, NTCP2 with "s" and "v" only.
+     * <p>Outbound only, both IPv4 and IPv6, NTCP2 with "s" and "v" only.
      * @since 0.9.36
      */
     private void setOutboundNTCP2Address() {
@@ -1548,7 +1551,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Outbound only, either IPv4 or IPv6, NTCP2 with "s" and "v" only.
+     * <p>Outbound only, either IPv4 or IPv6, NTCP2 with "s" and "v" only.
      *
      * @param ipv6 true to build the IPv6 outbound address, false for IPv4
      * @since 0.9.50
@@ -1575,7 +1578,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Only called by {@link #externalAddressReceived(byte[], boolean, int)}.
+     * <p>Only called by {@link #externalAddressReceived(byte[], boolean, int)}.
      * Calls replaceAddress() or removeAddress().
      * To remove all addresses, call replaceAddress(null) directly.
      * <p>
@@ -1602,7 +1605,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Start up. Caller must synchronize.
+     * <p>Start up. Caller must synchronize.
      * @since 0.8.3
      */
     private void startIt() {
@@ -1614,25 +1617,25 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether the pumper thread is alive.
+     * <p>Whether the pumper thread is alive.
      * @return true if the transport's pumper thread is running
      */
     public boolean isAlive() {return _pumper.isAlive();}
 
     /**
-     * Adjust reader threads to match configured count.
+     * <p>Adjust reader threads to match configured count.
      * @since 0.9.70+
      */
     public void adjustReaderThreads() { _reader.adjustThreads(); }
 
     /**
-     * Adjust writer threads to match configured count.
+     * <p>Adjust writer threads to match configured count.
      * @since 0.9.70+
      */
     public void adjustWriterThreads() { _writer.adjustThreads(); }
 
     /**
-     * Only does something if port &gt; 0 and port != current bound port
+     * <p>Only does something if port &gt; 0 and port != current bound port
      * (or there's no current port, or the configured interface or hostname changed).
      * If we are changing the bound port, this restarts everything, which takes a long time.
      * <p>
@@ -1717,7 +1720,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Resolves the configured bind target to an IP address.
+     * <p>Resolves the configured bind target to an IP address.
      * Private helper for {@link #bindAddress(int)}.
      * <p>An unresolvable configured interface is reported and treated as a
      * wildcard bind (the published address keeps the configured host name).
@@ -1738,7 +1741,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Builds the RouterAddress to publish for a specific-interface bind.
+     * <p>Builds the RouterAddress to publish for a specific-interface bind.
      * Private helper for {@link #bindAddress(int)}.
      * <p>The address identifies the bound host and port with the standard NTCP2
      * options, so a host-specific bind is announced even though every inbound
@@ -1761,7 +1764,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether the transport is already listening on the requested address.
+     * <p>Whether the transport is already listening on the requested address.
      * Pure decision helper for {@link #bindAddress(int)}.
      * <p>An exact match on the bound address short-circuits, as does a hostname
      * bind on the same port as an existing wildcard bind - changing from wildcard
@@ -1781,7 +1784,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether a UDP port change is external-only and needs no NTCP restart.
+     * <p>Whether a UDP port change is external-only and needs no NTCP restart.
      * Pure decision helper for {@link #bindAddress(int)}.
      * <p>When UDP's external port changed to the port being bound but the
      * internal port stayed, the NAT mapping moved; NTCP keeps listening on the
@@ -1798,7 +1801,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * The host to advertise, fixed by config if set.
+     * <p>The host to advertise, fixed by config if set.
      *
      * @return configured host (as an IP String) or null. Must be one of our local interfaces.
      */
@@ -1819,7 +1822,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Caller must sync.
+     * <p>Caller must sync.
      */
     private void stopWaitAndRestart() {
         if (_log.shouldWarn()) {_log.warn("Halting NTCP to change address");}
@@ -1836,7 +1839,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * The single reader thread shared by every NTCPConnection: one reader is
+     * <p>The single reader thread shared by every NTCPConnection: one reader is
      * started for the transport, and connections register with it rather than
      * starting a thread each.
      *
@@ -1845,7 +1848,7 @@ public int getEstimatedRTT(Hash peer) {
     Reader getReader() {return _reader;}
 
     /**
-     * The single writer thread shared by every NTCPConnection, started alongside
+     * <p>The single writer thread shared by every NTCPConnection, started alongside
      * the reader.
      *
      * @return the transport's shared writer thread
@@ -1853,13 +1856,13 @@ public int getEstimatedRTT(Hash peer) {
     Writer getWriter() {return _writer;}
 
     /**
-     * Transport style.
+     * <p>Transport style.
      * @return always the string "NTCP"
      */
     public String getStyle() {return STYLE;}
 
     /**
-     * Alternate supported style.
+     * <p>Alternate supported style.
      * @return "NTCP2" always
      * @since 0.9.35
      */
@@ -1867,14 +1870,14 @@ public int getEstimatedRTT(Hash peer) {
     public String getAltStyle() {return STYLE2;}
 
     /**
-     * The style to publish.
+     * <p>The style to publish.
      * @return "NTCP2" always
      * @since 0.9.39
      */
     private String getPublishStyle() {return STYLE2;}
 
     /**
-     * The single event pumper shared by every NTCPConnection, which also drives
+     * <p>The single event pumper shared by every NTCPConnection, which also drives
      * the periodic close of connections that never establish.
      *
      * @return the transport's shared event pumper
@@ -1882,7 +1885,7 @@ public int getEstimatedRTT(Hash peer) {
     EventPumper getPumper() {return _pumper;}
 
     /**
-     * The X25519 key factory backing NTCP2 static key agreement, absent when the
+     * <p>The X25519 key factory backing NTCP2 static key agreement, absent when the
      * router was configured without NTCP2.
      *
      * @return null if not configured for NTCP2
@@ -1891,14 +1894,14 @@ public int getEstimatedRTT(Hash peer) {
     X25519KeyFactory getXDHFactory() {return _xdhFactory;}
 
     /**
-     * How long from initial connection attempt (accept() or connect()) until
+     * <p>How long from initial connection attempt (accept() or connect()) until
      * the con must be established to avoid premature close()ing.
      * Tuned to ~3-5x average establish time; the Tuner further adjusts this at runtime.
      */
     static volatile int ESTABLISH_TIMEOUT = 5*1000;
 
     /**
-     * NTCP establish timeout in ms.
+     * <p>NTCP establish timeout in ms.
      *
      * @return the current establishment timeout, 1500 to 10000
      * @since 0.9.70+
@@ -1906,7 +1909,7 @@ public int getEstimatedRTT(Hash peer) {
     public static int getEstablishTimeout() { return ESTABLISH_TIMEOUT; }
 
     /**
-     * NTCP establish timeout, bounded 1500-10000ms.
+     * <p>NTCP establish timeout, bounded 1500-10000ms.
      *
      * @param ms the requested timeout in ms, clamped into 1500 to 10000
      * @since 0.9.70+
@@ -1916,7 +1919,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Add us to the establishment timeout process.
+     * <p>Add us to the establishment timeout process.
      *
      * @param con the connection being established, which {@link #expireTimedOut}
      * closes if it has not established in time
@@ -1924,7 +1927,7 @@ public int getEstimatedRTT(Hash peer) {
     void establishing(NTCPConnection con) {_establishing.add(con);}
 
     /**
-     * Called in the EventPumper no more than once a second or so, closing
+     * <p>Called in the EventPumper no more than once a second or so, closing
      * any unconnected/unestablished connections.
      */
     void expireTimedOut() {
@@ -1947,7 +1950,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Generally returns null.
+     * <p>Generally returns null.
      * Caller must synch on this.
      * Note this is only called from startListening().
      * Only returns non-null if port is configured.
@@ -1972,7 +1975,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * This only creates an address if the hostname AND port are set in {@code router.config},
+     * <p>This only creates an address if the hostname AND port are set in {@code router.config},
      * which should be rare.
      * Otherwise, notifyReplaceAddress() below takes care of it.
      * Note this is only called from startListening() via {@link #configureLocalAddress()}.
@@ -1999,7 +2002,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Add the required options to the properties for a NTCP2 address.
+     * <p>Add the required options to the properties for a NTCP2 address.
      * Host/port must already be set in props if they are going to be.
      *
      * @param props the address properties to add the NTCP2 options to
@@ -2025,7 +2028,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * The NTCP2 static public key Bob publishes to Alice, base64 of the raw key.
+     * <p>The NTCP2 static public key Bob publishes to Alice, base64 of the raw key.
      *
      * @return the NTCP2 static public key
      * @since 0.9.36
@@ -2033,7 +2036,7 @@ public int getEstimatedRTT(Hash peer) {
     byte[] getNTCP2StaticPubkey() {return _ntcp2StaticPubkey;}
 
     /**
-     * The NTCP2 static private key for this router's own NTCP2 sessions.
+     * <p>The NTCP2 static private key for this router's own NTCP2 sessions.
      *
      * @return the NTCP2 static private key
      * @since 0.9.35
@@ -2041,7 +2044,7 @@ public int getEstimatedRTT(Hash peer) {
     byte[] getNTCP2StaticPrivkey() {return _ntcp2StaticPrivkey;}
 
     /**
-     * The NTCP2 static IV, shared by both sides of an NTCP2 session.
+     * <p>The NTCP2 static IV, shared by both sides of an NTCP2 session.
      *
      * @return the NTCP2 static IV
      * @since 0.9.36
@@ -2049,7 +2052,7 @@ public int getEstimatedRTT(Hash peer) {
     byte[] getNTCP2StaticIV() {return _ntcp2StaticIV;}
 
     /**
-     * Valid NTCP version of Bob's NTCP address
+     * <p>Valid NTCP version of Bob's NTCP address
      * for our outbound connections as Alice.
      * <p>
      * The handshake material is decoded and checked here rather than left for the
@@ -2101,7 +2104,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Single configured IP (as a String) or null if not configured or invalid.
+     * <p>Single configured IP (as a String) or null if not configured or invalid.
      * Resolves a hostname to an IP.
      * Called at startup via {@link #createNTCPAddress()} and later via externalAddressReceived().
      *
@@ -2177,7 +2180,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether an address family has already contributed an address to the
+     * <p>Whether an address family has already contributed an address to the
      * configured-IP list. Pure decision helper for {@link #getConfiguredIP}.
      * <p>Hostnames may resolve to several addresses; at most one IPv4 and one
      * IPv6 address are published.
@@ -2193,7 +2196,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether the configured hostname is absent or unusable.
+     * <p>Whether the configured hostname is absent or unusable.
      * Pure decision helper for {@link #getConfiguredIP}.
      * <p>Empty, whitespace-only, and the literal "null" (from a cleared config)
      * values are all treated as unset.
@@ -2207,7 +2210,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Picks the primary configured IP: the first IPv4, else the first IPv6.
+     * <p>Picks the primary configured IP: the first IPv4, else the first IPv6.
      * Pure decision helper for {@link #getConfiguredIP}.
      *
      * @param ipstrings the collected addresses, in resolution order
@@ -2224,7 +2227,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Returns the peer selection cost for this transport.
+     * <p>Returns the peer selection cost for this transport.
      *
      * @param isIPv6 true to price an IPv6 connection
      * @return the default cost
@@ -2240,7 +2243,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * UDP changed addresses, tell NTCP and (possibly) restart.
+     * <p>UDP changed addresses, tell NTCP and (possibly) restart.
      *
      * @param ip typ. IPv4 or IPv6 non-local; may be null to indicate IPv4 failure or port info only
      */
@@ -2276,7 +2279,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Notify a transport of an external address change.
+     * <p>Notify a transport of an external address change.
      * This may be from a local interface, UPnP, a config change, etc.
      * This should not be called if the ip didn't change
      * (from that source's point of view), or is a local address.
@@ -2304,7 +2307,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Only called if SSU is disabled AND our address changed.
+     * <p>Only called if SSU is disabled AND our address changed.
      * Tell the event log, and tell the router.
      *
      * @param old the reachability status before the change
@@ -2325,7 +2328,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * UDP changed addresses, tell NTCP and restart.
+     * <p>UDP changed addresses, tell NTCP and restart.
      * Port may be set to indicate requested port even if ip is null.
      *
      * @param ip previously validated; may be null to indicate IPv4 failure or port info only
@@ -2497,7 +2500,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * If we didn't used to be forwarded, and we have an address,
+     * <p>If we didn't used to be forwarded, and we have an address,
      * and we are configured to use UPnP, update our RouterAddress
      * <p>
      * Don't do anything now. If it fails, we don't know if it's
@@ -2517,7 +2520,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * The port requested by config, -1 for automatic.
+     * <p>The port requested by config, -1 for automatic.
      *
      * @return current IPv4 port, else NTCP configured port, else -1 (but not UDP port if auto)
      */
@@ -2535,7 +2538,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Decides the reachability status that does not depend on live inbound
+     * <p>Decides the reachability status that does not depend on live inbound
      * connections. Pure decision helper for {@link #getReachabilityStatus}.
      * <p>Mirrors the ordering of the original cascades exactly: both families
      * firewalled yields rejection before the liveness check, and a router with no
@@ -2563,7 +2566,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Decides the reachability status from recent inbound activity of each
+     * <p>Decides the reachability status from recent inbound activity of each
      * address family. Pure decision helper for {@link #getReachabilityStatus}.
      * <p>When either family has seen an inbound connection recently, the verdict
      * is positive for both families unless the other family is explicitly
@@ -2609,7 +2612,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Decides the reachability status after the live inbound-connection scan.
+     * <p>Decides the reachability status after the live inbound-connection scan.
      * Pure decision helper for {@link #getReachabilityStatus}.
      * <p>Half-OK verdicts fall back to the per-family status of the working
      * family; a family that reports OK only because of a live connection and is
@@ -2638,7 +2641,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether an address family is disabled by the IPv6 configuration.
+     * <p>Whether an address family is disabled by the IPv6 configuration.
      * Pure decision helper for {@link #getReachabilityStatus}.
      * <p>An IPv6-disabled router publishes no IPv6 addresses and an
      * IPv6-only router publishes no IPv4 addresses; anything in between enables
@@ -2658,7 +2661,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether a configured value counts as absent.
+     * <p>Whether a configured value counts as absent.
      *
      * @param s the value
      * @return true if it is null or the empty string
@@ -2669,7 +2672,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether the auto-host setting wants to publish an externally detected IP.
+     * <p>Whether the auto-host setting wants to publish an externally detected IP.
      * Pure decision helper for {@link #externalAddressReceived(byte[], boolean, int)}.
      * <p>Hostname configuration trumps auto-IP (encoded as "false"), a value of
      * "always" ignores reachability, otherwise "true" takes effect only when SSU
@@ -2685,7 +2688,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether the configured hostname should be published in place of the current
+     * <p>Whether the configured hostname should be published in place of the current
      * host.
      * Pure decision helper for {@link #externalAddressReceived(byte[], boolean, int)}.
      * <p>Only when auto-IP is off, a hostname is configured, and it differs from
@@ -2702,7 +2705,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether a previously auto-published address should be dropped.
+     * <p>Whether a previously auto-published address should be dropped.
      * Pure decision helper for {@link #externalAddressReceived(byte[], boolean, int)}.
      * <p>Auto-IP hosts are removed when the notify source stops reporting a usable
      * address (e.g. a follow-up SSU peer test determined the router is still
@@ -2718,7 +2721,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Whether the address should carry the full NTCP2 option set.
+     * <p>Whether the address should carry the full NTCP2 option set.
      * Pure decision helper for {@link #externalAddressReceived(byte[], boolean, int)}.
      * <p>The full options are added for IPv4 always, and for IPv6 when the
      * notification carried a usable host or IPv6 is the only enabled family;
@@ -2735,7 +2738,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Selects the port to publish for the NTCP address.
+     * <p>Selects the port to publish for the NTCP address.
      * Private helper for {@link #externalAddressReceived(byte[], boolean, int)}.
      * <p>An explicit configured port trumps everything, and the notification port
      * is only used when auto-port is enabled. A mismatch between the UDP-detected
@@ -2766,7 +2769,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Handles a notification that carries no host at all.
+     * <p>Handles a notification that carries no host at all.
      * Private helper for {@link #externalAddressReceived(byte[], boolean, int)}.
      * <p>When a configured IPv6 address is removed (SSU2 told us to drop it) and
      * the IPv4 address still advertises the IPv6 capability, nothing is published;
@@ -2802,7 +2805,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Maybe we should trust UPnP here and report OK if it opened the port, but
+     * <p>Maybe we should trust UPnP here and report OK if it opened the port, but
      * for now we don't. Just go through and if we have one inbound connection,
      * we must be good. As we drop idle connections pretty quickly, this will
      * be fairly accurate.
@@ -2866,7 +2869,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * This doesn't (completely) block, caller should check {@link #isAlive()}
+     * <p>This doesn't (completely) block, caller should check {@link #isAlive()}
      * before calling startListening() or {@link #restartListening}.
      */
     public synchronized void stopListening() {
@@ -2891,7 +2894,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Determines whether the given Throwable (or any of its causes)
+     * <p>Determines whether the given Throwable (or any of its causes)
      * contains a message that should be suppressed from logging.
      *
      * @param t the Throwable to check
@@ -2914,99 +2917,99 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Cache the bid to reduce object churn.
+     * <p>Cache the bid to reduce object churn.
      */
     private class SharedBid extends TransportBid {
         /**
-         * Bid for this transport with a fixed latency.
+         * <p>Bid for this transport with a fixed latency.
          *
          * @param ms the latency of this bid in milliseconds
          */
         public SharedBid(int ms) {super(); setLatencyMs(ms);}
         /**
-         * The transport this bid is for.
+         * <p>The transport this bid is for.
          *
          * @return the enclosing {@link NTCPTransport} instance
          */
         @Override
         public Transport getTransport() {return NTCPTransport.this;}
-        /** String form of this bid. */
+        /** <p>String form of this bid. */
         @Override
         public String toString() {return "NTCP bid @ " + getLatencyMs();}
     }
 
     /**
-     * Selector loop delay in milliseconds.
+     * <p>Selector loop delay in milliseconds.
      *
      * @return the delay between selector wakeups, 1 to 20
      */
     public static long getSelectorLoopDelay() { return EventPumper.getSelectorLoopDelay(); }
 
     /**
-     * Selector loop delay, bounded 1-20ms.
+     * <p>Selector loop delay, bounded 1-20ms.
      *
      * @param ms the requested delay in ms, clamped into 1 to 20
      */
     public static void setSelectorLoopDelay(long ms) { EventPumper.setSelectorLoopDelay(ms); }
 
     /**
-     * Max idle loop rate in loops per second.
+     * <p>Max idle loop rate in loops per second.
      *
      * @return the idle-loop ceiling in loops per second, 1 to 5000
      */
     public static int getMaxIdleLps() { return EventPumper.getMaxIdleLps(); }
 
     /**
-     * Max idle loop rate in loops per second, bounded 1-5000.
+     * <p>Max idle loop rate in loops per second, bounded 1-5000.
      *
      * @param lps the requested ceiling in loops per second, clamped into 1 to 5000
      */
     public static void setMaxIdleLps(int lps) { EventPumper.setMaxIdleLps(lps); }
 
     /**
-     * Failsafe iteration frequency in milliseconds.
+     * <p>Failsafe iteration frequency in milliseconds.
      *
      * @return the interval between failsafe passes, 2000 to 30000
      */
     public static long getFailsafeIterationFreq() { return EventPumper.getFailsafeIterationFreq(); }
 
     /**
-     * Failsafe iteration frequency, bounded to 2000-30000ms.
+     * <p>Failsafe iteration frequency, bounded to 2000-30000ms.
      *
      * @param ms the requested interval in ms, clamped into 2000 to 30000
      */
     public static void setFailsafeIterationFreq(long ms) { EventPumper.setFailsafeIterationFreq(ms); }
 
     /**
-     * Send finisher max threads.
+     * <p>Send finisher max threads.
      *
      * @return the send finisher pool's maximum thread count, 2 to 16
      */
     public static int getSendFinisherMaxThreads() { return NTCPSendFinisher.getMaxThreads(); }
 
     /**
-     * Send finisher max threads, bounded 2-16.
+     * <p>Send finisher max threads, bounded 2-16.
      *
      * @param threads the requested thread ceiling, clamped into 2 to 16
      */
     public static void setSendFinisherMaxThreads(int threads) { NTCPSendFinisher.setMaxThreads(threads); }
 
     /**
-     * Send finisher queue capacity.
+     * <p>Send finisher queue capacity.
      *
      * @return the send finisher queue depth, 256 to 16384
      */
     public static int getSendFinisherQueueCapacity() { return NTCPSendFinisher.getQueueCapacity(); }
 
     /**
-     * Send finisher queue capacity, bounded 256-16384.
+     * <p>Send finisher queue capacity, bounded 256-16384.
      *
      * @param capacity the requested queue depth, clamped into 256 to 16384
      */
     public static void setSendFinisherQueueCapacity(int capacity) { NTCPSendFinisher.setQueueCapacity(capacity); }
 
     /**
-     * Adjusts the send finisher thread count for the running pool.
+     * <p>Adjusts the send finisher thread count for the running pool.
      *
      * @param threads new thread count (core and max)
      * @since 0.9.70+
@@ -3016,7 +3019,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Current send finisher queue depth.
+     * <p>Current send finisher queue depth.
      *
      * @return pending tasks count
      * @since 0.9.70+
@@ -3026,7 +3029,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Send finisher pool utilization as a ratio (0.0-1.0).
+     * <p>Send finisher pool utilization as a ratio (0.0-1.0).
      * Returns NaN if pool not started.
      *
      * @return the send finisher utilization
@@ -3037,7 +3040,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Reader pool utilization as a ratio (0.0-1.0).
+     * <p>Reader pool utilization as a ratio (0.0-1.0).
      * Returns NaN if not started.
      *
      * @return the reader utilization
@@ -3048,7 +3051,7 @@ public int getEstimatedRTT(Hash peer) {
     }
 
     /**
-     * Writer pool utilization as a ratio (0.0-1.0).
+     * <p>Writer pool utilization as a ratio (0.0-1.0).
      * Returns NaN if not started.
      *
      * @return the writer utilization

@@ -11,7 +11,7 @@ import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
 
 /**
- * Base class for NTCP connection establishment.
+ * <p>Base class for NTCP connection establishment.
  * Provides common functionality for NTCP 2 handshake state machines,
  * including cryptographic operations, timing calculations, and
  * peer skew management. Inbound NTCP 2 only - OutboundNTCP2State does not extend this.
@@ -21,139 +21,139 @@ import net.i2p.util.SimpleByteCache;
 abstract class EstablishBase implements EstablishState {
 
     /**
-     * Shared instance marking a handshake that completed and verified successfully.
+     * <p>Shared instance marking a handshake that completed and verified successfully.
      */
     public static final VerifiedEstablishState VERIFIED = new VerifiedEstablishState();
     /**
-     * Shared instance marking a handshake that ended in corruption.
+     * <p>Shared instance marking a handshake that ended in corruption.
      */
     public static final FailedEstablishState FAILED = new FailedEstablishState();
 
     /**
-     * Router context, supplied to the subclass that constructs this.
+     * <p>Router context, supplied to the subclass that constructs this.
      */
     protected final RouterContext _context;
     /**
-     * Log scoped to the subclass that constructs this.
+     * <p>Log scoped to the subclass that constructs this.
      */
     protected final Log _log;
 
     /**
-     * Key block Bob receives and Alice sends, doubled as padding on inbound handshakes.
+     * <p>Key block Bob receives and Alice sends, doubled as padding on inbound handshakes.
      */
     protected final byte[] _X;
     /**
-     * Key block Alice receives and Bob sends, null on outbound handshakes.
+     * <p>Key block Alice receives and Bob sends, null on outbound handshakes.
      */
     protected final byte[] _Y;
     /**
-     * OUR clock minus HIS clock, in seconds.
+     * <p>OUR clock minus HIS clock, in seconds.
      * Inbound: tsB - tsA - rtt/2, Outbound: tsA - tsB - rtt/2.
      */
     protected long _peerSkew;
 
-    /** Previously received encrypted block (or the IV). */
+    /** <p>Previously received encrypted block (or the IV). */
     protected byte[] _prevEncrypted;
 
-    /** Bytes received so far. */
+    /** <p>Bytes received so far. */
     protected int _received;
 
     /**
-     * NTCP transport running this handshake.
+     * <p>NTCP transport running this handshake.
      */
     protected final NTCPTransport _transport;
     /**
-     * Connection being established by this handshake.
+     * <p>Connection being established by this handshake.
      */
     protected final NTCPConnection _con;
 
     /**
-     * AES block and key size in bytes.
+     * <p>AES block and key size in bytes.
      */
     protected static final int AES_SIZE = 16;
 
     /**
-     * Monitor serialising every handshake state change.
+     * <p>Monitor serialising every handshake state change.
      */
     protected final Object _stateLock = new Object();
     /**
-     * Current handshake state, replaced under the state lock.
+     * <p>Current handshake state, replaced under the state lock.
      */
     protected volatile State _state;
-    /** Set when the handshake has failed for good. */
+    /** <p>Set when the handshake has failed for good. */
     private final AtomicBoolean _isCorrupt = new AtomicBoolean();
-    /** Set when the handshake has finished. */
+    /** <p>Set when the handshake has finished. */
     private final AtomicBoolean _isComplete = new AtomicBoolean();
     /**
-     * Why the handshake failed, or null while it is still viable.
+     * <p>Why the handshake failed, or null while it is still viable.
      */
     protected String _failReason;
 
     /**
-     * States for NTCP connection establishment process.
+     * <p>States for NTCP connection establishment process.
      * Tracks the progression through various phases of the handshake.
      */
     protected enum State {
-        /** Outbound handshake, waiting for the responder's key. */
+        /** <p>Outbound handshake, waiting for the responder's key. */
         OB_INIT,
-        /** Inbound handshake, waiting for the initiator's key. */
+        /** <p>Inbound handshake, waiting for the initiator's key. */
         IB_INIT,
 
         /**
-         * Next state IB_NTCP2_GOT_X.
+         * <p>Next state IB_NTCP2_GOT_X.
          * @since 0.9.36
          */
         IB_NTCP2_INIT,
         /**
-         * Got X part of msg 1
+         * <p>Got X part of msg 1
          * Next state IB_NTCP2_GOT_MSG1 or IB_NTCP2_READ_RANDOM on fail.
          * @since 0.9.36
          */
         IB_NTCP2_GOT_X,
         /**
-         * Got Noise part of msg 1
+         * <p>Got Noise part of msg 1
          * Next state IB_NTCP2_GOT_PADDING or IB_NTCP2_READ_RANDOM on fail.
          * @since 0.9.36
          */
         IB_NTCP2_GOT_MSG1,
         /**
-         * Got msg 1 incl. padding
+         * <p>Got msg 1 incl. padding
          * Next state IB_NTCP2_SENT_Y.
          * @since 0.9.36
          */
         IB_NTCP2_GOT_PADDING,
         /**
-         * Sent msg 2 and padding
+         * <p>Sent msg 2 and padding
          * Next state IB_NTCP2_GOT_RI.
          * @since 0.9.36
          */
         IB_NTCP2_SENT_Y,
         /**
-         * Got msg 3
+         * <p>Got msg 3
          * Next state VERIFIED.
          * @since 0.9.36
          */
         IB_NTCP2_GOT_RI,
         /**
-         * Got msg 1 and failed AEAD
+         * <p>Got msg 1 and failed AEAD
          * Next state CORRUPT.
          * @since 0.9.36
          */
         IB_NTCP2_READ_RANDOM,
 
-        /** OB: got and verified 4; IB: got and verified 3 and sent 4. */
+        /** <p>OB: got and verified 4; IB: got and verified 3 and sent 4. */
         VERIFIED,
-        /** Handshake data failed verification. */
+        /** <p>Handshake data failed verification. */
         CORRUPT
     }
 
     /**
-     * The two terminal states, VERIFIED and CORRUPT.
+     * <p>The two terminal states, VERIFIED and CORRUPT.
      */
     protected static final Set<State> STATES_DONE = EnumSet.of(State.VERIFIED, State.CORRUPT);
 
     /**
-     * A handshake state in words, for a log row a reader has no source open for.
+     * <p>A handshake state in words, for a log row a reader has no source open for.
      * <p>The enum names are a state machine's internal vocabulary - {@code
      * IB_NTCP2_GOT_RI} says nothing at 3am - and they are the value every
      * handshake row carries, so the words are printed and the name is not.
@@ -179,7 +179,7 @@ abstract class EstablishBase implements EstablishState {
         }
     }
 
-    /** Creates the instance used only for its constants, with no context. */
+    /** <p>Creates the instance used only for its constants, with no context. */
     private EstablishBase() {
         _context = null;
         _log = null;
@@ -190,7 +190,7 @@ abstract class EstablishBase implements EstablishState {
     }
 
     /**
-     * Binds the context, transport and connection, sizing the padding buffer.
+     * <p>Binds the context, transport and connection, sizing the padding buffer.
      * @param ctx the router context, supplying the log manager
      * @param transport the NTCP transport this handshake runs under
      * @param con the connection being established, whose inbound flag sizes the padding buffer
@@ -217,7 +217,7 @@ abstract class EstablishBase implements EstablishState {
     }
 
     /**
-     * Change the handshake state and update completion/corruption flags.
+     * <p>Change the handshake state and update completion/corruption flags.
      * @param state the new state
      */
 protected void changeState(State state) {
@@ -257,7 +257,7 @@ protected void changeState(State state) {
       }
 
     /**
-     * Parse the contents of the buffer as part of the handshake.
+     * <p>Parse the contents of the buffer as part of the handshake.
      * <p>
      * All data must be copied out of the buffer as {@link net.i2p.router.transport.ntcp.Reader#processRead}
      * will return it to the pool.
@@ -275,19 +275,19 @@ protected void changeState(State state) {
     }
 
     /**
-     * Does nothing. Outbound (Alice) must override.
+     * <p>Does nothing. Outbound (Alice) must override.
      * We are establishing an outbound connection, so prepare ourselves by
      * queueing up the write of the first part of the handshake.
      */
     public void prepareOutbound() { /* no-op */ }
 
-    /** Did the handshake fail for some reason? */
+    /** <p>Did the handshake fail for some reason? */
     public boolean isCorrupt() {
         return _isCorrupt.get();
     }
 
     /**
-     * If synchronized on this, fails with
+     * <p>If synchronized on this, fails with
      * deadlocks from all over via {@code CSFI.isEstablished()}.
      * Also {@code CSFI.getFramedAveragePeerClockSkew()}.
      *
@@ -298,14 +298,14 @@ protected void changeState(State state) {
     }
 
     /**
-     * NTCP version.
+     * <p>NTCP version.
      * @return 1, 2, or 0 if unknown
      * @since 0.9.35
      */
     public abstract int getVersion();
 
     /**
-     * Release resources on timeout.
+     * <p>Release resources on timeout.
      * @param e may be null
      * @since 0.9.16
      */
@@ -314,14 +314,14 @@ protected void changeState(State state) {
     }
 
     /**
-     * Fail the handshake. Caller must synch.
+     * <p>Fail the handshake. Caller must synch.
      * @param reason the text logged with the warning and returned by
      *               {@link #getFailReason}
      */
     protected void fail(String reason) { fail(reason, null); }
 
     /**
-     * Fail the handshake with exception. Caller must synch.
+     * <p>Fail the handshake with exception. Caller must synch.
      * @param reason the text logged with the warning and returned by
      *               {@link #getFailReason}
      * @param e the exception cause, may be null
@@ -329,7 +329,7 @@ protected void changeState(State state) {
     protected void fail(String reason, Exception e) { fail(reason, e, false); }
 
     /**
-     * Fail the handshake optionally suppressing skew stat. Caller must synch.
+     * <p>Fail the handshake optionally suppressing skew stat. Caller must synch.
      * @param reason the text logged with the warning and returned by
      *               {@link #getFailReason}
      * @param e the exception cause, may be null
@@ -351,7 +351,7 @@ protected void changeState(State state) {
     }
 
     /**
-     * Failure reason if the handshake failed, or null if not failed/corrupt.
+     * <p>Failure reason if the handshake failed, or null if not failed/corrupt.
      * @return failure reason string or null
      */
     public String getFailReason() {
@@ -367,7 +367,7 @@ protected void changeState(State state) {
     }
 
     /**
-     * Only call once. Caller must synch.
+     * <p>Only call once. Caller must synch.
      * @param isVerified true when the handshake completed and was not marked corrupt
      * @since 0.9.16
      */
@@ -378,13 +378,13 @@ protected void changeState(State state) {
     }
 
     /**
-     * Logging prefix string.
+     * <p>Logging prefix string.
      * @return string representation of this state
      */
     protected String prefix() { return toString(); }
 
     /**
-     * String representation of this state.
+     * <p>String representation of this state.
      */
     @Override
     public String toString() {
@@ -394,14 +394,14 @@ protected void changeState(State state) {
     }
 
     /**
-     * Establish state that passed signature verification.
+     * <p>Establish state that passed signature verification.
      *
      * @since 0.9.8
      */
     private static class VerifiedEstablishState extends EstablishBase {
 
         /**
-         * Starts in the verified state, for a handshake that already succeeded.
+         * <p>Starts in the verified state, for a handshake that already succeeded.
          */
         public VerifiedEstablishState() {
             super();
@@ -409,13 +409,13 @@ protected void changeState(State state) {
         }
 
         /**
-         * The NTCP 2 version.
+         * <p>The NTCP 2 version.
          * @return 1, the NTCP 2 protocol version number
          */
         public int getVersion() { return 1; }
 
         /**
-         * Reject any data received after the handshake verified.
+         * <p>Reject any data received after the handshake verified.
          *
          * @throws IllegalStateException always; the state is already verified
          */
@@ -425,7 +425,7 @@ protected void changeState(State state) {
         }
 
         /**
-         * Reject handshake preparation after verification.
+         * <p>Reject handshake preparation after verification.
          *
          * @throws IllegalStateException always; the state is already verified
          */
@@ -435,7 +435,7 @@ protected void changeState(State state) {
         }
 
         /**
-         * String representation of the verified state. No connection is attached
+         * <p>String representation of the verified state. No connection is attached
          * to this placeholder, so the form names the state alone.
          */
         @Override
@@ -443,14 +443,14 @@ protected void changeState(State state) {
     }
 
     /**
-     * Establish state that failed, to retry later.
+     * <p>Establish state that failed, to retry later.
      *
      * @since 0.9.16
      */
     private static class FailedEstablishState extends EstablishBase {
 
         /**
-         * Starts in the corrupt state, for a handshake that already failed.
+         * <p>Starts in the corrupt state, for a handshake that already failed.
          */
         public FailedEstablishState() {
             super();
@@ -458,13 +458,13 @@ protected void changeState(State state) {
         }
 
         /**
-         * The NTCP 2 version.
+         * <p>The NTCP 2 version.
          * @return 1, the NTCP 2 protocol version number
          */
         public int getVersion() { return 1; }
 
         /**
-         * Reject any data received after the handshake failed.
+         * <p>Reject any data received after the handshake failed.
          *
          * @throws IllegalStateException always; the state is already corrupt
          */
@@ -474,7 +474,7 @@ protected void changeState(State state) {
         }
 
         /**
-         * Reject handshake preparation after failure.
+         * <p>Reject handshake preparation after failure.
          *
          * @throws IllegalStateException always; the state is already corrupt
          */
@@ -484,7 +484,7 @@ protected void changeState(State state) {
         }
 
         /**
-         * String representation of the failed state. No connection is attached
+         * <p>String representation of the failed state. No connection is attached
          * to this placeholder, so the form names the state alone.
          */
         @Override
@@ -492,14 +492,7 @@ protected void changeState(State state) {
     }
 
     /**
-     * Mark a string for extraction by xgettext and translation.
-     * Use this only in static initializers.
-     * It does not translate!
-     * @param s the string to mark for translation
-     * @return s, unchanged; the marker works by naming the literal
-     */
-    /**
-     * The bare cause from a netdb store rejection, stripped of the
+     * <p>The bare cause from a netdb store rejection, stripped of the
      * "Invalid NetDbStore attempt" wrapper, capability flags and router ID.
      *
      * @param iae the rejection from the netdb
@@ -520,7 +513,7 @@ protected void changeState(State state) {
     }
 
     /**
-     * Marker function for i18n, returns the string unchanged.
+     * <p>Marker function for i18n, returns the string unchanged.
      *
      * @param s the string to mark for translation
      * @return the same string passed in
