@@ -94,10 +94,12 @@ jobs:
       - name: Build all artifacts
         run: ant updaterFull installer i2psnark buildDeb
 
-      # The AppImage is the one target that needs a JVM other than the one the
-      # build runs on: the jars are Java 8 bytecode compiled on Temurin 8, and
-      # buildAppImage copies the openjdk-17 installed above into the AppDir as
-      # the shipped runtime (ant appimage.jdk).
+      # The AppImage ships its own JVM: the jars are Java 8 bytecode (classfile major
+      # 52) compiled on Temurin 8, and buildAppImage copies the openjdk-17 installed
+      # above into the AppDir as the runtime the image runs on (ant appimage.jdk).
+      # AppRun finds that copy by scanning usr/lib/jvm inside the image, so the router
+      # starts on the bundled 17 whatever the host has - and on 17 is what it is
+      # exercised on, which is why the runtime is pinned there rather than to 8.
       # appimage-setup asks api.github.com which appimagetool release is newest.
       # ant passes this job's GITHUB_TOKEN through the environment, so that query
       # is authenticated rather than one of the 60 anonymous requests an hour the
@@ -105,24 +107,42 @@ jobs:
       - name: Build AppImage
         run: ant buildAppImage
 
-      # The doclet fork under tools/javadoc is written against a modern jdk.javadoc:
-      # its module-info requires jdk.internal.md, the Markdown API the doclet parses
-      # comment text with, which does not exist before JDK 23, so the fork compiles
-      # and runs on JDK 24+. This is the only step that moves off Java 8. The
-      # updater, the installer, every jar and the AppImage's bundled runtime still
-      # build on the Temurin 8 above - the fork's JDK is never exported, because
-      # javadoc-fork.py finds it by scanning /usr/lib/jvm (its JDK_ROOTS) and does not
-      # read JAVA_HOME at all.
-      # --build-only compiles the fork and prints the JDK it picked: proof the
-      # toolchain is really there before the javadoc step, and it warms the classes
+      # The doclet fork under tools/javadoc is OpenJDK's jdk.javadoc at JDK 27+35, so
+      # it needs a JDK 27 or newer host to compile: the vendored source calls the
+      # one-argument SourcePositions.getStartPosition(Tree) and the
+      # DiagnosticPosition.getEndPosition(EndPosTable) that jdk.compiler only has from
+      # 27 on, and a 25 host fails with nine errors naming them. That is why this step
+      # pins the version rather than taking whatever the runner's archive happens to
+      # package: the floor is a property of the vendored source, not of what a distro
+      # ships.
+      # The build JDK stays Temurin 8 throughout - the updater, the installer and every
+      # jar are compiled on it. This step installs a second JVM that the build never
+      # runs on, and set-default: false is what keeps it that way: JAVA_HOME and PATH
+      # still point at 8 for every later step. The AppImage step above is the same
+      # shape - it installs openjdk-17 only to bundle it as the runtime the image ships
+      # and runs on, not to build on.
+      # The path is handed to the driver in JAVADOC_FORK_JDK - the tool cache is not one
+      # of the directories javadoc-fork.py scans, and the driver never reads JAVA_HOME,
+      # so exporting it would move the build JDK instead.
+      # --build-only compiles the fork and --verbose prints the JDK it picked: proof
+      # the toolchain is really there before the javadoc step, and it warms the classes
       # cache that step reuses. Not a gate: with no such JDK the fork is skipped and
-      # the javadoc step falls back to vanilla javadoc on JDK 8, so the artifact
-      # ships unthemed rather than not at all.
+      # the javadoc step falls back to the build JDK's own javadoc, which here is
+      # Temurin 8, so the artifact ships unthemed rather than not at all.
       - name: Set up the JDK the doclet fork builds on
+        id: doclet-jdk
         continue-on-error: true
-        run: |
-          sudo apt install -y openjdk-25-jdk-headless || sudo apt install -y openjdk-24-jdk-headless
-          python3 tools/javadoc/scripts/javadoc-fork.py --build-only
+        uses: actions/setup-java@v5
+        with:
+          java-version: '27'
+          distribution: 'temurin'
+          set-default: false
+
+      - name: Compile the doclet fork
+        continue-on-error: true
+        env:
+          JAVADOC_FORK_JDK: ${{ steps.doclet-jdk.outputs.path }}
+        run: python3 tools/javadoc/scripts/javadoc-fork.py --build-only --verbose
 
       # Documentation is a bonus artifact, not a gate. The driver carries its own
       # fallback to the host JDK's javadoc, so this step goes red only when both
@@ -133,7 +153,23 @@ jobs:
       # through the updater targets, which stage it into the install.
       - name: Build javadoc
         continue-on-error: true
+        env:
+          JAVADOC_FORK_JDK: ${{ steps.doclet-jdk.outputs.path }}
         run: ant javadoc-zip javadocWithSource-zip
+
+      # A spent fallback is a green step and an unthemed artifact, which is how a
+      # toolchain too old for the fork went unnoticed. The kind marks on the class
+      # links are fork markup - the stock generator never writes them - so their
+      # absence says which generator built the tree. Reported as an annotation, not a
+      # failure: the docs are still a bonus artifact either way.
+      - name: Report which generator built the docs
+        if: always()
+        run: |
+          if grep -q 'kind-class' dist/javadoc/allclasses-index.html 2>/dev/null; then
+            echo "Docs built by the forked generator."
+          else
+            echo "::warning::javadoc: built by the host JDK's stock javadoc, not the fork - no palette, no sidebar. Check the JDK 27 step above."
+          fi
 
       - name: Create source archive
         run: |
