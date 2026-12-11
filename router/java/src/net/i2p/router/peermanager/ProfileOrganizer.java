@@ -2570,26 +2570,6 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Scale a calibrated baseline into the latency a peer may sit under and
-     * still count as low latency.
-     * <p>The baseline is the mean of a style's fastest samples, so it is a
-     * measure of where a transport's population <em>starts</em>, not where it
-     * ends. Judging a peer against the raw baseline rejects the entire body of
-     * an otherwise fast transport: with a 43ms baseline every peer above 43ms
-     * is disqualified, which is a far stricter bar than
-     * {@link #_lowLatencyBaselineMultiple} describes and the opposite of the
-     * widening this bound is supposed to provide.
-     * <p>Saturates rather than wraps, so an extreme baseline cannot overflow into
-     * a negative bound that would read as "unknown" and silently disable the
-     * check, nor a small positive one that would reject the whole population.
-     *
-     * @param baselineMs the calibrated baseline in ms, or a non-positive value
-     *                   meaning that style has no calibrated opinion yet
-     * @return the qualifying threshold in ms, or a non-positive value when
-     *         {@code baselineMs} carries no opinion
-     * @since 0.9.71+
-     */
-    /**
      * Report how much of each tier holds a current first-hop RTT.
      * <p>This is the question the other stats cannot answer. Tier size says how
      * many peers exist, and the baseline stats say how many samples fed the
@@ -2637,10 +2617,12 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Scales a baseline timeout by the configured multiple.
+     * Scale a baseline by the configured low-latency multiple.
      *
-     * @param baselineMs the baseline timeout
-     * @return the adjusted timeout
+     * @param baselineMs the calibrated baseline in ms, or a non-positive value
+     *                   meaning that style has no calibrated opinion yet
+     * @return the qualifying threshold in ms, or a non-positive value when
+     *         {@code baselineMs} carries no opinion
      */
     private long applyBaselineMultiple(long baselineMs) {
         return applyBaselineMultiple(baselineMs, _lowLatencyBaselineMultiple);
@@ -2649,8 +2631,16 @@ public class ProfileOrganizer {
     /**
      * Scale a calibrated baseline into the latency a peer may sit under and
      * still count as low latency.
+     * <p>The baseline is the mean of a style's fastest samples, so it marks
+     * where a transport's population <em>starts</em>, not where it ends.
+     * Judging a peer against the raw baseline rejects the entire body of an
+     * otherwise fast transport: with a 43ms baseline every peer above 43ms is
+     * disqualified.
      * <p>Pure arithmetic, extracted so the overflow and sentinel rules can be
-     * exercised without a router context.
+     * exercised without a router context. Saturates rather than wraps, so an
+     * extreme baseline cannot overflow into a negative bound that would read as
+     * "unknown" and silently disable the check, nor into a small positive one
+     * that would reject the whole population.
      *
      * @param baselineMs the calibrated baseline in ms
      * @param multiple   how many times it may be exceeded; values of 1 or less
@@ -4964,16 +4954,10 @@ public class ProfileOrganizer {
      * that loop is what stands between a build and a gateway that cannot
      * receive it.  A thin sample makes the loop run dry and descend rather
      * than reject.
-     * <p>Raised from 64 to {@link #DEFAULT_MIN_CANDIDATE_SAMPLE} (256).  Note
-     * this is 12x the {@code howMany * 20} term the formula intends, so the
-     * constant is the operative value for hop selection and is treated as a
-     * tunable rather than a detail.  Configurable via
-     * {@code profileOrganizer.minCandidateSample} so it can be raised to 512
-     * without a rebuild if 256 proves insufficient.
+     * <p>Configurable via {@code profileOrganizer.minCandidateSample}.
      *
      * @since 0.9.71+
      */
-    /** Default floor for candidates examined per selection. @since 0.9.71+. */
     static final int DEFAULT_MIN_CANDIDATE_SAMPLE = 256;
     /** Upper bound, so a typo cannot turn selection into a full tier scan. @since 0.9.71+. */
     static final int MAX_CANDIDATE_SAMPLE = 1024;
@@ -5953,10 +5937,11 @@ public class ProfileOrganizer {
     }
 
     /**
-     * Evaluate a profile for promotion to fast/high-cap tiers without touching
-     * the notFailing structures.  Safe to call between reorganize cycles —
-     * does not add duplicates to _notFailingPeersList.
-     * Must be called with write lock held.
+     * Evaluate a profile for promotion to the tiers, reporting whether the only
+     * thing that stopped it was an unusable transport address.
+     * <p>The return value exists for {@link #promoteToFillTiers}, whose
+     * underfill log line wants to distinguish a candidate held back by policy
+     * from a candidate that was never examined.
      * <p>The three tier thresholds are passed in rather than read here. Each one
      * costs a walk of the whole network database, and this runs once per profile
      * in a scan, so reading them per profile made a single pass cost
@@ -5965,35 +5950,20 @@ public class ProfileOrganizer {
      * fetches them once for the whole scan.
      * <p>A promotion whose RouterInfo is older than
      * {@link #PROP_ROUTERINFO_REFRESH_AGE_MS} and which has no proof of life is
-     * held back, leaving the peer out of the tier — see
+     * held back, leaving the peer out of the tier - see
      * {@link #holdPromotionForRefresh}. No lookup is issued on its behalf, so a
      * held peer re-enters only by being republished to, or by showing life.
      * {@link #promoteToFillTiers}, which fills gaps from the incremental
      * add/remove paths rather than from the rebuild walk, applies the same
      * per-peer gates and so inherits the same hold.
-     *
-     * @param profile the profile to evaluate
-     * @param buildSuccess cached tunnel build success ratio
-     * @param minHighCap minimum high-capacity peers, fetched once per scan
-     * @param maxFast maximum fast peers, fetched once per scan
-     * @param maxHighCap maximum high-capacity peers, fetched once per scan
-     * @since 0.9.71+
-     */
-    /**
-     * Evaluate a profile for promotion to the tiers, reporting whether the only
-     * thing that stopped it was an unusable transport address.
-     * <p>The return value exists for {@link #promoteToFillTiers}, whose
-     * underfill log line wants to distinguish a candidate held back by policy
-     * from a candidate that was never examined. That line used to carry a local
-     * counter which was declared and then never incremented, so it always
-     * reported zero holds and read as "the gate never fires" for an entire
-     * diagnostic run.
+     * <p>Does not touch the notFailing structures, so it is safe between
+     * reorganize cycles. Call with the write lock held.
      *
      * @param profile the profile to evaluate
      * @param buildSuccess the windowed build success ratio
-     * @param minHighCap minimum high-capacity peers
-     * @param maxFast maximum fast peers
-     * @param maxHighCap maximum high-capacity peers
+     * @param minHighCap minimum high-capacity peers, fetched once per scan
+     * @param maxFast maximum fast peers, fetched once per scan
+     * @param maxHighCap maximum high-capacity peers, fetched once per scan
      * @return true only if promotion was held because the RouterInfo has no
      * usable transport address; false for every other outcome
      * @since 0.9.71+
@@ -8237,22 +8207,6 @@ public class ProfileOrganizer {
     private static final long NO_HISTORY_ACTIVITY_WINDOW_MS = 5 * 60 * 1000L;
 
     /**
-     * Recent tunnel build success ratio, from router statistics.
-     * <p>
-     * TEN_MINUTES window: a short window reacts quickly to network health
-     * changes, so the attack-mode gates below track the current situation
-     * instead of lifetime averages.  When no data is available (stats not
-     * yet created at boot, or an empty window), the ratio is 1.0 — no data
-     * means neutral, not "under attack". A missing-stat 0.0 put the router
-     * into permanent attack mode before stats existed.
-     * <p>The cache covers the no-data path too: on fallback the cached 1.0 is
-     * (re)stamped so a missing StatManager early in boot cannot turn every
-     * per-candidate call into a fresh 6-lookup scan.
-     *
-     * @return the tunnel build success in [0.0, 1.0], 1.0 when no data
-     * @since 0.9.71+
-     */
-    /**
      * Maps an unknown build-success reading onto a neutral 1.0.
      * <p>An absent stat, or a window in which nothing has settled yet, is not evidence of
      * failure. Reading it as anything else would trip {@link #isLowBuildSuccess} and switch
@@ -8271,7 +8225,12 @@ public class ProfileOrganizer {
     /**
      * Tunnel build success ratio across the whole router, cached for
      * {@code BUILD_SUCCESS_CACHE_MS} because a single lookup costs several rate
-     * reads. 1.0 (neutral) when the window is absent or empty.
+     * reads. 1.0 (neutral) when the window is absent or empty - no data is not
+     * evidence of an attack, and a 0 read would trip {@link #isLowBuildSuccess}
+     * for the whole router before the first window had filled.
+     * <p>The cache covers the no-data path too: on fallback the cached 1.0 is
+     * re-stamped so a missing StatManager early in boot cannot turn every
+     * per-candidate call into a fresh 6-lookup scan.
      *
      * @return the build success ratio as a fraction of 1.0
      */
