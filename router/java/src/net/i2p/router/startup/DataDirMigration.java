@@ -270,7 +270,9 @@ public class DataDirMigration {
         CreateRouterInfoJob.KEYS_FILENAME,
     };
 
+    /** The context the directories and the layout version are read from. */
     private final I2PAppContext _ctx;
+    /** Logs what moved, what was left, and what could not be written. */
     private final Log _log;
     /** The data directory the loose files sit in. */
     private final File _dataDir;
