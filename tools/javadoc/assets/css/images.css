@@ -1,0 +1,36 @@
+/* The icon artwork, in one file, imported by the main stylesheet.
+
+   The type tree's two group toggles are painted as CSS masks, and Firefox fetches
+   mask images in CORS mode - a request no file:// URL can pass - so they are
+   inlined here as data URIs. That is what lets the documentation render fully when
+   opened straight from the file system, with no server. The URIs are the SVG
+   sources in assets/img with the bytes that CSS or the URI would end on
+   percent-encoded: < > # ; , and spaces; single quotes inside let the whole thing
+   sit in double quotes.
+
+   The --art-* values are the isometric kind artwork, painted at both sizes it is
+   used at: the title bar and the sidebar tree. They are file references - nothing
+   masks them, so no CORS fetch is involved - and a theme whose hue differs from
+   the artwork's rotates it (--p-art-hue) rather than repainting it.
+
+   --svg-cannon is the one exception: the watermark is authored once outside
+   this tree and bundled per build (javadoc-fork.py's bundle_watermark), so
+   it stays a file reference here and the build rewrites this line to a data
+   URI in the generated site. */
+:root {
+  --svg-cannon: url("../img/cannon.svg");
+  --svg-site-mark: url("../img/favicon.ico");
+  --svg-tree-collapsed: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M8%203.5v9M3.5%208h9'%20style='fill:none%3Bstroke:%23000%3Bstroke-width:1.6%3Bstroke-linecap:round'/%3E%3C/svg%3E");
+  --svg-tree-expanded: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M3.5%208h9'%20style='fill:none%3Bstroke:%23000%3Bstroke-width:1.6%3Bstroke-linecap:round'/%3E%3C/svg%3E");
+  --art-package: url("../img/package.svg");
+  --art-class: url("../img/art-class.svg");
+  --art-interface: url("../img/art-interface.svg");
+  --art-enum: url("../img/art-enum.svg");
+  --art-annotation: url("../img/art-annotation.svg");
+  --art-record: url("../img/art-record.svg");
+  --art-object: url("../img/art-object.svg");
+  /* What the title bar shows by default. The package artwork is the mark for a page
+     about the API's own contents, so it stands in wherever no element kind applies;
+     the pages that name a kind, or that are the documentation itself, replace it. */
+  --art-glyph: var(--art-package);
+}

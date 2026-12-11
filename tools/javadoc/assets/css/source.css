@@ -1,0 +1,223 @@
+/* source.css - every rule that exists only for embedded source, generated only
+   when the build runs with -linksource. HtmlDoclet copies the file only when that
+   option is on, and every documented page links it only when it is too: the class
+   page's own source block, the per-member snippets and the breadcrumb badge are all
+   it styles, and the main stylesheet holds nothing that refers to source. A build
+   without embedded source ships neither this file nor a single rule of it.
+
+   Source is a script's feature. The file is embedded once, at the foot of the class
+   page, and the snippets are ranges the script cuts out of it; with no script there
+   is nothing to cut, so the block and every control that asks for it are hidden
+   together and the reader gets the prose alone. There is no second copy of the
+   source anywhere in the documentation - no standalone source pages.
+
+   It reuses the main theme's palette (--bg-snippet, --ink-pre, --font-code,
+   --border-table) rather than restating it: a code pane has to match the code
+   blocks everywhere else in the site, and a second copy of the palette is a second
+   thing to keep in step. The colours defined here are the ones no other page uses:
+   the gutter's ink and zebra shade. The five syntax token colours syntax.js paints
+   are in the main stylesheet, because they colour the example blocks of a doc
+   comment as well, and those pages link no source.css at all. */
+
+:root {
+  --src-gutter-bg: var(--p-gutter, #e9ebf1);
+  --src-zebra: var(--p-zebra, #f4f4fb);
+  /* The braces mark on a breadcrumb crumb. Painted as a mask and filled with the
+     link's own colour, so one artwork serves both themes, and inlined as a data
+     URI because Firefox fetches mask images in CORS mode - a request no file://
+     URL passes. Authored as assets/img/source.svg. */
+  --svg-source: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20d='M6.5%202.5c-1.1%200-1.7.6-1.7%201.7v2.2c0%201-.6%201.6-1.8%201.6%201.2%200%201.8.6%201.8%201.6v2.2c0%201.1.6%201.7%201.7%201.7M9.5%202.5c1.1%200%201.7.6%201.7%201.7v2.2c0%201%20.6%201.6%201.8%201.6-1.2%200-1.8.6-1.8%201.6v2.2c0%201.1-.6%201.7-1.7%201.7'%20style='fill:none%3Bstroke:%23000%3Bstroke-width:1.6%3Bstroke-linecap:round%3Bstroke-linejoin:round'/%3E%3C/svg%3E");
+}
+
+/* Dark: the pane's navy (--bg-snippet) and these inks are all one hue family with
+   the page's indigo, and a number takes the theme's own accent, so a coloured file
+   reads as part of the page rather than a second site pasted onto it. */
+:root[data-theme="dark"] {
+  --src-gutter-bg: var(--p-gutter, #1b2530);
+  --src-zebra: var(--p-zebra, #171d25);
+  --src-gutter-ink: #7c88a8;
+}
+
+/* The palette the main stylesheet picks up under an OS dark preference has to
+   carry here too: a page's own script decides the theme, and until it arrives a
+   dark-OS reader would otherwise get light code panes. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --src-gutter-bg: var(--p-gutter, #1b2530);
+    --src-zebra: var(--p-zebra, #171d25);
+  }
+}
+
+/* Source needs a script to read it, so a page that runs none shows none: the
+   block at the foot of the class page, the control on each member and the badge on
+   the crumb all go, and the page reads as if the build had embedded nothing. */
+html:not(.js) section.sourceView,
+html:not(.js) button.sourceToggle,
+html:not(.js) ol.subNavList a.sourceLink {
+  display: none;
+}
+
+div.sourceContainer {
+  background: var(--bg-snippet);
+  border: 1px solid var(--border-table);
+  border-radius: var(--radius-tab);
+}
+
+/* The generic pre rule draws a bordered box with its own padding around every
+   code block. Here the box is the container's, so the pane can fill the page and
+   scroll sideways on its own; the padding moves to the gutter so the line
+   numbers sit inside the frame rather than outside it. */
+div.sourceContainer pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  /* No padding of its own: the pane's frame is the container's, and the gutter
+     band starts at the content edge, so the code column is fixed by the band. */
+  padding: 0;
+  background-color: transparent;
+  color: var(--ink-pre);
+  overflow-x: auto;
+  white-space: pre;
+  /* One stripe per line box. background-origin puts the first stripe at the top
+     of the text, not under the padding, and background-attachment local makes it
+     scroll with the code rather than sit still behind it. */
+  --src-lh: 1.5em;
+  line-height: var(--src-lh);
+  background-image: repeating-linear-gradient(to bottom,
+      transparent 0 var(--src-lh),
+      var(--src-zebra) var(--src-lh) calc(var(--src-lh) * 2));
+  background-origin: content-box;
+  background-attachment: local;
+}
+
+/* The gutter band. The width is a floor, not a fixed column: --line-digits is
+   written by the generator as the width of the largest line number in the block,
+   so a class of 16000 lines widens the band instead of pushing the code sideways.
+   The negative margin pulls the band into the pre's left padding, and the right
+   margin is the gap between the band and the code. The line-height is the pre's,
+   so the band and the zebra stripes share one row grid.
+   Not selectable: dragging through a method should copy the method, not the
+   numbers down its left edge. */
+.sourceLineNo {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: max(80px, calc(var(--line-digits, 4) * 1ch + 4ch));
+  margin: 0 2ch 0 0;
+  padding-right: 2ch;
+  text-align: right;
+  line-height: var(--src-lh);
+  background-color: var(--src-gutter-bg);
+  color: var(--src-gutter-ink);
+  user-select: none;
+}
+
+/* The braces badge on a type's breadcrumb crumb, jumping to the source section of
+   that type's own page. It shares the crumb's entry and sits a shade quieter than
+   the crumb until it is hovered, so it reads as an action on the name beside it
+   rather than another name in the trail. */
+ol.subNavList a.sourceLink {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 4px;
+  vertical-align: -.22em;
+  background-color: currentColor;
+  mask-image: var(--svg-source);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  opacity: .72;
+}
+
+ol.subNavList a.sourceLink:hover,
+ol.subNavList a.sourceLink:focus-visible {
+  color: var(--nav-hover);
+  opacity: 1;
+}
+
+/* The class page's own source, at the foot of the page, collapsed behind a
+   disclosure so a reader who wants the prose is not made to scroll past 16000
+   lines of code to get to it. */
+section.sourceView {
+  margin-top: 24px;
+}
+
+details.sourceDetails > summary {
+  cursor: pointer;
+  padding: 4px 0;
+  font-weight: 600;
+  color: var(--link);
+}
+
+details.sourceDetails > summary:hover,
+details.sourceDetails > summary:focus-visible {
+  color: var(--link-active);
+}
+
+details.sourceDetails[open] > div.sourceContainer {
+  margin-top: 8px;
+}
+
+/* The braces control at the end of a declaration's signature, opening that
+   member's source just below it. It is the same mark as the breadcrumb badge, so one
+   glyph means "source" wherever a reader meets it: painted as a mask and filled with
+   the current colour, a shade quiet until hovered, and one em square so it scales
+   with the signature it trails. */
+button.sourceToggle {
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  vertical-align: -.22em;
+  background-color: currentColor;
+  mask-image: var(--svg-source);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  color: var(--link);
+  opacity: .72;
+  cursor: pointer;
+}
+
+button.sourceToggle:hover,
+button.sourceToggle:focus-visible {
+  color: var(--link-active);
+  opacity: 1;
+}
+
+/* Open state: the mark takes the theme's accent for as long as the pane it opened
+   is showing, so an open snippet is obvious from anywhere on the page. */
+button.sourceToggle[aria-expanded="true"] {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* The pane a snippet opens. It carries .sourceContainer as well, so it is the same
+   pane as the full source - same frame, same gutter, same colours - and only adds
+   the scroll box: a member's code belongs under its declaration, not at the foot
+   of the page, so it scrolls inside its own height rather than pushing the rest of
+   the page down. */
+div.sourcePane {
+  max-height: 34em;
+  overflow: auto;
+  margin: 8px 0 10px;
+}
+
+@media print {
+  div.sourceContainer {
+    border: 0;
+  }
+
+  div.sourceContainer pre {
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+
+  /* A snippet a reader opened on screen scrolls inside its own box on screen; on
+     paper the box is the page, so let it run. */
+  div.sourcePane {
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,2465 @@
+/* The icon artwork lives in images.css; an import rather than a second link
+   tag keeps every page's head at one stylesheet. @import is CSS, not a
+   module, so it loads fine from the file system too. */
+@import url("images.css");
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light;
+  scrollbar-color: var(--border-table) var(--bg);
+  scrollbar-width: thin;
+  --accent: #f8981d;
+  --accent-wash: #f8981d40;
+  --bevel: inset 0 1px 0 #ffffffe6;
+  --bg: var(--p-bg);
+  --bg-block: var(--p-row-odd);
+  --bg-code: var(--p-box);
+  --bg-kbd: #eeeef2;
+  --bg-mark: #f7f7f7;
+  --bg-member: var(--bg-subnav);
+  --bg-nav: var(--p-accent);
+  --bg-overlay: #99a9b74c;
+  --bg-pre: var(--bg-snippet);
+  --bg-row-even: var(--p-row-even);
+  --bg-row-odd: var(--p-row-odd);
+  --bg-search: var(--p-white);
+  --bg-search-hover: #d8d8e0;
+  --bg-section: var(--p-bg);
+  --bg-sel: var(--p-nav-hover);
+  --bg-snippet: #f2f2f4;
+  --bg-snippet-hi: #f7c590;
+  --bg-subnav: #0072bc;
+  --bg-tag: #ffff66;
+  --bg-toc: var(--p-row-even);
+  --bg-toc-hi: var(--p-box);
+  --bg-toc-hover: var(--p-row-hover);
+  --border: var(--p-hr);
+  --border-accent: var(--p-accent);
+  --border-ctl-hover: #9898b3;
+  --border-kbd: #b0b0c4;
+  --border-nav: #111133;
+  --border-table: var(--p-border);
+  --border-thick: 5px solid var(--border);
+  --diagram-accent: #9b4a10;
+  --diagram-accent-fill: #f6e6da;
+  --diagram-fill: #f1f4fb;
+  --diagram-fill-alt: #e7ecfa;
+  --diagram-ink: #262a24;
+  --diagram-link: #1f389c;
+  --diagram-muted: #5b6472;
+  --diagram-paper: #ffffff;
+  --diagram-rule: #6f7a90;
+  --frame: var(--border);
+  --frame-ink: var(--ink);
+  --frame-link: #1b3291;
+  --tab-bg: var(--border);
+  /* Muted against the body ink: an inactive tab is an offer, not the finding, and
+     the one standing open carries the accent. Measured 5.4:1 on the page ground. */
+  --tab-ink: #666a78;
+  /* Every tab-shaped heading - the caption strip, the inherited-list captions, the
+     table tabs - is outlined with the theme's rule colour, and the one standing open
+     is outlined with the accent's own border colour. */
+  --tab-border: var(--p-hr);
+  --tab-border-active: var(--p-accent-border);
+  --nav-hover: #a4ff20;
+  --filter-icon: none;
+  --font-block: "Open Sans", "Segoe UI", "Noto Sans", sans-serif;
+  --font-body: "Open Sans", "Segoe UI", "Noto Sans", sans-serif;
+  --font-code: "Fira Code", Consolas, monospace;
+  --gap: 15px;
+  --indent: 15px;
+  --ink: var(--p-ink);
+  --ink-block: var(--p-ink);
+  --ink-desc: var(--p-ink);
+  --ink-kbd: #282838;
+  --ink-nav: var(--p-ink-nav);
+  --ink-pre: var(--ink-snippet);
+  --ink-search: var(--p-ink-dark);
+  --ink-search-ph: #757575;
+  --ink-sel: var(--p-ink);
+  --ink-snippet: var(--ink-block);
+  --ink-tag: var(--ink-block);
+  --ink-title: #2c4557;
+  --ink-title-nav: #ffffff;
+  --lh-block: 1.3;
+  --lh-code: 1.5;
+  --link: var(--p-link);
+  --link-active: var(--p-accent-active);
+  --link-desc: var(--p-link);
+  --link-subnav: var(--p-white);
+  --margin-content: 0 auto;
+  --nav-h: calc(var(--nav-h-top) + var(--subnav-h));
+  --nav-h-top: 44px;
+  --p-accent: #1b3291;
+  --p-accent-active: #5998db;
+  --p-accent-border: #5998db;
+  --p-bg: #f5f4f9;
+  --p-border: #bbc;
+  --p-box: #dee5fd;
+  --p-hr: #aecaff;
+  --p-ink: #353833;
+  --p-ink-dark: #333333;
+  --p-ink-nav: #ddf;
+  --p-link: #1f389c;
+  --p-nav-hover: #aecaff;
+  --p-nav-item: #00000040;
+  --p-row-even: #f9f9ffa;
+  --p-row-hover: #ffda;
+  --p-row-odd: #e9edfda;
+  --p-white: #ffffff;
+  --radius-tab: 2px 2px 0 0;
+  --selectedText: #9f9;
+  --shadow-ctl: inset 0 1px 2px #00000024;
+  --shadow-title-nav: 1px 1px 1px #00000044;
+  --size-block: 15px;
+  --size-body: 15.5px;
+  --size-code: 14px;
+  --size-nav: 13.4px;
+  --subnav-h: 36px;
+  --svg-chevron: url("../img/right.svg");
+  --svg-chevron-down: url("../img/down.svg");
+  --svg-glass: url("../img/search.svg");
+  --svg-theme: url("../img/sun.svg");
+  --svg-x: url("../img/x.svg");
+  --tok-anno: #1f389c;
+  --tok-com: #667085;
+  --tok-key: #a11a6f;
+  --tok-num: #9a4a00;
+  --tok-str: #1f6b3a;
+  --watermark: #1b3291;
+  --watermark-bottom: 0;
+  --watermark-opacity: .18;
+  --watermark-right: 0;
+  --watermark-size: 680px;
+  --width-max: unset;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --p-accent: #1f389c;
+  --p-nav-item: #00000040;
+  --p-nav-hover: #a9d0f5;
+  --p-accent-active: #5998db;
+  --p-accent-border: #4a6fd4;
+  --p-bg: #0028;
+  --p-bg-alt: #0038;
+  --p-ink: #ccccdf;
+  --p-ink-nav: #ddf;
+  --p-snippet-hi: #f7c590;
+  --p-white: #ffffff;
+  --accent: #e8a351;
+  --accent-wash: #e8a35138;
+  --bevel: inset 0 1px 0 #ffffff12;
+  --bg: var(--p-bg);
+  --bg-block: var(--p-bg-alt);
+  --bg-code: #ffffff11;
+  --bg-kbd: #2b2b3a;
+  --bg-mark: #313131;
+  --bg-member: var(--bg-subnav);
+  --bg-nav: var(--p-accent);
+  --bg-overlay: #00000073;
+  --bg-pre: var(--border);
+  --bg-row-even: var(--p-bg-alt);
+  --bg-row-odd: var(--p-bg);
+  --bg-search: #000030;
+  --bg-search-hover: #227;
+  --bg-section: var(--p-bg);
+  --bg-sel: #220022;
+  --bg-snippet: #16224c;
+  --bg-snippet-hi: var(--p-snippet-hi);
+  --bg-subnav: #202e64;
+  --bg-tag: #c6c61e;
+  --bg-toc: #000011;
+  --bg-toc-hi: #2a3a78;
+  --bg-toc-hover: #590588;
+  --border: var(--p-accent);
+  --border-accent: var(--p-accent-border);
+  --border-ctl-hover: #652787;
+  --border-kbd: #4a4a68;
+  --border-nav: #0b0b2b;
+  --border-table: var(--p-accent);
+  --border-thick: 5px solid var(--border-accent);
+  --diagram-accent: #f0a05a;
+  --diagram-accent-fill: #3a2a1c;
+  --diagram-fill: #1a2647;
+  --diagram-fill-alt: #22305a;
+  --diagram-ink: #dfe3f2;
+  --diagram-link: #9dc2f5;
+  --diagram-muted: #a8b2c8;
+  --diagram-paper: #101a33;
+  --diagram-rule: #7d8ea8;
+  --frame: var(--border-accent);
+  --frame-ink: var(--p-white);
+  --frame-link: #cfe3f7;
+  --tab-bg: var(--bg-nav);
+  --tab-ink: var(--ink-nav);
+  --tab-border: var(--border);
+  --tab-border-active: var(--p-accent-border);
+  --filter-icon: invert(100%) brightness(160%);
+  --font-block: "Open Sans", "Segoe UI", "Noto Sans", sans-serif;
+  --font-body: "Open Sans", "Segoe UI", "Noto Sans", sans-serif;
+  --font-code: "Fira Code", Consolas, monospace;
+  --highlight: 0 0 0 1px #88f4 inset;
+  --ink: var(--p-ink);
+  --ink-block: var(--p-ink);
+  --ink-desc: var(--p-ink);
+  --ink-kbd: #d8dcec;
+  --ink-nav: var(--p-ink-nav);
+  --ink-pre: var(--ink-snippet);
+  --ink-search: #d0d0d0;
+  --ink-search-ph: #979797;
+  --ink-sel: var(--p-ink);
+  --ink-snippet: var(--ink-block);
+  --ink-tag: #282828;
+  --ink-title: var(--p-white);
+  --ink-title-nav: var(--p-ink-nav);
+  --link: var(--p-ink-nav);
+  --link-active: #7f7;
+  --link-desc: #6aadec;
+  --link-subnav: #cccccc;
+  --radius-tab: 2px 2px 0 0;
+  --selectedText: #990;
+  --shadow-ctl: inset 0 1px 3px #0000008c;
+  --shadow-title-nav: none;
+  --svg-glass: url("../img/search.svg");
+  --svg-site-mark: url("../img/favicon-dark.png");
+  --svg-theme: url("../img/moon.svg");
+  --svg-x: url("../img/x-dark.svg");
+  --tok-anno: #82aaff;
+  --tok-com: #8f9ab5;
+  --tok-key: #e08ec0;
+  --tok-num: #e8a351;
+  --tok-str: #86c98f;
+  --watermark: #a9d0f5;
+  --watermark-opacity: .15;
+}
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+::selection {
+  background: var(--selectedText);
+  color: var(--ink);
+}
+main [id] {
+  scroll-margin-top: calc(var(--nav-h) + 6px);
+}
+div.mainGrid {
+  max-width: var(--width-max);
+  margin: var(--margin-content);
+}
+div.mainGrid img.icon {
+  filter: var(--filter-icon);
+  vertical-align: text-top;
+}
+a:link,
+a:visited {
+  text-decoration: none;
+  color: var(--link);
+}
+nav a:link,
+nav a:visited {
+  padding: 6px 4px;
+  color: var(--link-subnav);
+}
+.extLink {
+  white-space: nowrap;
+}
+a[href]:hover,
+a[href]:active {
+  text-decoration: none;
+  color: var(--link-active);
+}
+pre {
+  font-family: var(--font-code);
+  font-size: var(--size-code);
+  line-height: var(--lh-code);
+  background-color: var(--bg-pre);
+  color: var(--ink-pre);
+  border: 1px solid var(--border-table);
+  border-radius: var(--radius-tab);
+  padding: 10px;
+  overflow-x: auto;
+  tab-size: 4;
+}
+.block pre {
+  padding: 0.5% 2.5% 2.25%;
+}
+/* The syntax inks, painted by syntax.js in a source pane and in the example block of
+   a doc comment alike. Only the classes it emits are named here; anything it leaves
+   alone keeps the page's own ink. */
+.tokCom {
+  color: var(--tok-com);
+  font-style: italic;
+}
+.tokKey {
+  color: var(--tok-key);
+  font-weight: 600;
+}
+.tokNum {
+  color: var(--tok-num);
+}
+.tokStr {
+  color: var(--tok-str);
+}
+.tokAnno {
+  color: var(--tok-anno);
+}
+h1 {
+  font-size: 1.35em;
+}
+h2 {
+  font-size: 1.15em;
+}
+h3 {
+  font-size: 1.05em;
+}
+h4 {
+  font-size: 1.02em;
+}
+h5 {
+  font-size: 1.001em;
+  margin: 3px 0;
+}
+h6 {
+  font-size: .93em;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+div.memSig,
+div.memSig > span {
+  max-height: 1000em;
+}
+ul {
+  list-style-type: disc;
+}
+tt {
+  font-family: var(--font-code);
+}
+code {
+  font-family: var(--font-code);
+  font-size: var(--size-code);
+}
+button {
+  font-family: var(--font-body);
+  font-size: 1em;
+}
+hr {
+  border-color: #aaa;
+}
+@media screen {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+  }
+}
+nav,
+.toc {
+  user-select: none;
+}
+.navContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  max-width: var(--width-max);
+  margin: var(--margin-content);
+  position: relative;
+}
+.topNav {
+  background-color: var(--bg-nav);
+  color: var(--ink-nav);
+  width: 100%;
+  height: var(--nav-h-top);
+  overflow: visible;
+  font-size: .857em;
+  border-bottom: 1px solid var(--border-nav);
+  position: relative;
+}
+.topNav nav.toc {
+  display: none;
+  flex-direction: column;
+}
+button#n-tb {
+  display: none;
+}
+button#t-b {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background-color: transparent;
+  background-image: var(--svg-theme);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+button#t-b:hover,
+button#t-b:focus-visible {
+  transform: scale(1.2);
+  transform-origin: center center;
+}
+ul.navList {
+  display: inline-flex;
+  margin: 0;
+  padding-left: 4px;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.topNav ul.navList {
+  flex: 0 0 auto;
+  margin-left: auto;
+  /* The margin is the room the theme switch used to sit in. A console theme hides
+     that button, so its palette pulls the margin in; standalone keeps the gap. */
+  margin-right: var(--nav-list-margin, 15px);
+}
+ul.navList li {
+  margin: 0 4px;
+  min-width: 92px;
+  list-style: none;
+  padding: 0 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 12px;
+  letter-spacing: .05em;
+}
+ul.navList li.script,
+#search ul.navList li.selected {
+  display: none !important;
+}
+ul.navList li:not(.selected) {
+  background-color: var(--p-nav-item);
+}
+ul.navList li.themeSwitch {
+  background: none !important;
+  min-width: 0;
+  margin-right: -8px;
+  padding: 0 4px;
+  /* A console theme is chosen on the console's own settings page, so a switch in
+     the documentation that flips only the documentation contradicts it. The
+     console palettes set --theme-switch: none; standalone keeps the button. */
+  display: var(--theme-switch, flex);
+}
+div.subNav {
+  background-color: var(--bg-subnav);
+  width: 100%;
+  font-size: var(--size-nav);
+  min-height: var(--subnav-h);
+}
+ol.subNavList {
+  flex: 1 1 auto;
+  line-height: 1.7;
+  overflow: auto;
+  scrollbar-width: none;
+  padding-left: 6px;
+  margin: 4px 0;
+}
+ol.subNavList li {
+  list-style: none;
+  display: inline-block;
+  padding: 2px 0;
+  margin-right: -4px;
+}
+ol.subNavList li:not(:first-child) {
+  padding-left: 17px;
+  list-style: none;
+}
+/* The crumb separator is painted, not drawn in: the shape is a mask and the crumb's
+   own ink is what fills it, so the arrow can never disagree with the words it points
+   at, in any palette or colour scheme. */
+ol.subNavList li:not(:first-child)::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 -14px;
+  vertical-align: middle;
+  background-color: var(--link-subnav);
+  -webkit-mask: var(--svg-chevron) no-repeat center / contain;
+  mask: var(--svg-chevron) no-repeat center / contain;
+}
+ol.subNavList a {
+  padding: 3px;
+  font-weight: 600;
+}
+ol.subNavList a.currentSel {
+  font-weight: 700;
+}
+/* Same rule as the top nav: the hover background belongs to the item, and the
+   arrow separator is a background image, so painting the item leaves it in place. */
+/* The crumbs are a trail, not a set of controls, so a hover repaints the ink only
+   and leaves the row's own surface alone - and the arrow separator is a background
+   image on the item, so a fill would sit behind it. */
+/* Not a child combinator: the last crumb wraps its anchors in a span, and the
+   generic a[href]:hover rule would win over a rule that missed them. */
+ol.subNavList li:hover a {
+  color: var(--nav-hover);
+}
+ol.subNavList li:hover::before {
+  background-color: var(--nav-hover);
+}
+.subNav .navListSearch {
+  flex: 0 0 auto;
+  margin: 2px -18px 0 0;
+  padding: 0;
+  position: relative;
+  white-space: nowrap;
+  width: 320px;
+  display: flex;
+  align-items: center;
+}
+.topNav .navList a:link,
+.topNav .navList a:active,
+.topNav .navList a:visited {
+  color: var(--ink-title-nav);
+  text-decoration: none;
+  text-transform: uppercase;
+  font-weight: 700;
+  text-shadow: var(--shadow-title-nav);
+}
+/* The item is the target the reader points at, so the hover is the item's own
+   background - the same one the selected item carries - and the ink inside it
+   stays put. Ink that changes on hover has to be legible on the bar and on the
+   hover fill as well, and one colour is rarely right on both. */
+.topNav ul.navList li:hover:not(.selected) {
+  background-color: var(--p-accent-active);
+}
+.selected {
+  background-color: var(--p-accent-active);
+  color: #fff;
+  font-weight: 900;
+  margin: 0 5px;
+  border-radius: 3px;
+  text-shadow: var(--shadow-title-nav);
+}
+.title {
+  color: var(--ink-title);
+  margin: 10px 0 12px 0;
+  text-shadow: 1px 1px 1px #0004;
+}
+ul.contentsList {
+  margin: 0 0 15px 0;
+  padding: 0;
+  list-style: none;
+}
+ul.contentsList li {
+  font-size: .93em;
+}
+body#classDeclaration .summary h2,
+body#classDeclaration .details h2,
+body#classUse h2 {
+  font-style: italic;
+  padding: 0;
+  margin: 15px 0;
+  overflow-x: auto;
+}
+body#classUse h2 {
+  margin-top: 20px;
+}
+h2.package {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 0 !important;
+}
+h2.package::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  /* The heading's own gap is the space the icon wants; the negative right margin
+     takes back the gap it would otherwise leave before the name. */
+  margin: 0 -10px 0 8px;
+  background: var(--art-package) no-repeat center / contain;
+  filter: var(--p-art-hue, none);
+}
+h2.package > span {
+  font-size: 0;
+}
+body#classDeclaration .details h3 {
+  background-color: var(--bg-member);
+  border: 1px solid var(--border-accent);
+  margin: 6px 0;
+  padding: 7px 10px;
+  overflow-x: auto;
+  color: var(--link-subnav);
+}
+body#classDeclaration section.detail:target > h3,
+body#classDeclaration section.detail > h3:target {
+  background-color: var(--bg-nav);
+  color: var(--ink-nav);
+}
+body#classDeclaration section.detail:target > h3 > a.anchorLink > img,
+body#classDeclaration section.detail > h3:target > a.anchorLink > img {
+  filter: invert(100%) brightness(160%);
+}
+h1 > sup {
+  font-size: small;
+}
+.mainGrid {
+  display: flex;
+  flex-direction: row;
+}
+.mainGrid main {
+  flex: 1 1 0;
+  min-width: 240px;
+}
+.mainGrid nav.toc {
+  flex: 0 0 var(--nav-w, 300px);
+  min-width: 0;
+  background-color: var(--bg-toc);
+  position: sticky;
+  top: calc(var(--nav-h));
+  height: calc(100vh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-body);
+  z-index: 1;
+  box-shadow: var(--highlight);
+  margin-right: -2px;
+}
+.mainGrid div.navResize {
+  flex: 0 0 7px;
+  align-self: stretch;
+  cursor: default;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  position: relative;
+  touch-action: none;
+}
+html.js .mainGrid div.navResize {
+  cursor: col-resize;
+}
+.mainGrid div.navResize::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  background-color: var(--border-table);
+  transition: background-color .12s ease-in-out;
+  width: 3px;
+}
+.mainGrid div.navResize:hover::after,
+.mainGrid div.navResize:focus-visible::after {
+  background-color: var(--border-accent);
+}
+.mainGrid div.navResize:focus-visible {
+  outline: 2px solid var(--border-accent);
+  outline-offset: -2px;
+}
+.mainGrid div.navResize.dragging::after {
+  background-color: var(--border-accent);
+}
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+main {
+  padding: 1% 2% 1%;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+div.scrollX
+  > section[id$="-description"]
+  > :is(dl, ol, ul, p, div, blockquote, pre):last-child,
+div.scrollX
+  > section[id$="-description"]
+  > :last-child
+  > :is(li, dd):last-child,
+section.classDescription
+  > div.scrollX
+  > :is(dl, ol, ul, p, div, blockquote, pre):last-child,
+section.classDescription > div.scrollX > :last-child > :is(li, dd):last-child {
+  margin-bottom: 4px;
+}
+dl.notes > dt {
+  font-family: var(--font-body);
+  font-size: .856em;
+  font-weight: bold;
+  margin: 10px 0 0 0;
+  color: var(--ink);
+}
+dl.notes > dd {
+  margin: 6px 10px 10px 15px;
+  font-size: var(--size-block);
+  font-family: var(--font-block);
+  line-height: var(--lh-block);
+}
+dl.notes > dd > ul,
+dl.notes > dd > ol {
+  margin-bottom: 1em;
+  margin-top: 1em;
+}
+dl.nameValue > dt {
+  margin-left: 1px;
+  font-size: 1.1em;
+  display: inline;
+  font-weight: bold;
+}
+dl.nameValue > dd {
+  margin: 0 0 0 1px;
+  font-size: 1.1em;
+  display: inline;
+}
+.mainGrid nav.toc > ol.contentsList {
+  max-height: calc(100vh - var(--nav-h) - 110px);
+  padding-left: 12px;
+}
+.mainGrid nav.toc .typeTree {
+  order: 0;
+}
+nav.toc ol.contentsList {
+  list-style: none;
+  font-size: var(--size-nav);
+  padding-left: 0;
+  margin: 0;
+}
+nav.toc ol.contentsList ol.contentsList a {
+  padding-left: 24px;
+}
+nav.toc ol.contentsList ol.contentsList ol.contentsList a {
+  padding-left: 40px;
+}
+a.currentSel {
+  font-weight: bold;
+}
+nav.toc a {
+  display: block;
+  padding: 6px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 2px;
+}
+nav.toc a:hover {
+  background-color: var(--bg-toc-hover);
+}
+nav.toc a.currentSel {
+  background-color: var(--bg-toc-hi);
+}
+nav.toc a:focus-visible {
+  background-color: var(--bg-sel);
+  color: var(--ink-sel);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+ul.detailsList .block > ul,
+ul.detailsList .notes dd > ul {
+  margin: 12px 0;
+}
+li.circle {
+  list-style: circle;
+}
+ul.horizontal li {
+  display: inline;
+  font-size: .9em;
+}
+div.inheritance div.inheritance {
+  margin-left: 2em;
+}
+/* The chain rides inside the declaration block, above the signature it ends in, so
+   the page has one block saying what the type extends rather than two. */
+section.classDescription > div.scrollX > div.inheritance {
+  margin: 0 0 10px;
+  overflow-x: auto;
+}
+ul.blockList,
+ul.detailsList,
+ul.memberList,
+ul.summaryList {
+  margin: 4px 0 10px 0;
+  padding: 0;
+}
+ul.blockList > li,
+ul.detailsList > li,
+ul.memberList > li,
+ul.summaryList > li {
+  list-style: none;
+  margin-bottom: 15px;
+  line-height: 1.4;
+}
+.sumTable dl,
+.sumTable dl dt,
+.sumTable dl dd {
+  margin-top: 0;
+  margin-bottom: 1px;
+}
+dl.notes > dd > ul.tagList,
+dl.notes > dd > ul.tagListLong {
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+}
+ul.tagList li {
+  display: inline;
+}
+ul.tagList li:not(:last-child):after,
+ul.tagListLong li:not(:last-child):after {
+  content: ", ";
+  white-space: pre-wrap;
+}
+.sumTable {
+  border: var(--border-thick);
+  padding: 0;
+  margin-bottom: 14px;
+}
+.caption {
+  overflow: auto hidden;
+  padding: 8px 0 0;
+}
+.caption span {
+  background-color: var(--frame);
+  padding: 6px 10px 4px;
+  color: var(--frame-ink);
+  display: inline-block;
+  min-width: 200px;
+  text-align: center;
+}
+/* Both are tabs: the outline is the theme's rule colour and it stops at the bottom
+   edge, where the tab meets the table or list it captions. The fill alone is too
+   close in tone to the page behind it to read as a shape. */
+.caption span,
+.inheritedList h3 {
+  font-size: .98em;
+  font-weight: bold;
+  white-space: nowrap;
+  border-radius: var(--radius-tab);
+  margin: 0;
+  border: 1px solid var(--frame);
+  border-bottom: 0;
+}
+.inheritedList h3 {
+  padding: 5px 5px 6px 12px;
+  width: fit-content;
+  max-width: 93%;
+  font-size: 90%;
+  background-color: var(--frame);
+  color: var(--frame-ink);
+}
+/* The caption strip paints its own background, so its links need the colour
+   chosen against that background, not the one chosen against the page. */
+.caption a:link,
+.caption a:visited,
+.inheritedList h3 a:link,
+.inheritedList h3 a:visited {
+  color: var(--frame-link);
+  text-decoration: none;
+}
+.caption a:hover,
+.caption a:active,
+.inheritedList h3 a:hover,
+.inheritedList h3 a:active {
+  color: var(--link-active);
+}
+div.tableTabs {
+  padding: 8px 0 0;
+  white-space: normal;
+  overflow-x: visible;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+div.tableTabs > button {
+  font-size: .98em;
+  border: 1px solid var(--tab-border);
+  border-bottom: 0;
+  cursor: pointer;
+  padding: 6px 12px;
+  font-weight: bold;
+  margin-right: 0;
+  border-radius: var(--radius-tab);
+  flex: 0 0 auto;
+  min-width: 8ch;
+  white-space: nowrap;
+  background: var(--tab-bg);
+}
+#searchResultsContainer div.tableTabs > button {
+  margin: 0 0 0 -4px;
+}
+div.tableTabs > .activeTableTab {
+  background: var(--p-accent);
+  color: var(--p-white);
+  border-color: var(--tab-border-active);
+}
+/* The inactive tabs' ink, keyed off the active state rather than the tableTab
+ * class: the search page builds its category tabs in script and they carry no
+ * such class, so a class-keyed rule left them at the body ink - brighter than
+ * the tab they sit beside and indistinguishable from the one standing open. */
+div.tableTabs > button:not(.activeTableTab) {
+  background: var(--tab-bg);
+  color: var(--tab-ink);
+}
+:root[data-theme="dark"] div.subNav div.tableTabs > .activeTableTab,
+:root[data-theme="dark"] main div.tableTabs > .activeTableTab {
+  background: #4a6fd4;
+  color: #ffffff;
+}
+html:not(.js) div.subNav div.tableTabs > button.tableTab,
+html:not(.js) main div.tableTabs > button.tableTab {
+  display: none;
+}
+html:not(.js) div.subNav div.tableTabs > .activeTableTab,
+html:not(.js) main div.tableTabs > .activeTableTab {
+  background: var(--tab-bg);
+  color: var(--tab-ink);
+}
+/* Search is script-only, so its controls - the navbar box, the search page widget
+ * and the navbar link to it - are dropped when there is no script to run them. */
+html:not(.js) .script {
+  display: none;
+}
+.sum2 {
+  display: grid;
+  grid-template-columns: minmax(25%, max-content) minmax(25%, auto);
+}
+.sum3 {
+  display: grid;
+  grid-template-columns: minmax(15%, max-content) minmax(20%, max-content) minmax(
+      20%,
+      auto
+    );
+}
+.sum4 {
+  display: grid;
+  grid-template-columns:
+    minmax(10%, max-content) minmax(15%, max-content) minmax(15%, max-content)
+    minmax(15%, auto);
+}
+@media screen and (max-width: 1000px) {
+  .sum4 {
+    display: grid;
+    grid-template-columns: minmax(15%, max-content) minmax(15%, auto);
+  }
+}
+@media screen and (max-width: 800px) {
+  .sum3 {
+    display: grid;
+    grid-template-columns: minmax(10%, max-content) minmax(25%, auto);
+  }
+}
+@media screen and (max-width: 600px) {
+  .sum2 {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+.sumTable > div {
+  font-size: var(--size-nav);
+  line-height: 1.8;
+  padding: 6px 12px;
+  overflow: auto hidden;
+  border-bottom: 1px solid var(--border);
+}
+.sumTable > div.th {
+  font-size: .92em;
+  line-height: 1.2;
+  border-bottom: 1px solid var(--border);
+}
+.th {
+  background: linear-gradient(to bottom, var(--bg-row-even), var(--bg-row-odd));
+  font-weight: bold;
+  border-bottom: 3px solid var(--border);
+}
+/* A table written by hand in a doc comment (package.html or doc-files). The
+   doclet's own summary tables carry .colFirst/.rowEven classes; a hand-written
+   one has none, so it is styled here to match the theme in both colour schemes. */
+.doc-table {
+  border-collapse: collapse;
+  margin: 0 0 14px;
+}
+.doc-table caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: bold;
+  padding: 0 0 6px;
+}
+.doc-table th,
+.doc-table td {
+  border: 1px solid var(--border-table);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.doc-table th {
+  background-color: var(--frame);
+  color: var(--frame-ink);
+}
+.doc-table tbody tr:nth-child(even) {
+  background-color: var(--bg-row-even);
+}
+.doc-table tbody tr:nth-child(odd) {
+  background-color: var(--bg-row-odd);
+}
+.colFirst,
+.colSecond,
+.colConstructorName {
+  overflow: auto;
+  padding: 8px 10px;
+}
+.colFirst {
+  border-right: 1px solid var(--border);
+}
+#allPackagesIndex .colFirst::before,
+#packageIndex .colFirst::before,
+#packageUse .colFirst a::before,
+#related-package-summary .colFirst a::before,
+.packageSignature::before {
+  content: "";
+  margin: 0 4px 0 -4px;
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--art-package) no-repeat left center / 18px;
+  filter: var(--p-art-hue, none);
+}
+/* The declaration line the standard doclet printed under the heading - "package
+   net.i2p.data" - is not generated at all (Signatures.getPackageSignature), the
+   heading having named the package already. */
+.packageSignature::before {
+  margin: 0 4px 0 0;
+}
+body:not(#classDeclaration) .colFirst a:link {
+  font-weight: bold;
+}
+.rowEven {
+  background-color: var(--bg-row-even);
+}
+.rowOdd {
+  background-color: var(--bg-row-odd);
+}
+div.block {
+  font-size: var(--size-block);
+  font-family: var(--font-block);
+  line-height: var(--lh-block);
+}
+.typeSignature,
+.memSig {
+  font-family: var(--font-code);
+  font-size: calc(var(--size-code) + 2px);
+  font-weight: 600;
+  margin: 8px 0 14px 0;
+  white-space: wrap;
+}
+/* A package declaration is a sentence, not a line of code: the page opens with
+   "package x.y.z" and the name reads in the same face as the description below
+   it. The type and member signatures keep the monospace face. */
+.packageSignature {
+  font-family: var(--font-block);
+  font-size: calc(var(--size-block) + 2px);
+  margin: 8px 0 14px 0;
+  white-space: wrap;
+}
+.packageSignature,
+.typeSignature {
+  margin-top: 0;
+}
+.memSig .parameters,
+.memSig .exceptions {
+  display: inline-block;
+  vertical-align: top;
+  white-space: wrap;
+}
+.memSig .typeParameters {
+  white-space: pre-wrap;
+}
+:is(h1, h2, h3, h4, h5, h6, sup, sub, small, big) code,
+[style*="font-size"] code {
+  font-size: inherit;
+}
+#tree .hierarchy,
+#packageTree .hierarchy {
+  line-height: 1.4;
+}
+.block {
+  display: block;
+  margin: 0 10px 5px 0;
+  color: var(--ink-block);
+}
+.deprecatedLabel,
+.fromType,
+.memLink,
+.packageHierarchyLabel,
+.typeNameLabel,
+.typeNameLink,
+.previewLabel,
+.restrictedLabel {
+  font-weight: bold;
+}
+sup.previewMark,
+sup.restrictedMark {
+  font-family: var(--font-code);
+  font-weight: normal;
+  font-size: 8px;
+  background-color: var(--bg-mark);
+  padding: 1px;
+  border-radius: 2px;
+}
+sup.previewMark > a:link,
+sup.restrictedMark > a:link {
+  font-weight: normal;
+}
+.deprecationComment,
+.previewComment,
+.restrictedComment {
+  font-style: italic;
+}
+.deprecationBlock,
+.previewBlock,
+.restrictedBlock {
+  font-size: 1em;
+  font-family: var(--font-block);
+  border-style: solid;
+  border-width: thin;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 10px;
+  margin-right: 10px;
+  display: inline-block;
+}
+.deprecationBlock code,
+.previewBlock code,
+.restrictedBlock code {
+  font-size: .97em;
+}
+div.block div.deprecationComment {
+  font-style: normal;
+}
+details summary {
+  cursor: pointer;
+  border: var(--border);
+}
+main,
+nav,
+header,
+footer,
+section {
+  display: block;
+}
+input[type="text"] {
+  background-image: var(--svg-glass);
+  background-size: 13px;
+  background-repeat: no-repeat;
+  background-position: 7px center;
+  background-color: var(--bg-search);
+  color: var(--ink-search);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: var(--bevel), var(--shadow-ctl);
+  padding: 3px 24px 5px 24px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--size-nav);
+  transition: border-color .12s ease, box-shadow .12s ease;
+  outline: none;
+}
+input[type="text"]:hover {
+  border-color: var(--border-ctl-hover);
+}
+input[type="text"]:focus {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: var(--bevel), var(--shadow-ctl), 0 0 0 3px var(--accent-wash);
+}
+input[type="text"]:focus::placeholder {
+  opacity: 0;
+}
+/* Cannon watermark on the search page: the artwork is painted as a mask so its
+   fill (--watermark) and opacity are the stylesheet's to own, recolouring with the
+   theme. Size and corner placement are the --watermark-* knobs. */
+body#search::after {
+  content: "";
+  position: fixed;
+  right: var(--watermark-right);
+  bottom: var(--watermark-bottom);
+  width: var(--watermark-size);
+  height: calc(var(--watermark-size) * .5646);
+  background-color: var(--watermark);
+  opacity: var(--watermark-opacity);
+  mask-image: var(--svg-cannon);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Progressive reveal: the body is transparent and inert and the top bar and sidebar
+   are parked off their edges until .loaded and .sidebar-ready arrive together - the
+   page's resources and the type tree both in. Gated on html.js, so a reader without
+   script sees the finished page at once. */
+@media screen {
+  html.js:not(.loaded) {
+    background-color: var(--bg);
+    overflow: hidden;
+  }
+  /* The interstitial watermark: the same masked cannon the search page paints, on
+     the root so it shows through while the body is still transparent. */
+  html.js:not(.loaded)::before {
+    content: "";
+    position: fixed;
+    right: var(--watermark-right);
+    bottom: var(--watermark-bottom);
+    width: var(--watermark-size);
+    height: calc(var(--watermark-size) * .5646);
+    background-color: var(--watermark);
+    opacity: var(--watermark-opacity);
+    mask-image: var(--svg-cannon);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    pointer-events: none;
+    z-index: -1;
+  }
+  html.js body {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  html.js.loaded body {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  html.js header {
+    transform: translateY(-100%);
+    transition: transform .35s ease;
+  }
+  html.js.loaded header {
+    transform: translateY(0);
+  }
+  /* The sidebar holds zero width until .sidebar-ready, then takes it in the same
+     frame as the body fades in; flex-basis is what both columns react to. */
+  html.js .mainGrid nav.toc,
+  html.js .mainGrid div.navResize {
+    flex-basis: 0;
+    overflow: hidden;
+  }
+  html.js.loaded.sidebar-ready .mainGrid nav.toc {
+    flex-basis: var(--nav-w, 300px);
+    overflow-y: auto;
+  }
+  html.js.loaded.sidebar-ready .mainGrid div.navResize {
+    flex-basis: 7px;
+  }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  html.js body,
+  html.js header {
+    transition: none;
+  }
+}
+input#searchPageInput {
+  width: 100%;
+  margin: 10px 0 0;
+}
+input#searchInput {
+  width: 300px;
+  margin: 2px 0 0;
+  position: relative;
+}
+input#searchInput::placeholder {
+  font-size: .85em;
+}
+input#searchReset,
+input#searchPageReset {
+  background-color: transparent;
+  background-image: var(--svg-x);
+  background-repeat: no-repeat;
+  background-size: contain;
+  border: 0;
+  border-radius: 0;
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  min-height: 12px;
+  font-size: 0;
+  visibility: hidden;
+  cursor: pointer;
+  margin-left: -2px;
+}
+input#searchReset {
+  position: absolute;
+  right: 7px;
+  top: 10px;
+}
+input#searchPageReset {
+  position: relative;
+  top: -32px;
+  left: calc(100% - 18px);
+}
+input#searchReset:hover,
+input#searchPageReset:hover {
+  background-color: var(--bg-toc-hover);
+  border-radius: 3px;
+}
+input#searchReset:focus-visible,
+input#searchPageReset:focus-visible {
+  visibility: visible;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+input::placeholder {
+  color: var(--ink-search-ph);
+  opacity: 1;
+}
+input:focus::placeholder {
+  color: var(--ink-search-ph);
+  opacity: .45;
+}
+kbd {
+  background-color: var(--bg-kbd);
+  color: var(--ink-kbd);
+  border: 1px solid var(--border-kbd);
+  border-radius: 3px;
+  padding: 0 4px;
+  box-shadow: 0 1px 1px #00000033, 0 2px 0 0 #ffffff99 inset;
+  font-size: .9em;
+  font-weight: bold;
+}
+dd > span:target,
+h1 > span:target {
+  background-color: var(--bg-tag);
+  color: var(--ink-tag);
+}
+section.classDescription dd > span:target,
+section.classDescription h1 > span:target {
+  scroll-margin-top: 20em;
+}
+div#searchResultsContainer {
+  font-size: 90%;
+}
+#searchResultsContainer .resultHighlight {
+  font-weight: bold;
+}
+#searchResultsContainer div.resultTable {
+  display: grid;
+  grid-template-columns: minmax(40%, max-content) minmax(40%, auto);
+}
+#searchResultsContainer div.resultTable > div.th,
+#searchResultsContainer div.resultTable > a.searchResultLink {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / 3;
+  margin: 0;
+}
+#searchResultsContainer div.resultTable > div.th > span {
+  padding: 5px 12px;
+  font-size: .93em;
+  background-color: var(--bg-subnav);
+  color: var(--link-subnav);
+}
+#searchResultsContainer a.searchResultLink > span {
+  padding: 8px 12px;
+}
+#searchResultsContainer a.searchResultLink:nth-child(odd) {
+  background-color: var(--bg-row-odd);
+}
+#searchResultsContainer a.searchResultLink:nth-child(even) {
+  background-color: var(--bg-row-even);
+}
+#searchResultsContainer a.searchResultLink {
+  color: var(--ink-block);
+  white-space: nowrap;
+}
+#searchResultsContainer a.searchResultLink:hover {
+  background-color: var(--bg-search-hover);
+}
+#searchResultsContainer a.searchResultLink:focus-visible,
+#searchResultsContainer a.searchResultLink.selected {
+  background-color: var(--bg-sel);
+  color: var(--ink-sel);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#searchResultsContainer a.searchResultLink .searchResultLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#searchResultsContainer a.searchResultLink .searchResultDesc {
+  font-size: var(--size-nav);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1em;
+}
+div.overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-overlay);
+  z-index: 3;
+  backdrop-filter: blur(.3px);
+}
+div.subNav div.searchForm {
+  display: grid;
+  grid-template-columns: auto min-content;
+  place-items: start end;
+  padding: 5px 0 8px;
+  font-weight: 600;
+}
+div.subNav div.searchForm label {
+  font-size: .9em;
+}
+div.subNav div.searchForm > div:has(label) {
+  padding: 10px 8px 7px 10px;
+}
+div.subNav div.searchForm div#searchInputContainer {
+  position: relative;
+  padding: 1px 0;
+  margin-right: 9px;
+  margin-top: 3.5px;
+}
+div.subNav div.searchForm > div:has(select) {
+  place-self: start;
+  padding: 0;
+  margin-top: 4px;
+}
+div.subNav div#searchResultsSection {
+  display: none;
+  position: absolute;
+  right: -2px;
+  top: -1px;
+  max-width: 600px;
+  z-index: 7;
+  background-color: var(--bg-toc);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 3px 12px #00000029, 0 3px 9px #0000003b;
+}
+div.subNav #searchResultsContainer a.searchResultLink {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / 3;
+  padding: 1px 4px;
+}
+div.subNav #searchResultsContainer a.searchResultLink > span {
+  padding: 4px 8px;
+}
+div.subNav div#searchResultsSection:has(button.activeTableTab) {
+  width: min(75vw, 75%);
+}
+div.subNav div#searchResultsSection div.tableTabs {
+  padding-left: 3px;
+}
+div.subNav div.searchLinks {
+  background-color: var(--bg-subnav);
+  color: var(--link-subnav);
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+}
+div.subNav div.searchLinks > a {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  font-size: var(--size-nav);
+  font-weight: bold;
+  text-align: center;
+}
+div.subNav div#searchResultsContainer .resultTable {
+  max-height: calc(96vh - var(--nav-h) - 110px);
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--border);
+}
+div.subNav div#searchResultsContainer .resultTable:has(div.tableTabs) {
+  max-height: calc(96vh - var(--nav-h) - 74px);
+}
+div.subNav div#searchResultsContainer > p {
+  text-align: center;
+}
+.scrollX {
+  overflow: auto hidden;
+}
+section.classDescription {
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.summary section[class$="-summary"],
+.details section[class$="-details"] {
+  margin-bottom: 24px;
+  background-color: var(--bg-section);
+}
+.classUses section.detail {
+  padding: 0 25px 5px 10px;
+  margin: 25px 0;
+}
+section.serializedClassDetails {
+  padding: 0 20px 5px 10px;
+  border: var(--border-thick);
+  background-color: var(--bg-block);
+}
+section.serializedClassDetails h3 {
+  margin: 0;
+}
+section.serializedClassDetails .detail {
+  overflow: auto;
+  padding-left: 12px;
+}
+section.serializedClassDetails .typeSignature {
+  margin-bottom: 0;
+}
+section.serializedPackageContainer h2 {
+  margin-bottom: -5px;
+  padding: 6px 10px;
+  text-align: center;
+  width: fit-content;
+  border-radius: var(--radius-tab);
+  font-size: .98em;
+  background-color: var(--frame);
+  color: var(--frame-ink);
+  border: 1px solid var(--tab-border);
+  border-bottom: 0;
+}
+section.serializedPackageContainer .blockList li:not(:last-child) {
+  margin-bottom: -5px;
+}
+section[class$="-details"] .detail {
+  background: none;
+}
+section[class$="Details"] {
+  margin-top: 0;
+  padding-top: 6px;
+  border-top: var(--border-thick);
+}
+section[class$="Details"] > h2:first-child {
+  margin-top: 0;
+}
+section[class$="-details"] .detail > div {
+  padding-left: var(--indent);
+}
+.inheritedList {
+  margin: 18px 0;
+  background: none;
+}
+.inheritedList h3 > button {
+  cursor: pointer;
+  color: var(--link-subnav);
+  position: relative;
+  /* Painted with the label's own ink, the same treatment as the breadcrumb arrow,
+     so the toggle matches the heading it opens in every palette and scheme. */
+  background-color: currentColor;
+  border: none;
+  width: 1.3em;
+  height: 1.6em;
+  vertical-align: middle;
+  top: -2px;
+  -webkit-mask: var(--svg-chevron) no-repeat 3px 6px / 12px;
+  mask: var(--svg-chevron) no-repeat 3px 6px / 12px;
+}
+.inheritedList h3:has(button) {
+  padding-left: 2px;
+}
+.inheritedList.expanded h3 > button {
+  -webkit-mask-image: var(--svg-chevron-down);
+  mask-image: var(--svg-chevron-down);
+}
+.inheritedList > code {
+  padding: 8px;
+  display: block;
+  background-color: var(--bg-code);
+  border-radius: 0;
+  line-height: var(--lh-code);
+}
+.inheritedList > div {
+  display: none;
+}
+.inheritedList.expanded > code {
+  display: none;
+}
+.inheritedList.expanded > div {
+  display: grid;
+}
+main a {
+  font-weight: 600;
+}
+main a[href*="://"]::before {
+  margin: -4px 5px 0 0;
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: middle;
+  background-image: url("../img/external-link.svg");
+  background-size: 100%;
+  opacity: .7;
+  content: "";
+}
+main a[href*="://"]:hover::before,
+main a[href*="://"]:focus::before {
+  opacity: 1;
+}
+a.anchorLink {
+  opacity: 0;
+  transition: opacity .1s .1s;
+}
+:hover > a.anchorLink {
+  opacity: 90%;
+}
+a.anchorLink:hover,
+a.anchorLink:focus-visible,
+a.anchorLink.visible {
+  opacity: 100%;
+}
+a.anchorLink > img {
+  width: 18px;
+  height: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+@media screen and (max-width: 1200px) {
+  input#searchInput {
+    width: 25vw;
+  }
+  .subNav .navListSearch {
+    width: calc(25vw + 42px);
+  }
+}
+@media screen and (max-width: 1000px) {
+  .mainGrid nav.toc {
+    display: none;
+  }
+  .topNav nav.toc {
+    display: none;
+    position: absolute;
+    top: var(--nav-h-top);
+    left: 40vw;
+    width: 60vw;
+    z-index: 5;
+    background-color: var(--bg-toc);
+    box-sizing: border-box;
+    height: calc(100vh - 46px);
+  }
+  .topNav nav.toc ol.contentsList li {
+    font-size: 1.04em;
+  }
+  header {
+    max-height: 100vh;
+    overflow-y: visible;
+    overscroll-behavior: contain;
+  }
+  nav {
+    overflow: visible;
+  }
+  ul.navList {
+    display: none;
+    position: absolute;
+    top: var(--nav-h-top);
+    /* The control that opens this panel sits at the right edge of the bar at
+       these widths, so the panel hangs from that edge too; a left-anchored panel
+       would open far away from the button that opened it. */
+    left: auto;
+    right: 0;
+    overflow: auto;
+    z-index: 7;
+    background-color: var(--bg-nav);
+    width: fit-content;
+    height: calc(100vh - 46px);
+    padding: 3px 0;
+    box-sizing: border-box;
+  }
+  ul.navList li {
+    float: none;
+    padding: 6px;
+    margin-left: 10px;
+    margin-top: 2px;
+  }
+  .topNav a:link,
+  .topNav a:active,
+  .topNav a:visited {
+    display: block;
+  }
+  .topNav div.navMenuButton {
+    /* Right-align the flex item: the auto margin takes all the free space on its
+       left. order is needed because the button is the first child of .navContent,
+       so without it the page title and the about block land to its right. */
+    flex: 0 0 auto;
+    margin-left: auto;
+    order: 1;
+  }
+  .subNav ol.subNavList {
+    margin-left: 4px;
+    padding-left: 4px;
+  }
+  button#n-tb {
+    width: 3.4em;
+    height: 2.8em;
+    background-color: transparent;
+    display: block;
+    border: 0;
+    margin: 0 10px;
+    cursor: pointer;
+    font-size: 10px;
+  }
+  button#n-tb .nbIcon {
+    display: block;
+    width: 24px;
+    height: 3px;
+    margin: 4px 0;
+    border-radius: 2px;
+    background-color: var(--ink-nav);
+  }
+  button#n-tb.expanded span.nbIcon:nth-child(1) {
+    transform: rotate(45deg);
+    transform-origin: 10% 10%;
+    width: 26px;
+  }
+  button#n-tb.expanded span.nbIcon:nth-child(2) {
+    opacity: 0;
+  }
+  button#n-tb.expanded span.nbIcon:nth-child(3) {
+    transform: rotate(-45deg);
+    transform-origin: 10% 90%;
+    width: 26px;
+  }
+  #searchResultsContainer div.resultTable {
+    display: block;
+    grid-template-columns: none;
+  }
+  #searchResultsContainer div.resultTable > a.searchResultLink > span {
+    grid-column: unset;
+    display: block;
+    grid-template-columns: none;
+    padding: 3px 8px;
+  }
+  #searchResultsContainer div.resultTable > a.searchResultLink {
+    padding: 3px 5px;
+  }
+}
+@media screen and (max-width: 800px) {
+  ul.navList li {
+    margin-left: 5px;
+  }
+  main {
+    padding: 10px 12px;
+  }
+  body {
+    text-size-adjust: none;
+  }
+  div.subNav div#searchResultsSection {
+    max-width: 97vw;
+  }
+  div.subNav div#searchResultsSection:has(button.activeTableTab) {
+    width: min(90vw, 90%);
+  }
+}
+@media screen and (max-width: 600px) {
+  .navListSearch > a {
+    display: none;
+  }
+  .memSig {
+    white-space: pre-line;
+  }
+  .memSig .annotations {
+    white-space: pre-wrap;
+  }
+  input#searchInput {
+    width: calc(18vw + 30px);
+  }
+  .subNav .navListSearch {
+    width: calc(18vw + 72px);
+  }
+  .inheritedList h3 {
+    overflow: auto clip;
+  }
+  .summary section[class$="-summary"],
+  .details section[class$="-details"],
+  .classUses .detail,
+  .serializedClassDetails {
+    padding: 0;
+  }
+}
+pre.snippet {
+  background-color: var(--bg-snippet);
+  color: var(--ink-snippet);
+  padding: 12px;
+}
+div.snippetContainer {
+  position: relative;
+  padding-right: 30px;
+  background-color: var(--bg-snippet);
+}
+pre.snippet .italic {
+  font-style: italic;
+}
+pre.snippet .bold {
+  font-weight: bold;
+}
+pre.snippet .highlighted {
+  background-color: var(--bg-snippet-hi);
+  border-radius: 10%;
+}
+@media print {
+  ul.navList,
+  div.subNav,
+  .mainGrid nav.toc {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --accent: #e8a351;
+    --accent-wash: #e8a35138;
+    --bevel: inset 0 1px 0 #ffffff12;
+    --bg: #000022;
+    --bg-block: #000033;
+    --bg-code: #ffffff11;
+    --bg-kbd: #2b2b3a;
+    --bg-mark: #313131;
+    --bg-member: var(--bg-subnav);
+    --bg-nav: #1f389c;
+    --bg-overlay: #00000073;
+    --bg-pre: var(--bg-snippet);
+    --bg-row-even: #000033;
+    --bg-row-odd: #000022;
+    --bg-search: #303030;
+    --bg-search-hover: #484850;
+    --bg-section: #000022;
+    --bg-sel: #220022;
+    --bg-snippet: #16224c;
+    --bg-snippet-hi: #f7c590;
+    --bg-subnav: #202e64;
+    --bg-tag: #c6c61e;
+    --bg-toc: #000011;
+    --bg-toc-hi: #2a3a78;
+    --bg-toc-hover: #0d3b34;
+    --border: #1f389c;
+    --border-accent: #4a6fd4;
+    --border-ctl-hover: #652787;
+    --border-kbd: #4a4a68;
+    --border-nav: #0b0b2b;
+    --border-table: #1f389c;
+    --border-thick: 5px solid #4a6fd4;
+    --frame: #4a6fd4;
+    --frame-ink: #ffffff;
+    --frame-link: #cfe3f7;
+    --tab-bg: #1f389c;
+    --tab-ink: #ffffff;
+    --filter-icon: invert(100%) brightness(160%);
+    --font-block: "Open Sans", "Segoe UI", "Noto Sans", sans-serif;
+    --font-body: "Open Sans", "Segoe UI", "Noto Sans", sans-serif;
+    --font-code: "Fira Code", Consolas, monospace;
+    --ink: #ccccdf;
+    --ink-block: #ccccdf;
+    --ink-desc: #ccccdf;
+    --ink-kbd: #d8dcec;
+    --ink-nav: #ffffff;
+    --ink-pre: var(--ink-snippet);
+    --ink-search: #d0d0d0;
+    --ink-search-ph: #979797;
+    --ink-sel: #ccccdf;
+    --ink-snippet: var(--ink-block);
+    --ink-tag: #282828;
+    --ink-title: #fff;
+    --ink-title-nav: #ffffff;
+    --link: #6aadec;
+    --link-active: #590588;
+    --link-desc: #6aadec;
+    --link-subnav: #cccccc;
+    --radius-tab: 2px 2px 0 0;
+    --shadow-ctl: inset 0 1px 3px #0000008c;
+    --shadow-title-nav: none;
+    --svg-glass: url("../img/search.svg");
+    --svg-site-mark: url("../img/favicon-dark.png");
+    --svg-theme: url("../img/moon.svg");
+    --svg-x: url("../img/x-dark.svg");
+    --tok-anno: #82aaff;
+    --tok-com: #8f9ab5;
+    --tok-key: #e08ec0;
+    --tok-num: #e8a351;
+    --tok-str: #86c98f;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f4f9;
+  --bg-code: #dee5fd;
+  --bg-nav: #1b3291;
+  --bg-row-even: #f9f9ff;
+  --bg-row-odd: #e9edfd;
+  --ink: #353833;
+  --link: #1f389c;
+}
+.memSig {
+  border-left: 5px solid var(--border-accent);
+  padding-left: .6em;
+  margin: var(--gap) 0;
+}
+section.classDescription .block,
+section.packageDescription .block {
+  background: none;
+  color: var(--ink-desc);
+  padding: 2px 20px;
+}
+section.classDescription .block li,
+section.packageDescription .block li {
+  padding-left: 10px;
+  margin-bottom: 5px;
+}
+.pageTitle {
+  order: -1;
+  margin: 0 8px;
+  padding: 0 14px 0 6px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--ink-title-nav);
+  text-shadow: var(--shadow-title-nav);
+  white-space: nowrap;
+}
+/* The bar's glyph, contextual to what the page is about. The artwork is painted, not
+   masked: it is drawn in the package icon's projection and palette, the bar shows it
+   as drawn, and a theme whose hue differs rotates it (--p-art-hue) rather than
+   repainting it, so the shading it was drawn with survives. The package artwork is
+   the default: it is the mark for a page about the API's own contents, and on a page
+   that declares no type it is a better fit than the site mark. Only the pages that
+   are the documentation itself - its index and its search - carry the site mark. */
+.pageTitle::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  margin: -1px 8px 0 0;
+  background: var(--art-glyph) no-repeat center / contain;
+  background-size: 22px;
+  filter: var(--p-art-hue, none);
+}
+body.kind-class {
+  --art-glyph: var(--art-class);
+}
+body.kind-interface {
+  --art-glyph: var(--art-interface);
+}
+body.kind-enum {
+  --art-glyph: var(--art-enum);
+}
+body.kind-annotation {
+  --art-glyph: var(--art-annotation);
+}
+body.kind-record {
+  --art-glyph: var(--art-record);
+}
+body#classUse {
+  --art-glyph: var(--art-class);
+}
+body#allClassesIndex {
+  --art-glyph: var(--art-enum);
+}
+body#serializedForm {
+  --art-glyph: var(--art-object);
+}
+/* The documentation's own pages: the site's mark, not an element kind's. The mark is
+   its own artwork, so it is shown as drawn and at its own size. */
+body#indexRedirect .pageTitle::before,
+body#packageIndex .pageTitle::before,
+body#search .pageTitle::before {
+  --art-glyph: var(--svg-site-mark);
+  background-size: contain;
+  filter: none;
+}
+.pageTitle .title {
+  margin: 0;
+  font-size: calc(var(--size-body) * 1.3);
+  font-weight: 700;
+  color: inherit;
+  text-shadow: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media screen and (max-width: 880px) {
+  .pageTitle .title {
+    font-size: 15px;
+  }
+  .pageTitle {
+    padding: 0 10px;
+  }
+}
+.typeTree ol {
+  margin: 0;
+  list-style: none;
+  padding: 4px 8px;
+  width: 100%;
+}
+.mainGrid nav.toc .typeTree,
+.topNav nav.toc .typeTree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px 0 5px 1px;
+}
+li li.treeItem {
+  padding: 1px 4px;
+  margin-left: -4px;
+}
+.typeTree summary {
+  padding: 0 4px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+.typeTree li {
+  margin: 0;
+}
+.typeTree summary > a {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.typeTree li > a,
+.typeTree summary > a {
+  /* Same height as the flat list's links; the left padding stays 0 because the
+     indentation comes from the item, not the link. */
+  padding: 2px 3px;
+  line-height: 1.4;
+  font-size: .92em;
+}
+.typeTree .treeContext {
+  opacity: .78;
+}
+.mainGrid nav.toc .typeTree .treeCurrent > a,
+.mainGrid nav.toc .typeTree .treeCurrent > details > summary > a,
+.topNav nav.toc .typeTree .treeCurrent > a,
+.topNav nav.toc .typeTree .treeCurrent > details > summary > a {
+  background: var(--bg-toc-hi);
+}
+/* The kind marks are the same painted isometric artwork the title bar uses, at
+   sidebar size, so the two agree. Nothing masks them: the palette rotates their hue
+   (--p-art-hue) rather than repainting them, which keeps the shading each one was
+   drawn with. */
+.typeTree li > a::before,
+.typeTree summary > a::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 4px;
+  vertical-align: -2px;
+  background: no-repeat center / contain;
+  filter: var(--p-art-hue, none);
+}
+/* The group toggles stay masks: a chevron has no shading to keep, and its ink is
+   the link's own colour. */
+.typeTree li > details > summary::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+.typeTree .treePackage > a::before,
+.typeTree .treePackage summary > a::before {
+  background-image: var(--art-package);
+}
+.typeTree .treeClass > a::before,
+.typeTree .treeClass summary > a::before {
+  background-image: var(--art-class);
+}
+.typeTree .treeInterface > a::before,
+.typeTree .treeInterface summary > a::before {
+  background-image: var(--art-interface);
+}
+.typeTree .treeEnum > a::before,
+.typeTree .treeEnum summary > a::before {
+  background-image: var(--art-enum);
+}
+.typeTree .treeAnnotation > a::before,
+.typeTree .treeAnnotation summary > a::before {
+  background-image: var(--art-annotation);
+}
+.typeTree .treeRecord > a::before,
+.typeTree .treeRecord summary > a::before {
+  background-image: var(--art-record);
+}
+.typeTree li > details:not([open]) > summary::before {
+  mask-image: var(--svg-tree-collapsed);
+}
+.typeTree li > details[open] > summary::before {
+  mask-image: var(--svg-tree-expanded);
+}
+.typeTree ol.treeList > li.treeGroup > details > summary {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: .86em;
+  padding: 2px 4px;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 2px;
+  margin: 0;
+}
+.typeTree ol.treeList > li.treeGroup > details > summary:hover {
+  background-color: var(--bg-toc-hover);
+}
+.typeTree ol.treeList > li.treeGroup > details[open] > summary {
+  background-color: var(--border);
+}
+.typeTree li > details > summary {
+  list-style: none;
+}
+.typeTree li > details > summary::marker {
+  content: "";
+}
+.typeTree noscript {
+  display: block;
+  height: 100%;
+}
+.typeTree noscript iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+body.typeTreeNoScript {
+  margin: 0;
+  padding: 0 4px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--size-nav);
+}
+main hr {
+  margin: var(--gap) 0;
+  height: 1px;
+  border: 0;
+  background-color: var(--border);
+}
+section[class$="-details"] dl,
+section[class$="-details"] dd {
+  margin-left: 0;
+}
+section[class$="-details"] dd {
+  margin-bottom: var(--gap);
+}
+section[class$="-details"] dt {
+  margin-top: 10px;
+}
+section[class$="-description"] .block p,
+section[class$="-description"] .block ul,
+section[class$="-description"] .block ol,
+section[class$="-description"] .block dl,
+section[class$="-description"] .block table {
+  margin-top: var(--gap);
+  margin-bottom: var(--gap);
+}
+section[class$="-description"] .block pre {
+  margin: 10px var(--indent);
+}
+.subNav {
+  /* A separator, not a frame: the theme's rule colour, heavy enough to read as one. */
+  border-bottom: 2px solid var(--border);
+}
+section.classDescription .block a,
+section.packageDescription .block a {
+  color: var(--link-desc);
+}
+.inheritance {
+  background: none;
+  padding: 2px 0;
+}
+.mainGrid nav.toc a:link,
+.mainGrid nav.toc a:visited {
+  color: var(--link);
+  font-weight: 450;
+  white-space: nowrap;
+}
+.circle {
+  list-style-type: circle;
+}
+.annotations {
+  white-space: pre-wrap;
+}
+@media print {
+  nav,
+  header,
+  footer {
+    display: none;
+  }
+}
+nav.toc div.tableTabs {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 0 0;
+  white-space: normal;
+  overflow-x: visible;
+}
+nav.toc div.tableTabs > button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  font-weight: normal;
+  padding: 5px 8px 5px 12px;
+  border-radius: 0;
+  margin-right: 0;
+  /* The sidebar's tabs stack vertically and are marked by their left edge, so the
+     outline the page tabs carry would draw a box around each of them. */
+  border: none;
+  border-left: 3px solid transparent;
+  color: var(--link);
+}
+nav.toc div.tableTabs > button.tableTab {
+  background: none;
+  color: var(--link);
+}
+nav.toc div.tableTabs > button.tableTab:hover {
+  background: var(
+    --nav-item-hover-background-color,
+    var(--table-row-odd-color, #005a9c14)
+  );
+  color: var(--link-hover-color, var(--link));
+}
+nav.toc div.tableTabs > .activeTableTab {
+  background: var(--table-row-odd-color, #005a9c14);
+  color: var(--link-active);
+  border-left-color: var(--bg-subnav);
+  font-weight: bold;
+}
+nav.toc div.tableTabs > .activeTableTab::before {
+  content: "\25B8";
+  margin-right: 6px;
+  transform: scaleX(.5);
+  display: inline-block;
+  font-size: 150%;
+  line-height: 8px;
+}
+body:has(> noscript > div) .mainGrid {
+  display: block;
+}
+body > noscript > div {
+  display: block;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-table);
+  border-radius: 4px;
+  background: var(--bg-code);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+}
+p code,
+dd code,
+li code,
+caption code {
+  background-color: var(--bg-code);
+  padding: .1em .25em;
+  border-radius: 3px;
+}
+/* The wash is for prose. A table cell is a column of code already, and a wash
+   inside one cuts the row into chips: the summary's type and name columns read as
+   four boxes rather than one row. A real code block in a cell keeps its own
+   background, which comes from the pre around it. */
+:is(th,
+    td,
+    .colFirst,
+    .colSecond,
+    .colLast,
+    .colConstructorName) code:not(pre code) {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+section.classDescription p,
+section.packageDescription p {
+  text-align: justify;
+  line-height: 1.5;
+  font-size: 105%;
+}
+div.mainGrid img {
+  max-width: 100%;
+  height: auto;
+}
+section p a:link,
+section p a:visited,
+section dd a:link,
+section dd a:visited,
+section li a:link,
+section li a:visited {
+  text-decoration: none;
+}
+.extendsImplements {
+  margin-left: 10px;
+}
+iframe {
+  height: calc(100vh - var(--nav-h));
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 4px;
+}
+/* Diagrams authored inline in a package.html file.
+
+   A diagram carries no colours of its own: every fill and stroke resolves to one
+   of the --diagram-* tokens, so a figure follows the reader's theme switch with
+   no second asset, no script and no @media query. The tokens are measured against
+   --diagram-paper, the figure's own background, not against --bg: --bg is
+   translucent in the dark theme, so a ratio taken against it is not the ratio a
+   reader sees. Every token used for text clears 4.5:1, and every one used for a
+   stroke or a border clears 3:1, against each surface it can sit on in both
+   themes.
+
+   The role classes are named for what the diagram draws, not for how it is
+   drawn, so the markup in the package.html file reads as the subsystem it
+   describes. A diagram sets its own min-width inline, equal to its viewBox
+   width: pinning it lower in the stylesheet would shrink the drawing and take
+   the type ramp down with it, leaving the node names unreadable at no cost the
+   reader was told about. */
+figure.diagram {
+  background-color: var(--diagram-paper);
+  border: 1px solid var(--diagram-rule);
+  border-radius: 6px;
+  margin: 1.7em 0 1.5em;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+figure.diagram > svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+/* The figure holds the drawing and nothing else: what a diagram means is said
+   by the paragraphs around it, which are ordinary document prose. A caption
+   here would be a second, smaller copy of that text, styled apart from it. */
+/* Boxes. One focal treatment, used on at most two nodes per diagram: accent on
+   everything important erases the one thing the accent is there to say. */
+.dgm-node {
+  fill: var(--diagram-fill);
+  stroke: var(--diagram-rule);
+  stroke-width: 1.5;
+}
+.dgm-store {
+  fill: var(--diagram-fill-alt);
+  stroke: var(--diagram-rule);
+  stroke-width: 1.5;
+}
+.dgm-focal {
+  fill: var(--diagram-accent-fill);
+  stroke: var(--diagram-accent);
+  stroke-width: 1.5;
+}
+.dgm-boundary {
+  fill: none;
+  stroke: var(--diagram-rule);
+  stroke-dasharray: 5 4;
+  stroke-width: 1;
+}
+/* Text. Names go in the body face, and the code face carries only what is
+   literally a name in the source: a class, a queue, a message type, a port. */
+.dgm-name {
+  fill: var(--diagram-ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dgm-sub {
+  fill: var(--diagram-muted);
+  font-family: var(--font-code);
+  font-size: 10px;
+  font-weight: 500;
+}
+.dgm-label {
+  fill: var(--diagram-muted);
+  font-family: var(--font-code);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  /* Every label sits at the middle of the connector it names, so the line runs
+     through it. The paper-coloured stroke masks the line behind the glyphs
+     instead of the label being shoved to one side of it. */
+  paint-order: stroke fill;
+  stroke: var(--diagram-paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.dgm-heading {
+  fill: var(--diagram-ink);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+/* Connectors. Drawn before the boxes so a line that passes under a node reads
+   as behind it. A label sits on an opaque mask, never on its own stroke. */
+.dgm-arrow {
+  fill: none;
+  stroke: var(--diagram-muted);
+  stroke-width: 1.5;
+}
+.dgm-focal-path {
+  fill: none;
+  stroke: var(--diagram-accent);
+  stroke-width: 2;
+}
+.dgm-link {
+  fill: none;
+  stroke: var(--diagram-link);
+  stroke-width: 1.5;
+}
+.dgm-optional {
+  stroke-dasharray: 5 4;
+}
+.dgm-mask {
+  fill: var(--diagram-paper);
+  stroke: none;
+}
+.dgm-rule {
+  stroke: var(--diagram-rule);
+  stroke-width: 1;
+}
+/* Arrow heads. A marker cannot inherit the stroke colour of the path it marks,
+   so each colour has its own head and the marker refX keeps the tip on the box
+   edge rather than under it. */
+.dgm-head {
+  fill: var(--diagram-muted);
+}
+.dgm-head-focal {
+  fill: var(--diagram-accent);
+}
+.dgm-head-link {
+  fill: var(--diagram-link);
+}
