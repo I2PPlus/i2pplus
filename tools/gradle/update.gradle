@@ -610,3 +610,90 @@ task updater200WithWrapper {
     }
 }
 
+// ---------------------------------------------------------------------------
+// updaterWithJavadoc / updater200WithJavadoc - the payload gains docs/javadoc,
+// mirroring ant's copyJavadoc. What is staged is the console variant, because
+// these docs are read through the router console at /javadoc/, which frames the
+// tree and supplies its palette: the standalone tree would ship colours nothing
+// sets, a title bar the console already draws, and a sidebar duplicating the
+// console's own. The tree comes from the forked generator (javadocConsole), the
+// same driver ant's copyJavadoc runs, and it is generated as part of the task.
+// ---------------------------------------------------------------------------
+
+def javadocStageDir = "${pkgTmpDir}-javadoc"
+def javadoc200StageDir = "${pkgTmpDir}-javadoc-200"
+def pack200JavadocMarkerAbs = "${System.getProperty('java.io.tmpdir')}/build-i2p/.pack200-before-javadoc"
+
+task prepJavadocUpdate(type: Copy) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Stage the console-themed javadocs on top of the full update payload (mirrors ant copyJavadoc).'
+    dependsOn prepUpdate
+    dependsOn 'javadocConsole'
+    includeEmptyDirs = false
+    from pkgTmpDir
+    into javadocStageDir
+    into('docs/javadoc') {
+        from 'dist/javadoc'
+    }
+    doFirst {
+        new File(javadocStageDir).deleteDir()
+    }
+    doLast {
+        def pages = new File("${javadocStageDir}/docs/javadoc").listFiles()?.findAll { it.isFile() }?.size() ?: 0
+        logger.lifecycle("Bundling javadocs -> docs/javadoc/ (${pages} top-level files)")
+    }
+}
+
+task updaterWithJavadoc {
+    group = rootProject.ext.antSection.updaters
+    description = 'Build the update zip dist/i2pupdate.zip carrying the javadocs (mirrors ant updaterWithJavadoc).'
+    dependsOn prepJavadocUpdate
+    doLast {
+        def out = new File(distAbsDir, 'i2pupdate.zip')
+        def sha = UpdateZip.zipIt(new File(javadocStageDir), out, releaseNum, ['README.md'])
+        logger.lifecycle("Created I2P+ update (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate.zip")
+        logger.lifecycle("SHA256: ${sha}  i2pupdate.zip")
+    }
+}
+
+task prepJavadocUpdate200(type: Copy) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Copy the javadoc payload aside for pack200 compression (ant compresses its one shared pkg-temp in place).'
+    dependsOn prepJavadocUpdate
+    includeEmptyDirs = false
+    from javadocStageDir
+    into javadoc200StageDir
+    doFirst {
+        new File(javadoc200StageDir).deleteDir()
+    }
+}
+
+task pack200JavadocUpdater(type: Exec) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Pack200-compress the javadoc variant payload lib jars and webapps (mirrors ant pack200 for updater200).'
+    dependsOn prepJavadocUpdate200
+    dependsOn ':apps:pack200:jar'
+    workingDir rootDirAbs
+    commandLine 'sh', 'tools/scripts/pack200.sh'
+    environment 'MODE', 'compress'
+    environment 'JAVA', "${System.getProperty('java.home')}/bin/java"
+    environment 'PKGDIR', javadoc200StageDir
+    environment 'MARKER', pack200JavadocMarkerAbs
+    doFirst {
+        environment 'P200JAR', p200JarFile.get().asFile.absolutePath
+    }
+}
+
+task updater200WithJavadoc {
+    group = rootProject.ext.antSection.updaters
+    description = 'Build the pack200 update zip dist/i2pupdate200.zip carrying the javadocs (mirrors ant updater200WithJavadoc).'
+    dependsOn pack200JavadocUpdater
+    doLast {
+        def out = new File(distAbsDir, 'i2pupdate200.zip')
+        def sha = UpdateZip.zipIt(new File(javadoc200StageDir), out, releaseNum, ['README.md'])
+        logger.lifecycle("Created I2P+ pack200 update (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate200.zip")
+        logger.lifecycle("SHA256: ${sha}  i2pupdate200.zip")
+        UpdateZip.reportPack200Savings(pack200JavadocMarkerAbs, out)
+    }
+}
+
