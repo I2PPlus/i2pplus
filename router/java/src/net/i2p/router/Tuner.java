@@ -1970,6 +1970,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int blind = 0;
         int defaultOutside = 0;
         int atDefault = 0;
+        int deadLever = 0;
         String longestName = null;
         int longestCycles = 0;
         for (TunableParam param : _params) {
@@ -1992,6 +1993,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 blind++;
             if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max))
                 defaultOutside++;
+            if (bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES)
+                deadLever++;
             if (cycles > longestCycles) {
                 longestCycles = cycles;
                 longestName = param.getName();
@@ -2032,6 +2035,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
                        "\n* Factory default outside the range: " + defaultOutside + " params" : "") +
+                      (deadLever > 0 ?
+                       "\n* Signal unmoved by its own moves: " + deadLever + " params" : "") +
                       (atDefault > 0 ?
                        "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
                       (reuseSinceRow > 0 ?
@@ -2073,6 +2078,71 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * Relative change a stat reading has to show, between the cycle before a move
+     * and the cycle the move landed, to count as a reaction at all.
+     */
+    static final double STAT_MOVE_DEADBAND = 0.02;
+
+    /**
+     * Consecutive moves that left the stat unmoved before the parameter's lever is
+     * reported as disconnected from its signal.
+     */
+    static final int DEAD_LEVER_MOVES = 3;
+
+    /**
+     * Pure decision: did a stat reading move between two tuning cycles?
+     * <p>The band is relative because the readings span six orders of magnitude -
+     * a build rate near 50 and a handshake timeout near 5,000ms - and a fixed
+     * epsilon would call one of them frozen. A reading that is missing is counted
+     * as moved: absence of data says nothing about whether the lever works.
+     *
+     * @param before the reading taken before the move
+     * @param now the reading taken after it
+     * @return true when the two differ by more than {@link #STAT_MOVE_DEADBAND}
+     * @since 0.9.72+
+     */
+    static boolean statMoved(double before, double now) {
+        if (Double.isNaN(before) || Double.isNaN(now))
+            return true;
+        return Math.abs(now - before) > Math.abs(before) * STAT_MOVE_DEADBAND;
+    }
+
+    /**
+     * Pure decision: how many of a parameter's most recent moves left the stat it
+     * reads exactly where it was?
+     * <p>A hill-climb inside a band has no way to tell a lever that helps from a
+     * lever that does nothing. Both walk to an end of the band and stay there, and
+     * the pinned tally cannot separate them: one needs the band widened, the other
+     * needs the rule rewritten. This counts the walk that was never answered - the
+     * moves whose own cycles produced no reaction - so the second kind can be
+     * named. It counts only, and changes no decision: whether a dead lever should
+     * stop moving is a policy, and the count is what makes it an informed one.
+     * <p>Cycles that did not change the value are skipped rather than counted, so
+     * a slow ladder is not judged for the cycles it spent holding still.
+     *
+     * @param values the values in effect, oldest first, one entry per cycle
+     * @param stats the stat readings paired with those values
+     * @param count how many leading entries of both arrays hold a reading
+     * @return the length of the trailing run of moves that produced no reaction,
+     *         0 when the last move was answered
+     * @since 0.9.72+
+     */
+    static int deadLeverMoves(int[] values, double[] stats, int count) {
+        if (values == null || stats == null || count < 2)
+            return 0;
+        int limit = Math.min(count, Math.min(values.length, stats.length));
+        int moves = 0;
+        for (int i = limit - 1; i > 0; i--) {
+            if (values[i] == values[i - 1])
+                continue;
+            if (statMoved(stats[i - 1], stats[i]))
+                break;
+            moves++;
+        }
+        return moves;
+    }
+
+    /**
      * Whether a tally row is due: the set has to have changed since the last row,
      * or enough time has passed to say it is still the same set. Shared by the
      * pinned and the blind-signal tallies, whose sets both stay put for a whole
@@ -2097,11 +2167,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * The pinned parameters by name, one DEBUG row, so a tally of 92 can be read
      * without opening autotune.config.
-     * <p>Each name carries why the Tuner thinks it is pinned, because the three
-     * reasons get opposite fixes: a parameter that never read its signal needs
-     * the signal fixed, one whose factory default falls outside its range needs
-     * the range widened, and one with neither marker is a ladder the range really
-     * is holding - the only kind a range change answers.
+     * <p>Each name carries why the Tuner thinks it is pinned, because the reasons
+     * get opposite fixes: a parameter that never read its signal needs the signal
+     * fixed, one whose factory default falls outside its range needs the range
+     * widened, one whose moves never moved its signal needs the rule rewritten,
+     * and one with none of those markers is a ladder the range really is holding -
+     * the only kind a range change answers.
      *
      * @return the names with the bound each is held at and the reason, capped at a
      *         screenful
@@ -2129,6 +2200,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 buf.append(" no signal");
             else if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max))
                 buf.append(" default out of range");
+            if (bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES)
+                buf.append(" signal unmoved");
         }
         if (pinned > shown)
             buf.append(" * Remaining params: ").append(pinned - shown);
@@ -5066,6 +5139,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         int getSignalWindowReuse() {
             return _windowReuse;
+        }
+
+        /**
+         * How many of this parameter's most recent moves left its own stat where
+         * it was - the count behind the dead-lever tally in the pinned row.
+         *
+         * @return the unanswered moves, 0 when the last move was answered
+         * @since 0.9.72+
+         */
+        int getDeadLeverMoves() {
+            return deadLeverMoves(_valueHistory, _statHistory, _historyCount);
         }
 
         /**
