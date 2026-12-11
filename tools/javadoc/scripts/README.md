@@ -26,7 +26,8 @@ global sidebar, the collapsed outline and the I2P theme; the stock tool has
 neither.
 
 The generator runs under `--patch-module jdk.javadoc=<classes>`, so it needs a
-host JDK 17+. Newest found is used unless `--jdk` says otherwise.
+host JDK 24+ — its `module-info.java` requires `jdk.internal.md`, which does not
+exist before JDK 23. Newest found is used unless `--jdk` says otherwise.
 
 ```
 python3 tools/javadoc/scripts/javadoc-fork.py                        # build if stale, generate

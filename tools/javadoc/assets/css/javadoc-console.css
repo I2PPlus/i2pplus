@@ -1366,8 +1366,11 @@ input#searchPageInput {
 }
 input#searchInput {
   width: 300px;
-  margin: 0;
+  margin: 3px 0 0;
   position: relative;
+}
+.searchForm input#searchInput {
+  margin: 0;
 }
 input#searchInput::placeholder {
   font-size: .85em;
