@@ -182,6 +182,57 @@ public class TunerDefaultBandTest {
     }
 
     /**
+     * The SYN send band reaches the streaming setter's own clamp bounds, so the
+     * raise branch has room above the shipped default and the band can hold
+     * every value the callee accepts. At a band ceiling equal to the shipped
+     * default 12, the "raise when connects are failing" branch was a no-op:
+     * {@code Math.min(_max, current + _step)} at 12 is 12.
+     */
+    @Test
+    public void synSendBandReachesTheSetterCeiling() {
+        Class<?> cls;
+        try {
+            cls = Class.forName("net.i2p.client.streaming.impl.Connection");
+        } catch (ReflectiveOperationException re) {
+            Assume.assumeNoException("streaming is not on this test classpath", re);
+            return;
+        }
+        try {
+            int shipped = callStreamingStatic(cls, "getMaxSynResendsStatic", null);
+            callStreamingStatic(cls, "setMaxSynResends", 99);
+            int ceiling = callStreamingStatic(cls, "getMaxSynResendsStatic", null);
+            callStreamingStatic(cls, "setMaxSynResends", 0);
+            int floor = callStreamingStatic(cls, "getMaxSynResendsStatic", null);
+            callStreamingStatic(cls, "setMaxSynResends", shipped);
+            Tuner.TunableParam tp = param("i2p.streaming.maxSynResends");
+            assertEquals("band floor equals the setter's floor", floor, tp.getMin());
+            assertEquals("band ceiling equals the setter's ceiling", ceiling, tp.getMax());
+            assertTrue("band must hold the shipped default " + shipped,
+                       tp.getMin() <= shipped && tp.getMax() >= shipped);
+        } catch (ReflectiveOperationException re) {
+            Assume.assumeNoException("streaming statics are not reachable", re);
+        }
+    }
+
+    /**
+     * Reads or writes one streaming static reflectively - streaming is not on
+     * the router's compile classpath.
+     *
+     * @param cls the streaming class holding the static
+     * @param name the getter or setter to call
+     * @param arg the value for a setter, or null to call the no-arg getter
+     * @return the getter's value, or 0 after a setter call
+     * @throws ReflectiveOperationException if the static is not reachable
+     */
+    private static int callStreamingStatic(Class<?> cls, String name, Integer arg)
+            throws ReflectiveOperationException {
+        if (arg == null)
+            return ((Integer) cls.getMethod(name).invoke(null)).intValue();
+        cls.getMethod(name, int.class).invoke(null, arg);
+        return 0;
+    }
+
+    /**
      * The band of one parameter, as a registered pair of bounds.
      *
      * @param name the registered parameter key

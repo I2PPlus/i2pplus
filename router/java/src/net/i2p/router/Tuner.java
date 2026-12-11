@@ -11891,10 +11891,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         MaxSynResendsParam() {
             // _min is set to 3, the floor setMaxSynResends() applies. Offering 2
             // only produced a target the setter rewrote back to 3, so the Tuner
-            // could never observe its own minimum.
+            // could never observe its own minimum. _max is set to 16, the same
+            // setter's ceiling: at 12 the ceiling sat on the shipped default, so
+            // the raise branch below could never lift the SYN budget above the
+            // value the streaming stack starts from - on an RTT-evidenced path
+            // the interval is the round trip, not the 9s initial RTO, and 12
+            // sends of a shorter interval no longer fill the connect window.
             super("i2p.streaming.maxSynResends", "Streaming max SYN sends",
                   SUB_STREAMING,
-                  3, 12, 1, "stream.connectFailed", _context);
+                  3, 16, 1, "stream.connectFailed", _context);
         }
 
         protected void applyValue(int value) {
