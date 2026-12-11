@@ -72,11 +72,9 @@ check "" \
   ./build.xml \
   ./core/java/build.xml \
   ./installer/i2pinstaller.xml \
-  ./installer/i2pstandalone.xml \
   ./installer/lib/izpack/4/install.xml \
   ./installer/lib/izpack/5/install5.xml \
   ./installer/lib/izpack/5/customicons.xml \
-  ./installer/lib/izpack/5/i2pinstaller.xml \
   ./installer/lib/izpack/resources/CustomLangPack.xml \
   ./installer/lib/izpack/resources/shortcutSpec.xml \
   ./installer/lib/izpack/5/patches/resources/installer/ind.xml \
