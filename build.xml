@@ -240,9 +240,12 @@
     <echo message="  tarball                                      Create tar archive for clean install &#10140; ./dist/i2p.tar.bz2"/>
     <echo message=""/>
     <echo message=" === Documentation ==="/>
-    <echo message="  javadoc                                      Standalone javadocs, stock javadoc if no python or &lt; Java17 &#10140; ./dist/javadoc"/>
+    <echo message="  javadoc                                      Standalone javadocs, stock javadoc if the fork cannot run &#10140; ./dist/javadoc"/>
     <echo message="  javadoc-console                              Javadocs themed for the console &#10140; ./dist/javadoc"/>
     <echo message="  javadocWithSource                            Standalone javadocs with class source embedded &#10140; ./dist/javadoc"/>
+    <echo message="  javadocWithSource-zip                        The same, archived &#10140; ./dist/javadoc-with-source.zip"/>
+    <echo message="  javadocWithSource-console                    Console-themed javadocs with class source embedded &#10140; ./dist/javadoc"/>
+    <echo message="  javadocWithSource-console-zip                The same, archived &#10140; ./dist/javadoc-console-with-source.zip"/>
     <echo message="  javadoc-stock                                Vanilla javadocs - what javadoc targets fall back to &#10140; ./dist/javadoc"/>
     <echo message="  javadoc-test                                 Javadocs for unit test classes &#10140; ${build.dir}/javadoc-test"/>
     <echo message="  javadoc-zip                                  Create javadocs zip for project &#10140; ./dist/javadoc.zip"/>
@@ -1996,7 +1999,7 @@
     </move>
     <!-- JDK 8's javadoc emits the old frames layout: navigation as javascript:show(N)
          hrefs, a script.js only those frames understand, and an inline tmpTargetPage
-         block in index.html. A machine with no JDK 17+ has no forked generator, so
+         block in index.html. A machine with no JDK 24+ has no forked generator, so
          JDK 8 is exactly the case this fallback runs in, and the fixups that make its
          output usable belong with it rather than in a target one has to remember to
          call. This is the old javadoc-java8 target, now a condition on the host. -->
@@ -3395,7 +3398,7 @@
        for the package groups, source path and classpath (the <javadoc> task in
        javadoc-stock) rather than restating them, and writes the same dist/javadoc tree.
 
-       Where there is no fork to run - no python, no host JDK 17+, or the fork itself
+       Where there is no fork to run - no python, no host JDK 24+, or the fork itself
        failing partway - the stock generator builds the documentation instead, with
        javadoc's own themes and nothing else: the palette contract is a fork feature,
        so a fallback that linked our stylesheet would ship colours nothing sets. The
@@ -3501,9 +3504,35 @@
     <javadoc-fork-run variant="console" extra-args="--console"/>
   </target>
 
+  <!-- Source is embedded in the pages themselves, so the with-source variants need
+       no src-html tree and no extra publish directory: the uncompressed tree lands
+       in dist/javadoc like every other variant, and only the archives carry the
+       variant in their names. Each -zip target depends on its plain target, so
+       asking for both generates the tree once, exactly as javadoc-zip does. -->
   <target name="javadocWithSource"
-          description="Standalone javadocs with each class&#8217;s own source embedded, by the local fork &#10140; ./dist/javadoc">
+          description="Standalone javadocs with each class&#8217;s own source embedded &#10140; ./dist/javadoc">
     <javadoc-fork-run variant="source" extra-args="--include-source"/>
+  </target>
+
+  <target name="javadocWithSource-zip" depends="javadocWithSource"
+          description="The same, archived &#10140; ./dist/javadoc-with-source.zip">
+    <!-- The archive sits in the directory being archived, and ant reads an
+         existing destfile there before writing, so a leftover from an earlier run
+         is parsed as a zip - and a run interrupted mid-archive leaves a file that
+         is not one. Start from nothing. -->
+    <delete file="dist/javadoc-with-source.zip" quiet="true"/>
+    <zip destfile="dist/javadoc-with-source.zip" basedir="dist" level="9" includes="javadoc\**"/>
+  </target>
+
+  <target name="javadocWithSource-console"
+          description="Console-framed javadocs with each class&#8217;s own source embedded &#10140; ./dist/javadoc">
+    <javadoc-fork-run variant="sourceconsole" extra-args="--console --include-source"/>
+  </target>
+
+  <target name="javadocWithSource-console-zip" depends="javadocWithSource-console"
+          description="The same, archived &#10140; ./dist/javadoc-console-with-source.zip">
+    <delete file="dist/javadoc-console-with-source.zip" quiet="true"/>
+    <zip destfile="dist/javadoc-console-with-source.zip" basedir="dist" level="9" includes="javadoc\**"/>
   </target>
 
   <target name="copyJavadoc" depends="javadoc-console">
