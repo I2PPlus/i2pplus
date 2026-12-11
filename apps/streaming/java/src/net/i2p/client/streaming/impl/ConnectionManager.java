@@ -828,6 +828,30 @@ class ConnectionManager {
                 "Connects ended because the router said so twice (count)", "Stream", RATES);
     }
 
+    /**
+     * Register the per-stream lifetime counters published when a stream closes.
+     * Separated from the constructor, like
+     * {@link #registerRtxRatioStats(StatManager)}, so a test can register
+     * against a fresh stat manager without building a whole connection manager.
+     * <p>The messages-sent counter uses {@link #EVENT_RATES}, not the shorter
+     * throttler periods: {@code Tuner.getAdditionalStat5Min()} reads it and
+     * {@code stream.con.lifetimeDupMessagesSent} as the two sides of one
+     * volume-weighted loss ratio, and a counter registered without the
+     * five-minute period publishes nothing at the window the tuner samples.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerLifetimeStats(StatManager sm) {
+        sm.createRequiredRateStat("stream.con.lifetimeMessagesSent", "Number of messages we send on a stream", "Stream", EVENT_RATES);
+        sm.createRateStat("stream.con.lifetimeMessagesReceived", "Number of messages we receive on a stream", "Stream", RATES);
+        sm.createRateStat("stream.con.lifetimeBytesSent", "How many bytes we send on a stream", "Stream", EVENT_RATES);
+        sm.createRateStat("stream.con.lifetimeBytesReceived", "How many bytes we receive on a stream", "Stream", RATES);
+        sm.createRateStat("stream.con.lifetimeDupMessagesSent", "Number of duplicate messages we send on a stream", "Stream", EVENT_RATES);
+        sm.createRateStat("stream.con.lifetimeDupBytesSent", "How many bytes we resend on a stream", "Stream", EVENT_RATES);
+        sm.createRateStat("stream.con.lifetimeDupMessagesReceived", "Number of duplicate messages we receive on a stream", "Stream", RATES);
+    }
+
     /** Cache of the property to detect changes. */
     private static volatile String currentBlacklist = "";
     /** Destinations blacklisted across all managers. */
@@ -2257,13 +2281,7 @@ class ConnectionManager {
         _soTimeout = -1;
 
         // Stats for this class
-        _context.statManager().createRequiredRateStat("stream.con.lifetimeMessagesSent", "Number of messages we send on a stream", "Stream", RATES);
-        _context.statManager().createRateStat("stream.con.lifetimeMessagesReceived", "Number of messages we receive on a stream", "Stream", RATES);
-        _context.statManager().createRateStat("stream.con.lifetimeBytesSent", "How many bytes we send on a stream", "Stream", EVENT_RATES);
-        _context.statManager().createRateStat("stream.con.lifetimeBytesReceived", "How many bytes we receive on a stream", "Stream", RATES);
-        _context.statManager().createRateStat("stream.con.lifetimeDupMessagesSent", "Number of duplicate messages we send on a stream", "Stream", EVENT_RATES);
-        _context.statManager().createRateStat("stream.con.lifetimeDupBytesSent", "How many bytes we resend on a stream", "Stream", EVENT_RATES);
-        _context.statManager().createRateStat("stream.con.lifetimeDupMessagesReceived", "Number of duplicate messages we receive on a stream", "Stream", RATES);
+        registerLifetimeStats(_context.statManager());
         registerRtxRatioStats(_context.statManager());
         registerNoLeaseSetStats(_context.statManager());
         // Loss-recovery decisions. The fast-retransmit branch is a debug line on
