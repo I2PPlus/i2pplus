@@ -97,8 +97,10 @@ public abstract class RrdBackendFactory implements Closeable {
         private static final RrdBackendFactory defaultFactory;
     }
 
-    /** <p>The default factory type. It will also put in the active factories list. */
-    /** <p>Default backend factory name. */
+    /**
+     * <p>Default backend factory name. The default factory is also put in the active
+     * factories list.
+     */
     public static final String DEFAULTFACTORY = "NIO";
 
     /** <p>The factories with backends currently open. */

@@ -139,7 +139,6 @@ class Connection {
     private final PacketQueue _outboundQueue;
     /** <p>Packet handler for this connection. */
     private final ConnectionPacketHandler _handler;
-    /** <p>Connection options. */
     /**
      * <p>Options for this connection. Volatile: {@link #setOptions} replaces it
      * from an app thread while the retransmit timer and the receive path read

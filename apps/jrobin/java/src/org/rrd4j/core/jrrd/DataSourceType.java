@@ -49,9 +49,6 @@ public enum DataSourceType {
     };
 
     /**
-     * <p>The value.
-     */
-    /**
      * <p>Get the ds type.
      *
      * @return the underlying DsType; CDEF throws UnsupportedOperationException instead

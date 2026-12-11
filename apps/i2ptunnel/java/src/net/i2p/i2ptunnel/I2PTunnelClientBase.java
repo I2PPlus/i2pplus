@@ -186,14 +186,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     private static I2PSocketManager socketManager;
 
     /**
-     * <p>Whether the shared client socket manager has been connected at least
-     * once. Only destroy and replace a static shared client socket manager
-     * if it's been connected before.
+     * <p>The state of the shared socket manager. Only destroy and replace a
+     * static shared client socket manager if it's been connected before.
      *
      * @since 0.9.20
-     */
-    /**
-     * <p>The state of the shared socket manager.
      */
     private enum SocketManagerState {
         /** <p>Not connected yet. */

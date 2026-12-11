@@ -54,7 +54,6 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     /** <p>The IP the webirc handshake spoofs. */
     private final String webircSpoofIP;
 
-    /** <p>IRC server config keys. */
     /** <p>Config key for the registration method, {@code user} (default) or {@code webirc}. */
     public static final String PROP_METHOD="ircserver.method";
     /** <p>Default for {@link #PROP_METHOD}, selecting the USER-based hostname mangling. */

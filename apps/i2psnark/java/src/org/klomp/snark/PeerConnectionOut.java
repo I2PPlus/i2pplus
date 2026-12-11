@@ -190,7 +190,6 @@ class PeerConnectionOut implements Runnable {
     private static final AtomicLong __id = new AtomicLong();
     /** <p>This connection's position in that sequence. */
     private final long _id;
-    /** <p>Last send time. */
     /** <p>Time of the last message sent. Volatile - read by the peer checker task. */
     volatile long lastSent;
     /** <p>Uncompleted prefetch tasks for this connection; bounds memory to depth x block size. */

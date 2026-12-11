@@ -283,12 +283,6 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * <p>Idle timeout for Server→Client transfers (ms). If no read/write progress
-     * occurs for this long, the transfer is considered stalled and cancelled.
-     * Measured between progress events, not as a total transfer deadline —
-     * multi-minute I2P downloads are expected and must not be killed.
-     */
-    /**
      * <p>Floor for the configured stall window, ms. A window below this is
      * shorter than any pause in a bulk transfer over a congested path and
      * aborts healthy downloads; bodies that have moved megabytes scale up
@@ -296,7 +290,13 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @since 0.9.71+
      */
     static final long STALL_WINDOW_FLOOR_MS = 60_000L;
-    /** <p>Current stall window, adjustable by the Tuner between the floor and max. */
+    /**
+     * <p>The stall window for Server→Client transfers, ms, adjustable by the
+     * Tuner between the floor and max. If no read/write progress occurs for this
+     * long, the transfer is considered stalled and cancelled. Measured between
+     * progress events, not as a total transfer deadline - multi-minute I2P
+     * downloads are expected and must not be killed.
+     */
     static volatile long ioStallTimeoutMs = STALL_WINDOW_FLOOR_MS;
     /**
      * <p>Monotonically increasing counter of stall events detected by runOnIO

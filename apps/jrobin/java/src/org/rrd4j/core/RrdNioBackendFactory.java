@@ -168,16 +168,6 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
     }
 
     /**
-     * <p>
-     * This is a holder class as per the "initialisation on demand" Java idiom. The only purpose of
-     * this holder class is to ensure that the thread pool is created lazily the first time that it
-     * is needed, and not before.
-     *
-     * <p>In practice this thread pool will be used if clients rely on the factory returned by
-     * {@link org.rrd4j.core.RrdBackendFactory#getDefaultFactory}, but not if clients provide
-     * their own backend instance when creating {@code RrdDb} instances or syncing was not disabled.
-     */
-    /**
      * <p>Set a custom thread factory for the default sync pool.  Must be called before the
      * first use of the factory, otherwise the default thread naming is used.
      *
@@ -187,7 +177,18 @@ public class RrdNioBackendFactory extends RrdFileBackendFactory {
         _threadFactory = factory;
     }
 
-    /** <p>The shared pool that flushes writes to disk. */
+    /**
+     * <p>The shared pool that flushes writes to disk.
+     *
+     * <p>This is a holder class as per the "initialisation on demand" Java idiom. The only
+     * purpose of this holder class is to ensure that the thread pool is created lazily the
+     * first time that it is needed, and not before.
+     *
+     * <p>In practice this thread pool will be used if clients rely on the factory returned by
+     * {@link org.rrd4j.core.RrdBackendFactory#getDefaultFactory}, but not if clients provide
+     * their own backend instance when creating {@code RrdDb} instances or syncing was not
+     * disabled.
+     */
     private static class DefaultSyncThreadPool {
         /** <p>The default thread pool used to periodically sync the mapped file to disk with. */
         static final RrdSyncThreadPool INSTANCE =

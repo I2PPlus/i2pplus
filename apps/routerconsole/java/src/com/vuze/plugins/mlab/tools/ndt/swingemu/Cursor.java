@@ -22,9 +22,6 @@ package com.vuze.plugins.mlab.tools.ndt.swingemu;
  */
 public class Cursor {
     /**
-     * <p>The value.
-     */
-    /**
      * <p>Hand cursor.
      */
     public static final Cursor HAND_CURSOR = null;

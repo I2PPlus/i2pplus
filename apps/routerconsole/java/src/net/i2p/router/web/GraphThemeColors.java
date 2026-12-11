@@ -273,7 +273,6 @@ public final class GraphThemeColors {
             this.variables = variables;
         }
 
-        /** <p>Whether this entry may still be served, given the files' stamps and the clock. */
         /**
          * <p>Whether the cached entry still matches its file.
          *

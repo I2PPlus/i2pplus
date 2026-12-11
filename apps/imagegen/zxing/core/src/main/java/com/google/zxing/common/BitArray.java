@@ -247,11 +247,6 @@ public final class BitArray implements Cloneable {
 
   /**
    * <p>Appends a single bit to the end of the array.
-   *
-   * @param bit the bit value to append
-   */
-  /**
-   * <p>Appends a single bit to the end of the array.
    * @param bit the bit value to append.
    */
   public void appendBit(boolean bit) {
@@ -282,11 +277,6 @@ public final class BitArray implements Cloneable {
 
   /**
    * <p>Appends another BitArray to the end of this array.
-   *
-   * @param other the BitArray to append
-   */
-  /**
-   * <p>Appends another BitArray to the end of this array.
    * @param other the BitArray to append
    */
   public void appendBitArray(BitArray other) {
@@ -297,12 +287,6 @@ public final class BitArray implements Cloneable {
     }
   }
 
-  /**
-   * <p>Performs a bitwise XOR of this array with another.
-   *
-   * @param other the BitArray to XOR with
-   * @throws IllegalArgumentException if sizes don't match
-   */
   /**
    * <p>Performs a bitwise XOR of this array with another.
    * @param other the BitArray to XOR with

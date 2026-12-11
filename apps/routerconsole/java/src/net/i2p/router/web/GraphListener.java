@@ -37,10 +37,10 @@ public class GraphListener implements RateSummaryListener {
      * @since 0.9.33
      */
     public static final String PROP_PERSISTENT = "routerconsole.graphPersistent";
-    /** <p>Note that .jrb files are NOT compatible with .rrd files. */
     /**
      * <p>Directory under the cache directory holding the round-robin databases the
-     * graphs are drawn from.
+     * graphs are drawn from. Note that .jrb files are NOT compatible with .rrd
+     * files.
      */
     static final String RRD_DIR = "rrd";
     /** <p>Prefix for RRD file names. */

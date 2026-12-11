@@ -70,7 +70,6 @@ import net.i2p.util.ThreadNames;
 public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     /** <p>The runner's logger, from the global context's log manager. */
     protected final Log _log;
-    /** <p>Counter numbering the tunnel runners. */
     /** <p>The runner thread numbers, harvested back when a runner's run() ends. */
     private static final ThreadNames.Pool _runnerNames = new ThreadNames.Pool();
     /** <p>This runner's id, for the logs. */

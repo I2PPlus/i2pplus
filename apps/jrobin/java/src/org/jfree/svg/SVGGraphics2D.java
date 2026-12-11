@@ -2785,13 +2785,6 @@ public final class SVGGraphics2D extends Graphics2D {
             Pattern.compile("</text></g><g([^>]*)><text");
 
     /**
-     * <p>
-     * Detects the I2P console theme from the SVG content by matching background color RGB values.
-     *
-     * @param svg the SVG content to scan.
-     * @return the detected {@link Theme}.
-     */
-    /**
      * <p>Console theme supplied by the caller, or null to infer it from the SVG.
      *
      * <p>The inference reads the area fill colour, which only a filled-area graph emits, so
@@ -2896,19 +2889,6 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * <p>Post-processes the raw SVG output by normalizing values, assigning CSS classes,
-     * merging adjacent text elements, and applying theme-specific color overrides.
-     * <p>
-     * The replacements are ordered to preserve element structure: common normalizations
-     * first, then theme gradient/stroke rewrites, class assignments, font class extraction,
-     * text merging, and finally theme-specific CSS class overrides. All original replacements
-     * are preserved with identical output.
-     *
-     * @param svgRaw the raw SVG string from the rendering pipeline.
-     * @return the fully post-processed SVG string.
-     */
-
-    /**
      * <p>Retag the axis container lines so the theme's {@code .axis} rule supplies their stroke.
      *
      * <p>Package-visible and static so the rule can be tested against the exact markup the
@@ -2930,7 +2910,12 @@ public final class SVGGraphics2D extends Graphics2D {
     }
 
     /**
-     * <p>Cleans up the generated SVG text.
+     * <p>Cleans up the generated SVG text - normalizing values, assigning CSS classes,
+     * merging adjacent text elements and applying theme-specific color overrides.
+     *
+     * <p>The replacements are ordered to preserve element structure: common normalizations
+     * first, then theme gradient/stroke rewrites, class assignments, font class extraction,
+     * text merging, and finally theme-specific CSS class overrides.
      *
      * @param svgRaw the SVG text as generated
      * @return the text ready to write

@@ -4,10 +4,6 @@ package org.rrd4j.graph;
  * <p>Enumeration of text alignment and formatting markers used in RRD graph legends. Provides
  * constants for text positioning and spacing within legend elements.
  */
-/**
- * <p>Enumeration of text alignment and formatting markers used in RRD graph legends. Provides
- * constants for text positioning and spacing within legend elements.
- */
 enum Markers {
     /** <p>Constant to represent left alignment marker */
     ALIGN_LEFT_MARKER("\\l"),

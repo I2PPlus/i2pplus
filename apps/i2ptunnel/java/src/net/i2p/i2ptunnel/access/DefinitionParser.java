@@ -17,7 +17,6 @@ class DefinitionParser {
     /** <p>Prevents instantiating the utility class. */
     private DefinitionParser() {}
 
-    /** <p>The access rule kinds a definition line can name. */
     /**
      * <p>The access rule kinds a definition line can name.
      */

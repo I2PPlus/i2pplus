@@ -6,9 +6,7 @@ import com.vuze.plugins.mlab.tools.ndt.swingemu.*;
  * <p>Class that displays status of tests being run. It also provides methods to
  * set status message, record intention to stop tests, and to fetch the status
  * of whether the test is to be stopped.
- */
-
-/**
+ *
  * <p>Swing-free status panel; the display methods are no-ops and only the
  * stop flag is tracked.
  */
