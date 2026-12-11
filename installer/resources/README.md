@@ -17,6 +17,21 @@ Files that get bundled into the installed I2P package. These are the scripts, co
 | `locale/`              | Compiled translation bundles                             |
 | `package-lists/`       | Offline javadoc link inventories for external APIs       |
 
+## Package Lists
+
+`package-lists/` holds the `package-list` files javadoc uses to link our API
+docs into other projects' documentation offline (`-linkoffline`). Each directory
+is named by a `<link offline="true">` element in `build.xml`,
+`core/java/build.xml` or `apps/jetty/build.xml`, and that link's href comes from
+a `*.docs.url` entry in `build.properties`. To refresh a list, copy the one the
+site publishes at `<href>package-list`.
+
+There is no `jetty/` list: no host serves the Jetty 9.3.30 javadoc we compile
+against, so those types stay unlinked rather than pointing at a page that
+redirects to the Jetty 12 docs.
+`tools/scripts/tests/checkpackagelists.sh` keeps the lists, the properties and
+the build files in step.
+
 ## Platform-Specific Resources
 
 Platform-specific resources are organized under `platform-specific/`:
