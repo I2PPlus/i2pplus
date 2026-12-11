@@ -3644,6 +3644,31 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * The counter a build outcome is charged to, or null when the outcome has no
+     * counter of its own.
+     * <p>One mapping for both paths that end a build: {@link #buildComplete} runs
+     * when something replied, {@link #handleExpiredBuild} runs when nothing did,
+     * and only the first of them consulted this chain. A timeout therefore never
+     * reached it - measured live, {@code tunnel.buildTimeout} reported "No
+     * lifetime events" on a router where 40.5% of builds were expiring, while the
+     * rate stat beside it counted 355 timeouts a minute.
+     *
+     * @param result the build outcome
+     * @return the registered stat name, or null for an outcome that is not a
+     *         counted failure
+     * @since 0.9.72+
+     */
+    static String failureStatName(Result result) {
+        switch (result) {
+            case TIMEOUT:    return "tunnel.buildTimeout";
+            case REJECT:     return "tunnel.buildReject";
+            case NO_TUNNELS: return "tunnel.buildNoTunnels";
+            case DUP_ID:     return "tunnel.buildDupId";
+            default:         return null;
+        }
+    }
+
+    /**
      * Handle one build that expired with no reply: penalise the peers, tell the
      * pool, and count where the build died.
      * <p>This sweep is the only path that ever sees a build nobody answered -
@@ -3697,6 +3722,9 @@ public class BuildExecutor implements Runnable {
         // No latency: this build was never answered, so the only duration available
         // is the deadline it was expired at, and that is the thing being measured.
         updateBuildStats(Result.TIMEOUT, cfg.isInbound(), 0, isExploratoryBuild(cfg));
+        // The outcome counter lives in buildComplete(), which never runs for a
+        // build nobody answered, so the expiry path has to charge it here.
+        _context.statManager().addRateData(failureStatName(Result.TIMEOUT), 1);
         recordBuildDirection(cfg, Result.TIMEOUT);
         if (isExploratoryBuild(cfg)) {
             _context.statManager().addRateData("tunnel.buildExploratoryExpire", 1);
@@ -5059,16 +5087,9 @@ public class BuildExecutor implements Runnable {
             _log.debug("Build " + (result == Result.SUCCESS ? "complete" : "failed") +
                        " for " + cfg.toShortString() + " -> " + result);
         }
-        if (result != Result.SUCCESS) {
-            if (result == Result.TIMEOUT) {
-                _context.statManager().addRateData("tunnel.buildTimeout", 1);
-            } else if (result == Result.REJECT) {
-                _context.statManager().addRateData("tunnel.buildReject", 1);
-            } else if (result == Result.NO_TUNNELS) {
-                _context.statManager().addRateData("tunnel.buildNoTunnels", 1);
-            } else if (result == Result.DUP_ID) {
-                _context.statManager().addRateData("tunnel.buildDupId", 1);
-            }
+        String failureStat = failureStatName(result);
+        if (failureStat != null) {
+            _context.statManager().addRateData(failureStat, 1);
         }
         cfg.getTunnelPool().buildComplete(cfg, result);
         if (cfg.getLength() > 1) {removeFromBuilding(cfg.getReplyMessageId());}
