@@ -146,6 +146,19 @@ LGPLv2.1. Bundled dependencies: ASM (BSD 3-Clause), Commons, DocBook XSL, Dom4j,
 
 GPLv2 only with Classpath exception. Copyright (c) Oracle and/or its affiliates. Derived from OpenJDK.
 
+## JAVADOC GENERATOR (tools/javadoc/src/)
+
+The API documentation generator is a heavily modified fork of OpenJDK's `jdk.javadoc` HTML
+doclet, taken at JDK 27+35: new page structure, palette contract, sidebar type tree, search,
+and the source views. Copyright (c) Oracle and/or its affiliates. GPLv2 only with Classpath
+exception, with the OpenJDK Assembly Exception covering how the module is linked.
+https://github.com/openjdk/jdk
+
+Nothing else is bundled inside it. The upstream module's own bundled assets (Highlight.js and
+the rest) are not carried, and every stylesheet, script, icon and artwork file the generated
+documentation ships is I2P+ work — see CUSTOM JAVASCRIPT and CONSOLE / WEBAPPS THEMES &
+GRAPHICS below.
+
 ## FREENET / UPnP
 
 GPLv2+. Contains code from Freenet (DetectedIP, UPnP). Copyright (c) The Freenet Project.
@@ -187,6 +200,7 @@ The following custom JavaScript scripts were written by dr|z3d for I2P+. License
 - **Console**: geomap (based on CartoSVG mercator example), initResizer, updatedEvent, viewprofile, tunnels, tunnelpeercount, translationReport, transitsummary, transit, transitfast, toggleElements, tableSectionToggler, stickySidebar, stats, sortWorker, sectionToggle, searchLS, refreshSidebar, refreshOnClick, refreshLogs, refreshElements, profiles, peers, onVisible, ok, newHosts, netdbLookup, netdb, miniGraph, lsDebug, lsCompact, lazyload, jobs, graphs, graphSingle, formsubmit, fetchWorker, detectPageZoom, convertKBtoMB, configtunnels, configstats, clickToClose, changelog, advconfig
 - **I2PSnark**: tunnelCounter, toggleVaryTunnelLength, togglePriorities, toggleLinks, toggleDebug, textView, snarkWork, snarkSort, snarkAlert, setFilterQuery, refreshTorrents, pageNav, getImgDimensions, filterBar, convertTooltips, click
 - **I2PTunnel**: toggleThrottler, refreshIndex, filterTunnels
+- **Javadoc**: main, search, searchIndex, sidebar, storage, syntax, tableTabs, theme, typeTree
 - **ImageGen**: imagegen
 - **SusiDNS**: togglePanels, toggleAllHosts, refreshStatus, deleteHosts, clearSearch
 - **SusiMail**: toggleHeaders, sanitizeHTML, refreshInbox, previewMail, notifications, htmlView, folder, deleteMail, compose, markdown
@@ -194,6 +208,9 @@ The following custom JavaScript scripts were written by dr|z3d for I2P+. License
 ## CONSOLE / WEBAPPS THEMES & GRAPHICS
 
 Custom console and webapp themes and graphics authored by dr|z3d. Licensed under AGPL-3.0 or later unless specified otherwise.
+
+This covers the API documentation's own stylesheets and artwork (`tools/javadoc/assets/`), and
+the per-theme documentation palettes at `installer/resources/console/themes/console/*/javadoc.css`.
 
 ### FONTS
 

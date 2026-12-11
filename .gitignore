@@ -173,6 +173,14 @@ tools/test/js/node_modules/
 !tools/sonarqube/*.xml
 !tools/sonarqube/README.md
 !tools/gradle/
+# The forked javadoc generator: the doclet fork, the driver and its gate scripts,
+# the assets the documentation ships, and the package-doc checkers. Tracked as a
+# tree because build.xml and the gradle targets run it and a clean clone needs it.
+# svgo/ is the vendored npm install svg-minify.py finds by path: a build-time
+# dependency, never shipped and never in the source tarball, so it stays out and
+# needs no licence entry.
+!tools/javadoc/
+tools/javadoc/svgo/
 !tools/README.md
 !tools/EXCLUSIONS.md
 # tools/* excludes every child of tools/, so a checker script added under
