@@ -137,14 +137,25 @@ ASSET_SUBDIRS = ("css", "img", "js")
 # host descriptor's module graph. Neither --add-modules nor --add-exports is
 # needed: both only affect classpath (unnamed-module) code, which this never is.
 
-# Minimum host JDK, set by the newest module this fork's module-info.java requires:
-# jdk.internal.md, the Markdown API the doclet parses comment text with, only exists
-# from JDK 23 on. Verified building on 24, 25, 27 and 28; JDK 21 fails at
-# module-info with "module not found: jdk.internal.md", so the floor is pinned at
-# the release actually tested rather than the one that merely introduced the module.
-# Older JDKs are not merely discouraged, they cannot build this source - and the
-# host's own javadoc, which needs nothing of the sort, is what the fallback runs on.
-MIN_JDK = 24
+# Minimum host JDK, set by the vendored source rather than by its module graph.
+# src/ is OpenJDK's jdk.javadoc at 27+35, and it is written against that release's
+# jdk.compiler: the one-argument SourcePositions.getStartPosition(Tree) and
+# getEndPosition(Tree), and JCDiagnostic.DiagnosticPosition.getEndPosition(EndPosTable),
+# all added after JDK 25. Measured on this tree: 27.0.1.1 and 28-ea compile, 25.0.5.1
+# and 24.0.2 fail with nine errors naming those methods. JDK 21 fails earlier, at
+# module-info, for want of jdk.internal.md, the Markdown API the doclet parses comment
+# text with. The floor is the release actually verified, not the one that merely
+# introduced the newest requirement. A host older than the source patched over it
+# would also fail at runtime, since the fork runs --patch-module into the host's own
+# jdk.javadoc. Older JDKs are not merely discouraged, they cannot build this source -
+# and the host's own javadoc, which needs nothing of the sort, is what the fallback
+# runs on.
+MIN_JDK = 27
+
+# A JDK kept where JDK_ROOTS does not look - a CI runner's tool cache, an image with
+# the JDK under a path of its own - is named here instead of being hunted for.
+# --jdk still wins over it, and both win over the scan.
+JDK_ENV = "JAVADOC_FORK_JDK"
 
 # Where JDKs tend to be installed. Probed in order; every candidate is verified
 # by running it rather than trusting the directory name.
@@ -230,21 +241,27 @@ def discover_jdks():
 
 
 def select_jdk(explicit):
-    """Pick the host JDK, preferring the newest installed."""
-    if explicit:
-        if not os.path.isdir(explicit):
-            raise SystemExit("not a JDK home: %s" % explicit)
-        version = jdk_version(explicit)
+    """Pick the host JDK: --jdk, then $JAVADOC_FORK_JDK, then the newest found.
+
+    Returns (version, path, skipped, named), named being True when the caller
+    pointed at this JDK rather than the scan choosing it.
+    """
+    named = explicit or os.environ.get(JDK_ENV)
+    if named:
+        where = "--jdk" if explicit else JDK_ENV
+        if not os.path.isdir(named):
+            raise SystemExit("not a JDK home: %s (%s)" % (named, where))
+        version = jdk_version(named)
         if version is None:
-            raise SystemExit("could not run %s/bin/java" % explicit)
+            raise SystemExit("could not run %s/bin/java (%s)" % (named, where))
         if version < MIN_JDK:
             raise SystemExit(
-                "building this fork needs JDK %d or later; %s is JDK %d.\n"
-                "src/module-info.java requires jdk.internal.md, which does not exist "
-                "before JDK 23."
-                % (MIN_JDK, explicit, version))
+                "building this fork needs JDK %d or later; %s is JDK %d (from %s).\n"
+                "The vendored doclet calls jdk.compiler methods added in JDK %d, so "
+                "an older host cannot compile it at all."
+                % (MIN_JDK, named, version, where, MIN_JDK))
         # Empty skipped list: nothing was filtered out, the caller chose this one.
-        return version, os.path.realpath(explicit), []
+        return version, os.path.realpath(named), [], True
 
     available = discover_jdks()
     usable = [(v, p) for v, p in available if v >= MIN_JDK]
@@ -253,10 +270,10 @@ def select_jdk(explicit):
                            for v, p in available) or "none found"
         raise SystemExit(
             "no JDK %d or later found. Looked in: %s\nFound: %s\n"
-            "Pass --jdk explicitly, or install a newer JDK."
-            % (MIN_JDK, ", ".join(JDK_ROOTS), detail))
+            "Pass --jdk, set %s, or install a newer JDK."
+            % (MIN_JDK, ", ".join(JDK_ROOTS), detail, JDK_ENV))
     skipped = [(v, p) for v, p in available if v < MIN_JDK]
-    return usable[0][0], os.path.realpath(usable[0][1]), skipped
+    return usable[0][0], os.path.realpath(usable[0][1]), skipped, False
 
 
 def load_config_module():
@@ -2210,7 +2227,10 @@ def main():
     parser.add_argument("--no-fallback", action="store_true",
                         help="stop if the forked generator cannot run, rather than "
                              "retrying with the host JDK's javadoc")
-    parser.add_argument("--jdk", help="host JDK home (default: newest JDK %d+ found)" % MIN_JDK)
+    parser.add_argument("--jdk",
+                        help="host JDK home (default: $%s, else the newest JDK %d+ "
+                             "found under the usual install directories)"
+                             % (JDK_ENV, MIN_JDK))
     parser.add_argument("--dry-run", action="store_true", help="print commands and exit")
     parser.add_argument("--verbose", action="store_true",
                         help="show the JDK, every phase, and per-step detail "
@@ -2220,7 +2240,7 @@ def main():
     global VERBOSE
     VERBOSE = options.verbose
 
-    version, jdk, skipped = select_jdk(options.jdk)
+    version, jdk, skipped, named = select_jdk(options.jdk)
 
     config = load_config_module()
     build_root = config.load_properties().get(
@@ -2237,7 +2257,7 @@ def main():
         print("%sRemoved: %s" % (BULLET, os.path.join(build_root, "javadoc-fork")))
         return 0
 
-    report_jdk(version, jdk, skipped, bool(options.jdk))
+    report_jdk(version, jdk, skipped, named)
 
     if options.dry_run:
         files = sources()

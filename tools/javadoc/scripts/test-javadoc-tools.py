@@ -784,6 +784,90 @@ def test_one_line_pre():
         ok('the mark survives the minify pass', 'oneLine' in small, small)
 
 
+@contextlib.contextmanager
+def _environ(**values):
+    """Run with extra variables in os.environ, then put the environment back."""
+    saved = dict(os.environ)
+    os.environ.update(values)
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+
+
+def _fake_jdk(root, version):
+    """A directory that passes for a JDK of that feature version.
+
+    select_jdk verifies a candidate by running its java rather than trusting the
+    directory name, so the fixture is a two-tool shell printing the banner the
+    version parser reads.
+    """
+    home = os.path.join(root, 'jdk-%d' % version)
+    os.makedirs(os.path.join(home, 'bin'))
+    for tool in ('java', 'javac'):
+        path = os.path.join(home, 'bin', tool)
+        with open(path, 'w', encoding='utf-8') as handle:
+            handle.write('#!/bin/sh\n'
+                         'echo \'openjdk version "%d.0.1" 2026-09-01\' >&2\n' % version)
+        os.chmod(path, 0o755)
+    return home
+
+
+def test_jdk_floor():
+    """The host JDK the fork builds on is one number, in the driver and in every doc.
+
+    The floor is a property of the vendored source, not of its module graph: src/ is
+    jdk.javadoc at 27+35 and calls jdk.compiler methods added in 27, so a 25 host
+    fails the compile with nine errors naming them. CI installed 25 because the
+    comment said 24, and the artifact shipped stock javadoc while the step stayed
+    green. So the floor is pinned here, and every file that states it has to state
+    the same number.
+    """
+    mod = load_module('javadoc-fork')
+    ok('the floor is the release the vendored source needs',
+       mod.MIN_JDK == 27, str(mod.MIN_JDK))
+    for rel in ('build.xml', 'tools/javadoc/README.md',
+                'tools/javadoc/scripts/README.md', 'tools/gradle/javadoc.gradle',
+                '.github/workflows/ant.yml'):
+        with open(os.path.join(mod.REPO, rel), encoding='utf-8') as handle:
+            text = handle.read()
+        stale = []
+        for line in text.splitlines():
+            # jpackage carries a floor of its own, unrelated to the fork's.
+            if 'jpackage' in line.lower():
+                continue
+            stale += [n for n in re.findall(r'JDK (\d+)\+', line)
+                      if int(n) < mod.MIN_JDK]
+        ok('%s states the fork floor' % rel,
+           ('JDK %d' % mod.MIN_JDK) in text and not stale, 'stale: %s' % stale)
+
+    root = tempfile.mkdtemp(prefix='javadoc-jdk-')
+    try:
+        new = _fake_jdk(root, mod.MIN_JDK)
+        old = _fake_jdk(root, mod.MIN_JDK - 2)
+        with _environ(JAVADOC_FORK_JDK=new):
+            version, jdk, _, named = mod.select_jdk(None)
+        ok('JAVADOC_FORK_JDK names the host JDK',
+           version == mod.MIN_JDK and jdk == os.path.realpath(new) and named,
+           '%s %s' % (version, jdk))
+        with _environ(JAVADOC_FORK_JDK=old):
+            try:
+                mod.select_jdk(None)
+                message = ''
+            except SystemExit as exc:
+                message = str(exc)
+        ok('a JDK below the floor is refused, naming the variable that set it',
+           'JAVADOC_FORK_JDK' in message and str(mod.MIN_JDK) in message,
+           message[:120])
+        with _environ(JAVADOC_FORK_JDK=old):
+            _, jdk, _, named = mod.select_jdk(new)
+        ok('--jdk overrides JAVADOC_FORK_JDK',
+           jdk == os.path.realpath(new) and named, jdk)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def test_postprocess_and_zip_level():
     """One page pass externalizes and collapses; the zip level reaches the workers."""
     mod = load_module('javadoc-fork')
@@ -2335,6 +2419,7 @@ def main():
     test_pool_limits()
     test_pool_worker_death()
     test_one_line_pre()
+    test_jdk_floor()
     test_postprocess_and_zip_level()
     test_bundle_js()
     test_watermark_css()
