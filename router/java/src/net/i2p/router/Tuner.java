@@ -4092,6 +4092,42 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * Build timeout rate, percent of attempts, above which extra build
+         * demand deepens the loss instead of covering it.
+         */
+        static final double DEMAND_TIMEOUT_RATE_PCT = 20;
+
+        /**
+         * Pure decision: what a demand-side build parameter does while the
+         * builds it asks for are timing out.
+         * <p>A low build success rate reads as "not enough tunnels are being
+         * built", so every demand knob - spare buffer, untested cap - walks up.
+         * When the loss is timeouts, the attempts are not failing to start, they
+         * are starting and not answering, and each extra one consumes a reply
+         * window the next one would have needed. Measured on a live router: a
+         * spare buffer of 8 and an untested cap of 8, both four times their
+         * defaults, with 33 builds in flight and 40% of them timing out.
+         * <p>While the timeout rate says that, the shipped default is the
+         * ceiling: a value above it steps back down, a value at it holds, and a
+         * value below it is left to the normal ladder.
+         *
+         * @param current the runtime value
+         * @param factoryDefault the code-level default
+         * @param step the parameter's own step
+         * @param timeoutRatePct hourly build timeout rate, 0-100, NaN when it
+         *                       recorded no events
+         * @return the value to apply, or -1 when the ladder decides on its own
+         * @since 0.9.72+
+         */
+        static int demandTimeoutTarget(int current, int factoryDefault, int step, double timeoutRatePct) {
+            if (Double.isNaN(timeoutRatePct) || timeoutRatePct <= DEMAND_TIMEOUT_RATE_PCT)
+                return -1;
+            if (current > factoryDefault)
+                return Math.max(factoryDefault, current - Math.max(1, step));
+            return current == factoryDefault ? current : -1;
+        }
+
+        /**
          * Fetch the total CoDel drop event count across all priority levels.
          * <p>CoDelPriorityBlockingQueue emits per-priority stats with names like
          * {@code codel.UDP-Sender.drop.0}, {@code codel.UDP-Sender.drop.100}, etc.
@@ -18462,6 +18498,13 @@ protected int computeTarget(double observed) {
                 }
             }
 
+            // Demand and supply move together: while the builds are timing out,
+            // extra demand deepens the loss instead of covering it.
+            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            int coherent = demandTimeoutTarget(current, _factoryDefault, _step, timeoutRate);
+            if (coherent >= 0)
+                return coherent;
+
             // Failing or deficit = increase buffer (more spares prevent collapse),
             // but only when memory allows it
             if ((failing || anyDeficit) && memOk)
@@ -18529,6 +18572,13 @@ protected int computeTarget(double observed) {
                     break;
                 }
             }
+
+            // Demand and supply move together: while the builds are timing out,
+            // a larger untested backlog adds attempts that will not answer.
+            double timeoutRate = getAdditionalStatHourly(_context, "tunnel.buildTimeoutRate");
+            int coherent = demandTimeoutTarget(current, _factoryDefault, _step, timeoutRate);
+            if (coherent >= 0)
+                return coherent;
 
             // Failing or tests stuck or deficit = increase cap
             if ((failing || anyDeficit) && memOk)
