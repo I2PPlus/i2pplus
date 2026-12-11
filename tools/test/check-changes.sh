@@ -206,10 +206,11 @@ fi
 echo "=== javadoc (doclint -package)"
 bash .opencode/skills/javadoc-audit/jdcheck.sh "${FILES[@]}" 2>&1 | tail -4
 
-echo "=== pad / boilerplate / fmt"
+echo "=== pad / boilerplate / fmt / detached"
 python3 tools/javadoc/scripts/javadoc-pad.py "${FILES[@]}" 2>&1 | tail -1
 python3 tools/javadoc/scripts/javadoc-boilerplate.py "${FILES[@]}" 2>&1 | tail -2
 python3 tools/javadoc/scripts/javadoc-fmt.py "${FILES[@]}" 2>&1 | tail -2
+python3 tools/javadoc/scripts/javadoc-detached.py "${FILES[@]}" 2>&1 | tail -1
 
 echo "=== logcheck"
 python3 tools/scripts/logging/logcheck.py all "$LOGSCOPE" 2>&1 | tail -1

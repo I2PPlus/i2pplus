@@ -2542,6 +2542,91 @@ SCOPE_XML = '''<project>
 '''
 
 
+def test_detached_blocks():
+    """javadoc-detached.py: a javadoc block followed by another javadoc block
+    documents nothing - the second one is what the compiler attaches, so the
+    first is detached text, usually stale. Blank lines between them do not
+    make it attached, and anything else between them does."""
+    SRC = '''package x;
+
+public class Detached {
+
+    /**
+     * Detached: another block follows it.
+     */
+    /**
+     * Attached: this one documents the field.
+     */
+    private int a;
+
+    /** Detached single-line block. */
+    /** Attached one-line block. */
+    private int b;
+
+    /**
+     * Detached with blank lines above the next block.
+     */
+
+    /**
+     * Attached after the blanks.
+     */
+    private int c;
+
+    /**
+     * Attached to a declaration.
+     */
+    private int d;
+
+    /**
+     * Attached to an annotation.
+     */
+    @Deprecated
+    private int e;
+
+    /**
+     * Attached to a // comment that documents the declaration.
+     */
+    // the count of things
+    private int f;
+
+    /* A block comment, not javadoc, above a javadoc block. */
+    /**
+     * Attached: the block comment above is not javadoc.
+     */
+    private int g;
+}
+'''
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'Detached.java')
+        open(p, 'w').write(SRC)
+        r = run('javadoc-detached.py', [p])
+        hits = [l for l in r.stdout.split('\n') if 'detached javadoc block' in l]
+        ok('a block above another block is detached', len(hits) == 3, r.stdout)
+        ok('the finding names both blocks',
+           all('above the block at' in h for h in hits), r.stdout)
+        ok('the summary counts files and findings',
+           'files with detached javadoc: 1   findings: 3' in r.stdout, r.stdout)
+        ok('findings fail the gate', r.returncode == 1)
+        lines = SRC.split('\n')
+        starts = [int(h.split(':')[1]) for h in hits]
+        ok('exactly the three detached blocks are reported',
+           [lines[s - 1].strip() for s in starts]
+           == ['/**', '/** Detached single-line block. */', '/**'], r.stdout)
+
+    # --all has to reach the vendored trees: they are published by the same
+    # javadoc build, so a detached block there is as broken as one of ours.
+    mod = load_module('javadoc-detached')
+    pad = load_module('padmodel')
+    full = mod.all_paths(include_vendored=True)
+    ours = mod.all_paths(include_vendored=False)
+    vend = [p for p in full if pad.is_vendored(p)]
+    ok('--all walks the vendored trees too',
+       len(full) > len(ours) and any('cybergarage' in p for p in vend),
+       '%d total, %d ours' % (len(full), len(ours)))
+    ok('--all --no-vendored leaves them out',
+       not any(pad.is_vendored(p) for p in ours), str(len(ours)))
+
+
 def test_scope_reader():
     """The published scope comes from the <javadoc> task, not the target named
     javadoc. That target runs the fork; the ant task with the <group> selectors
@@ -2639,6 +2724,7 @@ def main():
     test_align_anchor()
     test_first_paragraph()
     test_scope_reader()
+    test_detached_blocks()
     print('%d failure(s)' % len(FAILS))
     return 1 if FAILS else 0
 
