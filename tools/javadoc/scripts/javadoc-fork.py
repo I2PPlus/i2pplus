@@ -1451,6 +1451,32 @@ def _externalize_text(text):
     return _ANCHOR.sub(lambda m: _externalize_anchor(m.group(0)), text)
 
 
+# A pre holding one line is a sample a sentence names, not a block of code. The
+# stylesheet pads a pre for a multi-line sample - the padding is a share of the
+# block's width, so a one-liner ends up with more space below its line than beside
+# it. The generator cannot tell the two apart: both are a <pre> written in a doc
+# comment. The pass that already reads every page marks the single-line ones, and
+# the stylesheet gives them the padding of an inline code span.
+_PRE_BLOCK = re.compile(r"(<pre\b[^>]*>)(.*?</pre>)", re.S)
+
+
+def _one_line_pre(text):
+    """Return the text with a class on every pre whose content is a single line.
+
+    A pre already carrying a class is left alone: whatever marked it knows something
+    about it. A trailing newline is not a second line - a doc comment's <pre> ends
+    with one - so the content is stripped before it is counted, and a pre left empty
+    by that strip holds no sample to mark.
+    """
+    def mark(match):
+        tag, body = match.group(1), match.group(2)
+        content = body[:-len("</pre>")].strip()
+        if "class=" in tag or not content or "\n" in content:
+            return match.group(0)
+        return tag[:-1] + ' class="oneLine">' + body
+    return _PRE_BLOCK.sub(mark, text)
+
+
 # The page marks itself framed, before the first stylesheet, so the framed layout
 # is in force from the first paint rather than arriving with the page scripts.
 _FRAMED_MARK = ('<script>if(top!==self)document.documentElement.className+=" framed"'
@@ -1462,6 +1488,15 @@ _FRAMED_MARK = ('<script>if(top!==self)document.documentElement.className+=" fra
 # and later) or stylesheetfiles (earlier).
 _DOC_STYLESHEET = re.compile(r"<link\b[^>]*javadoc\.css[^>]*>", re.I)
 _BODY_CLOSE = re.compile(r"</body>", re.I)
+# The favicon pair the doclet declares for itself: a light ICO and a dark PNG, told
+# apart by the reader's OS media query, and re-pointed by the standalone theme
+# switcher when that script is on the page. A console build carries no switcher and
+# no colours of its own - the palette resolver below declares the favicon of
+# whichever console theme is active, which is the same mark the title bar wears.
+# Three icon links in one head only give the browser a choice to make on its own
+# terms, so a console build drops the declared pair and the theme's is the only one.
+_FAVICON_LINK = re.compile(r'<link\b[^>]*\bid=["\']?favicon-(?:light|dark)\b[^>]*>',
+                          re.I)
 
 # The palette resolver a console build bakes into every page's head. The console
 # writes its theme name on its own window (head.jsi) and the frame shares that
@@ -1554,7 +1589,9 @@ def _console_page(text, console):
     console palette for whichever theme the console is on, the console's display
     font, and the framed-page half of the console's iFrame Resizer, its load signal,
     and the marker the console host page measures. A standalone build carries none of
-    it, and carries the console's own progress bar, which a console build drops.
+    it, and carries the console's own progress bar and its own favicon pair, both of
+    which a console build drops: the bar would sit over the console's, and the tab
+    icon comes from the console theme the palette resolver picks.
 
     The palette must follow the stylesheet it recolours. It sets the same custom
     properties, and at the equal specificity the two blocks share the later one
@@ -1573,6 +1610,7 @@ def _console_page(text, console):
     if not console:
         return text
     text = _PROGRESSX.sub("", text)
+    text = _FAVICON_LINK.sub("", text)
     match = _DOC_STYLESHEET.search(text)
     if match:
         text = (text[:match.start()] + _FRAMED_MARK + text[match.start():match.end()]
@@ -1603,7 +1641,8 @@ def _minify_diagrams(text, svgo):
 
 def _page_pass(path, console, minify, svgo):
     """One page, one read and one write: shrink its diagrams, give its external
-    links a new tab, add what a console build carries, and collapse its markup.
+    links a new tab, mark its single-line code blocks, add what a console build
+    carries, and collapse its markup.
 
     Returns (externalized, diagrams, diagram_bytes_before, diagram_bytes_after,
     before, after, collapsed).
@@ -1620,7 +1659,7 @@ def _page_pass(path, console, minify, svgo):
         text, diagrams, diagram_before, diagram_after = _minify_diagrams(text, svgo)
     plain = _externalize_text(text)
     externalized = plain != text
-    text = _console_page(plain, console)
+    text = _console_page(_one_line_pre(plain), console)
     before = after = 0
     collapsed = False
     if minify:

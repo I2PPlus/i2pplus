@@ -749,6 +749,41 @@ def test_pool_worker_death():
            pool.shutdown_calls == [(False, True)], str(pool.shutdown_calls))
 
 
+def test_one_line_pre():
+    """A pre holding one line is marked so the stylesheet can pad it like code, not
+    like a block.
+
+    The generator writes both shapes the same way, and the block padding is a share of
+    the width, so an unmarked one-liner gets more space below its line than beside it.
+    The mark has to survive the minify pass that follows it, or the stylesheet rule
+    never matches a published page.
+    """
+    mod = load_module('javadoc-fork')
+    one = '<div class=block><pre> private static final Log _log = new Log(c); \n</pre></div>'
+    marked = mod._one_line_pre(one)
+    ok('a single-line pre is marked', 'class="oneLine"' in marked, marked)
+    ok('the code it holds is untouched',
+       marked.replace('<pre class="oneLine">', '<pre>') == one, marked)
+
+    many = '<pre>first line\nsecond line\n</pre>'
+    ok('a multi-line pre is left alone', mod._one_line_pre(many) == many,
+       mod._one_line_pre(many))
+    blank = '<pre>\n\n</pre>'
+    ok('an empty pre is left alone', mod._one_line_pre(blank) == blank,
+       mod._one_line_pre(blank))
+    classed = '<pre class="snippet">one line only</pre>'
+    ok('a pre that already carries a class is left alone',
+       mod._one_line_pre(classed) == classed, mod._one_line_pre(classed))
+    two = '<pre>a</pre><pre>b\nc</pre><pre>d</pre>'
+    got = mod._one_line_pre(two)
+    ok('each pre is judged on its own content',
+       got == ('<pre class="oneLine">a</pre><pre>b\nc</pre>'
+               '<pre class="oneLine">d</pre>'), got)
+    if mod.minify_html(one) != one:
+        small = mod.minify_html(mod._one_line_pre(one))
+        ok('the mark survives the minify pass', 'oneLine' in small, small)
+
+
 def test_postprocess_and_zip_level():
     """One page pass externalizes and collapses; the zip level reaches the workers."""
     mod = load_module('javadoc-fork')
@@ -1490,6 +1525,24 @@ def test_console_page():
        'parent.theme' not in plain and '/themes/fonts/' not in plain, plain[:300])
     ok('the framed page still closes its body',
        framed.endswith('</body></html>') and 'data-iframe-height' in framed, framed[-300:])
+
+    # The tab icon. The doclet declares a light/dark pair for the standalone build's
+    # own theme switcher; a console build has no switcher and gets its icon from the
+    # console theme the palette resolver picks, so the pair has to go - three icon
+    # links in one head and the browser chooses.
+    icons = ('<html><head>'
+             '<link id="favicon-light" rel="icon" href="../../assets/img/favicon.ico"/>'
+             '<link id="favicon-dark" rel="icon" media="(prefers-color-scheme: dark)"'
+             ' href="../../assets/img/favicon-dark.png"/>'
+             '<link rel=stylesheet href=assets/css/javadoc.css type=text/css>'
+             '</head><body><main>x</main></body></html>')
+    framed_icons = fork._console_page(icons, True)
+    plain_icons = fork._console_page(icons, False)
+    ok('a console page declares one favicon, the console theme\'s',
+       'favicon-light' not in framed_icons and 'favicon-dark' not in framed_icons
+       and 'images/favicon.svg' in framed_icons, framed_icons[:400])
+    ok('a standalone page keeps the pair its theme script re-points',
+       'favicon-light' in plain_icons and 'favicon-dark' in plain_icons, plain_icons[:400])
 
     # Every inline script a console page carries has to parse. These are built by
     # string concatenation, and an unbalanced paren in one is a page with no palette
@@ -2281,6 +2334,7 @@ def main():
     test_stock_target_lookup()
     test_pool_limits()
     test_pool_worker_death()
+    test_one_line_pre()
     test_postprocess_and_zip_level()
     test_bundle_js()
     test_watermark_css()
