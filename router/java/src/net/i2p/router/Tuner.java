@@ -13815,12 +13815,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * Tunes NTCP reader thread count based on send path latency.
-     * <p>Primary signal: {@code ntcp.sendTime} (ms, message send latency).
-     * Cross-refs: {@code ntcp.writeQueueFull}, {@code ntcp.sendBacklogTime},
-     * {@code jobQueue.jobLag}.
-     * <p>Increases when send is slow/backlogged and CPU has headroom.
-     * Decreases when send is fast, no backlog, and CPU is idle.
+     * Tunes NTCP reader thread count from the inbound connection backlog.
+     * <p>Primary signal: {@code ntcp.readQueueSize}, the average number of
+     * connections waiting for a reader. Cross-refs: {@code ntcp.readError} for
+     * failed reads, {@code jobQueue.jobLag} for CPU pressure, and the share of
+     * reader threads busy at the instant of the pass.
+     * <p>Increases when the backlog outruns the threads and the CPU has headroom.
+     * Decreases when the queue drains and the threads sit parked.
      * Supports dynamic thread addition/removal via
      * {@link Reader#adjustThreads}.
      *
@@ -15294,8 +15295,9 @@ protected int computeTarget(double observed) {
     /**
      * Tunes max queued outbound SSU connections.
      * Sweet spot: large enough to prevent connection drops, small enough to avoid stale connections.
-     * Primary signal: {@code udp.queuedOutbound.size} (queue depth at check).
-     * Cross-refs: {@code i2np.udp.maxConcurrentEstablish}, {@code udp.sendConfirmTime}.
+     * Primary signal: {@code udp.sendConfirmTime} (ms, handshake round trip).
+     * Cross-refs: {@code udp.establishBadIP} (failed attempts),
+     * {@code jobQueue.jobLag} (CPU pressure).
      *
      * @since 0.9.70+
      */
