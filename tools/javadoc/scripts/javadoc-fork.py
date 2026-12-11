@@ -60,6 +60,7 @@ import zipfile
 import zlib
 
 import importlib.util
+from concurrent.futures.process import BrokenProcessPool
 from xml.dom import minidom
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -136,10 +137,14 @@ ASSET_SUBDIRS = ("css", "img", "js")
 # host descriptor's module graph. Neither --add-modules nor --add-exports is
 # needed: both only affect classpath (unnamed-module) code, which this never is.
 
-# Minimum host JDK. 17 is where jdk.javadoc stopped depending on javac internals,
-# which is what makes this buildable outside the JDK at all. Older JDKs are not
-# merely discouraged, they cannot build this source.
-MIN_JDK = 17
+# Minimum host JDK, set by the newest module this fork's module-info.java requires:
+# jdk.internal.md, the Markdown API the doclet parses comment text with, only exists
+# from JDK 23 on. Verified building on 24, 25, 27 and 28; JDK 21 fails at
+# module-info with "module not found: jdk.internal.md", so the floor is pinned at
+# the release actually tested rather than the one that merely introduced the module.
+# Older JDKs are not merely discouraged, they cannot build this source - and the
+# host's own javadoc, which needs nothing of the sort, is what the fallback runs on.
+MIN_JDK = 24
 
 # Where JDKs tend to be installed. Probed in order; every candidate is verified
 # by running it rather than trusting the directory name.
@@ -235,7 +240,8 @@ def select_jdk(explicit):
         if version < MIN_JDK:
             raise SystemExit(
                 "building this fork needs JDK %d or later; %s is JDK %d.\n"
-                "jdk.javadoc only stopped depending on javac internals in JDK 17."
+                "src/module-info.java requires jdk.internal.md, which does not exist "
+                "before JDK 23."
                 % (MIN_JDK, explicit, version))
         # Empty skipped list: nothing was filtered out, the caller chose this one.
         return version, os.path.realpath(explicit), []
@@ -312,8 +318,21 @@ def sources():
     return sorted(out)
 
 
-def stamp(classes):
-    """Newest source or resource mtime, so --rebuild is not needed every run."""
+def stamp(classes, version=None):
+    """Newest source or resource mtime, so --rebuild is not needed every run.
+
+    The JDK is part of the key. The fork is compiled against one release's
+    jdk.javadoc and loaded into another's, which fails inside javadoc with an
+    InternalError naming neither the JDK nor the cache, so a marker beside the
+    classes records what compiled them and a different JDK forces a rebuild.
+    """
+    if version is not None:
+        try:
+            with open(jdk_marker(classes), encoding="ascii") as handle:
+                if handle.read().strip() != str(version):
+                    return False
+        except OSError:
+            return False
     newest = 0.0
     for root in (SRC, ASSETS):
         for dirpath, _, filenames in os.walk(root):
@@ -324,6 +343,15 @@ def stamp(classes):
     except OSError:
         return False
     return built > newest
+
+
+def jdk_marker(classes):
+    """Path recording which JDK compiled the cached classes.
+
+    Beside the classes, not inside them: build() wipes the classes directory on
+    every rebuild, and a file inside it would be on the module path.
+    """
+    return os.path.join(os.path.dirname(classes), "jdk.version")
 
 
 def read_properties(path):
@@ -1272,6 +1300,11 @@ WORKER_MEM_MB = int(os.environ.get("JAVADOC_FORK_WORKER_MEM_MB") or 3072)
 # A child is recycled after this many work items - a chunk is chunksize files -
 # so whatever a worker's allocator took, it cannot carry across a whole run.
 WORKER_ITEMS = int(os.environ.get("JAVADOC_FORK_WORKER_ITEMS") or 64)
+# Seconds one pool result may take before _pimap calls the pool dead. One item is
+# one page through one minifier, or one file deflated for the archive - seconds of
+# work - so this is a watchdog for a pool whose children are gone, not a limit any
+# real pass approaches. Overridable: JAVADOC_FORK_RESULT_S.
+POOL_RESULT_S = int(os.environ.get("JAVADOC_FORK_RESULT_S") or 900)
 
 
 def _available_mib():
@@ -1321,6 +1354,15 @@ def _pimap(worker, jobs, chunksize=None):
     The pool is sized by what the machine can actually afford as well as by the
     cores, and every child is bounded by _bound_worker.
 
+    A child that dies - taken by the OOM killer, by a memory cgroup's wall, by any
+    signal - takes its chunk with it. The executor reports that as
+    BrokenProcessPool, and in one failure mode (every child gone at once) it
+    reports nothing and the map waits forever. Both are survivable here, because
+    the work is a pure function over independent files: the remaining jobs are run
+    in this process and the run finishes, slower. The timeout is the watchdog for
+    the silent case - one item is one page through one minifier, seconds of work -
+    so it sits far above any real pass and only fires on a wedged pool.
+
     The chunk is sized to the job count rather than fixed. One chunk per four
     workers keeps the task round-trips far below the work in them for a walk of
     thousands of pages, and still spreads a dozen assets over a dozen workers -
@@ -1342,10 +1384,25 @@ def _pimap(worker, jobs, chunksize=None):
         # Recycling is the other half of the ceiling: a worker that never exits
         # keeps whatever its allocator took, however briefly it needed it.
         limits["max_tasks_per_child"] = WORKER_ITEMS
-    with concurrent.futures.ProcessPoolExecutor(max_workers=workers,
-                                                **limits) as pool:
-        for result in pool.map(worker, jobs, chunksize=chunksize):
+    pool = concurrent.futures.ProcessPoolExecutor(max_workers=workers, **limits)
+    done = 0
+    try:
+        for result in pool.map(worker, jobs, chunksize=chunksize,
+                               timeout=POOL_RESULT_S):
+            done += 1
             yield result
+    except (BrokenProcessPool, TimeoutError) as exc:
+        # chunksize batches the calls, not the results: map yields one result per
+        # job in job order, so `done` is exactly how many jobs are finished and
+        # jobs[done:] is the rest of them.
+        print("%spool: %s after %d of %d items - finishing in this process"
+              % (BULLET, type(exc).__name__, done, len(jobs)))
+        for job in jobs[done:]:
+            yield worker(job)
+    finally:
+        # wait=False: a wedged child must not hold the run open once its work has
+        # already been done here.
+        pool.shutdown(wait=False, cancel_futures=True)
 
 
 def _pmap(worker, paths, chunksize=None):
@@ -2194,10 +2251,12 @@ def main():
         vprint("  Generating with the host javadoc, by request (--stock)")
     else:
         t = time.perf_counter()
-        built = options.rebuild or not stamp(classes)
+        built = options.rebuild or not stamp(classes, version)
         try:
             if built:
                 build(jdk, classes)
+                with open(jdk_marker(classes), "w", encoding="ascii") as handle:
+                    handle.write("%d\n" % version)
             else:
                 vprint("  Up to date (%s)" % classes)
         except SystemExit as exc:

@@ -690,6 +690,65 @@ def test_pool_limits():
        all(pid == os.getpid() for pid in where), str(where))
 
 
+class _DyingPool:
+    """Stand-in executor whose map dies partway, as a killed child's does.
+
+    The real pool cannot be used here: its children re-import the worker by name
+    and a spec-loaded module has no name to re-import. What matters for the
+    contract is what _pimap does when map raises, so the pool is replaced with
+    something that raises on schedule.
+    """
+
+    def __init__(self, dies_at, error):
+        self.dies_at = dies_at
+        self.error = error
+        self.shutdown_calls = []
+
+    def map(self, worker, jobs, chunksize=1, timeout=None):
+        for index, job in enumerate(jobs):
+            if index == self.dies_at:
+                raise self.error('child gone')
+            yield worker(job)
+
+    def shutdown(self, wait=True, cancel_futures=False):
+        self.shutdown_calls.append((wait, cancel_futures))
+
+
+def test_pool_worker_death():
+    """A killed pool child costs its chunk, not the run.
+
+    The post-processing passes and the archive writer are pure functions over
+    independent files, so a child taken by the OOM killer, by a memory cgroup's
+    wall, or a pool that simply stops answering, is recoverable: _pimap finishes
+    the remaining jobs in this process and says so, rather than raising through
+    the build or waiting forever. The shutdown it asks for is the non-blocking
+    one, so a wedged child cannot hold the run open behind it.
+    """
+    mod = load_module('javadoc-fork')
+    # Force the serial path for the fallback loop and keep the pool branch live.
+    mod._available_mib = lambda: 100 * mod.WORKER_MEM_MB
+    jobs = list(range(40))
+    want = [job * 2 for job in jobs]
+    real = mod.concurrent.futures.ProcessPoolExecutor
+    for name, error in (('BrokenProcessPool', mod.BrokenProcessPool),
+                        ('TimeoutError', TimeoutError)):
+        pool = _DyingPool(jobs.index(3), error)
+        mod.concurrent.futures.ProcessPoolExecutor = lambda *a, **k: pool
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                got = list(mod._pimap(lambda job: job * 2, jobs, chunksize=1))
+        finally:
+            mod.concurrent.futures.ProcessPoolExecutor = real
+        note = buf.getvalue()
+        ok('a %s pool does not lose the run' % name, got == want, str(got[:8]))
+        ok('%s is reported and finished in-process' % name,
+           'pool: %s after 3 of 40 items' % name in note
+           and 'finishing in this process' in note, note.strip()[:140])
+        ok('%s shuts the pool down without waiting for it' % name,
+           pool.shutdown_calls == [(False, True)], str(pool.shutdown_calls))
+
+
 def test_postprocess_and_zip_level():
     """One page pass externalizes and collapses; the zip level reaches the workers."""
     mod = load_module('javadoc-fork')
@@ -2221,6 +2280,7 @@ def main():
     test_missing_classpath_entry()
     test_stock_target_lookup()
     test_pool_limits()
+    test_pool_worker_death()
     test_postprocess_and_zip_level()
     test_bundle_js()
     test_watermark_css()
