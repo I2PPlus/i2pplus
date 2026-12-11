@@ -12551,19 +12551,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * RouterInfo lookup deadline cap, in ms, used for transit next-hop lookups.
-     * Adaptive: targets ~6x the observed {@code netDb.successTime}, the average
-     * time of a successful NetDb lookup of a RouterInfo or a LeaseSet, so transit
-     * messages don't
-     * stall behind a doomed search for a missing/unreachable peer. A shorter cap
-     * lets the source reroute instead of holding the message for the full window.
-     * Grows toward the ceiling when failing RI lookups run up against the deadline
-     * ({@code netDb.lookupsFailedRouterInfo} elevated and {@code netDb.failedTime} near the cap),
-     * and won't shrink while lookups are failing or the system is congested.
-     * Range widened to 8s: BuildHandler drops transit builds when the next-hop
-     * lookup exceeds the cap - no reject is sent, so the originator burns its full
-     * request timeout - and a truncated-but-viable search directly inflates the
-     * network-wide build timeout rate.
+     * RouterInfo lookup deadline cap, in ms. One value, two consumers: the
+     * iterative search itself ({@code IterativeSearchJob.setMaxRouterInfoLookupTime()})
+     * and the time a transit build is left waiting for its next hop
+     * ({@code BuildHandler.setNextHopLookupTimeout()}).
+     * <p>Adaptive: targets ~6x the observed {@code netDb.successTime}, the average
+     * time of a successful NetDb lookup of a RouterInfo or a LeaseSet, so a search
+     * that is merely slow is not cut off, and grows toward the ceiling while failed
+     * searches run up against it ({@code netDb.failedTime} near the cap). Cutting
+     * off a viable search is what inflates the network-wide build timeout rate: a
+     * dropped next-hop lookup sends no reject, so the originator burns its whole
+     * reply budget waiting for a build that was never going to be answered.
+     * <p>The search's deadline and the build's patience are different budgets, so
+     * the value handed to the build path is capped to the reply budget that build
+     * is being held inside, where the build reads it - see
+     * {@code BuildHandler.getNextHopLookupTimeout()}.
      */
     private class RiLookupTimeoutParam extends ConditionDrivenParam {
 
@@ -12576,14 +12578,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("MAX_RI_LOOKUP_TIME", "RouterInfo lookup timeout (ms)",
                   SUB_NETDB,
 
-                  // 5000..8000: 8s is ~1.6x the old ceiling, room to let
-                  // congested nets finish a search that is merely slow.
+                  // 5000..12000: the ladder's own binding test is "failed searches
+                  // run to the cap", and it has been true continuously - failed
+                  // NetDb searches average 8.7s and peak at 12.9s while 81% of the
+                  // deferred lookups a transit build depends on fail. A cap of 8s
+                  // left the parameter pinned at its ceiling with the signal still
+                  // asking for more. The build path is protected separately, by
+                  // clamping what it is handed to the reply budget it serves.
                   // The min is setMaxRouterInfoLookupTime()'s own floor of 5s —
                   // it was 3s here, so every target in 3000-4999 was rewritten up
                   // to 5000 on the way in and the parameter could never reach its
                   // own bottom. Step 500 keeps changes gradual across the range.
 
-                  5000, 8000, 500, "netDb.successTime", _context);
+                  5000, 12000, 500, "netDb.successTime", _context);
         }
 
         /**

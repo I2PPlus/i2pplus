@@ -380,9 +380,33 @@ public class BuildHandler implements Runnable {
      */
     public static int getNextHopLookupTimeout(RouterContext ctx) {
         int t = _tunedNextHopLookupTimeout;
-        if (t >= 0) return t;
-        refreshBuildConfig(ctx);
-        return _cachedNextHopLookupTimeout;
+        if (t < 0) {
+            refreshBuildConfig(ctx);
+            t = _cachedNextHopLookupTimeout;
+        }
+        return nextHopLookupDeadline(t, BuildRequestor.getRequestTimeout(ctx));
+    }
+
+    /**
+     * Pure decision: the next-hop deadline the build path may actually be given.
+     * <p>A lookup budget larger than the reply budget the build is held inside is
+     * wasted work: the originator gives up first, so the search answers a tunnel
+     * nobody is building and the NetDb traffic it spent is already gone. The
+     * search's deadline and the build's patience are tuned from different signals,
+     * so the build path is capped here, where both are readable. Measured live,
+     * the lookup cap was 8,000ms while the reply budget was 5,331ms - the search
+     * held one and a half times the budget of the thing it serves.
+     *
+     * @param lookupTimeoutMs the deadline the search itself runs under, ms
+     * @param requestTimeoutMs the build reply budget in effect, ms; non-positive
+     *                         when no budget is configured
+     * @return the deadline for the build path, never above the reply budget when
+     *         one is configured
+     * @since 0.9.72+
+     */
+    static int nextHopLookupDeadline(int lookupTimeoutMs, int requestTimeoutMs) {
+        return requestTimeoutMs > 0 ? Math.min(lookupTimeoutMs, requestTimeoutMs)
+                                    : lookupTimeoutMs;
     }
     /**
      * The max concurrent RI lookup limit in effect, tuned value if set else config.
