@@ -148,6 +148,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * and ceiling only keep their own distance to the other in mind
      * ({@code min + 100} / {@code max - 100}), and the ranges allow the
      * crossing - a floor may climb to 2000 while its ceiling sinks toward 200.
+     * <p>The tunnel-test pairs are here for the same reason. {@code TestJob}
+     * clamps a test period into {@code [minTestPeriod, maxTestPeriod]} and a
+     * retest delay between {@code minTestDelay} and twice {@code maxTestDelay},
+     * and the bands allow the crossing: the period floor reaches 10,000ms while
+     * the period ceiling starts at 3,000ms. Measured live, the two test periods
+     * met at 10,000ms and 11,000ms - one step of range left between them.
      * <p>Checked once per slow cycle; a violated pair resets both members to
      * their factory defaults.
      *
@@ -162,6 +168,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         {"profileOrganizer.minFastPeers", "profileOrganizer.maxFastPeers"},
         {"profileOrganizer.minHighCapacityPeers",
          "profileOrganizer.maxHighCapacityPeers"},
+        {"i2p.tunnel.testJob.minTestPeriod", "i2p.tunnel.testJob.maxTestPeriod"},
+        {"tunnel.testJob.minTestDelay", "tunnel.testJob.maxTestDelay"},
     };
 
     /**

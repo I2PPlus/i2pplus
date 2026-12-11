@@ -92,6 +92,39 @@ public class TunerInvariantTest {
         assertEquals("udp.peer.initRTO", bad.get(0)[1]);
     }
 
+    /**
+     * The tunnel-test pairs the bands let converge. Measured live, the test
+     * period floor reached 10,000ms while its ceiling walked down to 11,000ms -
+     * one step of range between them - and the bands allow a full crossing,
+     * because the floor's ceiling is 10,000ms and the ceiling's floor is 3,000ms.
+     */
+    @Test
+    public void shippedTableCoversTheTunnelTestPairs() {
+        Map<String, Integer> m = values("i2p.tunnel.testJob.minTestPeriod", 10000,
+                                        "i2p.tunnel.testJob.maxTestPeriod", 3000);
+        List<String[]> bad = Tuner.findInversions(Tuner.ORDER_INVARIANTS, m);
+        assertEquals(1, bad.size());
+        assertEquals("i2p.tunnel.testJob.minTestPeriod", bad.get(0)[0]);
+        assertEquals("i2p.tunnel.testJob.maxTestPeriod", bad.get(0)[1]);
+        m = values("tunnel.testJob.minTestDelay", 120000,
+                   "tunnel.testJob.maxTestDelay", 60000);
+        bad = Tuner.findInversions(Tuner.ORDER_INVARIANTS, m);
+        assertEquals(1, bad.size());
+        assertEquals("tunnel.testJob.minTestDelay", bad.get(0)[0]);
+    }
+
+    /**
+     * A pair squeezed to one step of range is not an inversion. The guard resets
+     * both members, so it has to fire on the ordering actually broken, not on a
+     * tight pair that still works.
+     */
+    @Test
+    public void aTightTestPeriodPairIsNotAViolation() {
+        Map<String, Integer> m = values("i2p.tunnel.testJob.minTestPeriod", 10000,
+                                        "i2p.tunnel.testJob.maxTestPeriod", 11000);
+        assertTrue(Tuner.findInversions(Tuner.ORDER_INVARIANTS, m).isEmpty());
+    }
+
     @Test
     public void shippedTableIsWellFormed() {
         for (String[] pair : Tuner.ORDER_INVARIANTS) {
@@ -115,7 +148,11 @@ public class TunerInvariantTest {
                                         "i2p.streaming.initialResendDelay", 1000,
                                         "udp.peer.minRTO", 500,
                                         "udp.peer.initRTO", 500,
-                                        "udp.peer.maxRTO", 30000);
+                                        "udp.peer.maxRTO", 30000,
+                                        "i2p.tunnel.testJob.minTestPeriod", 3000,
+                                        "i2p.tunnel.testJob.maxTestPeriod", 15000,
+                                        "tunnel.testJob.minTestDelay", 30000,
+                                        "tunnel.testJob.maxTestDelay", 90000);
         assertTrue(Tuner.findInversions(Tuner.ORDER_INVARIANTS, m).isEmpty());
     }
 
