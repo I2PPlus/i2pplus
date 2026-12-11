@@ -47,7 +47,8 @@ public class MTU {
      * @param ia null ok
      * @param isSSU2 if true, calculate SSU2 MTU
      * @return 0 if Java 5, or if not bound to an address;
-     *         limited to range MIN_MTU to LARGE_MTU for SSU 1.
+     *         otherwise limited to the range MIN_MTU to LARGE_MTU when
+     *         {@code isSSU2} is false.
      */
     public static int getMTU(InetAddress ia, boolean isSSU2) {
         if (ia == null || !HAS_MTU)

@@ -395,7 +395,7 @@ class PacketHandler {
      * @param from the remote host the packet came from
      * @param packet the received packet
      * @param state must be version 2, but will be null for session request unless retransmitted
-     * @return true if the header was validated as a SSU2 packet, cannot fallback to SSU 1
+     * @return true if the header was validated as an SSU2 packet
      * @since 0.9.54
      */
     private boolean receiveSSU2Packet(RemoteHostId from, UDPPacket packet, InboundEstablishState2 state) {
@@ -591,7 +591,7 @@ class PacketHandler {
      *
      * @param packet the received packet
      * @param state must be version 2, non-null
-     * @return true if the header was validated as a SSU2 packet, cannot fallback to SSU 1
+     * @return true if the header was validated as an SSU2 packet
      * @since 0.9.54
      */
     private boolean receiveSSU2Packet(UDPPacket packet, OutboundEstablishState2 state) {

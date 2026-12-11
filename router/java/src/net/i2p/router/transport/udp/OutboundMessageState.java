@@ -158,8 +158,8 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * <p>The SSU 2 version of the peer.
-     * @return the peer's SSU version, 1 for SSU1
+     * <p>The SSU version of the peer this message is being sent to.
+     * @return the peer's SSU version, 2 to 4
      * @since 0.9.54
      */
     public int getVersion() { return _peer.getVersion(); }

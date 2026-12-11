@@ -124,14 +124,14 @@ class PeerTestState {
      */
     public InetAddress getAliceIP() { return _aliceIP; }
     /**
-     * <p>Return Alice's PeerState2 (SSU2 only).
-     * @return Alice's SSU2 state, or null for SSU1
+     * <p>Return Alice's peer state.
+     * @return Alice's state if we hold a session with her, otherwise null
      * @since 0.9.54
      */
     public PeerState2 getAlice() { return _alice; }
     /**
-     * <p>Alice's PeerState2 (SSU2 only).
-     * @param alice Alice's SSU2 state
+     * <p>Alice's peer state.
+     * @param alice Alice's state, null to clear it
      * @since 0.9.54
      */
     public void setAlice(PeerState2 alice) {
@@ -141,7 +141,7 @@ class PeerTestState {
      * <p>Alice's IP, port, and hash.
      * @param ip Alice's IP address
      * @param port Alice's port, as seen by the reporter
-     * @param hash Alice's Hash (SSU2 only), null for SSU1
+     * @param hash Alice's hash, null if not known
      * @since 0.9.54
      */
     public void setAlice(InetAddress ip, int port, Hash hash) {
@@ -156,8 +156,8 @@ class PeerTestState {
     public InetAddress getCharlieIP() { return _charlieIP; }
 
     /**
-     * <p>Return Charlie's Hash (SSU2 only).
-     * @return Charlie's Hash, or null for SSU1
+     * <p>Return Charlie's hash.
+     * @return Charlie's hash, or null if not set
      * @since 0.9.57
      */
     public Hash getCharlieHash() { return _charlieHash; }
@@ -167,7 +167,7 @@ class PeerTestState {
      * Saves the previous Charlie hash for tracking rotations.
      * @param ip Charlie's IP address
      * @param port Charlie's port, as seen by us
-     * @param hash Charlie's Hash (SSU2 only), null for SSU1
+     * @param hash Charlie's hash, null if not known
      * @since 0.9.54
      */
     public void setCharlie(InetAddress ip, int port, Hash hash) {

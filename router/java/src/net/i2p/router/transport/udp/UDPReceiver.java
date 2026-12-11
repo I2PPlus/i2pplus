@@ -205,7 +205,8 @@ class UDPReceiver {
                         receive(packet);
                         //_context.statManager().addRateData("udp.receivePacketSize", size);
                     } else {
-                        // SSU1 had 0 byte hole punch, SSU2 does not
+                        // an SSU2 hole punch always carries a header, so a packet
+                        // this short is junk
                         if (_log.shouldInfo()) {
                             String ipAddress = dpacket.getAddress().getHostAddress();
                             _log.info("Dropping short " + size + " byte UDP packet from " + ipAddress + ":" + dpacket.getPort());

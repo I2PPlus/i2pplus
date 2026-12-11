@@ -551,7 +551,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
     }
 
     /**
-     * <p>Overridden from SSU1 to destroy the handshake state.
+     * <p>Marks the attempt failed and destroys the handshake state.
      *
      * @since 0.9.56
      */

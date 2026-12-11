@@ -526,8 +526,8 @@ public class PeerState {
     public static final int MAX_MTU = Math.max(LARGE_MTU, MAX_IPV6_MTU);
 
     /**
-     * <p>Amount to adjust up or down in {@link #adjustMTU(int, boolean)} - should be
-     * multiple of 16, at least for SSU 1.
+     * <p>Amount to adjust up or down in {@link #adjustMTU(int, boolean)} - a
+     * multiple of 16, the block size the packet builder pads to.
      */
     private static final int MTU_STEP = 64;
 
@@ -1289,9 +1289,10 @@ public class PeerState {
     }
 
     /**
-     * <p>Peer SSU version.
+     * <p>Peer SSU version. The SSU2 subclass overrides this with the version
+     * negotiated for the session.
      *
-     * @return the version number (1 for SSU1)
+     * @return the version number
      * @since 0.9.54
      */
     public int getVersion() {return 1;}
@@ -2397,7 +2398,8 @@ public class PeerState {
     void dataReceived() {_lastReceiveTime = _context.clock().now();}
 
     /**
-     * <p>All acks have been sent - SSU 1 only, see override.
+     * <p>Not implemented here - the SSU2 subclass overrides this to clear the
+     * window of ACK-worthy messages.
      *
      * @since 0.9.52
      */
@@ -2803,8 +2805,7 @@ public class PeerState {
 
     /**
      * <p>Transfer the basic activity/state from the old peer to the current peer
-     * <p>
-     * SSU 1 or 2.
+     * when a session is re-established with the same router.
      *
      * @param oldPeer non-null
      */

@@ -47,10 +47,8 @@ import net.i2p.util.Log;
  * same-/16 IP clusters, so repeated keys don't repeatedly land on the same
  * floodfills and no single one sees enough volume to trigger throttling.
  * Concurrent duplicate searches of the same key are additionally coalesced
- * by {@link IterativeSearchJob}. SSU1 introducers carry no router hash
- * (IP/port/intro-key only) and cannot be resolved by netDB lookup; they are
- * skipped here and handled by the transport's existing IP-based introduction
- * path.
+ * by {@link IterativeSearchJob}. Every introducer slot a peer publishes names a
+ * router hash, so every one of them is resolvable by netDB lookup.
  *
  * @since 0.9.71+
  */
@@ -270,8 +268,8 @@ class IntroducerLookupJob extends JobImpl {
     /**
      * <p>Extract SSU2 introducer router hashes ("ih0".."ih4") from the given
      * addresses. An introducer slot exists only if its required relay tag
-     * option ("itag{i}") is present; SSU1-only slots (ihost/iport/ikey with
-     * no "ih") carry no hash and yield nothing. Duplicates removed.
+     * option ("itag{i}") is present, and a slot whose hash option is missing or
+     * unparsable yields nothing. Duplicates removed.
      * Pure decision — no context access, safe for unit tests.
      *
      * @param addresses the peer's transport addresses, may be null or empty

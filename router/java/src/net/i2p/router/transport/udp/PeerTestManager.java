@@ -361,7 +361,7 @@ class PeerTestManager {
     }
 
     /**
-     * <p>SSU 1 or 2. We are Alice.
+     * <p>Resumes the peer test after a pause, while we are Alice.
      */
     private class ContinueTimer extends SimpleTimer2.TimedEvent {
         /** <p>The nonce of the current test. */
@@ -650,20 +650,7 @@ class PeerTestManager {
      * <p>
      * call from a synchronized method
      * <p>
-     * Old SSU 1 test result state machine:
-     * ref: SSU 1 doc http://i2p-projekt.i2p/en/docs/transport/ssu
-     *<pre>
-     * If Alice does not get msg 5:  FIREWALLED
-     *
-     * If Alice gets msg 5:
-     * .. If Alice does not get msg 4:  UNKNOWN (says the SSU 1 spec,
-     * but Java I2P proceeds for SSU 1)
-     * .. If Alice does not get msg 7:  UNKNOWN
-     * .. If Alice gets msgs 4/5/7 and IP/port match:  OK
-     * .. If Alice gets msgs 4/5/7 and IP/port do not match:  SYMNAT
-     *</pre>
-     * <p>
-     * New SSU 1/2 test result state machine:
+     * Test result state machine:
      *<pre>
      * If Alice does not get msg 5:
      * .. If Alice does not get msg 4:  UNKNOWN
@@ -758,7 +745,7 @@ class PeerTestManager {
                 } else {
                     // SYMMETRIC NAT!
                     // SSU2 ENABLE_SSU2_SYMNAT_TEST only, msg 5 may or may not have been received
-                    // For SSU1, or SSU2 with SNAT_TEST disabled, it's very difficult to get here,
+                    // With SNAT_TEST disabled it's very difficult to get here,
                     // as we don't send msg 6 w/o receiving msg 5, and if we're symmetric natted, we
                     // won't get msg 5 unless the port happened to be open with Charlie due to
                     // previous activity.
@@ -2022,7 +2009,7 @@ class PeerTestManager {
     static RouterAddress getAddress(List<RouterAddress> addrs, boolean isIPv6) {
         RouterAddress ra = null;
         for (RouterAddress addr : addrs) {
-            // skip SSU 1 address w/o "s"
+            // an SSU address with no "s" option is not reachable as SSU2
             if (addrs.size() > 1 && addr.getTransportStyle().equals("SSU") && addr.getOption("s") == null)
                 continue;
             String host = addr.getHost();
@@ -2072,8 +2059,7 @@ class PeerTestManager {
     }
 
     /**
-     * <p>For when we are Bob or Charlie: SSU 1 Bob/Charlie and SSU 2 Bob
-     * forget about charlie's nonce after a short while.
+     * <p>When we are Bob or Charlie: forget Charlie's nonce after a short while.
      */
     private class RemoveTest extends SimpleTimer2.TimedEvent {
         /** <p>The nonce the reply must carry. */

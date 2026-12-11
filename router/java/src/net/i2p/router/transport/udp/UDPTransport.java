@@ -1288,7 +1288,7 @@ public class UDPTransport extends TransportImpl {
     static int negotiateVersion(String v, String pq, String introKey, String staticKey,
                                 int theirMtu, int ourMtu, boolean ipv6) {
         if (!hasVersion(v, SSU2_VERSION)) {
-            // his address is SSU1 or is outbound SSU2 only
+            // he does not advertise v=2, so no SSU2 handshake can be attempted
             return 0;
         }
         if (!isKeyOfLength(introKey, SSU2Util.INTRO_KEY_LEN) ||
@@ -2825,7 +2825,8 @@ public class UDPTransport extends TransportImpl {
      * <p>Reject known c++ SSU disconnect bugs (through 0.9.52), which drop
      * inbound sessions shortly after establishment.
      *
-     * @param cost the target's address cost (10 = SSU1, 9 = SSU2)
+     * @param cost the target's address cost, 10 for an SSU address, 9 for an
+     *             SSU2 one
      * @param version the target's router software version
      * @return true when the target may exhibit the disconnect bug
      * @since 0.9.71+

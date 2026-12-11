@@ -473,7 +473,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * sender's IP family, so the caller can determine the MTU and keys. The
      * rules mirror the SSU2 handshake:
      * <ul>
-     * <li>with several addresses, a pure SSU 1 address (no "s" option) is skipped</li>
+     * <li>with several addresses, an address with no "s" option is skipped, as it
+     * is not reachable as SSU2</li>
      * <li>an address is skipped when its host is not compatible with the sender's
      * IP family, unless the capacity bit marks it usable</li>
      * <li>an address is skipped when it advertises the sender's own IP (yggdrasil
@@ -491,7 +492,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      */
     static AddressSelection selectSessionAddress(List<RouterAddress> addrs, boolean isIPv6, byte[] aliceIP) {
         for (RouterAddress addr : addrs) {
-            // skip SSU 1 address w/o "s"
+            // an SSU address with no "s" option is not reachable as SSU2
             if (addrs.size() > 1 && addr.getTransportStyle().equals("SSU") && addr.getOption("s") == null) {
                 continue;
             }
@@ -955,7 +956,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
-     * <p>Overridden from SSU1 to destroy the handshake state.
+     * <p>Marks the attempt failed and destroys the handshake state.
      *
      * @since 0.9.56
      */
