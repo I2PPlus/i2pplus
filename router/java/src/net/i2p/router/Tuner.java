@@ -3348,11 +3348,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         for (TunableParam param : _params) {
             if (param instanceof BaseParam) {
                 BaseParam bp = (BaseParam) param;
-                int factory = bp._factoryDefault;
                 int prev = bp.getRuntimeValue();
-                bp._autotune.setProperty(bp._keyValue, String.valueOf(factory));
-                bp._autotune.setProperty(bp._keyDefault, String.valueOf(factory));
-                bp._autotune.removeProperty(bp._keyOverride);
                 // The range keys are part of what "defaults" means here. They are
                 // not touched by the tuning cycle, so a range left over from an
                 // older release - netdb.searchLimit kept a stored ceiling of 24
@@ -3361,6 +3357,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 int floor = bp.getDefaultMin(_context);
                 int ceil = bp.getDefaultMax(_context);
                 int step = bp.getDefaultStep(_context);
+                // The factory default is only a reachable value if the range holds it.
+                // Three parameters on a live router had a range whose floor sat above
+                // the shipped default - the two RED thresholds scale their floor with
+                // the bandwidth share and the X25519 precalc floor scales with the
+                // machine. Writing the raw default handed the subsystem a value its own
+                // setter rejects and stored an out-of-range default, and the next cycle
+                // answered with "Clamped persisted value".
+                int factory = BaseParam.revertTarget(bp._factoryDefault, floor, ceil);
+                bp._autotune.setProperty(bp._keyValue, String.valueOf(factory));
+                bp._autotune.setProperty(bp._keyDefault, String.valueOf(factory));
+                bp._autotune.removeProperty(bp._keyOverride);
                 String prevRange = bp._autotune.getProperty(bp._keyRange);
                 String stamp = BaseParam.rangeStamp(floor, ceil, step);
                 boolean rangeMoved = !stamp.equals(prevRange) ||
@@ -3381,12 +3388,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 if (_log.shouldInfo()) {
                     // The range is only worth a line of its own when it moved;
                     // 145 params that say "Range: 1-100" every time is noise.
+                    StringBuilder why = new StringBuilder(96);
                     if (rangeMoved)
-                        _log.info("Restored " + bp._name + " from " + prev + " to " + factory +
-                                  " -> Stale range reset" +
-                                  "\n* Range: " + floor + "-" + ceil + " * Step: " + step);
-                    else
-                        _log.info("Restored " + bp._name + " from " + prev + " to " + factory);
+                        why.append(" -> Stale range reset").append("\n* Range: ").
+                           append(floor).append('-').append(ceil).
+                           append(" * Step: ").append(step);
+                    if (factory != bp._factoryDefault) {
+                        // Say which value was asked for and could not be had, or the
+                        // row reads as if the shipped default were the number that
+                        // went in.
+                        if (why.length() == 0)
+                            why.append(" -> Factory default ").append(bp._factoryDefault).
+                               append(" is outside the range").
+                               append("\n* Range: ").append(floor).append('-').append(ceil);
+                        else
+                            why.append("\n* Factory default ").append(bp._factoryDefault).
+                               append(" is outside that range");
+                    }
+                    _log.info("Restored " + bp._name + " from " + prev + " to " + factory + why);
                 }
             }
         }
