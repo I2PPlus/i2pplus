@@ -35,23 +35,30 @@ public class TorrentKRPC extends KRPC {
     }
 
     /**
-     * <p>Registers the datagram listeners on this instance's own session and ports, without
-     * loading the DHT file or starting the cleaner, explorer, tracker, and routing table,
-     * which remain the job of the main instance.
+     * <p>Registers the datagram listeners on this instance's own session and ports and
+     * starts its own receive workers, without loading the DHT file or starting the
+     * cleaner, explorer, tracker, and routing table, which remain the job of the main
+     * instance.
      */
     @Override
     public synchronized void start() {
         if (_isRunning) {
             return;
         }
+        // set before the workers are created, their loop reads it
+        _isRunning = true;
+        // these datagrams arrive on this instance's own session and ports, so the main
+        // instance's workers never see them: a queue with no worker behind it fills
+        // once and then loses every datagram that arrives after
+        startRxWorkers();
         _session.addMuxedSessionListener(this, I2PSession.PROTO_DATAGRAM_RAW, _rPort);
         _session.addMuxedSessionListener(this, I2PSession.PROTO_DATAGRAM, _qPort);
-        _isRunning = true;
     }
 
     /**
-     * <p>Unregisters the datagram listeners, leaving the shared routing table, tracker, and
-     * blacklist running for the main instance.
+     * <p>Unregisters the datagram listeners and stops this instance's receive workers,
+     * leaving the shared routing table, tracker, and blacklist running for the main
+     * instance.
      */
     @Override
     public synchronized void stop() {
@@ -61,5 +68,7 @@ public class TorrentKRPC extends KRPC {
         _isRunning = false;
         _session.removeListener(I2PSession.PROTO_DATAGRAM, _qPort);
         _session.removeListener(I2PSession.PROTO_DATAGRAM_RAW, _rPort);
+        // after the listeners are gone, so nothing can add to the queue behind them
+        stopRxWorkers();
     }
 }

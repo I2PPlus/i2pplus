@@ -22,8 +22,10 @@ import java.util.TreeSet;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSession;
@@ -40,6 +42,7 @@ import net.i2p.data.Hash;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
+import net.i2p.util.SystemVersion;
 import org.klomp.snark.BandwidthGraph;
 import org.klomp.snark.SnarkLogFormatter;
 import org.klomp.snark.SnarkManager;
@@ -195,8 +198,22 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     /** <p>When the last "queue full" warning was logged. */
     private volatile long _lastRxDropWarn;
 
-    /** <p>The thread parsing and answering received datagrams, null while the DHT is stopped. */
-    private Receiver _receiver;
+    /**
+     * <p>The threads parsing and answering received datagrams. At least one runs
+     * while the DHT does; more are started while the queue backs up and retire
+     * themselves when it empties - see {@link #RX_THREADS_MAX}.
+     *
+     * @since 0.9.72+ (a pool; one worker before)
+     */
+    private final List<Receiver> _receivers = new CopyOnWriteArrayList<>();
+    /**
+     * <p>Workers running, the value both the grow and the retire decision are taken
+     * on. Kept separate from the list so the two decisions can compare-and-set it
+     * without a lock.
+     */
+    private final AtomicInteger _rxWorkers = new AtomicInteger();
+    /** <p>Sequence for worker thread names, so a dump says how many there are. */
+    private final AtomicInteger _rxThreadSeq = new AtomicInteger();
     /** <p>When the DHT was started. */
     private long _started;
     /** <p>When the node list was last saved. */
@@ -306,9 +323,9 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      * receive path always lacked: past it a datagram is dropped rather than queued, and the
      * session's listener thread is never allowed to wait.
      * <p>Two hundred and fifty-six, not sixty-four. On a live router on 2026-12-08 the
-     * drop counter reached 2,503 datagrams, which is a receive thread that cannot keep up
-     * rather than a momentary burst — and the worker is single-threaded, parsing bencode
-     * and sending each reply synchronously, so one slow I2CP send parks the whole queue.
+     * drop counter reached 2,503 datagrams, which is a receive path that cannot keep up
+     * rather than a momentary burst — parsing bencode and sending each reply is
+     * synchronous, so one slow I2CP send parks everything queued behind it.
      * A queue sized for a few tens of milliseconds of parsing therefore drops replies to
      * our own queries, and the query is re-issued and the node counted deaf.
      * <p>The cost is bounded per torrent's DHT instance: 256 datagrams at the ~1.3 KB the
@@ -318,6 +335,52 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      * @since 0.9.72+
      */
     static final int RX_QUEUE = 256;
+
+    /**
+     * <p>Workers a DHT instance holds open while its queue is idle. Zero: a torrent
+     * whose DHT has gone quiet retires its worker and pays a thread start when the
+     * traffic returns, which is the cheaper trade for a client running a DHT instance
+     * per torrent - see {@link #RX_WORKER_IDLE_POLLS}.
+     *
+     * @since 0.9.72+
+     */
+    static final int RX_THREADS_MIN = 0;
+
+    /**
+     * <p>Most receive workers one DHT instance runs.
+     * <p>Parsing a datagram is not a memory move: the signed-port path deserialises
+     * the sender's Destination and hashes it, bdecodes the map, and the reply it
+     * triggers bencodes and signs a datagram of its own. That is CPU work, all of it
+     * synchronous, so one worker covers an ordinary trickle and no more, and what a
+     * worker that falls behind takes are the replies to our own queries - re-issued,
+     * and the node counted deaf.
+     * <p>Sized from the cores the router has and capped at 8: a client on a busy
+     * desktop runs one DHT per torrent, and a thread per torrent per core is more
+     * threads than the work needs.
+     *
+     * @since 0.9.72+
+     */
+    static final int RX_THREADS_MAX = Math.min(8, Math.max(2, SystemVersion.getCores()));
+
+    /**
+     * <p>Queue occupancy at which another worker is started - before the queue is
+     * full and datagrams start being dropped. Starting a worker costs microseconds;
+     * the datagram a full queue loses may be the reply a query is waiting on.
+     *
+     * @since 0.9.72+
+     */
+    static final int RX_GROW_AT = RX_QUEUE * 3 / 4;
+
+    /**
+     * <p>How many empty polls a worker tolerates before it retires, back toward
+     * {@link #RX_THREADS_MIN}. Each poll waits {@code RX_POLL_TIMEOUT}, so this is
+     * roughly 30 seconds of an empty queue: long enough that a flood which pauses
+     * does not pay a fresh thread start on its next burst, short enough that an idle
+     * torrent does not hold threads open for hours.
+     *
+     * @since 0.9.72+
+     */
+    static final int RX_WORKER_IDLE_POLLS = 30;
 
     /**
      * <p>How long since sent we wait for a reply before treating the query as unanswered.
@@ -464,7 +527,8 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      * @param session the I2P session the DHT messages are sent over
      * @param shared the KRPC instance whose routing table, tracker, and blacklist are shared with
      *               this instance, or null for a standalone instance; a TorrentKRPC passes the main
-     *               instance and overrides start() and {@link #stop()} to run only the message listener
+     *               instance and overrides start() and {@link #stop()} to run only the message
+     *               listener and this instance's own receive workers
      */
     protected KRPC(I2PAppContext ctx, String baseName, I2PSession session, KRPC shared) {
         this(ctx, baseName, session, shared, shared != null ? shared._destCache : null);
@@ -1100,6 +1164,75 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
+     * <p>Starts the receive workers and drops whatever an earlier run left queued.
+     * Subclasses that register their own listeners must call this before they do:
+     * a queue with no worker behind it fills once and then loses every datagram
+     * that arrives after it.
+     *
+     * @since 0.9.72+
+     */
+    protected final void startRxWorkers() {
+        _rxQueue.clear();
+        addRxWorker();
+    }
+
+    /**
+     * <p>Stops the receive workers and drops whatever they left queued. Call after
+     * the port listeners are gone, so nothing can add to the queue behind them.
+     *
+     * @since 0.9.72+
+     */
+    protected final void stopRxWorkers() {
+        for (Receiver r : _receivers) {
+            r.interrupt();
+        }
+        _receivers.clear();
+        _rxWorkers.set(0);
+        _rxQueue.clear();
+    }
+
+    /**
+     * <p>Starts one more receive worker, if the DHT is running and the pool has room.
+     * Called at start, by {@link #enqueue} when the queue backs up or no worker is
+     * left, and by a worker that retires to find work waiting behind it.
+     *
+     * @return true if a worker was started
+     * @since 0.9.72+
+     */
+    private boolean addRxWorker() {
+        if (!_isRunning) {
+            return false;
+        }
+        while (true) {
+            int workers = _rxWorkers.get();
+            if (workers >= RX_THREADS_MAX) {
+                return false;
+            }
+            if (_rxWorkers.compareAndSet(workers, workers + 1)) {
+                _receivers.add(new Receiver());
+                return true;
+            }
+        }
+    }
+
+    /**
+     * <p>Whether a receive worker may leave the pool: it has found the queue empty
+     * {@link #RX_WORKER_IDLE_POLLS} polls in a row, the pool is above its floor, and
+     * nothing is waiting for it right now. The queue is checked at the moment of the
+     * decision, not at the moment of the empty poll, because a datagram that arrived
+     * in between has to be left somebody to read it.
+     *
+     * @param workers workers in the pool now
+     * @param idlePolls polls this worker has found the queue empty on in a row
+     * @param queued true if the queue holds a datagram right now
+     * @return true if this worker should exit
+     * @since 0.9.72+
+     */
+    static boolean retireWorker(int workers, int idlePolls, boolean queued) {
+        return idlePolls >= RX_WORKER_IDLE_POLLS && workers > RX_THREADS_MIN && !queued;
+    }
+
+    /**
      * <p>Start the DHT. Loads the DHT from file. Can't be restarted after stopping.
      */
     public synchronized void start() {
@@ -1108,8 +1241,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         // set before the worker is created, its loop reads it
         _isRunning = true;
         // the worker has to be running before the session starts handing datagrams over
-        _rxQueue.clear();
-        _receiver = new Receiver();
+        startRxWorkers();
         _session.addMuxedSessionListener(this, I2PSession.PROTO_DATAGRAM_RAW, _rPort);
         _session.addMuxedSessionListener(this, I2PSession.PROTO_DATAGRAM, _qPort);
         _knownNodes.start();
@@ -1137,11 +1269,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
         _session.removeListener(I2PSession.PROTO_DATAGRAM, _qPort);
         _session.removeListener(I2PSession.PROTO_DATAGRAM_RAW, _rPort);
         // now nothing else can add to the queue
-        if (_receiver != null) {
-            _receiver.interrupt();
-            _receiver = null;
-        }
-        _rxQueue.clear();
+        stopRxWorkers();
         // clear the DHT and tracker
         _tracker.stop();
         // don't lose all our peers if we didn't have time to check them
@@ -1191,7 +1319,10 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
                 .append(" tokens")
                 .append(bullet)
                 .append(_rxDropped.get())
-                .append(" dropped</span></span>")
+                .append(" dropped")
+                .append(bullet)
+                .append(_rxWorkers.get())
+                .append(" receive workers</span></span>")
                 .append(separator)
                 .append("<span id=rx_out class=stat><b>Sent:</b> <span class=dbug>")
                 .append(_txPkts.get())
@@ -1717,12 +1848,15 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * <p>Hand one received datagram to the receive thread. This runs on the session's
+     * <p>Hand one received datagram to the receive workers. This runs on the session's
      * listener thread, so it does nothing but queue the bytes: past the bounded queue a
      * datagram is dropped and counted rather than queued, which is the throttle the
      * receive path never had. The sender retransmits a repliable query, and a reply to
      * one of our own queries is worth less the further behind we are, so dropping is
      * cheaper than holding an unbounded backlog of remote-triggered allocations.
+     * <p>Dropping is still the last resort: a queue that backs up or a pool with no
+     * worker left gets another worker first, up to {@link #RX_THREADS_MAX}, because a
+     * legitimate datagram is worth more than a thread.
      *
      * @param toPort the port we received it on, {@link #_qPort} or {@link #_rPort}
      * @param fromPort the sender's port, 1-65535 or 0 if unspecified
@@ -1730,17 +1864,30 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
      * @since 0.9.72+
      */
     private void enqueue(int toPort, int fromPort, byte[] payload) {
-        if (!_rxQueue.offer(new RxMessage(toPort, fromPort, payload))) {
-            long dropped = _rxDropped.incrementAndGet();
-            // one line a minute at most, a flood can go on for hours
-            long now = _context.clock().now();
-            if (dropped == 1 || now - _lastRxDropWarn > 60 * 1000L) {
-                _lastRxDropWarn = now;
-                if (_log.shouldWarn())
-                    _log.warn("KRPC datagrams dropped -> The receive queue is full"
-                              + " * Dropped: " + dropped +
-                              " * Queue: " + RX_QUEUE + " datagrams");
+        RxMessage msg = new RxMessage(toPort, fromPort, payload);
+        if (_rxQueue.offer(msg)) {
+            // no worker left (they retire once the queue goes idle) or the queue is
+            // filling up - start another before the first datagram is lost, a thread
+            // start costs microseconds and the queue only grows under real load
+            int workers = _rxWorkers.get();
+            if (workers == 0 || (workers < RX_THREADS_MAX && _rxQueue.size() >= RX_GROW_AT)) {
+                addRxWorker();
             }
+            return;
+        }
+        // full: a worker is cheaper than the datagram, and one that starts now may
+        // still take it - the listener thread is never allowed to wait
+        if (addRxWorker() && _rxQueue.offer(msg)) {
+            return;
+        }
+        long dropped = _rxDropped.incrementAndGet();
+        // one line a minute at most, a flood can go on for hours
+        long now = _context.clock().now();
+        if (dropped == 1 || now - _lastRxDropWarn > 60 * 1000L) {
+            _lastRxDropWarn = now;
+            if (_log.shouldWarn())
+                _log.warn("KRPC datagrams dropped -> The receive queue is full"
+                          + " * Dropped: " + dropped + " * Workers: " + _rxWorkers.get());
         }
     }
 
@@ -2942,13 +3089,16 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     }
 
     /**
-     * <p>Takes datagrams off the receive queue and answers them. One thread, as the
-     * listener thread was before: the routing table, the token maps and the reply sends
-     * are written by this thread alone, so nothing here needs a lock the listener did
-     * not already hold. It exits when {@link #stop()} clears the running flag and
-     * interrupts it.
+     * <p>Takes datagrams off the receive queue and answers them. Several run at once
+     * while a torrent is busy - see {@link #RX_THREADS_MAX} - and they retire
+     * themselves once their queue has been idle for {@link #RX_WORKER_IDLE_POLLS}
+     * polls, so an idle torrent holds no thread. The state they write is the state
+     * the explorer and cleaner threads already wrote alongside the listener: the
+     * routing table, the token maps, the blacklist and the peer sets are concurrent
+     * maps, and the tracker's filter cache is synchronized. A worker exits when
+     * {@link #stop()} clears the running flag and interrupts it.
      *
-     * @since 0.9.72+
+     * @since 0.9.72+ (a pool; one worker before)
      */
     private class Receiver extends I2PAppThread {
 
@@ -2957,19 +3107,20 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
 
         /** <p>Starts the thread. */
         Receiver() {
-            super("DHTReceive");
+            super("DHTReceive-" + _rxThreadSeq.incrementAndGet());
             setDaemon(true);
             start();
         }
 
         /**
-         * <p>Handles datagrams until the DHT stops. A datagram that cannot be parsed is
-         * logged by {@link #process(RxMessage)}, and anything else that throws is
-         * caught here so one bad packet cannot leave the DHT deaf for the rest of the
-         * torrent's uptime.
+         * <p>Handles datagrams until the DHT stops or the worker retires. A datagram
+         * that cannot be parsed is logged by {@link #process(RxMessage)}, and anything
+         * else that throws is caught here so one bad packet cannot leave the DHT deaf
+         * for the rest of the torrent's uptime.
          */
         @Override
         public void run() {
+            int idlePolls = 0;
             while (_isRunning) {
                 RxMessage msg;
                 try {
@@ -2978,14 +3129,47 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
                     // stop() interrupts us once the listeners are gone
                     break;
                 }
-                if (msg == null)
+                if (msg == null) {
+                    if (retire(++idlePolls)) {
+                        return;
+                    }
                     continue;
+                }
+                idlePolls = 0;
                 try {
                     process(msg);
                 } catch (RuntimeException e) {
                     _log.error("Handling a received KRPC datagram failed", e);
                 }
             }
+        }
+
+        /**
+         * <p>Takes this worker out of the pool, leaving at least
+         * {@link #RX_THREADS_MIN} behind, on the decision in
+         * {@link #retireWorker(int, int, boolean)}; the count is taken again until the
+         * decrement sticks so two workers polling empty at the same moment cannot
+         * retire together and leave a datagram with nobody to read it.
+         *
+         * @param idlePolls polls this worker has found the queue empty on in a row
+         * @return true if this worker left the pool and should exit
+         */
+        private boolean retire(int idlePolls) {
+            while (true) {
+                int workers = _rxWorkers.get();
+                if (!retireWorker(workers, idlePolls, !_rxQueue.isEmpty())) {
+                    return false;
+                }
+                if (_rxWorkers.compareAndSet(workers, workers - 1)) {
+                    break;
+                }
+            }
+            _receivers.remove(this);
+            // a datagram may have arrived while we were deciding
+            if (!_rxQueue.isEmpty()) {
+                addRxWorker();
+            }
+            return true;
         }
     }
 
