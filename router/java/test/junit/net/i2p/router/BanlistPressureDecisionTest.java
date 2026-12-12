@@ -192,7 +192,114 @@ public class BanlistPressureDecisionTest {
         assertEquals(forever, Banlist.scaledExpiry(forever, NOW, NOW, 0.25));
     }
 
+    // ---- repeat offenders ---------------------------------------------------
+
+    /**
+     * <p>A peer on its second ban is the one the pressure relief must not shorten.
+     * Cutting its term is what puts it back on the list: over one router's session
+     * the LU class alone re-minted 33,660 bans in 8 hours, one peer 7 times, while
+     * the relief kept cutting the same peers' 8-hour terms to about 1.5 hours.
+     */
+    @Test
+    public void aSecondBanMakesThePeerARepeatOffender() {
+        assertFalse(Banlist.isRepeatOffender(0));
+        assertFalse(Banlist.isRepeatOffender(1));
+        assertTrue(Banlist.isRepeatOffender(2));
+        assertTrue(Banlist.isRepeatOffender(Banlist.MAX_STRIKES));
+    }
+
+    /**
+     * <p>A repeat offender's term grows with its strike count, capped, so the
+     * router stops paying the lookup, the handshake and the ban record for the same
+     * peer over and over. A first ban is untouched - the peer has earned nothing.
+     */
+    @Test
+    public void aRepeatBanRunsLonger() {
+        long lu = Banlist.BANLIST_DURATION_LU;
+        assertEquals(lu, Banlist.repeatBanDuration(lu, 1));
+        assertEquals(2 * lu, Banlist.repeatBanDuration(lu, 2));
+        assertEquals(3 * lu, Banlist.repeatBanDuration(lu, 3));
+        // four strikes on an 8h term would be 32h, and the cap is 24h
+        assertEquals(Banlist.BAN_REPEAT_MAX_MS, Banlist.repeatBanDuration(lu, 4));
+        assertEquals(Banlist.BAN_REPEAT_MAX_MS,
+                     Banlist.repeatBanDuration(lu, Banlist.MAX_STRIKES));
+    }
+
+    /**
+     * <p>Escalation never reaches into the permanent class: a signed feed's ban or
+     * the operator's is not this router's to lengthen, and an escalated term stays
+     * far below the threshold that would move a ban into it.
+     */
+    @Test
+    public void escalationLeavesPermanentBansAlone() {
+        assertEquals(Banlist.BANLIST_DURATION_FOREVER,
+                     Banlist.repeatBanDuration(Banlist.BANLIST_DURATION_FOREVER, 4));
+        assertTrue(Banlist.BAN_REPEAT_MAX_MS < Banlist.BANLIST_PERMANENT_MIN_DURATION);
+        assertFalse(Banlist.isPermanentBan(Banlist.repeatBanDuration(Banlist.BANLIST_DURATION_LU,
+                                                                    Banlist.MAX_STRIKES)));
+    }
+
+    /** <p>Nothing to escalate for a term that is not a term. */
+    @Test
+    public void escalationIgnoresAnEmptyTerm() {
+        assertEquals(0, Banlist.repeatBanDuration(0, 4));
+        assertEquals(-1, Banlist.repeatBanDuration(-1, 4));
+    }
+
+    /**
+     * <p>An entry whose ban has run is kept for its strike record only for the
+     * retention window. Past it the record is stale - the peer has been back on the
+     * network for hours without offending - and the cleanup pass takes it.
+     */
+    @Test
+    public void strikeRecordsAgeOut() {
+        long expired = NOW - 1000L;
+        assertTrue(Banlist.strikeRecordRetained(expired, NOW));
+        assertTrue(Banlist.strikeRecordRetained(expired,
+                                                expired + Banlist.BAN_STRIKE_RETENTION_MS));
+        assertFalse(Banlist.strikeRecordRetained(expired,
+                                                 expired + Banlist.BAN_STRIKE_RETENTION_MS + 1));
+        // a ban still running is not a strike record
+        assertFalse(Banlist.strikeRecordRetained(NOW + 60 * 1000L, NOW));
+    }
+
+    /**
+     * <p>The retention window covers the interval the repeats actually arrive on,
+     * or no peer is ever recognised as a repeat offender: the busiest LU peer
+     * re-offended every 1.5 hours.
+     */
+    @Test
+    public void retentionCoversTheObservedRepeatInterval() {
+        long observedRepeatIntervalMs = 90 * 60 * 1000L;
+        assertTrue(Banlist.BAN_STRIKE_RETENTION_MS >= observedRepeatIntervalMs);
+        // and it stays well inside the LU term it is meant to shorten the churn of
+        assertTrue(Banlist.BAN_STRIKE_RETENTION_MS < Banlist.BANLIST_DURATION_LU);
+    }
+
+    /**
+     * <p>A strike record bans nobody, so the trim may still drop it: under the
+     * ceiling the expired entries go first, which is what keeps the retention
+     * window from costing memory the router does not have.
+     */
+    @Test
+    public void strikeRecordsAreStillDroppable() {
+        Map<Hash, Banlist.Entry> entries = new LinkedHashMap<Hash, Banlist.Entry>();
+        long servedOn = NOW - Banlist.BANLIST_DURATION_LU - 60 * 1000L;
+        Banlist.Entry strike = entry(NOW - 60 * 1000L, servedOn);
+        strike.strikes = 3;
+        Banlist.Entry standing = entry(NOW + Banlist.BANLIST_DURATION_LU, NOW);
+        entries.put(hash((byte) 7), standing);
+        entries.put(hash((byte) 8), strike);
+        assertTrue(Banlist.strikeRecordRetained(strike.expireOn, NOW));
+
+        List<Map.Entry<Hash, Banlist.Entry>> droppable = Banlist.droppableBans(entries, NOW);
+        assertEquals(2, droppable.size());
+        assertSame("the expired strike record goes first", strike, droppable.get(0).getValue());
+        assertSame(standing, droppable.get(1).getValue());
+    }
+
     // ---- the ceiling --------------------------------------------------------
+
 
     /**
      * <p>On a desktop router the ceiling is above the count at which the duration
