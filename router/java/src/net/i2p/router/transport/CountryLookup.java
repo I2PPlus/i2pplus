@@ -341,16 +341,27 @@ public class CountryLookup {
      * peer's own RouterInfo or from a ban log entry, and handing a
      * peer-chosen name to the resolver would send it over DNS and block the
      * caller on the answer.
+     * <p>A miss in the table falls through to the GeoLite2 database. The table is
+     * filled by the lookup queue, so an address nobody queued is a miss, not a
+     * country the database does not know - and a caller recording the address in
+     * front of it, as the ban log does, gets an empty field instead of an answer.
+     * Measured over one router's ban log, 30,210 rows carried a public IPv4 address
+     * and no country; every one of a sampled dozen resolves in the database that is
+     * installed and loaded.
+     *
      * @param ipAddress the IP address string to look up, a literal address;
      *                  anything else, including null, yields no country
      * @return the country from IP address, or null if the string is not a
-     *         literal address or the table has no entry for it
+     *         literal address or neither the table nor the database has an entry
+     *         for it
      */
     private String getCountryFromIPAddress(String ipAddress) {
         if (ipAddress == null || !Addresses.isIPAddress(ipAddress)) {return null;}
         try {
             byte[] ipBytes = InetAddress.getByName(ipAddress).getAddress();
-            return _geoIP.get(ipBytes); // Existing geoip lookup by raw IP bytes
+            String country = _geoIP.get(ipBytes); // Existing geoip lookup by raw IP bytes
+            if (country != null) {return country;}
+            return _geoIP.getCountryFromDatabase(ipAddress);
         } catch (UnknownHostException e) {return null;}
     }
 

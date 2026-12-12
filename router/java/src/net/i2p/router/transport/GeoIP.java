@@ -16,6 +16,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
@@ -103,6 +104,19 @@ public class GeoIP {
 
     /** <p>Reader for the ASN to organization name lookups. */
     private volatile com.maxmind.db.Reader _asnReader;
+
+    /**
+     * <p>Reader for direct GeoLite2 country lookups, opened on first use and kept
+     * open for the life of the context, the same way the ASN reader is.
+     */
+    private volatile DatabaseReader _countryReader;
+
+    /**
+     * <p>True once the country database has been looked for and could not be
+     * opened. Without this a router with no GeoLite2 file pays a failed open - and
+     * an ERROR row from the file check - for every address it ever looks up.
+     */
+    private volatile boolean _countryOpenFailed;
 
     /** <p>Property: whether GeoIP lookups are enabled. */
     static final String PROP_GEOIP_ENABLED = "routerconsole.geoip.enable";
@@ -205,6 +219,13 @@ public class GeoIP {
             try { reader.close(); } catch (IOException e) { /* ignore */ }
             _asnReader = null;
         }
+        DatabaseReader countryReader = _countryReader;
+        if (countryReader != null) {
+            try { countryReader.close(); } catch (IOException e) { /* ignore */ }
+            _countryReader = null;
+        }
+        // A database installed after startup is found again after a restart.
+        _countryOpenFailed = false;
     }
 
     /**
@@ -1973,6 +1994,74 @@ public class GeoIP {
         byte[] pib = Addresses.getIPOnly(ip);
         if (pib == null) return null;
         return get(pib);
+    }
+
+    /**
+     * <p>The country for an address read straight out of the GeoLite2 database,
+     * with the answer folded into the in-memory table so the next lookup for that
+     * address is a map read.
+     * <p>{@link #get(byte[])} answers from that table and nothing else, and the
+     * table holds only the addresses some other subsystem queued - so a miss there
+     * does not mean the database has no record for the address, it means nobody
+     * asked for it yet. A caller recording an address it has just seen, as the ban
+     * log does, needs the database's answer. The read is a local file lookup, the
+     * same kind {@link #getOrgName(String)} performs for the ASN column.
+     *
+     * @param ip the address to look up, IPv4 or IPv6, without a port
+     * @return the lower-case two-letter country code, or null when the database is
+     *         missing, unreadable, or has no record for the address
+     * @since 0.9.72+
+     */
+    public String getCountryFromDatabase(String ip) {
+        // A literal address only, and the same gate every other country entry
+        // point uses: handing a peer-chosen name to the resolver would send it out
+        // over DNS and block the caller on the answer. This accepts IPv6 as well,
+        // which the byte-parsing helper used by get() does not.
+        if (ip == null || !Addresses.isIPAddress(ip)) {return null;}
+        byte[] ipb;
+        try {
+            ipb = InetAddress.getByName(ip).getAddress();
+        } catch (UnknownHostException e) {return null;}
+        DatabaseReader reader = _countryReader;
+        if (reader == null && !_countryOpenFailed) {
+            synchronized (this) {
+                reader = _countryReader;
+                if (reader == null && !_countryOpenFailed) {
+                    try {
+                        File geoFile = getGeoIP2();
+                        if (geoFile != null) {reader = openGeoIP2(geoFile);}
+                    } catch (IOException e) {
+                        // Named, not narrated: without this the only sign a router
+                        // has an unreadable country database is a country column
+                        // that stays empty.
+                        if (_log.shouldWarn())
+                            _log.warn("Country database open failed -> " + e.getMessage());
+                        reader = null;
+                    }
+                    if (reader == null) {
+                        // Missing or unreadable. Tried once, not once per address -
+                        // the file check logs at ERROR.
+                        _countryOpenFailed = true;
+                    }
+                    _countryReader = reader;
+                }
+            }
+        }
+        if (reader == null) {return null;}
+        try {
+            String code = reader.country(ip);
+            if (code == null) {return null;}
+            // The table is keyed lower-case, and every reader of it - the console's
+            // country columns, the strict-country gate - compares lower-case.
+            String lc = code.toLowerCase(Locale.US);
+            if (_IPToCountry.size() >= MAX_IP_CACHE_SIZE) {_IPToCountry.clear();}
+            _IPToCountry.put(toLong(ipb), lc);
+            return lc;
+        } catch (Exception e) {
+            if (_log.shouldDebug())
+                _log.debug("Country database lookup failed for " + ip + " -> " + e.getMessage());
+            return null;
+        }
     }
 
     /**
