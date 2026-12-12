@@ -4063,6 +4063,33 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int getDefaultStep(RouterContext ctx) { return _defaultStep; }
 
         /**
+         * <p>Whether this parameter's code range is a function of live state.
+         * <p>The range stamp beside a stored range exists to notice a range that
+         * moved <em>in code</em> - an upgrade widening {@code netdb.searchLimit} from
+         * 8-24 to 16-40 - and re-derive the stored range when it does. A handful of
+         * parameters build their range from a number that moves every cycle: the
+         * active peer count, or the value another Tuner parameter currently holds.
+         * For those the stamp never matches twice, so the re-derivation runs on
+         * every pass: measured live over 5h20m it fired 1,425 times for
+         * {@code ntcp.sendPool.capacity} (floor 196, 199, 201, 211&hellip;) and 280
+         * times for {@code i2p.streaming.maxRTO}, each one rewriting the whole
+         * autotune.config and logging a row that claims the range moved in code.
+         * <p>Answer true for those. Their stored range is then ignored outright:
+         * a min, max or step written down cannot describe a range that moves under
+         * it, and honouring one is what ratchets a chained ceiling to the lowest
+         * point it has ever sat at - {@code i2p.streaming.maxRTO} held 4,462 against
+         * a constructor ceiling of 60,000 because that is the value its ceiling
+         * source once dipped to.
+         *
+         * @return true when the range is derived from a moving figure rather than
+         *         from a constant in code
+         * @since 0.9.72+
+         */
+        protected boolean rangeTracksLiveState() {
+            return false;
+        }
+
+        /**
          * <p>The stamp stored beside a param's range: the code range those stored
          * min, max and step were written under.
          * <p>Kept as one string so a comparison is a comparison, and so the
@@ -4087,7 +4114,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * change lowered the max.
          * <p>A stored range is only honoured for the code range stamped beside
          * it, so widening a range in code reaches routers that already hold the
-         * old keys - see {@link #rangeStamp(int, int, int)}.
+         * old keys - see {@link #rangeStamp(int, int, int)}. A parameter whose
+         * range is derived from live state has no stamp and no stored range at
+         * all - see {@link #rangeTracksLiveState()}.
          *
          * @param ctx router context, forwarded to the range overrides below
          * @since 0.9.70+
@@ -4096,6 +4125,44 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int floor = getDefaultMin(ctx);
             int ceil = getDefaultMax(ctx);
             int step = getDefaultStep(ctx);
+            if (rangeTracksLiveState()) {
+                // The code range is the only range this parameter has. It moves every
+                // cycle, so a range written down cannot describe it and a stamp
+                // comparing it fires forever - see rangeTracksLiveState(). The stored
+                // keys are ignored rather than clamped toward the live range, because
+                // clamping is what ratchets a chained ceiling to its lowest point.
+                _min = floor;
+                _max = ceil;
+                _step = step;
+                if (_max < _min) {
+                    // A live floor can outrun the code ceiling. An inverted range
+                    // clamps every target, so collapse it to the floor instead.
+                    _max = _min;
+                }
+            } else {
+                refreshStoredRanges(floor, ceil, step);
+            }
+            // Clamp persisted value to new range — prevents stale autotune.config
+            // values from exceeding caps after code changes (e.g. max lowered)
+            int val = _autotune.getInt(_keyValue, _defaultValue);
+            if (val < _min || val > _max) {
+                int clamped = Math.max(_min, Math.min(_max, val));
+                if (_log.shouldInfo())
+                    _log.info("Clamped persisted value " + val + " to " + clamped + " for " + _name +
+                              " (range " + _min + "-" + _max + ")");
+                _autotune.setProperty(_keyValue, String.valueOf(clamped));
+            }
+        }
+
+        /**
+         * <p>Take this parameter's range from the stored keys, re-deriving them when
+         * the code range they were written under has moved.
+         *
+         * @param floor the code minimum for the param
+         * @param ceil the code maximum for the param
+         * @param step the code step for the param
+         */
+        private void refreshStoredRanges(int floor, int ceil, int step) {
             // A stored range is only authoritative for the code range it was
             // written under. refreshRanges() clamps a stored range toward the code
             // range but never widens it, so a range change in code is invisible to
@@ -4135,16 +4202,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (_min > _max) {
                 _min = floor;
                 _max = ceil;
-            }
-            // Clamp persisted value to new range — prevents stale autotune.config
-            // values from exceeding caps after code changes (e.g. max lowered)
-            int val = _autotune.getInt(_keyValue, _defaultValue);
-            if (val < _min || val > _max) {
-                int clamped = Math.max(_min, Math.min(_max, val));
-                if (_log.shouldInfo())
-                    _log.info("Clamped persisted value " + val + " to " + clamped + " for " + _name +
-                              " (range " + _min + "-" + _max + ")");
-                _autotune.setProperty(_keyValue, String.valueOf(clamped));
             }
         }
 
@@ -10883,6 +10940,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return resendDelay > 0 ? Math.min(_defaultMax, resendDelay) : _defaultMax;
         }
 
+        /**
+         * <p>This parameter's ceiling is the backoff ceiling another Tuner parameter
+         * holds right now, so it moves every cycle and no stored range can track it.
+         *
+         * @return true, the ceiling is another parameter's applied value
+         */
+        @Override
+        protected boolean rangeTracksLiveState() {
+            return true;
+        }
+
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("setMaxRTO", value);
         }
@@ -12681,6 +12749,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         @Override
         protected int getDefaultMax(RouterContext ctx) {
             return Math.min(_defaultMax, lsLookupCeilingMs());
+        }
+
+        /**
+         * <p>This parameter's ceiling is the search-time cap another Tuner parameter
+         * holds right now, so it moves whenever that one does and no stored range can
+         * track it.
+         *
+         * @return true, the ceiling is another parameter's applied value
+         */
+        @Override
+        protected boolean rangeTracksLiveState() {
+            return true;
         }
 
         protected void applyValue(int value) {
@@ -15668,6 +15748,18 @@ SendPoolCapacityParam() {
             int active = ctx.commSystem().countActivePeers();
             int cores = SystemVersion.getCores();
             return Math.max(64, Math.min(256 * Math.max(1, cores / 4), active / Math.max(4, cores / 2)));
+        }
+
+        /**
+         * <p>This parameter's floor is derived from the active peer count, so it moves
+         * every cycle - measured live it walked 196, 199, 201, 211 and on, resetting
+         * the stored range 1,425 times in 5h20m.
+         *
+         * @return true, the floor is a live peer count
+         */
+        @Override
+        protected boolean rangeTracksLiveState() {
+            return true;
         }
 
         @Override

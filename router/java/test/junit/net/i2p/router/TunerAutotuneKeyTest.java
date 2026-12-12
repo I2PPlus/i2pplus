@@ -269,4 +269,115 @@ public class TunerAutotuneKeyTest {
     public void theStampRecordsTheCodeRange() {
         assertEquals("1-100-5", Tuner.BaseParam.rangeStamp(1, 100, 5));
     }
+
+    /**
+     * <p>A parameter whose range is derived from live state: its floor moves the way
+     * {@code ntcp.sendPool.capacity}'s does with the active peer count.
+     */
+    private static class LiveRangeProbeParam extends ProbeParam {
+
+        /** <p>The figure the floor is derived from, changed by the test. */
+        int _live;
+
+        /**
+         * @param name the param name, also the prefix of every key it reads
+         * @param ctx the context to log and read defaults through
+         * @param autotune the config holding this param's keys
+         */
+        LiveRangeProbeParam(String name, RouterContext ctx, Tuner.AutotuneConfig autotune) {
+            super(name, ctx, autotune);
+            _live = 10;
+        }
+
+        @Override
+        protected int getDefaultMin(RouterContext ctx) {
+            return _live;
+        }
+
+        @Override
+        protected boolean rangeTracksLiveState() {
+            return true;
+        }
+    }
+
+    /**
+     * <p>The defect. A range built from a moving figure never stamps the same way
+     * twice, so the "the range moved in code" reset ran on every cycle: 1,425 times
+     * for {@code ntcp.sendPool.capacity} in 5h20m, each one rewriting autotune.config
+     * and logging a row that was not true - the peers moved, not the code.
+     */
+    @Test
+    public void aLiveRangeWritesNoStamp() {
+        LiveRangeProbeParam param = new LiveRangeProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+        param._live = 44;
+        param.refreshRanges(_ctx);
+        param._live = 61;
+        param.refreshRanges(_ctx);
+
+        assertNull("a moving range must not be stamped as a code range: " +
+                   _autotune.getProperty(_param + ".range"),
+                   _autotune.getProperty(_param + ".range"));
+        assertEquals(61, param.getMin());
+    }
+
+    /**
+     * <p>A stored range cannot describe a range that moves under it, and honouring one
+     * is what ratchets a chained ceiling down: {@code i2p.streaming.maxRTO} held
+     * 4,462 against a constructor ceiling of 60,000 because that is how low the
+     * backoff ceiling it follows once dipped.
+     */
+    @Test
+    public void aLiveRangeIgnoresTheStoredRange() {
+        _autotune.setProperty(_param + ".min", "8");
+        _autotune.setProperty(_param + ".max", "24");
+        LiveRangeProbeParam param = new LiveRangeProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+        // the stored ceiling of 24 sits under the live one and must not bind
+        assertEquals(10, param.getMin());
+        assertEquals(100, param.getMax());
+    }
+
+    /**
+     * <p>A live floor that outruns the code ceiling leaves an empty range; the range
+     * stays valid by collapsing to the floor rather than inverting.
+     */
+    @Test
+    public void aLiveFloorAboveTheCeilingKeepsTheRangeValid() {
+        LiveRangeProbeParam param = new LiveRangeProbeParam(_param, _ctx, _autotune);
+        param._live = 140;
+
+        param.refreshRanges(_ctx);
+        assertEquals(140, param.getMin());
+        assertEquals(140, param.getMax());
+    }
+
+    /**
+     * <p>The persisted value is still held inside the live range: a value written when
+     * the range was wider has to come back inside it, and that clamp is what the
+     * chained ceiling exists to enforce.
+     */
+    @Test
+    public void aLiveRangeStillClampsThePersistedValue() {
+        LiveRangeProbeParam param = new LiveRangeProbeParam(_param, _ctx, _autotune);
+        // written after construction, the way the console edits a running router's
+        // config - the constructor seeds the key from the runtime value
+        _autotune.setProperty(_param + ".value", "500");
+
+        param.refreshRanges(_ctx);
+        assertEquals("100", _autotune.getProperty(_param + ".value"));
+    }
+
+    /**
+     * <p>A parameter on the ordinary path is unaffected by any of this: its stored
+     * range and stamp keep working.
+     */
+    @Test
+    public void aStaticRangeStillCarriesAStamp() {
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+        param.refreshRanges(_ctx);
+        assertEquals("1-100-5", _autotune.getProperty(_param + ".range"));
+    }
 }
