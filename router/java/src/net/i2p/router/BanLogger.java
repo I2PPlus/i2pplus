@@ -29,6 +29,7 @@ import net.i2p.router.JobImpl;
 import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 import net.i2p.router.transport.TransportImpl;
 
+import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 
 /**
@@ -573,11 +574,18 @@ public class BanLogger {
 
     /**
      * <p>Extract the bare IP (strip port) from an "ip:port" or "[ipv6]:port" string.
+     * <p>Only one colon is ever a port separator. An IPv6 host carries colons of its
+     * own, and this router brackets one whenever a port follows it - see
+     * {@link TransportImpl#formatIPPort} - so an unbracketed address with more than
+     * one colon has no port on it, and cutting at the last colon took a group off
+     * the address itself: "2001:db8::1" became "2001:db8:", which no lookup
+     * resolves, and the country and host columns went blank for every row naming a
+     * peer that way.
      *
      * @param ipPort the address and port as stored in the ban log
      * @return the address without its port, or null for null, empty or "UNKNOWN" input
      */
-    private static String stripPort(String ipPort) {
+    static String stripPort(String ipPort) {
         if (ipPort == null || ipPort.isEmpty() || "UNKNOWN".equals(ipPort))
             return null;
         if (ipPort.startsWith("[")) {
@@ -586,8 +594,12 @@ public class BanLogger {
                 return ipPort.substring(1, end);
         } else {
             int colon = ipPort.lastIndexOf(':');
-            if (colon > 0)
-                return ipPort.substring(0, colon);
+            // one colon only - two or more means an unbracketed IPv6 address, whose
+            // last group is part of the address and not a port
+            if (colon > 0 && colon == ipPort.indexOf(':')) {
+                String bare = ipPort.substring(0, colon);
+                if (Addresses.isIPAddress(bare)) {return bare;}
+            }
         }
         return ipPort;
     }
