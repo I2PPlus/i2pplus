@@ -38,6 +38,11 @@ import net.i2p.util.Log;
  * {@code demoteIfUnreachable} still runs for the failures that do not indict
  * the peer. A peer that is dead leaves the candidate set on evidence, not on a
  * timer.
+ * <p>The offense count is still tracked, and {@link #getOffenseCount} exports it:
+ * the cooldown that actually binds a repeatedly-failing first hop is
+ * {@code TunnelPeerSelector.FIRST_HOP_FAIL_COOLDOWN_MS}, and that one does
+ * escalate on it - see
+ * {@code TunnelPeerSelector.firstHopFailStamp(long, long, int, long)}.
  * <p>Tracked marks are hard-bounded at {@link #MAX_TRACKED_PEERS} (expired
  * marks evicted first, then those nearest to expiry), and the *active*
  * exclusion set is separately hard-bounded at {@link #MAX_ACTIVE_GHOSTS} by
@@ -384,6 +389,31 @@ static final long OFFENSE_DECAY_MS = 30 * 60 * 1000L;
         // per timeout - 2,315 "Marked unreachable" records in 2h22m, 262 of them
         // one peer already marked.
         return isActive && !wasActive;
+    }
+
+    /**
+     * <p>How many times this peer has been marked, for a caller that scales its
+     * own penalty to a repeat offender.
+     * <p>The count comes off the mark the peer already has, so there is no
+     * second table to hold repeat offenders: a peer that has never timed out is
+     * not tracked at all, and the marks that are tracked are already bounded at
+     * {@link #MAX_TRACKED_PEERS}.
+     * <p>A mark older than {@link #OFFENSE_DECAY_MS} answers 0, the same decay
+     * {@link #nextOffenses(int, long, long, long)} applies when it writes a new
+     * mark - a peer that last failed hours ago is not a repeat offender.
+     *
+     * @param peer the peer to look up, ignored when null
+     * @return the offense count on the peer's mark, 0 when it has none or the
+     *         mark has decayed
+     * @since 0.9.72+
+     */
+    public int getOffenseCount(Hash peer) {
+        if (peer == null) {return 0;}
+        GhostMark mark = _ghostMarks.get(peer);
+        if (mark == null || mark.markedAt <= 0) {return 0;}
+        long now = _context.clock().now();
+        if (now < mark.markedAt || now - mark.markedAt >= OFFENSE_DECAY_MS) {return 0;}
+        return mark.offenses < 0 ? 0 : mark.offenses;
     }
 
     /**

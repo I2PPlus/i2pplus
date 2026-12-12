@@ -364,6 +364,21 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     /** <p>Peers that failed as first hop (first hop unreachable) excluded for this long. */
     protected static final long FIRST_HOP_FAIL_COOLDOWN_MS = 5 * 60 * 1000L;
 
+    /**
+     * <p>Longest a first-hop failure can keep a peer out of selection, however
+     * many times the same peer has just failed.
+     * <p>A peer that fails once sits out {@link #FIRST_HOP_FAIL_COOLDOWN_MS} and
+     * comes back to fail again on that same timer. Measured over 5h20m one router
+     * was marked unreachable 58 times - one mark every 5.5 minutes, every one of
+     * them followed by the peer being handed the next build attempt. The cap is
+     * what turns that loop into a handful of attempts an hour instead of a dozen,
+     * and it is a cap rather than an open escalation so that a peer which is
+     * simply behind a flaky address cannot be lost for a day.
+     *
+     * @since 0.9.72+
+     */
+    protected static final long FIRST_HOP_FAIL_COOLDOWN_MAX_MS = 20 * 60 * 1000L;
+
     /** <p>Tracks when a peer last failed as first hop. */
     protected static final Map<Hash, Long> _firstHopFails = new ConcurrentHashMap<>();
 
@@ -453,13 +468,21 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * @since 0.9.70
      */
     static long getEffectiveFirstHopCooldown(RouterContext ctx) {
+        return effectiveFirstHopCooldown(ghostManager(ctx));
+    }
+
+    /**
+     * <p>Effective first-hop fail cooldown, for a caller that already holds the
+     * ghost manager.
+     *
+     * @param gpm the router's ghost peer manager, or null if there is none yet
+     * @return the effective first hop cooldown
+     * @since 0.9.72+
+     */
+    static long effectiveFirstHopCooldown(GhostPeerManager gpm) {
         try {
-            TunnelManagerFacade tmf = ctx.tunnelManager();
-            if (tmf != null) {
-                GhostPeerManager gpm = tmf.getGhostPeerManager();
-                if (gpm != null && gpm.getGhostCount() > 50) {
-                    return 60 * 1000L;
-                }
+            if (gpm != null && gpm.getGhostCount() > 50) {
+                return 60 * 1000L;
             }
         } catch (Exception e) {
             // ignore — fall through to default
@@ -468,9 +491,62 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
     }
 
     /**
+     * <p>The router's ghost peer manager, or null early in startup when there is
+     * no tunnel manager yet.
+     *
+     * @param ctx the router context
+     * @return the ghost peer manager, null when the router does not have one
+     * @since 0.9.72+
+     */
+    private static GhostPeerManager ghostManager(RouterContext ctx) {
+        try {
+            TunnelManagerFacade tmf = ctx.tunnelManager();
+            return tmf != null ? tmf.getGhostPeerManager() : null;
+        } catch (Exception e) {
+            // ignore — no manager
+            return null;
+        }
+    }
+
+    /**
+     * <p>The stamp to store for a first-hop failure: how long the peer is kept
+     * out of selection scales with how many times it has already been marked
+     * unreachable.
+     * <p>Every reader of the fail map compares the value as a fail time,
+     * {@code now - stamp < cooldown}, so a stamp written in the future extends
+     * the exclusion by exactly that much and no reader has to change: a peer
+     * with two prior offenses and a five-minute cooldown gets a stamp ten
+     * minutes out and sits out fifteen.
+     * <p>The repeat count is read from the ghost marks, which exist only for
+     * peers that have already timed out, so a peer that fails once costs no
+     * memory beyond the entry this call writes anyway.
+     * <p>No escalation during a ghost cascade: the cascade shortens the cooldown
+     * to rehabilitate peers that were ghosted through no fault of their own, and
+     * escalating on top of that would penalise exactly the peers the cascade is
+     * trying to bring back.
+     *
+     * @param now the current time
+     * @param cooldownMs the cooldown one failure buys, already cascade-adjusted
+     * @param priorOffenses how many times the peer has been ghost-marked before
+     *                      this failure, 0 for a first failure
+     * @param maxMs the longest the peer may be kept out of selection
+     * @return the stamp to store, never more than {@code maxMs} past {@code now}
+     * @since 0.9.72+
+     */
+    static long firstHopFailStamp(long now, long cooldownMs, int priorOffenses, long maxMs) {
+        if (priorOffenses <= 0 || cooldownMs <= 0 || maxMs <= cooldownMs)
+            return now;
+        long extra = Math.min(maxMs - cooldownMs, priorOffenses * cooldownMs);
+        return extra > 0 ? now + extra : now;
+    }
+
+    /**
      * <p>Record that a peer failed as first hop (first hop unreachable).
      * Prevents re-selection as first hop for the cooldown, and bulk-prunes
      * the shared static maps when they exceed their size caps.
+     * <p>A peer the ghost manager has already marked unreachable several times
+     * is held out longer than the flat cooldown - see
+     * {@link #firstHopFailStamp(long, long, int, long)}.
      *
      * @param ctx the router context
      * @param peer the first-hop router to record as currently unreachable for new
@@ -478,7 +554,16 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
      * @since 0.9.70+
      */
     protected static void recordFirstHopFail(RouterContext ctx, Hash peer) {
-        _firstHopFails.put(peer, ctx.clock().now());
+        long now = ctx.clock().now();
+        GhostPeerManager gpm = ghostManager(ctx);
+        long cooldown = effectiveFirstHopCooldown(gpm);
+        // A cascade shortened the cooldown to bring ghosted peers back; escalating
+        // a repeat count on top of that penalises the peers it is meant to
+        // rehabilitate, so the repeat signal is only read on the normal window.
+        int prior = gpm == null || cooldown < FIRST_HOP_FAIL_COOLDOWN_MS
+                    ? 0 : gpm.getOffenseCount(peer);
+        _firstHopFails.put(peer, firstHopFailStamp(now, cooldown, prior,
+                                                   FIRST_HOP_FAIL_COOLDOWN_MAX_MS));
         // Bulk hygiene for all shared maps when any exceeds its size cap;
         // read-time filtering in the selectors handles the common case.
         if (_peerCooldowns.size() > FAILURE_MAP_MAX_SIZE ||

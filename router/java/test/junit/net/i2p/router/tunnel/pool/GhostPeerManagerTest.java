@@ -621,4 +621,40 @@ public class GhostPeerManagerTest {
         // negative input treated as zero
         assertEquals(0, GhostPeerManager.nextOffenses(-3, 500L, 61_000L, 60_000L));
     }
+
+    /**
+     * <p>The offense count another subsystem reads to scale its own penalty to a
+     * repeat offender: zero for an untracked peer and for a first mark, one after
+     * the second mark, two after the third.
+     */
+    @Test
+    public void testOffenseCountForRepeatPenalties() {
+        Hash peer = hash(7);
+        assertEquals(0, _mgr.getOffenseCount(peer));
+        _mgr.recordTimeout(peer);
+        assertEquals("a first mark carries no prior offenses", 0, _mgr.getOffenseCount(peer));
+        _mgr.recordTimeout(peer);
+        assertEquals(1, _mgr.getOffenseCount(peer));
+        _mgr.recordTimeout(peer);
+        assertEquals(2, _mgr.getOffenseCount(peer));
+        // a peer that has never timed out is not tracked at all
+        assertEquals(0, _mgr.getOffenseCount(hash(8)));
+        assertEquals(0, _mgr.getOffenseCount(null));
+    }
+
+    /**
+     * <p>A mark older than the decay window answers zero, the same decay
+     * {@code nextOffenses()} applies when it writes the mark: a peer that last
+     * timed out hours ago is not a repeat offender, and the first-hop escalation
+     * must not hold it out on stale history.
+     */
+    @Test
+    public void testOffenseCountDecaysWithTheMark() {
+        Hash peer = hash(9);
+        _mgr.recordTimeout(peer);
+        _mgr.recordTimeout(peer);
+        assertEquals(1, _mgr.getOffenseCount(peer));
+        when(_clock.now()).thenReturn(NOW + GhostPeerManager.OFFENSE_DECAY_MS);
+        assertEquals(0, _mgr.getOffenseCount(peer));
+    }
 }
