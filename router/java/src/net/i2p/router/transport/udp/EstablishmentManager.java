@@ -4531,27 +4531,10 @@ public class EstablishmentManager {
          * @param now the current time
          */
         private void doFailsafe(long now) {
-            for (Iterator<OutboundEstablishState> iter = _liveIntroductions.values().iterator(); iter.hasNext(); ) {
-                OutboundEstablishState state = iter.next();
-                if (state.getLifetime(now) > 2*MAX_OB_ESTABLISH_TIME.get()) {
-                    iter.remove();
-                    if (_log.shouldWarn()) {_log.warn("Failsafe removal of LiveIntroduction: " + state);}
-                }
-            }
-            for (Iterator<OutboundEstablishState> iter = _outboundByClaimedAddress.values().iterator(); iter.hasNext(); ) {
-                OutboundEstablishState state = iter.next();
-                if (state.getLifetime(now) > 2*MAX_OB_ESTABLISH_TIME.get()) {
-                    iter.remove();
-                    if (_log.shouldWarn()) {_log.warn("Failsafe removal of OutboundByClaimedAddress: " + state);}
-                }
-            }
-            for (Iterator<OutboundEstablishState> iter = _outboundByHash.values().iterator(); iter.hasNext(); ) {
-                OutboundEstablishState state = iter.next();
-                if (state.getLifetime(now) > 2*MAX_OB_ESTABLISH_TIME.get()) {
-                    iter.remove();
-                    if (_log.shouldWarn()) {_log.warn("Failsafe removal of OutboundByHash: " + state);}
-                }
-            }
+            long limit = 2 * MAX_OB_ESTABLISH_TIME.get();
+            dropStaleStates(_liveIntroductions, "introductions", now, limit);
+            dropStaleStates(_outboundByClaimedAddress, "claimed-address sessions", now, limit);
+            dropStaleStates(_outboundByHash, "hash-tracked sessions", now, limit);
             if (_inboundTokens != null) {
                 // SSU2 only
                 int count = 0;
@@ -4580,6 +4563,76 @@ public class EstablishmentManager {
                 _transport.getIntroManager().cleanup();
             }
         }
+
+        /**
+         * <p>How many peers one failsafe row names before it reports only the count.
+         */
+        private static final int NAMED_PEERS = 6;
+
+        /**
+         * <p>Drop the establishment states in one map that have outlived twice the
+         * establishment timeout, and report the sweep as one row.
+         * <p>One row per map per pass, not one per state: the sweep runs every
+         * {@link #FAILSAFE_INTERVAL}, and a live router removed 145 states in 117
+         * minutes with five or six of them sharing a timestamp, so the reader saw a
+         * burst of single-router warnings with nothing saying they were one pass, how
+         * many there were, or how stale they had got.
+         *
+         * @param states the map of establishment states to sweep
+         * @param what what the map holds, for the row
+         * @param now the current time
+         * @param limit the lifetime a state may reach before this sweep removes it
+         * @since 0.9.72+
+         */
+        private void dropStaleStates(Map<?, OutboundEstablishState> states, String what,
+                                     long now, long limit) {
+            int removed = 0;
+            long oldest = 0;
+            List<String> hashes = new ArrayList<String>(NAMED_PEERS);
+            for (Iterator<OutboundEstablishState> iter = states.values().iterator(); iter.hasNext(); ) {
+                OutboundEstablishState state = iter.next();
+                long lifetime = state.getLifetime(now);
+                if (lifetime <= limit) {continue;}
+                iter.remove();
+                removed++;
+                if (lifetime > oldest) {oldest = lifetime;}
+                if (hashes.size() < NAMED_PEERS) {
+                    RouterIdentity id = state.getRemoteIdentity();
+                    if (id != null)
+                        hashes.add('[' + id.getHash().toShortBase64() + ']');
+                }
+            }
+            if (removed == 0 || !_log.shouldWarn()) {return;}
+            _log.warn(failsafeRemovalRow(what, limit, removed, oldest, hashes));
+        }
+    }
+
+    /**
+     * <p>One failsafe sweep's row for one map: the event, the limit it applied, then
+     * how many states went, how stale the stalest was, and who they were.
+     * <p>Split out so the row can be pinned without a running transport.
+     *
+     * @param what what the swept map holds
+     * @param limitMs the lifetime a state may reach before the sweep removes it
+     * @param removed how many states the sweep removed, 1 or more
+     * @param oldestMs the lifetime of the stalest removed state
+     * @param hashes the peers, in the bracketed six-character form the console
+     *               linkifier parses, already capped at {@code NAMED_PEERS}
+     * @return the row, with one continuation line
+     * @since 0.9.72+
+     */
+    static String failsafeRemovalRow(String what, long limitMs, int removed, long oldestMs,
+                                     List<String> hashes) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("Failsafe removal of stalled ").append(what).
+           append(" -> No reply within ").append(DataHelper.formatDuration(limitMs)).
+           append("\n* States: ").append(removed).
+           append(" * Oldest: ").append(DataHelper.formatDuration(oldestMs));
+        if (!hashes.isEmpty()) {
+            buf.append(" * Peers:");
+            for (String hash : hashes) {buf.append(' ').append(hash);}
+        }
+        return buf.toString();
     }
 
     /**
