@@ -15133,6 +15133,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * estimate if that is higher — a peer whose confirmations take {@code n} ms
          * cannot have its retransmit ceiling parked below {@code n}, and neither can
          * a peer whose latency samples already produce an estimate of {@code n}.
+         * <p>The tail estimate is read over the longest closed window, not one
+         * minute. It is a maximum over the peer set, so one peer going deaf for one
+         * window moves it to the {@link PeerState#MAX_RTO_CEILING} cap: measured
+         * live, the floor dragged the ceiling 82,102 - 93,184 - 104,106 - 120,000 in
+         * four cycles and the rule then spent sixty cycles walking back down by its
+         * 1,000ms step, 1,822 moves in five hours. A peer that stays deaf still
+         * raises an hourly average; one that does not, no longer does.
          *
          * @param ctx the router context to read the RTT stats from
          * @return the floor in ms, 0 while neither stat has events
@@ -15140,7 +15147,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         @Override
         protected int rttFloor(RouterContext ctx) {
             return rtoCeilingFloorMs(getAdditionalStat(ctx, _statName),
-                                     getAdditionalStat(ctx, PeerState.STAT_WORST_RTO_ESTIMATE));
+                                     getAdditionalStatClosedWindow(ctx, PeerState.STAT_WORST_RTO_ESTIMATE));
         }
 
         protected int computeTarget(double observed) {
