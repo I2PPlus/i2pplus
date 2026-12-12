@@ -110,7 +110,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private boolean _invariantGapWarned;
     /** <p>The autotune settings read from the config. */
     private final AutotuneConfig _autotune;
-    /** <p>Transport worker thread params updated every 5s instead of the 15s cycle. */
+    /** <p>Transport worker thread params updated every {@link #FAST_CYCLE_MS}. */
     private final Set<TunableParam> _fastParams = new HashSet<TunableParam>();
     /** <p>Time of the last fast tuning pass. */
     private long _lastFastCycle;
@@ -121,6 +121,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * report converts a cycle count into a duration with it.
      */
     static final int SLOW_CYCLE_MS = 15 * 1000;
+    /**
+     * <p>The interval between passes for the params in {@link #_fastParams}, in ms.
+     * Named because the confirmation gates are counted in time and have to be
+     * converted into passes of the param's own cycle - see
+     * {@link #confirmCycles(long, long)}.
+     */
+    static final int FAST_CYCLE_MS = 5 * 1000;
     /** <p>Health from the most recent slow cycle, shared with fast-cycle params. */
     private SystemHealth _lastHealth;
 
@@ -1455,13 +1462,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _params.add(new MinConcurrentMsgsParam());
         InitRTOParam initRto = new InitRTOParam();
         _params.add(initRto);
-        _fastParams.add(initRto);
+        addFastParam(initRto);
         MinRTOParam minRto = new MinRTOParam();
         _params.add(minRto);
-        _fastParams.add(minRto);
+        addFastParam(minRto);
         UdpMaxRtoParam udpMaxRto = new UdpMaxRtoParam();
         _params.add(udpMaxRto);
-        _fastParams.add(udpMaxRto);
+        addFastParam(udpMaxRto);
         _params.add(new MaxSendWindowParam());
         _params.add(new PostRTOWindowParam());
         _params.add(new MaxDispatchAgeParam());
@@ -1471,20 +1478,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _params.add(new NTCPQueueCapacityParam());
         NtcpReaderThreadsParam ntcpReader = new NtcpReaderThreadsParam();
         _params.add(ntcpReader);
-        _fastParams.add(ntcpReader);
+        addFastParam(ntcpReader);
         NtcpSendFinisherThreadsParam ntcpFinisher = new NtcpSendFinisherThreadsParam();
         _params.add(ntcpFinisher);
-        _fastParams.add(ntcpFinisher);
+        addFastParam(ntcpFinisher);
         NtcpWriterThreadsParam ntcpWriter = new NtcpWriterThreadsParam();
         _params.add(ntcpWriter);
-        _fastParams.add(ntcpWriter);
+        addFastParam(ntcpWriter);
         _params.add(new NtcpEstablishTimeParam());
         _params.add(new ObEstablishTimeParam());
         _params.add(new RdnsPoolSizeParam());
         _params.add(new SendPoolCapacityParam());
         UDPHandlerThreadsParam udpHandler = new UDPHandlerThreadsParam();
         _params.add(udpHandler);
-        _fastParams.add(udpHandler);
+        addFastParam(udpHandler);
         _params.add(new SentMessagesCleanTimeParam());
         _params.add(new OutboundMsgExpirationParam());
 
@@ -1520,14 +1527,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Fast cycle: body-transfer backlog must grow the budget within ~5s,
         // not wait for the 15s slow tick — a 15s lag under concurrent downloads
         // pushes Senders into the browser body-stall window.
-        _fastParams.add(ioTransfer);
+        addFastParam(ioTransfer);
         _params.add(new I2PTunnelServerIOStallTimeoutParam());
         I2PTunnelClientRunnerMaxParam clientRunnerMax = new I2PTunnelClientRunnerMaxParam();
         _params.add(clientRunnerMax);
-        _fastParams.add(clientRunnerMax);
+        addFastParam(clientRunnerMax);
         I2PTunnelClientMaxConnectionsParam clientMaxConnections = new I2PTunnelClientMaxConnectionsParam();
         _params.add(clientMaxConnections);
-        _fastParams.add(clientMaxConnections);
+        addFastParam(clientMaxConnections);
         _params.add(new SocketConnectTimeoutParam());
         _params.add(new BuildHandlerThreadsParam());
 
@@ -1573,7 +1580,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Fast cycle: the initial window governs the first few RTTs of every
         // new connection, so it is worth reacting within 5s of a path change
         // rather than waiting out the 15s slow cycle.
-        _fastParams.add(initialWindowSize);
+        addFastParam(initialWindowSize);
         _params.add(new StreamingReceiveWorkersParam());
         _params.add(new MaxRetransmissionsParam());
         _params.add(new MaxResendDelayParam());
@@ -1587,7 +1594,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Fast cycle: a single fast stream's throughput is pinned to this
         // ceiling; climbing within 5s (not 15s) unlocks a fast pipe quickly
         // and lets memory/loss pressure pull a bad ceiling back down quickly.
-        _fastParams.add(maxWindowSize);
+        addFastParam(maxWindowSize);
         _params.add(new MinResendDelayParam());
         _params.add(new MinPacingRateParam());
         _params.add(new PassiveFlushDelayParam());
@@ -1739,21 +1746,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /** <p>Expire entries and reschedule the next check. */
     public void timeReached() {
-        schedule(5*1000L);
+        schedule(FAST_CYCLE_MS);
         long now = _context.clock().now();
-        // Fast cycle (5s): transport worker thread pools react to CPU saturation
-        // and idle-drain quickly. Everything else stays on the 15s cycle.
+        // Fast cycle: transport worker thread pools react to CPU saturation
+        // and idle-drain quickly. Everything else stays on the slow cycle.
         fastCycle(now);
         slowCycle(now);
     }
 
     /**
-     * <p>Fast 5s cycle: transport worker thread pools react to CPU saturation.
+     * <p>Put a parameter on the fast cycle.
+     * <p>The set is what the slow pass skips over, and the parameter's own cycle is
+     * what its confirmation gates are converted against - see
+     * {@link #confirmCycles(long, long)} - so both have to be told at once. Registering
+     * in the set alone leaves a fast parameter damped as if it ran on the slow cycle.
+     *
+     * @param param the parameter to retune every {@link #FAST_CYCLE_MS}
+     */
+    private void addFastParam(TunableParam param) {
+        _fastParams.add(param);
+        if (param instanceof BaseParam)
+            ((BaseParam) param).setCycleMs(FAST_CYCLE_MS);
+    }
+
+    /**
+     * <p>Fast cycle: transport worker thread pools react to CPU saturation.
      *
      * @param now current time in ms, compared with the last fast cycle
      */
     private void fastCycle(long now) {
-        if (now - _lastFastCycle >= 5000) {
+        if (now - _lastFastCycle >= FAST_CYCLE_MS) {
             _lastFastCycle = now;
             sampleStageCpu();
             for (TunableParam param : _fastParams) {
@@ -2983,10 +3005,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>How many cycles in a row a move opposite to the last one has to be asked
-     * for before it is applied.
+     * <p>How long a move opposite to the last one has to be asked for, in a row,
+     * before it is applied.
      *
-     * <p>Two, because one cycle of a stat is noise: the Tuner runs every
+     * <p>Two slow cycles, because one cycle of a stat is noise: the Tuner runs every
      * {@link #SLOW_CYCLE_MS}, and a param sitting on a branch boundary of its own
      * {@code computeTarget()} alternates direction on consecutive passes. Live
      * over one log rotation, {@code netdb.maxSearchTime} moved 44 times, 10 of
@@ -2994,12 +3016,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * {@code i2p.streaming.minPacingRate} 50 times with 4 such reversals - 374
      * param writes and 374 INFO lines in 17 minutes, each reversal also
      * rewriting autotune.config.
+     * <p>Held in time rather than passes, because the Tuner does not have one cycle:
+     * the params in {@link #_fastParams} run every {@link #FAST_CYCLE_MS}, so a gate
+     * counted in passes gave them a third of the damping these counts were calibrated
+     * on. {@code udp.peer.maxRTO} reversed direction 132 times in 5h20m on that
+     * cycle.
      */
-    static final int REVERSAL_CONFIRM_CYCLES = 2;
+    static final int REVERSAL_CONFIRM_MS = 2 * SLOW_CYCLE_MS;
 
     /**
-     * <p>How many cycles in a row a move that walks the param back over ground its
-     * last move just covered has to be asked for before it is applied.
+     * <p>How long a move that walks the param back over ground its last move just
+     * covered has to be asked for, in a row, before it is applied.
      * <p>One full stat window, because that is the shortest interval in which the
      * signal can be re-measured: the slow cycle runs every {@link #SLOW_CYCLE_MS}
      * while the fastest bucket a rule reads is {@link #STAT_PERIOD}, so four passes
@@ -3014,7 +3041,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * than one step, and 30% of consecutive writes went back the way the previous
      * one came.
      */
-    static final int UNDO_CONFIRM_CYCLES = (int) (STAT_PERIOD / SLOW_CYCLE_MS);
+    static final int UNDO_CONFIRM_MS = (int) STAT_PERIOD;
 
     /**
      * <p>Sentinel for a parameter that has not applied a move yet, so there is no
@@ -3025,9 +3052,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int NO_PREVIOUS_MOVE = Integer.MIN_VALUE;
 
     /**
+     * <p>Pure decision: how many passes of one parameter's tuning cycle a
+     * confirmation window spans.
+     * <p>The confirmation windows are held in time and the Tuner runs on two cycles,
+     * so each parameter's gate has to be counted in its own passes: two slow cycles
+     * is two passes for a param on {@link #SLOW_CYCLE_MS} and six for one on
+     * {@link #FAST_CYCLE_MS}. Rounded up, so a window shorter than one pass still
+     * costs a pass, and a window that is not a whole multiple of the cycle is never
+     * under-counted.
+     *
+     * @param confirmMs the confirmation window in ms, 0 or more
+     * @param cycleMs the parameter's tuning cycle in ms, 0 or less answers one pass
+     * @return the passes in a row the parameter must be held for, at least one
+     * @since 0.9.72+
+     */
+    static int confirmCycles(long confirmMs, long cycleMs) {
+        if (cycleMs <= 0) {return 1;}
+        return (int) Math.max(1L, (confirmMs + cycleMs - 1) / cycleMs);
+    }
+
+    /**
      * <p>Decide whether this cycle's target may be applied, or whether the param
      * is held where it is because the move reverses the last one and has not
-     * been asked for often enough to be believed.
+     * been asked for long enough to be believed.
      * <p>A move in the direction the param already moved, and a rollback toward
      * the factory default while the stat has turned against that divergence,
      * are never held: a trend still moves every cycle and the recovery path
@@ -3048,18 +3095,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *                 turned against, which is never held
      * @param undoesLastMove true when the target falls inside the span the last
      *                       applied move covered, which needs the longer
-     *                       confirmation, see {@link #UNDO_CONFIRM_CYCLES}
+     *                       confirmation, see {@link #UNDO_CONFIRM_MS}
+     * @param cycleMs the param's own tuning cycle, converted to passes by
+     *                {@link #confirmCycles(long, long)}
      * @return the value to apply, or {@code current} to leave the param where
      *         it is
      * @since 0.9.72+
      */
     static int confirmReversal(int current, int target, int lastDir, int heldCycles,
-                               boolean recovery, boolean undoesLastMove) {
+                               boolean recovery, boolean undoesLastMove, long cycleMs) {
         if (target == current) {return current;}
         if (recovery || lastDir == 0) {return target;}
         int dir = target > current ? 1 : -1;
         if (dir == lastDir) {return target;}
-        int needed = undoesLastMove ? UNDO_CONFIRM_CYCLES : REVERSAL_CONFIRM_CYCLES;
+        int needed = confirmCycles(undoesLastMove ? UNDO_CONFIRM_MS : REVERSAL_CONFIRM_MS,
+                                   cycleMs);
         return heldCycles + 1 >= needed ? target : current;
     }
 
@@ -3659,6 +3709,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private int _reversalCycles;
+
+        /**
+         * <p>How often this parameter is retuned, in ms.
+         * <p>The Tuner runs two cycles, and the confirmation gates are held in time,
+         * so a parameter has to know which cycle it runs on to convert a gate into
+         * the right number of passes. Set by {@link Tuner#addFastParam(TunableParam)};
+         * everything not registered there runs on the slow cycle.
+         *
+         * @since 0.9.72+
+         */
+        private long _cycleMs = SLOW_CYCLE_MS;
 
         /**
          * <p>The stat window this parameter last acted on, as that window's close
@@ -5420,9 +5481,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     target = Math.min(target, current + fastStep);
             }
             boolean undoes = undoesMove(current, target, _preMoveValue);
-            int needed = undoes ? UNDO_CONFIRM_CYCLES : REVERSAL_CONFIRM_CYCLES;
+            long cycleMs = cycleLengthMs();
+            int needed = confirmCycles(undoes ? UNDO_CONFIRM_MS : REVERSAL_CONFIRM_MS, cycleMs);
             target = confirmReversal(current, target, _lastMoveDir, _reversalCycles, recovery,
-                                     undoes);
+                                     undoes, cycleMs);
             if (target == current) {
                 // Held. Count the cycle so a reversal that persists still lands, and
                 // say nothing: a move that was not made has no reason line to report.
@@ -5472,11 +5534,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Record the cycle this parameter runs on.
+         *
+         * @param cycleMs the interval between this parameter's tuning passes, in ms
+         */
+        void setCycleMs(long cycleMs) {
+            _cycleMs = cycleMs;
+        }
+
+        /**
+         * <p>How often this parameter is retuned.
+         *
+         * @return the tuning cycle in ms, {@link Tuner#FAST_CYCLE_MS} for a parameter
+         *         on the fast set and {@link Tuner#SLOW_CYCLE_MS} for every other one
+         * @since 0.9.72+
+         */
+        long cycleLengthMs() {
+            return _cycleMs;
+        }
+
+        /**
          * <p>Counts a step taken on a stat window this parameter had already acted
          * on.
-         * <p>The tuning cycle runs every {@link Tuner#SLOW_CYCLE_MS} while the
-         * shortest bucket a rule reads is a minute, so one closed window is what a
-         * step should cost. A step taken before the window closes is taken on a
+         * <p>The shortest bucket a rule reads is a minute, so one closed window is
+         * what a step should cost. A step taken before the window closes is taken on a
          * reading this parameter already used: on a live router every 1-minute
          * window was consumed about four times, which is how a range of a handful
          * of steps saturates inside a minute and stays there. This counts those

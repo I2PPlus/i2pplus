@@ -10,8 +10,8 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * <p>Tests the dead-band {@link Tuner#confirmReversal(int, int, int, int, boolean)}
- * now sits in front of every param's value change.
+ * <p>Tests the dead-band {@link Tuner#confirmReversal} now sits in front of every
+ * param's value change.
  *
  * <p>A param's {@code computeTarget()} compares one observed stat against one
  * threshold, so a stat that hovers on that threshold sends the param one step
@@ -37,6 +37,12 @@ import org.junit.Test;
  */
 public class TunerReversalConfirmTest {
 
+    /** <p>Cycle length the replayed live sequences were produced on. */
+    private static final long SLOW = Tuner.SLOW_CYCLE_MS;
+
+    /** <p>Cycle length the transport worker params are retuned on. */
+    private static final long FAST = Tuner.FAST_CYCLE_MS;
+
     /**
      * <p>The reversal-confirmation cases. Every case calls the static decision, so
      * the instance holds no state and needs no router or param.
@@ -44,10 +50,11 @@ public class TunerReversalConfirmTest {
     public TunerReversalConfirmTest() {
     }
 
-    /** <p>One cycle of a stat is noise, so a reversal has to survive two. */
+    /** <p>One cycle of a stat is noise, so a reversal has to survive two of them. */
     @Test
     public void reversalNeedsTwoCycles() {
-        assertEquals(2, Tuner.REVERSAL_CONFIRM_CYCLES);
+        assertEquals(2 * Tuner.SLOW_CYCLE_MS, Tuner.REVERSAL_CONFIRM_MS);
+        assertEquals(2, Tuner.confirmCycles(Tuner.REVERSAL_CONFIRM_MS, Tuner.SLOW_CYCLE_MS));
     }
 
     /**
@@ -58,15 +65,47 @@ public class TunerReversalConfirmTest {
      */
     @Test
     public void undoNeedsAWholeWindow() {
-        assertEquals(4, Tuner.UNDO_CONFIRM_CYCLES);
-        assertEquals(4, Tuner.STAT_PERIOD / Tuner.SLOW_CYCLE_MS);
+        assertEquals(Tuner.STAT_PERIOD, Tuner.UNDO_CONFIRM_MS);
+        assertEquals(4, Tuner.confirmCycles(Tuner.UNDO_CONFIRM_MS, Tuner.SLOW_CYCLE_MS));
+    }
+
+    /**
+     * <p>The windows are held in time because the Tuner does not run one cycle: the
+     * transport worker params are retuned every {@code FAST_CYCLE_MS}, and a
+     * gate counted in fixed passes gave them a third of the damping the counts were
+     * calibrated on. {@code udp.peer.maxRTO} reversed direction 132 times in 5h20m
+     * on that cycle, 1,822 writes in all.
+     * <p>Same wall clock, three times the passes, and a window that is not a whole
+     * multiple of the cycle is never under-counted.
+     */
+    @Test
+    public void fastCycleGetsTheSameWallClock() {
+        assertEquals(6, Tuner.confirmCycles(Tuner.REVERSAL_CONFIRM_MS, FAST));
+        assertEquals(12, Tuner.confirmCycles(Tuner.UNDO_CONFIRM_MS, FAST));
+        // a fresh reversal is held for five fast passes and lands on the sixth
+        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 4, false, false, FAST));
+        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 5, false, false, FAST));
+        // an undo outlives the whole fast-cycle window of the same stat
+        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 10, false, true, FAST));
+        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 11, false, true, FAST));
+    }
+
+    /** <p>A window shorter than one pass still costs a pass, and no cycle costs one. */
+    @Test
+    public void confirmCyclesNeverRoundsBelowOne() {
+        assertEquals(1, Tuner.confirmCycles(1, Tuner.SLOW_CYCLE_MS));
+        assertEquals(1, Tuner.confirmCycles(0, Tuner.SLOW_CYCLE_MS));
+        assertEquals(1, Tuner.confirmCycles(Tuner.REVERSAL_CONFIRM_MS, 0));
+        assertEquals(1, Tuner.confirmCycles(Tuner.REVERSAL_CONFIRM_MS, -1));
+        // 45s over a 10s cycle is five passes, not four
+        assertEquals(5, Tuner.confirmCycles(45 * 1000, 10 * 1000));
     }
 
     /** <p>A param that has not moved yet is never held - startup is not a reversal. */
     @Test
     public void firstMoveIsNeverHeld() {
-        assertEquals(11, Tuner.confirmReversal(10, 11, 0, 0, false, false));
-        assertEquals(9, Tuner.confirmReversal(10, 9, 0, 0, false, false));
+        assertEquals(11, Tuner.confirmReversal(10, 11, 0, 0, false, false, SLOW));
+        assertEquals(9, Tuner.confirmReversal(10, 9, 0, 0, false, false, SLOW));
     }
 
     /**
@@ -75,9 +114,9 @@ public class TunerReversalConfirmTest {
      */
     @Test
     public void trendMovesEveryCycle() {
-        assertEquals(9, Tuner.confirmReversal(10, 9, -1, 0, false, true));
-        assertEquals(9, Tuner.confirmReversal(10, 9, -1, 5, false, true));
-        assertEquals(11, Tuner.confirmReversal(10, 11, 1, 0, false, true));
+        assertEquals(9, Tuner.confirmReversal(10, 9, -1, 0, false, true, SLOW));
+        assertEquals(9, Tuner.confirmReversal(10, 9, -1, 5, false, true, SLOW));
+        assertEquals(11, Tuner.confirmReversal(10, 11, 1, 0, false, true, SLOW));
     }
 
     /**
@@ -87,15 +126,15 @@ public class TunerReversalConfirmTest {
      */
     @Test
     public void freshReversalIsHeld() {
-        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 0, false, false));
-        assertEquals(10, Tuner.confirmReversal(10, 9, 1, 0, false, false));
+        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 0, false, false, SLOW));
+        assertEquals(10, Tuner.confirmReversal(10, 9, 1, 0, false, false, SLOW));
     }
 
     /** <p>A reversal that persists is applied on the confirming cycle. */
     @Test
     public void sustainedReversalLands() {
-        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 1, false, false));
-        assertEquals(9, Tuner.confirmReversal(10, 9, 1, 1, false, false));
+        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 1, false, false, SLOW));
+        assertEquals(9, Tuner.confirmReversal(10, 9, 1, 1, false, false, SLOW));
     }
 
     /**
@@ -108,9 +147,9 @@ public class TunerReversalConfirmTest {
      */
     @Test
     public void sustainedUndoIsHeldPastTwoCycles() {
-        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 1, false, true));
-        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 2, false, true));
-        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 3, false, true));
+        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 1, false, true, SLOW));
+        assertEquals(10, Tuner.confirmReversal(10, 11, -1, 2, false, true, SLOW));
+        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 3, false, true, SLOW));
     }
 
     /**
@@ -120,7 +159,7 @@ public class TunerReversalConfirmTest {
      */
     @Test
     public void reversalPastTheLastMoveIsNotAnUndo() {
-        assertEquals(12, Tuner.confirmReversal(10, 12, -1, 1, false, false));
+        assertEquals(12, Tuner.confirmReversal(10, 12, -1, 1, false, false, SLOW));
     }
 
     /**
@@ -130,15 +169,15 @@ public class TunerReversalConfirmTest {
      */
     @Test
     public void recoveryIsNeverHeld() {
-        assertEquals(9, Tuner.confirmReversal(10, 9, 1, 0, true, true));
-        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 0, true, true));
+        assertEquals(9, Tuner.confirmReversal(10, 9, 1, 0, true, true, SLOW));
+        assertEquals(11, Tuner.confirmReversal(10, 11, -1, 0, true, true, SLOW));
     }
 
     /** <p>A converged cycle is not a move and is never rewritten. */
     @Test
     public void convergedCycleChangesNothing() {
-        assertEquals(10, Tuner.confirmReversal(10, 10, 1, 0, false, true));
-        assertEquals(10, Tuner.confirmReversal(10, 10, -1, 3, true, true));
+        assertEquals(10, Tuner.confirmReversal(10, 10, 1, 0, false, true, SLOW));
+        assertEquals(10, Tuner.confirmReversal(10, 10, -1, 3, true, true, SLOW));
     }
 
     /**
@@ -232,7 +271,7 @@ public class TunerReversalConfirmTest {
             int next = noDeadBand ? target
                                   : Tuner.confirmReversal(current, target, lastDir, held, false,
                                                           Tuner.undoesMove(current, target,
-                                                                           preMove));
+                                                                           preMove), SLOW);
             if (next == current) {
                 held++;
             } else {
