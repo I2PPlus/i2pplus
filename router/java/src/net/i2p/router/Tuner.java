@@ -383,6 +383,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         return Double.NaN;
     }
 
+    /**
+     * <p>Pure decision: the rate whose close time identifies a stat's current reading.
+     * <p>Prefer the window the tuning rules read, so the stamp advances exactly when
+     * the figure a decision used can change. A stat registered without that window
+     * has no such rate - {@code udp.sendConfirmTime} carries one minute, ten minutes
+     * and an hour - and asking a {@link RateStat} for a period nobody registered
+     * answers null, which every caller reads as "no stamp" and treats as a fresh
+     * reading. Measured live, the window-reuse counter stayed at zero for five hours
+     * on a router that moved its parameters 10,639 times, because the helper asked
+     * for a five-minute rate the stat never had.
+     * <p>Failing that, take the shortest window the stat does carry: that is how
+     * often a new reading can appear, which is the same question.
+     *
+     * @param rs the stat to choose from, or null when the name was never registered
+     * @return the rate to read a close time from, or null when there is none to read
+     * @since 0.9.72+
+     */
+    static Rate statPeriodRate(RateStat rs) {
+        if (rs == null) {return null;}
+        Rate rate = rs.getRate(STAT_PERIOD);
+        if (rate != null) {return rate;}
+        long[] periods = rs.getPeriods();
+        if (periods == null || periods.length == 0) {return null;}
+        long shortest = Long.MAX_VALUE;
+        for (long period : periods) {
+            if (period > 0 && period < shortest) {shortest = period;}
+        }
+        return shortest == Long.MAX_VALUE ? null : rs.getRate(shortest);
+    }
+
     /** <p>Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
     static final String STAGE_STAT_PREFIX = "tuner.stageCpu.";
 
@@ -4380,9 +4410,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.71+
          */
         protected double getStatPeriodStamp(RouterContext ctx, String statName) {
-            RateStat rs = ctx.statManager().getRate(statName);
-            if (rs == null) return Double.NaN;
-            Rate rate = rs.getRate(RateConstants.FIVE_MINUTES);
+            Rate rate = statPeriodRate(ctx.statManager().getRate(statName));
             if (rate == null) return Double.NaN;
             return rate.getLastCoalesceNow();
         }
