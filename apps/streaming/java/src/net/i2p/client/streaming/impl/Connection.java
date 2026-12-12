@@ -1029,6 +1029,19 @@ class Connection {
      *  @since 0.9.71+ */
     static final String ERR_RETRANSMIT_LIMIT = "Connection failed: Retransmission limit reached";
 
+    /**
+     * <p>Accurate error set when the peer answered nothing at all for the whole
+     * inactivity window. This is not {@link #ERR_RETRANSMIT_LIMIT}: the
+     * retransmit budget was never spent, the peer simply stopped answering, and
+     * the application reads the difference through
+     * {@link #getConnectionError()} - a client that sees "retransmission limit"
+     * retries the path, one that sees an unresponsive peer retries the
+     * destination.
+     *
+     * @since 0.9.72+
+     */
+    static final String ERR_PEER_SILENT = "Connection failed: Peer silent for the full inactivity window";
+
     /** <p>Accurate error set when the remote closes an outbound connection before it was established.
      *  @since 0.9.71+ */
     static final String ERR_CONNECTION_REFUSED = "Connection failed: Closed by remote before establishment";
@@ -6547,6 +6560,7 @@ class Connection {
         String rv = cause != null && !cause.isEmpty() ? cause : error;
         if (rv == null || rv.isEmpty()) {return "No cause recorded on the connection";}
         if (ERR_RETRANSMIT_LIMIT.equals(rv)) {return "Retransmission limit reached";}
+        if (ERR_PEER_SILENT.equals(rv)) {return "Peer silent for the full inactivity window";}
         if (ERR_SYN_NOT_ACKNOWLEDGED.equals(rv)) {return "SYN not acknowledged";}
         if (ERR_NO_LEASESET.equals(rv)) {return "No LeaseSet for the destination";}
         if (ERR_CONNECTION_REFUSED.equals(rv)) {return "Closed by remote before establishment";}
@@ -7212,9 +7226,12 @@ class Connection {
 
             // Liveness backstop and retransmit-stall detection
             boolean stallDetected = checkRetransmitStall();
-            boolean backstopDisconnect = checkLivenessBackstop();
-            if (backstopDisconnect) {
-                if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
+            String backstopCause = checkLivenessBackstop();
+            if (backstopCause != null) {
+                // The backstop names which of its two conditions closed the stream -
+                // a spent retransmit budget or a peer that answered nothing - so the
+                // application and the disconnect row are told what actually happened.
+                if (_connectionError == null) {setConnectionError(backstopCause);}
                 recordPathFailure();
                 disconnect(false);
                 return;
@@ -7757,17 +7774,24 @@ synchronized boolean checkRetransmitStall() {
          * also past its wall-clock budget, forces a disconnect. A send-side stall
          * alone does not close the connection - see {@link #sendStallIsFatal(long,
          * long, long, long, int)}.
+         * <p>The answer is the cause, not just a yes: the two conditions are
+         * different failures and the caller records whichever one fired, so the
+         * application is not told a retransmit budget ran out when the peer simply
+         * stopped answering.
          *
-         * @return true if a liveness backstop disconnect should be triggered
-         * @since 0.9.71+
+         * @return the error to record for the backstop that fired - {@link
+         *         #ERR_RETRANSMIT_LIMIT} when the packet's wall-clock budget ran
+         *         out, {@link #ERR_PEER_SILENT} when the silence window did - or
+         *         null if no backstop fired
+         * @since 0.9.71+ (the cause, rather than a flag, since 0.9.72+)
          */
-        boolean checkLivenessBackstop() {
+        String checkLivenessBackstop() {
             TreeMap<Long, PacketLocal> ob;
             Map.Entry<Long, PacketLocal> first;
             synchronized (_outboundPacketsLock) {
                 ob = _outboundPackets;
                 first = ob == null ? null : ob.firstEntry();
-                if (first == null) return false;
+                if (first == null) return null;
             }
             long now = _context.clock().now();
             long createdOn = first.getValue().getCreatedOn();
@@ -7792,7 +7816,7 @@ synchronized boolean checkRetransmitStall() {
                     _log.warnThrottled("connStalled-" + tag,
                                        stallForcingRow(getRemotePeerString(), now - anchor,
                                                        now - createdOn));
-                    return true;
+                    return ERR_RETRANSMIT_LIMIT;
                 }
                 // The peer answered inside the inactivity window, so the session is
                 // not dead yet and this stream is left to retransmit. The row is what
@@ -7809,9 +7833,9 @@ synchronized boolean checkRetransmitStall() {
                 _log.warnThrottled("connPeerSilent-" + tag,
                                    peerSilentRow(getRemotePeerString(),
                                                  now - _lastReceivedOn, inactivityWindow));
-                return true;
+                return ERR_PEER_SILENT;
             }
-            return false;
+            return null;
         }
 
     }

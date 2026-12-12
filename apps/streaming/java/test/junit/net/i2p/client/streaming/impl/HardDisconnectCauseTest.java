@@ -43,12 +43,31 @@ public class HardDisconnectCauseTest {
     public void theRecordedErrorIsTheReason() {
         assertEquals("Retransmission limit reached",
                      Connection.hardDisconnectCause(null, Connection.ERR_RETRANSMIT_LIMIT));
+        assertEquals("Peer silent for the full inactivity window",
+                     Connection.hardDisconnectCause(null, Connection.ERR_PEER_SILENT));
         assertEquals("SYN not acknowledged",
                      Connection.hardDisconnectCause(null, Connection.ERR_SYN_NOT_ACKNOWLEDGED));
         assertEquals("Closed by remote before establishment",
                      Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_REFUSED));
         assertEquals("Timed out while connecting",
                      Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_TIMED_OUT));
+    }
+
+    /**
+     * <p>The two liveness backstops are different failures and say different things.
+     * A stream whose retransmit budget ran out says the path is slow; one whose peer
+     * answered nothing for the whole inactivity window says the destination is not
+     * answering, and a client that is told "retransmission limit" for the second one
+     * retries a path that was never the problem.
+     */
+    @Test
+    public void theTwoBackstopsNameDifferentCauses() {
+        String stall = Connection.hardDisconnectCause(null, Connection.ERR_RETRANSMIT_LIMIT);
+        String silent = Connection.hardDisconnectCause(null, Connection.ERR_PEER_SILENT);
+        assertFalse(stall + " == " + silent, stall.equals(silent));
+        assertTrue(silent, silent.contains("inactivity window"));
+        assertFalse("the silence cause must not claim a budget: " + silent,
+                    silent.toLowerCase().contains("retransmission"));
     }
 
     /**
@@ -67,7 +86,7 @@ public class HardDisconnectCauseTest {
     }
 
     /**
-     * <p>A reason that is not one of the four constants passes through unchanged -
+     * <p>A reason that is not one of the mapped constants passes through unchanged -
      * the message-status paths record an {@code I2PSocketException} message, whose
      * words are already the finding.
      */
@@ -86,6 +105,7 @@ public class HardDisconnectCauseTest {
     public void noMappedReasonRestatesTheSubject() {
         String[] mapped = {
             Connection.hardDisconnectCause(null, Connection.ERR_RETRANSMIT_LIMIT),
+            Connection.hardDisconnectCause(null, Connection.ERR_PEER_SILENT),
             Connection.hardDisconnectCause(null, Connection.ERR_SYN_NOT_ACKNOWLEDGED),
             Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_REFUSED),
             Connection.hardDisconnectCause(null, Connection.ERR_CONNECTION_TIMED_OUT),
