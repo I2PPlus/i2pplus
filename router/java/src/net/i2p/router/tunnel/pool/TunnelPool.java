@@ -2375,14 +2375,11 @@ public class TunnelPool {
             _context.statManager().addRateData(ZOMBIE_STAT_RECOVERING, recovering);
         }
         if (lost == null) {return;}
-        // Attribute every lost session, then name one transport on the warning so
-        // the split is readable in the log without consulting the stats page. The
-        // warning is throttled to one per interval, so a single sample is all that
-        // can be shown; the per-exclusion rate stats carry the full picture.
-        String sample = null;
+        // Attribute every lost session to a transport and a cause. The warning below
+        // is throttled to one per interval and names a single sample; the per-
+        // exclusion rate stats carry the full picture.
         long walkTime = _context.clock().now();
         for (TunnelInfo t : lost) {
-            if (sample == null) {sample = localHopTransportBucket(t);}
             // Once per loss episode, not once per health walk - see
             // _zombieLossCredited. The warning below still reports each pass's
             // exclusions, because that figure is a snapshot of the pool.
@@ -2398,10 +2395,64 @@ public class TunnelPool {
         long now = _context.clock().now();
         if (!_log.shouldInfo() || now < _nextZombieLog) {return;}
         _nextZombieLog = now + ZOMBIE_LOG_INTERVAL_MS;
-        _log.info(toString() + " -> Health drops tunnels"
-                  + "\n* Reason: no session to the local hop"
-                  + " * Tunnels excluded: " + excluded + " of " + (kept + excluded)
-                  + " * Transport: " + sample);
+        // The sample is one of the tunnels this count actually held out, so the hop,
+        // the transport and the age on the last line describe the finding rather than
+        // any tunnel that merely had a session go away.
+        TunnelInfo sample = null;
+        for (TunnelInfo t : lost) {
+            if (!inLostSessionGrace(t.getLocalHopMissingSince(), now, LOST_SESSION_GRACE_MS)) {
+                sample = t;
+                break;
+            }
+        }
+        if (sample == null) {sample = lost.get(0);}
+        Hash sampleHop = localHop(sample);
+        StringBuilder buf = new StringBuilder(toString());
+        buf.append(' ').append(zombieCountLabel(stat)).append(" -> No session to the local hop");
+        // Nothing here removes a tunnel: the count stops reporting it, which is what
+        // lets the pool decide to build a replacement. "Drops" claimed a removal that
+        // never happened, and "excluded: 1 of 11" divided by a total that had already
+        // dropped the failed, untested, soft-degraded and backlogged tunnels, so the
+        // denominator was neither the pool nor the count.
+        buf.append("\n* Tunnels held out: ").append(excluded)
+           .append(" * Reconnecting: ").append(recovering)
+           .append(" * Counted: ").append(kept);
+        buf.append("\n* Local hop: ");
+        if (sampleHop != null) {
+            buf.append('[').append(sampleHop.toBase64().substring(0, 6)).append(']');
+        } else {
+            buf.append("not assigned");
+        }
+        buf.append(" * Transport: ").append(localHopTransportBucket(sample));
+        long missingSince = sample.getLocalHopMissingSince();
+        if (missingSince > 0) {
+            buf.append(" * Session gone: ").append(DataHelper.formatDuration(now - missingSince));
+        }
+        _log.info(buf.toString());
+    }
+
+    /**
+     * <p>Which health count a zombie report came from, in the words a log reader can
+     * grep.
+     * <p>The two counts - {@link #getHealthyTunnelCount()} and
+     * {@link #getUsableTunnelCount()} - filter differently and both report the same
+     * exclusion, so a row that named neither was the same text for two different
+     * findings, and the pair could not be told apart even though the stats behind them
+     * are separate.
+     *
+     * @param stat one of {@link #ZOMBIE_STAT_HEALTHY} or {@link #ZOMBIE_STAT_USABLE}
+     * @return "healthy count" or "usable count"; an unknown stat reads as "health
+     *         count" rather than naming a filter it did not use
+     * @since 0.9.72+
+     */
+    static String zombieCountLabel(String stat) {
+        if (ZOMBIE_STAT_HEALTHY.equals(stat)) {
+            return "healthy count";
+        }
+        if (ZOMBIE_STAT_USABLE.equals(stat)) {
+            return "usable count";
+        }
+        return "health count";
     }
 
     /**
