@@ -1114,9 +1114,17 @@ public class Banlist {
      */
     static String banCauseWords(String reason) {
         if (reason == null || reason.isEmpty()) {return "No cause recorded";}
-        String s = reason.replaceAll("\\s+", " ").trim();
+        String s = WHITESPACE_RUN.matcher(reason).replaceAll(" ").trim();
         return s.isEmpty() ? "No cause recorded" : s;
     }
+
+    /**
+     * <p>One run of whitespace, for normalizing a stored cause onto a single line.
+     * Static because {@link String#replaceAll} compiles its pattern on every call,
+     * and this path runs for every ban record written and every tally row - about
+     * four calls a second on a busy router.
+     */
+    private static final Pattern WHITESPACE_RUN = Pattern.compile("\\s+");
 
     /**
      * <p>The two version-floor bans under one name. {@code LU Router (0.9.68)} is
