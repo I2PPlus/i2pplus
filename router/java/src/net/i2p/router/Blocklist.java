@@ -78,18 +78,50 @@ public class Blocklist {
     private final RouterContext _context;
     /** <p>Records why routers were banned. */
     private final BanLogger _banLogger;
-    /** <p>Blocked network ranges as packed longs. */
-    private long[] _blocklist;
-    /** <p>Entries held in the blocklist. */
-    private volatile int _blocklistSize;
-    /** <p>Blocked country ranges as packed longs. */
-    private long[] _countryBlocklist;
-    /** <p>Entries held in the country blocklist. */
-    private int _countryBlocklistSize;
-    /** <p>Known Tor exit ranges as packed longs. */
-    private long[] _torBlocklist;
-    /** <p>Entries held in the Tor blocklist. */
-    private volatile int _torBlocklistSize;
+    /**
+     * <p>One sorted range list together with how many entries of it are filled,
+     * published as a single immutable pair.
+     * <p>The array and its count used to be separate fields, written under three
+     * different monitors and, for the permanent list, read with no monitor at all.
+     * The count is the only bound the binary search has - it never tests the array's
+     * length - so a reader that paired one reload's count with the previous reload's
+     * array walked off the end of it, an ArrayIndexOutOfBoundsException on whichever
+     * transport thread asked, and the opposite pairing searched the wrong region and
+     * missed a ban. One reference and one volatile read leaves no half to see.
+     * <p>Package-visible, with the search that takes it, so the pairing can be
+     * tested without a running router.
+     *
+     * @since 0.9.72+
+     */
+    static final class Ranges {
+
+        /** <p>The packed ranges, sorted, at least {@link #_size} of them filled. */
+        final long[] _data;
+
+        /** <p>Entries filled at the start of {@link #_data}. */
+        final int _size;
+
+        /**
+         * <p>Publish one reload's ranges.
+         *
+         * @param data the packed ranges, sorted and de-overlapped
+         * @param size how many entries at the start of data are filled
+         */
+        Ranges(long[] data, int size) {
+            _data = data;
+            _size = size;
+        }
+    }
+
+    /** <p>An empty range list - what all three lists start at, and what {@link #disable()} leaves. */
+    private static final Ranges NO_RANGES = new Ranges(new long[0], 0);
+
+    /** <p>Blocked network ranges as packed longs, with their count. */
+    private volatile Ranges _blocklist = NO_RANGES;
+    /** <p>Blocked country ranges as packed longs, with their count. */
+    private volatile Ranges _countryBlocklist = NO_RANGES;
+    /** <p>Known Tor exit ranges as packed longs, with their count. */
+    private volatile Ranges _torBlocklist = NO_RANGES;
     /** <p>Lock guarding the blocklist arrays. */
     private final Object _lock = new Object();
     /** <p>Entry held open while writing a range across lines. */
@@ -486,11 +518,13 @@ public class Blocklist {
 
         public void runJob() {
             synchronized (_lock) {
-                _blocklist = allocate(_files);
-                if (_blocklist == null) {return;}
-                int ccount = process();
+                long[] blocks = allocate(_files);
+                if (blocks == null) {return;}
+                int ccount = process(blocks);
                 if (ccount <= 0) {disable(); return;}
-                _blocklistSize = merge(_blocklist, ccount);
+                // One reference, one volatile write - the array and its count reach
+                // the readers as the pair they were built as.
+                _blocklist = new Ranges(blocks, merge(blocks, ccount));
                 // we're done with _peerBlocklist, but leave it in case we need it for a later readin
             }
             new VersionNotifier(_files); // schedules itself
@@ -499,9 +533,11 @@ public class Blocklist {
         /**
          * <p>Reads the blocklist files and counts the entries.
          *
+         * @param blocks the array to read the permanent ranges into, sized by
+         *               {@link #allocate(List)} for {@link #_files}
          * @return the number of entries read
          */
-        private int process() {
+        private int process(long[] blocks) {
             int count = 0;
             int torCount = 0;
             long[] torArr = null;
@@ -514,7 +550,7 @@ public class Blocklist {
                             }
                             torCount = readBlocklistFile(blf, torArr, torCount);
                         } else {
-                            count = readBlocklistFile(blf, _blocklist, count);
+                            count = readBlocklistFile(blf, blocks, count);
                         }
                     }
                 } catch (OutOfMemoryError oom) {
@@ -523,8 +559,8 @@ public class Blocklist {
                     return 0;
                 }
             if (torCount > 0) {
-                _torBlocklistSize = merge(torArr, torCount);
-                _torBlocklist = torArr;
+                int size = merge(torArr, torCount);
+                _torBlocklist = new Ranges(torArr, size);
             }
             for (Hash peer : _peerBlocklist.keySet()) {
                 String comment = _peerBlocklist.get(peer);
@@ -624,8 +660,7 @@ public class Blocklist {
             }
         }
         count = merge(cb, count);
-        _countryBlocklistSize = count;
-        _countryBlocklist = cb;
+        _countryBlocklist = new Ranges(cb, count);
     }
 
     /**
@@ -634,8 +669,7 @@ public class Blocklist {
     public void disable() {
         // hmm better block out any checks in process
         synchronized (_lock) {
-            _blocklistSize = 0;
-            _blocklist = null;
+            _blocklist = NO_RANGES;
         }
     }
 
@@ -1257,9 +1291,9 @@ public class Blocklist {
      */
     private synchronized boolean isBlocklisted(int ip) {
         if (isOnSingleList(ip)) {return true;}
-        if (_countryBlocklist != null && isPermanentlyBlocklisted(ip, _countryBlocklist, _countryBlocklistSize)) {return true;}
+        if (isPermanentlyBlocklisted(ip, _countryBlocklist)) {return true;}
         if (isPermanentlyBlocklisted(ip)) {return true;}
-        return _torBlocklist != null && isPermanentlyBlocklisted(ip, _torBlocklist, _torBlocklistSize);
+        return isPermanentlyBlocklisted(ip, _torBlocklist);
     }
 
     /**
@@ -1271,7 +1305,20 @@ public class Blocklist {
      * @since 0.9.45 split out from above, public since 0.9.48 for console
      */
     public boolean isPermanentlyBlocklisted(int ip) {
-        return isPermanentlyBlocklisted(ip, _blocklist, _blocklistSize);
+        return isPermanentlyBlocklisted(ip, _blocklist);
+    }
+
+    /**
+     * <p>Binary-search one published range list. Reading the array and its count
+     * from one snapshot is what keeps the search inside the array it was sized for.
+     *
+     * @param ip the IPv4 address packed into an int, network byte order
+     * @param ranges the ranges to search, empty if the list is disabled
+     * @return whether the address is in one of the ranges
+     * @since 0.9.72+
+     */
+    static boolean isPermanentlyBlocklisted(int ip, Ranges ranges) {
+        return isPermanentlyBlocklisted(ip, ranges._data, ranges._size);
     }
 
     /**
@@ -1457,7 +1504,7 @@ public class Blocklist {
         if (!_haveIPv6 && ip.length == 16) {return;} // Don't bother unless we have IPv6
         String sip = Addresses.toString(ip); // Temporary reason, until the job finishes
         String reason;
-        if (ip.length == 4 && _torBlocklist != null && isPermanentlyBlocklisted(toInt(ip), _torBlocklist, _torBlocklistSize))
+        if (ip.length == 4 && isPermanentlyBlocklisted(toInt(ip), _torBlocklist))
             {reason = "" + _x("Tor Exit");}
         else
             {reason = "" + _x("Blocklist") + ": " + sip;}
@@ -1637,20 +1684,22 @@ public class Blocklist {
      * @since 0.9.48
      */
     public synchronized long[] getPermanentBlocks(int max) {
+        Ranges blocks = _blocklist;
+        int size = blocks._size;
         long[] rv;
-        if (_blocklistSize <= max) {
-            rv = new long[_blocklistSize];
-            System.arraycopy(_blocklist, 0, rv, 0, _blocklistSize);
+        if (size <= max) {
+            rv = new long[size];
+            System.arraycopy(blocks._data, 0, rv, 0, size);
         } else {
             // skip ahead to the positive entries
             int i = 0;
-            for (; i < _blocklistSize; i++) {
-                int from = Blocklist.getFrom(_blocklist[i]);
+            for (; i < size; i++) {
+                int from = Blocklist.getFrom(blocks._data[i]);
                 if (from >= 0) {break;}
             }
-            int sz = Math.min(_blocklistSize - i, max);
+            int sz = Math.min(size - i, max);
             rv = new long[sz];
-            System.arraycopy(_blocklist, i, rv, 0, sz);
+            System.arraycopy(blocks._data, i, rv, 0, sz);
         }
         return rv;
     }
@@ -1662,7 +1711,7 @@ public class Blocklist {
      * @return the number of entries in the permanent blocklist
      * @since 0.9.48
      */
-    public synchronized int getBlocklistSize() {return _blocklistSize;}
+    public synchronized int getBlocklistSize() {return _blocklist._size;}
 
     /**
      * <p>Mark a string for extraction by xgettext and translation.
