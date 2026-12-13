@@ -1706,24 +1706,41 @@ public abstract class TransportImpl implements Transport {
      * unambiguous form, since the address carries its own colons, and the
      * console's own renderers write it the same way.
      *
-     * @param ip 4 or 16 byte address
+     * @param ip 4 or 16 byte address, may be null
      * @param port port number, may be 0
-     * @return "host:port" or "[host]:port", "UNKNOWN" for other lengths
+     * @return "host:port" or "[host]:port", "UNKNOWN" for null or other lengths
      * @since 0.9.70
      */
     public static String formatIPPort(byte[] ip, int port) {
+        String host = formatIP(ip);
+        if (host == null) {return "UNKNOWN";}
+        if (ip.length == 16) {return '[' + host + "]:" + port;}
+        return host + ':' + port;
+    }
+
+    /**
+     * <p>Format an IP byte array (4 or 16 bytes) as a host string with no port on
+     * it, for logging. An IPv6 host is written unbracketed - the brackets are
+     * only there to separate an address from a port, and there is no port here.
+     *
+     * @param ip 4 or 16 byte address, may be null
+     * @return the address, or null for null or another length
+     * @since 0.9.72+
+     */
+    static String formatIP(byte[] ip) {
+        if (ip == null) {return null;}
         if (ip.length == 4) {
-            return (ip[0] & 0xff) + "." + (ip[1] & 0xff) + "." + (ip[2] & 0xff) + "." + (ip[3] & 0xff) + ":" + port;
+            return (ip[0] & 0xff) + "." + (ip[1] & 0xff) + "." + (ip[2] & 0xff) + "." + (ip[3] & 0xff);
         }
         if (ip.length == 16) {
-            StringBuilder sb = new StringBuilder(40).append('[');
+            StringBuilder sb = new StringBuilder(40);
             for (int i = 0; i < 16; i += 2) {
                 if (i > 0) {sb.append(':');}
                 sb.append(Integer.toHexString(((ip[i] & 0xff) << 8) | (ip[i + 1] & 0xff)));
             }
-            return sb.append("]:").append(port).toString();
+            return sb.toString();
         }
-        return "UNKNOWN";
+        return null;
     }
 
     /**
@@ -1731,9 +1748,16 @@ public abstract class TransportImpl implements Transport {
      * IP from the transport layer, else a compatible address, else any
      * announced address that carries a literal IP. Each source is tried on its
      * own, so one that fails does not hide an address another one holds.
+     * <p>The port comes from the announced address that carries this IP, and the
+     * address is written without one when no announced address does. The direct
+     * connection cache holds an address only, and this used to append that
+     * missing port as {@code :0} - 28,205 of the 29,775 IPv4 rows in one
+     * router's ban log, every one of them a port the router never reported, in a
+     * field the format documents as the peer's address and port.
      *
      * @param router may be null
-     * @return "host:port" or "UNKNOWN"
+     * @return "host:port", "host" when no port is known for the address, or
+     *         "UNKNOWN"
      * @since 0.9.70
      */
     public static String getRouterIPPort(RouterInfo router) {
@@ -1745,26 +1769,64 @@ public abstract class TransportImpl implements Transport {
         // address the RouterInfo carried.
         try {
             byte[] direct = getIP(router.getHash());
-            if (direct != null) {return formatIPPort(direct, 0);}
+            if (direct != null) {return formatIPPortOrBare(direct, announcedPort(router, direct));}
         } catch (Exception e) {
             // No cached address for this hash; fall through
         }
         try {
             byte[] ip = CommSystemFacadeImpl.getCompatibleIP(router);
-            if (ip != null) {
-                int port = 0;
-                for (RouterAddress addr : router.getAddresses()) {
-                    if (addr != null && addr.getIP() != null && Arrays.equals(addr.getIP(), ip)) {
-                        port = addr.getPort();
-                        break;
-                    }
-                }
-                return formatIPPort(ip, port);
-            }
+            if (ip != null) {return formatIPPortOrBare(ip, announcedPort(router, ip));}
         } catch (Exception e) {
             // No compatible address could be chosen; fall through
         }
         return formatAnnouncedIPPort(router);
+    }
+
+    /**
+     * <p>Format an address for the ban record: with its port when one is known for
+     * it, bare when it is not. A bare address is a real gap in the record; a
+     * fabricated port is a value a reader cannot tell from a real one.
+     *
+     * @param ip 4 or 16 byte address, may be null
+     * @param port the port for this address, or anything at or below zero when
+     *             unknown
+     * @return "host:port", "[host]:port", "host" or "UNKNOWN"
+     * @since 0.9.72+
+     */
+    static String formatIPPortOrBare(byte[] ip, int port) {
+        String host = formatIP(ip);
+        if (host == null) {return "UNKNOWN";}
+        if (port <= 0) {return host;}
+        if (ip.length == 16) {return '[' + host + "]:" + port;}
+        return host + ':' + port;
+    }
+
+    /**
+     * <p>The port a router announced for an address it also announced, or for an
+     * address we only saw it at.
+     * <p>The transports cache the address a peer connected from without its port,
+     * so the port has to come from the RouterInfo: the announced address with
+     * this exact IP carries it. An address we talked to that the peer does not
+     * announce has no port we can report - its own listening port is not
+     * necessarily the one on that address, and pairing the two would be a guess.
+     *
+     * @param router the router whose addresses are scanned, non-null
+     * @param ip the address to find a port for, may be null
+     * @return the announced port above zero, or -1 when no announced address
+     *         carries this IP with a port
+     * @since 0.9.72+
+     */
+    static int announcedPort(RouterInfo router, byte[] ip) {
+        if (ip == null) {return -1;}
+        for (RouterAddress addr : router.getAddresses()) {
+            if (addr == null) {continue;}
+            byte[] announced = addr.getIP();
+            if (announced != null && Arrays.equals(announced, ip)) {
+                int port = addr.getPort();
+                if (port > 0) {return port;}
+            }
+        }
+        return -1;
     }
 
     /**

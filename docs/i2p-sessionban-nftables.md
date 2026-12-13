@@ -266,13 +266,14 @@ Example lines:
 ```
 12345|ABCD1234567890...|1.2.3.4:5678|Sybil|168H
 12346|UNKNOWN|5.6.7.8:1234|Blocklist|7D
+12347|ABCD1234567890...|9.8.7.6|LU Router|1H
 ```
 
 Fields:
 
 - `seqnum` — sequence number, ignored by the script
 - `hash` — I2P router hash, or `UNKNOWN`
-- `ip:port` — IP address and port of the banned peer. Supports IPv4 (`1.2.3.4:5678`) and IPv6 (`[::1]:5678`)
+- `ip:port` — IP address and port of the banned peer. Supports IPv4 (`1.2.3.4:5678`) and IPv6 (`[::1]:5678`). When the router has the address but no port for it, the field is the bare address (`1.2.3.4`, or IPv6 unbracketed) — never a `0` standing in for an unknown port. Split at the last colon only when the field has exactly one, and treat a field with no port separator as an address on its own.
 - `reason` — human-readable ban reason (used for category filtering)
 - `duration` — ban duration in sessionban format (e.g. `168H`, `7D`, `24H?` for monthly)
 
