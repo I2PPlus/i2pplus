@@ -113,6 +113,14 @@ if (System.getenv("TARGET_JAVA_HOME") == null && JavaVersion.current() != JavaVe
         mainClass.set('org.scalatest.tools.Runner')
         args = ['-R', 'build/classes/scala/test', '-o']
         classpath = java.sourceSets.test.runtimeClasspath
+        // Same reason as the i2p.dir.base on the test task: a spec that builds the
+        // global I2PAppContext defaults its base to the worker CWD, the module
+        // source dir, and writes logs/, PrivateKeys/ and run/ into the workspace.
+        // Mirrors ant's scalatest.test jvmarg.
+        def ctxBase = file("${System.getProperty('java.io.tmpdir')}/test-i2p/${project.name}/base-scala")
+        systemProperty 'i2p.dir.base', ctxBase
+        doFirst { ctxBase.deleteDir(); ctxBase.mkdirs() }
+        doLast { ctxBase.deleteDir() }
     }
 
     test.dependsOn scalaTest

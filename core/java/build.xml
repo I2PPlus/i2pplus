@@ -433,13 +433,23 @@
         <pathelement location="${build.root}build/jbigi.jar"/>
       </classpath>
     </taskdef>
+    <!-- Scratch I2P base for the forked spec JVM, as in junit.test below:
+         I2PAppContext defaults i2p.dir.base to user.dir (this module dir), so a
+         spec that builds the global context writes logs/, PrivateKeys/ and run/
+         into the workspace - measured, one SU3FileSpec run creates all three. -->
+    <property name="test.base.root" value="${java.io.tmpdir}/test-i2p/"/>
+    <property name="scalatest.test.base" value="${test.base.root}core/base-scala"/>
+    <delete dir="${scalatest.test.base}"/>
+    <mkdir dir="${scalatest.test.base}"/>
     <scalatest runpath="${build.dir}/obj_scala" fork="yes" maxmemory="384M">
+      <jvmarg value="-Di2p.dir.base=${scalatest.test.base}"/>
       <tagsToExclude>
         SlowTests
       </tagsToExclude>
       <reporter type="stdout"/>
       <reporter type="junitxml" directory="${build.root}reports/core/scalatest/"/>
     </scalatest>
+    <delete dir="${scalatest.test.base}"/>
     <!-- set if unset -->
     <property name="host.fakename" value="i2ptester"/>
     <!-- replace hostname that junit inserts into reports with fake one -->

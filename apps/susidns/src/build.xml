@@ -3,6 +3,13 @@
   <available file="git" property="git.available"/>
   <property name="build.root" value="${java.io.tmpdir}/build-i2p/"/>
   <property name="build.dir" value="${build.root}apps/susidns/src/build"/>
+  <!-- TranslateReader below builds the global I2PAppContext, and the context
+       creates a logs/, PrivateKeys/ and run/ directory under its base - which is
+       the directory this build was started in, i.e. this module's own source
+       directory. Same scratch root as the root build's build.i2p.scratch: inherited
+       from there when this build runs as part of another, defined here so a
+       standalone run gets it too. -->
+  <property name="build.i2p.scratch" location="${build.root}i2p-scratch"/>
 
   <property name="...build.dir" value="${build.root}build"/>
   <property name="addressbook.build.dir" value="${build.root}apps/addressbook/build"/>
@@ -408,6 +415,7 @@
       <classpath>
         <pathelement location="${...build.dir}/i2p.jar"/>
       </classpath>
+      <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
       <arg value="tag"/>
       <arg value="svg/"/>
       <arg value="${build.dir}/HowSVG.java"/>

@@ -9,6 +9,13 @@
   </taskdef>
   <property name="build.root" value="${java.io.tmpdir}/build-i2p/"/>
   <property name="build.dir" value="${build.root}apps/routerconsole/java/build"/>
+  <!-- TranslateReader below builds the global I2PAppContext, and the context
+       creates a logs/, PrivateKeys/ and run/ directory under its base - which is
+       the directory this build was started in, i.e. this module's own source
+       directory. Same scratch root as the root build's build.i2p.scratch: inherited
+       from there when this build runs as part of another, defined here so a
+       standalone run gets it too. -->
+  <property name="build.i2p.scratch" location="${build.root}i2p-scratch"/>
   <property name="jsp.build.dir" value="${build.root}apps/routerconsole/jsp"/>
 
   <property name="...build.dir" value="${build.root}build"/>
@@ -422,6 +429,7 @@
       <classpath>
         <pathelement location="${...build.dir}/i2p.jar"/>
       </classpath>
+      <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
       <arg value="tag"/>
       <arg value="../../../installer/resources/initialNews/initialNews.xml"/>
       <arg value="${build.dir}/News.java"/>
@@ -912,13 +920,23 @@
         <pathelement location="${build.dir}/obj"/>
       </classpath>
     </taskdef>
+    <!-- Scratch I2P base for the forked spec JVM, as in junit.test below:
+         I2PAppContext defaults i2p.dir.base to user.dir (this module dir), so a
+         spec that builds the global context writes logs/, PrivateKeys/ and run/
+         into the workspace. -->
+    <property name="test.base.root" value="${java.io.tmpdir}/test-i2p/"/>
+    <property name="scalatest.test.base" value="${test.base.root}routerconsole/base-scala"/>
+    <delete dir="${scalatest.test.base}"/>
+    <mkdir dir="${scalatest.test.base}"/>
     <scalatest runpath="${build.dir}/obj_scala" fork="yes" maxmemory="384M">
+      <jvmarg value="-Di2p.dir.base=${scalatest.test.base}"/>
       <tagsToExclude>
         SlowTests
       </tagsToExclude>
       <reporter type="stdout"/>
       <reporter type="junitxml" directory="${build.root}reports/apps/routerconsole/scalatest/"/>
     </scalatest>
+    <delete dir="${scalatest.test.base}"/>
     <!-- Fetch the real hostname of this machine -->
     <exec executable="hostname" outputproperty="host.name"/>
     <!-- Set if unset -->
