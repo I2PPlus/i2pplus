@@ -7546,7 +7546,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         SelectorLoopDelayParam() {
             super("SELECTOR_LOOP_DELAY", "NTCP selector sleep (ms)",
                   SUB_TRANSPORT,
-                  1, 20, 1, "ntcp.pumperLoopsPerSecond", _context);
+                  // The ceiling is the transport's own clamp bound, read from
+                  // NTCPTransport: a slow system's pumper ships 100ms, and a band
+                  // stopping at 20 cannot hold or restore that default.
+                  1, (int) NTCPTransport.getSelectorLoopDelayCeiling(), 1,
+                  "ntcp.pumperLoopsPerSecond", _context);
         }
 
         protected void applyValue(int value) {
@@ -15491,10 +15495,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("udp.peer.maxSendWindow", "Max UDP send window (bytes)",
                   SUB_TRANSPORT,
 
-                  // Min 64KB (emergency/memory floor), max heap-scaled ceiling
-                  // (must match PeerState clamp), step 512KB so the window
-                  // pre-ramps on clean paths and grows fast when used.
-                  65536,
+                  // Min and max are the transport's own clamp bounds, read from
+                  // PeerState rather than repeated here: a floor above the 32KB a
+                  // slow system ships with leaves the band unable to hold its own
+                  // default. Step 512KB so the window pre-ramps on clean paths and
+                  // grows fast when used.
+                  PeerState.getMinSendWindowFloor(),
                   PeerState.getMaxSendWindowCeiling(),
                   512 * 1024, "udp.avgSendWindow", _context);
         }

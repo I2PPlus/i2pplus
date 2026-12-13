@@ -199,10 +199,27 @@ class EventPumper implements Runnable {
     private static final int MIN_MAX_IDLE_LPS = 1;
     /** <p>Highest max idle loop setting. */
     private static final int MAX_MAX_IDLE_LPS = 5000;
-    /** <p>Delay between selector passes when idle. */
-    private static volatile long _selectorLoopDelay = IS_SLOW ? 100 : 5;
-    /** <p>Max delay when idle — must stay low for client responsiveness. */
+    /**
+     * <p>The base idle selector delay this build ships with — 100ms on a slow
+     * system, 5ms otherwise. Named so the setter's bound and the Tuner's band for
+     * {@code SELECTOR_LOOP_DELAY} can both be shown to hold it: a band that stops
+     * below the value the pumper starts from cannot restore its own default, and
+     * the Tuner's revert-to-default and heal paths land on a number the transport
+     * never runs with.
+     */
+    static final long DEFAULT_SELECTOR_LOOP_DELAY = IS_SLOW ? 100 : 5;
+    /** <p>Max delay the idle-spin controller raises to on its own — must stay low for client responsiveness. */
     private static final long SELECTOR_MAX_DELAY = 20;
+    /**
+     * <p>Highest base idle delay the transport accepts — the idle-spin cap, or the
+     * shipped slow-system default where that is larger, so
+     * {@link #setSelectorLoopDelay(long)} can hold what the pumper starts with.
+     *
+     * @since 0.9.72+
+     */
+    static final long SELECTOR_BASE_DELAY_CEILING = Math.max(SELECTOR_MAX_DELAY, DEFAULT_SELECTOR_LOOP_DELAY);
+    /** <p>Delay between selector passes when idle. */
+    private static volatile long _selectorLoopDelay = DEFAULT_SELECTOR_LOOP_DELAY;
     /** <p>Selector delay in effect right now. */
     private static volatile long _currentDelay = _selectorLoopDelay;
     /** <p>Blocked-IP statistics are logged every 43 minutes. */
@@ -2029,15 +2046,15 @@ class EventPumper implements Runnable {
     }
 
     /**
-     * <p>Selector loop delay, bounded 1-SELECTOR_MAX_DELAY ms.
+     * <p>Selector loop delay, bounded 1 to {@link #SELECTOR_BASE_DELAY_CEILING} ms.
      * Updates the base delay the pumper relaxes toward and raises the live
      * delay immediately so Tuner-driven increases take effect without waiting
      * for the pumper's own 60s ramp.
      *
-     * @param ms the requested base delay, clamped to 1-SELECTOR_MAX_DELAY ms
+     * @param ms the requested base delay, clamped to 1-SELECTOR_BASE_DELAY_CEILING ms
      */
     public static void setSelectorLoopDelay(long ms) {
-        long v = Math.max(1, Math.min(SELECTOR_MAX_DELAY, ms));
+        long v = Math.max(1, Math.min(SELECTOR_BASE_DELAY_CEILING, ms));
         _selectorLoopDelay = v;
         if (_currentDelay < v)
             _currentDelay = v;

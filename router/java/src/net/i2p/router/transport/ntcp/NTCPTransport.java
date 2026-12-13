@@ -2940,14 +2940,26 @@ public int getEstimatedRTT(Hash peer) {
     /**
      * <p>Selector loop delay in milliseconds.
      *
-     * @return the delay between selector wakeups, 1 to 20
+     * @return the delay between selector wakeups, 1 to {@link #getSelectorLoopDelayCeiling()}
      */
     public static long getSelectorLoopDelay() { return EventPumper.getSelectorLoopDelay(); }
 
     /**
-     * <p>Selector loop delay, bounded 1-20ms.
+     * <p>Highest selector loop delay the transport accepts — the ceiling
+     * {@link #setSelectorLoopDelay(long)} clamps to, and the number the Tuner's
+     * band for {@code SELECTOR_LOOP_DELAY} is built from. 20ms on a normal
+     * system; the 100ms a slow system ships with is larger and is what the band
+     * has to hold there.
      *
-     * @param ms the requested delay in ms, clamped into 1 to 20
+     * @return the selector delay ceiling in ms
+     * @since 0.9.72+
+     */
+    public static long getSelectorLoopDelayCeiling() { return EventPumper.SELECTOR_BASE_DELAY_CEILING; }
+
+    /**
+     * <p>Selector loop delay, bounded 1 to {@link #getSelectorLoopDelayCeiling()} ms.
+     *
+     * @param ms the requested delay in ms, clamped into that range
      */
     public static void setSelectorLoopDelay(long ms) { EventPumper.setSelectorLoopDelay(ms); }
 

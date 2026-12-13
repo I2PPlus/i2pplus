@@ -287,8 +287,8 @@ public class PeerState {
 
         // CWIN parameters
         int maxSendWindow = ctx.getProperty("i2p.transport.udp.maxSendWindow",
-                                            isSlow ? 32*1024 : 128*1024);
-        MAX_SEND_WINDOW_BYTES = Math.max(32*1024, Math.min(MAX_SEND_WINDOW_CEILING, maxSendWindow));
+                                            isSlow ? MIN_SEND_WINDOW_FLOOR : 128*1024);
+        MAX_SEND_WINDOW_BYTES = Math.max(MIN_SEND_WINDOW_FLOOR, Math.min(MAX_SEND_WINDOW_CEILING, maxSendWindow));
 
         // RTO parameters
         MIN_RTO = Math.max(MIN_RTO_FLOOR, Math.min(MIN_RTO_CEILING,
@@ -450,8 +450,20 @@ public class PeerState {
     /** <p>Last time it was made an introducer. */
     private long _lastIntroducerTime;
 
+    /**
+     * <p>Lowest CWIN the transport accepts, in bytes — the emergency/memory floor
+     * {@link #setMaxSendWindow(int)} clamps to, and the value a slow system ships
+     * with. Named so the Tuner's band for {@code udp.peer.maxSendWindow} can be
+     * shown to hold what the transport ships: a band floored above the shipped
+     * value cannot restore it, and the Tuner's revert-to-default and heal paths
+     * land on a number no {@code PeerState} ever runs with.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_SEND_WINDOW_FLOOR = 32*1024;
+
     /** <p>Max send window bytes — configurable via {@code i2p.transport.udp.maxSendWindow}. */
-    private static volatile int MAX_SEND_WINDOW_BYTES = SystemVersion.isSlow() ? 32*1024 : 128*1024;
+    private static volatile int MAX_SEND_WINDOW_BYTES = SystemVersion.isSlow() ? MIN_SEND_WINDOW_FLOOR : 128*1024;
 
     /**
      * <p>Heap-scaled CWIN ceiling: 1MB minimum, up to 16MB, roughly 1MB per
@@ -730,7 +742,9 @@ public class PeerState {
      * @param bytes max send window in bytes, clamped 32KB to heap-scaled ceiling
      * @since 0.9.70+
      */
-    public static void setMaxSendWindow(int bytes) { MAX_SEND_WINDOW_BYTES = Math.max(32*1024, Math.min(MAX_SEND_WINDOW_CEILING, bytes)); }
+    public static void setMaxSendWindow(int bytes) {
+        MAX_SEND_WINDOW_BYTES = Math.max(MIN_SEND_WINDOW_FLOOR, Math.min(MAX_SEND_WINDOW_CEILING, bytes));
+    }
 
     /**
      * <p>Post-RTO-collapse window restart size.
@@ -804,6 +818,17 @@ public class PeerState {
      * @since 0.9.70+
      */
     public static int getMaxSendWindowCeiling() { return MAX_SEND_WINDOW_CEILING; }
+
+    /**
+     * <p>The CWIN floor the transport clamps to, for use by the Tuner's
+     * MaxSendWindowParam: the min range must match the clamp applied in
+     * {@link #setMaxSendWindow(int)}, or the band cannot hold the 32KB a slow
+     * system ships with.
+     *
+     * @return the CWIN floor in bytes
+     * @since 0.9.72+
+     */
+    public static int getMinSendWindowFloor() { return MIN_SEND_WINDOW_FLOOR; }
 
     /**
      * <p>Concurrent messages a new peer starts with.

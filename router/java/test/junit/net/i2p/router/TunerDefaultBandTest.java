@@ -4,12 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import net.i2p.router.transport.ntcp.NTCPTransport;
 import net.i2p.router.transport.udp.PeerState;
 
 import org.junit.Assume;
@@ -29,10 +31,13 @@ import org.junit.Test;
  * up to a 30,000ms default that does not exist, and the slow-peer floor the same
  * rule computes was cut to the band ceiling before it could be applied.
  *
- * <p>Some bands exclude their shipped default on purpose - a sentinel default,
- * or a floor scaled from cores or heap. Those are listed here with the reason,
- * and the list is checked to be exactly the set of violations, so an exception
- * cannot outlive the band it was written for and a new accidental one fails.
+ * <p>Some bands exclude their shipped default on purpose - a sentinel default, or a
+ * floor scaled from cores or heap. Those are listed with the reason, split into the
+ * ones that violate on every machine and the ones whose violation follows the heap,
+ * the slow flag, or whether the module holding the default is on this classpath.
+ * Every violation must be in one of the two lists, so a new accidental one fails,
+ * and every unconditional exception is still checked to be needed, so an exception
+ * cannot outlive the band it was written for.
  *
  * @since 0.9.72+
  */
@@ -45,24 +50,37 @@ public class TunerDefaultBandTest {
     private static Field _defaultField;
 
     /**
-     * <p>Parameters whose band deliberately does not hold the shipped default, and
-     * why. Keyed by parameter name.
+     * <p>Parameters whose band deliberately does not hold the shipped default on
+     * any machine, and why. Keyed by parameter name.
      */
     private static final Map<String, String> DELIBERATE = new HashMap<String, String>();
+
+    /**
+     * <p>Parameters that violate on some machines and not on others, because the
+     * band floor or the shipped default is scaled from heap, cores, the slow
+     * flag, or whether the module that owns the default is on this classpath.
+     * Listed so a violation here is recognised rather than mistaken for a broken
+     * band, and so a violation of anything outside both maps still fails.
+     */
+    private static final Map<String, String> CONDITIONAL = new HashMap<String, String>();
 
     static {
         DELIBERATE.put("i2p.tunnel.targetBuffer",
                        "the shipped 0 means unset; the rule never parks a pool at zero spares");
         DELIBERATE.put("router.tunnel.perTunnelBweDivisor",
                        "the band ceiling is a deliberate cap so each tunnel keeps a usable share");
-        DELIBERATE.put("i2p.streaming.minResendDelay",
-                       "the band floor is above the shipped value so a fast path cannot resend every 100ms");
         DELIBERATE.put("udp.peer.concurrentMaxMessages",
                        "the band floor is scaled from cores, and the shipped value is a starting window, not a cap");
         DELIBERATE.put("ntcp.sendPool.capacity",
                        "the band floor is scaled from cores, above the shipped pool size");
         DELIBERATE.put("crypto.x25519.precalcMin",
                        "the band floor is scaled from cores and heap, far above the shipped pool size");
+        CONDITIONAL.put("i2p.streaming.minResendDelay",
+                        "the band floor is above the shipped 100ms, but only where streaming is on the "
+                        + "classpath — without it the runtime value reads as the 300ms floor itself");
+        CONDITIONAL.put("crypto.edh.precalcMin",
+                        "the band floor and the factory's own default scale from heap on different divisors "
+                        + "(256MB in the Tuner, 128MB in Elg2KeyFactory), so which is higher follows the heap");
     }
 
     /**
@@ -137,18 +155,23 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * <p>Every band either holds its shipped default or is listed as deliberate.
+     * <p>Every band either holds its shipped default or is listed as deliberate or
+     * machine-conditional. An unlisted violation is a band narrower than the value
+     * the code ships, which is the defect this class exists to catch.
      */
     @Test
     public void everyBandHoldsItsDefaultOrIsListed() {
-        Set<String> found = outOfBand();
-        Set<String> expected = new TreeSet<String>(DELIBERATE.keySet());
-        assertEquals("parameters whose band cannot hold the shipped default", expected, found);
+        Set<String> found = new TreeSet<String>(outOfBand());
+        found.removeAll(DELIBERATE.keySet());
+        found.removeAll(CONDITIONAL.keySet());
+        assertEquals("parameters whose band cannot hold the shipped default",
+                     Collections.emptySet(), found);
     }
 
     /**
-     * <p>Every listed exception is still needed - a band that has since been widened
-     * must drop its exception rather than hide the fix.
+     * <p>Every unconditional exception is still needed - a band that has since been
+     * widened must drop its exception rather than hide the fix. Conditional
+     * exceptions are not checked here: they hold on some machines by construction.
      */
     @Test
     public void everyListedExceptionIsStillTrue() {
@@ -157,6 +180,35 @@ public class TunerDefaultBandTest {
             assertTrue(entry.getKey() + " no longer excludes its default (" + entry.getValue() +
                        ')', found.contains(entry.getKey()));
         }
+    }
+
+    /**
+     * <p>The UDP send-window band is the transport's own clamp bounds, so it holds
+     * the 32KB a slow system ships with as well as the 128KB a normal one does.
+     * Floored at 64KB it could not: on a slow router the Tuner's revert-to-default
+     * and its healing of a persisted value both landed above the value
+     * {@code PeerState} starts from.
+     */
+    @Test
+    public void sendWindowBandMatchesTheTransportClamp() {
+        assertBandHolds("udp.peer.maxSendWindow", PeerState.getMinSendWindowFloor(),
+                        PeerState.getMaxSendWindowCeiling(), PeerState.getMaxSendWindow());
+    }
+
+    /**
+     * <p>The NTCP selector band reaches the ceiling {@code EventPumper} clamps to,
+     * which on a slow system is the 100ms idle delay it ships with, not the 20ms
+     * the idle-spin controller raises to on its own. A band stopping at 20 could
+     * neither hold nor restore the slow system's default.
+     */
+    @Test
+    public void selectorDelayBandMatchesTheTransportClamp() {
+        Tuner.TunableParam tp = param("SELECTOR_LOOP_DELAY");
+        int ceiling = (int) NTCPTransport.getSelectorLoopDelayCeiling();
+        long shipped = NTCPTransport.getSelectorLoopDelay();
+        assertEquals("SELECTOR_LOOP_DELAY band ceiling equals the setter's clamp", ceiling, tp.getMax());
+        assertTrue("SELECTOR_LOOP_DELAY band must hold the shipped default " + shipped,
+                   tp.getMin() <= shipped && tp.getMax() >= shipped);
     }
 
     /**
