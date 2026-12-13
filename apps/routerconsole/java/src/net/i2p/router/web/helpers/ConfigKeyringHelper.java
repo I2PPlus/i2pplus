@@ -89,11 +89,15 @@ public class ConfigKeyringHelper extends HelperBase {
             if (dest != null && local) {
                 TunnelPoolSettings in = _context.tunnelManager().getInboundSettings(h);
                 if (in != null && in.getDestinationNickname() != null) {
-                    buf.append(in.getDestinationNickname());
+                    // Both names are operator-chosen and neither passes through the
+                    // XSS request wrapper - the nickname is typed into a
+                    // nofilter_name field, and the host name is the addressbook
+                    // entry the naming service answers with.
+                    buf.append(DataHelper.escapeHTML(in.getDestinationNickname()));
                 }
             } else {
                 String host = _context.namingService().reverseLookup(h);
-                if (host != null) {buf.append(host);}
+                if (host != null) {buf.append(DataHelper.escapeHTML(host));}
             }
             buf.append("</td><td>");
             String b32 = h.toBase32();

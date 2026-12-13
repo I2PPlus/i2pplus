@@ -1188,7 +1188,7 @@ class NetDbRenderer {
             buf.append("<th>");
             String host = (dest != null) ? _context.namingService().reverseLookup(dest) : null;
             if (host != null) {
-                buf.append("<a class=destlink target=_blank href=\"http://").append(host).append("/\">").append(host).append("</a></th>");
+                buf.append(destLink(host)).append("</th>");
             } else {
                 if (dest != null) {
                     String b32 = key.toBase32();
@@ -1325,12 +1325,48 @@ class NetDbRenderer {
         if (key == null) {return _t("Unknown");}
         TunnelPoolSettings in = _context.tunnelManager().getInboundSettings(key);
         TunnelPoolSettings out = _context.tunnelManager().getOutboundSettings(key);
-        if (in != null && in.getDestinationNickname() != null) {
-            return in.getDestinationNickname();
-        } else if (out != null && out.getDestinationNickname() != null) {
-            return out.getDestinationNickname();
-        }
+        return localClientLabel(key,
+                                in != null ? in.getDestinationNickname() : null,
+                                out != null ? out.getDestinationNickname() : null);
+    }
+
+    /**
+     * <p>The label for a local destination: the nickname of whichever pool holds it,
+     * inbound first, escaped for the table, or the short base64 hash when no pool
+     * names it. The nickname is what the operator typed on the tunnel edit page into
+     * a {@code nofilter_name} field, which the XSS request wrapper does not touch, so
+     * it is the one part of this line that can carry markup - the tunnel page
+     * escapes the same field, this page did not.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param key the destination hash, non-null
+     * @param inNickname the inbound pool's nickname, or null if it has none
+     * @param outNickname the outbound pool's nickname, or null if it has none
+     * @return the escaped nickname, or the short base64 of the key
+     * @since 0.9.72+
+     */
+    static String localClientLabel(Hash key, String inNickname, String outNickname) {
+        if (inNickname != null) {return DataHelper.escapeHTML(inNickname);}
+        if (outNickname != null) {return DataHelper.escapeHTML(outNickname);}
         return key.toShortBase64();
+    }
+
+    /**
+     * <p>The link to a destination by its registered name. The name comes from the
+     * naming service, and for a local destination that is the name recorded in the
+     * addressbook, so it is escaped - once, because the same value is written twice,
+     * into the address and as the text.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param host the registered host name, non-null
+     * @return the anchor, with the name escaped in both places it appears
+     * @since 0.9.72+
+     */
+    static String destLink(String host) {
+        String safe = DataHelper.escapeHTML(host);
+        return "<a class=destlink target=_blank href=\"http://" + safe + "/\">" + safe + "</a>";
     }
 
     /**
