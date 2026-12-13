@@ -12,6 +12,7 @@ package net.i2p.router.web;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Pattern;
 import net.i2p.I2PAppContext;
 import net.i2p.app.ClientApp;
@@ -58,6 +59,8 @@ public class ShellService implements ClientApp {
     private static final String PLUGIN_DIR = "plugins";
     /** <p>Splits a command line argument on the equals sign. */
     private static final Pattern EQUALS_SPLIT = Pattern.compile("=");
+    /** <p>The name a shell service takes when its argument list gives none. */
+    private static final String DEFAULT_NAME = "unnamedClient";
 
     /** <p>Logger for the shell service. */
     private final Log _log;
@@ -78,9 +81,9 @@ public class ShellService implements ClientApp {
     private ClientAppState _state = ClientAppState.UNINITIALIZED;
 
     /** <p>Internal name of the service. */
-    private volatile String name = "unnamedClient";
+    private volatile String name = DEFAULT_NAME;
     /** <p>Name of the service shown in the console. */
-    private volatile String displayName = "unnamedClient";
+    private volatile String displayName = DEFAULT_NAME;
 
     /** <p>The running process, while started. */
     private Process _p;
@@ -99,14 +102,23 @@ public class ShellService implements ClientApp {
         _cmgr = listener;
         _log = context.logManager().getLog(ShellService.class);
 
-        ArrayList<String> procArgs = trimArgs(args);
+        ShellArgs parsed = trimArgs(args, _log);
+        name = parsed.name;
+        displayName = parsed.displayName;
 
         if (_log.shouldDebug()) {
-            _log.debug("ShellService: Process: " + procArgs.toString());
+            _log.debug("ShellService: Process: " + parsed.procArgs.toString());
             _log.debug("ShellService: Name: " + this.getName() + ", DisplayName: " + this.getDisplayName());
         }
 
-        _commandPath = procArgs.get(0);
+        if (parsed.procArgs.isEmpty()) {
+            if (_log.shouldError())
+                _log.error("Shell service names no command -> Not started * Name: " + name +
+                           "\n* Args: " + Arrays.toString(args));
+            throw new IllegalArgumentException("ShellService: no command in args " + Arrays.toString(args));
+        }
+
+        _commandPath = parsed.procArgs.get(0);
 
         File exe = new File(_commandPath);
         if (!exe.exists()) {
@@ -122,7 +134,7 @@ public class ShellService implements ClientApp {
             exe.setExecutable(true);
         }
 
-        _pb = new ProcessBuilder(procArgs);
+        _pb = new ProcessBuilder(parsed.procArgs);
 
         if (_log.shouldDebug())
             _log.debug("ShellService: ProcessBuilder: " + _pb.command().toString() + " is built");
@@ -162,38 +174,76 @@ public class ShellService implements ClientApp {
 
     /**
      * <p>Extract the app process arguments, filtering out -shellservice options.
+     *
+     * <p>An option sitting in the last position has no value to take, so it is logged
+     * and dropped rather than read off the end of the array, and a list that ends up
+     * holding no command is reported by the caller with the arguments that produced
+     * it — not as an index exception from a plugin's constructor.
+     *
      * @param args raw command-line arguments
-     * @return filtered argument list
+     * @param log logger for a dropped option, may be null
+     * @return the parsed command, name and display name, never null
      */
-    private ArrayList<String> trimArgs(String[] args) {
+    static ShellArgs trimArgs(String[] args, Log log) {
         ArrayList<String> newargs = new ArrayList<>();
+        String name = DEFAULT_NAME;
+        String displayName = null;
         for (int i = 0; i < args.length; i++) {
             if (args[i].startsWith(NAME_OPTION)) {
                 if (args[i].contains("=")) {
                     name = EQUALS_SPLIT.split(args[i])[1];
-                } else {
-                    name = args[i + 1];
-                    i++;
+                } else if (i + 1 < args.length) {
+                    name = args[++i];
+                } else if (log != null) {
+                    log.warn("Shell service option has no value -> Ignored * Option: " + args[i]);
                 }
             } else if (args[i].startsWith(DISPLAY_NAME_OPTION)) {
                 if (args[i].contains("=")) {
                     displayName = EQUALS_SPLIT.split(args[i])[1];
-                } else {
-                    displayName = args[i + 1];
-                    i++;
+                } else if (i + 1 < args.length) {
+                    displayName = args[++i];
+                } else if (log != null) {
+                    log.warn("Shell service option has no value -> Ignored * Option: " + args[i]);
                 }
             } else {
-                if (_log.shouldDebug())
-                    _log.debug("Adding arg: " + args[i]);
+                if (log != null && log.shouldDebug())
+                    log.debug("Adding arg: " + args[i]);
                 newargs.add(args[i]);
             }
         }
-        if (getName() == null)
-            throw new IllegalArgumentException(
-                    "ShellService: ShellService passed with args=" + Arrays.toString(args) + " must have a name");
-        if (getDisplayName() == null)
+        if (displayName == null)
             displayName = name;
-        return newargs;
+        return new ShellArgs(newargs, name, displayName);
+    }
+
+    /**
+     * <p>What one shell-service argument list resolves to: the command and its
+     * arguments, and the two display options. Built by {@link #trimArgs(String[], Log)}
+     * as a separate type so the parsing is testable without a context, a plugin
+     * directory or a process.
+     *
+     * @since 0.9.72+
+     */
+    static class ShellArgs {
+        /** <p>The command first, then its arguments; empty when the list held only options. */
+        final List<String> procArgs;
+        /** <p>The internal name, {@code unnamedClient} when the list gave none. */
+        final String name;
+        /** <p>The name shown in the console, falling back to {@link #name}. */
+        final String displayName;
+
+        /**
+         * <p>One parsed argument list.
+         *
+         * @param procArgs the command and its arguments, never null
+         * @param name the internal name, never null
+         * @param displayName the display name, never null
+         */
+        ShellArgs(List<String> procArgs, String name, String displayName) {
+            this.procArgs = procArgs;
+            this.name = name;
+            this.displayName = displayName;
+        }
     }
 
     /**
