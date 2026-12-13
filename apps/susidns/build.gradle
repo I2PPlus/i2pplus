@@ -30,6 +30,12 @@ dependencies {
     implementation fileTree("../jetty/jetty-distribution-${jettyVersion}")
 }
 
+// The test runtime classpath resolves i2ptunnel.jar transitively via addressbook,
+// but that jar comes from the nonstandard i2ptunnelJar task, not the java plugin's
+// jar. Without the explicit dependency gradle flags the undeclared output use and
+// the test task fails before running, and the jar a test sees depends on task order.
+test.dependsOn ':apps:i2ptunnel:i2ptunnelJar'
+
 // Create the java files from the po files. The war task will compile them.
 // This requires gettext 0.19 or higher.
 // We don't support the "slow way"
