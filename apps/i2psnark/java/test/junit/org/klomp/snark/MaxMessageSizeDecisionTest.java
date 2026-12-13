@@ -18,11 +18,18 @@ import org.junit.Test;
  */
 public class MaxMessageSizeDecisionTest {
 
-    /** <p>Saved pipeline settings, restored after each test. */
-    private int _savedPartsize;
-
-    /** <p>Saved pipeline settings, restored after each test. */
-    private int _savedMaxPartsize;
+    /**
+     * <p>The pipeline bounds, chunk size and per-request cap as they were before a
+     * case moved them, in the order {@link PeerState#setPipelineParams} takes them.
+     * <p>All four are saved, not just the two sizes this class asserts on:
+     * {@code setPipelineParams()} writes the pipeline bounds too, and a case that
+     * passes a small {@code min} left {@code MIN_PIPELINE} at 1 for the rest of the
+     * JVM. {@code PeerState.requestSize()} divides the in-flight budget by that
+     * minimum, so every later case in {@code RequestSizeTest} asked for a block
+     * five times the size it was pinning - three failures that only appeared in a
+     * full run and passed when the class ran alone.
+     */
+    private int[] _saved;
 
     /**
      * <p>A fixture group for the inbound message-size cap; it holds no state of its
@@ -36,17 +43,17 @@ public class MaxMessageSizeDecisionTest {
      */
     @Before
     public void setUp() {
-        _savedPartsize = PeerState.PARTSIZE;
-        _savedMaxPartsize = PeerState.MAX_PARTSIZE;
+        _saved = new int[] {PeerState.MIN_PIPELINE, PeerState.MAX_PIPELINE, PeerState.PARTSIZE,
+                            PeerState.MAX_PARTSIZE};
     }
 
     /**
-     * <p>Restore the static pipeline settings snapshotted by {@link #setUp()}.
+     * <p>Restore the static pipeline settings snapshotted by {@link #setUp()}, in
+     * the same order they were read.
      */
     @After
     public void tearDown() {
-        PeerState.PARTSIZE = _savedPartsize;
-        PeerState.MAX_PARTSIZE = _savedMaxPartsize;
+        PeerState.setPipelineParams(_saved[0], _saved[1], _saved[2], _saved[3]);
     }
 
     /**
@@ -116,6 +123,27 @@ public class MaxMessageSizeDecisionTest {
         assertEquals(64 * 1024, PeerState.PARTSIZE);
         assertEquals(1024 * 1024, PeerState.MAX_PARTSIZE);
         assertEquals(64 * 1024 + 9, PeerConnectionIn.maxMessageSize());
+    }
+
+    /**
+     * <p>The restore covers the pipeline bounds as well as the two sizes this class
+     * asserts on, because <code>setPipelineParams()</code> writes all four. A case
+     * that passed a minimum of 1 left <code>MIN_PIPELINE</code> at 1 for the rest of
+     * the JVM: <code>PeerState.requestSize()</code> divides the in-flight budget by
+     * that minimum, so three cases in <code>RequestSizeTest</code> were handed a
+     * block five times the size they pin. Those failures appeared only in a full
+     * suite run and passed when either class ran on its own.
+     */
+    @Test
+    public void allFourParamsComeBack() {
+        PeerState.setPipelineParams(1, 12, 64 * 1024, 1024 * 1024);
+        assertEquals(1, PeerState.MIN_PIPELINE);
+        assertEquals(12, PeerState.MAX_PIPELINE);
+        tearDown();
+        assertEquals(_saved[0], PeerState.MIN_PIPELINE);
+        assertEquals(_saved[1], PeerState.MAX_PIPELINE);
+        assertEquals(_saved[2], PeerState.PARTSIZE);
+        assertEquals(_saved[3], PeerState.MAX_PARTSIZE);
     }
 
     /**
