@@ -35,3 +35,8 @@ war {
     webXml = file('web.xml')
     dependsOn ':apps:i2ptunnel:i2ptunnelJar'
 }
+
+// Explicit dependency: the test classpath resolves i2ptunnel.jar transitively via
+// :router, so without this the test task reads i2ptunnelJar's output with no
+// declared dependency and gradle fails the task before any test runs.
+test.dependsOn ':apps:i2ptunnel:i2ptunnelJar'
