@@ -5,8 +5,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import i2p.susi.util.Config;
 import i2p.susi.util.ReadBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 import org.junit.Test;
 
 /**
@@ -144,6 +146,15 @@ public class MailPartDepthTest {
      */
     @Test
     public void testATruncatedMessageIsLeftOnTheServer() {
+        // The deletion half of this case only runs when the mailbox is set to take
+        // mail off the server, so say so here rather than inheriting whatever the
+        // last test in the JVM left in Config. The keep-on-server half does not
+        // depend on it: a truncated structure is kept whatever the setting says.
+        Properties leaveOff = new Properties();
+        leaveOff.setProperty("susimail.pop3.leave.on.server", "false");
+        Config.setShippedDefaultsForTest(leaveOff);
+        Config.setPrefix("susimail");
+
         Mail cutShort = new Mail("lost-uidl");
         cutShort.setBody(buffer(wrapped(TOO_DEEP)));
         assertTrue("the truncated message was not parsed at all", cutShort.hasBody());

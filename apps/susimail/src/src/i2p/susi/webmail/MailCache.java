@@ -46,6 +46,18 @@ class MailCache {
         HEADER_CACHE_ONLY
     }
 
+    /**
+     * <p>Names the config prefix this class reads under. The prefix is static state
+     * on {@link Config}, and until now only {@link WebMail}'s static initializer set
+     * it. A {@code MailCache} reached before any {@code WebMail}, in a test or by any
+     * future caller that touches the cache first, looked up
+     * {@code pop3.leave.on.server} with no prefix, found nothing in the shipped
+     * defaults, and read the setting as false. With the default true, that is the
+     * mail-loss direction: the server copy of every fetched message is deleted
+     * whatever the user has set.
+     */
+    static {Config.setPrefix("susimail");}
+
     /** <p>The mailbox the messages come from. */
     private final POP3MailBox mailbox;
     /** <p>The cached messages, by id. */
