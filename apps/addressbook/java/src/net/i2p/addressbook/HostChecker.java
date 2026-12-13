@@ -498,11 +498,13 @@ public class HostChecker {
      * adjustments apply to a cycle already in progress. Raising the limit
      * wakes blocked acquirers; lowering it only affects future acquisitions,
      * never in-flight ones.
+     * <p>
+     * Package-visible for testing.
      */
-    private static final class DynamicSemaphore {
+    static final class DynamicSemaphore {
         /** <p>Lock guarding the permit counts. */
         private final Object _lock = new Object();
-        /** <p>Permits currently available. */
+        /** <p>Acquisitions holding a permit right now, never the free count. */
         private int _permits;
         /** <p>Permits allowed after a resize. */
         private volatile int _maxPermits;
@@ -544,12 +546,28 @@ public class HostChecker {
         }
 
         /**
-         * <p>Release one acquisition and wake a blocked acquirer.
+         * <p>Release one acquisition and wake a blocked acquirer. Call it once for
+         * every {@link #acquire()} that returned - an acquire that threw
+         * InterruptedException took nothing, and releasing for it lets one more
+         * ping in for the rest of the run.
          */
         void release() {
             synchronized (_lock) {
                 _permits--;
                 _lock.notifyAll();
+            }
+        }
+
+        /**
+         * <p>How many acquisitions hold a permit right now. Package-visible for
+         * testing.
+         *
+         * @return pings currently inside the limit
+         * @since 0.9.72+
+         */
+        int held() {
+            synchronized (_lock) {
+                return _permits;
             }
         }
     }
@@ -2425,9 +2443,13 @@ public class HostChecker {
                         Future<Void> future = _scheduler.submit(new Callable<Void>() {
                             @Override
                             public Void call() throws Exception {
+                                // Limit concurrent pings. The acquire sits outside the
+                                // try that releases: an interrupted wait takes nothing,
+                                // and the finally decremented anyway, so every aborted
+                                // ping left the cap one wider for the life of the
+                                // addressbook.
+                                _pingSemaphore.acquire();
                                 try {
-                                    // Limit concurrent pings
-                                    _pingSemaphore.acquire();
                                     if (_log.shouldInfo()) {
                                         _log.info("Starting HostChecker for " + hostname);
                                     }
