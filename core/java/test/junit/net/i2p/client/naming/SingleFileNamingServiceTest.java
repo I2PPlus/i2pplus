@@ -8,10 +8,20 @@ import junit.framework.TestCase;
 import net.i2p.I2PAppContext;
 import net.i2p.data.Destination;
 
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * <p>The single-file naming service - one hosts file, read and written by name. The name
@@ -171,5 +181,94 @@ public class SingleFileNamingServiceTest extends TestCase {
 
         // whole book is still returned without skip/limit
         assertThat(ns.getEntries().size(), is(equalTo(5)));
+    }
+
+    /**
+     * <p>Four threads look names up while a fifth replaces the hosts file under
+     * them, and every name resolves on every pass. The reload used to run under the
+     * shared read lock, so two lookups that both found the cache stale cleared and
+     * re-filled the same HashMap at once - a name came back missing, and a table
+     * written by two threads at once can also spin forever in get().
+     *
+     * @throws Exception if a destination cannot be parsed or the file written
+     */
+    public void testConcurrentLookupsDuringReload() throws Exception {
+        String testB64 = "-KR6qyfPWXoN~F3UzzYSMIsaRy4quickbrownfoxXSzUQXQdi2Af1TV2UMH3PpPuNu-GwrqihwmLSkPFg4fv4yQQY3E10VeQVuI67dn5vlan3NGMsjqxoXTSHHt7C3nX3szXK90JSoO~tRMDl1xyqtKm94-RpIyNcLXofd0H6b02683CQIjb-7JiCpDD0zharm6SU54rhdisIUVXpi1xYgg2pKVpssL~KCp7RAGzpt2rSgz~RHFsecqGBeFwJdiko-6CYW~tcBcigM8ea57LK7JjCFVhOoYTqgk95AG04-hfehnmBtuAFHWklFyFh88x6mS9sbVPvi-am4La0G0jvUJw9a3wQ67jMr6KWQ~w~bFe~FDqoZqVXl8t88qHPIvXelvWw2Y8EMSF5PJhWw~AZfoWOA5VQVYvcmGzZIEKtFGE7bgQf3rFtJ2FAtig9XXBsoLisHbJgeVb29Ew5E7bkwxvEe9NYkIqvrKvUAt1i55we0Nkt6xlEdhBqg6xXOyIAAAA";
+        Destination testDest = new Destination();
+        testDest.fromBase64(testB64);
+
+        final int NAMES = 40;
+        File file = _context.addressbookFile("testhosts.txt");
+        writeHosts(file, NAMES, 0, testB64);
+
+        final SingleFileNamingService ns = new SingleFileNamingService(_context, "testhosts.txt");
+        assertThat(ns.lookup("host0.i2p"), is(equalTo(testDest)));
+
+        final AtomicBoolean failed = new AtomicBoolean(false);
+        final AtomicBoolean done = new AtomicBoolean(false);
+        final List<Throwable> errors = Collections.synchronizedList(new ArrayList<Throwable>());
+        Thread[] readers = new Thread[4];
+        for (int t = 0; t < readers.length; t++) {
+            readers[t] = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        while (!done.get()) {
+                            for (int i = 0; i < NAMES; i++) {
+                                String name = "host" + i + ".i2p";
+                                if (!testDest.equals(ns.lookup(name, null, null))) {
+                                    failed.set(true);
+                                    errors.add(new AssertionError(name + " did not resolve"));
+                                }
+                            }
+                        }
+                    } catch (Throwable th) {
+                        failed.set(true);
+                        errors.add(th);
+                    }
+                }
+            });
+            readers[t].setDaemon(true);
+            readers[t].start();
+        }
+
+        // A fresh file moved into place each round, so a reader never sees a
+        // half-written one and can only fail on the cache.
+        for (int round = 1; round <= 40; round++) {
+            writeHosts(file, NAMES, round, testB64);
+            Thread.sleep(2);
+        }
+        done.set(true);
+        for (Thread reader : readers) {
+            reader.join(10000);
+        }
+
+        if (!errors.isEmpty()) {
+            errors.get(0).printStackTrace();
+        }
+        assertThat("a lookup failed while the file was replaced: " + errors.size() + " times",
+                   failed.get(), is(equalTo(false)));
+        // and the service is still answering afterwards
+        assertThat(ns.lookup("host" + (NAMES - 1) + ".i2p"), is(equalTo(testDest)));
+    }
+
+    /**
+     * <p>Writes a hosts file of NAMES entries and moves it into place atomically, so
+     * a reader either sees the whole old file or the whole new one.
+     *
+     * @param file the file to replace
+     * @param names how many host entries to write
+     * @param round a number carried into a comment line so each round's file differs
+     * @throws IOException if the file could not be written or moved
+     */
+    private static void writeHosts(File file, int names, int round, String b64) throws IOException {
+        File tmp = new File(file.getParentFile(), file.getName() + ".tmp" + round);
+        try (BufferedWriter out = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8))) {
+            out.write("# round " + round + "\n");
+            for (int i = 0; i < names; i++) {
+                out.write("host" + i + ".i2p=" + b64 + "\n");
+            }
+        }
+        Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 }

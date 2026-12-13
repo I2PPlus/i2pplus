@@ -60,7 +60,10 @@ public class SingleFileNamingService extends NamingService {
     /** <p>Last write time. */
     private long _lastWrite;
 
-    /** <p>Hostname to base64 key cache, guarded by _fileLock; valid when _cacheStamp &gt;= file mtime. */
+    /**
+     * <p>Hostname to base64 key cache, read under the file read lock and rebuilt
+     * under the write lock; valid when _cacheStamp &gt;= file mtime.
+     */
     private final Map<String, String> _keyCache = new HashMap<>(64);
     /** <p>File timestamp the current cache was read at. */
     private volatile long _cacheStamp;
@@ -155,11 +158,26 @@ public class SingleFileNamingService extends NamingService {
      */
     @SuppressWarnings("PMD.AvoidBranchingStatementAsLastInLoop")
     private String getKey(String host) throws IOException {
+        // A reload writes _keyCache, so it takes the write lock. The read lock this
+        // used to hold is shared: two lookups arriving after a hosts-file change
+        // both cleared and re-filled the same HashMap, and a HashMap written by two
+        // threads at once loses entries and can spin in get().
+        if (_file.lastModified() > _cacheStamp) {
+            if (getWriteLock()) {
+                try {
+                    // Re-test it - another lookup may have reloaded the file while
+                    // this thread waited for the lock.
+                    if (_file.lastModified() > _cacheStamp)
+                        {loadKeyCacheLocked();}
+                } finally {
+                    releaseWriteLock();
+                }
+            }
+            // A write lock that could not be taken leaves the cache stale, and a
+            // stale entry is better than no answer - the read below is still safe.
+        }
         getReadLock();
         try {
-            if (_file.lastModified() > _cacheStamp) {
-                loadKeyCacheLocked();
-            }
             return _keyCache.get(host);
         } finally {
             releaseReadLock();
@@ -168,7 +186,8 @@ public class SingleFileNamingService extends NamingService {
 
     /**
      * <p>Full-scan parse of the hosts file into _keyCache (hostname -&gt; base64 key).
-     * Caller must hold the read lock. Sets _cacheStamp on success.
+     * Caller must hold the write lock - this is the only writer of the cache.
+     * Sets _cacheStamp on success.
      *
      * @throws IOException if the hosts file exists but could not be read
      * @since 0.9.71+
