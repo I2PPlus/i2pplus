@@ -50,15 +50,37 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
      */
     public SAMv3RawSession(String nick, SAMv3DatagramServer dgServer)
             throws IOException, DataFormatException, I2PSessionException {
-        super(
-                getRec(nick).getDest(),
-                getRec(nick).getProps(),
-                null // to be replaced by this
-                );
+        this(getRec(nick), nick, dgServer);
+    }
+
+    /**
+     * <p>Builds a Raw Datagram Session from a record already looked up, so the
+     * destination, the properties and the handler all come from one registration.
+     * <p>
+     * The nickname used to be looked up three times - twice for the superclass
+     * arguments, once again for the handler - so a session destroyed and re-created
+     * under the same nickname in between built this session out of one record's
+     * destination and another's properties, and a record that only disappeared
+     * between the second and third read threw a NullPointerException out of a
+     * constructor that declares checked failures.
+     * <p>
+     * Caller MUST call start().
+     *
+     * @param rec the registered session record to build from
+     * @param nick nickname of the session
+     * @param dgServer the datagram server this session reports its senders to
+     * @throws IOException if the destination recorded for the nickname cannot be read
+     * @throws DataFormatException declared on the superclass constructor, but not raised by the body
+     * @throws I2PSessionException if the I2P session cannot be created from the recorded destination
+     */
+    private SAMv3RawSession(SessionRecord rec, String nick, SAMv3DatagramServer dgServer)
+            throws IOException, DataFormatException, I2PSessionException {
+        super(rec.getDest(), rec.getProps(),
+              null // to be replaced by this
+              );
         this.nick = nick;
         this.recv = this; // replacement
         this.server = dgServer;
-        SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
         this.handler = rec.getHandler();
         Properties props = rec.getProps();
         clientAddress = getSocketAddress(props, handler);
@@ -69,12 +91,15 @@ class SAMv3RawSession extends SAMRawSession implements Session, SAMRawReceiver {
     /**
      * <p>Look up the registered session record for the given nickname,
      * throwing if it has already disappeared.
+     * <p>
+     * Package-visible for testing.
      *
      * @param nick the registered session nickname to look up
-     * @return the registered session record
+     * @return the registered session record, never null because a missing one is
+     *         thrown rather than returned
      * @throws InterruptedIOException if the nickname is not registered
      */
-    private static SessionRecord getRec(String nick) throws InterruptedIOException {
+    static SessionRecord getRec(String nick) throws InterruptedIOException {
         SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
         if (rec == null)
             throw new InterruptedIOException();

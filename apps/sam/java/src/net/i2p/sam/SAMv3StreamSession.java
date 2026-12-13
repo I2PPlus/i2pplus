@@ -96,13 +96,52 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
      * @throws IOException declared on this constructor, but not raised by the body
      * @throws DataFormatException likewise declared, but not raised by the body
      * @throws SAMException if the destination or properties read from the record
-     *                      name no known direction or cannot build a session
-     * @throws NullPointerException if the login nickname is not registered
+     *                      name no known direction or cannot build a session, or
+     *                      if the nickname is no longer registered
      */
     public SAMv3StreamSession(String login) throws IOException, DataFormatException, SAMException {
-        super(getDB().get(login).getDest(), "__v3__", getDB().get(login).getProps(), getDB().get(login).getHandler());
+        this(getRec(login), login);
+    }
+
+    /**
+     * <p>Builds a STREAM session from a record already looked up, so the
+     * destination, the properties and the handler all come from one registration.
+     * <p>
+     * The nickname used to be read out of the sessions map three times, once for
+     * each of the superclass arguments that needs it, so a record destroyed in
+     * between threw a NullPointerException out of a constructor whose callers only
+     * handle SAMException, and a session destroyed and re-created under the same
+     * nickname in between built this session out of parts of two records.
+     * <p>
+     * Caller MUST call start().
+     *
+     * @param rec the registered session record to build from
+     * @param login the nickname this session is registered under
+     * @throws SAMException if the recorded destination names no known direction or
+     *                      cannot build a session
+     */
+    private SAMv3StreamSession(SessionRecord rec, String login) throws SAMException {
+        super(rec.getDest(), "__v3__", rec.getProps(), rec.getHandler());
         this.nick = login;
         _acceptQueue = null;
+    }
+
+    /**
+     * <p>The session record registered under the nickname.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param login the nickname the session was registered under
+     * @return the registered session record, never null because a missing one is
+     *         thrown rather than returned
+     * @throws SAMException if the nickname is not registered
+     * @since 0.9.72+
+     */
+    static SessionRecord getRec(String login) throws SAMException {
+        SessionRecord rec = getDB().get(login);
+        if (rec == null)
+            throw new SAMException("Record disappeared for nickname : \"" + login + "\"");
+        return rec;
     }
 
     /**

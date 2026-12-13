@@ -53,17 +53,41 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
      */
     public SAMv3DatagramSession(String nick, SAMv3DatagramServer dgServer, int version)
             throws IOException, DataFormatException, I2PSessionException, SAMException {
-        super(
-                getRec(nick).getDest(),
-                getRec(nick).getProps(),
-                null, // to be replaced by this
-                version
-                );
+        this(getRec(nick), nick, dgServer, version);
+    }
+
+    /**
+     * <p>Builds a DatagramSession from a record already looked up, so the
+     * destination, the properties and the handler all come from one registration.
+     * <p>
+     * The nickname used to be looked up three times - twice for the superclass
+     * arguments, once again for the handler - so a session destroyed and re-created
+     * under the same nickname in between built this session out of one record's
+     * destination and another's properties, and a record that only disappeared
+     * between the second and third read threw a NullPointerException out of a
+     * constructor that declares checked failures.
+     * <p>
+     * Caller MUST call start().
+     *
+     * @param rec the registered session record to build from
+     * @param nick nickname of the session
+     * @param dgServer the datagram server that dispatches datagrams to this session
+     * @param version datagram version 1/2/3
+     * @throws IOException declared on this constructor, but not raised by the body
+     * @throws DataFormatException likewise declared, but not raised by the body
+     * @throws I2PSessionException if the session cannot be rebuilt from the record's destination
+     */
+    private SAMv3DatagramSession(SessionRecord rec, String nick,
+                                 SAMv3DatagramServer dgServer, int version)
+            throws IOException, DataFormatException, I2PSessionException {
+        super(rec.getDest(), rec.getProps(),
+              null, // to be replaced by this
+              version
+              );
         this.nick = nick;
         this.recv = this; // replacement
         this.server = dgServer;
 
-        SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
         this.handler = rec.getHandler();
 
         Properties props = rec.getProps();
@@ -73,13 +97,15 @@ class SAMv3DatagramSession extends SAMDatagramSession implements Session, SAMDat
     /**
      * <p>Look up the registered session record for the given nickname,
      * throwing if it has already disappeared.
+     * <p>
+     * Package-visible for testing.
      *
      * @param nick the nickname the session was registered under
-     * @return the registered session record, never null because a missing one is thrown
-     *         rather than returned
+     * @return the registered session record, never null because a missing one is
+     *         thrown rather than returned
      * @throws SAMException if the nickname is not registered
      */
-    private static SessionRecord getRec(String nick) throws SAMException {
+    static SessionRecord getRec(String nick) throws SAMException {
         SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
         if (rec == null)
             throw new SAMException("Record disappeared for nickname : \"" + nick + "\"");
