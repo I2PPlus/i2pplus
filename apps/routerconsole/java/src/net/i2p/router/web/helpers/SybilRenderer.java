@@ -171,6 +171,12 @@ public class SybilRenderer {
     private void renderRouterInfoHTML(Writer out, String nonce, int mode, long date) throws IOException {
         Hash us = _context.routerHash();
         Analysis analysis = Analysis.getInstance(_context);
+        if (analysis == null) {
+            // No client app manager, so no analysis was ever registered - a context
+            // that is not a running router. Say so rather than failing the page.
+            out.write("<h3 class=sybils>" + _t("Sybil analysis is not running") + "</h3>\n");
+            return;
+        }
         List<RouterInfo> ris = null;
         if (mode != 0 && (mode < 12 || mode == 17 || mode == 18)) {
             if (mode >= 2 && (mode <= 6 || mode == 17 || mode == 18)) {

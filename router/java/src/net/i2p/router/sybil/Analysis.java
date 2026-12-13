@@ -199,7 +199,9 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
      * <p>Singleton Analysis instance, creating it if necessary.
      *
      * @param ctx the router context
-     * @return non-null, creates new if not already registered
+     * @return the analysis, or null if the context has no client app manager to
+     *         register it with - which is every context that is not a running
+     *         router, so callers outside the router must check
      */
     public static synchronized Analysis getInstance(RouterContext ctx) {
         ClientAppManager cmgr = ctx.clientAppManager();

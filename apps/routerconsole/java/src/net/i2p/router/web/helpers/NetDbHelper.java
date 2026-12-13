@@ -456,7 +456,12 @@ public class NetDbHelper extends FormHandler {
                 } else {
                     addFormError(_t("Error saving the configuration (applied but not saved) - please see the error logs"), true);
                 }
-                Analysis.getInstance(_context).schedule();
+                // The analysis is only registered with a running router's client app
+                // manager, so the console's context can be handed null here.
+                Analysis analysis = Analysis.getInstance(_context);
+                if (analysis != null) {
+                    analysis.schedule();
+                }
             } catch (NumberFormatException nfe) {addFormError(_t("Bad value supplied, please check and try again."), true);}
         }
     }
