@@ -54,6 +54,13 @@ public class NamingServiceBean extends AddressbookBean {
     private static final Log _log = new Log(NamingServiceBean.class);
     /** <p>Naming service used when none is configured. */
     private static final String DEFAULT_NS = "BlockfileNamingService";
+    /**
+     * <p>How many characters of an uploaded file's name are kept for the entry's
+     * source property. The addressbook file allows 4096 bytes per property value and
+     * escaping a name can triple its metacharacters, and no path component on any
+     * supported filesystem is anywhere near this long.
+     */
+    private static final int MAX_UPLOAD_NAME = 255;
     /** <p>Detail line shown for the service on the page. */
     private String detail;
     /** <p>Notes shown for the service on the page. */
@@ -895,6 +902,36 @@ public class NamingServiceBean extends AddressbookBean {
     }
 
     /**
+     * <p>The uploaded file's name in the form the addressbook may store it. The name
+     * is whatever the browser put in the multipart part, and the XSS request wrapper
+     * never looks at a part name, so the value is escaped here, at the one write
+     * path, before it becomes the entry's source property - the details page renders
+     * that property as markup. Only the last element of a path is kept, because a
+     * browser may send the whole path; control characters are dropped, because the
+     * property is written into the addressbook file and re-read from it; and the name
+     * is capped at {@link #MAX_UPLOAD_NAME} characters.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param filename the submitted file name, or null if the part carried none
+     * @return the name to store, empty if the name held nothing storable, null only
+     *         if the input was null
+     * @since 0.9.72+
+     */
+    static String sanitizeUploadName(String filename) {
+        if (filename == null) {return null;}
+        int sep = Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\'));
+        if (sep >= 0) {filename = filename.substring(sep + 1);}
+        StringBuilder buf = new StringBuilder(MAX_UPLOAD_NAME);
+        for (int i = 0; i < filename.length() && buf.length() < MAX_UPLOAD_NAME; i++) {
+            char c = filename.charAt(i);
+            // above 0x7f is kept: a real file name may be internationalised
+            if (c >= 0x20 && c != 0x7f) {buf.append(c);}
+        }
+        return DataHelper.escapeHTML(buf.toString().trim());
+    }
+
+    /**
      * <p>Import entries from a file upload.
      * @param wrequest the request wrapper containing the file
      * @return messages about the import operation
@@ -944,8 +981,8 @@ public class NamingServiceBean extends AddressbookBean {
                 nsOptions.setProperty("list", getFileName());
                 String now = Long.toString(_context.clock().now());
                 nsOptions.setProperty("m", now);
-                String filename = wrequest.getFilename("file");
-                if (filename != null) {nsOptions.setProperty("s", _t("Imported from file {0}", filename));}
+                String filename = sanitizeUploadName(wrequest.getFilename("file"));
+                if (filename != null && !filename.isEmpty()) {nsOptions.setProperty("s", _t("Imported from file {0}", filename));}
                 else {nsOptions.setProperty("s", _t("Imported from file"));}
                 for (Map.Entry<String, Destination> e : entries.entrySet()) {
                     String host = e.getKey();
