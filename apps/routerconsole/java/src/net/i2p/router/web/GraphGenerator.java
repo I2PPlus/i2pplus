@@ -549,7 +549,7 @@ public class GraphGenerator implements Runnable, ClientApp {
                 buf.append(name);
             }
             if (_unnamed > 0) {
-                buf.append(_names.size() == 1 ? " and " : " and ").append(_unnamed).append(" more");
+                buf.append(" and ").append(_unnamed).append(" more");
             }
             return buf.toString();
         }
