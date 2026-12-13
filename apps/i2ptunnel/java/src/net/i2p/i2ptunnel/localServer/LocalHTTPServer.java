@@ -101,6 +101,17 @@ public abstract class LocalHTTPServer {
          "\r\n"+
          "B32 update failed - bad parameters";
 
+    /**
+     * <p>The content security policy every HTML page this server writes carries. The
+     * proxy's own pages fetch nothing but their stylesheet and logo from
+     * {@code proxy.i2p}, and they are written by hand out of values that came from a
+     * query, so a policy of none - with those two sources allowed - turns any value
+     * this file forgets to escape into text instead of a script. The console and the
+     * addressbook pin a nonce the same way; this server had no header at all.
+     */
+    private final static String CSP =
+         "Content-Security-Policy: default-src 'none'; style-src http://proxy.i2p; img-src http://proxy.i2p;\r\n";
+
     /** <p>Reply page for a successful command. */
     private final static String OK =
          "HTTP/1.1 200 OK\r\n" +
@@ -115,6 +126,7 @@ public abstract class LocalHTTPServer {
          "HTTP/1.1 200 OK\r\n" +
          "Content-Type: text/html; charset=UTF-8\r\n" +
          "Referrer-Policy: no-referrer\r\n"+
+         CSP +
          "Cache-Control: no-cache, private\r\n" +
          "Connection: close\r\n"+
          "\r\n";
@@ -452,6 +464,8 @@ public abstract class LocalHTTPServer {
 
     /**
      * <p>Send the redirect result page to the browser.
+     * <p>
+     * Package-visible for testing.
      *
      * @param out the stream to write the HTTP response to
      * @param success true if the entry was saved to the addressbook, false to report the failure
@@ -461,7 +475,7 @@ public abstract class LocalHTTPServer {
      * @throws IOException if writing to the browser stream fails
      * @since 0.8.7
      */
-    private static void writeRedirectPage(OutputStream out, boolean success, String host, String book, String url) throws IOException {
+    static void writeRedirectPage(OutputStream out, boolean success, String host, String book, String url) throws IOException {
         String tbook;
         if ("hosts.txt".equals(book))
             tbook = _t("router");
@@ -474,13 +488,17 @@ public abstract class LocalHTTPServer {
 
         PortMapper pm = I2PAppContext.getGlobalContext().portMapper();
         String conURL = pm.getConsoleURL();
-        String idn = I2PTunnelHTTPClientBase.decodeIDNHost(host);
+        // Escaped: the name is the query's own, and this page is written by the
+        // proxy rather than by the console, so there is no nonce-bearing policy to
+        // soften an unescaped value - only the CSP header below.
+        String idn = DataHelper.escapeHTML(I2PTunnelHTTPClientBase.decodeIDNHost(host));
         // No Access-Control-Allow-Origin: nothing fetches this page
         // cross-origin, and with the header any page that has rebound its own
         // origin to the proxy can read whether the add succeeded.
         out.write(("HTTP/1.1 200 OK\r\n"+
                   "Content-Type: text/html; charset=UTF-8\r\n" +
                   "Referrer-Policy: no-referrer\r\n" +
+                  CSP +
                   "Connection: close\r\n\r\n" +
                   "<!DOCTYPE html>\n<html>\n<head>\n<title>" + _t("Redirecting to {0}", idn) + "</title>\n" + headerLinks +
                   "<meta http-equiv=\"Refresh\" content=\"1; url=" + DataHelper.escapeHTML(url) + "\">\n</head>\n<body>\n" +
@@ -503,6 +521,8 @@ public abstract class LocalHTTPServer {
 
     /**
      * <p>Write a blinding info redirect page to the output stream.
+     * <p>
+     * Package-visible for testing.
      *
      * @param out the output stream to write to
      * @param host the blinded host
@@ -510,16 +530,19 @@ public abstract class LocalHTTPServer {
      * @throws IOException if an I/O error occurs
      * @since 0.9.43
      */
-    private static void writeB32RedirectPage(OutputStream out, String host, String url) throws IOException {
+    static void writeB32RedirectPage(OutputStream out, String host, String url) throws IOException {
         PortMapper pm = I2PAppContext.getGlobalContext().portMapper();
         String conURL = pm.getConsoleURL();
-        String idn = I2PTunnelHTTPClientBase.decodeIDNHost(host);
+        // Escaped, as in the add page above: the value is the query's own, and this
+        // page carries no nonce-bearing policy of the console's to fall back on.
+        String idn = DataHelper.escapeHTML(I2PTunnelHTTPClientBase.decodeIDNHost(host));
         // No Access-Control-Allow-Origin: nothing fetches this page
         // cross-origin, and with the header any page that has rebound its own
         // origin to the proxy can read which destination was saved.
         out.write(("HTTP/1.1 200 OK\r\n" +
                   "Content-Type: text/html; charset=UTF-8\r\n" +
                   "Referrer-Policy: no-referrer\r\n" +
+                  CSP +
                   "Connection: close\r\n\r\n" +
                   "<!DOCTYPE html>\n<html>\n<head>\n<title>" + _t("Redirecting to {0}", idn) + "</title>\n" + headerLinks +
                   "<meta http-equiv=\"Refresh\" content=\"1; url=" + DataHelper.escapeHTML(url) + "\">\n</head>\n<body>\n" +
