@@ -1,55 +1,57 @@
-/* Copyright 2016 Clifton Labs
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- * http://www.apache.org/licenses/LICENSE-2.0
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License. */
 package org.json.simple;
 
-/** <p>Represents structural entities in JSON.
- * @since 2.0.0 */
+/**
+ * <p>One token of the JSON grammar as the scanner recognizes it: a structural
+ * delimiter, a separator, or a literal value. The parser consumes a stream of
+ * these to build the document's structure.
+ *
+ * @since 2.0.0
+ */
 class Yytoken {
-    /** <p>Represents the different kinds of tokens. */
+    /**
+     * <p>The grammar elements a token can be. Every kind but
+     * {@link #DATUM} carries its own text as its value.
+     */
     enum Types {
-        /** <p>Tokens of this type will always have a value of ":" */
+        /** <p>The <code>:</code> between an object's key and its value. */
         COLON,
-        /** <p>Tokens of this type will always have a value of "," */
+        /** <p>The <code>,</code> between object members or array elements. */
         COMMA,
-        /** <p>Tokens of this type will always have a value that is a boolean, null, number, or string. */
+        /** <p>A literal - a string, number, boolean or null - carrying the parsed value. */
         DATUM,
-        /** <p>Tokens of this type will always have a value of "" */
+        /** <p>End of input. */
         END,
-        /** <p>Tokens of this type will always have a value of "{" */
+        /** <p>The <code>{</code> opening an object. */
         LEFT_BRACE,
-        /** <p>Tokens of this type will always have a value of "[" */
+        /** <p>The <code>[</code> opening an array. */
         LEFT_SQUARE,
-        /** <p>Tokens of this type will always have a value of "}" */
+        /** <p>The <code>}</code> closing an object. */
         RIGHT_BRACE,
-        /** <p>Tokens of this type will always have a value of "]" */
+        /** <p>The <code>]</code> closing an array. */
         RIGHT_SQUARE;
     }
 
     /**
-     * <p>Kind of token: an object or array delimiter, a separator,
-     * or a value
+     * <p>Which grammar element this token is.
      */
     private final Types type;
-    /** <p>The value carried by a value token. */
+    /**
+     * <p>The token's text for a structural token, the parsed literal for a
+     * {@link Types#DATUM}.
+     */
     private final Object value;
 
-        /**
-         * <p>Types.DATUM.
-         * @see Types
-         *
-         * @param type represents the kind of token the instantiated token will be.
-         * @param value represents the value the token is associated with, will be ignored unless type is equal to
-         */
+    /**
+     * <p>Makes one token. The value is used only for a {@link Types#DATUM};
+     * every other kind carries its own delimiter text, so a value passed with
+     * one is ignored.
+     *
+     * @param type the grammar element the token is
+     * @param value the literal for a datum token, ignored otherwise
+     * @see Types
+     */
     Yytoken(final Types type, final Object value) {
-        /* Sanity check. Make sure the value is ignored for the proper value unless it is a datum token. */
+        /* Every type but DATUM carries its own delimiter text. */
         switch (type) {
             case COLON: this.value = ":";
                 break;
@@ -72,27 +74,32 @@ class Yytoken {
     }
 
     /**
-     * <p>The kind of token this is, as parsed from the JSON stream.
+     * <p>Which grammar element was read.
      *
+     * @return the token's type, never null
      * @see Types
-     *
-     * @return which of the Types the token is.
      */
     Types getType() {
         return this.type;
     }
 
     /**
-     * <p>The payload this token carries; only DATUM tokens have a meaningful value.
+     * <p>What the token carries: the delimiter's text for a structural token,
+     * the parsed string, number, Boolean or null for a datum.
      *
+     * @return the token's value
      * @see Types
-     *
-     * @return what the token is.
      */
     Object getValue() {
         return this.value;
     }
 
+    /**
+     * <p>Renders the token as its type name with its value in parentheses, for
+     * debug output only - not JSON.
+     *
+     * @return the token described, never null
+     */
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder();

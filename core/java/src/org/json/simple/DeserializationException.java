@@ -1,47 +1,54 @@
-/* Copyright 2016-2017 Clifton Labs
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- * http://www.apache.org/licenses/LICENSE-2.0
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License. */
 package org.json.simple;
 
-/** <p>DeserializationException explains how and where the problem occurs in the source JSON text during deserialization.
- * @since 2.0.0 */
+/**
+ * <p>Reports why a JSON document failed to parse: where parsing stopped, which
+ * class of failure it was, and the token or exception that triggered it, so a
+ * caller can say what to fix rather than only that the text was invalid.
+ *
+ * @since 2.0.0
+ */
 public class DeserializationException extends Exception {
-    /** <p>The kinds of exceptions that can trigger a DeserializationException. */
+    /**
+     * <p>How a document can fail to parse. The value selects the recovery
+     * advice {@link DeserializationException#getMessage()} gives.
+     */
     public enum Problems {
-        /** <p>A disallowed token was found in the input. */
+        /** <p>A token the parser was configured to reject appeared in the text. */
         DISALLOWED_TOKEN,
-        /** <p>An I/O failure while reading the JSON source.
-         * @since 2.3.0 to consolidate exceptions that occur during deserialization. */
+        /**
+         * <p>The source could not be read. The IOException is the cause.
+         *
+         * @since 2.3.0 to consolidate exceptions that occur during deserialization.
+         */
         IOEXCEPTION,
-        /** <p>An unexpected character was found in the input. */
+        /** <p>A character that cannot appear at that point in the text. */
         UNEXPECTED_CHARACTER,
-        /** <p>An unexpected exception occurred during deserialization. */
+        /**
+         * <p>A failure inside the parser itself. The exception is the cause.
+         *
+         * @since 2.3.0 to consolidate exceptions that occur during deserialization.
+         */
         UNEXPECTED_EXCEPTION,
-        /** <p>An unexpected token was found in the input. */
+        /** <p>A well-formed token where the grammar allows none. */
         UNEXPECTED_TOKEN;
     }
 
     /** <p>Pinned for serialized-form compatibility. */
     private static final long serialVersionUID = 1L;
-    /** <p>Position */
+    /** <p>Character index in the source where parsing stopped. */
     private final int position;
-    /** <p>Problem type */
+    /** <p>Class of failure, selecting the recovery advice in the message. */
     private final Problems problemType;
-    /** <p>Unexpected object */
+    /** <p>The offending token, or the exception being wrapped. */
     private final Object unexpectedObject;
 
     /**
-     * <p>Instantiates a DeserializationException without assumptions.
-     * @param position where the exception occurred.
-     * @param problemType how the exception occurred.
-     * @param unexpectedObject what caused the exception.
+     * <p>Records one parse failure. When the problem type names an exception,
+     * an unexpected object that is a Throwable becomes this exception's cause.
+     *
+     * @param position character index in the source where parsing stopped
+     * @param problemType how the document failed to parse
+     * @param unexpectedObject the offending token, or the exception being wrapped
      */
     public DeserializationException(final int position, final Problems problemType, final Object unexpectedObject) {
         this.position = position;
@@ -55,7 +62,10 @@ public class DeserializationException extends Exception {
     }
 
     /**
-     * <p>Builds the recovery advice for the problem type, naming the position.
+     * <p>Advice for fixing the document, worded for the problem type and
+     * naming the position it was found at.
+     *
+     * @return the message to show, never null
      */
     @Override
     public String getMessage() {
@@ -77,20 +87,31 @@ public class DeserializationException extends Exception {
         return sb.toString();
     }
 
-    /** <p>Helps debug the location of a problem.
-     * @return an index of the string character the error type occurred at. */
+    /**
+     * <p>Where in the source the parser gave up.
+     *
+     * @return the zero-based character index of the failure
+     */
     public int getPosition() {
         return this.position;
     }
 
-    /** <p>Helps find an appropriate solution for a problem.
-     * @return the enumeration for how the exception occurred. */
+    /**
+     * <p>Which class of failure this is, for a caller that branches on it
+     * instead of reading the message.
+     *
+     * @return the problem type given to the constructor
+     */
     public Problems getProblemType() {
         return this.problemType;
     }
 
-    /** <p>Helps identify the problem.
-     * @return a representation of what caused the exception. */
+    /**
+     * <p>The thing the parser choked on.
+     *
+     * @return the offending token, or the exception being wrapped, or null when
+     *         the failure carries no object
+     */
     public Object getUnexpectedObject() {
         return this.unexpectedObject;
     }

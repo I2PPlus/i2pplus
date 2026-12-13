@@ -19,9 +19,12 @@
 
 <p>
     The older 1.1 API (JSONObject, JSONArray, JSONValue and the parser package) was dropped,
-    leaving only the 2.0 API, and the scanner was changed to read byte streams as UTF-8. Callers
-    in this tree are the JSON-RPC classes in i2pcontrol and the network diagnostic code in the
-    router console. This is vendored code, not I2P API.
+    leaving only the 2.0 API, and the scanner was changed to read byte streams as UTF-8. The
+    surface is trimmed to what this tree's callers use: the Jsonable and JsonKey types, the
+    JsonKey-keyed getters, the minted keys, the tolerant serializers and the pretty-printers
+    are gone, along with the per-file license headers - the license is recorded in
+    docs/LICENSES.md. Callers in this tree are the JSON-RPC classes in i2pcontrol and the
+    network diagnostic code in the router console. This is vendored code, not I2P API.
 </p>
 </body>
 </html>
