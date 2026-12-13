@@ -52,9 +52,27 @@
   </target>
 
   <target name="compileUpToDate">
-    <uptodate property="compile.uptodate" targetfile="${build.dir}/susimail.jar">
+    <uptodate property="compile.jar.uptodate" targetfile="${build.dir}/susimail.jar">
         <srcfiles dir="./src/src" includes="**/*.java"/>
     </uptodate>
+    <!-- The uptodate task above compares the sources with the jar, but the jar is
+         built from ${classes.dir}, not from the sources, and ant properties are immutable
+         once set - so the task writes a helper property and this condition, not
+         the task, decides compile.uptodate. The second test is the one that was
+         missing: with a build root holding the jar but no compiled classes, the
+         compile was skipped while compileTest, which has no guard of its own, still
+         ran - and compiled the suite against an empty output dir, reporting
+         "cannot find symbol" for every main class the tests touch. -->
+    <condition property="compile.uptodate">
+      <and>
+        <isset property="compile.jar.uptodate"/>
+        <resourcecount when="greater" count="0">
+          <path>
+            <fileset dir="${classes.dir}" includes="**/*.class" erroronmissingdir="false"/>
+          </path>
+        </resourcecount>
+      </and>
+    </condition>
 </target>
 
   <target name="compile" depends="compileUpToDate, depend" unless="compile.uptodate">
