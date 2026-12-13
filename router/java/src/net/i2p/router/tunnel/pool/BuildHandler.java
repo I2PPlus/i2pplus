@@ -2,6 +2,8 @@ package net.i2p.router.tunnel.pool;
 
 import static net.i2p.router.tunnel.pool.BuildExecutor.Result.*;
 
+import net.i2p.router.tunnel.pool.BuildExecutor.RemovalReason;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1274,7 +1276,7 @@ public class BuildHandler implements Runnable {
     private void handleReply(BuildReplyMessageState state) {
         // search through the tunnels for a reply
         long replyMessageId = state.msg.getUniqueId();
-        PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(replyMessageId, true);
+        PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(replyMessageId, RemovalReason.REPLY);
         if (cfg == null) { // cannot handle - not pending... took too long?
             if (_log.shouldWarn()) {
                 _log.warn("Reply did not match any pending tunnels -> Dropping it * MsgID: " + replyMessageId);
@@ -2459,7 +2461,7 @@ public class BuildHandler implements Runnable {
             // need to figure out if this is a reply to an inbound Tunnel Request (where we are the
             // endpoint, receiving the request at the last hop)
             long reqId = receivedMessage.getUniqueId();
-            PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(reqId);
+            PooledTunnelCreatorConfig cfg = _exec.removeFromBuilding(reqId, RemovalReason.ENDPOINT_REQUEST);
             boolean shouldThrottle = getShouldThrottle(_context);
             if (cfg != null) {
                 if (!cfg.isInbound()) { // shouldnt happen - should we put it back?

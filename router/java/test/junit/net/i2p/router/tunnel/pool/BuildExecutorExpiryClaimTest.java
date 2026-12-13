@@ -68,7 +68,8 @@ public class BuildExecutorExpiryClaimTest {
         Long key = Long.valueOf(cfg.getReplyMessageId());
         currently(exec).put(key, cfg);
 
-        assertNotNull(exec.removeFromBuilding(cfg.getReplyMessageId()));
+        assertNotNull(exec.removeFromBuilding(cfg.getReplyMessageId(),
+                                              BuildExecutor.RemovalReason.REPLY));
         assertFalse("the expiry sweep claimed a build whose reply had already arrived",
                     exec.claimExpiredBuild(key, cfg));
         assertTrue("the sweep left the build in the recently-building map",
@@ -157,7 +158,7 @@ public class BuildExecutorExpiryClaimTest {
             });
             Thread reply = new Thread(() -> {
                 await(go);
-                exec.removeFromBuilding(cfg.getReplyMessageId());
+                exec.removeFromBuilding(cfg.getReplyMessageId(), BuildExecutor.RemovalReason.REPLY);
             });
             sweep.start();
             reply.start();

@@ -4274,7 +4274,8 @@ public class BuildExecutor implements Runnable {
                             int maxBuilding = Math.max(4, target * 2);
                             if (buildingCount > maxBuilding) {
                                 for (PooledTunnelCreatorConfig cfg : pool.cancelExcessInProgress(maxBuilding)) {
-                                    removeFromBuilding(cfg.getReplyMessageId());
+                                    removeFromBuilding(cfg.getReplyMessageId(),
+                                                       RemovalReason.CANCELLED);
                                 }
                             }
                         }
@@ -5138,7 +5139,9 @@ public class BuildExecutor implements Runnable {
             _context.statManager().addRateData(failureStat, 1);
         }
         cfg.getTunnelPool().buildComplete(cfg, result);
-        if (cfg.getLength() > 1) {removeFromBuilding(cfg.getReplyMessageId());}
+        if (cfg.getLength() > 1) {
+            removeFromBuilding(cfg.getReplyMessageId(), RemovalReason.COMPLETED);
+        }
         long now = _context.clock().now();
         long buildTime = now - cfg.getConfig(0).getCreation();
         TunnelPool pool = cfg.getTunnelPool();
@@ -5362,6 +5365,29 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Why a build entry is being taken out of the building maps.
+     * <p>An entry leaves on four paths, and only one of them is a reply. The rows
+     * used to describe every removal that found the entry already claimed by the
+     * expiry scan as a "Late build reply", and every on-time removal as "Reply
+     * received" - measured live, 68 of those rows in ten minutes against the 13
+     * late replies the reply-latency stat counted, because a cancelled build, a
+     * build finishing after it was timed out, and our own request reaching us as
+     * the endpoint all read the same way.
+     *
+     * @since 0.9.72+
+     */
+    enum RemovalReason {
+        /** <p>A build reply for this id has just arrived. */
+        REPLY,
+        /** <p>An inbound build we dispatched reached us as its own endpoint. */
+        ENDPOINT_REQUEST,
+        /** <p>The build pass cancelled an in-flight build the pool no longer needs. */
+        CANCELLED,
+        /** <p>{@link #buildComplete} is clearing the entry of a finished build. */
+        COMPLETED
+    }
+
+    /**
      * <p>This returns the PTCC up to a minute after it 'expired', thus allowing us to
      * still use a tunnel if it was accepted, and to update peer stats.
      * This means that manager.{@link #buildComplete} could be called more than once, and
@@ -5370,30 +5396,12 @@ public class BuildExecutor implements Runnable {
      * But that's ok. A peer that rejects slowly gets penalized twice, for example.
      *
      * @param id the build message ID
+     * @param reason which of the four paths is removing the entry, so its row can
+     *               say what actually happened to it
      * @return ptcc or null
-     * @since 0.7.12
+     * @since 0.7.12, the reason parameter added in 0.9.72+
      */
-    PooledTunnelCreatorConfig removeFromBuilding(long id) {
-        return removeFromBuilding(id, false);
-    }
-
-    /**
-     * <p>As {@link #removeFromBuilding(long)}, saying whether this call is a build
-     * reply arriving or one of the other ways an entry leaves the map - the
-     * completion path, a cancelled build, or an id collision with our own request.
-     * <p>Only a reply can be late in the sense worth counting. The expiry scan
-     * claims an unanswered build into the recently-building map and then completes it
-     * as a timeout through this same method, so without the distinction every
-     * timeout would be recorded as a reply that arrived after its deadline - the one
-     * number the reply budget is sized against, and it would be counting the builds
-     * that never answered at all.
-     *
-     * @param id the build message ID
-     * @param replyReceived true when a build reply for this id has just arrived
-     * @return ptcc or null
-     * @since 0.9.72+
-     */
-    PooledTunnelCreatorConfig removeFromBuilding(long id, boolean replyReceived) {
+    PooledTunnelCreatorConfig removeFromBuilding(long id, RemovalReason reason) {
         Long key = Long.valueOf(id);
         PooledTunnelCreatorConfig rv;
         boolean late;
@@ -5406,46 +5414,146 @@ public class BuildExecutor implements Runnable {
                 rv = _recentlyBuildingMap.remove(key);
         }
         if (rv != null) {
+            long creation = rv.getConfig(0).getCreation();
             // Every reply we see is a sample of how long a reply takes, including
             // one that arrived after its build was given up on - those are the only
             // samples that can show the budget was too short.
-            if (replyReceived) {
-                long creation = rv.getConfig(0).getCreation();
+            if (reason == RemovalReason.REPLY) {
                 recordReplyLatency(_replyLatencies, _replyDirections, _replyWriteIndex,
                                    rv.isInbound(),
                                    creation > 0 ? Math.max(0L, _context.clock().now() - creation) : 0L);
             }
-            if (late) {
-                long rtt = _context.clock().now() - rv.getConfig(0).getCreation();
-                // Count it whether or not the row is printed: this is the only direct
-                // evidence of how long a slow path really takes. A success stat cannot
-                // tell a 2s build from a 22s one that missed its deadline and was
-                // picked up anyway, and the deadline has to be sized against the
-                // second kind. Skipped when no creation time was ever stamped, since
-                // there is nothing to age the reply against.
-                if (replyReceived && rv.getConfig(0).getCreation() > 0) {
-                    if (rtt < 0) {rtt = 0;}
-                    _context.statManager().addRateData(lateStat(rv), rtt);
-                }
-                if (_log.shouldInfo()) {
-                    if (rtt < 0) {rtt = 0;}
-                    _log.info("Late build reply -> RTT: " + DataHelper.formatDuration(rtt) +
-                              " * " + rv);
-                }
-            } else {
-                if (_log.shouldDebug()) {
-                    long rtt = _context.clock().now() - rv.getConfig(0).getCreation();
-                    if (rtt < 0) {rtt = 0;}
-                    // The map holds one entry per build in flight, not a byte
-                    // count, and it is read after the remove, so it is what is
-                    // still outstanding once this reply has been taken out.
-                    _log.debug("Removing from building map -> Reply received"
-                               + " * RTT: " + rtt + "ms * Builds still in flight: " + _currentlyBuildingMap.size()
-                               + "\n* Tunnel: " + rv);
-                }
+            // Count the late reply whether or not the row is printed: this is the
+            // only direct evidence of how long a slow path really takes. A success
+            // stat cannot tell a 2s build from a 22s one that missed its deadline
+            // and was picked up anyway, and the deadline has to be sized against
+            // the second kind. Only a reply is a late reply - the other paths left
+            // a build the scan had already charged as a timeout, and counting those
+            // would size the reply budget against builds that never answered at all.
+            // Skipped when no creation time was ever stamped, since there is nothing
+            // to age the reply against.
+            if (late && reason == RemovalReason.REPLY && creation > 0) {
+                _context.statManager().addRateData(lateStat(rv),
+                                                   Math.max(0L, _context.clock().now() - creation));
             }
+            // The map holds one entry per build in flight, not a byte count, and it
+            // is read after the remove, so it is what is still outstanding once this
+            // build has been taken out.
+            logRemoval(reason, late, creation, _currentlyBuildingMap.size(), rv);
         }
         return rv;
+    }
+
+    /**
+     * <p>Writes the row for one removal from the building maps, at the level its
+     * {@link #removalLabel} outcome calls for.
+     *
+     * @param reason which path is removing the entry
+     * @param late true when the expiry scan had already given the build up on
+     * @param creation when the build was dispatched, or 0 when it never was
+     * @param inFlight builds still in the building map, read after the remove
+     * @param cfg the build being removed
+     * @since 0.9.72+
+     */
+    private void logRemoval(RemovalReason reason, boolean late, long creation, int inFlight,
+                            PooledTunnelCreatorConfig cfg) {
+        boolean info = removalIsInfo(reason, late);
+        if ((info && !_log.shouldInfo()) || (!info && !_log.shouldDebug())) {
+            return;
+        }
+        long age = creation > 0 ? Math.max(0L, _context.clock().now() - creation) : -1;
+        String row = removalRow(reason, late, age, inFlight, cfg);
+        if (row == null) {
+            return;
+        }
+        if (info) {
+            _log.info(row);
+        } else {
+            _log.debug(row);
+        }
+    }
+
+    /**
+     * <p>The first part of the row for one removal - what happened to the build -
+     * or null when the removal writes no row at all.
+     * <p>A build that leaves the map after the expiry scan gave up on it is the
+     * case worth an INFO row, and the words have to say which kind it is: only
+     * {@link RemovalReason#REPLY} is a late reply. A build that leaves on time is
+     * routine, so it gets a DEBUG row naming what removed it, except on the
+     * completion path: {@link #buildComplete} has already written that build's own
+     * row, and a second one for the same event is the duplication this method's
+     * caller used to produce.
+     *
+     * @param reason which path is removing the entry
+     * @param late true when the expiry scan had already given the build up on
+     * @return the words, ending before the measurements, or null for no row
+     * @since 0.9.72+
+     */
+    static String removalLabel(RemovalReason reason, boolean late) {
+        switch (reason) {
+            case REPLY:
+                return late ? "Late build reply -> Reply arrived after its deadline"
+                            : "Removing from building map -> Reply received";
+            case ENDPOINT_REQUEST:
+                return late ? "Inbound build reached us -> Request arrived after its deadline"
+                            : "Removing from building map -> Request reached our endpoint";
+            case CANCELLED:
+                return late ? "Cancelling an in-flight build -> Already past its deadline"
+                            : "Cancelling an in-flight build -> Pool over its build cap";
+            default:
+                // COMPLETED. On time, buildComplete() wrote the row. Late, the build
+                // finished after being counted as a timeout, which that row does not
+                // say, so this one does.
+                return late ? "Build left the building map -> Finished after its deadline" : null;
+        }
+    }
+
+    /**
+     * <p>Whether one removal's row is an INFO row. A removal that is not the
+     * expected outcome of its own path - anything the expiry scan got to first,
+     * and a cancellation, which is the router deciding to drop a build it already
+     * paid for - is worth the console. The rest are routine and stay at DEBUG.
+     *
+     * @param reason which path is removing the entry
+     * @param late true when the expiry scan had already given the build up on
+     * @return true for the INFO level, false for DEBUG
+     * @since 0.9.72+
+     */
+    static boolean removalIsInfo(RemovalReason reason, boolean late) {
+        return late || reason == RemovalReason.CANCELLED;
+    }
+
+    /**
+     * <p>The whole row for one removal, or null when it writes none.
+     * <p>The measurement is the build's age at removal: a round trip for a reply,
+     * and how long the build had been in flight for the paths that are not replies,
+     * where calling it an RTT would claim a reply that never came. Omitted when the
+     * build was never dispatched, since there is nothing to age it against.
+     *
+     * @param reason which path is removing the entry
+     * @param late true when the expiry scan had already given the build up on
+     * @param age ms the build had been in flight, or -1 when it was never dispatched
+     * @param inFlight builds still in the building map
+     * @param cfg the build being removed
+     * @return the row text, with the build on a continuation line, or null for no row
+     * @since 0.9.72+
+     */
+    static String removalRow(RemovalReason reason, boolean late, long age, int inFlight,
+                             PooledTunnelCreatorConfig cfg) {
+        String label = removalLabel(reason, late);
+        if (label == null) {
+            return null;
+        }
+        StringBuilder buf = new StringBuilder(label);
+        if (age >= 0) {
+            buf.append(" * ").append(reason == RemovalReason.REPLY ? "RTT" : "Age")
+               .append(": ").append(DataHelper.formatDuration(age));
+        }
+        if (!late) {
+            buf.append(" * Builds still in flight: ").append(inFlight);
+        }
+        buf.append("\n* Tunnel: ").append(cfg);
+        return buf.toString();
     }
 
     /**
