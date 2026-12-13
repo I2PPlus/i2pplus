@@ -105,15 +105,35 @@
     </depend>
   </target>
 
-  <target name="dependVersion">
-    <!-- Force the dependency on the RouterVersion as depend doesn't recognize constant changes  -->
-    <dependset>
-      <srcfilelist dir="." files="${router.java.build.dir}/obj/net/i2p/router/RouterVersion.class"/>
-      <targetfilelist dir="." files="${build.dir}/obj/net/i2p/router/web/NewsFetcher.class"/>
-      <targetfilelist dir="." files="${build.dir}/obj/net/i2p/router/web/PluginStarter.class"/>
-      <targetfilelist dir="." files="${build.dir}/obj/net/i2p/router/web/SidebarHelper.class"/>
-      <targetfilelist dir="." files="${build.dir}/obj/net/i2p/router/web/UpdateHandler.class"/>
-    </dependset>
+  <!-- RouterVersion.VERSION and FULL_VERSION are compile-time constants, so the
+       classes that read them inline the strings instead of reading them at run
+       time, and ant's depend pass cannot see that - it compares class files with
+       source files, and a version bump changes no source in this module. So the
+       readers are recompiled whenever this module is compiled: seven files, a
+       fraction of a second, and the version they carry is always the one in the
+       RouterVersion.class they were last built against. Keep the list in step
+       with `rg -l 'RouterVersion\.[A-Z]' apps/routerconsole/java/src` - the
+       dependset this replaces named two classes that had moved to
+       net.i2p.router.update and net.i2p.router.web.helpers, matched nothing, and
+       missed four real readers.
+       Deleting the class files instead, as that dependset did, is what broke the
+       build: the delete ran whether or not the compile did (the jar was current,
+       so the compile was skipped), and ant's javac does not treat a source whose
+       class file has gone as stale, so the holes stayed in obj and compileTest
+       reported "cannot find symbol" for the main classes the suite touches. -->
+  <target name="dependVersion" unless="compile.uptodate">
+    <mkdir dir="${build.dir}/obj"/>
+    <javac
+      srcdir="./src"
+      includes="net/i2p/router/news/NewsCommandLine.java,net/i2p/router/update/ConsoleUpdateManager.java,net/i2p/router/update/DevSU3UpdateChecker.java,net/i2p/router/update/NewsFetcher.java,net/i2p/router/update/UpdateRunner.java,net/i2p/router/web/PluginStarter.java,net/i2p/router/web/helpers/SidebarHelper.java"
+      debug="true" deprecation="on" source="${javac.version}" target="${javac.version}"
+      release="${javac.release}"
+      includeAntRuntime="false"
+      encoding="UTF-8"
+      destdir="${build.dir}/obj">
+      <compilerarg line="${javac.compilerargs}"/>
+      <classpath refid="console.compileSubset.classpath"/>
+    </javac>
   </target>
 
   <!-- only used if not set by a higher build.xml -->
@@ -121,6 +141,48 @@
   <property name="javac.version" value="1.8"/>
   <property name="javac.release" value="8"/>
   <property name="manifest.classpath.name" value="Class-Path"/>
+
+  <!-- The compile classpath, named once so dependVersion below can compile a
+       seven-file subset against the same jars the module is compiled against.
+       Every property in it is set at the top of this file or passed in by the
+       caller, so resolving it here is the same as resolving it in the target. -->
+  <path id="console.compile.classpath">
+    <pathelement location="${core.java.build.dir}/i2p.jar"/>
+    <!-- gnu-getopt.jar only present for debian builds -->
+    <pathelement location="${core.java.build.dir}/gnu-getopt.jar"/>
+    <pathelement location="${desktopgui.dist.dir}/desktopgui.jar"/>
+    <pathelement location="../../../installer/lib/wrapper/all/wrapper.jar"/>
+    <pathelement location="../../jetty/jettylib/jasper-runtime.jar"/>
+    <pathelement location="../../jetty/jettylib/javax.servlet.jar"/>
+    <pathelement location="../../jetty/jettylib/jetty-http.jar"/>
+    <pathelement location="${jetty.pkg.dir}/jetty-i2p.jar"/>
+    <pathelement location="${build.root}apps/jetty/build/jetty-i2p.jar"/>
+    <pathelement location="../../jetty/jettylib/jetty-io.jar"/>
+    <pathelement location="../../jetty/jettylib/jetty-security.jar"/>
+    <pathelement location="../../jetty/jettylib/jetty-servlet.jar"/>
+    <pathelement location="../../jetty/jettylib/jetty-servlets.jar"/>
+    <pathelement location="${jetty.pkg.dir}/jetty-util.jar"/>
+    <pathelement location="../../jetty/jettylib/jetty-webapp.jar"/>
+    <pathelement location="../../jetty/jettylib/org.mortbay.jetty.jar"/>
+    <pathelement location="${jrobin.java.build.dir}/jrobin.jar"/>
+    <pathelement location="${router.java.build.dir}/router.jar"/>
+    <pathelement location="${i2ptunnel.java.build.dir}/i2ptunnel.jar"/>
+    <pathelement location="${ministreaming.java.build.dir}/mstreaming.jar"/>
+    <pathelement location="${sam.java.build.dir}/sam.jar"/>
+    <pathelement location="${streaming.java.build.dir}/streaming.jar"/>
+    <pathelement location="${systray.java.build.dir}/systray.jar"/>
+
+    <!-- following jars only present for debian builds -->
+    <pathelement location="../../jetty/jettylib/tomcat-api.jar"/>
+    <pathelement location="${core.java.build.dir}/json-simple.jar"/>
+  </path>
+
+  <!-- The same plus this module's own classes, so a subset pass resolves the
+       classes it references instead of recompiling them from source. -->
+  <path id="console.compileSubset.classpath">
+    <path refid="console.compile.classpath"/>
+    <pathelement location="${build.dir}/obj"/>
+  </path>
 
   <target name="compileUpToDate">
     <uptodate property="compile.jar.uptodate" targetfile="${build.dir}/routerconsole.jar">
@@ -134,9 +196,27 @@
          classes, the compile was skipped while compileTest, which has no guard of
          its own, still ran - and compiled the suite against an empty obj,
          reporting "cannot find symbol" for every main class the tests touch. -->
+    <!-- RouterVersion's VERSION and FULL_VERSION are compile-time constants, so
+         they are baked into this module's classes rather than read at runtime:
+         a RouterVersion.class newer than the jar means the jar is stale even
+         though no console source has changed. Left out of this decision, the
+         compile was skipped, dependVersion above still deleted the classes that
+         inline those constants, and compileTest then read the holes left in obj
+         as "cannot find symbol" for the main classes the suite touches. -->
+    <condition property="compile.routerVersion.uptodate">
+      <or>
+        <!-- no router build in this build root, so there is nothing to be stale -->
+        <not>
+          <available file="${router.java.build.dir}/obj/net/i2p/router/RouterVersion.class"/>
+        </not>
+        <uptodate srcfile="${router.java.build.dir}/obj/net/i2p/router/RouterVersion.class"
+                  targetfile="${build.dir}/routerconsole.jar"/>
+      </or>
+    </condition>
     <condition property="compile.uptodate">
       <and>
         <isset property="compile.jar.uptodate"/>
+        <isset property="compile.routerVersion.uptodate"/>
         <resourcecount when="greater" count="0">
           <path>
             <fileset dir="${build.dir}/obj" includes="**/*.class" erroronmissingdir="false"/>
@@ -157,36 +237,7 @@
       encoding="UTF-8"
       destdir="${build.dir}/obj">
       <compilerarg line="${javac.compilerargs}"/>
-      <classpath>
-        <pathelement location="${core.java.build.dir}/i2p.jar"/>
-        <!-- gnu-getopt.jar only present for debian builds -->
-        <pathelement location="${core.java.build.dir}/gnu-getopt.jar"/>
-        <pathelement location="${desktopgui.dist.dir}/desktopgui.jar"/>
-        <pathelement location="../../../installer/lib/wrapper/all/wrapper.jar"/>
-        <pathelement location="../../jetty/jettylib/jasper-runtime.jar"/>
-        <pathelement location="../../jetty/jettylib/javax.servlet.jar"/>
-        <pathelement location="../../jetty/jettylib/jetty-http.jar"/>
-        <pathelement location="${jetty.pkg.dir}/jetty-i2p.jar"/>
-        <pathelement location="${build.root}apps/jetty/build/jetty-i2p.jar"/>
-        <pathelement location="../../jetty/jettylib/jetty-io.jar"/>
-        <pathelement location="../../jetty/jettylib/jetty-security.jar"/>
-        <pathelement location="../../jetty/jettylib/jetty-servlet.jar"/>
-        <pathelement location="../../jetty/jettylib/jetty-servlets.jar"/>
-        <pathelement location="${jetty.pkg.dir}/jetty-util.jar"/>
-        <pathelement location="../../jetty/jettylib/jetty-webapp.jar"/>
-        <pathelement location="../../jetty/jettylib/org.mortbay.jetty.jar"/>
-        <pathelement location="${jrobin.java.build.dir}/jrobin.jar"/>
-        <pathelement location="${router.java.build.dir}/router.jar"/>
-        <pathelement location="${i2ptunnel.java.build.dir}/i2ptunnel.jar"/>
-        <pathelement location="${ministreaming.java.build.dir}/mstreaming.jar"/>
-        <pathelement location="${sam.java.build.dir}/sam.jar"/>
-        <pathelement location="${streaming.java.build.dir}/streaming.jar"/>
-        <pathelement location="${systray.java.build.dir}/systray.jar"/>
-
-        <!-- following jars only present for debian builds -->
-        <pathelement location="../../jetty/jettylib/tomcat-api.jar"/>
-        <pathelement location="${core.java.build.dir}/json-simple.jar"/>
-      </classpath>
+      <classpath refid="console.compile.classpath"/>
     </javac>
   </target>
 
@@ -980,6 +1031,11 @@
       <classpath>
         <pathelement location="${build.dir}/obj"/>
         <pathelement location="${build.dir}/testobj"/>
+        <!-- obj first, so a freshly compiled class always wins; the jar is the
+             fallback for a class obj is missing, the same obj-then-jar pair the
+             jspc targets below use. Without it, one hole in obj reads as
+             "cannot find symbol" for every test that touches that class. -->
+        <pathelement location="${build.dir}/routerconsole.jar"/>
         <pathelement location="${core.java.build.dir}/i2p.jar"/>
         <pathelement location="${core.java.build.dir}/i2ptest.jar"/>
         <pathelement location="${router.java.build.dir}/router.jar"/>
@@ -1035,6 +1091,9 @@
       <classpath>
         <pathelement location="${build.dir}/obj"/>
         <pathelement location="${build.dir}/testobj"/>
+        <!-- The jar the suite is really shipping, behind obj, so a class obj is
+             missing loads instead of throwing NoClassDefFoundError. -->
+        <pathelement location="${build.dir}/routerconsole.jar"/>
         <pathelement location="${core.java.build.dir}/i2p.jar"/>
         <pathelement location="${core.java.build.dir}/i2ptest.jar"/>
         <pathelement location="${router.java.build.dir}/router.jar"/>
