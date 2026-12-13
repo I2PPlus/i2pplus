@@ -381,7 +381,7 @@ def html_navbar(severity_counts, nav_id="navbar"):
 def html_summary_table_header(columns):
     """Generate a summary table header row. columns is a list of (label, css_class)."""
     cells = "".join(
-        f'<th{" class=" + cls + '"' if cls else ""}>{label}</th>'
+        f'<th class="{cls}">{label}</th>' if cls else f"<th>{label}</th>"
         for label, cls in columns
     )
     return f"<tr>{cells}</tr>"
@@ -390,7 +390,7 @@ def html_summary_table_header(columns):
 def html_summary_row(values, row_class):
     """Generate a summary table row. values is a list of (content, css_class)."""
     cells = "".join(
-        f'<td{" class=" + cls + '"' if cls else ""}>{content}</td>'
+        f'<td class="{cls}">{content}</td>' if cls else f"<td>{content}</td>"
         for content, cls in values
     )
     return f'<tr class="{row_class}">{cells}</tr>'
