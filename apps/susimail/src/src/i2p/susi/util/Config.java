@@ -76,16 +76,15 @@ public class Config {
 	 */
 	public synchronized static void reloadConfiguration() {
 		I2PAppContext ctx = I2PAppContext.getGlobalContext();
-		properties = new Properties();
-		InputStream iv = null;
-		try {
-			iv = Config.class.getResourceAsStream("/susimail.properties");
-			properties.load(iv);
-		} catch (IOException e) {
-			Log log = ctx.logManager().getLog(Config.class);
-			log.error("Could not open WEB-INF/classes/susimail.properties (possibly in jar)", e);
-		} finally {
-			if(iv != null) try { iv.close(); } catch(IOException ioe) { /* ignored */ }
+		Log log = ctx.logManager().getLog(Config.class);
+		Properties props = loadDefaults("/susimail.properties");
+		if (props != null) {
+			properties = props;
+		} else {
+			if (properties == null)
+				properties = new Properties();
+			log.error("Loading the shipped webmail defaults failed -> Resource not found" +
+			          "\n* Resource: WEB-INF/classes/susimail.properties");
 		}
 		try {
 			File cfg = new File(I2PAppContext.getGlobalContext().getConfigDir(), "susimail.config");
@@ -94,8 +93,50 @@ public class Config {
 				DataHelper.loadProps(config, cfg);
 			}
 		} catch (IOException e) {
-			Log log = ctx.logManager().getLog(Config.class);
-			log.error("Could not open susimail.config", e);
+			log.error("Reading susimail.config failed -> Keeping the shipped defaults", e);
+		}
+	}
+
+	/**
+	 * <p>Stand in for the properties resource, for tests only. The resource is
+	 * found through the class loader, so a test cannot point it at a fixture
+	 * without one; this sets the same field the resource feeds.
+	 *
+	 * @param defaults the defaults to put in force, null to clear them
+	 * @since 0.9.72+
+	 */
+	public synchronized static void setShippedDefaultsForTest(Properties defaults) {
+		properties = defaults;
+	}
+
+	/**
+	 * <p>Loads a properties resource from the classpath.
+	 *
+	 * <p>{@code getResourceAsStream()} returns null for a missing resource, and
+	 * {@code Properties.load()} takes that null and throws a
+	 * {@code NullPointerException} the {@code IOException} handler above never sees,
+	 * so a webapp packaged without its properties file failed every webmail page
+	 * with a 500 instead of running on its shipped defaults. Package-visible for
+	 * tests.
+	 *
+	 * @param resource absolute classpath resource name, starting with a slash
+	 * @return the properties read, or null when the resource is not there or could
+	 *         not be read
+	 * @since 0.9.72+
+	 */
+	static Properties loadDefaults(String resource) {
+		Properties props = new Properties();
+		InputStream in = null;
+		try {
+			in = Config.class.getResourceAsStream(resource);
+			if (in == null)
+				return null;
+			props.load(in);
+			return props;
+		} catch (IOException e) {
+			return null;
+		} finally {
+			if (in != null) try { in.close(); } catch (IOException ioe) { /* ignored */ }
 		}
 	}
 
