@@ -701,18 +701,7 @@ public class PluginStarter implements Runnable {
             tg.interrupt();
         }
 
-        Collection<SimpleTimer2.TimedEvent> pending = _pendingPluginClients.remove(appName);
-        if (pending != null) {
-            for (SimpleTimer2.TimedEvent event : pending) {
-                try {
-                    event.cancel();
-                } catch (Throwable t) {
-                    if (log.shouldWarn())
-                        log.warn("Error cancelling timer event for plugin: " + appName, t);
-                }
-            }
-            pending.clear();
-        }
+        cancelPendingClients(appName, log);
 
         // _clCache keys use "pluginName+className+args" format, not just appName,
         // so iterate to find and remove all entries for this plugin
@@ -1087,6 +1076,89 @@ public class PluginStarter implements Runnable {
     }
 
     /**
+     * <p>The client apps still queued to start for a plugin, or null if the plugin
+     * has no queue - an unloaded plugin has none.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param pluginName plugin directory name under $I2P/plugins
+     * @return the queued client timers, or null if the plugin has no queue
+     */
+    static Collection<SimpleTimer2.TimedEvent> pendingClients(String pluginName) {
+        return _pendingPluginClients.get(pluginName);
+    }
+
+    /**
+     * <p>Adds a queued client to its plugin's queue, creating the queue if the
+     * plugin lost it to a concurrent unload.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param pluginName plugin directory name under $I2P/plugins
+     * @param event the queued client to track
+     * @return the queue the event was added to, never null
+     */
+    static Collection<SimpleTimer2.TimedEvent> registerPendingClient(String pluginName,
+                                                                     SimpleTimer2.TimedEvent event) {
+        Collection<SimpleTimer2.TimedEvent> pending =
+            _pendingPluginClients.computeIfAbsent(pluginName,
+                                                  k -> new ConcurrentHashSet<SimpleTimer2.TimedEvent>());
+        pending.add(event);
+        return pending;
+    }
+
+    /**
+     * <p>Drops a queued client from its plugin's queue once the timer is cancelled
+     * or has fired. An unloaded plugin has no queue left to drop it from, so the
+     * lookup is checked - dereferencing it is how a cancelled timer ended up
+     * reporting itself as a crashed task.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param pluginName plugin directory name under $I2P/plugins
+     * @param event the queued client to stop tracking
+     * @return whether the plugin had a queue and the event was in it
+     */
+    static boolean deregisterPendingClient(String pluginName, SimpleTimer2.TimedEvent event) {
+        Collection<SimpleTimer2.TimedEvent> pending = _pendingPluginClients.get(pluginName);
+        return pending != null && pending.remove(event);
+    }
+
+    /**
+     * <p>Cancels every client still queued to start for a plugin, then drops the
+     * queue.
+     * <p>
+     * The order is the whole point: each event removes itself from that queue when
+     * it is cancelled, so dropping the queue first makes every cancel after it
+     * dereference a null queue. Unload used to do exactly that - one warning with
+     * a stack trace per queued client on the console thread, and a CRIT "Timer
+     * task crashed" on the timer thread for an event that fired in the same window,
+     * starting the plugin's client against a class loader that had just been
+     * dropped.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param pluginName plugin directory name under $I2P/plugins
+     * @param log logger for a cancel that fails
+     * @since 0.9.72+
+     */
+    static void cancelPendingClients(String pluginName, Log log) {
+        Collection<SimpleTimer2.TimedEvent> pending = _pendingPluginClients.get(pluginName);
+        if (pending == null) {return;}
+        // a snapshot - cancelling an event removes it from the live queue
+        for (SimpleTimer2.TimedEvent event : new ArrayList<SimpleTimer2.TimedEvent>(pending)) {
+            try {
+                event.cancel();
+            } catch (Throwable t) {
+                if (log.shouldWarn())
+                    log.warn("Cancelling a queued client failed for plugin: " + pluginName, t);
+            }
+        }
+        pending.clear();
+        _pendingPluginClients.remove(pluginName);
+    }
+
+    /**
      * <p>Simple override to track whether a plugin's client is delayed and queued.
      * @since 0.9.6
      */
@@ -1111,7 +1183,7 @@ public class PluginStarter implements Runnable {
                                     String[] args, ThreadGroup threadGroup, ClassLoader cl) {
             super(pool, enclosingContext, className, clientName, args, threadGroup, cl);
             _pluginName = pluginName;
-            _pendingPluginClients.get(pluginName).add(this);
+            registerPendingClient(pluginName, this);
         }
 
         /**
@@ -1120,7 +1192,7 @@ public class PluginStarter implements Runnable {
         @Override
         public boolean cancel() {
             boolean rv = super.cancel();
-            _pendingPluginClients.get(_pluginName).remove(this);
+            deregisterPendingClient(_pluginName, this);
             return rv;
         }
 
@@ -1130,7 +1202,7 @@ public class PluginStarter implements Runnable {
         @Override
         public void timeReached() {
             super.timeReached();
-            _pendingPluginClients.get(_pluginName).remove(this);
+            deregisterPendingClient(_pluginName, this);
         }
     }
 
