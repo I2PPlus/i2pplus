@@ -54,7 +54,13 @@ if (System.getenv("TARGET_JAVA_HOME") == null && JavaVersion.current() != JavaVe
     }
     task scalaTest(dependsOn: ['testClasses'], type: JavaExec) {
         mainClass.set('org.scalatest.tools.Runner')
-        args = ['-R', 'build/classes/scala/test', '-o']
+        // -R takes one runpath entry per flag - a comma- or path-separator-joined
+        // list is read as a single, non-existent directory. The literal
+        // 'build/classes/scala/test' this used to pass is resolved against the CWD,
+        // and buildDir is redirected off the module directory, so the runner found no
+        // suite and the task reported BUILD SUCCESSFUL with "Tests: succeeded 0".
+        def runpath = java.sourceSets.test.output.classesDirs.files.collect { it.absolutePath }
+        args = runpath.collectMany { ['-R', it] } + ['-o']
         classpath = java.sourceSets.test.runtimeClasspath
         // Same reason as the i2p.dir.base on the test task: a spec that builds the
         // global I2PAppContext defaults its base to the worker CWD, the module
