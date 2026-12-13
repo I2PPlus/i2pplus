@@ -835,6 +835,10 @@ public class Router implements RouterClock.ClockShiftListener {
         //_context.jobQueue().addJob(new CoalesceStatsJob(_context));
         _context.simpleTimer2().addPeriodicEvent(new CoalesceStatsEvent(_context), COALESCE_TIME);
         // CoalesceStatsEvent self-reschedules in timeReached()
+        // The first pass is one COALESCE_TIME away, and this line runs only after the
+        // time sync and the netdb load. Record the moment so the graph watchdog judges
+        // a sweep that has never run against the schedule, not against its own start.
+        _context.statManager().coalesceTimerScheduled();
         _bandwidthHistory = new BandwidthHistory(_context);
         _bandwidthHistory.schedule(BandwidthHistory.SAMPLE_INTERVAL);
         _context.jobQueue().addJob(new UpdateRoutingKeyModifierJob(_context));
