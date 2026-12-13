@@ -25,7 +25,7 @@ public class FloodfillStoreFanOutLineTest {
     private static final String NAME = "LeaseSet for 'wall.i2p'";
 
     /** <p>The path the store job takes for a LeaseSet of a destination we host. */
-    private static final String ROUTE = "via its own outbound tunnels";
+    private static final String ROUTE = "Via its own outbound tunnels";
 
     /** <p>The house width limit for one emitted log line. */
     private static final int LINE_LIMIT = 100;

@@ -613,7 +613,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
      * decided per send, so for it this returns null.
      *
      * @param ds the entry being stored, null to get null
-     * @param key the entry's key, used to tell our own RouterInfo from a lease set
+     * @param key the entry's key, used to tell our own RouterInfo from a leaseSet
      * @return the path in words, or null when the entry has no tunnel of its own
      * @since 0.9.72+
      */
@@ -623,9 +623,9 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
                                                                 _context.keyRing().get(key) != null,
                                                                 ds.getType());
         switch (route) {
-            case CLIENT: return "via its own outbound tunnels";
-            case EXPLORATORY: return "via exploratory tunnels";
-            default: return "garlic-wrapped, via exploratory tunnels";
+            case CLIENT: return "Via its own outbound tunnels";
+            case EXPLORATORY: return "Via exploratory tunnels";
+            default: return "Garlic-wrapped, via exploratory tunnels";
         }
     }
 
