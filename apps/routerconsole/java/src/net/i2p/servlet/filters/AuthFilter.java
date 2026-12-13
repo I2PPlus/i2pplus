@@ -81,9 +81,9 @@ public class AuthFilter implements Filter {
         String authType = ctx.getProperty(PROP_AUTH_TYPE, AUTH_TYPE_CUSTOM);
 
         boolean hasPasswords = hasAnyPassword(ctx);
-        boolean enforceLogin = !ctx.getBooleanPropertyDefaultTrue(PROP_ENFORCE_LOGIN);
+        boolean enforceLogin = enforceLogin(ctx.getProperty(PROP_ENFORCE_LOGIN));
 
-if (!AUTH_TYPE_CUSTOM.equals(authType)) {
+        if (!AUTH_TYPE_CUSTOM.equals(authType)) {
             chain.doFilter(request, response);
             return;
         }
@@ -97,12 +97,12 @@ if (!AUTH_TYPE_CUSTOM.equals(authType)) {
             rawPath = "";
         }
 
-if ("/prefs".equals(path)) {
+        if ("/prefs".equals(path)) {
             chain.doFilter(request, response);
             return;
         }
 
-        if (!enforceLogin && !hasPasswords) {
+        if (!authRequired(enforceLogin, hasPasswords)) {
             chain.doFilter(request, response);
             return;
         }
@@ -137,6 +137,48 @@ if ("/prefs".equals(path)) {
             loginUrl += "?redirect=" + rawPath;
         }
         resp.sendRedirect(loginUrl);
+    }
+
+    /**
+     * <p>Whether a login is demanded before a page is served, from the configured
+     * value of {@code routerconsole.enforceLogin}. A value of {@code true} demands a
+     * login even when no console password is set - the state the login page turns
+     * into the password-setup page for. Unset or {@code false}, the documented
+     * default, leaves the console readable until a password is configured, and a
+     * configured password then demands the login on its own.
+     * <p>
+     * The filter used to negate this, reading the key as
+     * {@code !getBooleanPropertyDefaultTrue(key)}, so setting it to true left every
+     * page open and setting it to false demanded a login - the opposite of what the
+     * advanced-settings help page states, and at odds with
+     * {@link net.i2p.router.web.servlets.LoginServlet}, which reads the same key
+     * without the negation.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param configured the configured value, or null when the key is unset
+     * @return true if a login is required whatever the password state
+     * @since 0.9.72+
+     */
+    static boolean enforceLogin(String configured) {
+        return Boolean.parseBoolean(configured);
+    }
+
+    /**
+     * <p>Whether this request has to be authenticated at all. A configured console
+     * password demands it, and so does {@link #enforceLogin(String)} - the setting
+     * that puts up the login page on a router that has no password yet. Only a
+     * router with neither is served without one.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param enforceLogin the configured {@code routerconsole.enforceLogin} value
+     * @param hasPasswords true if any console password is configured
+     * @return true if the request must carry a valid session or credentials
+     * @since 0.9.72+
+     */
+    static boolean authRequired(boolean enforceLogin, boolean hasPasswords) {
+        return enforceLogin || hasPasswords;
     }
 
     /**
