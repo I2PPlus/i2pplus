@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import net.i2p.stat.RateConstants;
 import net.i2p.router.tunnel.pool.BuildExecutor;
 
 /**
@@ -419,5 +420,98 @@ public class TunerBuildBudgetFloorTest {
             current = next;
         }
         return moves;
+    }
+
+    /**
+     * <p>The floor moves onto the parameter's own step grid, so a value can only ever
+     * be one the parameter could have stepped to itself.
+     */
+    @Test
+    public void floorLandsOnTheStepGrid() {
+        assertEquals(6000, Tuner.budgetFloorOnStepGrid(6454, STEP, 5000));
+        assertEquals(6000, Tuner.budgetFloorOnStepGrid(6999, STEP, 5000));
+        assertEquals(6000, Tuner.budgetFloorOnStepGrid(6000, STEP, 5000));
+        assertEquals(5000, Tuner.budgetFloorOnStepGrid(5999, STEP, 5000));
+    }
+
+    /**
+     * <p>Rounding is down, never up: this is a bound the budget must not go under, and
+     * a floor of 5,001ms rounded up would demand 6,000ms - the jitter amplified. The
+     * hard floor still wins when the grid would fall under it, and a parameter with no
+     * step of its own is left alone.
+     */
+    @Test
+    public void floorRoundsDownAndNeverUnderItsMinimum() {
+        assertEquals(5000, Tuner.budgetFloorOnStepGrid(5001, STEP, 5000));
+        assertEquals(4750, Tuner.budgetFloorOnStepGrid(4999, STEP, 4750));
+        assertEquals(4750, Tuner.budgetFloorOnStepGrid(1000, STEP, 4750));
+        assertEquals(6454, Tuner.budgetFloorOnStepGrid(6454, 0, 5000));
+        assertEquals(6454, Tuner.budgetFloorOnStepGrid(6454, -1, 5000));
+    }
+
+    /**
+     * <p>The defect, replayed. Measured live over 40 minutes the measurements put the
+     * floor at 5,323ms to 8,323ms, a new value nearly every 15s pass, because it is
+     * twice a one-minute average of a handful of builds. Every decrease path lands the
+     * budget on that floor, so the parameter was rewritten 125 times - a value off its
+     * own 1,000ms grid each time - while the timeout-rate signal behind both branches
+     * never changed state.
+     * <p>Drift inside one step is what the grid removes outright: five measurements
+     * spread over 999ms are one floor. A span wider than a step still moves it, which
+     * is the point - the grid moves the floor only when the measurements move by
+     * something the parameter could act on in one pass.
+     */
+    @Test
+    public void measurementNoiseInsideOneStepCannotRewriteTheParameter() {
+        int[] drift = {6001, 6454, 6999, 6900, 6100};
+        int grid = Tuner.budgetFloorOnStepGrid(drift[0], STEP, 5000);
+        for (int floor : drift) {
+            assertEquals("drift from " + drift[0] + " to " + floor + " moved the floor",
+                         grid, Tuner.budgetFloorOnStepGrid(floor, STEP, 5000));
+        }
+
+        // The live 40-minute sequence: the grid never invents a move the raw floor
+        // did not have, and it drops every move that was smaller than a step.
+        int[] liveFloors = {5323, 6454, 7563, 8323, 8563, 7563, 6563, 5563, 5000, 7000};
+        int rawMoves = 0, gridMoves = 0;
+        int previousRaw = -1, previousGrid = -1;
+        for (int floor : liveFloors) {
+            int gridFloor = Tuner.budgetFloorOnStepGrid(floor, STEP, 5000);
+            if (floor != previousRaw) {rawMoves++;}
+            if (gridFloor != previousGrid) {gridMoves++;}
+            previousRaw = floor;
+            previousGrid = gridFloor;
+            assertTrue("the grid floor " + gridFloor + " exceeds the measured " + floor,
+                       gridFloor <= floor);
+            assertEquals("the grid floor " + gridFloor + " is off the " + STEP + "ms step",
+                         0, gridFloor % STEP);
+        }
+        assertTrue("the raw floor moved " + rawMoves + " times in 10 passes", rawMoves >= 9);
+        assertTrue("the grid floor moved " + gridMoves + " times, no better than the raw one",
+                   gridMoves < rawMoves);
+    }
+
+    /**
+     * <p>A build duration that bounds a budget is never read from the one-minute
+     * window. That window is the blip: it is what made the floor move on every pass.
+     * The five-minute window is absent too, because the build stats register
+     * one-minute, ten-minute and hourly rates only, so a five-minute read answers "no
+     * such window" and the floor would fall to its hard minimum for the first hour of
+     * every session.
+     */
+    @Test
+    public void buildDurationWindowsSkipTheBlipAndTheMissingBucket() {
+        long[] windows = Tuner.BUILD_DURATION_WINDOWS;
+        assertTrue("a budget's bound is read over " + windows.length + " windows",
+                   windows.length >= 2);
+        for (long window : windows) {
+            assertTrue("a one-minute average is the blip, not a bound",
+                       window > RateConstants.ONE_MINUTE);
+            assertTrue("the build stats carry no five-minute rate",
+                       window != RateConstants.FIVE_MINUTES);
+        }
+        for (int i = 1; i < windows.length; i++) {
+            assertTrue("windows must be longest first", windows[i - 1] > windows[i]);
+        }
     }
 }

@@ -368,6 +368,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     };
 
     /**
+     * <p>Stat windows a build duration is read over when it bounds a budget, longest
+     * first.
+     * <p>The one-minute window is excluded deliberately: it is the blip, and a
+     * duration read from it is a floor that moves every pass. Measured live over 40
+     * minutes, {@code i2p.tunnel.build.requestTimeout} was rewritten 125 times
+     * between 5,323ms and 8,323ms while its own step is 1,000ms, because the floor
+     * under it was twice a one-minute average of {@code tunnel.buildClientSuccess}
+     * - a mean of a handful of builds, which swings by seconds on its own. The
+     * five-minute window is not a fallback here because the build stats are
+     * registered with one-minute, ten-minute and hourly rates only, so asking for
+     * five minutes answers "no such window" and the floor would fall to its hard
+     * minimum for the first hour of every session.
+     *
+     * @since 0.9.72+
+     */
+    static final long[] BUILD_DURATION_WINDOWS = {
+        RateConstants.ONE_HOUR, RateConstants.TEN_MINUTES
+    };
+
+    /**
      * <p>Pure decision: the average of the longest window that has closed.
      * <p>Windows are given longest first, and a window with no closed events is
      * skipped rather than read as zero - an empty window is "nothing measured",
@@ -2931,6 +2951,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>The measured floor moved down onto the grid the parameter walks on.
+     * <p>{@code BuildRequestTimeoutParam} moves in steps of 1,000ms and every
+     * decrease path floors the value with {@code Math.max(floor, current - step)},
+     * so a floor of 6,454ms writes a value the parameter could never have stepped
+     * to itself, and the next pass's ramp lifts it a step off a floor that has
+     * already moved again. Measured live over 40 minutes that pair rewrote the
+     * parameter 125 times, 5,323ms to 8,323ms and back, while the timeout-rate
+     * signal driving both branches never changed state. On the grid, the floor only
+     * moves when the measurements behind it move by a whole step.
+     * <p>Rounded down, because this is a bound the budget must not go under and
+     * rounding up would turn a floor of 5,001ms into a demand for 6,000ms - the
+     * jitter, amplified. The hard floor is honoured either way, so a parameter
+     * whose minimum is not a multiple of its step keeps its minimum exactly.
+     *
+     * @param floorMs the floor the measurements support, from {@link
+     *                #buildBudgetFloorMs(double, double, double, double, int, int)}
+     * @param stepMs the parameter's step, the most it may move in one pass
+     * @param hardFloorMs the smallest value the parameter may hold at all
+     * @return the floor, at or below {@code floorMs} and on a multiple of
+     *         {@code stepMs} unless that would fall under {@code hardFloorMs}
+     * @since 0.9.72+
+     */
+    static int budgetFloorOnStepGrid(int floorMs, int stepMs, int hardFloorMs) {
+        if (stepMs <= 0) {
+            return Math.max(hardFloorMs, floorMs);
+        }
+        return Math.max(hardFloorMs, floorMs / stepMs * stepMs);
+    }
+
+    /**
      * <p>Would a timeout-rate ramp take the budget off the floor its own
      * measurements support?
      * <p>True while the budget sits within one step of that floor. The decrease
@@ -4423,13 +4473,33 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.70+
          */
         protected double getAdditionalStatHourly(RouterContext ctx, String statName) {
+            return getAdditionalStatWindow(ctx, statName, TREND_WINDOWS);
+        }
+
+        /**
+         * <p>Fetch an additional stat value from the longest window in {@code windows}
+         * that has closed events.
+         * <p>Which windows to ask for is the whole decision - a budget's bound wants
+         * a window long enough that the number in it cannot move the parameter by
+         * itself, and one short enough to have something in it after a restart. The
+         * windows are given longest first and an empty window is skipped, not read as
+         * zero.
+         *
+         * @param ctx the router context
+         * @param statName the stat to query
+         * @param windows the rate periods to try, longest first
+         * @return the average of the longest window with events, NaN when none has
+         *         any or the stat is not registered
+         * @since 0.9.72+
+         */
+        protected double getAdditionalStatWindow(RouterContext ctx, String statName, long[] windows) {
             RateStat rs = ctx.statManager().getRate(statName);
             if (rs == null) return Double.NaN;
-            int count = TREND_WINDOWS.length;
+            int count = windows.length;
             long[] events = new long[count];
             double[] averages = new double[count];
             for (int i = 0; i < count; i++) {
-                Rate rate = rs.getRate(TREND_WINDOWS[i]);
+                Rate rate = rs.getRate(windows[i]);
                 events[i] = rate != null ? rate.getLastEventCount() : 0;
                 averages[i] = rate != null ? rate.getAverageValue() : Double.NaN;
             }
@@ -4456,17 +4526,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         protected double getAdditionalStatClosedWindow(RouterContext ctx, String statName) {
-            RateStat rs = ctx.statManager().getRate(statName);
-            if (rs == null) return Double.NaN;
-            int count = STAT_WINDOWS.length;
-            long[] events = new long[count];
-            double[] averages = new double[count];
-            for (int i = 0; i < count; i++) {
-                Rate rate = rs.getRate(STAT_WINDOWS[i]);
-                events[i] = rate != null ? rate.getLastEventCount() : 0;
-                averages[i] = rate != null ? rate.getAverageValue() : Double.NaN;
-            }
-            return firstClosedWindowAverage(events, averages);
+            return getAdditionalStatWindow(ctx, statName, STAT_WINDOWS);
         }
 
         /**
@@ -13789,11 +13849,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // below raise this value *because* builds are timing out, which is exactly the
             // state in which waiting longer has been shown not to help. Left in front, they
             // made the decrease unreachable and pinned the parameter at its ceiling.
-            double buildTime = getAdditionalStat(_context, "tunnel.buildClientSuccess");
+            // Read over BUILD_DURATION_WINDOWS, not the one-minute average this used to
+            // read. The same number bounds the budget twice over - it is the floor's
+            // main term and the test that says the budget sits far above what builds
+            // measure - so a one-minute mean of a handful of builds moved the
+            // parameter itself: 125 rewrites in 40 minutes between 5,323ms and
+            // 8,323ms, against a 1,000ms step and a timeout-rate signal that never
+            // changed state.
+            double buildTime = getAdditionalStatWindow(_context, "tunnel.buildClientSuccess",
+                                                       BUILD_DURATION_WINDOWS);
             if (Double.isNaN(buildTime)) {
-                buildTime = getAdditionalStat(_context, "tunnel.buildExploratorySuccess");
+                buildTime = getAdditionalStatWindow(_context, "tunnel.buildExploratorySuccess",
+                                                    BUILD_DURATION_WINDOWS);
             }
-            double slowBuildTime = getAdditionalStat(_context, "tunnel.buildClientSlow");
+            double slowBuildTime = getAdditionalStatWindow(_context, "tunnel.buildClientSlow",
+                                                           BUILD_DURATION_WINDOWS);
             // The tail this budget cut off, measured from the replies that arrived after
             // their own deadline. Read over an hour, not a minute: this router records
             // 19 late client answers in two hours, so a one-minute window is a coin flip
@@ -13811,9 +13881,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double lateShare = lateAnswerShare(lateEvents, expiredEvents);
             // The floor the measurements support, in place of the parameter's own
             // minimum, so the walk below cannot park the budget at the p50 of a
-            // successful build - see buildBudgetFloorMs().
-            int floor = buildBudgetFloorMs(buildTime, slowBuildTime, lateAnswerMs, lateShare,
-                                           _min, _max);
+            // successful build - see buildBudgetFloorMs(). Put on the parameter's own
+            // step grid so a floor that drifts by less than a step cannot rewrite the
+            // value - see budgetFloorOnStepGrid().
+            int floor = budgetFloorOnStepGrid(
+                    buildBudgetFloorMs(buildTime, slowBuildTime, lateAnswerMs, lateShare,
+                                       _min, _max),
+                    _step, _min);
             // It used to read tunnel.buildRequestTime, which is not a build duration
             // at all: that stat records how long BuildExecutor took to dispatch the
             // request - message create, map insert, send - a lifetime average of
