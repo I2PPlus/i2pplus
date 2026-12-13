@@ -153,10 +153,13 @@ public class Router implements RouterClock.ClockShiftListener {
     /** <p>History of our bandwidth over time. */
     private BandwidthHistory _bandwidthHistory;
 
-    /** <p>Config string the cached share percentage was parsed from. */
-    private String _cachedSharePctProp;
+    /**
+     * <p>Config string the cached share percentage was parsed from. Written after the
+     * value below, and volatile so a reader that matches it sees that value too.
+     */
+    private volatile String _cachedSharePctProp;
     /** <p>Cached share of tunnels offered to clients. */
-    private double _cachedSharePct = DEFAULT_SHARE_PERCENTAGE / 100.0d;
+    private volatile double _cachedSharePct = DEFAULT_SHARE_PERCENTAGE / 100.0d;
 
     /** <p>Bundle holding the translated console strings. */
     private static final String BUNDLE_NAME = "net.i2p.router.web.messages";
@@ -2461,18 +2464,42 @@ public class Router implements RouterClock.ClockShiftListener {
         if (pct != null && pct.equals(_cachedSharePctProp)) {
             return _cachedSharePct;
         }
-        _cachedSharePctProp = pct;
+        double share;
         if (pct != null) {
             try {
-                double d = Double.parseDouble(pct);
-                _cachedSharePct = (d > 1) ? d / 100d : d;
-                return _cachedSharePct;
+                share = shareFromProperty(pct);
             } catch (NumberFormatException nfe) {
                 if (_log.shouldInfo()) {_log.info("Unable to get the share percentage");}
+                share = DEFAULT_SHARE_PERCENTAGE / 100.0d;
             }
+        } else {
+            share = DEFAULT_SHARE_PERCENTAGE / 100.0d;
         }
-        _cachedSharePct = DEFAULT_SHARE_PERCENTAGE / 100.0d;
-        return _cachedSharePct;
+        // The value first, then the string it is cached under. A reader that matches
+        // the string returns the value without recomputing, so publishing the string
+        // first let it hand back the share from before the change - on the config
+        // page's own thread and, with no barrier between the two writes, on the
+        // tunnel-admission threads that read this every second.
+        _cachedSharePct = share;
+        _cachedSharePctProp = pct;
+        return share;
+    }
+
+    /**
+     * <p>The share of our bandwidth that participating tunnels may consume, from the
+     * configured string. A value above one is read as a percentage, so 90 and 0.9
+     * both mean ninety percent; a value of one or below is taken as the fraction.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param pct the configured value, non-null
+     * @return the share as a fraction of the configured limits
+     * @throws NumberFormatException if the configured value is not a number
+     * @since 0.9.72+
+     */
+    static double shareFromProperty(String pct) {
+        double d = Double.parseDouble(pct);
+        return (d > 1) ? d / 100d : d;
     }
 
     /**
