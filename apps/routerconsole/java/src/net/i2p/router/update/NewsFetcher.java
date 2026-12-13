@@ -8,6 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
@@ -648,15 +649,39 @@ class NewsFetcher extends UpdateRunner {
      * @since 0.9.17
      */
     private static void gunzip(File from, File to) throws IOException {
+        gunzip(new FileInputStream(from), to);
+    }
+
+    /**
+     * <p>Decompress one gzip member into the file, taking ownership of the source:
+     * it is closed before this returns, however the decompression ends.
+     * <p>
+     * The close is here or nowhere. {@code release()} parks the pooled stream for
+     * reuse without closing what it was reading, and the next {@code initialize()}
+     * replaces that source without closing it either, so every gzipped fetch used
+     * to leave its file open, up to the eight the pool holds.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param src the gzipped bytes to read, closed by this call
+     * @param to the output file the decompressed contents are written to,
+     *           overwritten if it exists
+     * @throws IOException if the input cannot be read or the output cannot be written
+     * @since 0.9.72+
+     */
+    static void gunzip(InputStream src, File to) throws IOException {
         ReusableGZIPInputStream in = ReusableGZIPInputStream.acquire();
         OutputStream out = null;
         try {
-            in.initialize(new FileInputStream(from));
+            in.initialize(src);
             out = new SecureFileOutputStream(to);
             DataHelper.copy(in, out);
         } finally {
             if (out != null) try {
                 out.close();
+            } catch (IOException ioe) { /* ignored */ }
+            try {
+                src.close();
             } catch (IOException ioe) { /* ignored */ }
             ReusableGZIPInputStream.release(in);
         }
