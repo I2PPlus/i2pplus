@@ -4,6 +4,22 @@
     <property name="build.root" value="${java.io.tmpdir}/build-i2p/"/>
     <property name="build.dir" value="${build.root}build"/>
     <property name="pkg.temp.dir" value="${build.root}pkg-temp"/>
+    <!-- The forked signing, bundling and torrent tools below build the global
+         I2PAppContext on their way to reading a key or writing an output file, and
+         the context creates a logs/, PrivateKeys/ and run/ directory under its base
+         - which is the directory ant was started in unless it is told otherwise.
+         NativeBigInteger copies the libjbigi.so and libjcpuid.so it extracts out of
+         jbigi.jar into that same base directory. Measured: a JVM that only prints
+         its usage line still creates all three directories.
+         So the flag is -Di2p.dir.base=<scratch> for the tools that read nothing from
+         their base directory, and the three -Di2p.dir.* flags below for the two SU3
+         verify steps, whose base has to stay installer/resources because that is
+         where they find the certificates/ directory they verify against. Either way
+         the scratch root is under the build root, so it is wiped with the build and
+         nothing is left in the workspace. -->
+    <property name="build.i2p.scratch" location="${build.root}i2p-scratch"/>
+    <property name="build.i2p.scratch.jvmargs"
+              value="-Di2p.dir.log=${build.i2p.scratch}/logs -Di2p.dir.keys=${build.i2p.scratch}/PrivateKeys -Di2p.dir.pid=${build.i2p.scratch}/run"/>
     <!-- The AppImage AppDir: the tree build-appimage.sh fills with a Java runtime,
          the payload and the desktop entries before appimagetool packs it. Staged
          under build.root with every other staging directory, so a build cannot
@@ -419,6 +435,7 @@
           <pathelement location="${build.root}build/i2p.jar"/>
           <pathelement location="${build.root}build/i2psnark.jar"/>
         </classpath>
+        <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
         <arg value="-a"/>
         <arg value="http://tracker2.postman.i2p/announce.php"/>
         <arg value="-c"/>
@@ -464,6 +481,7 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
+        <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
         <arg value="sign"/>
         <arg value="@{infile}"/>
         <arg value="@{outfile}"/>
@@ -475,6 +493,7 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
+        <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
         <arg value="verifysig"/>
         <arg value="@{outfile}"/>
       </java>
@@ -482,6 +501,7 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
+        <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
         <arg value="verifyversion"/>
         <arg value="@{outfile}"/>
       </java>
@@ -489,6 +509,7 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
+        <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
         <arg value="showversion"/>
         <arg value="@{outfile}"/>
       </java>
@@ -528,6 +549,7 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
+        <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
         <arg value="sign"/>
         <arg value="-c"/>
         <arg value="@{sigtype}"/>
@@ -546,6 +568,7 @@
         </classpath>
         <!-- set base dir so it can find the pubkey cert -->
         <jvmarg value="-Di2p.dir.base=installer/resources"/>
+        <jvmarg line="${build.i2p.scratch.jvmargs}"/>
         <arg value="verifysig"/>
         <arg value="@{outfile}"/>
       </java>
@@ -555,6 +578,7 @@
         </classpath>
         <!-- set base dir so it can find the pubkey cert -->
         <jvmarg value="-Di2p.dir.base=installer/resources"/>
+        <jvmarg line="${build.i2p.scratch.jvmargs}"/>
         <arg value="showversion"/>
         <arg value="@{outfile}"/>
       </java>
@@ -3263,6 +3287,7 @@
         <pathelement location="${build.root}build/router.jar"/>
         <pathelement location="${build.root}build/tools.jar"/>
       </classpath>
+      <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
       <arg value="-i"/>
       <arg value="${bundle.routerInfos.i2pConfigDir}"/>
       <arg value="-o"/>

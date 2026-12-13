@@ -13,6 +13,22 @@
 
 def workspaceDist = file('dist').absolutePath
 
+// The forked signing, bundling and torrent tools below build the global
+// I2PAppContext on their way to reading a key or writing an output file, and the
+// context creates a logs/, PrivateKeys/ and run/ directory under its base - the
+// directory the build was started in. NativeBigInteger copies the libjbigi.so and
+// libjcpuid.so it extracts out of jbigi.jar into that same base directory.
+// Measured: a JVM that only prints its usage line still creates all three
+// directories. So the flag is -Di2p.dir.base=<scratch> for the tools that read
+// nothing from their base directory, and the three -Di2p.dir.* flags for the two
+// SU3 verify steps, whose base has to stay installer/resources because that is
+// where they find the certificates/ directory they verify against. The scratch
+// root is under the build directory, so distclean wipes it with the rest.
+def i2pScratchBase = "-Di2p.dir.base=${buildDir}/i2p-scratch"
+def i2pScratchArgs = ["-Di2p.dir.log=${buildDir}/i2p-scratch/logs",
+                      "-Di2p.dir.keys=${buildDir}/i2p-scratch/PrivateKeys",
+                      "-Di2p.dir.pid=${buildDir}/i2p-scratch/run"]
+
 // Version strings from the root script, captured at apply time so task
 // configuration stays configuration-cache friendly.
 def pkgVersion = "${ext.fullVersion}"
@@ -311,6 +327,7 @@ task prepRouterInfos(type: JavaExec) {
     description = 'Bundle a selection of router infos for the reseed payload (mirrors ant prepRouterInfos).'
     classpath = reseedClasspath
     mainClass.set('net.i2p.router.networkdb.kademlia.BundleRouterInfos')
+    jvmArgs i2pScratchBase
     // Only pass what was configured: the tool defaults -i and -c itself, and an
     // empty argument is not the same as no argument
     if (!routerInfosConfigDir.isEmpty())
@@ -347,6 +364,7 @@ task signSeeds(type: JavaExec) {
     dependsOn seedsZip, ':core:jar'
     classpath = files(project(':core').tasks.named('jar').flatMap { it.archiveFile })
     mainClass.set('net.i2p.crypto.SU3File')
+    jvmArgs i2pScratchBase
     args 'sign', '-c', 'RESEED', '-t', 'RSA_SHA512_4096',
          "${workspaceDist}/i2pseeds.zip", "${workspaceDist}/i2pseeds.su3",
          su3PrivKey, su3Epoch, su3Signer
@@ -370,7 +388,7 @@ task verifySeeds(type: JavaExec) {
     dependsOn signSeeds
     classpath = files(project(':core').tasks.named('jar').flatMap { it.archiveFile })
     mainClass.set('net.i2p.crypto.SU3File')
-    jvmArgs "-Di2p.dir.base=${rootDir}/installer/resources"
+    jvmArgs(["-Di2p.dir.base=${rootDir}/installer/resources"] + i2pScratchArgs)
     args 'verifysig', "${workspaceDist}/i2pseeds.su3"
 }
 
@@ -380,7 +398,7 @@ task showSeedsVersion(type: JavaExec) {
     dependsOn verifySeeds
     classpath = files(project(':core').tasks.named('jar').flatMap { it.archiveFile })
     mainClass.set('net.i2p.crypto.SU3File')
-    jvmArgs "-Di2p.dir.base=${rootDir}/installer/resources"
+    jvmArgs(["-Di2p.dir.base=${rootDir}/installer/resources"] + i2pScratchArgs)
     args 'showversion', "${workspaceDist}/i2pseeds.su3"
 }
 
