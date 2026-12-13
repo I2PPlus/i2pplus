@@ -42,6 +42,15 @@ sourceSets {
             srcDir 'resources'
         }
     }
+    // The six servlet-filter tests ant compiles and runs (build.xml junit.test,
+    // srcdir ./java/test/junit). Without this the source set is empty and gradle
+    // reports the task NO-SOURCE - the suite never runs, and the module reads
+    // green in an aggregate count.
+    test {
+        java {
+            srcDir 'java/test/junit'
+        }
+    }
 }
 
 dependencies {

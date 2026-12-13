@@ -6,6 +6,23 @@ sourceSets {
             srcDir 'java/src'
         }
     }
+    // The three pack200 tests ant runs (java/build.xml junit.test, srcdir
+    // ./test/junit). Without this the source set is empty and gradle reports the
+    // task NO-SOURCE.
+    test {
+        java {
+            srcDir 'java/test/junit'
+        }
+    }
+}
+
+processResources {
+    // ant copies this alongside the classes (java/build.xml compile); PropMap's
+    // static initializer reads it off the classpath, so without it every test that
+    // calls Pack200.newPacker() dies on "Could not initialize class io.pack200.PropMap"
+    from('java/src') {
+        include 'io/pack200/intrinsic.properties'
+    }
 }
 
 jar {

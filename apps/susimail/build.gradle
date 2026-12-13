@@ -9,11 +9,27 @@ sourceSets {
             srcDir "$buildDir/messages-src"
         }
     }
+    // The 36 webmail tests ant compiles and runs (build.xml junit.test, fileset
+    // ./src/test/junit). Note the non-standard root: this module keeps its sources
+    // under src/, so the test root is src/test/junit, not java/test/junit.
+    test {
+        java {
+            srcDir 'src/test/junit'
+        }
+    }
 }
 
 dependencies {
     implementation project(':core')
     implementation project(':apps:jetty')
+}
+
+// ant copies src/susimail.properties into the classes dir (build.xml compile,
+// line 86) so Config.getResourceAsStream("/susimail.properties") resolves at
+// runtime; the war task only puts it in WEB-INF/classes. Without this copy the
+// gradle classes dir has no such resource and the shipped defaults never load.
+processResources {
+    from('src/susimail.properties')
 }
 
 // Create the java files from the po files. The war task will compile them.
@@ -30,6 +46,9 @@ war.dependsOn bundle, ':apps:i2ptunnel:i2ptunnelJar'
 
 war {
     rootSpec.exclude('**/*.jar')
+    // the processResources copy above already puts it in WEB-INF/classes; without
+    // this the war would carry it twice, at the root and under WEB-INF/classes
+    rootSpec.exclude('susimail.properties')
     from 'src'
     exclude 'WEB-INF/web.xml'
     exclude 'LICENSE'

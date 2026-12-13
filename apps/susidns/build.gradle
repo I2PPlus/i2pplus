@@ -10,6 +10,13 @@ sourceSets {
             srcDir "$buildDir/messages-src"
         }
     }
+    // The three console tests ant runs from src/java/test/junit. Without this the
+    // source set is empty and gradle reports the task NO-SOURCE.
+    test {
+        java {
+            srcDir 'src/java/test/junit'
+        }
+    }
 }
 
 dependencies {
