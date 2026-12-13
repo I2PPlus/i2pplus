@@ -1353,7 +1353,10 @@ public class Blocklist {
      */
     private static boolean isPermanentlyBlocklisted(int ip, long[] blocklist, int blocklistSize) {
         int hi = blocklistSize - 1;
-        if (hi <= 0) {return false;}
+        // only an empty list answers without a search - a list of one range is
+        // still a range, and skipping it left a single-entry blocklist blocking
+        // nothing at all
+        if (hi < 0) {return false;}
         int lo = 0;
         int cur = hi / 2;
 

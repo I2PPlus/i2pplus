@@ -94,9 +94,39 @@ public class BlocklistRangesTest {
     public void testEmptyListAnswersFalse() {
         assertFalse(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 0, 1), new Blocklist.Ranges(new long[0], 0)));
         assertFalse(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 0, 1), new Blocklist.Ranges(new long[512], 0)));
-        // one entry is not a search - hi <= 0 short-circuits, as it has always been
-        assertFalse(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 0, 1), new Blocklist.Ranges(new long[] {
-            entry(new int[] {10, 0, 0, 0}, new int[] {10, 0, 0, 255})}, 1)));
+    }
+
+    /**
+     * <p>A list of one range is searched. A blocklist narrowed to a single country,
+     * or a feed holding one address, published one entry, and the search used to
+     * treat a count of one as "nothing to search" - so the whole list blocked
+     * nothing while the console still showed it as loaded.
+     */
+    @Test
+    public void testSingleRangeIsStillSearched() {
+        Blocklist.Ranges one = new Blocklist.Ranges(new long[] {
+            entry(new int[] {10, 0, 0, 0}, new int[] {10, 0, 0, 255})}, 1);
+        assertTrue(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 0, 1), one));
+        assertTrue(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 0, 255), one));
+        assertFalse(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 1, 0), one));
+        assertFalse(Blocklist.isPermanentlyBlocklisted(ip(9, 255, 255, 255), one));
+    }
+
+    /**
+     * <p>The smallest real search - two ranges - answers on both halves, including
+     * the address above every range, which the search reaches only by stepping from
+     * the first entry to the last.
+     */
+    @Test
+    public void testTwoRangesAnswerOnBothSides() {
+        long[] data = new long[4];
+        data[0] = entry(new int[] {10, 0, 0, 0}, new int[] {10, 0, 0, 255});
+        data[1] = entry(new int[] {50, 0, 0, 0}, new int[] {50, 0, 0, 255});
+        Blocklist.Ranges ranges = new Blocklist.Ranges(data, 2);
+        assertTrue(Blocklist.isPermanentlyBlocklisted(ip(10, 0, 0, 9), ranges));
+        assertTrue(Blocklist.isPermanentlyBlocklisted(ip(50, 0, 0, 9), ranges));
+        assertFalse(Blocklist.isPermanentlyBlocklisted(ip(60, 0, 0, 9), ranges));
+        assertFalse(Blocklist.isPermanentlyBlocklisted(ip(9, 0, 0, 9), ranges));
     }
 
     /**
