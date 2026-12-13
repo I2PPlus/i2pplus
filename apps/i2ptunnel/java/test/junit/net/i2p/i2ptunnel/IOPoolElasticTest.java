@@ -33,6 +33,25 @@ import org.junit.Test;
  */
 public class IOPoolElasticTest {
 
+    /**
+     * <p>JUnit builds one instance per test method; the saved budget below is
+     * captured on that instance so a budget change cannot leak between methods.
+     */
+    public IOPoolElasticTest() {
+    }
+
+    /**
+     * <p>How long a parked worker holds before it gives up. Every test here parks
+     * the workers and then asks the pool for headroom, so a hold shorter than the
+     * slowest thing the test does in between frees the workers before the grow
+     * call runs — and a grow asked about an idle pool correctly declines, so the
+     * lost race reads as a production failure rather than as a test that never
+     * got the state it claims to set up. 60s is far off the critical path and
+     * still bounded, and every test releases the latch and shuts the pool down in
+     * its finally.
+     */
+    private static final int HOLD_SECONDS = 60;
+
     /** <p>Saved so a budget change in one test cannot leak into the next. */
     private final int _savedBudget = I2PTunnelHTTPServer.getIOTransferThreads();
 
@@ -44,24 +63,34 @@ public class IOPoolElasticTest {
 
     /**
      * <p>Park every worker of a pool so the pool is observably full, which is the
-     * state a submit sees when a tunnel has run out of reserved workers.
+     * state a submit sees when a tunnel has run out of reserved workers, and fail
+     * here if the pool never filled rather than letting the caller's growth
+     * assertion carry the missing state.
      *
      * @param pool the pool to fill
      * @param latch released by the caller to let the parked workers finish
-     * @throws InterruptedException not expected from the wait loop
+     * @throws InterruptedException not expected from the waits
      */
     private static void fillPool(ThreadPoolExecutor pool, CountDownLatch latch)
             throws InterruptedException {
-        for (int i = 0; i < pool.getMaximumPoolSize(); i++) {
+        int want = pool.getMaximumPoolSize();
+        // Signalled from inside each task, not read back with getActiveCount():
+        // that count is an estimate over the pool's worker set, and a worker that
+        // has been started but has not yet taken its lock is not in it, so the
+        // read-back can sit below the number of parked workers on a loaded
+        // machine and the caller's growth assertion inherits the missing state.
+        CountDownLatch parked = new CountDownLatch(want);
+        for (int i = 0; i < want; i++) {
             pool.execute(() -> {
-                try {latch.await(5, TimeUnit.SECONDS);}
+                parked.countDown();
+                try {latch.await(HOLD_SECONDS, TimeUnit.SECONDS);}
                 catch (InterruptedException ie) { /* falling through */ }
             });
         }
-        long deadline = System.currentTimeMillis() + 5000;
-        while (pool.getActiveCount() < pool.getMaximumPoolSize()
-               && System.currentTimeMillis() < deadline) {
-            Thread.sleep(10);
+        if (!parked.await(10, TimeUnit.SECONDS)) {
+            fail("only " + (want - parked.getCount()) + " of " + want +
+                 " workers reached a task * Active: " + pool.getActiveCount() +
+                 " * Queued: " + pool.getQueue().size());
         }
     }
 
@@ -119,8 +148,6 @@ public class IOPoolElasticTest {
         CountDownLatch hold = new CountDownLatch(1);
         try {
             fillPool(pool, hold);
-            assertEquals("both workers must be busy for this test to mean anything",
-                         2, pool.getActiveCount());
             int grown = I2PTunnelHTTPServer.growIOExecutorForDemand(pool);
             assertTrue("a full pool must grow, got " + grown, grown > 2);
             assertEquals("growth doubles the pool", 4, grown);
@@ -142,10 +169,7 @@ public class IOPoolElasticTest {
         ThreadPoolExecutor pool = I2PTunnelHTTPServer.createIOExecutor(1);
         CountDownLatch hold = new CountDownLatch(1);
         try {
-            pool.execute(() -> {
-                try {hold.await(5, TimeUnit.SECONDS);}
-                catch (InterruptedException ie) { /* falling through */ }
-            });
+            fillPool(pool, hold);
             pool.execute(() -> { /* queued behind the parked worker */ });
             int grown = I2PTunnelHTTPServer.growIOExecutorForDemand(pool);
             assertTrue("a queued transfer must grow the pool, got " + grown, grown > 1);
@@ -220,16 +244,7 @@ public class IOPoolElasticTest {
         ThreadPoolExecutor pool = I2PTunnelHTTPServer.createIOExecutor(1);
         CountDownLatch hold = new CountDownLatch(1);
         try {
-            pool.execute(() -> {
-                try {hold.await(5, TimeUnit.SECONDS);}
-                catch (InterruptedException ie) { /* falling through */ }
-            });
-            long deadline = System.currentTimeMillis() + 5000;
-            while (pool.getActiveCount() < 1 && System.currentTimeMillis() < deadline) {
-                Thread.sleep(10);
-            }
-            assertEquals("the reserved worker must be parked for this to mean anything",
-                         1, pool.getActiveCount());
+            fillPool(pool, hold);
             InputStream in = new ByteArrayInputStream(new byte[] {1, 2, 3});
             OutputStream out = new ByteArrayOutputStream();
             I2PTunnelHTTPServer.Sender body =
