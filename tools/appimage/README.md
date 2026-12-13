@@ -150,6 +150,28 @@ ant buildAppImage -Dappimagetool.update=never   # keep what is installed
 the build script calls it with. The rolling `continuous` build is not used: it
 has no version number to compare against.
 
+"Newest release" is read from three sources, in order, and the first that answers
+wins. The GitHub releases API is asked first, authenticated when `GITHUB_TOKEN`
+is in the environment and retried anonymously if that token is rejected. Then the
+releases web page, which GitHub does not rate limit the way it limits
+`api.github.com`. Then the tag pinned in `appimagetool-version.txt` beside the
+script, which needs no request at all.
+
+`GITHUB_TOKEN` is a secret, not one of the runner's default `GITHUB_*` variables,
+so a `run` step sees it only if the workflow maps `secrets.GITHUB_TOKEN` into its
+`env:` - the AppImage step in `.github/workflows/ant.yml` does. That mapping is
+what the API query depends on: without it the query is anonymous, and one
+runner's shared egress IP is allowed 60 anonymous requests an hour.
+`tools/scripts/tests/checkappimagetool.sh` fails if the mapping is dropped.
+
+The three-source chain is there because the API alone failed a CI build: the
+runner had spent its anonymous quota, the API answered a rate-limit body with no
+tags in it, and the script had one source, so the AppImage was not built. The
+pinned tag is what makes that case build anyway - it is stale by design, so bump
+it when a newer packer is wanted or when upstream drops the pinned tag. The same
+checker drives all three sources against fixtures, with no network, and checks
+the pin against the floor.
+
 The release asset is a static binary, so the packer needs no FUSE and no
 `mksquashfs` from the host: it bundles its squashfs tools and runs those. A stub
 `mksquashfs` placed first on `PATH` is never called, and a pack succeeds on a box

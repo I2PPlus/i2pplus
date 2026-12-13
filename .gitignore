@@ -196,6 +196,9 @@ tools/scripts/tests/*
 # The javadoc link-inventory checker gates build.properties, the build files and
 # the lists under installer/resources/package-lists, so it is tracked too.
 !tools/scripts/tests/checkpackagelists.sh
+# The appimagetool release-resolution checker gates the AppImage build's version
+# lookup, including the pinned fallback tag in tools/appimage, so it is tracked.
+!tools/scripts/tests/checkappimagetool.sh
 # The JSP static checks run from the ant and gradle war targets, so they must be
 # tracked along with the build files that call them.
 !tools/scripts/checkjsps.py
@@ -289,6 +292,11 @@ tools/appimage/*
 # directory re-inclusion above; the downloaded packer and its version stamp stay
 # out.
 !tools/appimage/io.github.i2pplus.i2pplus.appdata.xml
+# The release tag download-appimagetool.sh falls back to when the GitHub API and
+# the releases page both fail to answer - a rate-limited runner gets the first, a
+# network outage gets the second, and this is the third, needing no request at
+# all. Keep it in step with the floor in the script.
+!tools/appimage/appimagetool-version.txt
 tools/appimage/appimagetool
 tools/appimage/squashfs-root/
 tools/appimage/version.txt

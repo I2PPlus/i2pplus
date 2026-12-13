@@ -29,6 +29,7 @@ An HTML report is generated at `dist/test-report.html` after each run. Report in
 ## Source checks
 
 - **`checkpackagelists.sh`** — Keep the offline javadoc link inventories under `installer/resources/package-lists/` in step with the doc URLs in `build.properties` and the `<link offline>` elements in the build files. Every link names a property and a list that exist, every list is named by some link, no list carries a blank, duplicate or malformed line, every package our sources import from a linked doc family is covered by some list, and the `junitdocs.url` pin matches the junit jar in `tools/test/junit/`. `--online` also fetches every entry at its href.
+- **`checkappimagetool.sh`** — Pin how `tools/appimage/download-appimagetool.sh` resolves the newest appimagetool release. The API body, the releases web page and the tag pinned in `tools/appimage/appimagetool-version.txt` are driven against fixtures with no network, so a spent API quota, a dead API and a full outage each still name a tag and install it, the rolling `continuous` build is never chosen, and a pinned tag below the floor stops the build. `--online` also asks the real API and the real page.
 - **`checkpo.sh`** — Run `msgfmt --check-format` on all `.po` translation files.
 
 - **`checkscripts.sh`** — Run `sh -n` syntax check on all project shell scripts. Optionally checks for bashisms with `checkbashisms`.

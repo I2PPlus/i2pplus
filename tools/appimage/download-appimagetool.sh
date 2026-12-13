@@ -10,13 +10,23 @@
 #   never    keep what is installed; fetch only when nothing is there
 #   (empty)  use the latest release, updating an older installed copy
 #
+# The newest release is read from three sources, in order: the GitHub releases
+# API, the releases web page, and the tag pinned in appimagetool-version.txt
+# beside this script. The first two need the network and the API is rate limited,
+# so the pinned tag is what makes the AppImage build survive both.
+#
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 VERSION_FILE="${SCRIPT_DIR}/version.txt"
+PIN_FILE="${SCRIPT_DIR}/appimagetool-version.txt"
 BINARY="${SCRIPT_DIR}/appimagetool"
-DOWNLOAD_URL="https://github.com/AppImage/appimagetool/releases"
-API_URL="https://api.github.com/repos/AppImage/appimagetool/releases?per_page=100"
+# Overridable so the check script can point them at fixtures. The download
+# address is the page address plus /download/<tag>/<asset>, which is how GitHub
+# resolves a release asset.
+DOWNLOAD_URL="${APPIMAGETOOL_PAGE_URL:-https://github.com/AppImage/appimagetool/releases}"
+API_URL="${APPIMAGETOOL_API_URL:-\
+https://api.github.com/repos/AppImage/appimagetool/releases?per_page=100}"
 REQUEST="${1:-}"
 
 # The floor. 1.9.0 is the first release of the rewritten appimagetool: the oldest
@@ -28,8 +38,10 @@ REQUEST="${1:-}"
 MIN_VERSION="1.9.0"
 
 # Authenticate the release query when the environment offers a token. GitHub
-# Actions exports GITHUB_TOKEN into every job: a per-job credential scoped to
-# this repository, which expires when the job ends. Without it the query is
+# Actions creates a per-job GITHUB_TOKEN for every workflow run - scoped to this
+# repository, gone when the job ends - but it is a secret, not one of the runner's
+# default GITHUB_* variables, so it reaches this script only because the workflow
+# maps secrets.GITHUB_TOKEN into the step's env. Without it the query is
 # anonymous, and api.github.com allows 60 anonymous requests an hour per IP -
 # one runner's egress IP serves many concurrent jobs, so a 403 that leaves this
 # script with no tags is a real way for a fresh checkout to fail. With the token
@@ -49,9 +61,22 @@ fi
 # it carries no version number to compare against. Only numeric tags are
 # releases, and the highest of those is the newest.
 fetch_tags() {
-    curl -sL --max-time 30 "$@" "$API_URL" |
-        grep -o '"tag_name": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' |
+    local body status
+    body=$(mktemp)
+    # The status is kept because a rate-limited or rejected query answers an
+    # error body that parses as "no tags" with nothing to show why, so the caller
+    # could not tell a spent token from a repository with no releases. Diagnostics
+    # go to stderr; stdout stays the tag. A 000 from a curl that succeeded is a
+    # non-HTTP address (a file:// fixture), not an error.
+    if ! status=$(curl -sL -o "$body" -w '%{http_code}' --max-time 30 \
+                  "$@" "$API_URL" 2>/dev/null); then
+        echo "  Releases API failed -> no response" >&2
+    elif [ "$status" != "200" ] && [ "$status" != "000" ]; then
+        echo "  Releases API failed -> HTTP $status" >&2
+    fi
+    grep -o '"tag_name": *"[^"]*"' "$body" | sed 's/.*"\([^"]*\)"$/\1/' |
         grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1
+    rm -f "$body"
 }
 
 get_latest_version() {
@@ -67,10 +92,56 @@ get_latest_version() {
     echo "$tags"
 }
 
-# Why a release query can come back with no tags at all, said once.
+# Source 2, when the API gives nothing: the releases web page. GitHub does not
+# rate limit it the way it rate limits api.github.com, so a runner that has spent
+# its 60 anonymous API calls can still read the newest tag off the page. The page
+# is HTML, so the tags are pulled out of the asset links rather than a JSON field.
+get_latest_from_page() {
+    curl -sL --max-time 30 "$DOWNLOAD_URL" 2>/dev/null |
+        grep -o 'releases/tag/[0-9][0-9A-Za-z.+-]*' | sed 's|releases/tag/||' |
+        grep -E '^[0-9]+(\.[0-9]+)*$' | sort -V | tail -1
+}
+
+# Source 3, when neither network source answers: the tag pinned in this
+# repository. No request at all, so a rate limit, an API outage or an offline
+# checkout still builds. Stale by design - bump the file when a newer packer is
+# wanted, or when upstream drops the pinned tag.
+get_pinned_version() {
+    if [ -f "$PIN_FILE" ]; then
+        tr -d ' \t\r\n' < "$PIN_FILE"
+    fi
+}
+
+# The newest release, from the first source that answers, and what was used if it
+# was not the API. A CI log that says which of the three produced the tag is the
+# difference between "the build works" and "the build works and we know why".
+latest_release() {
+    local v
+    v=$(get_latest_version)
+    if [ -n "$v" ]; then
+        echo "$v"
+        return
+    fi
+    v=$(get_latest_from_page)
+    if [ -n "$v" ]; then
+        echo "  Newest release read from the releases web page: $v" >&2
+        echo "$v"
+        return
+    fi
+    v=$(get_pinned_version)
+    if [ -n "$v" ]; then
+        echo "  Newest release read from the tag pinned in $(basename "$PIN_FILE"): $v" >&2
+        echo "$v"
+    fi
+}
+
+# Why the chain came back empty, said once, for the caller that has to fail.
 no_tags_reason() {
-    echo "  The release query returned no tags. An anonymous api.github.com request"
-    echo "  is limited to 60 an hour per IP: set GITHUB_TOKEN, or pin a tag as an argument."
+    echo "  Every source of the newest release failed: the releases API, the"
+    echo "  releases web page, and the tag pinned in"
+    echo "  tools/appimage/appimagetool-version.txt."
+    echo "  An anonymous api.github.com request is limited to 60 an hour per IP:"
+    echo "  set GITHUB_TOKEN, or pin a tag as an argument."
 }
 
 # The version we installed, as recorded in version.txt at install time. The
@@ -120,7 +191,7 @@ if [ "$REQUEST" = "never" ]; then
         echo "appimagetool kept (update disabled)."
         exit 0
     fi
-    LATEST=$(get_latest_version)
+    LATEST=$(latest_release)
     if [ -z "$LATEST" ]; then
         echo "ERROR: Could not determine latest appimagetool version and nothing is installed."
         no_tags_reason
@@ -133,7 +204,7 @@ fi
 if [ -n "$REQUEST" ]; then
     LATEST="$REQUEST"
 else
-    LATEST=$(get_latest_version)
+    LATEST=$(latest_release)
 fi
 
 if [ -z "$LATEST" ]; then
