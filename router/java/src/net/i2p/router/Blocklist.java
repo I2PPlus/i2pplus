@@ -136,7 +136,11 @@ public class Blocklist {
     private volatile boolean _started;
     /** <p>When expired entries were last removed. */
     private long _lastExpired = 0;
-    /** <p>Temporarily banned routers by hash, with reasons. */
+    /**
+     * <p>Temporarily banned routers by hash, with reasons. Filled while the blocklist
+     * files are read and drained once they are all in; guarded by {@link #_lock}, the
+     * same monitor the reload runs under.
+     */
     private final Map<Hash, String> _peerBlocklist = new HashMap<>(4);
     /** <p>Whether the blocklist is enabled. */
     private volatile boolean _blocklistEnabled;
@@ -262,14 +266,24 @@ public class Blocklist {
 
     /**
      * <p>Clear all blocked IPs and peers.
+     * <p>Each map is cleared on the monitor the rest of the class guards it with:
+     * the queued peer bans go under {@link #_lock}, the same monitor the reload
+     * holds while it fills them, and the single-IP maps under their own, as every
+     * other access to them does.
      *
      * @since 0.9.70
      */
     public void clearAll() {
-        _peerBlocklist.clear();
-        _singleIPBlocklist.clear();
+        synchronized (_lock) {
+            _peerBlocklist.clear();
+        }
+        synchronized (_singleIPBlocklist) {
+            _singleIPBlocklist.clear();
+        }
         if (_singleIPv6Blocklist != null) {
-            _singleIPv6Blocklist.clear();
+            synchronized (_singleIPv6Blocklist) {
+                _singleIPv6Blocklist.clear();
+            }
         }
     }
 
@@ -531,7 +545,9 @@ public class Blocklist {
         }
 
         /**
-         * <p>Reads the blocklist files and counts the entries.
+         * <p>Reads the blocklist files and counts the entries. Caller must hold
+         * {@link #_lock} - it publishes the ranges it builds and drains the queued
+         * peer bans, both guarded by that monitor.
          *
          * @param blocks the array to read the permanent ranges into, sized by
          *               {@link #allocate(List)} for {@link #_files}
@@ -752,7 +768,10 @@ public class Blocklist {
                     continue;
                 }
                 if (e.peer != null) {
-                    _peerBlocklist.put(e.peer, e.comment);
+                    // _lock, not this method's caller: runJob() holds it across the
+                    // whole read-in, addCountryFile() does not, and the map is a
+                    // plain HashMap being filled from both.
+                    synchronized (_lock) {_peerBlocklist.put(e.peer, e.comment);}
                     peercount++;
                     if (isFeedFile) {feedcount++;}
                     continue;
