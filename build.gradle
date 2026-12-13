@@ -259,6 +259,15 @@ ext.pkgTemp200Dir = "${pkgTempDir}-200"
 // neither can share the directory the plain zips are built from
 ext.pkgTempWrapperDir = "${pkgTempDir}-wrapper"
 ext.pkgTempWrapper200Dir = "${pkgTempDir}-wrapper-200"
+// The Full variants (ant updaterFull, updater200Full, and the two javadoc
+// variants): the full payload plus every optional component the build can
+// stage - the GeoIP and ASN databases, jbigi.jar, a wrapper release - with
+// docs/javadoc on top for the javadoc pair. Own trees again: pack200 rewrites
+// jars in place and the javadoc pass adds 6,600 files nothing else stages.
+ext.pkgTempFullDir = "${pkgTempDir}-full"
+ext.pkgTempFull200Dir = "${pkgTempDir}-full-200"
+ext.pkgTempFullJavadocDir = "${pkgTempDir}-full-javadoc"
+ext.pkgTempFullJavadoc200Dir = "${pkgTempDir}-full-javadoc-200"
 
 // Root of the payload staging trees the installers and the platform packages
 // build (ant stages all of them in the single pkg-temp, one target per run).

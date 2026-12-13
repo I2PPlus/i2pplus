@@ -311,6 +311,28 @@ class UpdateZip {
         }
         return digest.digest().collect { String.format('%02x', it) }.join()
     }
+
+    // ant's <gunzip>: the GeoIP and ASN databases are checked in compressed and
+    // the payload carries them expanded, because the router's GeoIP reader
+    // memory-maps the .mmdb and cannot read a .gz.
+    static void gunzip(File src, File dest) {
+        if (!src.isFile())
+            throw new GradleException("No ${src} to stage - the payload would ship without ${dest.name}")
+        dest.parentFile.mkdirs()
+        def tmp = new File(dest.absolutePath + '.tmp')
+        src.withInputStream { is ->
+            def gz = new java.util.zip.GZIPInputStream(is)
+            try {
+                tmp.withOutputStream { os -> gz.transferTo(os) }
+            } finally {
+                gz.close()
+            }
+        }
+        // Rename, not copy: an interrupted run leaves the .tmp behind, never a
+        // truncated database under the name the router reads.
+        if (!tmp.renameTo(dest))
+            throw new GradleException("Could not move ${tmp} into place")
+    }
 }
 
 task updaterRouter {
@@ -694,6 +716,205 @@ task updater200WithJavadoc {
         logger.lifecycle("Created I2P+ pack200 update (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate200.zip")
         logger.lifecycle("SHA256: ${sha}  i2pupdate200.zip")
         UpdateZip.reportPack200Savings(pack200JavadocMarkerAbs, out)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// updaterFull / updater200Full / updaterFullWithJavadoc / updater200FullWithJavadoc
+// - the maximal payload: the full update plus every optional component ant's
+// updaterFull stages. That chain is prepjupdate (Jetty, which prepUpdateSmall
+// already stages), prepgeoupdate (the two mmdb databases), prepjbigiupdate
+// (jbigi.jar) and prepwrapperupdate (lib/wrapper and the install scripts). The
+// wrapper is staged by prepWrapperUpdate, so this chain adds the databases and
+// jbigi on top of that tree, and the javadoc pair then stages docs/javadoc the
+// way prepJavadocUpdate does for the plain payload.
+// ---------------------------------------------------------------------------
+
+def fullPayloadStageDir = pkgTempFullDir
+def fullPayload200StageDir = pkgTempFull200Dir
+def fullPayloadJavadocStageDir = pkgTempFullJavadocDir
+def fullPayloadJavadoc200StageDir = pkgTempFullJavadoc200Dir
+def pack200FullPayloadMarkerAbs = "${System.getProperty('java.io.tmpdir')}/build-i2p/.pack200-before-full-payload"
+def pack200FullJavadocMarkerAbs = "${System.getProperty('java.io.tmpdir')}/build-i2p/.pack200-before-full-javadoc"
+
+// The two databases, expanded. prepUpdateSmall already stages the country and
+// continent name lists; ant's prepgeoupdate adds the mmdb files the router
+// memory-maps, and that is all this adds.
+task prepFullGeoIPUpdate(type: Copy) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Stage the GeoIP and ASN databases on top of the wrapper payload (mirrors ant prepgeoupdate).'
+    dependsOn prepWrapperUpdate
+    includeEmptyDirs = false
+    from wrapperStageDir
+    into fullPayloadStageDir
+    doFirst {
+        new File(fullPayloadStageDir).deleteDir()
+    }
+    doLast {
+        ['GeoLite2-Country', 'db-ip-asn'].each { name ->
+            // rootDirAbs, not rootDir: reading a script object from a doLast
+            // closure is a configuration-cache violation.
+            UpdateZip.gunzip(new File(rootDirAbs, "installer/resources/geoip/${name}.mmdb.gz"),
+                             new File("${fullPayloadStageDir}/geoip/${name}.mmdb"))
+        }
+        logger.lifecycle('Bundling GeoIP + ASN -> geoip/GeoLite2-Country.mmdb, geoip/db-ip-asn.mmdb')
+    }
+}
+
+// jbigi.jar for the payload: the same natives and the same include patterns as
+// the installer's jbigi task, built into the updater tree rather than copied out
+// of the installer staging, so the updater chain never drags in preppkg. The
+// natives are resolved at configuration time, as makeJbigiJarTask does - an
+// empty set would otherwise produce a jar with no natives in it.
+def updaterJbigiNatives = fileTree('installer/lib/jbigi') { include '*.so', '*.dll', '*.jnilib' }.files
+if (updaterJbigiNatives.isEmpty())
+    throw new GradleException('No jbigi natives under installer/lib/jbigi - the full-component payload would ship without lib/jbigi.jar')
+
+task prepFullJbigiUpdate(type: Jar) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Stage jbigi.jar with every bundled native into the full update payload (mirrors ant prepjbigiupdate).'
+    dependsOn prepFullGeoIPUpdate
+    archiveFileName.set('jbigi.jar')
+    destinationDirectory.set(file("${fullPayloadStageDir}/lib"))
+    from('installer/lib/jbigi') {
+        include '*.so', '*.dll', '*.jnilib'
+    }
+    manifest {
+        attributes('Implementation-Version': releaseNum, 'Built-By': 'I2P+',
+                   'Base-Revision': 'git', 'Workspace-Changes': '')
+    }
+}
+
+task updaterFull {
+    group = rootProject.ext.antSection.updaters
+    description = 'Build the update zip dist/i2pupdate.zip carrying every optional component (mirrors ant updaterFull).'
+    dependsOn prepFullJbigiUpdate
+    doLast {
+        def out = new File(distAbsDir, 'i2pupdate.zip')
+        def sha = UpdateZip.zipIt(new File(fullPayloadStageDir), out, releaseNum, ['README.md'])
+        logger.lifecycle("Created I2P+ full-component update (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate.zip")
+        logger.lifecycle("SHA256: ${sha}  i2pupdate.zip")
+    }
+}
+
+// Its own copy aside: pack200 rewrites every jar in place, so it cannot share
+// the tree the uncompressed full-component zip is built from.
+task prepFullUpdate200(type: Copy) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Copy the full-component payload aside for pack200 compression (ant compresses its one shared pkg-temp in place).'
+    dependsOn prepFullJbigiUpdate
+    includeEmptyDirs = false
+    from fullPayloadStageDir
+    into fullPayload200StageDir
+    doFirst {
+        new File(fullPayload200StageDir).deleteDir()
+    }
+}
+
+task pack200FullPayloadUpdater(type: Exec) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Pack200-compress the full-component payload lib jars and webapps (mirrors ant pack200 for updater200Full).'
+    dependsOn prepFullUpdate200
+    dependsOn ':apps:pack200:jar'
+    workingDir rootDirAbs
+    commandLine 'sh', 'tools/scripts/pack200.sh'
+    environment 'MODE', 'compress'
+    environment 'JAVA', "${System.getProperty('java.home')}/bin/java"
+    environment 'PKGDIR', fullPayload200StageDir
+    environment 'MARKER', pack200FullPayloadMarkerAbs
+    // Read the captured Provider here, not at configuration time: see pack200Updater.
+    doFirst {
+        environment 'P200JAR', p200JarFile.get().asFile.absolutePath
+    }
+}
+
+// Not a Gradle Zip task: see updaterCompact.
+task updater200Full {
+    group = rootProject.ext.antSection.updaters
+    description = 'Build the pack200 update zip dist/i2pupdate200.zip carrying every optional component (mirrors ant updater200Full).'
+    dependsOn pack200FullPayloadUpdater
+    doLast {
+        def out = new File(distAbsDir, 'i2pupdate200.zip')
+        def sha = UpdateZip.zipIt(new File(fullPayload200StageDir), out, releaseNum, ['README.md'])
+        logger.lifecycle("Created I2P+ pack200 full-component update (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate200.zip")
+        logger.lifecycle("SHA256: ${sha}  i2pupdate200.zip")
+        UpdateZip.reportPack200Savings(pack200FullPayloadMarkerAbs, out)
+    }
+}
+
+// The javadoc pair on top of the full-component tree: the console variant, for
+// the reason given at prepJavadocUpdate, and generated by the same driver.
+task prepFullJavadocUpdate(type: Copy) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Stage the console-themed javadocs on top of the full-component payload (mirrors ant updaterFullWithJavadoc).'
+    dependsOn prepFullJbigiUpdate
+    dependsOn 'javadocConsole'
+    includeEmptyDirs = false
+    from fullPayloadStageDir
+    into fullPayloadJavadocStageDir
+    into('docs/javadoc') {
+        from 'dist/javadoc'
+    }
+    doFirst {
+        new File(fullPayloadJavadocStageDir).deleteDir()
+    }
+    doLast {
+        def pages = new File("${fullPayloadJavadocStageDir}/docs/javadoc").listFiles()?.findAll { it.isFile() }?.size() ?: 0
+        logger.lifecycle("Bundling javadocs -> docs/javadoc/ (${pages} top-level files)")
+    }
+}
+
+task updaterFullWithJavadoc {
+    group = rootProject.ext.antSection.updaters
+    description = 'Build the update zip dist/i2pupdate.zip carrying every optional component and the javadocs (mirrors ant updaterFullWithJavadoc).'
+    dependsOn prepFullJavadocUpdate
+    doLast {
+        def out = new File(distAbsDir, 'i2pupdate.zip')
+        def sha = UpdateZip.zipIt(new File(fullPayloadJavadocStageDir), out, releaseNum, ['README.md'])
+        logger.lifecycle("Created I2P+ full-component update with javadocs (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate.zip")
+        logger.lifecycle("SHA256: ${sha}  i2pupdate.zip")
+    }
+}
+
+task prepFullJavadocUpdate200(type: Copy) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Copy the full-component javadoc payload aside for pack200 compression (ant compresses its one shared pkg-temp in place).'
+    dependsOn prepFullJavadocUpdate
+    includeEmptyDirs = false
+    from fullPayloadJavadocStageDir
+    into fullPayloadJavadoc200StageDir
+    doFirst {
+        new File(fullPayloadJavadoc200StageDir).deleteDir()
+    }
+}
+
+task pack200FullJavadocUpdater(type: Exec) {
+    group = rootProject.ext.antSection.updaters
+    description = 'Pack200-compress the full-component javadoc payload lib jars and webapps (mirrors ant pack200 for updater200FullWithJavadoc).'
+    dependsOn prepFullJavadocUpdate200
+    dependsOn ':apps:pack200:jar'
+    workingDir rootDirAbs
+    commandLine 'sh', 'tools/scripts/pack200.sh'
+    environment 'MODE', 'compress'
+    environment 'JAVA', "${System.getProperty('java.home')}/bin/java"
+    environment 'PKGDIR', fullPayloadJavadoc200StageDir
+    environment 'MARKER', pack200FullJavadocMarkerAbs
+    doFirst {
+        environment 'P200JAR', p200JarFile.get().asFile.absolutePath
+    }
+}
+
+// Not a Gradle Zip task: see updaterCompact.
+task updater200FullWithJavadoc {
+    group = rootProject.ext.antSection.updaters
+    description = 'Build the pack200 update zip dist/i2pupdate200.zip carrying every optional component and the javadocs (mirrors ant updater200FullWithJavadoc).'
+    dependsOn pack200FullJavadocUpdater
+    doLast {
+        def out = new File(distAbsDir, 'i2pupdate200.zip')
+        def sha = UpdateZip.zipIt(new File(fullPayloadJavadoc200StageDir), out, releaseNum, ['README.md'])
+        logger.lifecycle("Created I2P+ pack200 full-component update with javadocs (rev. ${UpdateZip.gitRev(rootDirAbs)}): ${distAbsDir}/i2pupdate200.zip")
+        logger.lifecycle("SHA256: ${sha}  i2pupdate200.zip")
+        UpdateZip.reportPack200Savings(pack200FullJavadocMarkerAbs, out)
     }
 }
 

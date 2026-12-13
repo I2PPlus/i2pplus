@@ -92,7 +92,7 @@ jobs:
         run: pip install --quiet --break-system-packages markdown-it-py
 
       - name: Build all artifacts
-        run: ant updaterFull installer i2psnark buildDeb
+        run: ant updaterFullWithJavadoc installer i2psnark buildDeb
 
       # The packer lookup the AppImage build below depends on, driven against
       # fixtures with no network: the releases API, the releases web page, and the

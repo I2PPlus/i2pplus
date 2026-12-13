@@ -9,8 +9,12 @@
 def documentedTasks = [
     'updater', 'updaterSmall', 'updaterRouter', 'updaterCompact',
     'updater200', 'updater200Compact',
+    'updaterFull', 'updaterFullWithJavadoc', 'updater200Full', 'updater200FullWithJavadoc',
     'prepUpdate', 'prepUpdateSmall', 'prepUpdateRouter', 'prepUpdateCompact',
     'prepUpdateCompact200', 'prepUpdate200', 'pack200Updater', 'pack200FullUpdater',
+    'prepWrapperUpdate', 'prepFullGeoIPUpdate', 'prepFullJbigiUpdate', 'prepFullUpdate200',
+    'pack200FullPayloadUpdater', 'prepFullJavadocUpdate', 'prepFullJavadocUpdate200',
+    'pack200FullJavadocUpdater',
     'installer', 'installerexe', 'installer-nowindows', 'installer-linux',
     'installer-freebsd', 'installer-osx', 'installer-windows', 'installer2app',
     'installer-all',

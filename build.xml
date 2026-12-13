@@ -172,6 +172,7 @@
     <echo message="  updaterWithJetty                             Updater + Jetty"/>
     <echo message="  updaterWithTomcat                            Updater + Jasper/Tomcat jars only"/>
     <echo message="  updaterFull                                  Updater + every optional code component (GeoIP/ASN, Jetty, jbigi)"/>
+    <echo message="  updaterFullWithJavadoc                       Updater + every optional code component + javadocs (console-linked)"/>
     <echo message="  updaterCompact                               Updater w/o SAM, DesktopGUI, systray, country/continent lists, docs/proxy, docs/readme, translations"/>
     <echo message="  updaterCompactRouterConsoleNoThemes          Updater with RouterConsole only (no themes)"/>
     <echo message="  updaterCompactRouterConsole                  Updater with RouterConsole and console/webapp themes only"/>
@@ -196,6 +197,7 @@
     <echo message="  updater200WithJetty                          Updater (pack200) + Jetty"/>
     <echo message="  updater200WithTomcat                         Updater (pack200) + Jasper/Tomcat jars only"/>
     <echo message="  updater200Full                               Updater (pack200) + every optional code component (GeoIP/ASN, Jetty, jbigi)"/>
+    <echo message="  updater200FullWithJavadoc                    Updater (pack200) + every optional code component + javadocs (console-linked)"/>
     <echo message="  updaterRouter                                Updater with i2p.jar and router.jar only"/>
     <echo message="  updaterSmall                                 Updater with essentials (no SAM/I2PSnark/SusiMail/SusiDNS/history.txt)"/>
     <echo message="  updaterRepack                                Updater with the .pack payload repacked to plain jars"/>
@@ -207,6 +209,7 @@
     <echo message="  signed-updater200WithTomcat                  Signed Updater (pack200) + Jasper/Tomcat jars only"/>
     <echo message="  signed-updater200WithJettyAndGeoIP           Signed Updater (pack200) + Jetty + GeoIP database"/>
     <echo message="  signed-updater200Full                        Signed Updater (pack200) + every optional code component &#10140; ./dist/i2pupdate.su3"/>
+    <echo message="  signed-updater200FullWithJavadoc             Signed Updater (pack200) + every component + javadocs &#10140; ./dist/i2pupdate.su3"/>
     <echo message=""/>
     <echo message=" === I2PSnark ==="/>
     <echo message="  i2psnark                                     Build standalone I2PSnark install &#10140; ./dist/i2psnark-standalone.zip"/>
@@ -3616,8 +3619,17 @@
        prepjupdate already pulls prepupdate, prepgeoupdate already unpacks
        db-ip-asn.mmdb (so ASN needs no separate prep), and prepupdate already
        runs preplicenses. Javadoc is deliberately left out - it is docs, not
-       code, and the WithJavadoc variants cover it. -->
+       code, and it is 157 MiB of 6,602 pages measured on this tree - so the
+       WithJavadoc variants carry it, updaterFullWithJavadoc below for this one. -->
   <target name="updaterFull" depends="timestamp.started, prepjupdate, prepgeoupdate, prepjbigiupdate, prepwrapperupdate, zipit, timestamp.stopped"/>
+  <!-- The same payload plus the javadocs. copyJavadoc runs javadoc-console, the
+       console-framed tree, generated with the driver's private, minify and
+       console switches, and stages it at docs/javadoc - where SidebarRenderer
+       links index.html and /javadoc/ serves the tree through the console's own
+       frame. The console variant, not the standalone one, because these pages
+       are read inside the console: the standalone tree ships colours nothing
+       sets and a sidebar duplicating the console's. -->
+  <target name="updaterFullWithJavadoc" depends="timestamp.started, prepjupdate, prepgeoupdate, prepjbigiupdate, prepwrapperupdate, copyJavadoc, zipit, timestamp.stopped"/>
   <!-- Updater staleness is timestamp based, so it cannot see uncommitted work:
        an edited, staged or untracked file leaves the payload on disk describing
        a tree that no longer exists. Set workspace.dirty whenever the tree is not
@@ -3789,6 +3801,11 @@
   <target name="updater200WithJettyFixesAndGeoIP" depends="timestamp.started, prepjupdatefixes, prepgeoupdate, pack200, zipit200, timestamp.stopped"/>
   <target name="updater200WithWrapper" depends="timestamp.started, prepupdate, prepwrapperupdate, pack200, zipit200, timestamp.stopped"/>
   <target name="updater200Full" depends="timestamp.started, prepjupdate, prepgeoupdate, prepjbigiupdate, prepwrapperupdate, pack200, zipit200, timestamp.stopped"/>
+  <!-- The pack200 form of updaterFullWithJavadoc. The javadocs are staged before
+       pack200 runs, as in every other 200 variant: pack200 rewrites the payload's
+       jars in place, and docs/javadoc holds no jar, so the order costs nothing
+       and keeps the two chains identical apart from the compression. -->
+  <target name="updater200FullWithJavadoc" depends="timestamp.started, prepjupdate, prepgeoupdate, prepjbigiupdate, prepwrapperupdate, copyJavadoc, pack200, zipit200, timestamp.stopped"/>
   <!-- Signs the pack200 update. Callers that build the plain (non-compressed)
        i2pupdate.zip must use -sign-update-plain instead: this hardcodes the
        i2pupdate200.zip input, so signing the plain build here either failed or,
@@ -3814,6 +3831,7 @@
   <target name="signed-updater200WithJettyAndGeoIP" depends="timestamp.started, -pre-sign, updater200WithJettyAndGeoIP, -sign-update, timestamp.stopped"/>
   <target name="signed-updater200WithWrapper" depends="timestamp.started, -pre-sign, updater200WithWrapper, -sign-update, timestamp.stopped"/>
   <target name="signed-updater200Full" depends="timestamp.started, -pre-sign, updater200Full, -sign-update, timestamp.stopped"/>
+  <target name="signed-updater200FullWithJavadoc" depends="timestamp.started, -pre-sign, updater200FullWithJavadoc, -sign-update, timestamp.stopped"/>
   <target name="signed-updater200WithJavadoc" depends="timestamp.started, -pre-sign, updater200WithJavadoc, -sign-update, timestamp.stopped"/>
   <target name="signed-updater200WithJavadocAndJetty" depends="timestamp.started, -pre-sign, updater200WithJavadocAndJetty, -sign-update, timestamp.stopped"/>
 

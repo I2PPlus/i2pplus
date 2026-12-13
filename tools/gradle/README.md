@@ -40,6 +40,10 @@ scripts are laid out, so a task is documented next to the file that declares it.
 | `./gradlew updater200Compact` | Compact + pack200 (Ant `updater200Compact`)                         | `dist/i2pupdate200.zip`                    |
 | `./gradlew updaterWithJavadoc` | Full update zip carrying the javadocs under `docs/javadoc/` (Ant `updaterWithJavadoc`) | `dist/i2pupdate.zip` |
 | `./gradlew updater200WithJavadoc` | The same, pack200-compressed (Ant `updater200WithJavadoc`)        | `dist/i2pupdate200.zip`                    |
+| `./gradlew updaterFull` | Full payload + every optional component: GeoIP and ASN databases, `jbigi.jar`, a wrapper release (Ant `updaterFull`) | `dist/i2pupdate.zip` |
+| `./gradlew updaterFullWithJavadoc` | The same, plus the console-themed javadocs under `docs/javadoc/` (Ant `updaterFullWithJavadoc`) | `dist/i2pupdate.zip` |
+| `./gradlew updater200Full` | The full-component payload, pack200-compressed (Ant `updater200Full`) | `dist/i2pupdate200.zip`               |
+| `./gradlew updater200FullWithJavadoc` | The full-component javadoc payload, pack200-compressed (Ant `updater200FullWithJavadoc`) | `dist/i2pupdate200.zip` |
 | `./gradlew pkg200`            | pack200 distribution set: `updater200` + `installer` (Ant `pkg200`) | `dist/`                                    |
 
 Update zips land in `dist/` (repo root), like the Ant build. Every one of them
@@ -61,6 +65,14 @@ palette.
 | `prepUpdate200`        | Copy the full payload aside for pack200                                                       |
 | `pack200Updater`       | Pack200-compress the compact payload jars and webapps (Ant `pack200`)                         |
 | `pack200FullUpdater`   | Pack200-compress the full payload (Ant `pack200` for `updater200`)                            |
+| `prepWrapperUpdate`    | Stage a wrapper release and its install scripts on top of the full payload (Ant `prepwrapperupdate`) |
+| `prepFullGeoIPUpdate`  | Stage the GeoIP and ASN databases, expanded, on top of the wrapper payload (Ant `prepgeoupdate`) |
+| `prepFullJbigiUpdate`  | Build `jbigi.jar` from every bundled native into the full-component payload (Ant `prepjbigiupdate`) |
+| `prepFullUpdate200`    | Copy the full-component payload aside for pack200                                             |
+| `pack200FullPayloadUpdater` | Pack200-compress the full-component payload (Ant `pack200` for `updater200Full`)          |
+| `prepFullJavadocUpdate` | Stage the console-themed javadocs on top of the full-component payload (Ant `copyJavadoc` for `updaterFullWithJavadoc`) |
+| `prepFullJavadocUpdate200` | Copy the full-component javadoc payload aside for pack200                                |
+| `pack200FullJavadocUpdater` | Pack200-compress the full-component javadoc payload (Ant `pack200` for `updater200FullWithJavadoc`) |
 
 ### IzPack installers
 
