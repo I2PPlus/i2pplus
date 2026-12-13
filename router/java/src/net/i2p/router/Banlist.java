@@ -1153,8 +1153,12 @@ public class Banlist {
     /** <p>Wall clock of the last ban tally line, 0 before the first one. */
     private final AtomicLong _lastMintTally = new AtomicLong();
 
-    /** <p>At most one ban tally line a minute, whatever the rate. */
-    private static final long MINT_TALLY_INTERVAL_MS = 60 * 1000L;
+    /**
+     * <p>At most one ban tally line a minute, whatever the rate. It is also how
+     * long a cause must stay at zero before the prune may drop it - see
+     * {@link #isMintTallyIdle(long, long, long)}.
+     */
+    static final long MINT_TALLY_INTERVAL_MS = 60 * 1000L;
 
     /**
      * <p>Causes named on a tally line before the rest are collapsed into one. Three
@@ -1187,15 +1191,22 @@ public class Banlist {
         /** <p>Bans this cause accounts for since the last tally. */
         private final AtomicLong _count = new AtomicLong();
 
+        /** <p>When this cause first appeared, so a prune can tell idle from brand new.</p> */
+        private final long _createdOn;
+
         /**
          * <p>Start one cause's tally at zero bans.
          *
          * @param words the cause as the first ban recorded under this key described
          *              it, already stripped of the console's markup and any leading
          *              arrow - see {@link #banCauseWords(String)}
+         * @param createdOn when the first ban under this key was minted, in ms, so
+         *                  the prune can leave an entry whose increment has not
+         *                  landed yet
          */
-        MintedBans(String words) {
+        MintedBans(String words, long createdOn) {
             _words = words;
+            _createdOn = createdOn;
         }
     }
 
@@ -1276,14 +1287,14 @@ public class Banlist {
         String key = (reasonCode != null && !reasonCode.isEmpty()) ? reasonCode : banCauseKey(reason);
         if (key == null)
             {key = "No cause recorded";}
-        MintedBans m = _mintedByCause.get(key);
-        if (m == null) {
-            _mintedByCause.putIfAbsent(key, new MintedBans(banCauseWords(reason)));
-            m = _mintedByCause.get(key);
-        }
+        long now = _context.clock().now();
+        // One atomic get-or-create. The get/put/get it replaces left a window in
+        // which the entry was in the map with a zero count and no thread holding a
+        // reference to it, and the prune below removes zero-count entries - the
+        // thread that had just created it then read back null and threw.
+        MintedBans m = _mintedByCause.computeIfAbsent(key, k -> new MintedBans(banCauseWords(reason), now));
         m._count.incrementAndGet();
 
-        long now = _context.clock().now();
         long last = _lastMintTally.get();
         if (last != 0 && now - last < MINT_TALLY_INTERVAL_MS)
             return;
@@ -1301,10 +1312,31 @@ public class Banlist {
         _log.warn(banMintedTally(window));
         if (_mintedByCause.size() > MINT_TALLY_PRUNE_AT) {
             for (Iterator<Map.Entry<String, MintedBans>> i = _mintedByCause.entrySet().iterator(); i.hasNext();) {
-                if (i.next().getValue()._count.get() == 0)
+                MintedBans mb = i.next().getValue();
+                if (isMintTallyIdle(mb._count.get(), mb._createdOn, now))
                     {i.remove();}
             }
         }
+    }
+
+    /**
+     * <p>Whether a cause's tally entry is old enough to drop. A zero count is not
+     * the same as an idle cause: an entry created a moment ago reads zero while the
+     * thread that created it is on its way to the increment, and dropping it then
+     * loses that ban from the window. An entry is idle once a full tally interval
+     * has passed over it without a count - the drain at the tally line has seen it
+     * and found nothing.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param count bans recorded since the last tally line
+     * @param createdOn when the first ban under this cause was minted, in ms
+     * @param now the current time, in ms
+     * @return whether the entry may be removed from the tally
+     * @since 0.9.72+
+     */
+    static boolean isMintTallyIdle(long count, long createdOn, long now) {
+        return count == 0 && now - createdOn > MINT_TALLY_INTERVAL_MS;
     }
 
     /**
