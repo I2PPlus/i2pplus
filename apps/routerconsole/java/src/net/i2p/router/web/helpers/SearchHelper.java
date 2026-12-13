@@ -60,14 +60,39 @@ public class SearchHelper extends HelperBase {
 
     /**
      * <p>Selects the search engine, saving a non-default choice as the new default.
-     * @param s search engine name to select; a non-default value is saved as the new default
+     * <p>The name is only saved if the engine list holds it. It arrives as a query
+     * parameter on a GET with no form and no nonce, so a cross-origin request can
+     * supply any string, and writing that to router.config makes it a menu entry on
+     * every later search page.
+     *
+     * @param s search engine name to select; a known, non-default value is saved as
+     *          the new default
      */
     public void setEngine(String s) {
         _engine = s;
         if (s != null) {
             String dflt = _context.getProperty(PROP_DEFAULT, DEFAULT);
-            if (!s.equals(dflt)) {_context.router().saveConfig(PROP_DEFAULT, s);}
+            buildEngineMap();
+            if (shouldSaveDefault(s, dflt, _engines.containsKey(s))) {
+                _context.router().saveConfig(PROP_DEFAULT, s);
+            }
         }
+    }
+
+    /**
+     * <p>Whether a requested engine is worth writing to the config: a name the
+     * engine list actually holds, and not the one already saved.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param requested the engine a request asked for, may be null
+     * @param current the engine the config holds as the default
+     * @param known whether the engine list holds an engine by that name
+     * @return whether the config is worth rewriting
+     * @since 0.9.72+
+     */
+    static boolean shouldSaveDefault(String requested, String current, boolean known) {
+        return requested != null && known && !requested.equals(current);
     }
 
     /**
