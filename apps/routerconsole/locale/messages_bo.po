@@ -6146,7 +6146,7 @@ msgid "You have configured I2P to share only {0} KBps."
 msgstr "ཁྱེད་ཀྱིས་ I2P བརྒྱུད་བསྐྱེད་ {0} KB/s ཙམ་ལས་མི་བྱེད་པར་བཀོད་སྒྲིག་བྱས།"
 
 msgid "I2P requires at least 12KBps to enable sharing. "
-msgstr "I2P བརྒྱུད་བསྐྱེད་བྱེད་ན་ཉན་མཐའ་ {0} KB/s དགོས། "
+msgstr "I2P བརྒྱུད་བསྐྱེད་བྱེད་ན་ཉན་མཐའ་ 12 KB/s དགོས། "
 
 msgid "Please enable sharing (participating in tunnels) by configuring more bandwidth. "
 msgstr "སྤེལ་བ་རྒྱུན་སྒྲིག་སྟེན་བྱེད་པར་བརྒྱུད་བཏོན་ཚད་མང་མཐའི་བརྒྱུན་སྒྲིག་སྟེན་བྱེད་པར་རོགས་སོ། "

@@ -9099,17 +9099,17 @@ msgid "An I2P router usually only needs to be seeded once, to join the network f
 msgstr "I2P路由器通常只需要播种一次即可加入网络。但是，如果路由器在没有网络连接的情况下长时间运行，则可能还需要重新设定种子。重新设定种子需要从志愿者运行的 clearnet HTTPS 服务器组中选取的至少两个预定义服务器 URL 中获取多个“RouterInfo”文件（捆绑到一个签名的 zip 文件中）。"
 
 msgid "If the number of known peers drops below 50, I2P will attempt to reseed automatically. If the reseed attempt fails, a notification will appear in the sidebar with an option to manually reseed. A failed reseed attempt can occur if your local firewall limits outbound traffic, you are experiencing network connectivity issues, or if the reseed request is blocked entirely."
-msgstr "I2P路由器通常只需要播种一次，即可加入网络。但是，如果路由器在没有网络连接的情况下长时间运行，则可能还需要重新播种。重新播种涉及从志愿者运行的 clearnet HTTPS 服务器组中选取的至少两个预定义服务器 URL 中获取多个“RouterInfo”文件（捆绑到一个签名的 zip 文件中）。"
+msgstr "如果已知对等节点的数量降至 50 以下，I2P 会尝试自动补种。如果补种尝试失败，侧边栏会出现一条通知，并提供手动补种的选项。补种尝试失败可能是因为本地防火墙限制了出站流量、您可能遇到了网络连接问题，或者补种请求被完全阻止。"
 
 #, java-format
 msgid "In the event that you suspect the request is being blocked, you can configure I2P to use a proxy to reseed. Go to the {0} and configure the proxy type, hostname, and port."
 msgstr "如果您怀疑请求被阻止，则可以将 I2P 配置为使用代理重新设定种子。转到{0}并配置代理类型、主机名和端口。"
 
 msgid "If you are stuck behind an ISP firewall or filter, you can use the following manual method (non-automated technical solution) to join the I2P network."
-msgstr "如果您怀疑请求被阻止，则可以将 I2P 配置为使用代理重新设定种子。转到{0}并配置代理类型、主机名和端口。"
+msgstr "如果您被困在 ISP 防火墙或过滤器后面，可以使用以下手动方法（非自动化的技术解决方案）加入 I2P 网络。"
 
 msgid "Joining the I2P Network using a reseed file"
-msgstr "如果您被困在ISP防火墙或过滤器后面，您可以使用以下手动补种方法（非自动化技术解决方案）加入I2P网络"
+msgstr "使用补种文件加入 I2P 网络"
 
 msgid "Please contact a known trustworthy friend who has a running I2P router, and ask them for help with reseeding your I2P router. Request that they send you a reseed file exported from their running I2P router. It is vital that the file is exchanged over a secure channel, e.g. encrypted to avoid external tampering (PGP Sign, Encrypt and Verified with a trusted public key). The file itself is unsigned, so please accept files only from known trusted friends. Never import a reseed file if you cannot verify its source."
 msgstr "请联系一个已知的、值得信赖的、有运行中的I2P路由的朋友，请他们帮助您对I2P路由器进行补种。请他们给您发送一个从运行中的I2P路由器导出的补种。至关重要的是，该文件要通过安全渠道交换，例如，要加密以避免外部篡改(用可信的公钥进行PGP签名、加密和验证)。文件本身是没有签名的，所以请只接受来自已知的可信朋友的文件。如果你不能验证其来源，千万不要导入一个补种文件。"
@@ -9122,13 +9122,13 @@ msgid "Go to the {0}"
 msgstr "转到{0}"
 
 msgid "Under <i>Select zip or su3 file</i> click <i>Browse&hellip;</i>"
-msgstr "将收到的 <i> i2preseed.zip或者su3 </i> 文件<i>导入本地 I2P 路由器&hellip;</i>"
+msgstr "在<i>选择 zip 或 su3 文件</i>下，点击<i>浏览&hellip;</i>"
 
 msgid "Select the i2preseed.zip file"
 msgstr "选择i2preseed.zip文件"
 
 msgid "Click the <i>Reseed from File</i> button"
-msgstr "在<i>“选择 zip 或 su3 文件</i>”下，单击“<i>浏览...”</i>"
+msgstr "点击<i>从文件补种</i>按钮"
 
 msgid "Service (Wrapper) log"
 msgstr "服务（封装）日志"
@@ -9147,7 +9147,7 @@ msgid "Under <i>Create Reseed File</i> click the <i>Create reseed file</i> butto
 msgstr "在<i>创建补种文件</i>下，点击<i>创建补种文件</i>按钮"
 
 msgid "Securely send the i2preseed.zip file to your friend"
-msgstr "在“<i>创建重新设定种子的文件</i>”下，单击“<i>创建重新设定种子的文件</i>”按钮"
+msgstr "安全地将 i2preseed.zip 文件发送给您的朋友"
 
 msgid "Do not reveal this file to unknown users, as it contains sensitive data (100 RouterInfo files) from your own I2P router which potentially could be used by an adversary to decloak your identity. In order to protect your anonymity: you should wait for a few hours/days before sharing the file with your trusted friend. It is also advisable to use this procedure sparingly (no more than once a week)."
 msgstr "不要把这个文件透露给未知的用户，因为它包含了您自己的I2P路由器的敏感数据(100个RouterInfo文件)，有可能被对手用来揭穿您的身份。为了保护您的匿名性：您应该等上几个小时/几天，再与您信任的朋友分享该文件。此外，建议少用此程序（每周不超过一次）。"
@@ -9162,7 +9162,7 @@ msgid "This file should be used only for a very limited number of friends (less 
 msgstr "这个文件应该只用于少量可信任的朋友（少于3个）。"
 
 msgid "The file will only be valid for a limited time (less than 3 weeks)."
-msgstr "此文件应仅用于数量非常有限的朋友（少于 3 个）。"
+msgstr "此文件仅在有限的时间内有效（少于 3 周）。"
 
 msgid "If you're experiencing issues with running I2P+, the following information may help identify and resolve the problem:"
 msgstr "如果您在运行I2P+时遇到问题，下面的信息可能有助于识别和解决问题："
