@@ -40,6 +40,13 @@ import static org.junit.Assert.*;
  */
 public class RateSampleDeliveryTest {
 
+    /**
+     * <p>Runs the cases; the delivery under test is built per method, so the class
+     * itself holds nothing between them.
+     */
+    public RateSampleDeliveryTest() {
+    }
+
     /** <p>Rate period used throughout; one archive step per {@link #PERIOD} ms. */
     private static final long PERIOD = 60000;
 
@@ -156,6 +163,12 @@ public class RateSampleDeliveryTest {
         assertEquals(what, n, delivery.getDelivered());
     }
 
+    /**
+     * <p>A submitted sample reaches its listener with the values it carried. The
+     * baseline every other case here is read against.
+     *
+     * @throws Exception if the await for the delivered sample is interrupted
+     */
     @Test
     public void deliversASubmittedSample() throws Exception {
         CollectingListener lsnr = new CollectingListener(1);
@@ -172,6 +185,13 @@ public class RateSampleDeliveryTest {
         }
     }
 
+    /**
+     * <p>The listener receives exactly the values that were submitted - total, count,
+     * event time and period - in the order the API promises, with no coercion of the
+     * ints to the rate's own units on the way through the queue.
+     *
+     * @throws Exception if the await for the delivered sample is interrupted
+     */
     @Test
     public void passesEveryArgumentThroughUnchanged() throws Exception {
         final List<Object[]> seen = new ArrayList<>();
@@ -361,6 +381,13 @@ public class RateSampleDeliveryTest {
         }
     }
 
+    /**
+     * <p>Submitting while the consumer is stuck in a listener's I/O still returns at
+     * once. This is the whole reason delivery is off the coalesce thread: a stalled
+     * write must not be able to hold up every rate in the system.
+     *
+     * @throws Exception if a latch await is interrupted
+     */
     @Test
     public void blockingListenerDoesNotStallSubmission() throws Exception {
         BlockingListener blocker = new BlockingListener();
@@ -483,6 +510,12 @@ public class RateSampleDeliveryTest {
         }
     }
 
+    /**
+     * <p>Shutdown runs twice over a delivery's life - once from the context's
+     * shutdown task, once from whoever owns the delivery - and the second call must
+     * be a no-op rather than a hang on an already-joined thread or a second
+     * interrupt of a stranger.
+     */
     @Test
     public void shutdownIsIdempotent() {
         RateSampleDelivery delivery = new RateSampleDelivery(null, 4);
@@ -491,6 +524,12 @@ public class RateSampleDeliveryTest {
         assertTrue(delivery.isStopped());
     }
 
+    /**
+     * <p>A sample submitted after {@code shutdown()} is refused, not queued and not
+     * thrown: the coalesce path cannot afford an exception, and a sample handed to a
+     * stopped consumer would be written to a backend its owner may already have
+     * closed.
+     */
     @Test
     public void submitAfterShutdownIsRejectedWithoutThrowing() {
         CollectingListener lsnr = new CollectingListener(1);
@@ -534,6 +573,13 @@ public class RateSampleDeliveryTest {
         RateSampleDelivery delivery = new RateSampleDelivery(null, 8);
         delivery.submit(blocked, 1, 1, 1.0, PERIOD, atStep(1));
         assertTrue(delivering.await(10, TimeUnit.SECONDS));
+        // this delivery's own consumer. The name cannot identify it: gradle runs the
+        // whole core suite in one JVM, and every other RateSampleDelivery ever
+        // constructed - this test class builds a dozen - has a live consumer named
+        // "StatSample" of its own. A name match here reports a thread that was
+        // never this delivery's.
+        Thread deliveryThread = delivery.getConsumerThread();
+        assertTrue("the delivery has no consumer thread to wait for", deliveryThread.isAlive());
 
         Thread caller = new Thread(() -> {
             delivery.shutdown();
@@ -549,16 +595,12 @@ public class RateSampleDeliveryTest {
         caller.join(10000);
 
         assertTrue(shutdownReturned.get());
+        // The thread is named by identity, not by name: gradle runs the whole core
+        // suite in one JVM, and any other test holding a RateSampleDelivery has a
+        // live consumer named "StatSample" of its own. A name match here would
+        // report this delivery for keeping a thread that was never its own.
         assertFalse("delivery thread must be gone once shutdown returns",
-                    isThreadAlive("StatSample"));
-    }
-
-    private static boolean isThreadAlive(String name) {
-        for (Thread t : Thread.getAllStackTraces().keySet()) {
-            if (name.equals(t.getName()) && t.isAlive())
-                return true;
-        }
-        return false;
+                    deliveryThread.isAlive());
     }
 
     /**
@@ -572,17 +614,17 @@ public class RateSampleDeliveryTest {
      *
      * @throws Exception not expected; the body only submits and asserts
      */
-@Test
-public void nullListenerIsRefusedRatherThanEnqueued() throws Exception {
-    RateSampleDelivery delivery = new RateSampleDelivery(null, 8);
-    try {
-        assertFalse(delivery.submit(null, 1.0, 1, 1.0, PERIOD, atStep(1)));
-        assertEquals("a refused sample must not occupy the queue", 0, delivery.getPending());
-        assertEquals(0, delivery.getOverruns());
-    } finally {
-        delivery.shutdown();
+    @Test
+    public void nullListenerIsRefusedRatherThanEnqueued() throws Exception {
+        RateSampleDelivery delivery = new RateSampleDelivery(null, 8);
+        try {
+            assertFalse(delivery.submit(null, 1.0, 1, 1.0, PERIOD, atStep(1)));
+            assertEquals("a refused sample must not occupy the queue", 0, delivery.getPending());
+            assertEquals(0, delivery.getOverruns());
+        } finally {
+            delivery.shutdown();
+        }
     }
-}
 
 /**
  * <p>The consumer must survive a burst of null submissions, which is what the
@@ -590,24 +632,31 @@ public void nullListenerIsRefusedRatherThanEnqueued() throws Exception {
  *
  * @throws Exception if the latch await for the delivered sample is interrupted
  */
-@Test
-public void burstOfNullSubmissionsDoesNotKillTheConsumer() throws Exception {
-    CollectingListener lsnr = new CollectingListener(1);
-    RateSampleDelivery delivery = new RateSampleDelivery(null, 64);
-    try {
-        for (int i = 0; i < 2000; i++)
-            assertFalse(delivery.submit(null, i, 1, 1.0, PERIOD, atStep(i)));
+    @Test
+    public void burstOfNullSubmissionsDoesNotKillTheConsumer() throws Exception {
+        CollectingListener lsnr = new CollectingListener(1);
+        RateSampleDelivery delivery = new RateSampleDelivery(null, 64);
+        try {
+            for (int i = 0; i < 2000; i++)
+                assertFalse(delivery.submit(null, i, 1, 1.0, PERIOD, atStep(i)));
 
-        delivery.submit(lsnr, 42, 1, 1.0, PERIOD, atStep(2001));
-        assertTrue("consumer must still deliver after a burst of null submissions",
-                   lsnr.received.await(10, java.util.concurrent.TimeUnit.SECONDS));
-        assertEquals(Arrays.asList(42.0), lsnr.snapshot());
-    } finally {
-        delivery.shutdown();
+            delivery.submit(lsnr, 42, 1, 1.0, PERIOD, atStep(2001));
+            assertTrue("consumer must still deliver after a burst of null submissions",
+                       lsnr.received.await(10, java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals(Arrays.asList(42.0), lsnr.snapshot());
+        } finally {
+            delivery.shutdown();
+        }
     }
-}
 
-@Test
+    /**
+     * <p>A sample already queued when {@code shutdown()} runs is still delivered.
+     * Shutdown stops accepting new work and drains what the queue holds; abandoning
+     * a coalesced period would lose a rate's history for that step.
+     *
+     * @throws Exception if the await for the delivered sample is interrupted
+     */
+    @Test
     public void queueSurvivesShutdownAndDrains() throws Exception {
         CollectingListener lsnr = new CollectingListener(1);
         RateSampleDelivery delivery = new RateSampleDelivery(null, 16);
@@ -617,17 +666,19 @@ public void burstOfNullSubmissionsDoesNotKillTheConsumer() throws Exception {
                    lsnr.received.await(10, TimeUnit.SECONDS));
     }
 
+    /**
+     * <p>The consumer is a daemon thread, so a wedged delivery cannot hold the JVM
+     * open at exit. The thread is taken from the delivery itself: every consumer
+     * carries the same name, and other tests in this JVM hold deliveries of their
+     * own, so a thread-dump lookup cannot identify this one.
+     *
+     * @throws Exception not expected; the body only inspects the thread
+     */
     @Test
     public void deliveryThreadIsADaemon() throws Exception {
         RateSampleDelivery delivery = new RateSampleDelivery(null, 4);
         try {
-            Thread found = null;
-            for (Thread t : Thread.getAllStackTraces().keySet()) {
-                if ("StatSample".equals(t.getName()) && t.isAlive()) {
-                    found = t;
-                    break;
-                }
-            }
+            Thread found = delivery.getConsumerThread();
             assertNotNull("delivery thread not found", found);
             assertTrue("delivery thread must be a daemon so it cannot hold the JVM open",
                        found.isDaemon());
@@ -636,6 +687,11 @@ public void burstOfNullSubmissionsDoesNotKillTheConsumer() throws Exception {
         }
     }
 
+    /**
+     * <p>A capacity of zero or less is clamped to one rather than thrown on: the
+     * constructor is on the rate-registration path, where a bad tuning value must
+     * not take the stat system down.
+     */
     @Test
     public void nonPositiveCapacityIsClampedRatherThanThrowing() {
         CollectingListener lsnr = new CollectingListener(1);

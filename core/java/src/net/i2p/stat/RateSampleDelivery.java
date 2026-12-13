@@ -144,6 +144,20 @@ class RateSampleDelivery {
     }
 
     /**
+     * <p>The consumer thread this delivery hands samples to, started from the
+     * constructor. Every instance names its consumer the same, {@code StatSample},
+     * so a caller that wants to observe one particular delivery's consumer - a test
+     * asserting it is gone after {@link #shutdown} - cannot pick it out of a thread
+     * dump once other deliveries exist in the same JVM.
+     *
+     * @return the live or finished consumer thread, never null
+     * @since 0.9.72+
+     */
+    Thread getConsumerThread() {
+        return _thread;
+    }
+
+    /**
      * <p>Queue one coalesced sample for delivery.
      * <p>Never blocks and never throws: this is on the coalesce path, where a
      * stall is the failure being guarded against.
