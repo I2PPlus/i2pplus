@@ -75,7 +75,7 @@ public class XI2PLocationFilter extends HandlerWrapper {
         if (lastFailure == -1) {
             lastFailure = System.currentTimeMillis();
             if (_log.shouldDebug())
-                _log.debug("New instance, attempting to set X-I2P-Location header for the first time...");
+                _log.debug("Setting the X-I2P-Location header -> First attempt for this instance");
             return settable;
         }
         if ((System.currentTimeMillis() - lastFailure) > failTimeout){

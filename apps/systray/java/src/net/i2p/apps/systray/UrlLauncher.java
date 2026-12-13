@@ -336,7 +336,7 @@ public class UrlLauncher implements ClientApp {
     public boolean openUrl(String url) {
         if (IS_SERVICE)
             return false;
-        if (_log.shouldDebug()) _log.debug("Waiting for Router Console initialization before launching browser...");
+        if (_log.shouldDebug()) _log.debug("Waiting for the router console to start before opening the browser");
         waitForServer(url);        if (validateUrlFormat(url)) {
             String cbrowser = _context.getProperty(PROP_BROWSER);
             if (cbrowser != null) {

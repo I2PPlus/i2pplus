@@ -356,7 +356,9 @@ public class BlacklistBean extends BaseBean {
         } catch (Exception e) {
             // Log at debug level only for HostChecker to avoid spam
             if (_log.shouldDebug()) {
-                _log.debug("Error checking b64 blacklist for " + b64.substring(0, Math.min(10, b64.length())) + "...: " + e.getMessage());
+                _log.debug("Blacklist check failed -> Treating the name as not blacklisted"
+                           + "\n* Name: " + b64.substring(0, Math.min(10, b64.length()))
+                           + " * Error: " + e.getMessage());
             }
         }
         return false;

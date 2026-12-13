@@ -3859,11 +3859,12 @@ public class WebMail extends HttpServlet {
          */
         public void run() {
             Log log = sessionObject.log;
-            if (log.shouldDebug()) log.debug("Attempting to send email...");
+            if (log.shouldDebug()) log.debug("Sending email through the relay");
             SMTPClient relay = new SMTPClient();
             boolean ok = relay.sendMail(host, port, user, pass, sender, recipients, body,
                                         attachments, boundary);
-            if (log.shouldDebug()) log.debug("Email send complete, success? " + ok);
+            if (log.shouldDebug())
+                log.debug("Email relay send finished -> " + (ok ? "Sent" : "Failed"));
             synchronized(sessionObject) {
                 if (ok) {
                     sessionObject.info += _t("Mail sent.") + '\n';
