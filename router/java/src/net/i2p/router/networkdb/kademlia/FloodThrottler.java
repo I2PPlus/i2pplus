@@ -1,5 +1,7 @@
 package net.i2p.router.networkdb.kademlia;
 
+import java.util.concurrent.Semaphore;
+
 import net.i2p.data.Hash;
 import net.i2p.util.ObjectCounter;
 import net.i2p.util.SimpleTimer2;
@@ -27,6 +29,14 @@ class FloodThrottler {
     private static final int MAX_FLOODS = 3;
     /** <p>How often the counts are cleared: 45 sec. */
     private static final long CLEAN_TIME = 45*1000L;
+    /**
+     * <p>Floods the router runs at once, whatever the key. The per-key counter
+     * cannot see this: a sender working through a thousand distinct keys stays
+     * under the per-key limit the whole time and still gets a thread each.
+     */
+    static final int MAX_CONCURRENT_FLOODS = 16;
+    /** <p>Flood slots in flight, {@link #MAX_CONCURRENT_FLOODS} of them. */
+    private final Semaphore _slots = new Semaphore(MAX_CONCURRENT_FLOODS);
 
     /** <p>Creates a new FloodThrottler. */
     FloodThrottler() {
@@ -43,6 +53,30 @@ class FloodThrottler {
      */
     boolean shouldThrottle(Hash h) {
         return this.counter.increment(h) > MAX_FLOODS;
+    }
+
+    /**
+     * <p>Takes one of the in-flight flood slots. The counter above answers how
+     * often one key may be flooded; this answers how many floods run at once,
+     * the number a sender cannot inflate by changing the key.
+     *
+     * @return true if a slot was taken and must be handed back with
+     *         {@link #releaseFloodSlot()}, false if every slot is busy
+     * @since 0.9.72+
+     */
+    boolean tryFloodSlot() {
+        return _slots.tryAcquire();
+    }
+
+    /**
+     * <p>Hands back one in-flight flood slot. Call it once for every
+     * {@link #tryFloodSlot()} that returned true, or the router loses a slot
+     * for the rest of its life.
+     *
+     * @since 0.9.72+
+     */
+    void releaseFloodSlot() {
+        _slots.release();
     }
 
     /**

@@ -751,6 +751,39 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
+     * <p>Takes one of the in-flight flood slots, so the number of floods running at
+     * once stays bounded however many distinct keys arrive. A caller that gets true
+     * must hand the slot back with {@link #releaseFloodSlot()} when its flood is
+     * done.
+     *
+     * @return true if a slot was taken, false if every slot is busy or this router
+     *         is not floodfilling, in which case nothing was taken
+     * @since 0.9.72+
+     */
+    boolean tryFloodSlot() {
+        FloodThrottler ft;
+        synchronized(this) {
+            ft = _floodThrottler;
+        }
+        return ft != null && ft.tryFloodSlot();
+    }
+
+    /**
+     * <p>Hands back one in-flight flood slot taken by {@link #tryFloodSlot()}.
+     *
+     * @since 0.9.72+
+     */
+    void releaseFloodSlot() {
+        FloodThrottler ft;
+        synchronized(this) {
+            ft = _floodThrottler;
+        }
+        if (ft != null) {
+            ft.releaseFloodSlot();
+        }
+    }
+
+    /**
      * <p>Check if lookup from a peer should be banned.
      *
      * @param from the peer hash

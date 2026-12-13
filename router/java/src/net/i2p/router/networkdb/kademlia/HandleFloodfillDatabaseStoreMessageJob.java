@@ -639,14 +639,35 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     getContext().statManager().addRateData("netDb.floodThrottled", 1);
                     return;
                 }
+                // One of the in-flight slots, or the entry is not flooded. The
+                // per-key throttle above cannot bound this: a sender working
+                // through distinct keys stays under it and gets a thread each.
+                if (!_facade.tryFloodSlot()) {
+                    if (_log.shouldWarn()) {
+                        _log.warn("Too many floods in flight -> Not flooding key [" + key.toShortBase32() + "]");
+                    }
+                    getContext().statManager().addRateData("netDb.floodThrottled", 1);
+                    return;
+                }
                 // Flood in separate thread to avoid blocking main thread
                 Runnable floodTask = () -> {
                     long floodBegin = System.currentTimeMillis();
-                    _facade.flood(entry);
-                    long floodEnd = System.currentTimeMillis();
-                    getContext().statManager().addRateData("netDb.storeFloodNew", floodEnd-floodBegin, 60L * 1000);
+                    try {
+                        _facade.flood(entry);
+                        long floodEnd = System.currentTimeMillis();
+                        getContext().statManager().addRateData("netDb.storeFloodNew", floodEnd-floodBegin, 60L * 1000);
+                    } finally {
+                        _facade.releaseFloodSlot();
+                    }
                 };
-                new I2PThread(floodTask, "FloodWorker", true).start();
+                I2PThread worker = new I2PThread(floodTask, "FloodWorker", true);
+                try {
+                    worker.start();
+                } catch (RuntimeException | Error e) {
+                    // The worker never ran, so nothing else will hand the slot back.
+                    _facade.releaseFloodSlot();
+                    throw e;
+                }
             } else {
                 // don't flood it *again*
                 getContext().statManager().addRateData("netDb.storeFloodOld", 1);
