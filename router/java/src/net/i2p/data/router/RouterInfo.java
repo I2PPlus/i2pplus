@@ -264,12 +264,22 @@ public class RouterInfo extends DatabaseEntry {
      * <p>Retrieve a set of SHA-256 hashes of RouterIdentities from routers
      * this router can be reached through.
      * Obsolete — peer set is typically empty.
-     * @return an unmodifiable set of the peer hashes, empty if there are none
+     * <p>
+     * The set is a snapshot, not the field: it cannot be modified, and walking it
+     * stays safe while a later {@link #setPeers(Set)} replaces the contents held
+     * here. Returning the field itself let a caller add to a router info's peer
+     * list through the getter, and let a concurrent {@code setPeers()} end the
+     * caller's iteration with a {@link java.util.ConcurrentModificationException}.
+     *
+     * @return an unmodifiable snapshot of the peer hashes, empty if there are none
      */
     public Set<Hash> getPeers() {
-        if (_peers == null)
+        Set<Hash> peers = _peers;
+        if (peers == null)
             return Collections.emptySet();
-        return _peers;
+        synchronized (peers) {
+            return Collections.unmodifiableSet(new HashSet<Hash>(peers));
+        }
     }
 
     /**
