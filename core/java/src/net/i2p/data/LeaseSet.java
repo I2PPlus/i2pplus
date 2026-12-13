@@ -469,11 +469,14 @@ public class LeaseSet extends DatabaseEntry {
 
     /**
      * <p>Number of bytes, NOT including signature.
+     * Must match {@link #writeBytes(OutputStream)}, so the encryption key is
+     * counted at its own length: a v1 lease set handed out by a client using a
+     * typed (XDH) encryption key is not the 256 bytes of ElGamal.
      *
      * @return the size in bytes
      */
     public int size() {
-        return _destination.size() + PublicKey.KEYSIZE_BYTES // encryptionKey
+        return _destination.size() + _encryptionKey.length() // encryptionKey
                 + _signingKey.length() // signingKey
                 + 1 // number of leases
                 + _leases.size() * 44;

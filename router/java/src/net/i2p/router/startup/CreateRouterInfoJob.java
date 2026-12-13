@@ -189,8 +189,7 @@ public class CreateRouterInfoJob extends JobImpl {
             ident.setPublicKey(pubkey);
             ident.setSigningPublicKey(signingPubKey);
             byte[] padding;
-            int padLen = (SigningPublicKey.KEYSIZE_BYTES - signingPubKey.length()) +
-                         (PublicKey.KEYSIZE_BYTES - pubkey.length());
+            int padLen = getPaddingLength(pubkey, signingPubKey);
             if (padLen > 0) {
                 padding = new byte[padLen];
                 if (padLen <= PADDING_ENTROPY) {
@@ -255,6 +254,31 @@ public class CreateRouterInfoJob extends JobImpl {
             info = null;
         }
         return info;
+    }
+
+    /**
+     * <p>Padding length to bring a typed key pair up to the two key slots of
+     * the identity wire format: 256 bytes for the encryption key and 128 for
+     * the signing key. Each slot contributes only what its key leaves of it,
+     * never less than nothing - EC P256 64 leaves 192, X25519 and the three
+     * ML-KEM hybrids 32 leave 224, Ed25519 32 leaves 96 - and a signing key
+     * that overflows its slot (P521 132, RSA 256 and up) leaves none, the
+     * extra bytes travelling in the key certificate instead. This is the same
+     * rule {@link PublicKey#getPadding(net.i2p.data.KeyCertificate)} and
+     * {@link SigningPublicKey#getPadding(net.i2p.data.KeyCertificate)} apply
+     * when the identity is read back.
+     * <p>A term that went negative used to shorten the padding below what the
+     * reader expects, so a PQ encryption key paired with a P521 or RSA signing
+     * key wrote a router identity that could not be parsed back in.
+     *
+     * @param pubkey the encryption public key
+     * @param signingPubKey the signing public key
+     * @return the padding length in bytes, 0 when both keys fill their slots
+     * @since 0.9.72+
+     */
+    static int getPaddingLength(PublicKey pubkey, SigningPublicKey signingPubKey) {
+        return Math.max(0, PublicKey.KEYSIZE_BYTES - pubkey.length()) +
+               Math.max(0, SigningPublicKey.KEYSIZE_BYTES - signingPubKey.length());
     }
 
     /**

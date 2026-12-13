@@ -164,8 +164,15 @@ public class Destination extends KeysAndCert {
      */
     private Destination(PublicKey pk, SigningPublicKey sk, Certificate c, byte[] padding) {
         if (padding != null) {
-            int sz = pk.length() + sk.length() + padding.length;
-            if (sz != 384) throw new IllegalArgumentException("Bad total length " + sz);
+            // The key data and the padding together must fill the two key
+            // slots, 256 bytes for the encryption key and 128 for the signing
+            // key, see KeysAndCert.size(). A signing key longer than its slot
+            // (P521 132, RSA 256 and up) fills it and the remainder of it
+            // travels in the certificate payload, so only 128 of its bytes
+            // count here.
+            int sz = pk.length() + Math.min(SigningPublicKey.KEYSIZE_BYTES, sk.length()) + padding.length;
+            if (sz != PublicKey.KEYSIZE_BYTES + SigningPublicKey.KEYSIZE_BYTES)
+                throw new IllegalArgumentException("Bad total length " + sz);
         }
         _publicKey = pk;
         _signingKey = sk;
@@ -178,7 +185,8 @@ public class Destination extends KeysAndCert {
      * Minimal variant of writeBytes(OutputStream) that writes a typed
      * (XDH/PQ) destination too; the KEYSIZE_BYTES hardcode broke 32-byte
      * key destinations with ArrayIndexOutOfBoundsException.
-     * Broken for sig types P521 and RSA before 0.9.15.
+     * Writes the same bytes as the parent, so the same length as
+     * {@link #size()}, which is what the packet header reserves for it.
      *
      * @param target the buffer receiving the serialised destination
      * @param offset the offset to start writing
@@ -194,31 +202,6 @@ public class Destination extends KeysAndCert {
         cur += spkTrunc;
         cur += _certificate.writeBytes(target, cur);
         return cur - offset;
-    }
-
-    /**
-     * <p>Serialized size of this destination.
-     * Must match {@link #writeBytes}; the KEYSIZE_BYTES hardcode broke
-     * 32-byte key destinations. For typed keys the wire layout is
-     * [pk data][pad1][pad2][spk data][cert], so the base is the actual
-     * public key length plus the truncated signing key length.
-     * @return the size in bytes
-     */
-    public int size() {
-        int rv = _publicKey.length() + Math.min(SigningPublicKey.KEYSIZE_BYTES, _signingKey.length());
-        if (_certificate.getCertificateType() == Certificate.CERTIFICATE_TYPE_KEY) {
-            // cert data included in keys
-            rv += 7;
-            if (_paddingBlocks > 1) {
-                rv += 32 * _paddingBlocks;
-            } else {
-                byte[] padding = getPadding();
-                if (padding != null) rv += padding.length;
-            }
-        } else {
-            rv += _certificate.size();
-        }
-        return rv;
     }
 
     /**

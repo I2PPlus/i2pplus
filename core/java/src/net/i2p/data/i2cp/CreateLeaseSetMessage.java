@@ -251,7 +251,7 @@ public class CreateLeaseSetMessage extends I2CPMessageImpl {
         if ((_sessionId == null) || (_signingPrivateKey == null) || (_privateKey == null) || (_leaseSet == null)) throw new I2CPMessageException("Unable to write out the message as there is not enough data");
         int size = 4 // sessionId
                         + _signingPrivateKey.length()
-                        + PrivateKey.KEYSIZE_BYTES
+                        + _privateKey.length()
                         + _leaseSet.size();
         ByteArrayStream os = new ByteArrayStream(size);
         try {

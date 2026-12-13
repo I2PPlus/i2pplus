@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.cert.X509Certificate;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Properties;
@@ -677,8 +678,10 @@ public class PrivateKeyFile {
                         cert = Certificate.NULL_CERT;
                     }
                     byte[] padding;
-                    int padLen =
-                            (SigningPublicKey.KEYSIZE_BYTES - spub.length()) + (PublicKey.KEYSIZE_BYTES - pub.length());
+                    // Each slot contributes only what its key leaves of it. A key
+                    // wider than its slot leaves nothing, never negative padding.
+                    int padLen = Math.max(0, PublicKey.KEYSIZE_BYTES - pub.length()) +
+                                 Math.max(0, SigningPublicKey.KEYSIZE_BYTES - spub.length());
                     if (padLen > 0) {
                         padding = new byte[padLen];
                         for (int i = 0; i < padLen; i += PADDING_ENTROPY) {
@@ -758,6 +761,12 @@ public class PrivateKeyFile {
         Destination newdest = new Destination();
         newdest.setPublicKey(dest.getPublicKey());
         newdest.setSigningPublicKey(dest.getSigningPublicKey());
+        // The padding is what brings a typed key pair up to the 384-byte key
+        // block, so leaving it out of the replacement would write a destination
+        // the reader then reads 96 bytes past the end of the signing key.
+        byte[] padding = dest.getPadding();
+        if (padding != null)
+            newdest.setPadding(padding);
         newdest.setCertificate(c);
         dest = newdest;
         return c;
@@ -822,15 +831,7 @@ public class PrivateKeyFile {
         System.out.println("Signing With Dest:");
         System.out.println(pkf2.toString());
 
-        int len = PublicKey.KEYSIZE_BYTES + SigningPublicKey.KEYSIZE_BYTES; // no cert
-        byte[] data = new byte[len];
-        System.arraycopy(this.dest.getPublicKey().getData(), 0, data, 0, PublicKey.KEYSIZE_BYTES);
-        System.arraycopy(
-                this.dest.getSigningPublicKey().getData(),
-                0,
-                data,
-                PublicKey.KEYSIZE_BYTES,
-                SigningPublicKey.KEYSIZE_BYTES);
+        byte[] data = getSignedBytes(this.dest);
         byte[] payload = new byte[Hash.HASH_LENGTH + Signature.SIGNATURE_BYTES];
         Signature sign = DSAEngine.getInstance().sign(data, spk2);
         if (sign == null) return null;
@@ -842,6 +843,27 @@ public class PrivateKeyFile {
         c.setCertificateType(Certificate.CERTIFICATE_TYPE_SIGNED);
         c.setPayload(payload);
         return c;
+    }
+
+    /**
+     * <p>The bytes a SIGNED certificate signs: the destination's keys as they
+     * go on the wire, with the certificate left off. That is the key data plus
+     * the padding, with a signing key longer than its 128-byte slot (P521, RSA)
+     * truncated exactly as the wire format truncates it, so the result is 384
+     * bytes for every crypto type a destination can hold.
+     * <p>Replaces the fixed 256 + 128 arraycopy this class used for both
+     * signing and verifying, which read past the end of any key shorter than
+     * the legacy ElGamal/DSA sizes - an Ed25519 or X25519 destination threw
+     * ArrayIndexOutOfBoundsException before it got as far as signing.
+     *
+     * @param d the destination whose keys are signed
+     * @return the bytes passed to the signature, never null
+     * @since 0.9.72+
+     */
+    static byte[] getSignedBytes(Destination d) {
+        byte[] all = new byte[d.size()];
+        int written = d.writeBytes(all, 0);
+        return Arrays.copyOf(all, written - d.getCertificate().size());
     }
 
     /**
@@ -1037,6 +1059,11 @@ public class PrivateKeyFile {
                 || (privKey != null && privKey.getType() != EncType.ELGAMAL_2048);
         s.append(isRI ? "RouterIdentity: " : "Destination: ");
         s.append(this.dest != null ? this.dest.toBase64() : "null");
+        if (this.dest != null) {
+            // the serialized length, so a base64 string and a reported size can be
+            // compared by eye - they disagreed for typed keys before 0.9.72
+            s.append("\nSize       : ").append(this.dest.size()).append(" bytes");
+        }
         s.append("\nB32        : ");
         s.append(this.dest != null ? this.dest.toBase32() : "null");
         if (!isRI && dest != null) {
@@ -1089,11 +1116,7 @@ public class PrivateKeyFile {
      */
     public static boolean verifySignature(Destination d) {
         if (d.getCertificate().getCertificateType() != Certificate.CERTIFICATE_TYPE_SIGNED) return false;
-        int len = PublicKey.KEYSIZE_BYTES + SigningPublicKey.KEYSIZE_BYTES; // no cert
-        byte[] data = new byte[len];
-        System.arraycopy(d.getPublicKey().getData(), 0, data, 0, PublicKey.KEYSIZE_BYTES);
-        System.arraycopy(
-                d.getSigningPublicKey().getData(), 0, data, PublicKey.KEYSIZE_BYTES, SigningPublicKey.KEYSIZE_BYTES);
+        byte[] data = getSignedBytes(d);
         Signature sig = new Signature();
         byte[] payload = d.getCertificate().getPayload();
         Hash signerHash = null;

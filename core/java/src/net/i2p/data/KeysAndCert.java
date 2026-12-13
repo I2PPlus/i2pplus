@@ -220,8 +220,8 @@ public class KeysAndCert extends DataStructureImpl {
     /**
      * <p>Padding bytes for key alignment.
      *
-     * @return the stored padding, null when none was set, otherwise the
-     *         compressed form when more than one block was stored
+     * @return the padding in full, expanded from the single stored block when
+     *         more than one block was compressed, or null when none was set
      * @since 0.9.16
      */
     public byte[] getPadding() {
@@ -237,9 +237,13 @@ public class KeysAndCert extends DataStructureImpl {
 
     /**
      * <p>Padding bytes to set.
+     * <p>Padding is what fills a key slot a typed key does not: 256 minus the
+     * encryption key length, plus 128 minus the signing key length when that
+     * key is the shorter one. A destination with a 32-byte X25519 key and a
+     * 32-byte Ed25519 key therefore carries 320 bytes of it.
      *
-     * @param padding the padding to store, whose length must be 32 or a multiple of 32 for
-     * {@link #isCompressible} to become true
+     * @param padding the padding to store, compressed on store if it is two or
+     * more identical 32-byte blocks, see {@link #isCompressible}
      * @throws IllegalStateException if was already set
      * @since 0.9.12
      */
@@ -252,10 +256,10 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * <p>Is there compressible padding?
+     * <p>Is the padding compressed?
      *
-     * @return true when more than one padding block was stored, so the padding
-     *         can be recompressed on write
+     * @return true when the padding is held as one 32-byte block that stands
+     *         for several, so {@link #getPadding()} returns an expanded copy
      * @since 0.9.66
      */
     public boolean isCompressible() {
@@ -308,6 +312,13 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
+     * <p>Compresses the padding if, and only if, it is two or more identical
+     * 32-byte blocks: the first block is kept and {@link #_paddingBlocks}
+     * records how many were written, and {@link #getPadding()} and
+     * {@link #writePaddingBytes} expand it back out. Identity generation
+     * repeats one random 32-byte block rather than filling the padding with
+     * independent random bytes, precisely so that this fires - a 320-byte
+     * padding of ten identical blocks costs 32 bytes of memory.
      * <p>This only does the padding, does not compress the unused 256 byte LS public key.
      * Savings is 288 bytes for RI and 64 bytes for LS.
      *
@@ -332,11 +343,13 @@ public class KeysAndCert extends DataStructureImpl {
     }
 
     /**
-     * <p>For {@code Destination.writeBytes()}.
+     * <p>Writes the padding into a buffer, expanding it first if it was
+     * compressed to one 32-byte block, so the bytes on the wire are always the
+     * full {@link #getPadding()} length.
      *
      * @param target the buffer receiving the padding
      * @param off the offset in target at which to start writing
-     * @return the new offset
+     * @return the new offset, past the padding that was written
      * @since 0.9.62
      */
     protected int writePaddingBytes(byte[] target, int off) {
@@ -371,6 +384,47 @@ public class KeysAndCert extends DataStructureImpl {
         }
         _signingKey.writeTruncatedBytes(out);
         _certificate.writeBytes(out);
+    }
+
+    /**
+     * <p>Number of bytes written by {@link #writeBytes(OutputStream)}, the
+     * certificate included.
+     * <p>Wire layout: [public key][padding][signing key, at most 128 bytes]
+     * [certificate]. The two key slots are the legacy sizes, 256 bytes for the
+     * ElGamal encryption key and 128 for the DSA signing key, and a typed key
+     * is fitted to its slot one of two ways.
+     * <ul>
+     * <li>A key shorter than its slot is padded up to it. Encryption keys:
+     * EC P256 64, P384 96, P521 132, X25519 and the three ML-KEM hybrids 32,
+     * against ElGamal's 256. Signing keys: Ed25519 32, ECDSA P256 64, P384 96,
+     * against DSA's 128.</li>
+     * <li>A signing key longer than its slot keeps its first 128 bytes in the
+     * slot and the rest in the key certificate payload: ECDSA P521 132, four
+     * over; RSA-2048 256, 128 over; RSA-3072 384, 256 over; RSA-4096 512, 384
+     * over. No encryption type used in an identity exceeds 256, so the
+     * encryption key never overflows.</li>
+     * </ul>
+     * <p>A key certificate is 1 type byte plus 2 length bytes plus a 4-byte
+     * payload, so 7 bytes when nothing overflows and 7 plus the overflow when
+     * it does. The key block and padding together are always 384 bytes, which
+     * makes a destination 387 bytes with a null certificate, 391 with Ed25519
+     * or ECDSA P256/P384, 395 with P521, 519 with RSA-2048, 647 with RSA-3072
+     * and 775 with RSA-4096.
+     * <p>Padding compressed to a single 32-byte block is counted in full here,
+     * as {@link #writePaddingBytes} writes it.
+     *
+     * @return the size in bytes
+     * @throws IllegalStateException if keys and cert are not initialized
+     * @since 0.9.72+
+     */
+    public int size() {
+        if (_publicKey == null || _signingKey == null || _certificate == null)
+            throw new IllegalStateException("Not enough data to size the identity");
+        int rv = _publicKey.length() + Math.min(SigningPublicKey.KEYSIZE_BYTES, _signingKey.length());
+        byte[] padding = getPadding();
+        if (padding != null)
+            rv += padding.length;
+        return rv + _certificate.size();
     }
 
     /** <p>Compares this KeysAndCert with another object for equality. */
@@ -458,7 +512,7 @@ public class KeysAndCert extends DataStructureImpl {
         byte[] identBytes;
         try {
             if (_certificate == null) throw new IllegalStateException("KAC hash error");
-            ByteArrayStream baos = new ByteArrayStream(384 + _certificate.size());
+            ByteArrayStream baos = new ByteArrayStream(size());
             writeBytes(baos);
             identBytes = baos.toByteArray();
         } catch (IOException ioe) {
