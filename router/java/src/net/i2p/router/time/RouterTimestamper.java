@@ -233,17 +233,41 @@ public class RouterTimestamper extends Timestamper {
 
     /**
      * <p>Wait until the initial time synchronization completes, or the timeout is reached.
+     * <p>
+     * The wait is a loop, not a single conditional call: a spurious wakeup, or a
+     * {@code notifyAll()} from another path through this class, used to release the
+     * caller while the clock was still unsynced, and router startup went on to sign
+     * and verify with the wrong date. The budget is measured on a monotonic clock,
+     * because the very sync being waited for moves the wall clock.
      */
     @Override
     public void waitForInitialization() {
         try {
             synchronized (this) {
-                if (!_initialized)
-                    wait(MAX_WAIT_INITIALIZATION);
+                long startedOn = System.nanoTime();
+                while (!_initialized) {
+                    long left = initializationWaitNanos(startedOn, System.nanoTime());
+                    if (left <= 0) {break;}
+                    wait(left / 1000000L, (int) (left % 1000000L));
+                }
             }
         } catch (InterruptedException ie) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    /**
+     * <p>Nanoseconds left before the initialization wait gives up.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param startedOn when the wait began, from {@link System#nanoTime()}
+     * @param now the current moment from the same clock
+     * @return how much longer to wait, zero or less once the budget is spent
+     * @since 0.9.72+
+     */
+    static long initializationWaitNanos(long startedOn, long now) {
+        return MAX_WAIT_INITIALIZATION * 1000000L - (now - startedOn);
     }
 
     /**
