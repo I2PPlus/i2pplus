@@ -134,8 +134,6 @@ public class Blocklist {
     private volatile boolean _haveIPv6;
     /** <p>True once the blocklist has been read in. */
     private volatile boolean _started;
-    /** <p>When expired entries were last removed. */
-    private long _lastExpired = 0;
     /**
      * <p>Temporarily banned routers by hash, with reasons. Filled while the blocklist
      * files are read and drained once they are all in; guarded by {@link #_lock}, the
@@ -497,7 +495,6 @@ public class Blocklist {
         }
         public void runJob() {
             clear();
-            _lastExpired = System.currentTimeMillis();
             if (_log.shouldDebug()) {
                 _log.debug("Expired the blocklist entries -> Next pass in " + DataHelper.formatDuration(expireInterval()));
             }
