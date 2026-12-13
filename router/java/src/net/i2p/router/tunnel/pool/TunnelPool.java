@@ -229,9 +229,29 @@ public class TunnelPool {
     /**
      * <p>Cap on the failure-scaled pre-build window — beyond this, starting
      * earlier would keep nearly the whole pool's lifetime in build mode.
+     * <p>Not the whole story: the lease-aware widening is added after this cap
+     * is applied, so the window a pool actually runs on is bounded by
+     * {@link #preBuildWindowCapMs(long)} as well. Measured on a live router,
+     * hosted pools ran 7m and 8m windows against an 11m tunnel lifetime — 64%
+     * and 73% of every tunnel's life spent classified as expiring — and one
+     * 4-tunnel pool issued 55 proactive build passes and 105 failed builds in
+     * 75 seconds while 17 tunnels were created.
      * @since 0.9.71+
      */
     static final long MAX_PRE_BUILD_WINDOW_MS = 6L * 60 * 1000;
+    /**
+     * <p>How much of a tunnel's lifetime the effective pre-build window may
+     * cover, lease-aware widening included.
+     * <p>A window wider than this means most of the pool is in "needs a
+     * replacement" state at all times, so the pool pays for a second copy of
+     * itself in build attempts, and a build attempt that times out burns a
+     * full reply budget (5-30s) of the shared build pass. Half the lifetime
+     * still leaves the window several times the measured build time
+     * (10-40s for a fresh tunnel), which is what the window is for.
+     *
+     * @since 0.9.72+
+     */
+    static final double PRE_BUILD_WINDOW_LIFETIME_FRACTION = 0.5D;
     /**
      * <p>How much further ahead one tunnel's replacement may start, on top of the
      * pool's pre-build window.
@@ -883,7 +903,7 @@ public class TunnelPool {
      *
      * @since 0.9.71+
      */
-    private static final long LEASE_MIN_REMAINING_MS = 3L * 60 * 1000;
+    static final long LEASE_MIN_REMAINING_MS = 3L * 60 * 1000;
 
     /**
      * <p>Lease-eligibility floor for an emergency mint, when the pool holds nothing
@@ -8478,6 +8498,51 @@ public class TunnelPool {
     }
 
     /**
+     * <p>Hard ceiling on the pre-build window a pool may run on, whatever raised
+     * it. The failure-rate scaling is capped at
+     * {@link #MAX_PRE_BUILD_WINDOW_MS} inside
+     * {@link #computePreBuildWindowMs(double)}; the lease-aware widening is
+     * added after that cap, so without a second bound a hosted pool's window
+     * grows past the point where most of the pool counts as expiring.
+     * <p>Measured on a live router: hosted pools ran 7m and 8m windows against
+     * an 11m tunnel lifetime, and one 4-tunnel pool spent 55 proactive build
+     * passes and 105 failed builds in 75s to create 17 tunnels — it was
+     * spending its build budget on tunnels it already had. Half the lifetime
+     * still leaves the window many times the measured build time of a fresh
+     * tunnel, which is what the window is for.
+     *
+     * @param lifetimeMs the tunnel lifetime this pool builds to, in ms
+     * @return the ceiling in ms, never below {@link #PRE_BUILD_WINDOW_MS}
+     * @since 0.9.72+
+     */
+    static long preBuildWindowCapMs(long lifetimeMs) {
+        if (lifetimeMs <= 0) {
+            return PRE_BUILD_WINDOW_MS;
+        }
+        return Math.max(PRE_BUILD_WINDOW_MS,
+                        (long) (lifetimeMs * PRE_BUILD_WINDOW_LIFETIME_FRACTION));
+    }
+
+    /**
+     * <p>The window to use once {@link #needsLeaseAwarePreBuild} has asked for
+     * the lease-floor widening: the widening is applied, then bounded by
+     * {@link #preBuildWindowCapMs(long)}, and the bound never lowers the window
+     * the pool already earned from its own build-timeout rate.
+     *
+     * @param preBuildWindowMs the window from {@link #computePreBuildWindowMs(double)}
+     * @param leaseMinRemainingMs the lease floor to widen by
+     * @param lifetimeMs the tunnel lifetime this pool builds to, in ms
+     * @return the effective pre-build window in ms, never below
+     *         <code>preBuildWindowMs</code>
+     * @since 0.9.72+
+     */
+    static long widenForLeaseFloorMs(long preBuildWindowMs, long leaseMinRemainingMs,
+                                     long lifetimeMs) {
+        long widened = preBuildWindowMs + leaseMinRemainingMs;
+        return Math.max(preBuildWindowMs, Math.min(widened, preBuildWindowCapMs(lifetimeMs)));
+    }
+
+    /**
      * <p>Whether a server pool must start replacing tunnels a lease-floor earlier,
      * because the LeaseSet it publishes has fallen to that floor.
      * <p>A pool at its target count is not the same thing as a pool that can
@@ -9918,7 +9983,8 @@ public class TunnelPool {
             long preBuildWindow = computePreBuildWindowMs(getBuildTimeoutRate());
             if (needsLeaseAwarePreBuild(isServerPool(), _lastPublishedEarliestLeaseEnd, now,
                                         LEASE_MIN_REMAINING_MS, preBuildWindow)) {
-                preBuildWindow += LEASE_MIN_REMAINING_MS;
+                preBuildWindow = widenForLeaseFloorMs(preBuildWindow, LEASE_MIN_REMAINING_MS,
+                                                      getTunnelLifetime(_context));
                 if (_log.shouldDebug()) {
                     _log.debug(toString() + " -> Widening the build window" +
                                " * LeaseSet lives: " +
