@@ -7697,7 +7697,7 @@ public class TunnelPool {
      * <p>Find the tunnel with the far-end that is XOR-closest to a given hash.
      * @since 0.8.10
      */
-    private static class TunnelInfoComparator implements Comparator<TunnelInfo>, Serializable {
+    static class TunnelInfoComparator implements Comparator<TunnelInfo>, Serializable {
         /** <p>Fixed serial version for the inner class. */
         private static final long serialVersionUID = 1L;
         /** <p>Destination prefix used to match peers. */
@@ -7737,7 +7737,22 @@ public class TunnelPool {
                 if (ld > rd) {return 1;}
             }
             // latest-expiring first as a tie-breaker
-            return (int) (rhs.getExpiration() - lhs.getExpiration());
+            return compareExpiry(lhs.getExpiration(), rhs.getExpiration());
+        }
+
+        /**
+         * <p>The tie-breaker for two tunnels equally distant from the target: the one
+         * expiring later sorts first. Compared as longs, not as a cast difference —
+         * these are epoch ms, and a difference wider than 24.8 days overflows an
+         * int, flips sign and inverts the order. Package-visible for tests.
+         *
+         * @param lhsExpiration when the first tunnel expires, in ms
+         * @param rhsExpiration when the second tunnel expires, in ms
+         * @return negative if the first expires later, positive if the second does
+         * @since 0.9.72+
+         */
+        static int compareExpiry(long lhsExpiration, long rhsExpiration) {
+            return Long.compare(rhsExpiration, lhsExpiration);
         }
     }
 

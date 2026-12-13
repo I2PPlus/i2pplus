@@ -753,7 +753,7 @@ abstract class StoreJob extends JobImpl {
      *
      * @since 0.9.53 adapted from TunnelPool.TunnelInfoComparator
      */
-    private static class LeaseComparator implements Comparator<Lease>, Serializable {
+    static class LeaseComparator implements Comparator<Lease>, Serializable {
         /** <p>The target hash for distance comparison. */
         private final byte[] _base;
 
@@ -781,7 +781,22 @@ abstract class StoreJob extends JobImpl {
                 if (ld > rd) {return 1;}
             }
             // latest-expiring first as a tie-breaker
-            return (int) (rhs.getEndTime() - lhs.getEndTime());
+            return compareEndTime(lhs.getEndTime(), rhs.getEndTime());
+        }
+
+        /**
+         * <p>The tie-breaker for two leases equally distant from the target: the one
+         * expiring later sorts first. Compared as longs, not as a cast difference —
+         * these are epoch ms, and a difference wider than 24.8 days overflows an
+         * int, flips sign and inverts the order. Package-visible for tests.
+         *
+         * @param lhsEndTime when the first lease ends, in ms
+         * @param rhsEndTime when the second lease ends, in ms
+         * @return negative if the first ends later, positive if the second does
+         * @since 0.9.72+
+         */
+        static int compareEndTime(long lhsEndTime, long rhsEndTime) {
+            return Long.compare(rhsEndTime, lhsEndTime);
         }
     }
 
