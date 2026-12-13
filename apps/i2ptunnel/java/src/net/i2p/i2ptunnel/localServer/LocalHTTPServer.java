@@ -11,6 +11,7 @@ import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Pattern;
 import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSession;
 import net.i2p.client.I2PSessionException;
@@ -56,6 +57,18 @@ public abstract class LocalHTTPServer {
 
     /** <p>Logger for this class. */
     private static final Log _log = new Log(LocalHTTPServer.class);
+
+    /**
+     * <p>The host names the address helper may store - the same shape the
+     * addressbook enforces on its own add form ({@code AddressBook.HOST_PATTERN})
+     * and the addressbook webapp enforces on its add form: five to sixty-seven
+     * characters of letters, digits, dots and dashes. An international name arrives
+     * punycoded, so it fits. The helper's query is percent-decoded before this test,
+     * so without it a name like {@code %3Cimg%20src=x%3E} is stored verbatim and
+     * then rendered as markup on the addressbook pages.
+     */
+    private static final Pattern HOST_PATTERN = Pattern.compile("^[0-9a-zA-Z\\.-]{5,67}$");
+
     /** <p>Reply page for an unknown command. */
     private final static String ERR_404 =
          "HTTP/1.1 404 Not Found\r\n"+
@@ -287,6 +300,14 @@ public abstract class LocalHTTPServer {
                 }
             }
             if (DataHelper.eqCT(proxyNonce, nonce) && url != null && host != null && dest != null) {
+                if (!validHost(host)) {
+                    // The rejected name is not logged: the query is percent-decoded,
+                    // so the value may itself carry control characters.
+                    _log.warn("Address helper add refused -> Host name is not storable" +
+                              " * Length: " + host.length() + " characters");
+                    out.write(ERR_ADD.getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
                 NamingService ns = context.namingService();
                 Properties nsOptions = new Properties();
                 nsOptions.setProperty("list", book);
@@ -515,6 +536,22 @@ public abstract class LocalHTTPServer {
                   "</a></p>\n<br>\n</div>\n").getBytes(StandardCharsets.UTF_8));
         I2PTunnelHTTPClientBase.writeFooter(out);
         out.flush();
+    }
+
+    /**
+     * <p>Whether the address helper may store this name. The name arrives from the
+     * helper's query, percent-decoded, and is written into an addressbook file that
+     * several pages render some time later, so the shape is checked here, at the one
+     * write path, rather than at each render.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param host the decoded name from the query, or null if it was absent
+     * @return true if the name is one the addressbook can hold
+     * @since 0.9.72+
+     */
+    static boolean validHost(String host) {
+        return host != null && HOST_PATTERN.matcher(host).matches();
     }
 
     /**
