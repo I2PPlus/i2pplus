@@ -1795,7 +1795,8 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @param showCredit if true, keep the signature line
      * @param showRestarts if true, draw the vertical restart lines and &quot;Router restarted&quot; label
      * @param meta true to write the metadata instead of the image
-     * @return true on success, false if the stat is not currently renderable
+     * @return true on success, false if the stat is not currently renderable, or
+     *         if the thread was interrupted while waiting for a render slot
      * @throws IOException if rendering fails
      * @since 0.9.71+
      */
@@ -1803,37 +1804,36 @@ public class GraphGenerator implements Runnable, ClientApp {
                                           boolean hideGrid, boolean hideTitle, boolean showEvents, int periodCount,
                                           int end, boolean showCredit, boolean showRestarts,
                                           boolean meta) throws IOException {
+        if (!acquireRender(_sem)) {return false;}
         try {
-            try {_sem.acquire();}
-            catch (InterruptedException ie) { Thread.currentThread().interrupt(); /* ignored */ }
-            try {
-                return locked_renderGraph(rate, out, width, height, hideLegend, hideGrid, hideTitle, showEvents,
-                                         periodCount, end, showCredit, showRestarts, meta);
-            } catch (NoClassDefFoundError ncdfe) {
-                setDisabled();
-                String s = "Error rendering - disabling graph generation.";
-                _log.logAlways(Log.WARN, s);
-                IOException ioe = new IOException(s);
-                ioe.initCause(ncdfe);
-                throw ioe;
-            } catch (NullPointerException npe) {
-                // RRD4J internal NPE — log but don't disable all graphs
-                _log.error("RRD4J render error (transient)", npe);
-                throw new IOException("Error rendering graph", npe);
-            } catch (Error e) {
-                // Only disable on classpath/linkage errors, not runtime Errors
-                if (e instanceof OutOfMemoryError || e instanceof StackOverflowError) {
-                    _log.error("RRD4J render error (transient)", e);
-                    throw new IOException("Error rendering graph", e);
-                }
-                setDisabled();
-                String s = "Error rendering - disabling graph generation.";
-                _log.logAlways(Log.WARN, s);
-                IOException ioe = new IOException(s);
-                ioe.initCause(e);
-                throw ioe;
+            return locked_renderGraph(rate, out, width, height, hideLegend, hideGrid, hideTitle, showEvents,
+                                      periodCount, end, showCredit, showRestarts, meta);
+        } catch (NoClassDefFoundError ncdfe) {
+            setDisabled();
+            String s = "Error rendering - disabling graph generation.";
+            _log.logAlways(Log.WARN, s);
+            IOException ioe = new IOException(s);
+            ioe.initCause(ncdfe);
+            throw ioe;
+        } catch (NullPointerException npe) {
+            // RRD4J internal NPE — log but don't disable all graphs
+            _log.error("RRD4J render error (transient)", npe);
+            throw new IOException("Error rendering graph", npe);
+        } catch (Error e) {
+            // Only disable on classpath/linkage errors, not runtime Errors
+            if (e instanceof OutOfMemoryError || e instanceof StackOverflowError) {
+                _log.error("RRD4J render error (transient)", e);
+                throw new IOException("Error rendering graph", e);
             }
-        } finally {_sem.release();}
+            setDisabled();
+            String s = "Error rendering - disabling graph generation.";
+            _log.logAlways(Log.WARN, s);
+            IOException ioe = new IOException(s);
+            ioe.initCause(e);
+            throw ioe;
+        } finally {
+            _sem.release();
+        }
     }
 
     /**
@@ -1886,15 +1886,42 @@ GraphListener lsnr = _listenerByRate.get(rate);
      *
      * @param rate the rate to export
      * @param out the output stream to write the XML to
-     * @return true if the data was exported successfully
+     * @return true if the data was exported successfully, false if the thread was
+     *         interrupted while waiting for a render slot
      * @throws IOException if export fails
      */
     public boolean getXML(Rate rate, OutputStream out) throws IOException {
+        if (!acquireRender(_sem)) {return false;}
         try {
-            try {_sem.acquire();}
-            catch (InterruptedException ie) { Thread.currentThread().interrupt(); /* ignored */ }
             return locked_getXML(rate, out);
-        } finally {_sem.release();}
+        } finally {
+            _sem.release();
+        }
+    }
+
+    /**
+     * <p>Waits for one of the render slots. The wait sits outside the try that
+     * hands the slot back, so a call that never got one never releases one. It used
+     * to sit inside: an interrupted wait fell through and rendered with no slot at
+     * all, then released a slot it had never taken, and every aborted request
+     * widened the render cap by one for the life of the console.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param sem the render-slot semaphore, {@link #_sem}
+     * @return true if a slot was taken, in which case the caller must release it;
+     *         false if the wait was interrupted, taking nothing and restoring the
+     *         thread's interrupt flag
+     * @since 0.9.72+
+     */
+    static boolean acquireRender(Semaphore sem) {
+        try {
+            sem.acquire();
+            return true;
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     /**
@@ -2007,7 +2034,8 @@ GraphListener lsnr = _listenerByRate.get(rate);
      * @param showCredit if true, keep the signature line
      * @param showRestarts if true, draw the vertical restart lines and &quot;Router restarted&quot; label
      * @param meta true to write the metadata instead of the image
-     * @return true on success
+     * @return true on success, false if the thread was interrupted while waiting
+     *         for a render slot
      * @throws IOException if rendering fails
      * @since 0.9.71+
      */
@@ -2015,33 +2043,33 @@ GraphListener lsnr = _listenerByRate.get(rate);
                                    boolean hideGrid, boolean hideTitle, boolean showEvents,
                                    int periodCount, int end, boolean showCredit, boolean showRestarts,
                                    boolean meta) throws IOException {
+        if (!acquireRender(_sem)) {return false;}
         try {
-            try {_sem.acquire();}
-            catch (InterruptedException ie) { Thread.currentThread().interrupt(); /* ignored */ }
-            try {return locked_renderCombinedGraph(out, width, height, hideLegend, hideGrid, hideTitle, showEvents, periodCount, end, showCredit, showRestarts, meta);}
-            catch (NoClassDefFoundError ncdfe) {
-                setDisabled();
-                String s = "Error rendering - disabling graph generation.";
-                _log.logAlways(Log.WARN, s);
-                IOException ioe = new IOException(s);
-                ioe.initCause(ncdfe);
-                throw ioe;
-            } catch (NullPointerException npe) {
-                _log.error("RRD4J combined render error (transient)", npe);
-                throw new IOException("Error rendering combined graph", npe);
-            } catch (Error e) {
-                if (e instanceof OutOfMemoryError || e instanceof StackOverflowError) {
-                    _log.error("RRD4J combined render error (transient)", e);
-                    throw new IOException("Error rendering combined graph", e);
-                }
-                setDisabled();
-                String s = "Error rendering - disabling graph generation.";
-                _log.logAlways(Log.WARN, s);
-                IOException ioe = new IOException(s);
-                ioe.initCause(e);
-                throw ioe;
+            return locked_renderCombinedGraph(out, width, height, hideLegend, hideGrid, hideTitle, showEvents, periodCount, end, showCredit, showRestarts, meta);
+        } catch (NoClassDefFoundError ncdfe) {
+            setDisabled();
+            String s = "Error rendering - disabling graph generation.";
+            _log.logAlways(Log.WARN, s);
+            IOException ioe = new IOException(s);
+            ioe.initCause(ncdfe);
+            throw ioe;
+        } catch (NullPointerException npe) {
+            _log.error("RRD4J combined render error (transient)", npe);
+            throw new IOException("Error rendering combined graph", npe);
+        } catch (Error e) {
+            if (e instanceof OutOfMemoryError || e instanceof StackOverflowError) {
+                _log.error("RRD4J combined render error (transient)", e);
+                throw new IOException("Error rendering combined graph", e);
             }
-        } finally {_sem.release();}
+            setDisabled();
+            String s = "Error rendering - disabling graph generation.";
+            _log.logAlways(Log.WARN, s);
+            IOException ioe = new IOException(s);
+            ioe.initCause(e);
+            throw ioe;
+        } finally {
+            _sem.release();
+        }
     }
 
     /**
