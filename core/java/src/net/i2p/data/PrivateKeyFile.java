@@ -783,7 +783,13 @@ public class PrivateKeyFile {
     public Certificate setKeyCert(SigType type) {
         if (type == SigType.DSA_SHA1) return setCertType(Certificate.CERTIFICATE_TYPE_NULL);
         if (dest == null) throw new IllegalArgumentException("Dest is null");
-        KeyCertificate c = new KeyCertificate(type);
+        PublicKey pub = dest.getPublicKey();
+        EncType etype = pub.getType();
+        // The certificate names the encryption type of the key we are keeping,
+        // not ElGamal by assumption - a third-party destination may be typed.
+        // A key of unknown type has no code to put in the certificate, so it
+        // stays ElGamal, as the one-argument form writes it.
+        KeyCertificate c = etype != null ? new KeyCertificate(type, etype) : new KeyCertificate(type);
         SimpleDataStructure[] signingKeys;
         try {
             signingKeys = KeyGenerator.getInstance().generateSigningKeys(type);
@@ -794,16 +800,23 @@ public class PrivateKeyFile {
         signingPrivKey = (SigningPrivateKey) signingKeys[1];
         // dests now immutable, must create new
         Destination newdest = new Destination();
-        newdest.setPublicKey(dest.getPublicKey());
+        newdest.setPublicKey(pub);
         newdest.setSigningPublicKey(signingPubKey);
         // fix up key certificate or padding
         int len = type.getPubkeyLen();
-        if (len < 128) {
-            byte[] pad = new byte[128 - len];
+        if (len > 128) {
+            System.arraycopy(signingPubKey.getData(), 128, c.getPayload(), KeyCertificate.HEADER_LENGTH, len - 128);
+        }
+        // The padding fills whatever each key slot leaves of itself, 256 bytes
+        // for the encryption key and 128 for the signing key, so the two key
+        // slots and the padding together are the 384-byte key block. A key at
+        // or wider than its slot leaves nothing of that slot.
+        int padLen = Math.max(0, PublicKey.KEYSIZE_BYTES - pub.length()) +
+                     Math.max(0, SigningPublicKey.KEYSIZE_BYTES - len);
+        if (padLen > 0) {
+            byte[] pad = new byte[padLen];
             RandomSource.getInstance().nextBytes(pad);
             newdest.setPadding(pad);
-        } else if (len > 128) {
-            System.arraycopy(signingPubKey.getData(), 128, c.getPayload(), KeyCertificate.HEADER_LENGTH, len - 128);
         }
         newdest.setCertificate(c);
         dest = newdest;

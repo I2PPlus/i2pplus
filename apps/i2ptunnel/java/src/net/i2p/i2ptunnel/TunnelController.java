@@ -469,19 +469,7 @@ public class TunnelController implements Logging {
             SimpleDataStructure[] signingKeys = KeyGenerator.getInstance().generateSigningKeys(PREFERRED_SIGTYPE);
             SigningPublicKey signingPubKey = (SigningPublicKey) signingKeys[0];
             SigningPrivateKey signingPrivKey = (SigningPrivateKey) signingKeys[1];
-            KeyCertificate cert = new KeyCertificate(signingPubKey);
-            Destination d = new Destination();
-            d.setPublicKey(pub);
-            d.setSigningPublicKey(signingPubKey);
-            d.setCertificate(cert);
-            int len = signingPubKey.length();
-            if (len < 128) {
-                byte[] pad = new byte[128 - len];
-                RandomSource.getInstance().nextBytes(pad);
-                d.setPadding(pad);
-            } else if (len > 128) {
-                // copy of excess data handled in KeyCertificate constructor
-            }
+            Destination d = createAltDestination(pub, signingPubKey);
 
             try (FileOutputStream out = new SecureFileOutputStream(altFile)) {
                 d.writeBytes(out);
@@ -521,6 +509,40 @@ public class TunnelController implements Logging {
             log("✖ Error creating keys " + e);
             return false;
         }
+    }
+
+    /**
+     * <p>The destination for an alternate key file: the encryption key we are
+     * keeping, a new signing key, and the certificate and padding that describe
+     * that pair. The certificate names the encryption type of the key actually
+     * held rather than assuming ElGamal, so a destination generated elsewhere
+     * with a typed encryption key keeps its shape; a key of unknown type has no
+     * code to put in the certificate and stays ElGamal, as the one-argument
+     * certificate writes it.
+     *
+     * @param pub the encryption key of the destination being re-keyed, not null
+     * @param signingPubKey the new signing public key, not null
+     * @return a fully set destination, ready to write, its key block the 384
+     *         bytes the reader expects
+     * @since 0.9.72+
+     */
+    static Destination createAltDestination(PublicKey pub, SigningPublicKey signingPubKey) {
+        Destination d = new Destination();
+        d.setPublicKey(pub);
+        d.setSigningPublicKey(signingPubKey);
+        d.setCertificate(pub.getType() != null ? new KeyCertificate(signingPubKey, pub)
+                                               : new KeyCertificate(signingPubKey));
+        // The padding fills whatever each key slot leaves of itself, 256 bytes
+        // for the encryption key and 128 for the signing key. A key at or wider
+        // than its slot leaves nothing of that slot.
+        int padLen = Math.max(0, PublicKey.KEYSIZE_BYTES - pub.length()) +
+                     Math.max(0, SigningPublicKey.KEYSIZE_BYTES - signingPubKey.length());
+        if (padLen > 0) {
+            byte[] pad = new byte[padLen];
+            RandomSource.getInstance().nextBytes(pad);
+            d.setPadding(pad);
+        }
+        return d;
     }
 
     /**

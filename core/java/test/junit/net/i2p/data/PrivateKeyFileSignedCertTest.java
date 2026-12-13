@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 
@@ -249,8 +250,6 @@ public class PrivateKeyFileSignedCertTest {
      * <p>A key file written for a router identity prints that identity's size
      * too, since the same line serves both.
      *
-     * @throws Exception if keygen or the key file parse fails
-     *
      * @throws Exception not expected; every structure here is built fully set
      */
     @Test
@@ -259,5 +258,74 @@ public class PrivateKeyFileSignedCertTest {
         Destination d = pkf.getDestination();
         assertEquals(519, d.size());
         assertTrue(pkf.toString().contains("\nSize       : 519 bytes"));
+    }
+
+    /**
+     * <p>Changing the signature type of a destination built with a typed
+     * encryption key - one generated elsewhere, or a router-style key file -
+     * keeps that key's shape. The new certificate names the encryption type
+     * that is actually there, not ElGamal, and the padding fills what is left
+     * of both key slots, so the destination is still 391 bytes and parses back.
+     * The old code wrote a certificate claiming ElGamal and padded only the
+     * signing slot, leaving the key block 224 bytes short of what the reader
+     * reads.
+     *
+     * @throws Exception not expected; every structure here is built fully set
+     */
+    @Test
+    public void aCertChangeKeepsATypedEncryptionKey() throws Exception {
+        Destination orig = typedDestination(EncType.ECIES_X25519, SigType.DSA_SHA1);
+        // never opened - setKeyCert works on the destination held in memory
+        PrivateKeyFile pkf = new PrivateKeyFile(new File("unused.dat"), orig,
+                new PrivateKey(EncType.ECIES_X25519, keyBytes(32)),
+                new SigningPrivateKey(SigType.DSA_SHA1, keyBytes(20)));
+        Certificate c = pkf.setKeyCert(SigType.EdDSA_SHA512_Ed25519);
+        assertEquals(EncType.ECIES_X25519, c.toKeyCertificate().getEncType());
+        Destination d = pkf.getDestination();
+        assertEquals(320, d.getPadding().length);
+        assertEquals(391, d.size());
+        assertEquals(391, written(d).length);
+        Destination back = Destination.create(new ByteArrayInputStream(written(d)));
+        assertEquals(391, back.size());
+        assertEquals(orig.getPublicKey(), back.getPublicKey());
+        // a signing key wider than its slot leaves nothing of that slot, and
+        // the encryption slot is still padded out in full
+        c = pkf.setKeyCert(SigType.ECDSA_SHA512_P521);
+        assertEquals(EncType.ECIES_X25519, c.toKeyCertificate().getEncType());
+        d = pkf.getDestination();
+        assertEquals(224, d.getPadding().length);
+        assertEquals(395, d.size());
+        assertEquals(395, written(d).length);
+        assertEquals(395, Destination.create(new ByteArrayInputStream(written(d))).size());
+    }
+
+    /**
+     * <p>Our own ElGamal destinations are unaffected by that fix: the
+     * certificate still names ElGamal, the padding is still only what the
+     * signing key leaves of its 128-byte slot, and the destination is the size
+     * it has always been.
+     *
+     * @throws Exception not expected; every structure here is built fully set
+     */
+    @Test
+    public void aCertChangeOnAnElGamalDestinationIsUnchanged() throws Exception {
+        Destination orig = typedDestination(EncType.ELGAMAL_2048, SigType.DSA_SHA1);
+        PrivateKeyFile pkf = new PrivateKeyFile(new File("unused.dat"), orig,
+                new PrivateKey(keyBytes(PublicKey.KEYSIZE_BYTES)),
+                new SigningPrivateKey(SigType.DSA_SHA1, keyBytes(20)));
+        Certificate c = pkf.setKeyCert(SigType.EdDSA_SHA512_Ed25519);
+        assertEquals(EncType.ELGAMAL_2048, c.toKeyCertificate().getEncType());
+        Destination d = pkf.getDestination();
+        assertEquals(96, d.getPadding().length);
+        assertEquals(391, d.size());
+        assertEquals(391, written(d).length);
+        c = pkf.setKeyCert(SigType.ECDSA_SHA512_P521);
+        d = pkf.getDestination();
+        byte[] pad = d.getPadding();
+        // both slots are full, so there is no padding to hold at all
+        assertEquals(0, pad == null ? 0 : pad.length);
+        assertEquals(395, d.size());
+        assertEquals(395, written(d).length);
+        assertEquals(395, Destination.create(new ByteArrayInputStream(written(d))).size());
     }
 }
