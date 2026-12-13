@@ -325,6 +325,13 @@ public class RxQueueTest {
      * backlog of remote-triggered allocations stays bounded and the listener thread is
      * never made to wait. The pool is maxed by then - every worker is held inside a send
      * here - so nothing is left to take the datagram.
+     * <p>The fill pass asserts what is invariant rather than what is scheduled. A worker
+     * started for a full queue races the listener's second offer - {@code enqueue()}
+     * starts one and lets it try to take the datagram itself - so which datagram is the
+     * one lost depends on the load on the machine, and pinning the exact split between
+     * queued and dropped failed once in four full-suite runs. What does not vary is that
+     * nothing vanishes, the bound holds, and once the pool is maxed and the queue is
+     * full every datagram past it is dropped to the byte.
      *
      * @throws Exception if the queue cannot be read or the worker cannot be waited for
      */
@@ -347,12 +354,27 @@ public class RxQueueTest {
             for (int i = 0; i < delivered; i++) {
                 deliver(krpc, sess, "q" + i, token);
             }
+            // The barrier: every worker the pool can start has taken a datagram and is
+            // held inside its reply, so nothing drains the queue and the pool cannot grow.
+            assertTrue(sess.awaitSends(KRPC.RX_THREADS_MAX, 5000));
             assertEquals(KRPC.RX_THREADS_MAX, awaitWorkers(workers, KRPC.RX_THREADS_MAX, 5000));
+            int queued = queue.size();
+            long dropped = krpc.getRxDropped();
+            assertTrue("queue size " + queued, queued <= KRPC.RX_QUEUE);
+            // nothing vanished - every datagram is queued, in a worker's hands, or counted
+            assertEquals(1 + delivered, queued + dropped + sess.sends.size());
+            // Past the barrier the overflow is exact: the queue is full, no worker can
+            // take the datagram, and the pool has no room left to start one.
+            int over = 3;
+            int filler = KRPC.RX_QUEUE - queued;
+            for (int i = 0; i < filler + over; i++) {
+                deliver(krpc, sess, "o" + i, token);
+            }
+            assertEquals(dropped + over, krpc.getRxDropped());
             assertEquals(KRPC.RX_QUEUE, queue.size());
-            assertEquals(extra, krpc.getRxDropped());
             sess.gate.countDown();
             assertTrue(sess.awaitSends(KRPC.RX_QUEUE + KRPC.RX_THREADS_MAX, 20000));
-            assertEquals(extra, krpc.getRxDropped());
+            assertEquals(dropped + over, krpc.getRxDropped());
         } finally {
             krpc.stop();
         }
