@@ -94,17 +94,34 @@ jobs:
       - name: Build all artifacts
         run: ant updaterFull installer i2psnark buildDeb
 
+      # The packer lookup the AppImage build below depends on, driven against
+      # fixtures with no network: the releases API, the releases web page, and the
+      # tag pinned in tools/appimage/appimagetool-version.txt. It also checks that
+      # pinned tag against the script's floor, so a pin upstream drops fails here
+      # in a second rather than at the pack.
+      - name: Check the appimagetool lookup
+        run: bash tools/scripts/tests/checkappimagetool.sh
+
       # The AppImage ships its own JVM: the jars are Java 8 bytecode (classfile major
       # 52) compiled on Temurin 8, and buildAppImage copies the openjdk-17 installed
       # above into the AppDir as the runtime the image runs on (ant appimage.jdk).
       # AppRun finds that copy by scanning usr/lib/jvm inside the image, so the router
       # starts on the bundled 17 whatever the host has - and on 17 is what it is
       # exercised on, which is why the runtime is pinned there rather than to 8.
-      # appimage-setup asks api.github.com which appimagetool release is newest.
-      # ant passes this job's GITHUB_TOKEN through the environment, so that query
-      # is authenticated rather than one of the 60 anonymous requests an hour the
-      # runner's shared egress IP is allowed.
+      # appimage-setup asks which appimagetool release is newest, from the releases
+      # API, then the releases web page, then the tag pinned in
+      # tools/appimage/appimagetool-version.txt.
+      # GITHUB_TOKEN has to be mapped here: it is a secret, not one of the runner's
+      # default GITHUB_* variables, so a run step sees it only when the workflow
+      # puts it in env. Without the mapping the script queries api.github.com
+      # anonymously, and the runner's shared egress IP is allowed 60 of those an
+      # hour - which is how a green build turned into "Could not determine latest
+      # appimagetool version". ant's exec inherits this step's environment, so the
+      # script gets the token and the query counts against the authenticated
+      # 5000 an hour.
       - name: Build AppImage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ant buildAppImage
 
       # The doclet fork under tools/javadoc is OpenJDK's jdk.javadoc at JDK 27+35, so
