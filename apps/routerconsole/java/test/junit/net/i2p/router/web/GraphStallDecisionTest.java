@@ -20,6 +20,13 @@ import org.junit.Test;
  */
 public class GraphStallDecisionTest {
 
+    /**
+     * <p>Runs the cases. Every rule under test is a static calculation, so no router,
+     * RRD file or graphing thread is involved.
+     */
+    public GraphStallDecisionTest() {
+    }
+
     /** <p>Fixed clock so nothing depends on wall time. Graphing "began" at 1,000,000. */
     private static final long STARTED = 1_000_000L;
     /** <p>"Now" well past any threshold these tests exercise. */
