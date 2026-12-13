@@ -124,7 +124,12 @@ public class RepublishLeaseSetJob extends JobImpl {
     /** <p>Minimum gap between short-expiry warnings for one destination. */
     private static final long SHORT_EXPIRY_LOG_INTERVAL = 5L * 60 * 1000;
 
-    /** <p>Last short-expiry warning per destination, for rate limiting. */
+    /**
+     * <p>Last short-expiry warning per destination, for rate limiting. Nothing drops
+     * an entry when a destination stops being published for, so
+     * {@link #cleanupStaleEntries()} prunes it along with the other per-destination
+     * timestamps.
+     */
     private static final ConcurrentHashMap<Hash, Long> _lastShortExpiryLog = new ConcurrentHashMap<>();
 
     /** <p>Consecutive supply-check deferrals per destination, bounded so a pool that
@@ -1554,6 +1559,7 @@ public class RepublishLeaseSetJob extends JobImpl {
         cleanupMap(_lastVerifiedLogTime, now);
         cleanupMap(_lastNotRequeueLogTime, now);
         cleanupMap(_lastMissingLogTime, now);
+        cleanupMap(_lastShortExpiryLog, now);
         cleanupGlobalFailCount(now);
         cleanupRemintDefers();
         cleanupPublishedOnce();
