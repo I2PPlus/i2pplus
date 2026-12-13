@@ -14,6 +14,29 @@
         <param-value>I2PSESSIONID</param-value>
     </context-param>
 
+    <!-- The console's login filter. It guards the console by default and guards
+         this webapp only once routerconsole.auth.webapps is set in router.config,
+         so the declaration is what makes that a config change rather than a
+         redeploy. The session cookie is already shared across these webapps (see
+         the note above), and no war carries its own copy of the filter classes, so
+         a console session is accepted here the moment it is required. The filter
+         reads its own cookie, so this webapp still creates no session of its own
+         unless a request authenticates with basic auth. publicPaths are this
+         webapp's own static files. -->
+    <filter>
+      <filter-name>AuthFilter</filter-name>
+      <filter-class>net.i2p.servlet.filters.AuthFilter</filter-class>
+      <init-param>
+        <param-name>publicPaths</param-name>
+        <param-value>/imagegen.js</param-value>
+      </init-param>
+    </filter>
+
+    <filter-mapping>
+      <filter-name>AuthFilter</filter-name>
+      <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
     <servlet>
      <servlet-name>net.i2p.imagegen.IdenticonServlet</servlet-name>
      <servlet-class>net.i2p.imagegen.IdenticonServlet</servlet-class>

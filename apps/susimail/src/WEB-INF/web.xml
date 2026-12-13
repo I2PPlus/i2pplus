@@ -4,6 +4,27 @@
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
          version="3.1">
 
+  <!-- The console's login filter. It guards the console by default and guards this
+       webapp only once routerconsole.auth.webapps is set in router.config, so the
+       declaration is what makes that a config change rather than a redeploy. The
+       session cookie is already shared across these webapps, and no war carries its
+       own copy of the filter classes, so a console session is accepted here the
+       moment it is required. publicPaths are this webapp's own static files, which
+       stay readable without a login. -->
+  <filter>
+    <filter-name>AuthFilter</filter-name>
+    <filter-class>net.i2p.servlet.filters.AuthFilter</filter-class>
+    <init-param>
+      <param-name>publicPaths</param-name>
+      <param-value>/css/, /icons/, /js/</param-value>
+    </init-param>
+  </filter>
+
+  <filter-mapping>
+    <filter-name>AuthFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
   <filter>
     <filter-name>XSSFilter</filter-name>
     <filter-class>net.i2p.servlet.filters.XSSFilter</filter-class>

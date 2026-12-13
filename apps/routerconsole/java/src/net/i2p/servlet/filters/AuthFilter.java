@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +40,27 @@ public class AuthFilter implements Filter {
     private static final String AUTH_TYPE_CUSTOM = "custom";
     /** <p>Config key requiring the login for every page. */
     private static final String PROP_ENFORCE_LOGIN = "routerconsole.enforceLogin";
+    /**
+     * <p>Config key putting the same login in front of the other webapps served on
+     * the console port - snark, the addressbook, webmail, the graph images - not
+     * just the console itself. Off by default, see {@link #doFilter}.
+     */
+    private static final String PROP_AUTH_WEBAPPS = "routerconsole.auth.webapps";
+    /**
+     * <p>Filter init param naming, comma-separated, the paths a webapp serves
+     * without a login. Declared in each webapp's own descriptor, because the
+     * paths are that webapp's static files and nothing else.
+     */
+    private static final String PARAM_PUBLIC_PATHS = "publicPaths";
     /** <p>Theme used when none is configured. */
     private static final String DEFAULT_THEME = "dark";
+
+    /**
+     * <p>The public paths declared by the webapp that instantiated this filter,
+     * from {@link #PARAM_PUBLIC_PATHS}. Empty for a filter the container has not
+     * initialized, and for the console, which declares its own list below.
+     */
+    private Set<String> _extraPublicPaths = Collections.emptySet();
 
     /** <p>The paths that need no authentication. */
     private static final Set<String> PUBLIC_PATHS = new HashSet<>();
@@ -66,9 +86,25 @@ public class AuthFilter implements Filter {
         PUBLIC_FILES.add("/themes/console/{theme}/images/thumbnail.png");
     }
 
+    /**
+     * <p>Reads the public paths this webapp declares. The container calls this once
+     * per filter instance, so the list is parsed at startup, not per request.
+     *
+     * @param filterConfig the declaration of this filter in its webapp's descriptor
+     */
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
-        // TODO
+        String declared = filterConfig.getInitParameter(PARAM_PUBLIC_PATHS);
+        if (declared != null && !declared.isEmpty()) {
+            Set<String> paths = new HashSet<>();
+            for (String path : declared.split(",")) {
+                String trimmed = path.trim();
+                if (!trimmed.isEmpty()) {
+                    paths.add(trimmed);
+                }
+            }
+            _extraPublicPaths = Collections.unmodifiableSet(paths);
+        }
     }
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -84,6 +120,17 @@ public class AuthFilter implements Filter {
         boolean enforceLogin = enforceLogin(ctx.getProperty(PROP_ENFORCE_LOGIN));
 
         if (!AUTH_TYPE_CUSTOM.equals(authType)) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        // The other webapps on this port declare this filter as well, so that
+        // guarding them is a config change rather than a redeploy, and by default
+        // it guards only the console. Nothing else is missing: the session cookie
+        // is already path-wide, and no war carries its own copy of these classes,
+        // so a console session validates in any context the moment the key is set.
+        boolean secondary = isSecondaryContext(req.getContextPath());
+        if (secondary && !ctx.getBooleanProperty(PROP_AUTH_WEBAPPS)) {
             chain.doFilter(request, response);
             return;
         }
@@ -107,7 +154,7 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        if (path != null && isPublicPath(path)) {
+        if (path != null && isPublicPath(path, secondary)) {
             chain.doFilter(request, response);
             return;
         }
@@ -132,11 +179,29 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        String loginUrl = req.getContextPath() + "/login";
-        if (!rawPath.equals("/") && !rawPath.isEmpty()) {
-            loginUrl += "?redirect=" + rawPath;
+        resp.sendRedirect(loginUrl(rawPath));
+    }
+
+    /**
+     * <p>The URL an unauthenticated request is sent to. The login page is the
+     * console's, and the console is the root context, so a secondary webapp sends
+     * the browser there rather than to a {@code /login} of its own that no war
+     * serves; the redirect parameter is the request URI, which already carries the
+     * context path, and for the console the context path is empty, so this is the
+     * URL the console has always used.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param rawPath the request URI as the client sent it, or null
+     * @return the login URL, carrying a redirect for anything but the root page
+     * @since 0.9.72+
+     */
+    static String loginUrl(String rawPath) {
+        String url = "/login";
+        if (rawPath != null && !rawPath.equals("/") && !rawPath.isEmpty()) {
+            url += "?redirect=" + rawPath;
         }
-        resp.sendRedirect(loginUrl);
+        return url;
     }
 
     /**
@@ -256,17 +321,59 @@ public class AuthFilter implements Filter {
      * @return true if the path is public
      */
     boolean isPublicPath(String path) {
-        for (String publicPath : PUBLIC_PATHS) {
+        return isPublicPath(path, false);
+    }
+
+    /**
+     * <p>Checks whether a path needs no authentication in the webapp that is
+     * serving it. The built-in list applies to the console only: a secondary
+     * webapp's public paths are the ones its own descriptor declares, so a snark
+     * path that merely looks like a console path - {@code /prefs}, {@code /js/} -
+     * does not inherit the console's exemption. The match is a prefix match, so the
+     * path must already be the one the container dispatches on - see
+     * {@link #dispatchPath} - or a traversal segment answers the question about the
+     * wrong page.
+     *
+     * @param path the canonical in-context path
+     * @param secondary true for a webapp other than the console
+     * @return true if the path is public
+     * @since 0.9.72+
+     */
+    boolean isPublicPath(String path, boolean secondary) {
+        if (!secondary) {
+            for (String publicPath : PUBLIC_PATHS) {
+                if (path.equals(publicPath) || path.startsWith(publicPath)) {
+                    return true;
+                }
+            }
+            for (String publicFile : PUBLIC_FILES) {
+                if (path.equals(publicFile.replace("{theme}", getActiveTheme()))) {
+                    return true;
+                }
+            }
+        }
+        for (String publicPath : _extraPublicPaths) {
             if (path.equals(publicPath) || path.startsWith(publicPath)) {
                 return true;
             }
         }
-        for (String publicFile : PUBLIC_FILES) {
-            if (path.equals(publicFile.replace("{theme}", getActiveTheme()))) {
-                return true;
-            }
-        }
         return false;
+    }
+
+    /**
+     * <p>Whether a request belongs to a webapp other than the console. The console
+     * is deployed in the root context, whose context path is the empty string, so
+     * anything naming a context is one of the others - {@code /i2psnark},
+     * {@code /susidns}, {@code /susimail}, {@code /imagegen} or a plugin's.
+     * <p>
+     * Package-visible for testing.
+     *
+     * @param contextPath the context path from the request, or null
+     * @return true if the request is not for the console
+     * @since 0.9.72+
+     */
+    static boolean isSecondaryContext(String contextPath) {
+        return contextPath != null && !contextPath.isEmpty() && !"/".equals(contextPath);
     }
 
     /**

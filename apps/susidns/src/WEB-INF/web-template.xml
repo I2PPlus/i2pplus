@@ -17,6 +17,22 @@
     <param-value>I2PSESSIONID</param-value>
   </context-param>
 
+  <!-- The console's login filter. It guards the console by default and guards this
+       webapp only once routerconsole.auth.webapps is set in router.config, so the
+       declaration is what makes that a config change rather than a redeploy. The
+       session cookie is already shared across these webapps (see the note above),
+       and no war carries its own copy of the filter classes, so a console session
+       is accepted here the moment it is required. publicPaths are this webapp's own
+       static files, which stay readable without a login. -->
+  <filter>
+    <filter-name>AuthFilter</filter-name>
+    <filter-class>net.i2p.servlet.filters.AuthFilter</filter-class>
+    <init-param>
+      <param-name>publicPaths</param-name>
+      <param-value>/js/, /svg/</param-value>
+    </init-param>
+  </filter>
+
   <filter>
     <filter-name>XSSFilter</filter-name>
     <filter-class>net.i2p.servlet.filters.XSSFilter</filter-class>
@@ -26,12 +42,19 @@
        record version and not a CSRF token, so nothing here refused a cross-origin
        POST: a page on another origin could delete, add or import entries with the
        operator's session. The rule is the shared OriginCheck, the one I2PSnark and
-       SusiMail apply in their own doPost. First in the chain so a refused POST
-       never builds the XSS request wrapper it will not use. -->
+       SusiMail apply in their own doPost. First in the chain after the login
+       filter, so a refused POST never builds the XSS request wrapper it will not
+       use, and an unauthenticated POST is turned into a login before it is turned
+       into a refusal. -->
   <filter>
     <filter-name>OriginFilter</filter-name>
     <filter-class>net.i2p.servlet.filters.OriginFilter</filter-class>
   </filter>
+
+  <filter-mapping>
+    <filter-name>AuthFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
 
   <filter-mapping>
     <filter-name>OriginFilter</filter-name>

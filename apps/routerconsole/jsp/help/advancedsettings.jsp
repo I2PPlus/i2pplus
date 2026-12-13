@@ -44,6 +44,9 @@
 <tr class=config><th>routerconsole.allowUntrustedPlugins={true|false}</th></tr>
 <tr><td><%=intl._t("Plugins signed with the cryptographic key of the developer are the recommended format, but if you wish to install unsigned plugins (.zip) you can set this to true. Note that you may still encounter issues attempting to install an unsigned plugin if the developer has included additional checks in the plugin build process.")%></td></tr>
 
+<tr class=config><th>routerconsole.auth.webapps={true|false} <span class=plus>I2P+</span></th></tr>
+<tr><td><%=intl._t("When set to true, the console login also guards the other webapps served on the console port: I2PSnark, the addressbook, webmail and the graph images. Those webapps already share the console session cookie, so one login covers them. A router with no console password is unaffected until a password is set or <code>routerconsole.enforceLogin</code> is enabled. [Disabled by default]")%></td></tr>
+
 <tr class=config><th>routerconsole.browser={/path/to/browser}</th></tr>
 <tr><td><%=intl._t("This setting allows the manual selection of the browser which I2P will launch on startup (if the console is <a href=/configservice#browseronstart>configured</a> to launch a browser on startup), overriding the OS default browser. For more information, see the <a href=#alternative_browser>FAQ entry</a> above.")%></td></tr>
 
