@@ -25,6 +25,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.app.ClientApp;
 import net.i2p.app.ClientAppState;
 import net.i2p.data.DataHelper;
+import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateStat;
@@ -597,16 +598,41 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @param registered {@link GraphListener#isRegistered} - the Rate still points at the listener
      * @param lastUpdateSuccess wall-clock ms of the last successful write, or 0 if none
      * @param now current wall-clock ms
-     * @param startedMs wall-clock ms when graphing began
+     * @param ageOriginMs wall-clock ms the listener's age is measured from - see
+     *                    {@link #listenerAgeOriginMs(long, long)}
      * @param ratePeriod the rate's period in ms
      * @return {@link StaleCause#OK} when there is nothing to report, otherwise the cause
      * @see #classifyStaleness(boolean, boolean, long, long, long, long, boolean)
      * @since 0.9.71+
      */
     static StaleCause classifyStaleness(boolean detached, boolean registered, long lastUpdateSuccess,
-                                        long now, long startedMs, long ratePeriod) {
-        return classifyStaleness(detached, registered, lastUpdateSuccess, now, startedMs,
-                                 ratePeriod, false);
+                                        long now, long ageOriginMs, long ratePeriod) {
+        return classifyStaleness(detached, registered, lastUpdateSuccess, now, ageOriginMs,
+                                 ratePeriod, false, 0L);
+    }
+
+    /**
+     * <p>Decide whether a listener is stalled, and why, with the coalesce sweep's state
+     * supplied.
+     *
+     * @param detached {@link GraphListener#isDetached} - the RRD is closed
+     * @param registered {@link GraphListener#isRegistered} - the Rate still points at the listener
+     * @param lastUpdateSuccess wall-clock ms of the last successful write, or 0 if none
+     * @param now current wall-clock ms
+     * @param ageOriginMs wall-clock ms the listener's age is measured from - see
+     *                    {@link #listenerAgeOriginMs(long, long)}
+     * @param ratePeriod the rate's period in ms
+     * @param coalesceStalled true when the coalesce sweep has not run recently enough to
+     * have fed these rates; see {@link net.i2p.stat.StatManager#getCoalesceSweepAgeMs(long)}
+     * @return {@link StaleCause#OK} when there is nothing to report, otherwise the cause
+     * @see #classifyStaleness(boolean, boolean, long, long, long, long, boolean, long)
+     * @since 0.9.71+
+     */
+    static StaleCause classifyStaleness(boolean detached, boolean registered, long lastUpdateSuccess,
+                                        long now, long ageOriginMs, long ratePeriod,
+                                        boolean coalesceStalled) {
+        return classifyStaleness(detached, registered, lastUpdateSuccess, now, ageOriginMs,
+                                 ratePeriod, coalesceStalled, 0L);
     }
 
     /**
@@ -618,16 +644,20 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @param registered {@link GraphListener#isRegistered} - the Rate still points at the listener
      * @param lastUpdateSuccess wall-clock ms of the last successful write, or 0 if none
      * @param now current wall-clock ms
-     * @param startedMs wall-clock ms when graphing began
+     * @param ageOriginMs wall-clock ms the listener's age is measured from - see
+     *                    {@link #listenerAgeOriginMs(long, long)}
      * @param ratePeriod the rate's period in ms
      * @param coalesceStalled true when the coalesce sweep has not run recently enough to
      * have fed these rates; see {@link net.i2p.stat.StatManager#getCoalesceSweepAgeMs(long)}
+     * @param startupWindowEndMs wall-clock ms this listener's start-up window closes,
+     *                           from {@link #listenerStartupWindowEndMs(long, long)}, or 0 when there is
+     *                           no coalesce timer to wait for
      * @return {@link StaleCause#OK} when there is nothing to report, otherwise the cause
-     * @since 0.9.71+
+     * @since 0.9.72+
      */
     static StaleCause classifyStaleness(boolean detached, boolean registered, long lastUpdateSuccess,
-                                        long now, long startedMs, long ratePeriod,
-                                        boolean coalesceStalled) {
+                                        long now, long ageOriginMs, long ratePeriod,
+                                        boolean coalesceStalled, long startupWindowEndMs) {
         // A detached listener is rebuilt by reviveDetachedListeners() on this same tick, so
         // counting it here would report a fault that is already being handled.
         if (detached) {
@@ -646,9 +676,17 @@ public class GraphGenerator implements Runnable, ClientApp {
         if (coalesceStalled) {
             return StaleCause.COALESCE_STALLED;
         }
-        long lag = staleAge(now, startedMs, lastUpdateSuccess);
+        long lag = staleAge(now, ageOriginMs, lastUpdateSuccess);
         // Strictly greater: at exactly 2x the period the next sample is still merely due.
         if (lag <= 2 * Math.max(ratePeriod, MIN_STALENESS_PERIOD_MS)) {
+            return StaleCause.OK;
+        }
+        // Start-up gate. The sweep is what hands a rate to its listeners, so until the
+        // coalesce timer has had its whole grace to make its first pass, a listener that
+        // has written nothing has no evidence against it at all - the sweep-stall check
+        // above owns that window and names the one fault there is. A listener that has
+        // written proves a sweep ran, so this only ever holds for a never-written one.
+        if (lastUpdateSuccess == 0 && now < startupWindowEndMs) {
             return StaleCause.OK;
         }
         return lastUpdateSuccess > 0 ? StaleCause.WRITES_STOPPED : StaleCause.NEVER_WRITTEN;
@@ -658,13 +696,39 @@ public class GraphGenerator implements Runnable, ClientApp {
      * <p>Age of a listener's data path, measured from whichever origin exists.
      *
      * @param now current wall-clock ms
-     * @param startedMs wall-clock ms when graphing began
+     * @param ageOriginMs wall-clock ms the age starts from, from
+     *                    {@link #listenerAgeOriginMs(long, long)}
      * @param lastUpdateSuccess wall-clock ms of the last successful write, or 0 if none
-     * @return ms since the last write, or ms since graphing began when nothing was ever written
+     * @return ms since the last write, or ms since the earliest a write could have
+     *         happened when nothing was ever written
      * @since 0.9.71+
      */
-    static long staleAge(long now, long startedMs, long lastUpdateSuccess) {
-        return lastUpdateSuccess > 0 ? now - lastUpdateSuccess : Math.max(0, now - startedMs);
+    static long staleAge(long now, long ageOriginMs, long lastUpdateSuccess) {
+        return lastUpdateSuccess > 0 ? now - lastUpdateSuccess : Math.max(0, now - ageOriginMs);
+    }
+
+    /**
+     * <p>The moment a listener's age starts being counted from.
+     * <p>A listener cannot write before the coalesce sweep has run once - the sweep is
+     * what hands every rate to its listeners - and the sweep is armed partway through
+     * router start-up, its first pass one coalesce interval later. Measuring a
+     * never-written listener from the moment it attached therefore charged it for time
+     * in which no write was possible: on a normal boot the sweep lands two minutes or
+     * more after graphing begins, past the two-period threshold, and every listener in
+     * the table was reported as never writing on every start.
+     * <p>The floor is the moment the timer was armed, the same origin the sweep-stall
+     * check and the start-up window {@link #listenerStartupWindowEndMs(long, long)} use,
+     * so a listener's own age can never outrank the sweep it depends on and be reported
+     * as a per-listener fault first.
+     *
+     * @param attachedMs wall-clock ms the listener attached
+     * @param scheduledMs wall-clock ms the coalesce timer was scheduled, or 0 if it
+     *                    never was, as in a console running without a router
+     * @return the moment to measure a never-written listener's age from
+     * @since 0.9.72+
+     */
+    static long listenerAgeOriginMs(long attachedMs, long scheduledMs) {
+        return scheduledMs > 0 ? Math.max(attachedMs, scheduledMs) : attachedMs;
     }
 
     /**
@@ -778,16 +842,22 @@ public class GraphGenerator implements Runnable, ClientApp {
         // together and no per-listener evidence can tell that apart from N simultaneous
         // faults. This watchdog runs on its own scheduler, so it still reports while the
         // timer it is watching is wedged.
-        boolean sweepStalled = isCoalesceStalled(now);
+        long scheduledMs = coalesceScheduledAtMs();
+        long sweepAnchorMs = coalesceAnchorMs(scheduledMs, _startedMs);
+        boolean sweepStalled = isCoalesceStalled(now, sweepAnchorMs);
         for (GraphListener lsnr : _listeners) {
             long lastOk = lsnr.getLastUpdateSuccess();
             // A listener's own attach time is its age origin, not the graphing session's:
             // a listener created seconds ago has had no chance to write yet, and charging
-            // it the age of the whole session flags every rebuild as a stall.
+            // it the age of the whole session flags every rebuild as a stall. And no
+            // listener can write before the coalesce timer was even armed, so a fresh
+            // boot's listeners are measured from that, not from when they attached.
             long attached = lsnr.getAttachedMs() > 0 ? lsnr.getAttachedMs() : _startedMs;
+            long ageOrigin = listenerAgeOriginMs(attached, scheduledMs);
+            long windowEnd = listenerStartupWindowEndMs(scheduledMs, ageOrigin);
             StaleCause cause = classifyStaleness(lsnr.isDetached(), lsnr.isRegistered(), lastOk,
-                                                 now, attached, lsnr.getRate().getPeriod(),
-                                                 sweepStalled);
+                                                 now, ageOrigin, lsnr.getRate().getPeriod(),
+                                                 sweepStalled, windowEnd);
             if (cause == StaleCause.OK) {
                 continue;
             }
@@ -814,7 +884,7 @@ public class GraphGenerator implements Runnable, ClientApp {
                     tally = writesStopped;
                     break;
             }
-            tally.record(staleAge(now, attached, lastOk), lastOk > 0,
+            tally.record(staleAge(now, ageOrigin, lastOk), lastOk > 0,
                          GraphListener.statName(lsnr.getName()));
         }
         int stalled = neverWritten.count() + unregistered.count() + writesStopped.count()
@@ -856,7 +926,8 @@ public class GraphGenerator implements Runnable, ClientApp {
             // has to infer the mechanism; this line states it and points at the timer.
             if (coalesceStalled.count() > 0) {
                 if (_log.shouldError())
-                    _log.error("Stat coalesce sweep has not completed for " + coalesceSweepAbsence(now) +
+                    _log.error("Stat coalesce sweep has not completed for " +
+                               coalesceSweepAbsence(now, sweepAnchorMs) +
                                " -> No rate is coalesced" +
                                "\n* Every listener starves, check the router coalesce timer " +
                                "(SimpleTimer2), not a listener");
@@ -882,7 +953,10 @@ public class GraphGenerator implements Runnable, ClientApp {
     /**
      * <p>Grace period before a coalesce sweep that has never run counts as a stall.
      * <p>One coalesce interval ({@code Router.COALESCE_TIME}, 50s) plus one shortest
-     * rate period, rounded up to two staleness periods.
+     * rate period, rounded up to two staleness periods. Measured from the moment the
+     * first pass was due - see {@link #coalesceAnchorMs(long, long)} - so the first
+     * sweep gets the interval it was scheduled with on top of the grace, and every
+     * later sweep gets the grace from the pass that should have run.
      *
      * @since 0.9.71+
      */
@@ -901,32 +975,69 @@ public class GraphGenerator implements Runnable, ClientApp {
      *
      * @param everSwept whether any sweep has completed since graphing began
      * @param sweepAgeMs ms since the last completed sweep, or -1 if none ever has
-     * @param startedMs wall-clock ms when graphing began
+     * @param dueMs wall-clock ms when a sweep first became due, from
+     *              {@link #coalesceAnchorMs(long, long)}
      * @param now current wall-clock ms
      * @return true only once a sweep should have come round and has not
      * @since 0.9.71+
      */
     static boolean isCoalesceStalledNow(boolean everSwept, long sweepAgeMs,
-                                        long startedMs, long now) {
+                                        long dueMs, long now) {
         if (!everSwept) {
-            return now - startedMs > COALESCE_STALL_GRACE_MS;
+            return now - dueMs > COALESCE_STALL_GRACE_MS;
         }
         return isCoalesceSweepStalled(sweepAgeMs);
+    }
+
+    /**
+     * <p>The moment the first coalesce sweep became due.
+     * <p>The coalesce timer is registered partway through router start-up - after the
+     * time sync and the netdb load - and its first pass is one full coalesce interval
+     * ({@code Router.COALESCE_TIME}, 50s) later, so the first sweep can land two
+     * minutes or more after the graphing watchdog starts watching. Judging a sweep that
+     * has never run against the watchdog's own clock called that a stalled timer on
+     * every boot; against the schedule it is what it looks like, a sweep that has not
+     * come round yet. Every coalesce deadline in this class - the sweep-stall check and
+     * each listener's start-up window - is measured from here, so they cannot disagree
+     * about who is at fault.
+     *
+     * @param scheduledMs wall-clock ms the coalesce timer was scheduled, or 0 if it
+     *                    never was, as in a console running without a router
+     * @param startedMs wall-clock ms graphing began
+     * @return wall-clock ms the first pass was due, or {@code startedMs} when no timer
+     *         was ever armed
+     * @since 0.9.72+
+     */
+    static long coalesceAnchorMs(long scheduledMs, long startedMs) {
+        return scheduledMs > 0 ? scheduledMs + Router.COALESCE_TIME : startedMs;
+    }
+
+    /**
+     * <p>When the router armed the shared coalesce timer.
+     *
+     * @return wall-clock ms of the scheduling, or 0 if there is no coalesce timer -
+     *         a console running without a router, or one older than the report
+     */
+    private long coalesceScheduledAtMs() {
+        StatManager sm = _context.statManager();
+        return sm == null ? 0 : sm.getCoalesceScheduledAtMs();
     }
 
     /**
      * <p>Whether the coalesce sweep is currently stalled, per {@link #isCoalesceStalledNow}.
      *
      * @param now the current time in ms since the epoch
+     * @param sweepAnchorMs wall-clock ms a sweep first became due, from
+     *                      {@link #coalesceAnchorMs(long, long)}
      * @return true only once a sweep should have come round and has not
      */
-    private boolean isCoalesceStalled(long now) {
+    private boolean isCoalesceStalled(long now, long sweepAnchorMs) {
         StatManager sm = _context.statManager();
         if (sm == null) {
             return false;
         }
         return isCoalesceStalledNow(sm.hasCoalesced(), sm.getCoalesceSweepAgeMs(now),
-                                    _startedMs, now);
+                                    sweepAnchorMs, now);
     }
 
     /**
@@ -934,17 +1045,18 @@ public class GraphGenerator implements Runnable, ClientApp {
      * <p>Always a real, non-negative figure: the caller only reaches this once the
      * absence has already exceeded the normal cadence, so any sentinel would be
      * meaningless noise in an operator-facing line. A sweep that has never run has no
-     * age to quote, so the age of the graphing window is reported in its place and
+     * age to quote, so the time since it first became due is reported in its place and
      * labelled as such - a lower bound on the absence, and never the {@code -1} the
      * accessor uses to mean "none ever".
      *
      * @param now current wall-clock ms
+     * @param sweepAnchorMs wall-clock ms a sweep first became due
      * @return a human-readable duration that always starts with a non-negative number
      */
-    private String coalesceSweepAbsence(long now) {
+    private String coalesceSweepAbsence(long now, long sweepAnchorMs) {
         StatManager sm = _context.statManager();
         long age = sm == null ? -1 : sm.getCoalesceSweepAgeMs(now);
-        return formatCoalesceSweepAbsence(age, _startedMs, now);
+        return formatCoalesceSweepAbsence(age, sweepAnchorMs, now);
     }
 
     /**
@@ -953,20 +1065,45 @@ public class GraphGenerator implements Runnable, ClientApp {
      * prevent: the accessor reports an unknown age as {@code -1}, and an earlier
      * version interpolated that straight into the operator-facing ERROR, producing
      * the nonsensical {@code "has not completed for -1s"}. A negative duration is not
-     * a duration. The unknown case is now reported as the age of the graphing window
-     * and labelled, which is a real lower bound on the absence.
+     * a duration. The unknown case is now reported as the time since the sweep first
+     * became due and labelled, which is a real lower bound on the absence.
      *
      * @param sweepAgeMs ms since the last completed sweep, or negative if none ever has
-     * @param startedMs wall-clock ms when graphing began
+     * @param sweepAnchorMs wall-clock ms a sweep first became due, from
+     *                      {@link #coalesceAnchorMs(long, long)}
      * @param now current wall-clock ms
      * @return a duration that always begins with a non-negative number of seconds
      * @since 0.9.71+
      */
-    static String formatCoalesceSweepAbsence(long sweepAgeMs, long startedMs, long now) {
+    static String formatCoalesceSweepAbsence(long sweepAgeMs, long sweepAnchorMs, long now) {
         if (sweepAgeMs > 0) {
             return (sweepAgeMs / 1000L) + "s";
         }
-        return (Math.max(0L, now - startedMs) / 1000L) + "s (none has ever run)";
+        return (Math.max(0L, now - sweepAnchorMs) / 1000L) + "s (none has ever run)";
+    }
+
+    /**
+     * <p>When the start-up window for one listener closes.
+     * <p>The listener cannot be at fault before either of two deadlines: the sweep it
+     * depends on must have had its whole grace from the moment its first pass was due,
+     * and the listener must have had the two periods its own threshold allows.
+     * Whichever comes later is when a report about that listener means anything -
+     * before it, an empty RRD is a schedule, not a fault, which on a normal boot is
+     * exactly the first minutes the watchdog has been running.
+     *
+     * @param scheduledMs wall-clock ms the coalesce timer was scheduled, or 0 if it
+     *                    never was, as in a console running without a router
+     * @param ageOriginMs wall-clock ms the listener's age is measured from, from
+     *                    {@link #listenerAgeOriginMs(long, long)}
+     * @return wall-clock ms the window closes for this listener
+     * @since 0.9.72+
+     */
+    static long listenerStartupWindowEndMs(long scheduledMs, long ageOriginMs) {
+        long own = ageOriginMs + 2 * MIN_STALENESS_PERIOD_MS;
+        if (scheduledMs <= 0) {
+            return own;
+        }
+        return Math.max(own, scheduledMs + Router.COALESCE_TIME + COALESCE_STALL_GRACE_MS);
     }
 
     /**
