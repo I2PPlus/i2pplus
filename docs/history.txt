@@ -1,36 +1,76 @@
+2026-12-12 dr|z3d
+  * Router:
+    - Name each pinned Tuner parameter on its own line with the bound it sits
+      on; hold a move that retraces the last one - 30% of 1,989 writes in 2h08m
+    - Count the windows the build reply budget is cut off by its ceiling (23s
+      held against 19-69s replies), tally SSU2 TERMINATION blocks by reason
+    - Accept a path response that answers the challenge we superseded, and
+      throttle the row for one that answers none - 4,954 rows in 12.5 minutes
+    - Register the UDP and new-session counters that were written blind, split
+      the PQ decrypt failures by cause, shorten descriptions to fit the graphs
+    - One ban logger per router and one ban per source per window, and record
+      the marking once per exclusion - 9,701 of 31,723 ban rows repeated a hash
+    - Finish the SSU1 purge: drop the version arms, the v=1 address forms and
+      the prose that described them - the gates that reject SSU1 already held
+  * Streaming:
+    - Name the destination on every liveness-backstop row and key its throttle
+      per destination; count how long an unroutable connect runs - 12 a minute
+    - Tally the packets dropped after we closed the connection, by destination -
+      513,062 drops over 94 destinations in 6h22m printed one of them
+    - Say why a hostname lookup failed, not that the hostname is unknown - 191
+      rows named an address held in the addressbook, all of them at shutdown
+  * Core:
+    - Name the status line that ended a fetch attempt and count the attempt -
+      552 of 2,754 eepget failure rows read "Unknown reason" with no attempts
+  * Javadoc:
+    - Merge the detached javadoc blocks, document the members the cybergarage
+      banners hid, then delete the banners - 418 divider lines, 29 members
+  * Build:
+    - Name the build and test scratch roots in tools/scripts/build-paths.sh and
+      fail the suite when a test leaves router state in the tree
+  * Test:
+    - Give the mocked router contexts a log directory and pin only i2p.dir.base
+      for the router test JVM - 15 failures in four classes
+
 2026-12-11 dr|z3d
   * Javadoc:
-    - Fork the standard doclet under tools/javadoc, 166 files, driven by
-      javadoc-fork.py with 24 gate scripts beside it - the ant targets run the
-      fork, stock javadoc as fallback, with-source variants as archives
-    - Hold the fork to JDK 27 and have CI install that JDK beside the Java 8
-      build - the fork is written against a later release than the installer
-      targets, so a CI run on the build JDK silently built stock javadoc
-    - Ship the documentation's own stylesheets, scripts and artwork, and give
-      each console theme its javadoc palette - 8,307 lines
+    - Fork the standard doclet under tools/javadoc, 166 files, with 24 gate
+      scripts beside it, stock javadoc as fallback, with-source as archives
+    - Hold the fork to JDK 27 in CI beside the Java 8 build, and ship the
+      docs' own stylesheets and scripts - 8,307 lines
+    - Open every javadoc description with <p>, vendored trees included, so the
+      first paragraph is a <p> element with the same block margins as the rest -
+      63,514 descriptions in 3,476 files, doclint counts unchanged
   * Build:
     - Add the gradle javadoc tasks in the nine ant sections they mirror, and
-      gradle updaters that carry the console javadocs - 196 lines, 18 more
+      gradle updaters carrying the console javadocs - 196 lines
+    - Drop the javadoc links for the jetty and i2p doc sites that stopped
+      serving those docs - 1,007 links went to a redirect stub
+    - Gate the offline javadoc link lists against build.properties and the
+      build files - 376 entries checked, 4 of 5 lists were stale
   * Router:
     - Let a demand signal outrank an idle-thread reclaim, and reclaim only
-      after two idle samples - six thread pools sat at their floor of 2 on a
-      24-core box at 1-2% CPU, on a queue occupancy read between two items
-    - Hold build demand at its default while builds time out, and claim one
-      pre-emergency burst per pool pass - spare buffer and untested cap at 8
-      against a default of 2, with 40.5% of builds timing out
+      after two idle samples - six pools at their floor of 2 at 1-2% CPU
+    - Hold build demand at its default while builds time out, and read build
+      health from the longest closed window - buffer and cap at 8, default 2
     - Relax client cooldowns below half target, cap them at half the fast
       peer tier, and count an expired build as the timeout it is - 3,012
       no-first-hop rows in 2h from one pool, tunnel.buildTimeout at zero
     - Return a blind param to its default at a range bound, stop counting a
-      param parked on its own default as pinned, and count one whose moves
-      never move its signal - 91 of 131 at a bound, the row unable to say
-      which bands were too narrow
+      param on its own default as pinned, tally fast-cycle pins - 91 of 131
+    - Cap a transit next-hop lookup to the reply budget it serves, and size
+      the search fan-out cap where it binds - 8,000ms lookup, 5,331ms budget
+    - Tune exploratory breadth against the peer tier it feeds, and keep the
+      test period and retest delay pairs ordered - breadth 1 of 1-6
+    - Create the counters written without being registered, name the CPU
+      stages by the threads they sample, widen the RTO and SYN bands, and
+      give blind reads their windows - five stats, five stages, one window
   * Streaming:
-    - Grow the receive workers once a shard queue holds two entries, not when
-      it fills - the backlog stat that drives the count fires after the damage
+    - Grow the receive workers on a two-entry shard queue, and give the loss
+      ratio's denominator the tuner's 5-minute window, one side pinned at NaN
   * Console:
     - Measure a tuned value against the default its band can hold - the tuning
-      page showed -6,677ms on a backoff pinned at a ceiling it had itself tuned
+      page showed -6,677ms on a backoff at a self-chosen ceiling
 
 2026-12-10 dr|z3d
   * Installer:
