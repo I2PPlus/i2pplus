@@ -32,13 +32,31 @@ import static org.mockito.Mockito.when;
  */
 public class StatManagerCoalesceHeartbeatTest {
 
+    /** <p>Fixed clock value every case starts from, so ages are exact. */
     private static final long T0 = 1_700_000_000_000L;
 
+    /** <p>Mocked context handed to the manager, with a scratch config dir. */
     private I2PAppContext _ctx;
+    /** <p>Mocked clock, stubbed to {@link #T0} until a case moves it. */
     private Clock _clock;
+    /** <p>The manager whose sweep heartbeat is under test. */
     private StatManager _sm;
+    /** <p>Scratch dir removed by {@link #tearDown()}. */
     private File _tmpDir;
 
+    /**
+     * <p>Runs the cases. A {@link StatManager} needs only a context, so no router is
+     * involved.
+     */
+    public StatManagerCoalesceHeartbeatTest() {
+    }
+
+    /**
+     * <p>Builds a manager over a mocked context whose clock reads {@link #T0} and whose
+     * config dir is a scratch directory.
+     *
+     * @throws IOException if the scratch directory cannot be created
+     */
     @Before
     public void setUp() throws IOException {
         _tmpDir = new File(System.getProperty("java.io.tmpdir"), "i2p-coalesce-hb-" + System.nanoTime());
@@ -58,6 +76,7 @@ public class StatManagerCoalesceHeartbeatTest {
         _sm = new StatManager(_ctx);
     }
 
+    /** <p>Removes the scratch config dir and everything written into it. */
     @After
     public void tearDown() {
         File[] files = _tmpDir.listFiles();
@@ -68,6 +87,7 @@ public class StatManagerCoalesceHeartbeatTest {
         _tmpDir.delete();
     }
 
+    /** <p>Before any sweep, the age is the "none ever" sentinel, not a fresh zero. */
     @Test
     public void beforeAnySweepTheAgeIsUnknown() {
         assertFalse(_sm.hasCoalesced());
@@ -75,11 +95,39 @@ public class StatManagerCoalesceHeartbeatTest {
                      -1L, _sm.getCoalesceSweepAgeMs(T0));
     }
 
+    /** <p>A sweep that never ran records no failure - nothing was asked to coalesce. */
     @Test
     public void noFailuresBeforeAnySweep() {
         assertEquals(0L, _sm.getCoalesceFailures());
     }
 
+    /**
+     * <p>The schedule anchor is the only honest origin for a sweep that has never run,
+     * and there is none before the router arms the coalesce timer.
+     */
+    @Test
+    public void noScheduleIsKnownBeforeTheTimerIsArmed() {
+        assertEquals("a console without a router has no coalesce timer",
+                     0L, _sm.getCoalesceScheduledAtMs());
+    }
+
+    /**
+     * <p>The anchor is wall-clock, deliberately: the mocked context clock here reads a
+     * fixed {@code T0}, so a context-clock anchor would be a constant unrelated to when
+     * the watchdog started, and a time-sync jump between arming the timer and reading
+     * the anchor would move the deadline under a running watchdog.
+     */
+    @Test
+    public void theScheduleAnchorIsWallClock() {
+        long before = System.currentTimeMillis();
+        _sm.coalesceTimerScheduled();
+        long after = System.currentTimeMillis();
+        long at = _sm.getCoalesceScheduledAtMs();
+        assertTrue("the anchor must be the moment of scheduling, not the context clock",
+                   at >= before && at <= after);
+    }
+
+    /** <p>An empty stats table still publishes a heartbeat - the sweep ran regardless. */
     @Test
     public void anEmptyTableStillPublishesAHeartbeatOnSweep() {
         _sm.coalesceStats();
@@ -88,6 +136,7 @@ public class StatManagerCoalesceHeartbeatTest {
         assertEquals(0L, _sm.getCoalesceSweepAgeMs(T0));
     }
 
+    /** <p>Every completed sweep counts, so "never ran" stays distinguishable from "stopped". */
     @Test
     public void sweepCountAccumulates() {
         _sm.coalesceStats();
@@ -97,6 +146,7 @@ public class StatManagerCoalesceHeartbeatTest {
         assertEquals(0L, _sm.getCoalesceSweepAgeMs(T0));
     }
 
+    /** <p>The age is the clock's age, not a counter, so it grows as time passes. */
     @Test
     public void ageGrowsWithTheClock() {
         _sm.coalesceStats();
@@ -112,6 +162,7 @@ public class StatManagerCoalesceHeartbeatTest {
         assertEquals(0L, _sm.getCoalesceSweepAgeMs(T0 - 5_000L));
     }
 
+    /** <p>The flag never resets: a later wedge must not be able to claim "never ran". */
     @Test
     public void hasCoalescedStaysTrueOnceSeen() {
         assertFalse(_sm.hasCoalesced());
@@ -123,6 +174,10 @@ public class StatManagerCoalesceHeartbeatTest {
         assertTrue(_sm.hasCoalesced());
     }
 
+    /**
+     * <p>Even with failures recorded, later sweeps must still publish a heartbeat, or
+     * the watchdog would report a false wedge.
+     */
     @Test
     public void isolatingFailuresDoesNotStopTheHeartbeat() {
         // The point of the isolation: even with failures recorded, later sweeps must

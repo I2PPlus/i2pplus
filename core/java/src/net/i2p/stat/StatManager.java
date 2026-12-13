@@ -83,6 +83,19 @@ public class StatManager {
     private final AtomicLong _coalesceSweeps = new AtomicLong();
 
     /**
+     * <p>Clock value of the moment the shared coalesce timer was scheduled, or 0 if
+     * it never has been.
+     * <p>The sweep heartbeat above cannot tell a dead timer from one that has not
+     * come round yet: the timer is scheduled partway through router start-up, after
+     * the time sync and the netdb load, and its first pass is a full period later -
+     * minutes after anything that watches stats has started watching. A watchdog
+     * that measures a never-run sweep from its own start therefore blames the timer
+     * for a sweep that was merely still due. This is the moment the first sweep
+     * became due, which is what such a watchdog has to measure against.
+     */
+    private volatile long _coalesceScheduledAt;
+
+    /**
      * <p>Log one coalesce-failure line per this many failures. The first is always
      * logged; after that a stat failing every cycle would otherwise emit one ERROR
      * per coalesce period for the life of the router.
@@ -484,6 +497,32 @@ public class StatManager {
      */
     public boolean hasCoalesced() {
         return _coalesceSweeps.get() > 0;
+    }
+
+    /**
+     * <p>Record that the shared coalesce timer has been scheduled.
+     * <p>Call this once, where the periodic event is registered. The timer's first
+     * pass is one coalesce period later, so this is the moment a sweep first became
+     * due - the only honest anchor for judging a sweep that has never run.
+     * <p>Wall-clock, not the context clock: the sweep was armed on a wall-clock
+     * timer, and an observer comparing this with its own start must not have a
+     * time-sync adjustment land between the two readings.
+     *
+     * @since 0.9.72+
+     */
+    public void coalesceTimerScheduled() {
+        _coalesceScheduledAt = System.currentTimeMillis();
+    }
+
+    /**
+     * <p>When the shared coalesce timer was scheduled.
+     *
+     * @return wall-clock ms of the scheduling, or 0 if no coalesce timer was ever
+     *         scheduled, as in a console running without a router
+     * @since 0.9.72+
+     */
+    public long getCoalesceScheduledAtMs() {
+        return _coalesceScheduledAt;
     }
 
     /**
