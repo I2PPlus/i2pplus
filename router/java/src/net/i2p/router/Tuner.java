@@ -16735,9 +16735,27 @@ protected int computeTarget(double observed) {
         if (blockedAny && !cpuPressure)
             return Math.min(max, current + Math.max(current / 8, 1));
 
-        // Idle pool with minimal queue and handlers not blocking -> shrink
-        if (queueDepth < 5 && !blockedAny && current > min)
-            return Math.max(min, current - 1);
+        // Idle pool with minimal queue and handlers not blocking -> reclaim threads.
+        // The step is proportional, like every growth branch above it. It used to be a
+        // fixed -1, which made the two halves of the policy asymmetric by three
+        // orders of magnitude: a saturation spike doubles the pool every pass
+        // (current/2), so the live pool reached 2,048 in about five passes and then
+        // took 1,951 passes - 8h15m of one thread every 15s - to get back to the 96
+        // default, writing a Tuner row each time, while its queue stayed empty.
+        // One eighth matches the smallest growth step, so a reclaim can never outrun
+        // the slowest way back up, and a pool that re-grows after reclaiming too far
+        // does so in a quarter of the passes it took to reclaim.
+        // Never reclaim below twice what the pool has busy right now: an empty queue
+        // this instant says nothing about the handlers still running, and a pool
+        // reclaimed under its own active count re-grows on the next pass and trades
+        // places with the growth branch.
+        if (queueDepth < 5 && !blockedAny && current > min) {
+            int busyFloor = Double.isNaN(active) ? min : Math.max(min, (int) (active * 2));
+            int target = Math.max(busyFloor, current - Math.max(1, current / 8));
+            // A busy floor above the pool is not a reason to grow it here - this is
+            // the reclaim branch, and the growth branches above already cover load.
+            return Math.max(min, Math.min(current, target));
+        }
 
         return current;
     }

@@ -1073,17 +1073,88 @@ public class TunerTest {
     }
 
     /**
-     * <p>Idle pool (tiny queue, fast handlers) shrinks back toward the floor.
+     * <p>Idle pool (tiny queue, nothing busy, fast handlers) reclaims toward the floor.
+     * A small pool gives up one thread: the proportional step is a floor of one.
      */
     @Test
     public void testServerHandlerShrinksWhenIdle() {
         assertEquals(7,
                      Tuner.computeServerHandlerThreads(8, SH_MIN, SH_MAX,
                                                        1,         // queueDepth tiny
-                                                       300,       // active unreached (idle)
+                                                       1,         // nothing busy
                                                        1,         // blockingTime fast
                                                        10,
                                                        Double.NaN));
+    }
+
+    /**
+     * <p>A pool the size the live router reached - 2,048 against a 96 default, walked
+     * there by a saturation spike that doubles per pass - reclaims an eighth of itself
+     * per pass, not one thread. The fixed -1 step made the reclaim 1,951 passes (8h15m
+     * of a Tuner row every 15s) against the five passes that grew it.
+     */
+    @Test
+    public void testServerHandlerReclaimsALargePoolProportionally() {
+        assertEquals(2048 - 2048 / 8,
+                     Tuner.computeServerHandlerThreads(2048, 96, 4096,
+                                                       0,          // queue empty
+                                                       0,          // nothing busy
+                                                       1,          // handlers fast
+                                                       10,
+                                                       Double.NaN));
+    }
+
+    /**
+     * <p>An empty queue this instant says nothing about the handlers still running.
+     * A pool with 1,500 of its 2,048 threads busy is not reclaiming, however quiet the
+     * queue looks, and a pool reclaimed under its own active count re-grows on the next
+     * pass and trades places with the growth branch.
+     */
+    @Test
+    public void testServerHandlerNeverReclaimsUnderTwiceItsActiveCount() {
+        assertEquals(2048,
+                     Tuner.computeServerHandlerThreads(2048, 96, 4096,
+                                                       0,          // queue empty right now
+                                                       1500,       // three quarters busy
+                                                       1,
+                                                       10,
+                                                       Double.NaN));
+        // Just under half busy: the reclaim runs, but stops at twice the active count
+        // rather than at the proportional step's target.
+        assertEquals(2000,
+                     Tuner.computeServerHandlerThreads(2048, 96, 4096,
+                                                       0, 1000, 1, 10, Double.NaN));
+    }
+
+    /**
+     * <p>The proportional step still stops at the floor - it does not walk past the
+     * minimum the caller set.
+     */
+    @Test
+    public void testServerHandlerReclaimStopsAtTheFloor() {
+        assertEquals(96,
+                     Tuner.computeServerHandlerThreads(100, 96, 4096,
+                                                       0, 0, 1, 10, Double.NaN));
+        assertEquals(96,
+                     Tuner.computeServerHandlerThreads(97, 96, 4096,
+                                                       0, 0, 1, 10, Double.NaN));
+    }
+
+    /**
+     * <p>The live decay, replayed: an idle 2,047-thread pool reaches the 96 default in
+     * tens of passes. With the fixed -1 step it took 1,951.
+     */
+    @Test
+    public void testServerHandlerReclaimConverges() {
+        int current = 2047;
+        int passes = 0;
+        while (current > 96 && passes < 200) {
+            current = Tuner.computeServerHandlerThreads(current, 96, 4096,
+                                                        0, 0, 1, 10, Double.NaN);
+            passes++;
+        }
+        assertEquals("reclaimed to the floor", 96, current);
+        assertTrue("took " + passes + " passes to reclaim", passes <= 40);
     }
 
     /**
