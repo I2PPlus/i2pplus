@@ -60,10 +60,15 @@ public class BanLogger {
     private AtomicInteger _banCount;
     /** <p>When this instance started recording. */
     private long _startTime;
-    /** <p>Lock for writing the log file. */
-    private final Object _writeLock = new Object();
-    /** <p>The single instance of the logger. */
-    private static BanLogger self;
+    /**
+     * <p>Lock for the log writer. Static, like the writer, the initialization flag
+     * and the singleton it guards - an instance lock let two BanLogger instances
+     * initialize at once, and left shutdown() locking a throwaway monitor whenever
+     * no instance had won the initialization yet.
+     */
+    private static final Object WRITE_LOCK = new Object();
+    /** <p>The single instance of the logger, published once its writer is open. */
+    private static volatile BanLogger self;
 
     /** <p>Directory holding the ban logs. */
     private static final String LOG_DIR = "sessionbans";
@@ -123,7 +128,7 @@ public class BanLogger {
     public void initialize(RouterContext context) {
         if (context == null) {return;}
         if (initialized) {return;}
-        synchronized (_writeLock) {
+        synchronized (WRITE_LOCK) {
             if (initialized) {return;}
             _context = context;
             _log = context.logManager().getLog(BanLogger.class);
@@ -360,7 +365,7 @@ public class BanLogger {
      * <p>Initialize the log file writer.
      */
     private void openWriter() {
-        synchronized (_writeLock) {
+        synchronized (WRITE_LOCK) {
             try {
                 writer = new PrintWriter(new OutputStreamWriter(new FileOutputStream(_logFile, true), StandardCharsets.UTF_8), true);
             } catch (IOException e) {
@@ -743,7 +748,7 @@ public class BanLogger {
                         String entry = String.format("%s | %s | %s | %s | %s | %s | %s | %s | %s",
                             ts, hash.toBase64(), ip, reason, dur,
                             caps, ver, getCountry(ip), getHost(ip));
-                        synchronized (_writeLock) {
+                        synchronized (WRITE_LOCK) {
                             if (writer != null) {
                                 writer.println(entry);
                                 writer.flush();
@@ -816,7 +821,7 @@ public class BanLogger {
                                      timestamp, hashStr, ip, reason, durationStr,
                                      capsStr, verStr, countryStr, hostStr);
 
-        synchronized (_writeLock) {
+        synchronized (WRITE_LOCK) {
             if (writer != null) {
                 writer.println(entry);
                 writer.flush();
@@ -904,7 +909,7 @@ public class BanLogger {
         if (writer == null && !initialized)
             return;
         PrintWriter writerToClose;
-        synchronized (self != null ? self._writeLock : new Object()) {
+        synchronized (WRITE_LOCK) {
             writerToClose = writer;
             writer = null;
         }
@@ -919,7 +924,7 @@ public class BanLogger {
      * <p>Flush the log writer.
      */
     public void flush() {
-        synchronized (_writeLock) {
+        synchronized (WRITE_LOCK) {
             if (writer != null) {
                 writer.flush();
             }
@@ -930,7 +935,7 @@ public class BanLogger {
      * <p>Close the log writer and archive if there are entries.
      */
     public void close() {
-        synchronized (_writeLock) {
+        synchronized (WRITE_LOCK) {
             if (writer != null) {
                 writer.close();
                 writer = null;
