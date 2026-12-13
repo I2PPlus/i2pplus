@@ -136,6 +136,24 @@ class WebPeer extends Peer implements EepGet.StatusListener {
     }
 
     /**
+     * <p>The index of the next file in a multi-file torrent, or -1 when the current
+     * file is the last one. Package-visible for tests: the write loop that walks a
+     * byte range across file boundaries used to advance the index with no bound at
+     * all, so a range ending exactly at a file boundary read past the end of the
+     * file list and threw from inside the loop, after part of the body was already
+     * on its way to the browser.
+     *
+     * @param filenum the file index in use now
+     * @param fileCount the number of files in the torrent
+     * @return the next index, or -1 when there is no next file
+     * @since 0.9.72+
+     */
+    static int nextFileIndex(int filenum, int fileCount) {
+        int next = filenum + 1;
+        return next < fileCount ? next : -1;
+    }
+
+    /**
      * <p>Runs the connection to the other peer. This method does not return until the connection is
      * terminated.
      *
@@ -268,8 +286,15 @@ class WebPeer extends Peer implements EepGet.StatusListener {
                             foff = toff - (filenum == 0 ? 0 : ends[filenum - 1]);
                             limit = ends[filenum] - toff;
                         } else {
-                            // next file
-                            filenum++;
+                            // next file — bounded the same way the first-file branch
+                            // bounds its own index: a request whose range ends exactly
+                            // at a file boundary would otherwise walk off the end of
+                            // the list and throw IndexOutOfBoundsException from inside
+                            // the write loop, after part of the body is already sent.
+                            filenum = nextFileIndex(filenum, lengths.size());
+                            if (filenum < 0) {
+                                throw new IllegalStateException(lastRequest.toString());
+                            }
                             foff = 0;
                             limit = lengths.get(filenum).longValue();
                         }
