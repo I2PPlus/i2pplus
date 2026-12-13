@@ -177,6 +177,41 @@ class BasicServlet extends HttpServlet {
     }
 
     /**
+     * <p>Whether a request path walks out of the directory it is served from.
+     * Only a path element that is exactly <code>.</code> or <code>..</code> is a
+     * direction; dots inside a name are part of the name. Torrent names are
+     * chosen by whoever made the torrent and routinely hold runs of dots —
+     * <code>Examples...2025</code> — so the substring test this replaces 404s
+     * every page and file of those torrents. Jetty normalizes literal and
+     * encoded dot segments before a request reaches a servlet, so what is left
+     * for this to catch is an encoded separator, <code>/name/..%2f</code>, which
+     * decodes to a <code>..</code> element.
+     *
+     * @param path the decoded path, null-safe
+     * @return true if any element of the path is <code>.</code> or <code>..</code>
+     * @since 0.9.72+
+     */
+    static boolean hasTraversalElement(String path) {
+        if (path == null) {
+            return false;
+        }
+        int len = path.length();
+        for (int i = 0; i < len; i++) {
+            int end = path.indexOf('/', i);
+            if (end < 0) {
+                end = len;
+            }
+            int elen = end - i;
+            if (path.charAt(i) == '.' &&
+                (elen == 1 || (elen == 2 && path.charAt(i + 1) == '.'))) {
+                return true;
+            }
+            i = end;
+        }
+        return false;
+    }
+
+    /**
      * <p>Resource to serve, mapping a path to a resource. The default implementation calls
      * HttpContext.getResource but derived servlets may provide their own mapping.
      *
@@ -185,7 +220,7 @@ class BasicServlet extends HttpServlet {
      */
     public File getResource(String pathInContext) {
         File r = null;
-        if (!pathInContext.contains("..") && !pathInContext.endsWith("/")) {
+        if (!hasTraversalElement(pathInContext) && !pathInContext.endsWith("/")) {
             File f;
             synchronized (this) {
                 if (_resourceBase == null) {

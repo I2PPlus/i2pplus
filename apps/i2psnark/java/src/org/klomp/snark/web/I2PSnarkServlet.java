@@ -388,7 +388,7 @@ public class I2PSnarkServlet extends BasicServlet {
     public File getResource(String pathInContext) {
         if (pathInContext == null || pathInContext.equals("/") || pathInContext.equals("/index.jsp") ||
             !pathInContext.startsWith("/") || pathInContext.isEmpty() || pathInContext.equals("/index.html") ||
-            pathInContext.startsWith(WARBASE) || pathInContext.contains("..")) {
+            pathInContext.startsWith(WARBASE) || hasTraversalElement(pathInContext)) {
             return super.getResource(pathInContext);
         }
 
