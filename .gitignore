@@ -309,6 +309,7 @@ tools/scripts/tests/*
 !tools/scripts/tests/checkappimagetool.sh
 !tools/scripts/tests/checkdockerconfig.sh
 !tools/scripts/tests/checkpackagelists.sh
+!tools/scripts/tests/checktestdeps.sh
 
 # ---------------------------------------------------------------------------
 # The downloaded analysis and scanning distributions

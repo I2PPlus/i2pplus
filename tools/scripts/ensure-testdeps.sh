@@ -13,11 +13,24 @@
 # the check every time, which costs a version comparison when the cache is good,
 # so a fresh clone works and a stale or partial cache cannot survive into a build.
 #
+# Two hosts serve every jar: Maven Central, then the Google Cloud Storage replica
+# of the same repository. Central rate-limits the shared egress IP a CI runner
+# comes from, and `curl -f` treats a 429 as fatal, so one limiter trip takes all
+# 13 jars down at once and the suite compiles nothing - which is what a green tree
+# looked like on 2026-12-14. Each host is retried on the transient codes before
+# the next host is tried, and a group's version.txt is written only when its jars
+# actually landed. MAVEN_TEST_MIRRORS (space-separated) and TEST_DEPS_DIR override
+# the hosts and the destination, which is how the self-test runs this offline.
+#
 # Usage: ensure-testdeps.sh [--force] [--check] [--quiet]
 #
 #   --force    refetch every group even when the cache looks good
 #   --check    report status without downloading
 #   --quiet    suppress per-file output
+#   --list     print one dependency per line, with every version variable
+#              expanded: group|groupPin|groupPath:artifact:version:cachedName.
+#              The pins are bash variables in this file, so anything that needs
+#              the list has to ask rather than re-read the source itself.
 
 set -euo pipefail
 
@@ -30,6 +43,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 FORCE=false
 CHECK_ONLY=false
 QUIET=false
+LIST=false
 
 case "${1:-}" in
   -h|--help)
@@ -39,10 +53,20 @@ case "${1:-}" in
   --force) FORCE=true ;;
   --check) CHECK_ONLY=true ;;
   --quiet) QUIET=true ;;
+  --list) LIST=true ;;
 esac
 
-MAVEN_CENTRAL="https://repo1.maven.org/maven2"
-TEST_DIR="${REPO_ROOT}/tools/test"
+# Mirrors, tried in order. Maven Central rate-limits the shared egress IP a CI
+# runner comes from, and `curl -f` treats a 429 as a hard failure, so one limiter
+# trip takes every artifact down at once: 13 download failures and a suite that
+# compiles nothing. The Google Cloud Storage bucket is a read replica of the same
+# repository, so the fallback serves the identical jar.
+# Override the list for a test or an offline mirror: MAVEN_TEST_MIRRORS is a
+# space-separated list, and TEST_DEPS_DIR moves where the jars land.
+MAVEN_MIRRORS_DEFAULT="https://repo1.maven.org/maven2 "
+MAVEN_MIRRORS_DEFAULT+="https://maven-central.storage-download.googleapis.com/maven2"
+read -r -a MAVEN_MIRRORS <<< "${MAVEN_TEST_MIRRORS:-$MAVEN_MIRRORS_DEFAULT}"
+TEST_DIR="${TEST_DEPS_DIR:-${REPO_ROOT}/tools/test}"
 
 # Version pins per group
 HAMCREST_VERSION="1.3"
@@ -74,6 +98,16 @@ DEPS=(
   "scala|${SCALA_VERSION}|org/scalatest:scalatest_2.12:3.0.1:scalatest.jar"
 )
 
+# The coordinates, with every version variable expanded. tools/scripts/tests/
+# checktestdeps.sh builds its HTTP fixture from this, so a pin bump cannot leave
+# a test asserting the old coordinates while the build asks for the new ones.
+if [ "$LIST" = true ]; then
+  for dep in "${DEPS[@]}"; do
+    echo "$dep"
+  done
+  exit 0
+fi
+
 # A jar counts as present only if it is a readable archive. curl -o leaves
 # whatever bytes it managed to write when a transfer dies, and ant silently
 # ignores a classpath entry it cannot read, so a truncated jar reads as a green
@@ -90,17 +124,35 @@ jar_ok() {
   fi
 }
 
+# curl's own retry covers the transient codes (408, 429, 500, 502, 503, 504) and a
+# refused connection, and --retry-delay keeps the retry off the same instant the
+# limiter tripped. The User-Agent is not decoration: a CDN in front of a mirror
+# 403s the bare curl default, and -f turns that 403 into a silent failure.
+CURL_ARGS=(-sfL --retry 3 --retry-delay 2 --retry-connrefused
+           --connect-timeout 15 --max-time 600
+           -A 'i2p.i2p ensure-testdeps.sh (https://geti2p.net)')
+
 download() {
   local group_path="$1" artifact="$2" version="$3" dest="$4"
-  local url="${MAVEN_CENTRAL}/${group_path}/${artifact}/${version}/${artifact}-${version}.jar"
-  local tmp="${dest}.part"
+  local tmp="${dest}.part" mirror url tried=""
   # Fetch aside and only then move it into place, so replacing a prior version
-  # can never leave a half-written jar where a usable one was.
-  if curl -sfL -o "$tmp" "$url" && jar_ok "$tmp"; then
-    mv -f "$tmp" "$dest"
-    return 0
-  fi
+  # can never leave a half-written jar where a usable one was. A jar is only
+  # accepted if it opens as an archive, so a mirror serving an error page under a
+  # 200 cannot land in the cache.
+  FETCH_HOST=""
+  for mirror in "${MAVEN_MIRRORS[@]}"; do
+    url="${mirror}/${group_path}/${artifact}/${version}/${artifact}-${version}.jar"
+    tried="${tried}${tried:+ }${url}"
+    if curl "${CURL_ARGS[@]}" -o "$tmp" "$url" && jar_ok "$tmp"; then
+      mv -f "$tmp" "$dest"
+      FETCH_HOST="$mirror"
+      return 0
+    fi
+  done
   rm -f "$tmp"
+  # Name what was tried: "FAIL: junit-4.13.2.jar" in a CI log says nothing about
+  # whether the host, the path or the pin is the problem.
+  echo "    tried: $tried" >&2
   return 1
 }
 
@@ -115,6 +167,8 @@ get_installed_version() {
 
 missing=0
 downloaded=0
+fallbacks=0
+fallback_host=""
 stale_groups=()
 
 # Check version files first
@@ -171,6 +225,7 @@ fi
 
 # Determine which groups need downloading
 declare -A needs_download
+declare -A group_failed
 for group in "${stale_groups[@]}"; do
   needs_download["$group"]=true
 done
@@ -205,17 +260,36 @@ for dep in "${DEPS[@]}"; do
   if [ "$QUIET" = false ]; then echo "  ${artifact}-${version}.jar"; fi
   if download "$group_path" "$artifact" "$version" "$dest"; then
     downloaded=$((downloaded + 1))
+    # One line when only a fallback host served a jar: a run that quietly
+    # succeeds from the mirror hides that the primary is rate limiting us, which
+    # is the difference between a transient hiccup and a pin to move.
+    if [ "$FETCH_HOST" != "${MAVEN_MIRRORS[0]}" ]; then
+      fallbacks=$((fallbacks + 1))
+      fallback_host="$FETCH_HOST"
+    fi
   else
     echo "  FAIL: ${artifact}-${version}.jar"
+    group_failed["$subdir"]=1
     missing=$((missing + 1))
   fi
 done
 
-# Update version.txt for downloaded groups
+# Update version.txt for the groups that really landed. Recording the pin for a
+# group whose jars are still missing makes the next run's version comparison read
+# "current", and only the archive probe can rescue it - on a host with no unzip
+# that probe is a two-byte magic check, which a truncated download passes.
 for group in "${!needs_download[@]}"; do
+  [ -n "${group_failed[$group]+x}" ] && continue
   version="${group_versions[$group]}"
   echo -n "$version" > "${TEST_DIR}/${group}/version.txt"
 done
+
+# Printed even under --quiet: this is a note about the host, not per-file chatter,
+# and run-tests.sh calls this script with --quiet.
+if [ "$fallbacks" -gt 0 ]; then
+  echo "note: $fallbacks artifact(s) came from $fallback_host -" \
+       "${MAVEN_MIRRORS[0]} served none of them"
+fi
 
 if [ "$missing" -gt 0 ]; then
   echo "---"

@@ -5012,6 +5012,7 @@
       <exec executable="tools/scripts/tests/checkscripts.sh" failonerror="false"/>
       <exec executable="tools/scripts/tests/checkdockerconfig.sh" failonerror="false"/>
       <exec executable="tools/scripts/tests/check-runtime-artifacts-test.sh" failonerror="false"/>
+      <exec executable="tools/scripts/tests/checktestdeps.sh" failonerror="false"/>
       <!-- The build files get the same treatment as the scripts: the checker
            self-probes first, so a rule that stopped checking exits 3 rather than
            reporting a clean tree. -->
