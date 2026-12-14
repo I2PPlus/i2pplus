@@ -3595,6 +3595,25 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: does a stream closed by the liveness backstop still owe the
+     * router a stall signal for tunnel rotation?
+     * <p>The goodput-floor watchdog publishes one when it declares a hard stall, and
+     * it arms only once the connection has had something acknowledged
+     * ({@link #shouldArmFloorCheck(long)}), so a stream that dies before its first
+     * ACK has never published one. Closing it without publishing leaves the router
+     * free to build the next stream to that destination on the same path that
+     * killed this one.
+     *
+     * @param reanchoredOn the hand-over recorded by {@link #markStalledForRotation()},
+     *                     or 0 if this connection never published one
+     * @return true to publish the signal as the connection is closed
+     * @since 0.9.72+
+     */
+    static boolean publishStallOnGiveUp(long reanchoredOn) {
+        return reanchoredOn == 0;
+    }
+
+    /**
      * <p>Pure predicate: has the oldest unacked packet been in flight beyond the
      * worst-case retransmit budget, measured from the anchor the caller supplies?
      * <p>The worst case is one transmission per RTO for the full per-packet
@@ -7809,6 +7828,19 @@ synchronized boolean checkRetransmitStall() {
             if (stuckLifetimeExceeded(stallBudget, now, anchor)) {
                 if (sendStallIsFatal(stallBudget, now, anchor, _lastReceivedOn,
                                      (int) inactivityWindow)) {
+                    // Publish the rotation signal if this stream never did. The
+                    // goodput-floor watchdog is the only other writer, and it arms
+                    // on the first acknowledged progress (shouldArmFloorCheck), so a
+                    // stream that dies before its first ACK closes without ever
+                    // telling the router the path failed. Live on 2026-12-14: every
+                    // one of the 4,947 forced-stall rows measured from the packet's
+                    // creation, with no re-anchor line beside it, and the same ten
+                    // destinations reappear in cohort after cohort across eight
+                    // hours - each new stream to them is built on the path that
+                    // just killed the last one.
+                    if (publishStallOnGiveUp(_pathReanchoredOn)) {
+                        markStalledForRotation();
+                    }
                     // Throttled, and with no shouldWarn() guard: a stalled stream lands
                     // here on every retransmit pass, and the suppressor has to see each
                     // occurrence for its collapsed count to be right. Both ages are

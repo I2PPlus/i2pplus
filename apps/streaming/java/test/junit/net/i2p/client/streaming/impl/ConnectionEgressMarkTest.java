@@ -121,4 +121,26 @@ public class ConnectionEgressMarkTest {
         Connection.markEgressUnusable(DEST, now);
         assertFalse(StallRegistry.recentlyStalled(hashOf(2), now, ROTATION_COOLDOWN_MS));
     }
+
+    /**
+     * <p>A stream the liveness backstop closes without the floor watchdog ever
+     * declaring a stall still owes the router a mark: the watchdog arms on the first
+     * acknowledged progress, so a stream that dies before its first ACK has published
+     * nothing, and the next stream to that destination would otherwise be built on
+     * the path that just killed this one.
+     */
+    @Test
+    public void testAGiveUpMarksADestinationTheWatchdogNeverSaw() {
+        assertTrue(Connection.publishStallOnGiveUp(0));
+    }
+
+    /**
+     * <p>A stream that already published a stall on its first path is not marked
+     * again at close: the mark exists, and re-anchoring a connection that is being
+     * torn out cannot buy it another trial.
+     */
+    @Test
+    public void testAGiveUpDoesNotRemarkAnAlreadyPublishedStall() {
+        assertFalse(Connection.publishStallOnGiveUp(1_764_000_000_000L));
+    }
 }
