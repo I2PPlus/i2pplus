@@ -144,6 +144,7 @@ For the various sub-component licenses, see: [docs/LICENSES.md](docs/LICENSES.md
 - [docs/BUILD.md](docs/BUILD.md) - Building I2P+ for developers
 - [docs/HACKING.md](docs/HACKING.md) - Developer guide and build systems
 - [docs/CODING.md](docs/CODING.md) - Coding guide and style rules
+- [docs/GIT.md](docs/GIT.md) - Git workflow, commit policy and the ignore list
 - [docs/DIRECTORIES.md](docs/DIRECTORIES.md) - Source tree layout and where to find things
 - [router/java/src/net/i2p/README.md](router/java/src/net/i2p/README.md) - Router source tree overview
 - [core/java/src/net/i2p/README.md](core/java/src/net/i2p/README.md) - Core library source tree overview
