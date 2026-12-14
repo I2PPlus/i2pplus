@@ -7,6 +7,9 @@ on:
       - dev
     tags:
       - '*'
+  # A manual run tests whatever it is pointed at, regardless of whether the
+  # release version moved - that is how a suite gets run on demand without a bump.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -61,6 +64,35 @@ jobs:
           sudo npm install -g minify terser esbuild svgo
 
       - uses: actions/checkout@v7
+        with:
+          # Depth 2: the version check below reads the previous commit's
+          # CoreVersion.java, and a depth-1 clone has no HEAD^ to read.
+          fetch-depth: 2
+
+      - name: Check whether this build bumps the release version
+        id: versionbump
+        run: |
+          # The suites run when PUBLISHED_VERSION moves - the bump commit is the one
+          # where the whole tree has to be proven - and on a manual run of this
+          # workflow. Every other push still gets the artifact build, the static
+          # checks, the docs and the AppImage.
+          file=core/java/src/net/i2p/CoreVersion.java
+          current="$(sed -n 's/.*PUBLISHED_VERSION = "\([^"]*\)".*/\1/p' "$file")"
+          previous="$(git show "HEAD^:$file" 2>/dev/null |
+                      sed -n 's/.*PUBLISHED_VERSION = "\([^"]*\)".*/\1/p')"
+          if [ -z "$current" ]; then
+            echo "::error::no PUBLISHED_VERSION in $file"
+            exit 1
+          fi
+          if [ "$current" != "$previous" ]; then
+            echo 'bump=true' >> "$GITHUB_OUTPUT"
+            echo "Release version moved: ${previous:-none} -> $current" |
+              tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'bump=false' >> "$GITHUB_OUTPUT"
+            echo "Release version unchanged ($current) - suites skipped, run this" \
+                 "workflow manually to test" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Set up JDK 8
         uses: actions/setup-java@v5
@@ -222,19 +254,43 @@ jobs:
         continue-on-error: true
         run: ant devdocs-zip
 
-      # Tests are a report, not a gate: a failing suite must never stop the
-      # artifact upload or the continuous release. continue-on-error keeps the job
-      # green so every later step runs; the failure is surfaced by the summary step
-      # below and by the log artifact, not by a red job.
+      # The suites run only when PUBLISHED_VERSION moves or this workflow is started
+      # by hand - see the versionbump step near the checkout. A full suite costs
+      # several minutes on every push, and the bump commit is the one that needs the
+      # whole tree proven.
+      # The junit, mockito and scala jars the test classpaths name come from Maven
+      # Central, and a runner's shared egress IP gets rate limited there. `curl -f`
+      # treats the 403/429 as fatal, so one limiter trip used to take all 13 jars
+      # down at once and the suites then compiled against no junit at all - 100
+      # javac errors three steps after the real failure. Fetched as its own step so
+      # a limiter trip reads as one step naming the host it tried, and kept off the
+      # job's critical path: if both hosts are down the artifact release still runs,
+      # and run-tests.sh reports the missing jars before the suites fail on them.
+      - name: Fetch test dependencies
+        if: steps.versionbump.outputs.bump == 'true' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: bash tools/scripts/ensure-testdeps.sh
+
+      # Tests are a report, not a gate: a failing suite must never stop the artifact
+      # upload or the continuous release. continue-on-error keeps the job green so
+      # every later step runs; the failure is surfaced by the summary step below and
+      # by the log artifact, not by a red job.
       # Called directly rather than through `ant test` because the ant target passes
       # a fixed argument list and cannot carry the logging flags.
       - name: Run test suites
+        if: steps.versionbump.outputs.bump == 'true' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: bash tools/scripts/run-tests.sh --logs --logs-dir dist/test-logs all
 
       - name: Summarize test results
         if: always()
         run: |
+          if [ '${{ steps.versionbump.outputs.bump }}' != 'true' ] &&
+             [ '${{ github.event_name }}' != 'workflow_dispatch' ]; then
+            echo "Tests: not run (release version unchanged)" |
+              tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           tally="$(grep -oE '[0-9]+ tests, [0-9]+ failed, [0-9]+ errors[^)]*' dist/test-report.html 2>/dev/null | head -1)"
           if [ -n "$tally" ]; then
             echo "Tests: $tally" | tee -a "$GITHUB_STEP_SUMMARY"
