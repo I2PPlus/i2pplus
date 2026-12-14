@@ -161,6 +161,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * and the bands allow the crossing: the period floor reaches 10,000ms while
      * the period ceiling starts at 3,000ms. Measured live, the two test periods
      * met at 10,000ms and 11,000ms - one step of range left between them.
+     * <p>The RED pair is here because the two thresholds are one ramp:
+     * {@code SyntheticREDQueue} scales drop probability across
+     * {@code maxThreshold - minThreshold}, and its setters drop an update that would
+     * cross them, so an inverted pair leaves one member pinned where the tuner keeps
+     * proposing it and nothing moves. Its bands overlap once they are scaled from
+     * the share bandwidth, so the crossing is reachable.
      * <p>Checked once per slow cycle; a violated pair resets both members to
      * their factory defaults.
      *
@@ -170,6 +176,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         {"i2p.streaming.minResendDelay", "i2p.streaming.maxResendDelay"},
         {"i2p.streaming.maxRTO", "i2p.streaming.maxResendDelay"},
         {"i2p.streaming.initialResendDelay", "i2p.streaming.maxResendDelay"},
+        {"RED_MIN_THRESHOLD", "RED_MAX_THRESHOLD"},
         {"udp.peer.minRTO", "udp.peer.initRTO"},
         {"udp.peer.initRTO", "udp.peer.maxRTO"},
         {"profileOrganizer.minFastPeers", "profileOrganizer.maxFastPeers"},
@@ -317,6 +324,56 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static int streamingCeilingFloorMs(double observedRtt) {
         return rttFloorMs(observedRtt, RETRANSMIT_CEILING_RTT_MULTIPLIER);
+    }
+
+    /**
+     * <p>Absolute floor for the streaming resend-delay ceiling, in ms.
+     * <p>The RTT multiple is only a floor while there is an RTT to multiply:
+     * {@link #rttFloorMs} returns 0 for a signal with no events, and the ladder's
+     * one downward branch then parks the ceiling on the band minimum - 1,000ms,
+     * below one round trip on every path this router has. Measured live the pair
+     * sat at 3,931ms, exactly four times a 983ms RTT, against shipped defaults of
+     * 20,000ms here and 8,000ms for {@code i2p.streaming.maxRTO}; mainline lets
+     * the same timer back off to 45,000ms ({@code Connection.MAX_RESEND_DELAY}).
+     * A ceiling that cannot reach half the value the code ships is not a backoff
+     * ceiling, it is a resend interval, and every stream to a silent peer hammers
+     * at it: 4,299 retransmissions per 1,000 sends on the measured router.
+     * <p>Half the shipped default, not the whole of it - the ladder is free to come
+     * down from the ceiling on a fast clean path, but not below the point where a
+     * backoff stops being a backoff.
+     *
+     * @see #MAX_RESEND_DELAY_CEILING_MIN_MS
+     * @since 0.9.72+
+     */
+    static final int MAX_RESEND_DELAY_CEILING_MIN_MS = 10 * 1000;
+
+    /**
+     * <p>Absolute floor for the streaming RTO ceiling, in ms - half the 8,000ms
+     * {@code i2p.streaming.maxRTO} ships with, for the reason given on
+     * {@link #MAX_RESEND_DELAY_CEILING_MIN_MS}. Kept below that one because the
+     * pair ordering holds this ceiling under the resend-delay ceiling, and an
+     * effective RTO is {@code min(maxRTO, maxResendDelay)} at the point of use.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_RTO_CEILING_MIN_MS = 4 * 1000;
+
+    /**
+     * <p>Floor for a streaming retransmit ceiling with the absolute minimum applied.
+     * <p>{@link #streamingCeilingFloorMs} answers 0 when the RTT signal has no
+     * events, which leaves a ceiling with nothing holding it up; this keeps the
+     * RTT multiple when there is one and falls back to the shipped-default floor
+     * when there is not.
+     *
+     * @param observedRtt the smoothed streaming RTT in ms, NaN when the stat has
+     *                    no events
+     * @param absoluteMinMs the floor to fall back to, see
+     *                      {@link #MAX_RESEND_DELAY_CEILING_MIN_MS}
+     * @return the floor in ms, never below {@code absoluteMinMs}
+     * @since 0.9.72+
+     */
+    static int streamingCeilingFloorWithMinMs(double observedRtt, int absoluteMinMs) {
+        return Math.max(streamingCeilingFloorMs(observedRtt), absoluteMinMs);
     }
 
     /**
@@ -2158,6 +2215,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int total = 0;
         int blind = 0;
         int defaultOutside = 0;
+        // The parameters whose stored range excludes the value the code ships.
+        StringBuilder outsideBand = new StringBuilder(128);
         int atDefault = 0;
         int deadLever = 0;
         int fastPinned = 0;
@@ -2192,8 +2251,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (bp.getPinnedBound() < 0) { atMin++; } else { atMax++; }
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
                 blind++;
-            if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max))
+            if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max)) {
                 defaultOutside++;
+                // Named, not just counted: the fix is one edit of the stored range,
+                // and a tally of 2 gives nobody the parameter to edit. The stored band
+                // is printed beside the shipped value because the two are what the
+                // reader compares.
+                if (outsideBand.length() > 0)
+                    outsideBand.append(" * ");
+                if (defaultOutside <= BLIND_LIST_LIMIT)
+                    outsideBand.append(param.getName()).append(" default ").append(bp._factoryDefault)
+                                .append(" outside ").append(bp._min).append('-').append(bp._max);
+                else if (defaultOutside == BLIND_LIST_LIMIT + 1)
+                    outsideBand.append("and more");
+            }
             if (bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES)
                 deadLever++;
             if (cycles > longestCycles) {
@@ -2236,7 +2307,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                       "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
-                       "\n* Factory default outside the range: " + defaultOutside + " params" : "") +
+                       "\n* Factory default outside the range: " + defaultOutside +
+                       " params\n* " + outsideBand : "") +
                       (deadLever > 0 ?
                        "\n* Signal unmoved by its own moves: " + deadLever + " params" : "") +
                       (atDefault > 0 ?
@@ -4183,6 +4255,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Is a stored range stale rather than a narrowing kept on purpose?
+         * <p>A stored band is worth keeping when it can still hold the value the code
+         * ships: an operator who narrowed a range around that value gets what they
+         * asked for, and the tuner's revert-to-default, its healing of a persisted
+         * value and its RTT-derived floor all land inside it. A stored band that puts
+         * the shipped value outside itself while the code band holds it cannot have
+         * been written under the code that is running - it is what an older build left
+         * behind, and each of those three mechanisms is then clamped to a number the
+         * code no longer ships. Measured live on {@code profileOrganizer.maxProfiles}:
+         * a ceiling of 8,000 written under a 1GB heap survived a move to 4GB, against
+         * a code range of 800-16,000, so the profile cap stayed halved and the store
+         * evicted continuously against it.
+         *
+         * @param storedMin the range minimum in the config file
+         * @param storedMax the range maximum in the config file
+         * @param floor the code minimum for the param
+         * @param ceil the code maximum for the param
+         * @param factoryDefault the value the code ships
+         * @return true when the stored range excludes the shipped value that the code
+         *         range includes
+         * @since 0.9.72+
+         */
+        static boolean staleStoredRange(int storedMin, int storedMax, int floor, int ceil,
+                                        int factoryDefault) {
+            return factoryDefault >= floor && factoryDefault <= ceil &&
+                   (factoryDefault < storedMin || factoryDefault > storedMax);
+        }
+
+        /**
          * <p>Re-read min/max/step from autotune.config — live update, no restart.
          * <p>Called once per tuning cycle before computeTarget(). Clamps
          * loaded ranges to constructor limits to prevent stale config
@@ -4247,12 +4348,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // router holding the old keys still tunes inside 16-24, because the
             // stored ceiling of 24 is what binds. Record the code range beside the
             // stored one and re-derive the stored one when that stamp moves.
-            // A param with no stamp yet keeps its stored range - an upgrade must
-            // not destroy a range an operator narrowed by hand - and is stamped
-            // with what the code asks for, so the next code change is seen.
+            // A param with no stamp yet keeps its stored range only when that range
+            // can still hold the value the code ships, and is stamped with what the
+            // code asks for, so the next code change is seen.
             String stamp = rangeStamp(floor, ceil, step);
             String stored = _autotune.getProperty(_keyRange);
             if (stored == null) {
+                // No stamp yet. The stored range predates stamping, so it is not a
+                // range an operator narrowed by hand under a code range we could
+                // compare it against - it is whatever an older build wrote, and it
+                // would otherwise outlive every range change since. Keep it when it
+                // can still hold the value the code ships (that is a narrowing worth
+                // preserving) and reset it when it cannot. See staleStoredRange().
+                int storedMin = _autotune.getInt(_keyMin, floor);
+                int storedMax = _autotune.getInt(_keyMax, ceil);
+                if (staleStoredRange(storedMin, storedMax, floor, ceil, _factoryDefault)) {
+                    _autotune.setProperty(_keyMin, String.valueOf(floor));
+                    _autotune.setProperty(_keyMax, String.valueOf(ceil));
+                    _autotune.setProperty(_keyStep, String.valueOf(step));
+                    if (_log.shouldInfo())
+                        _log.info("Reset the tuning range for " + _name +
+                                  " -> The stored range predates the range stamp" +
+                                  "\n* Stored: " + storedMin + '-' + storedMax +
+                                  " * Now: " + floor + '-' + ceil);
+                }
                 _autotune.setProperty(_keyRange, stamp);
                 // Throttled, not forced: every param runs this on its first cycle
                 // after an upgrade, and 145 unconditional writes of the whole file
@@ -9966,6 +10085,103 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Band for the RED queue thresholds.
+     * <p>{@code SyntheticREDQueue} builds its thresholds from the share bandwidth -
+     * low at {@code bwBps / 4}, high at {@code bwBps / 2}
+     * ({@code DEFAULT_LOW_THRESHOLD_DIV} / {@code DEFAULT_HIGH_THRESHOLD_DIV} there,
+     * mirrored here because the band has to bracket the value the queue starts
+     * with). A band that does not hold that value is not conservative, it is
+     * broken: the tuner drives the threshold to the nearest bound and stays there.
+     * Measured live on a 11,669KB/s outbound share, the fixed byte caps this rule
+     * used to apply ({@code 131072} floor, {@code 262144} ceiling for the low
+     * threshold) held it at 262,144 against a shipped 2,917,250 - the router was
+     * told to start dropping at a twelfth of the queue its own bandwidth class
+     * implies, and the shipped value was unreachable from either end.
+     *
+     * @since 0.9.72+
+     */
+    static final int RED_LOW_THRESHOLD_DIV = 4;
+
+    /** <p>Divisor for the high threshold, see {@link #RED_LOW_THRESHOLD_DIV}. */
+    static final int RED_HIGH_THRESHOLD_DIV = 2;
+
+    /**
+     * <p>Largest RED queue threshold the tuner will consider, in bytes.
+     * <p>A ceiling, not a reservation - the queue itself is bounded by the bandwidth
+     * limiter - but past this the threshold has stopped describing a queue anyone
+     * can fill, and a step computed from the band width stops being a useful size.
+     */
+    static final int RED_THRESHOLD_CAP = 32 * 1024 * 1024;
+
+    /**
+     * <p>The low threshold a {@code SyntheticREDQueue} of this share bandwidth ships
+     * with - the value the band must be able to hold.
+     *
+     * @param shareBps participating share bandwidth in bytes per second
+     * @return the shipped threshold in bytes, at least 1
+     * @since 0.9.72+
+     */
+    static int redShippedMinThreshold(int shareBps) {
+        return Math.max(1, shareBps / RED_LOW_THRESHOLD_DIV);
+    }
+
+    /**
+     * <p>The high threshold a queue of this share bandwidth ships with.
+     *
+     * @param shareBps participating share bandwidth in bytes per second
+     * @return the shipped threshold in bytes, at least 1
+     * @since 0.9.72+
+     */
+    static int redShippedMaxThreshold(int shareBps) {
+        return Math.max(1, shareBps / RED_HIGH_THRESHOLD_DIV);
+    }
+
+    /**
+     * <p>Band floor that can still reach the shipped threshold: the bandwidth-scaled
+     * floor, pulled down to the shipped value whenever scaling would put the floor
+     * above it.
+     *
+     * @param scaledFloor the bandwidth-scaled floor, in bytes
+     * @param shipped the threshold the queue starts with, in bytes
+     * @return the band floor in bytes, never above {@code shipped}
+     * @since 0.9.72+
+     */
+    static int redBandFloor(int scaledFloor, int shipped) {
+        return Math.min(scaledFloor, shipped);
+    }
+
+    /**
+     * <p>Band ceiling that can still reach the shipped threshold: the bandwidth-scaled
+     * ceiling, raised to the shipped value, capped at {@link #RED_THRESHOLD_CAP}
+     * without ever cutting below the shipped value, and left at least a full step
+     * above the floor so the ladder has somewhere to go.
+     *
+     * @param scaledCeiling the bandwidth-scaled ceiling, in bytes
+     * @param shipped the threshold the queue starts with, in bytes
+     * @param floor this band's floor, in bytes
+     * @return the band ceiling in bytes, never below {@code shipped}
+     * @since 0.9.72+
+     */
+    static int redBandCeiling(int scaledCeiling, int shipped, int floor) {
+        int ceil = Math.max(shipped, Math.min(RED_THRESHOLD_CAP, Math.max(scaledCeiling, shipped)));
+        return Math.max(ceil, floor * 2);
+    }
+
+    /**
+     * <p>Step for a RED threshold band - a sixteenth of the band, so the ladder can
+     * cross it in a handful of cycles instead of the hundreds a bandwidth-divided
+     * step gave it on a fast router.
+     *
+     * @param floor the band floor in bytes
+     * @param ceiling the band ceiling in bytes
+     * @return the step in bytes, at least 512
+     * @since 0.9.72+
+     */
+    static int redBandStep(int floor, int ceiling) {
+        return Math.max(512, (ceiling - floor) / 16);
+    }
+
+    /**
      * <p>SyntheticREDQueue minimum queue threshold (bytes).
      * Below this queue size, no packets are dropped.
      * Increase when healthy to reduce unnecessary drops; decrease under heavy congestion.
@@ -9982,24 +10198,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /**
          * <p>Scale min/max/step with share bandwidth.
-         * Default = bwBps / 4; range = [bwBps/16 .. bwBps].
-         * Min is clamped to half the 256KB max cap so the range stays
-         * non-inverted at high share bandwidth.
+         * Default = bwBps / 4; range = [bwBps/16 .. bwBps], widened at either end to
+         * hold the default the queue ships with. See {@link #RED_LOW_THRESHOLD_DIV}
+         * for what a band that cannot hold it does.
          * @return the default min
          */
         @Override
         protected int getDefaultMin(RouterContext ctx) {
-            return Math.min(Math.max(1024, getShareBps(ctx) / 16), 131072);
+            return redBandFloor(Math.max(1024, getShareBps(ctx) / 16),
+                                redShippedMinThreshold(getShareBps(ctx)));
         }
 
         @Override
         protected int getDefaultMax(RouterContext ctx) {
-            return Math.min(getShareBps(ctx), 262144);
+            int share = getShareBps(ctx);
+            return redBandCeiling(share, redShippedMinThreshold(share), getDefaultMin(ctx));
         }
 
         @Override
         protected int getDefaultStep(RouterContext ctx) {
-            return Math.max(256, getShareBps(ctx) / 256);
+            return redBandStep(getDefaultMin(ctx), getDefaultMax(ctx));
         }
 
         protected void applyValue(int value) {
@@ -10059,24 +10277,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /**
          * <p>Scale min/max/step with share bandwidth.
-         * Default = bwBps / 2; range = [bwBps/8 .. bwBps*2].
-         * Min is clamped to half the 512KB max cap so the range stays
-         * non-inverted at high share bandwidth.
+         * Default = bwBps / 2; range = [bwBps/8 .. bwBps*2], widened at either end to
+         * hold the default the queue ships with - see
+         * {@link #RED_LOW_THRESHOLD_DIV} for the reason that matters.
          * @return the default min
          */
         @Override
         protected int getDefaultMin(RouterContext ctx) {
-            return Math.min(Math.max(2048, getShareBps(ctx) / 8), 262144);
+            return redBandFloor(Math.max(2048, getShareBps(ctx) / 8),
+                                redShippedMaxThreshold(getShareBps(ctx)));
         }
 
         @Override
         protected int getDefaultMax(RouterContext ctx) {
-            return Math.min(getShareBps(ctx) * 2, 524288);
+            int share = getShareBps(ctx);
+            // Doubled, with the overflow guard: a share above 1GB/s would wrap the
+            // int and hand back a ceiling below the floor.
+            int doubled = share > Integer.MAX_VALUE / 2 ? Integer.MAX_VALUE : share * 2;
+            return redBandCeiling(doubled, redShippedMaxThreshold(share), getDefaultMin(ctx));
         }
 
         @Override
         protected int getDefaultStep(RouterContext ctx) {
-            return Math.max(512, getShareBps(ctx) / 128);
+            return redBandStep(getDefaultMin(ctx), getDefaultMax(ctx));
         }
 
         protected void applyValue(int value) {
@@ -11436,7 +11659,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("i2p.streaming.maxRTO", "Streaming max RTO (ms)",
                   SUB_STREAMING,
 
-                  1000, 60000, 1000, "stream.rtt", _context);
+                  // Not 1000ms - see MAX_RTO_CEILING_MIN_MS on the floor and on why
+                  // it sits under the resend-delay ceiling's own minimum.
+                  MAX_RTO_CEILING_MIN_MS, 60000, 1000, "stream.rtt", _context);
         }
 
         /**
@@ -11488,14 +11713,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /**
          * <p>Four streaming RTTs - the ceiling is where a backed-off timer lands, so
-         * it has to sit above what the retransmit estimate can grow to.
+         * it has to sit above what the retransmit estimate can grow to. Never below
+         * half the 8,000ms this ceiling ships with, so a quiet {@code stream.rtt}
+         * cannot drop it to the band minimum.
          *
          * @param ctx the router context to read the RTT stat from
-         * @return the floor in ms, 0 while {@code stream.rtt} has no events
+         * @return the floor in ms, never below {@link #MAX_RTO_CEILING_MIN_MS}
          */
         @Override
         protected int rttFloor(RouterContext ctx) {
-            return streamingCeilingFloorMs(getObservedRTT(ctx, _statName));
+            return streamingCeilingFloorWithMinMs(getObservedRTT(ctx, _statName),
+                                                  MAX_RTO_CEILING_MIN_MS);
         }
 
         protected int computeTarget(double observed) {
@@ -11607,7 +11835,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("i2p.streaming.maxResendDelay", "Streaming max resend delay (ms)",
                   SUB_STREAMING,
 
-                  1000, 60000, 1000, "stream.rtt", _context);
+                  // Not 1000ms: the band minimum is where the ladder lands when the
+                  // RTT signal goes quiet, and a 1s ceiling on a 1s path retransmits
+                  // a healthy stream. See MAX_RESEND_DELAY_CEILING_MIN_MS.
+                  MAX_RESEND_DELAY_CEILING_MIN_MS, 60000, 1000, "stream.rtt", _context);
         }
 
         protected void applyValue(int value) {
@@ -11630,13 +11861,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         /**
          * <p>Four streaming RTTs - this is the ceiling the computed RTO is clamped
          * to, so a ceiling near one RTT leaves a backed-off timer nowhere to go.
+         * Four RTTs of a fast path is not enough on its own, so the floor never
+         * falls below half the 20,000ms this ceiling ships with.
          *
          * @param ctx the router context to read the RTT stat from
-         * @return the floor in ms, 0 while {@code stream.rtt} has no events
+         * @return the floor in ms, never below {@link #MAX_RESEND_DELAY_CEILING_MIN_MS}
          */
         @Override
         protected int rttFloor(RouterContext ctx) {
-            return streamingCeilingFloorMs(getObservedRTT(ctx, _statName));
+            return streamingCeilingFloorWithMinMs(getObservedRTT(ctx, _statName),
+                                                  MAX_RESEND_DELAY_CEILING_MIN_MS);
         }
 
         protected int computeTarget(double observed) {
