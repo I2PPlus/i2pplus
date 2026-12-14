@@ -149,8 +149,10 @@ case "$OS" in
             arm64) PLATFORM="macosx-arm64" ;;
             *)     PLATFORM="macosx" ;;
         esac
-        # macOS ships Tanuki's versioned names, and the .jnilib extension is what
-        # the JVM's dlopen expects.
+        # macOS names both files after the platform build: the 3.7.5 pack ships
+        # libwrapper-macosx-x86-64.dylib in macosx/ and libwrapper-macosx-arm-64.dylib
+        # in macosx-arm64/. Releases up to 3.7.4 shipped one universal build under a
+        # .jnilib name instead, so both extensions are matched.
         LIB_PATTERNS="libwrapper*.jnilib libwrapper*.dylib"
         ;;
     *)
@@ -206,12 +208,25 @@ src_lib=$(first_match "$SOURCE/$PLATFORM" $LIB_PATTERNS)
 [ -n "$src_lib" ] || die "no native library in $SOURCE/$PLATFORM"
 
 # The launcher and the native library keep whatever names the install already
-# uses, so an install holding i2psvc-macosx-universal-64 is not renamed by an
-# update, and an install with no wrapper yet gets the names from the release.
-dst_launcher=$(first_match "$I2P" i2psvc 'i2psvc-*')
-[ -n "$dst_launcher" ] || dst_launcher="$I2P/$(basename "$src_launcher")"
-dst_lib=$(first_match "$I2P/lib" $LIB_PATTERNS)
-[ -n "$dst_lib" ] || dst_lib="$I2P/lib/$(basename "$src_lib")"
+# uses, so an install that renamed them is not renamed back by an update, and an
+# install with no wrapper yet gets the names from the release.
+#
+# macOS is the exception. Its launcher finds its library by a name compiled in
+# from the platform build, not from its own file name, so 3.7.5 bytes written
+# into the universal names a 3.7.4 install kept leave a launcher that cannot
+# find its library. On macOS the release's own names are installed.
+case "$PLATFORM" in
+    macosx*)
+        dst_launcher="$I2P/$(basename "$src_launcher")"
+        dst_lib="$I2P/lib/$(basename "$src_lib")"
+        ;;
+    *)
+        dst_launcher=$(first_match "$I2P" i2psvc 'i2psvc-*')
+        [ -n "$dst_launcher" ] || dst_launcher="$I2P/$(basename "$src_launcher")"
+        dst_lib=$(first_match "$I2P/lib" $LIB_PATTERNS)
+        [ -n "$dst_lib" ] || dst_lib="$I2P/lib/$(basename "$src_lib")"
+        ;;
+esac
 dst_jar="$I2P/lib/wrapper.jar"
 
 # The account the router runs as is the account these three files have to belong
@@ -259,6 +274,19 @@ say ""
 say "  $(basename "$src_launcher") -> $dst_launcher"
 say "  $(basename "$src_lib") -> $dst_lib"
 say "  wrapper.jar -> $dst_jar"
+case "$PLATFORM" in
+    macosx*)
+        # A pair left under the previous release's names is not read by the new
+        # launcher, so name it instead of leaving it unexplained beside the new
+        # one. It is left in place: removing it is the user's call.
+        for f in "$I2P"/i2psvc-macosx-* "$I2P"/lib/libwrapper-macosx-*; do
+            [ -f "$f" ] || continue
+            if [ "$f" != "$dst_launcher" ] && [ "$f" != "$dst_lib" ]; then
+                say "  $(basename "$f") is from an earlier release and is not used - remove it"
+            fi
+        done
+        ;;
+esac
 if [ "$me" -eq 0 ] && [ -n "$I2P_OWNER" ]; then
     say ""
     say "  Running as root - the files will belong to $(name_of "$I2P_OWNER"), the install's owner."

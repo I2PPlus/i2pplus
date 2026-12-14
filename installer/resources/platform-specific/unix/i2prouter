@@ -407,32 +407,36 @@ case "$DIST_OS" in
 esac
 
 # Resolve the architecture
+#
+# macOS used to be pinned to "universal" here because Tanuki shipped one
+# universal macOS pair. The 3.7.5 pack ships macOS per architecture and no
+# universal build at all, so macOS resolves its architecture exactly like every
+# other unix: the launcher this script then looks for is
+# i2psvc-macosx-x86-64 or i2psvc-macosx-arm-64, the names the pack ships.
+DIST_ARCH=`uname -m 2>/dev/null | $TREXE "[A-Z]" "[a-z]" | $TREXE -d ' '`
+# 64-bit only. The 32-bit, Itanium, PA-RISC, MIPS, SPARC and IBM 390 branches
+# that used to live here named CPUs we no longer ship a wrapper for, and each
+# cost an uname guess plus a bit test to get wrong.
+case "$DIST_ARCH" in
+    'x86_64' | 'amd64' | 'x64')
+        DIST_ARCH="x86"
+        ;;
+    'aarch64' | 'arm64')
+        DIST_ARCH="arm"
+        ;;
+    *)
+        # Any other 64-bit name (ppc64le, riscv64, s390x) passes through
+        # truncated; the wrapper ships one binary per platform, not per CPU.
+        DIST_ARCH=`printf '%s' "$DIST_ARCH" | cut -c1-4`
+        ;;
+esac
+DIST_BITS="64"
+
 if [ "$DIST_OS" = "macosx" ]
 then
     OS_VER=`sw_vers | grep ProductVersion | cut -d: -f2 | sed -e 's/[^0-9]*//'`
-    DIST_ARCH="universal"
-    DIST_BITS="64"
     APP_PLIST_BASE=${PLIST_DOMAIN}.${APP_NAME}
     APP_PLIST=${APP_PLIST_BASE}.plist
-else
-    DIST_ARCH=`uname -m 2>/dev/null | $TREXE "[A-Z]" "[a-z]" | $TREXE -d ' '`
-    # 64-bit only. The 32-bit, Itanium, PA-RISC, MIPS, SPARC and IBM 390 branches
-    # that used to live here named CPUs we no longer ship a wrapper for, and each
-    # cost an uname guess plus a bit test to get wrong.
-    case "$DIST_ARCH" in
-        'x86_64' | 'amd64' | 'x64')
-            DIST_ARCH="x86"
-            ;;
-        'aarch64' | 'arm64')
-            DIST_ARCH="arm"
-            ;;
-        *)
-            # Any other 64-bit name (ppc64le, riscv64, s390x) passes through
-            # truncated; the wrapper ships one binary per platform, not per CPU.
-            DIST_ARCH=`printf '%s' "$DIST_ARCH" | cut -c1-4`
-            ;;
-    esac
-    DIST_BITS="64"
 fi
 
 # Through Java 6, OSX always places Java in the same location so we can reliably set JAVA_HOME

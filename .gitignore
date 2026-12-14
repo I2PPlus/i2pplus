@@ -108,9 +108,6 @@ core/c/jbigi/lib/
 # here, after the '*.[rwjt]ar' and '**/bin/' rules above.
 # ---------------------------------------------------------------------------
 /apps/jetty/jettylib
-installer/lib/wrapper/Makefile-windows-*.mingw
-installer/lib/wrapper/build-temp/
-installer/lib/wrapper/cache/
 installer/lib/wrapper/win64/*.o
 installer/lib/wrapper/win64/*.rc
 installer/lib/wrapper/win64/console.ico

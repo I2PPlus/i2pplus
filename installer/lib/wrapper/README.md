@@ -185,7 +185,7 @@ it through that mechanism.
 | FreeBSD ARM64     | freebsd-arm64/   | libwrapper.so                          |
 | Linux x86-64      | linux64/         | libwrapper.so                          |
 | Linux ARM64       | linux64-armv8/   | libwrapper.so                          |
-| macOS Universal   | macosx/          | libwrapper-macosx-universal-64.jnilib  |
+| macOS x86-64      | macosx/          | libwrapper-macosx-x86-64.dylib         |
 | macOS ARM64       | macosx-arm64/    | libwrapper-macosx-arm-64.dylib         |
 | Windows x86-64    | win64/           | wrapper.dll                            |
 
@@ -203,7 +203,7 @@ it through that mechanism.
 | FreeBSD ARM64     | freebsd-arm64/   | i2psvc                                 |
 | Linux x86-64      | linux64/         | i2psvc                                 |
 | Linux ARM64       | linux64-armv8/   | i2psvc                                 |
-| macOS Universal   | macosx/          | i2psvc-macosx-universal-64             |
+| macOS x86-64      | macosx/          | i2psvc-macosx-x86-64                   |
 | macOS ARM64       | macosx-arm64/    | i2psvc-macosx-arm-64                   |
 | Windows x86-64    | win64/           | I2Psvc.exe                             |
 
@@ -230,13 +230,23 @@ dropped, and the update script deletes them if they reappear.
 
 ### macOS
 
-```bash
-# Create universal binary
-lipo -create wrapper-macosx-universal-64 -output i2psvc
-lipo -create libwrapper-macosx-universal-64.jnilib -output libwrapper.jnilib
+The 3.7.5 pack ships macOS per architecture and no universal build: `macosx/`
+holds `i2psvc-macosx-x86-64` and `libwrapper-macosx-x86-64.dylib`, `macosx-arm64/`
+the arm64 pair. Releases through 3.7.4 shipped one universal pair instead, named
+`i2psvc-macosx-universal-64` and `libwrapper-macosx-universal-64.jnilib`.
 
-strip i2psvc
-```
+The launcher finds its library by a name compiled in from the platform build, not
+from its own file name, so the launcher and the library must be the same
+architecture's pair under the names the pack ships. Combining the two slices with
+`lipo` under the old universal names does not work: the running slice still
+looks for the per-architecture library.
+
+`i2prouter` resolves the launcher as `i2psvc-macosx-$DIST_ARCH-$DIST_BITS` from
+`uname -m`, so it finds `i2psvc-macosx-x86-64` on an Intel Mac and
+`i2psvc-macosx-arm-64` on Apple Silicon, and `postinstall.sh` copies the matching
+directory out of `lib/wrapper/`. `update-wrapper.sh` deletes a universal pair the
+pack no longer ships, and `install-wrapper.sh` installs the release's own names
+on macOS rather than keeping the install's, for the same reason.
 
 ## Notes
 

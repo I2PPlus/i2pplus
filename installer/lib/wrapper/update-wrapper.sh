@@ -77,10 +77,11 @@ check_up_to_date() {
     [ -f "${WRAPPER_DIR}/linux64/i2psvc" ] || return 1
     [ -f "${WRAPPER_DIR}/win64/wrapper.dll" ] || return 1
     [ -f "${WRAPPER_DIR}/win64/I2Psvc.exe" ] || return 1
-    [ -f "${WRAPPER_DIR}/macosx/libwrapper-macosx-universal-64.jnilib" ] || return 1
+    [ -f "${WRAPPER_DIR}/macosx/libwrapper-macosx-x86-64.dylib" ] || return 1
 
     [ "$(jar_version "${WRAPPER_DIR}/all/wrapper.jar")" = "${VERSION}" ] || {
-        local jar_ver=$(jar_version "${WRAPPER_DIR}/all/wrapper.jar")
+        local jar_ver
+        jar_ver=$(jar_version "${WRAPPER_DIR}/all/wrapper.jar")
         [ -n "${jar_ver}" ] && echo "Installed wrapper.jar is ${jar_ver}, target is ${VERSION}"
         return 1
     }
@@ -186,11 +187,11 @@ done
 
 echo "Updating macOS binaries..."
 mkdir -p "${WRAPPER_DIR}/macosx" "${WRAPPER_DIR}/macosx-arm64"
-copy_or_warn "${LIB}/libwrapper-macosx-universal-64.jnilib" "${WRAPPER_DIR}/macosx/libwrapper-macosx-universal-64.jnilib"
+copy_or_warn "${LIB}/libwrapper-macosx-x86-64.dylib" "${WRAPPER_DIR}/macosx/libwrapper-macosx-x86-64.dylib"
 copy_or_warn "${LIB}/libwrapper-macosx-arm-64.dylib" "${WRAPPER_DIR}/macosx-arm64/libwrapper-macosx-arm-64.dylib"
-if copy_or_warn "${BIN}/wrapper-macosx-universal-64" "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64"; then
-    chmod +x "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64"
-    strip "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64" 2>/dev/null || true
+if copy_or_warn "${BIN}/wrapper-macosx-x86-64" "${WRAPPER_DIR}/macosx/i2psvc-macosx-x86-64"; then
+    chmod +x "${WRAPPER_DIR}/macosx/i2psvc-macosx-x86-64"
+    strip "${WRAPPER_DIR}/macosx/i2psvc-macosx-x86-64" 2>/dev/null || true
 fi
 if copy_or_warn "${BIN}/wrapper-macosx-arm-64" "${WRAPPER_DIR}/macosx-arm64/i2psvc-macosx-arm-64"; then
     chmod +x "${WRAPPER_DIR}/macosx-arm64/i2psvc-macosx-arm-64"
@@ -201,12 +202,21 @@ echo "Removing 32-bit and unsupported platforms..."
 for dir in linux linux-armv5 linux-armv7 freebsd linux-ppc solaris; do
     if [ -d "${WRAPPER_DIR}/${dir}" ]; then
         echo "  Removing ${dir}/ (32-bit or not supported)"
-        rm -rf "${WRAPPER_DIR}/${dir}"
+        rm -rf "${WRAPPER_DIR:?}/${dir:?}"
     fi
 done
 for f in "${WRAPPER_DIR}"/macosx/*-32 "${WRAPPER_DIR}"/macosx/*universal-32*; do
     [ -f "$f" ] || continue
     echo "  Removing $(basename "$f") (32-bit)"
+    rm -f "$f"
+done
+# The 3.7.5 pack ships a per-architecture macOS pair and no universal one, so a
+# universal pair left here carries the previous release's bytes in a directory
+# the release has already moved past.
+for f in "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64" \
+         "${WRAPPER_DIR}/macosx/libwrapper-macosx-universal-64.jnilib"; do
+    [ -f "$f" ] || continue
+    echo "  Removing $(basename "$f") (no longer in the ${VERSION} pack)"
     rm -f "$f"
 done
 

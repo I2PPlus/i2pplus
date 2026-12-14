@@ -106,7 +106,12 @@ case $HOST_OS in
         wrapperpath="./lib/wrapper/freebsd64"
         ;;
     osx )
-        wrapperpath="./lib/wrapper/macosx"
+        # The 3.7.5 pack ships macOS per architecture, so the payload carries
+        # both pairs and the install picks the one matching the CPU.
+        case $OS_ARCH in
+            arm64 | aarch64 ) wrapperpath="./lib/wrapper/macosx-arm64" ;;
+            *               ) wrapperpath="./lib/wrapper/macosx" ;;
+        esac
         ;;
     solaris )
         wrapperpath="./lib/wrapper/solaris"
@@ -129,7 +134,16 @@ esac
 
 if [ -n "$wrapperpath" ]; then
     case $HOST_OS in
-        osx ) cp ${wrapperpath}/libwrapper*.jnilib ./lib/ ;;
+        osx )
+            # macOS names the native library after the platform build, and the
+            # extension moved from .jnilib to .dylib when the pack stopped
+            # shipping a universal build. Copy whichever the payload carries -
+            # a glob that matches nothing would leave the install with a
+            # launcher and no library, and the wrapper refuses to start.
+            for lib in ${wrapperpath}/libwrapper*.jnilib ${wrapperpath}/libwrapper*.dylib; do
+                [ -f "$lib" ] && cp "$lib" ./lib/
+            done
+            ;;
         *    ) cp ${wrapperpath}/libwrapper.so ./lib/ ;;
     esac
     cp ${wrapperpath}/i2psvc* .
