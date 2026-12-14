@@ -246,5 +246,7 @@ strip i2psvc
   `updater` targets stay small and do not carry them.
 - Full installers (`ant pkg`) always carry them, and need no follow-up script:
   they install the release they were built with.
-- Cache location: `installer/lib/wrapper/cache/`
+- Downloads and the win64 cross-compile are staged in a scratch directory under
+  `${TMPDIR:-/tmp}` and removed when the pass ends, so nothing is cached in the
+  repository and a failed pass leaves no tree behind
 - Use `version.txt` to manage the wrapper version.

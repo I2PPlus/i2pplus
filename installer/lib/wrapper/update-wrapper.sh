@@ -7,8 +7,20 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WRAPPER_DIR="${SCRIPT_DIR}"
-CACHE_DIR="${WRAPPER_DIR}/cache"
 RELEASES="${WRAPPER_DIR}/wrapper-release.sh"
+
+# The delta pack is downloaded and unpacked in one scratch directory under the
+# system temp dir - never in the repository, where a 22 MB cache used to sit
+# between releases - and the EXIT trap removes it whether the pass succeeds,
+# fails part way, or is interrupted.
+TMP_DIR=""
+stage_dir() {
+    TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/i2p-wrapper-delta-XXXXXX")"
+    trap 'rm -rf "${TMP_DIR}"' EXIT
+    DELTA_CACHE="${TMP_DIR}/${DELTA_PACK}"
+    DELTA_DIR="${TMP_DIR}/deltapack_${VERSION}"
+    echo "Work dir: ${TMP_DIR}"
+}
 
 # The pinned release, what version.txt names.
 pinned_version() {
@@ -57,11 +69,6 @@ SRC_DATE=$("${RELEASES}" --version "${VERSION}" date) || {
     exit 1
 }
 
-mkdir -p "${CACHE_DIR}"
-
-DELTA_CACHE="${CACHE_DIR}/${DELTA_PACK}"
-DELTA_DIR="${CACHE_DIR}/deltapack_${VERSION}"
-
 echo "Checking wrapper ${VERSION}..."
 
 check_up_to_date() {
@@ -87,11 +94,11 @@ jar_version() {
         grep "Implementation-Version" | cut -d' ' -f2 | tr -d '\r'
 }
 
-# A delta pack is only cached if it unpacked: an earlier run that downloaded a
-# 404 page and tried to unzip it left an empty deltapack_<version>/ behind, and
-# the next run trusted the directory, copied nothing, and still called itself
+# The pack counts as usable only once it has unpacked: a run that fetched
+# SourceForge's 404 page and unzipped it leaves an empty deltapack_<version>/
+# behind, and trusting that directory copies nothing while still calling itself
 # up to date.
-delta_pack_cached() {
+delta_pack_ready() {
     [ -f "${DELTA_DIR}/wrapper-delta-pack-${VERSION}/lib/wrapper.jar" ]
 }
 
@@ -107,58 +114,37 @@ if check_up_to_date; then
     exit 0
 fi
 
-for f in "${CACHE_DIR}"/deltapack_*; do
-    [ -d "$f" ] || continue
-    if [ "$f" != "${DELTA_DIR}" ]; then
-        echo "Removing old delta pack: $f"
-        rm -rf "$f"
-    fi
-done
+stage_dir
 
-for f in "${CACHE_DIR}"/*delta*.zip; do
-    [ -f "$f" ] || continue
-    if [ "$f" != "${DELTA_CACHE}" ]; then
-        echo "Removing old zip: $f"
-        rm -f "$f"
-    fi
-done
+echo "=== Downloading Delta Pack ${VERSION} ==="
+echo "URL: ${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${DELTA_PACK}"
 
-if delta_pack_cached; then
-    echo "Using cached delta pack: ${DELTA_DIR}"
-else
-    [ -d "${DELTA_DIR}" ] && {
-        echo "Discarding incomplete delta pack cache: ${DELTA_DIR}"
-        rm -rf "${DELTA_DIR}"
-    }
-    echo "=== Downloading Delta Pack ${VERSION} ==="
-    echo "URL: ${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${DELTA_PACK}"
+curl -fSL "${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${DELTA_PACK}" -o "${DELTA_CACHE}" || {
+    echo "update-wrapper.sh: the delta pack download failed" >&2
+    exit 1
+}
 
-    curl -fSL "${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${DELTA_PACK}" -o "${DELTA_CACHE}" || {
-        echo "update-wrapper.sh: the delta pack download failed" >&2
-        rm -f "${DELTA_CACHE}"
-        exit 1
-    }
-
-    echo "Extracting..."
-    mkdir -p "${DELTA_DIR}"
-    unzip -qo "${DELTA_CACHE}" -d "${DELTA_DIR}" || {
-        echo "update-wrapper.sh: the downloaded delta pack is not a zip" >&2
-        rm -rf "${DELTA_DIR}" "${DELTA_CACHE}"
-        exit 1
-    }
-    delta_pack_cached || {
-        echo "update-wrapper.sh: the delta pack unpacked without a wrapper.jar in it" >&2
-        rm -rf "${DELTA_DIR}" "${DELTA_CACHE}"
-        exit 1
-    }
-fi
+echo "Extracting..."
+mkdir -p "${DELTA_DIR}"
+unzip -qo "${DELTA_CACHE}" -d "${DELTA_DIR}" || {
+    echo "update-wrapper.sh: the downloaded delta pack is not a zip" >&2
+    exit 1
+}
+delta_pack_ready || {
+    echo "update-wrapper.sh: the delta pack unpacked without a wrapper.jar in it" >&2
+    exit 1
+}
 
 LIB="${DELTA_DIR}/wrapper-delta-pack-${VERSION}/lib"
 BIN="${DELTA_DIR}/wrapper-delta-pack-${VERSION}/bin"
 
 echo "Updating wrapper.jar..."
-cp "${LIB}/wrapper.jar" "${WRAPPER_DIR}/all/wrapper.jar" || {
+if [ ! -f "${LIB}/wrapper.jar" ]; then
     echo "update-wrapper.sh: no wrapper.jar in the delta pack" >&2
+    exit 1
+fi
+cp "${LIB}/wrapper.jar" "${WRAPPER_DIR}/all/wrapper.jar" || {
+    echo "update-wrapper.sh: could not write ${WRAPPER_DIR}/all/wrapper.jar" >&2
     exit 1
 }
 
@@ -171,31 +157,42 @@ declare -A MAPPINGS=(
     ["libwrapper-freebsd-arm-64.so"]="freebsd-arm64:wrapper-freebsd-arm-64"
 )
 
+# A missing artifact is named, not swallowed. The 3.7.5 pack renamed the macOS
+# x86-64 library to libwrapper-macosx-x86-64.dylib and stopped shipping the
+# universal pair at all, and `cp ... 2>/dev/null || true` let macosx/ keep the
+# 3.7.4 files while the pass reported success.
+copy_or_warn() {
+    if [ -f "$1" ]; then
+        cp "$1" "$2"
+        return 0
+    fi
+    echo "  $(basename "$1") is not in the ${VERSION} delta pack - $(basename "$2") left as shipped" >&2
+    return 1
+}
+
 for lib in "${!MAPPINGS[@]}"; do
     target_dir="${MAPPINGS[$lib]%:*}"
     bin_name="${MAPPINGS[$lib]#*:}"
-    if [ -f "${LIB}/${lib}" ]; then
-        cp "${LIB}/${lib}" "${WRAPPER_DIR}/${target_dir}/libwrapper.so"
-        if [ -f "${BIN}/${bin_name}" ]; then
-            cp "${BIN}/${bin_name}" "${WRAPPER_DIR}/${target_dir}/i2psvc"
-            chmod -x "${WRAPPER_DIR}/${target_dir}/i2psvc"
-            strip "${WRAPPER_DIR}/${target_dir}/i2psvc" 2>/dev/null || true
-        fi
+    mkdir -p "${WRAPPER_DIR}/${target_dir}"
+    if copy_or_warn "${LIB}/${lib}" "${WRAPPER_DIR}/${target_dir}/libwrapper.so"; then
         chmod -x "${WRAPPER_DIR}/${target_dir}/libwrapper.so"
         strip "${WRAPPER_DIR}/${target_dir}/libwrapper.so" 2>/dev/null || true
+    fi
+    if copy_or_warn "${BIN}/${bin_name}" "${WRAPPER_DIR}/${target_dir}/i2psvc"; then
+        chmod -x "${WRAPPER_DIR}/${target_dir}/i2psvc"
+        strip "${WRAPPER_DIR}/${target_dir}/i2psvc" 2>/dev/null || true
     fi
 done
 
 echo "Updating macOS binaries..."
-cp "${LIB}/libwrapper-macosx-universal-64.jnilib" "${WRAPPER_DIR}/macosx/" 2>/dev/null || true
-cp "${LIB}/libwrapper-macosx-arm-64.dylib" "${WRAPPER_DIR}/macosx-arm64/" 2>/dev/null || true
-if [ -f "${BIN}/wrapper-macosx-universal-64" ]; then
-    cp "${BIN}/wrapper-macosx-universal-64" "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64"
+mkdir -p "${WRAPPER_DIR}/macosx" "${WRAPPER_DIR}/macosx-arm64"
+copy_or_warn "${LIB}/libwrapper-macosx-universal-64.jnilib" "${WRAPPER_DIR}/macosx/libwrapper-macosx-universal-64.jnilib"
+copy_or_warn "${LIB}/libwrapper-macosx-arm-64.dylib" "${WRAPPER_DIR}/macosx-arm64/libwrapper-macosx-arm-64.dylib"
+if copy_or_warn "${BIN}/wrapper-macosx-universal-64" "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64"; then
     chmod +x "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64"
     strip "${WRAPPER_DIR}/macosx/i2psvc-macosx-universal-64" 2>/dev/null || true
 fi
-if [ -f "${BIN}/wrapper-macosx-arm-64" ]; then
-    cp "${BIN}/wrapper-macosx-arm-64" "${WRAPPER_DIR}/macosx-arm64/i2psvc-macosx-arm-64"
+if copy_or_warn "${BIN}/wrapper-macosx-arm-64" "${WRAPPER_DIR}/macosx-arm64/i2psvc-macosx-arm-64"; then
     chmod +x "${WRAPPER_DIR}/macosx-arm64/i2psvc-macosx-arm-64"
     strip "${WRAPPER_DIR}/macosx-arm64/i2psvc-macosx-arm-64" 2>/dev/null || true
 fi

@@ -9,10 +9,20 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WRAPPER_DIR="${SCRIPT_DIR}"
-CACHE_DIR="${WRAPPER_DIR}/cache"
 INSTALL_DIR="${WRAPPER_DIR}"
-WORK_DIR="${WRAPPER_DIR}/build-temp"
 RELEASES="${WRAPPER_DIR}/wrapper-release.sh"
+
+# The source tarball, the untarred tree and the whole mingw build live in one
+# scratch directory under the system temp dir - never in the repository, where a
+# build-temp/ used to survive every release - and the EXIT trap removes it on
+# success, on a failed compile, and on a signal.
+TMP_DIR=""
+stage_dir() {
+    TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/i2p-wrapper-win64-XXXXXX")"
+    trap 'rm -rf "${TMP_DIR}"' EXIT
+    SRC_DIR="${TMP_DIR}/wrapper_${VERSION}_src"
+    echo "Work dir: ${TMP_DIR}"
+}
 # Names the release the cross-compiled win64 pair was built from.
 WIN_BUILT_FROM="${WRAPPER_DIR}/win64/BUILT-FROM"
 
@@ -72,12 +82,6 @@ if ! "${RELEASES}" --version "${VERSION}" has-src; then
     exit 1
 fi
 
-mkdir -p "${CACHE_DIR}"
-mkdir -p "${WORK_DIR}"
-
-SRC_CACHE_DIR="${CACHE_DIR}/wrapper_${VERSION}_src"
-SRC_DIR="${WORK_DIR}/wrapper_${VERSION}_src"
-
 echo "Checking wrapper ${VERSION} win64..."
 
 # version.txt and README.md name the version, whatever the build did.
@@ -101,39 +105,30 @@ elif [ -f "${WIN_BUILT_FROM}" ] && [ -f "${WRAPPER_DIR}/win64/I2Psvc.exe" ] && [
     fi
 fi
 
-for f in "${CACHE_DIR}"/wrapper_*_src; do
-    [ -d "$f" ] || continue
-    if [ "$f" != "${SRC_CACHE_DIR}" ]; then
-        echo "Cleaning old source: $f"
-        rm -rf "$f"
-    fi
-done
+stage_dir
 
-for f in "${CACHE_DIR}"/*_src.tar.gz; do
-    [ -f "$f" ] || continue
-    if [ "$f" != "${CACHE_DIR}/${TGZ}" ]; then
-        echo "Cleaning old tarball: $f"
-        rm -f "$f"
-    fi
-done
-
-if [ ! -d "${SRC_CACHE_DIR}" ]; then
-    echo "=== Downloading Wrapper ${VERSION} Source ==="
-    echo "URL: ${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${TGZ}"
-    # -f so a 404 fails here instead of writing SourceForge's HTML 404 page into
-    # the tarball cache, which the untar then reports as "not in gzip format".
-    curl -fSL "${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${TGZ}" -o "${CACHE_DIR}/${TGZ}"
-    tar -xzf "${CACHE_DIR}/${TGZ}" -C "${CACHE_DIR}"
-    echo "Cached at: ${SRC_CACHE_DIR}"
-else
-    echo "Using cached source: ${SRC_CACHE_DIR}"
+echo "=== Downloading Wrapper ${VERSION} Source ==="
+echo "URL: ${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${TGZ}"
+# -f so a 404 fails here instead of writing SourceForge's HTML 404 page into the
+# tarball, which the untar then reports as "not in gzip format".
+curl -fSL "${BASE_URL}/Wrapper_${VERSION}_${SRC_DATE}/${TGZ}" -o "${TMP_DIR}/${TGZ}" || {
+    echo "build-wrapper-win64.sh: the source download failed" >&2
+    exit 1
+}
+tar -xzf "${TMP_DIR}/${TGZ}" -C "${TMP_DIR}" || {
+    echo "build-wrapper-win64.sh: the downloaded source is not a tarball" >&2
+    exit 1
+}
+if [ ! -d "${SRC_DIR}" ]; then
+    echo "build-wrapper-win64.sh: the source untarred without a wrapper_${VERSION}_src directory" >&2
+    exit 1
 fi
 
-rm -rf "${SRC_DIR}"
-cp -r "${SRC_CACHE_DIR}" "${SRC_DIR}"
-
 echo "=== Building Wrapper ${VERSION} for Windows x64 ==="
-cd "${SRC_DIR}/src/c"
+cd "${SRC_DIR}/src/c" || {
+    echo "build-wrapper-win64.sh: cannot enter ${SRC_DIR}/src/c" >&2
+    exit 1
+}
 
 HOST="x86_64-w64-mingw32"
 WIN_DIR="win64"
