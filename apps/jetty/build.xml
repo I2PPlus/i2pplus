@@ -4,6 +4,14 @@
   <property name="build.root" value="${java.io.tmpdir}/build-i2p/"/>
   <property name="build.dir" value="${build.root}apps/jetty/build"/>
   <property name="jetty.pkg.dir" value="./jettylib"/>
+  <!-- The jars are staged here and then renamed into jettylib/, because the
+       test driver runs the module suites in parallel and every one of them
+       reaches jettylib/ through its classpath. A copy writes in place, so a
+       suite reading javax.servlet.jar while the jetty suite rewrites it sees a
+       truncated file: "zip END header not found" in a javac whose classpath is
+       correct. Renames within one directory are atomic, so a reader sees either
+       the old jar or the new one, never a half of each. -->
+  <property name="jettylib.stage" value="jettylib/.stage"/>
 
   <property name="core.java.build.dir" value="${build.root}core/java/build"/>
 
@@ -143,7 +151,13 @@
   </target>
 
   <target name="mkJettylibdir">
+    <!-- A build interrupted between staging and promoting leaves jars here, so
+         start every run from an empty stage: a switch that skips a writer (the
+         Debian -Dwith-libjetty9-java path) must not promote a jar left over
+         from the previous build. -->
+    <delete dir="${jettylib.stage}" quiet="true"/>
     <mkdir dir="jettylib"/>
+    <mkdir dir="${jettylib.stage}"/>
   </target>
 
   <!-- Jetty and Tomcat jars.
@@ -153,7 +167,18 @@
        neither set, is what a source build does. with-libjetty9-java on its own
        is not supported - we need the Tomcat jars for JSP either way. -->
   <target name="copyJettylib"
-    depends="mkJettylibdir, copyJettylib1, copyTomcatLib1, copyJettylib2, copyJettylib3, copyTomcatLib"/>
+    depends="mkJettylibdir, copyJettylib1, copyTomcatLib1, copyJettylib2, copyJettylib3, copyTomcatLib, promoteJettylib"/>
+
+  <!-- Every writer above has finished, so the staged jars go live in one pass
+       of renames. overwrite because the upstream jars carry their release
+       timestamp, which is older than a jar an earlier build put here, and an
+       up-to-date check would keep the old one. -->
+  <target name="promoteJettylib">
+    <move todir="jettylib" overwrite="true" preservelastmodified="true">
+      <fileset dir="${jettylib.stage}"/>
+    </move>
+    <delete dir="${jettylib.stage}"/>
+  </target>
 
   <!-- Jetty files only. copyTomcatLib1 only computes the switch properties, so
        running it first lets this guard read the normalized libjetty9.on and
@@ -186,28 +211,28 @@
              below, so an upgrade overwrites the Jetty 5/6 originals; the
              installer deletes them again -->
     <copy preservelastmodified="true" file="${jetty.base}/start.jar"
-      tofile="jettylib/jetty-start.jar"/>
+      tofile="${jettylib.stage}/jetty-start.jar"/>
     <copy file="${jetty.base}/lib/jetty-server-${jetty.ver}.jar"
-      tofile="jettylib/org.mortbay.jetty.jar"/>
+      tofile="${jettylib.stage}/org.mortbay.jetty.jar"/>
     <copy preservelastmodified="true"
       file="${jetty.base}/lib/jetty-continuation-${jetty.ver}.jar"
-      tofile="jettylib/jetty-continuation.jar"/>
+      tofile="${jettylib.stage}/jetty-continuation.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-deploy-${jetty.ver}.jar"
-      tofile="jettylib/jetty-deploy.jar"/>
+      tofile="${jettylib.stage}/jetty-deploy.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-http-${jetty.ver}.jar"
-      tofile="jettylib/jetty-http.jar"/>
+      tofile="${jettylib.stage}/jetty-http.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-io-${jetty.ver}.jar"
-      tofile="jettylib/jetty-io.jar"/>
+      tofile="${jettylib.stage}/jetty-io.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-jmx-${jetty.ver}.jar"
-      tofile="jettylib/org.mortbay.jmx.jar"/>
+      tofile="${jettylib.stage}/org.mortbay.jmx.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-rewrite-${jetty.ver}.jar"
-      tofile="jettylib/jetty-rewrite-handler.jar"/>
+      tofile="${jettylib.stage}/jetty-rewrite-handler.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-security-${jetty.ver}.jar"
-      tofile="jettylib/jetty-security.jar"/>
+      tofile="${jettylib.stage}/jetty-security.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-servlet-${jetty.ver}.jar"
-      tofile="jettylib/jetty-servlet.jar"/>
+      tofile="${jettylib.stage}/jetty-servlet.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-servlets-${jetty.ver}.jar"
-      tofile="jettylib/jetty-servlets.jar"/>
+      tofile="${jettylib.stage}/jetty-servlets.jar"/>
     <!-- jetty-util is the one jar we used to patch: we backported JavaVersion
          from Jetty 9.4.34 in 2020 because 9.3.x could not parse the Java
          11.0.9.1 version string. 9.3.30.v20211001 ships that fix, so the
@@ -219,21 +244,21 @@
          quietly keep the old one. -->
     <copy preservelastmodified="true" overwrite="true"
       file="${jetty.base}/lib/jetty-util-${jetty.ver}.jar"
-      tofile="jettylib/jetty-util.jar"/>
+      tofile="${jettylib.stage}/jetty-util.jar"/>
     <copy preservelastmodified="true" overwrite="true"
       file="${jetty.base}/lib/jetty-util-${jetty.ver}.jar"
       tofile="${jetty.pkg.dir}/jetty-util.jar"/>
 
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-webapp-${jetty.ver}.jar"
-      tofile="jettylib/jetty-webapp.jar"/>
+      tofile="${jettylib.stage}/jetty-webapp.jar"/>
     <copy preservelastmodified="true" file="${jetty.base}/lib/jetty-xml-${jetty.ver}.jar"
-      tofile="jettylib/jetty-xml.jar"/>
-    <jar destfile="jettylib/jetty-java5-threadpool.jar">
+      tofile="${jettylib.stage}/jetty-xml.jar"/>
+    <jar destfile="${jettylib.stage}/jetty-java5-threadpool.jar">
       <manifest>
         <attribute name="Note" value="Intentionally empty"/>
       </manifest>
     </jar>
-    <jar destfile="jettylib/jetty-sslengine.jar">
+    <jar destfile="${jettylib.stage}/jetty-sslengine.jar">
       <manifest>
         <attribute name="Note" value="Intentionally empty"/>
       </manifest>
@@ -247,7 +272,7 @@
        which has to use the distro's libtomcat, ends up with the same classes. -->
   <target name="copyJettylib2" depends="extractJettylib, copyTomcatLib1"
     unless="with-libtomcat-java">
-    <jar destfile="jettylib/javax.servlet.jar" duplicate="preserve"
+    <jar destfile="${jettylib.stage}/javax.servlet.jar" duplicate="preserve"
       filesetmanifest="mergewithoutmain">
       <zipfileset src="${tomcat.lib}/servlet-api.jar"/>
       <zipfileset excludes="META-INF/LICENSE META-INF/NOTICE" src="${tomcat.lib}/jsp-api.jar"/>
@@ -262,7 +287,7 @@
     if="with-libtomcat-without-libjetty">
     <copy preservelastmodified="true"
       file="${jetty.base}/lib/apache-jsp/org.eclipse.jetty.apache-jsp-${jetty.ver}.jar"
-      tofile="jettylib/jetty-apache-jsp.jar"/>
+      tofile="${jettylib.stage}/jetty-apache-jsp.jar"/>
   </target>
 
   <!-- Tomcat jars, renamed and combined for very old installs whose
@@ -277,7 +302,7 @@
        META-INF/LICENSE and META-INF/NOTICE are stripped from every merged jar;
        the NOTICE from the Tomcat tree is shipped alongside. -->
   <target name="copyTomcatLib"
-    depends="mkJettylibdir, copyTomcatLib1, copyTomcatLib2, copyTomcatLib3"/>
+    depends="mkJettylibdir, copyTomcatLib1, copyTomcatLib2, copyTomcatLib3, promoteJettylib"/>
 
   <target name="copyTomcatLib1">
     <switchOn name="with-libtomcat6-java" property="libtomcat6.on"/>
@@ -307,14 +332,14 @@
   <!-- commons-el.jar and jasper-runtime.jar -->
   <target name="copyTomcatLib2" unless="with-libtomcat-java">
     <!-- commons-el.jar: the EL API (javax.el) plus Tomcat's implementation of it -->
-    <jar destfile="jettylib/commons-el.jar" duplicate="preserve"
+    <jar destfile="${jettylib.stage}/commons-el.jar" duplicate="preserve"
       filesetmanifest="mergewithoutmain">
       <zipfileset excludes="META-INF/LICENSE META-INF/NOTICE" src="${tomcat.lib}/el-api.jar"/>
       <zipfileset excludes="META-INF/LICENSE META-INF/NOTICE"
         src="${tomcat.lib}/jasper-el.jar"/>
     </jar>
 
-    <jar destfile="jettylib/jasper-runtime.jar" duplicate="preserve"
+    <jar destfile="${jettylib.stage}/jasper-runtime.jar" duplicate="preserve"
       filesetmanifest="mergewithoutmain">
       <!-- RouterConsoleRunner loads org.eclipse.jetty.apache.jsp.JettyJasperInitializer
            by name, so the Jetty-to-Jasper bridge has to be in this jar -->
@@ -334,7 +359,7 @@
         src="${tomcat.lib}/tomcat-util-scan.jar"/>
     </jar>
 
-    <jar destfile="jettylib/commons-logging.jar" update="true">
+    <jar destfile="${jettylib.stage}/commons-logging.jar" update="true">
       <manifest>
         <attribute name="Note" value="Intentionally empty"/>
       </manifest>
@@ -342,7 +367,7 @@
   </target>
 
   <target name="copyTomcatLib3" unless="with-libtomcat-java">
-    <jar destfile="jettylib/jasper-compiler.jar">
+    <jar destfile="${jettylib.stage}/jasper-compiler.jar">
       <manifest>
         <attribute name="Note" value="Intentionally empty"/>
       </manifest>
