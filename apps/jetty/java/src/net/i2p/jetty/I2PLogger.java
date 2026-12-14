@@ -16,6 +16,7 @@ package net.i2p.jetty;
 
 import java.nio.channels.ClosedChannelException;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.util.log.Logger;
@@ -147,6 +148,18 @@ public class I2PLogger implements Logger {
     }
 
     public void warn(String msg, Throwable th) {
+        // Jetty's async-completion row is a URI and an exception chain and nothing
+        // else, and the chain says the same thing three times over: an IOException
+        // whose message is a TimeoutException whose message repeats it. What the
+        // reader needs is that the request timed out, on which host, and how long
+        // the wait was - the path is the part that never varies between one
+        // occurrence and the next, and the tracker endpoint renews this row every
+        // 30s while its upstream is down, so it is throttled per host.
+        String row = idleTimeoutRow(msg, th);
+        if (row != null) {
+            _log.warnThrottled("jetty-idle-timeout:" + hostOf(msg), row);
+            return;
+        }
         // some of these are serious, some aren't
         // no way to get it right
         if (th != null) {
@@ -157,6 +170,138 @@ public class I2PLogger implements Logger {
         } else {
             _log.logAlways(Log.WARN, msg);
         }
+    }
+
+    /**
+     * <p>The words Jetty puts in the exception it fails an async request with when
+     * the idle timer fires: "Idle timeout expired: 30000/30000 ms". Matched in the
+     * whole exception chain, because by the time the failure reaches the logger it
+     * is usually wrapped - an {@link java.io.IOException} whose message is the
+     * {@link java.util.concurrent.TimeoutException} that carries the words.
+     *
+     * @since 0.9.72+
+     */
+    private static final String IDLE_TIMEOUT = "Idle timeout expired";
+
+    /**
+     * <p>Pure decision: the condensed row for a Jetty idle-timeout warning, or null
+     * when this warning is about something else and must keep its exception.
+     * <p>Only the host is kept from the URI. Jetty hands over the request URI, and
+     * for a proxied or virtual-hosted console the path is the same endpoint
+     * repeating, so the path adds a line of noise and the host is the whole
+     * finding. The limit is the idle half of Jetty's {@code idle/total} pair - the
+     * one that fired - and it is dropped entirely when the message carries no
+     * number rather than printed as a guess.
+     *
+     * @param uri the request URI as Jetty renders it, {@code //host/path} for a
+     *            request with no scheme; may be null
+     * @param th the failure Jetty is reporting; may be null
+     * @return the one-line row, or null if this is not an idle timeout
+     * @since 0.9.72+
+     */
+    static String idleTimeoutRow(String uri, Throwable th) {
+        boolean found = false;
+        long limitMs = -1;
+        Throwable t = th;
+        // The words are usually two layers down: Jetty's TimeoutException is handed
+        // to the channel, which fails the request with an IOException carrying it.
+        // Bounded, and a self-referential cause ends the walk too.
+        for (int depth = 0; t != null && depth < MAX_CAUSE_DEPTH; depth++) {
+            String text = t.toString();
+            int at = text.indexOf(IDLE_TIMEOUT);
+            if (at >= 0) {
+                found = true;
+                limitMs = idleLimitMs(text, at + IDLE_TIMEOUT.length());
+                break;
+            }
+            Throwable next = t.getCause();
+            if (next == t) {break;}
+            t = next;
+        }
+        if (!found) {return null;}
+        String head = "Idle timeout expired -> Ending the request";
+        String host = hostOf(uri);
+        String limit = limitMs > 0 ? " * Limit: " + DataHelper.formatDuration(limitMs) : "";
+        // The host leads when it fits: it is the part a reader acts on. A
+        // destination-length host - a b32.i2p address is 60 characters - is one
+        // indivisible value, so it moves to a continuation line rather than pushing
+        // the row past the log page.
+        int oneLine = head.length() + host.length() + HOST_SEGMENT.length() + limit.length();
+        if (oneLine <= MAX_ROW_CHARS) {
+            return head + HOST_SEGMENT + host + limit;
+        }
+        return head + limit + "\n* Host: " + host;
+    }
+
+    /** <p>How far down a throwable chain the idle-timeout words are looked for. */
+    private static final int MAX_CAUSE_DEPTH = 10;
+
+    /** <p>The segment naming the host on the row. */
+    private static final String HOST_SEGMENT = " * Host: ";
+
+    /** <p>The width one rendered row may not exceed, per the house logging rules. */
+    private static final int MAX_ROW_CHARS = 100;
+
+    /**
+     * <p>Pure decision: the milliseconds Jetty printed after its idle-timeout
+     * words, from the first run of digits that follows them - the idle timeout,
+     * which is the first half of its {@code 30000/30000 ms} pair. A number with a
+     * minus sign in front of it is Jetty's "no timeout" sentinel, not a limit, so
+     * it is not read as one and the row prints no limit instead.
+     *
+     * @param text the text carrying the number, normally {@code Throwable.toString()}
+     * @param from the index to start looking at, just past the marker words
+     * @return the value in ms, or -1 when no number follows the marker
+     * @since 0.9.72+
+     */
+    static long idleLimitMs(String text, int from) {
+        int i = from;
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            if (Character.isDigit(c) && (i == 0 || text.charAt(i - 1) != '-')) {break;}
+            i++;
+        }
+        int start = i;
+        while (i < text.length() && Character.isDigit(text.charAt(i))) {i++;}
+        if (start == i) {return -1;}
+        try {
+            return Long.parseLong(text.substring(start, i));
+        } catch (NumberFormatException re) {
+            return -1;
+        }
+    }
+
+    /**
+     * <p>Pure decision: the host part of the request URI Jetty reports.
+     * <p>Jetty renders the URI of a failed async request without a scheme, as
+     * {@code //host/path}, and a connector may hand over
+     * {@code scheme://host:port/path} instead. The port is dropped: it is the
+     * connector's own, the same on every row this router writes. A URI with no
+     * authority at all - a bare path - is returned unchanged, because then the
+     * path is the only thing identifying the request.
+     *
+     * @param uri the URI as Jetty hands it over; may be null
+     * @return the host, or {@code "unknown"} when there is nothing to name
+     * @since 0.9.72+
+     */
+    static String hostOf(String uri) {
+        if (uri == null) {return "unknown";}
+        String s = uri.trim();
+        int scheme = s.indexOf("://");
+        if (scheme >= 0) {
+            s = s.substring(scheme + 3);
+        } else if (s.startsWith("//")) {
+            s = s.substring(2);
+        } else {
+            return s.isEmpty() ? "unknown" : s;
+        }
+        int cut = s.length();
+        int slash = s.indexOf('/');
+        if (slash >= 0 && slash < cut) {cut = slash;}
+        int colon = s.indexOf(':');
+        if (colon >= 0 && colon < cut) {cut = colon;}
+        s = s.substring(0, cut);
+        return s.isEmpty() ? "unknown" : s;
     }
 
     /**
