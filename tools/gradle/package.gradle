@@ -20,12 +20,19 @@ def workspaceDist = file('dist').absolutePath
 // libjcpuid.so it extracts out of jbigi.jar into that same base directory.
 // Measured: a JVM that only prints its usage line still creates all three
 // directories. So the flag is -Di2p.dir.base=<scratch> for the tools that read
-// nothing from their base directory, and the three -Di2p.dir.* flags for the two
+// nothing from their base directory, and the -Di2p.dir.* flags below for the two
 // SU3 verify steps, whose base has to stay installer/resources because that is
-// where they find the certificates/ directory they verify against. The scratch
-// root is under the build directory, so distclean wipes it with the rest.
+// where they find the certificates/ directory they verify against. That base is
+// absolute, and the config and router directories are pinned with it: the context
+// derives run/, logs/ and PrivateKeys/ from the router directory, which defaults to
+// the config directory, which defaults to the base - so a fork reading a tracked
+// directory has every directory it could create pointed somewhere else, and the
+// tracked one stays tracked. The scratch root is under the build directory, so
+// distclean wipes it with the rest. Keep this in step with build.xml.
 def i2pScratchBase = "-Di2p.dir.base=${buildDir}/i2p-scratch"
-def i2pScratchArgs = ["-Di2p.dir.log=${buildDir}/i2p-scratch/logs",
+def i2pScratchArgs = ["-Di2p.dir.config=${buildDir}/i2p-scratch",
+                      "-Di2p.dir.router=${buildDir}/i2p-scratch",
+                      "-Di2p.dir.log=${buildDir}/i2p-scratch/logs",
                       "-Di2p.dir.keys=${buildDir}/i2p-scratch/PrivateKeys",
                       "-Di2p.dir.pid=${buildDir}/i2p-scratch/run"]
 
@@ -293,19 +300,42 @@ task buildAppImage(type: Exec) {
 // i2pseeds — the reseed bundle (mirrors ant prepRouterInfos, i2pseeds)
 // ---------------------------------------------------------------------------
 
-// The same build.properties switches ant reads: bundle.routerInfos.i2pConfigDir is
-// the running router's config directory to read the netDb from, .count how many
-// router infos go in. Unset, the tool's own defaults apply ($HOME/.i2p, 200), as
-// they do in ant. ant prompts for the signing key store, the key name and the
+// The switches ant reads from build.properties (bundle.routerInfos, .count,
+// .i2pConfigDir) are gradle properties here: -Pbundle.routerInfos=true on the
+// command line or in gradle.properties. bundle.routerInfos.i2pConfigDir is the
+// running router's config directory to read the netDb from, .count how many
+// router infos go in. Unset, the tool's own defaults apply ($HOME/.i2p, 200).
+//
+// The flag itself is the gate, in both builds: ant's prepRouterInfos carries
+// unless="no.bundle.routerInfos", so a tree that has not opted in skips the
+// target and never asks for a netDb, and its i2pseeds fails with a message
+// naming the option. gradle mirrors that with onlyIf and the same message,
+// rather than running the bundler against a netDb that was never configured.
+//
+// ant prompts for the signing key store, the key name and the
 // password; gradle takes them as -Pprivkey / -Psigner / -Ppassword so the task can
 // run without a terminal, and fails when they are missing rather than waiting on
 // an input ant would have shown.
+def routerInfosEnabled = ['true', 'on', 'yes'].contains(
+    providers.gradleProperty('bundle.routerInfos').getOrElse('false').trim().toLowerCase())
 def routerInfosConfigDir = providers.gradleProperty('bundle.routerInfos.i2pConfigDir').getOrElse('')
 def routerInfosCount = providers.gradleProperty('bundle.routerInfos.count').getOrElse('')
 def su3PrivKey = providers.gradleProperty('privkey').getOrElse('')
 def su3Signer = providers.gradleProperty('signer').getOrElse('')
 def su3Password = providers.gradleProperty('password').getOrElse('')
 def netDbStageDir = "${pkgStageRoot}/netDb"
+// ant's -areRouterInfosEnabled, the gate i2pseeds runs before it will bundle
+// anything: the option has to be configured, and saying so beats reporting an
+// empty directory or a missing key to someone who never turned the feature on.
+// Checked wherever the bundle is consumed, not just at the bundling step - a
+// task that is up to date runs no doFirst of its own, so seedsZip alone would
+// stay silent about a stale dist/i2pseeds.zip.
+def requireRouterInfos = {
+    if (!routerInfosEnabled)
+        throw new GradleException("Option requires 'bundle.routerInfos' to be configured" +
+                                  " - pass -Pbundle.routerInfos=true (ant reads the same" +
+                                  " switch from build.properties)")
+}
 // ant's -setepoch: the su3 version is the build's epoch seconds
 def su3Epoch = "${(long) (System.currentTimeMillis() / 1000L)}"
 
@@ -338,6 +368,11 @@ task prepRouterInfos(type: JavaExec) {
     doFirst {
         new File(netDbStageDir).deleteDir()
     }
+    // ant's unless="no.bundle.routerInfos": the bundler only runs in a tree that
+    // has opted in, so a default build never asks for a netDb. gradle reports the
+    // skip as SKIPPED; a logger call here would reach for the script object at
+    // execution time, which the configuration cache refuses.
+    onlyIf { routerInfosEnabled }
 }
 
 task seedsZip(type: Zip) {
@@ -348,6 +383,7 @@ task seedsZip(type: Zip) {
     destinationDirectory.set(distDir)
     from(netDbStageDir)
     doFirst {
+        requireRouterInfos()
         // ant's whenempty="fail": an empty netDb means the bundling found nothing
         File[] seeds = new File(netDbStageDir).listFiles()
         if (seeds == null || seeds.length == 0)
@@ -369,6 +405,7 @@ task signSeeds(type: JavaExec) {
          "${workspaceDist}/i2pseeds.zip", "${workspaceDist}/i2pseeds.su3",
          su3PrivKey, su3Epoch, su3Signer
     doFirst {
+        requireRouterInfos()
         if (su3PrivKey.isEmpty() || su3Signer.isEmpty() || su3Password.isEmpty())
             throw new GradleException('Signing needs -Pprivkey=/path/to/keystore.ks, -Psigner=name@i2pmail.org ' +
                                       'and -Ppassword=... (ant prompts for these three)')
