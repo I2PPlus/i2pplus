@@ -82,6 +82,19 @@ public class ECIESDecryptStatRegistrationTest {
     }
 
     /**
+     * <p>A PQ new-session attempt that was skipped for being below the type's
+     * minimum is counted apart from the attempts that ran and failed, so the PQ
+     * failure total says how many decrypts actually happened.
+     */
+    @Test
+    public void thePQTooSmallCounterIsRegistered() {
+        StatManager sm = mock(StatManager.class);
+        ECIESAEADEngine.createDecryptStats(sm);
+        verify(sm).createRequiredFrequencyStat(eq("crypto.eciesAEAD.pqNewSessionTooSmall"), anyString(),
+                                               eq("Encryption"), any(long[].class));
+    }
+
+    /**
      * <p>Every counter carries a description an operator can read, and short enough
      * to survive a graph label: the stats page and the graph images both render it,
      * and a long one comes back truncated to an unreadable prefix.
@@ -92,10 +105,10 @@ public class ECIESDecryptStatRegistrationTest {
         ECIESAEADEngine.createDecryptStats(sm);
         ArgumentCaptor<String> names = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> descriptions = ArgumentCaptor.forClass(String.class);
-        verify(sm, times(4)).createRequiredFrequencyStat(names.capture(),
+        verify(sm, times(5)).createRequiredFrequencyStat(names.capture(),
                                                          descriptions.capture(),
                                                          eq("Encryption"), any(long[].class));
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             String name = names.getAllValues().get(i);
             String desc = descriptions.getAllValues().get(i);
             assertTrue(name + " has no description", desc.length() > 10);

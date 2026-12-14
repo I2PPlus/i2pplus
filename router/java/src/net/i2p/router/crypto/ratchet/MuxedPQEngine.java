@@ -30,26 +30,27 @@ final class MuxedPQEngine {
     }
 
     /**
-     * <p>The minimum new session size for the given encryption type.
-     * Sizes come from ECIESAEADEngine, the single source of truth for
-     * the wire format.
+     * <p>The row for the post-quantum stage of a hybrid new-session decrypt that
+     * did not produce a session.
+     * <p>The two outcomes are different findings with different throttle keys, so
+     * the row names which one it reports: a message below the PQ minimum never
+     * reached a decrypt at all, while one at or above it was decrypted and matched
+     * neither tag table nor a new session. The wording used to report the first as
+     * "Data too small, before any tag attempt", which was never true - both tag
+     * lookups and the ratchet new-session attempt have already run by the time
+     * this stage is reached.
      *
-     * @param type the encryption type to get the size for
-     * @return the minimum new-session message size in bytes
+     * @param tooSmall true if the message is below the PQ new-session minimum
+     * @param size the message size, in bytes
+     * @param minSize the PQ new-session minimum, in bytes
+     * @return the row, one line, with both sizes on the house segments
+     * @since 0.9.72+
      */
-    private static int getMinNSSize(EncType type) {
-        switch(type) {
-          case ECIES_X25519:
-              return ECIESAEADEngine.MIN_NS_SIZE;
-          case MLKEM512_X25519:
-              return ECIESAEADEngine.MIN_NS_MLKEM512_SIZE;
-          case MLKEM768_X25519:
-              return ECIESAEADEngine.MIN_NS_MLKEM768_SIZE;
-          case MLKEM1024_X25519:
-              return ECIESAEADEngine.MIN_NS_MLKEM1024_SIZE;
-          default:
-              return ECIESAEADEngine.MIN_NS_SIZE;
-        }
+    static String pqNewSessionRow(boolean tooSmall, int size, int minSize) {
+        return tooSmall
+               ? "PQ new session stage skipped -> Below the PQ minimum" +
+                 " * Received: " + size + " bytes * Minimum: " + minSize + " bytes"
+               : "PQ new session decryption failed -> No tag matched, after every attempt";
     }
 
     /**
@@ -128,41 +129,41 @@ final class MuxedPQEngine {
         }
 
         // PQ DH
-        // Minimum size checks for the larger New Session message are in ECIESAEADEngine.x_decryptSlow().
-        rv = _context.eciesEngine().decryptSlow(data, pqKey, keyManager.getPQSKM());
-        boolean isok = rv != null;
-        keyManager.reportDecryptResult(false, isok);
-        if (isok) {
-            if (debug)
-                _log.debug("PQ new session decryption successful!");
-            return rv;
-        }
-        // Counted whether or not the log level shows anything: this is the only
-        // place the post-quantum half of the decrypt failures can be separated
-        // from the total.
-        _context.statManager().updateFrequency(ECIESAEADEngine.STAT_PQ_DECRYPT_FAILED);
-        if (debug || warn) {
-            String head = "PQ new session decryption failed";
-            String detail;
-            int minSize = getMinNSSize(pqKey.getType());
-            // The size check runs before any tag is tried, so this branch did
-            // not fail "after all tag attempts" - it never reached one.
-            boolean tooSmall = data.length < minSize;
-            if (tooSmall) {
-                detail = " -> Data too small, before any tag attempt"
-                         + "\n* Received: " + data.length + " bytes * Minimum: " + minSize + " bytes";
-            } else {
-                detail = " -> No tag matched, after every attempt";
+        // The size floor for the larger New Session message is applied here, not
+        // only inside ECIESAEADEngine.x_decryptSlow(). Letting the call happen and
+        // reading its null was wrong twice over: the engine returns null without
+        // touching the crypto, so the attempt cost nothing, and this method
+        // counted it as a PQ decrypt failure anyway - so the counter could not
+        // say how many PQ attempts actually ran. One comparison up front says so.
+        int minSize = ECIESAEADEngine.getMinNSSize(pqKey.getType());
+        boolean tooSmall = data.length < minSize;
+        if (tooSmall) {
+            _context.statManager().updateFrequency(ECIESAEADEngine.STAT_PQ_NS_TOO_SMALL);
+        } else {
+            rv = _context.eciesEngine().decryptSlow(data, pqKey, keyManager.getPQSKM());
+            boolean isok = rv != null;
+            keyManager.reportDecryptResult(false, isok);
+            if (isok) {
+                if (debug)
+                    _log.debug("PQ new session decryption successful!");
+                return rv;
             }
+            // Counted whether or not the log level shows anything: this is the only
+            // place the post-quantum half of the decrypt failures can be separated
+            // from the total.
+            _context.statManager().updateFrequency(ECIESAEADEngine.STAT_PQ_DECRYPT_FAILED);
+        }
+        if (debug || warn) {
+            String line = pqNewSessionRow(tooSmall, data.length, minSize);
             if (warn) {
                 // Throttled, and keyed by the condition rather than the engine: the
                 // two failures have different causes, and one key collapsed both -
                 // 242,385 rows with no tag matched and 9,212 too-small rows shared a
                 // single row a minute. The key must not vary per occurrence (no
                 // data.length in it) or the suppressor cannot collapse it.
-                _log.warnThrottled(tooSmall ? "pq-ns-too-small" : "pq-ns-no-tag", head + detail);
+                _log.warnThrottled(tooSmall ? "pq-ns-too-small" : "pq-ns-no-tag", line);
             } else {
-                _log.debug(head + detail);
+                _log.debug(line);
             }
         }
 

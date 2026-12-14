@@ -156,7 +156,11 @@ public final class ECIESAEADEngine {
      */
     private static final String STAT_DECRYPT_NEW_SESSION = "crypto.eciesAEAD.decryptNewSession";
     /**
-     * <p>Frequency stat for a decryption that matched a tag of an established session.
+     * <p>Frequency stat for a message that matched a tag we already hold and
+     * decrypted - an Existing Session message, or a New Session Reply on a
+     * handshake still in flight. Both arms of {@link #xx_decryptFast} write it, as
+     * they do upstream: the name is the historical one, and the count is the
+     * denominator the failure ratio needs.
      *
      * @since 0.9.72+
      */
@@ -173,6 +177,19 @@ public final class ECIESAEADEngine {
      * @since 0.9.72+
      */
     static final String STAT_PQ_DECRYPT_FAILED = "crypto.eciesAEAD.pqDecryptFailed";
+    /**
+     * <p>Frequency stat for a message that reached the post-quantum new-session
+     * stage but is below the minimum size for the PQ type, so no PQ decrypt was
+     * attempted at all.
+     * <p>Package-visible, written by {@link MuxedPQEngine}. Every EC-sized message
+     * to a muxed PQ destination passes through that stage, and until now the
+     * skipped ones were counted with the genuine failures - 1,119 of them beside
+     * 312,550 real no-tag failures in one 8.5-hour window, against a PQ total that
+     * cannot be split.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PQ_NS_TOO_SMALL = "crypto.eciesAEAD.pqNewSessionTooSmall";
     /**
      * <p>Frequency stat for a decryption that matched no tag and no new session.
      *
@@ -237,6 +254,8 @@ public final class ECIESAEADEngine {
                 "ECIES/AEAD decrypt failures", "Encryption", RATES);
         stats.createRequiredFrequencyStat(STAT_PQ_DECRYPT_FAILED,
                 "PQ new-session decrypt failures", "Encryption", RATES);
+        stats.createRequiredFrequencyStat(STAT_PQ_NS_TOO_SMALL,
+                "PQ new-session attempts skipped as too small", "Encryption", RATES);
     }
 
     /**
@@ -481,11 +500,17 @@ public final class ECIESAEADEngine {
                     }
                 }
             }
-            if (decrypted == null) {
-                _context.statManager().updateFrequency(STAT_DECRYPT_FAILED);
-            } else {
-                _context.statManager().updateFrequency(STAT_DECRYPT_EXISTING);
-            }
+        }
+        // Both arms, not the reply arm alone. This block once sat inside the
+        // else, so an ExistingSession decrypt - the overwhelmingly common case,
+        // every message of every established session - incremented neither
+        // counter, and the stats page read 3 existing-session decrypts a minute
+        // against 380 new-session ones. The counter is named for what it now
+        // counts.
+        if (decrypted == null) {
+            _context.statManager().updateFrequency(STAT_DECRYPT_FAILED);
+        } else {
+            _context.statManager().updateFrequency(STAT_DECRYPT_EXISTING);
         }
         return decrypted;
     }
@@ -826,13 +851,15 @@ public final class ECIESAEADEngine {
 
     /**
      * <p>The minimum New Session message size for the given encryption type.
+     * <p>Package-visible so {@link MuxedPQEngine} gates its own PQ attempt on the
+     * same number instead of carrying a second copy of the table.
      *
      * @param type the encryption type whose New Session minimum is wanted
      * @return the minimum new-session message size in bytes for this type
      * @throws IllegalArgumentException if no minimum is defined for the type
      * @since 0.9.67
      */
-    private static int getMinNSSize(EncType type) {
+    static int getMinNSSize(EncType type) {
         switch(type) {
           case ECIES_X25519:
               return MIN_NS_SIZE;
