@@ -69,6 +69,15 @@ class ConnectionHandler {
      * gate and the number of poison packets offered on the way out read this.
      */
     private final AtomicInteger _activeWorkerCount;
+    /**
+     * <p>How many accept workers the SYN reaper has asked to stand down, because
+     * the pool is above the configured count.
+     * <p>A count, not a flag: the reaper sets it to the surplus and a worker claims
+     * one slot from it, so a pool asked for two and waking at the same instant
+     * retires two and not all of its workers. Cleared when a period starts, which
+     * starts its pool at the configured count.
+     */
+    private final AtomicInteger _retireWorkers;
     /** <p>Sequence number of the worker threads. */
     private final AtomicInteger _workerId;
     /** <p>Timer running the reaper tasks. */
@@ -472,6 +481,58 @@ class ConnectionHandler {
     }
 
     /**
+     * <p>Pure decision: how many accept workers are above the configured count?
+     * <p>The counterpart of {@link #acceptWorkerFloor(int, int)} on the
+     * way down. Without it the Tuner could lower
+     * {@code i2p.streaming.acceptWorkerThreads} and change nothing: a worker loops
+     * while the handler is active and never ends itself, so a pool started at four
+     * kept four threads after the setting said two, and the tuning page reported a
+     * count the router was not running. Only the empty queue is worth retiring
+     * into, so the reaper asks for this surplus only when nothing is waiting.
+     *
+     * @param workers accept workers running now
+     * @param configured the accept-worker count in force, 0 or less for none - an
+     *                   unset count asks for no retirement, not for an empty pool
+     * @return how many workers should stand down, 0 if the pool is at or below it
+     * @since 0.9.72+
+     */
+    static int acceptWorkerSurplus(int workers, int configured) {
+        if (configured <= 0)
+            return 0;
+        return Math.max(0, workers - Math.min(configured, MAX_ACCEPT_WORKERS));
+    }
+
+    /**
+     * <p>Claim one retirement slot, if the SYN reaper has asked for a worker to
+     * stand down. Compare-and-set, so two workers waking on the same surplus
+     * cannot both claim one slot and leave the pool short.
+     *
+     * @return true if this worker should end itself
+     * @since 0.9.72+
+     */
+    private boolean retireRequested() {
+        int surplus;
+        while ((surplus = _retireWorkers.get()) > 0) {
+            if (_retireWorkers.compareAndSet(surplus, surplus - 1))
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * <p>The line the reaper writes when it asks surplus workers to stand down.
+     *
+     * @param configured the accept-worker count in force now
+     * @param workers the count running before any of them stood down
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String acceptWorkerRetireText(int configured, int workers) {
+        return "Accept worker count lowered -> Retiring surplus" +
+               " * Running: " + workers + " of " + configured;
+    }
+
+    /**
      * <p>The line the reaper writes when it opens a worker because the configured
      * accept-worker count is above what is running.
      *
@@ -871,6 +932,7 @@ class ConnectionHandler {
         _resultQueue = new LinkedBlockingQueue<>(16384);
         _acceptWorkers = new ArrayList<>();
         _activeWorkerCount = new AtomicInteger(0);
+        _retireWorkers = new AtomicInteger(0);
         _workerId = new AtomicInteger(0);
     }
 
@@ -935,6 +997,9 @@ class ConnectionHandler {
             _resultQueue.clear();
             _synQueueProcessed.reset();
             _synQueueExpired.reset();
+            // A new period starts its pool at the configured count, so any
+            // retirement asked for by the last period is spent.
+            _retireWorkers.set(0);
             // A listening period that starts its pool first gets no pool: every
             // worker it launched saw !_active at the loop top and exited. Measured
             // on a live router, one hosted destination's period ran with no accept
@@ -1151,6 +1216,11 @@ class ConnectionHandler {
         public void run() {
             try {
                 while (_active) {
+                    if (retireRequested()) {
+                        // Ends at the loop top, never mid-SYN, and the finally
+                        // does the decrement, so the live count stays honest.
+                        break;
+                    }
                     Packet syn = null;
                     try {
                         syn = _synQueue.poll(100, TimeUnit.MILLISECONDS);
@@ -1785,6 +1855,21 @@ class ConnectionHandler {
                     if (_log.shouldInfo()) {
                         _log.info(synQueuePressureText(queued, max, _activeWorkerCount.get(), expired));
                     }
+                }
+                // And scale down on the same setting. The Tuner can lower the
+                // accept-worker count, but a worker loops while the handler is
+                // active and never ends itself, so before this a pool started at
+                // four kept four threads after the setting said two - the tuning
+                // page reported a count the router was not running. Asked for only
+                // on an empty queue: retiring into a queue that holds SYNs would
+                // hand that work to the workers that stay.
+                int surplus = acceptWorkerSurplus(workers, getAcceptWorkerCount());
+                if (surplus > 0 && queued == 0) {
+                    _retireWorkers.set(surplus);
+                    _log.infoThrottled("streaming-accept-retire",
+                                       acceptWorkerRetireText(getAcceptWorkerCount(), workers));
+                } else {
+                    _retireWorkers.set(0);
                 }
             }
             if (_active)
