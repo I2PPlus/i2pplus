@@ -1060,6 +1060,15 @@ public class Rate {
         _lastCoalesceNow = _lastCoalesceDate;
 
         if (_period <= 0) {
+            // Two loads land here and only one of them is a fact. A prefix with no
+            // keys at all is a peer that never did the thing this rate counts - a
+            // profile with no tunnel builds has no tunnelCreateResponseTime data of
+            // any period - and there is nothing to report about that. A prefix that
+            // holds data but no period is the pre-0.9.71 migration, and that is worth
+            // one row per rate name: load() runs once per peer profile, so the
+            // migration emitted one pair of rows per peer, 14,496 lines and 44% of a
+            // 22-minute log, all of it the same three rate names.
+            boolean migration = periodMigrationNeeded(_period, _creationDate);
             // .period was not stored prior to 0.9.71; preserve the constructor-set period
             // rather than using a hardcoded fallback which would corrupt multi-period RateStats
             if (origPeriod > 0) {
@@ -1067,20 +1076,36 @@ public class Rate {
             } else {
                 _period = prefix.contains("tunnelCreateResponse") ? 60 * 60 * 1000 : 60 * 1000;
             }
-            // Report the migration once per rate name. load() runs once per peer
-            // profile, so a pre-0.9.71 profile tree emitted one pair of these per
-            // peer - 14,496 lines, 44% of a 22-minute log, all of it the same
-            // three rate names.
-            Log _log = I2PAppContext.getGlobalContext().logManager().getLog(Rate.class);
-            if (_periodFallbackReported.add(prefix)) {
-                if (_log.shouldWarn()) {
-                    _log.warn("Period for " + prefix + " missing or invalid, using value: " + _period);
+            if (migration) {
+                Log _log = I2PAppContext.getGlobalContext().logManager().getLog(Rate.class);
+                if (_periodFallbackReported.add(prefix)) {
+                    if (_log.shouldWarn()) {
+                        _log.warn("Period for " + prefix + " missing or invalid, using value: " + _period);
+                    }
+                } else if (_log.shouldDebug()) {
+                    _log.debug("Period for " + prefix + " missing or invalid, using value: " + _period);
                 }
-            } else if (_log.shouldDebug()) {
-                _log.debug("Period for " + prefix + " missing or invalid, using value: " + _period);
             }
         }
         coalesce();
+    }
+
+    /**
+     * <p>Decides whether a rate loaded without a stored period is the on-disk migration
+     * of pre-0.9.71 data, as opposed to a prefix that was never written at all. The
+     * distinction matters because {@link RateStat} loads every period of the stat it is
+     * given, so a peer that never performed the activity a rate counts reaches the
+     * missing-period fallback for each of that rate's periods, seven rows per startup
+     * on a normal router, and none of them is a migration.
+     *
+     * @param storedPeriod the period read from the properties, zero or less when absent
+     * @param storedCreationDate the creation date read from the properties, zero when the
+     *                           prefix holds no data - {@code store()} has always written it
+     * @return true if the prefix holds rate data written before the period was stored
+     * @since 0.9.72+
+     */
+    static boolean periodMigrationNeeded(int storedPeriod, long storedCreationDate) {
+        return storedPeriod <= 0 && storedCreationDate > 0;
     }
 
     /**
