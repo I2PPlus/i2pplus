@@ -66,51 +66,51 @@ import net.i2p.util.VersionComparator;
  * <defs>
  * <marker id="ib2-states-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
  * </defs>
- * <text class="dgm-heading" x="24" y="26">INBOUND NTCP 2 HANDSHAKE STATES, IN ORDER</text>
+ * <text class="dgm-heading" x="16" y="29">INBOUND NTCP 2 HANDSHAKE STATES, IN ORDER</text>
  * <g class="dgm-arrow">
- * <line x1="93" y1="72" x2="241" y2="72" marker-end="url(#ib2-states-head)"/>
- * <line x1="355" y1="72" x2="503" y2="72" marker-end="url(#ib2-states-head)"/>
- * <line x1="624" y1="72" x2="772" y2="72" marker-end="url(#ib2-states-head)"/>
- * <path d="M 844 100 L 844 125 L 107 125 L 107 150" marker-end="url(#ib2-states-head)"/>
- * <line x1="190" y1="178" x2="320" y2="178" marker-end="url(#ib2-states-head)"/>
- * <line x1="449" y1="178" x2="579" y2="178" marker-end="url(#ib2-states-head)"/>
- * <line x1="708" y1="178" x2="838" y2="178" marker-end="url(#ib2-states-head)"/>
+ * <line x1="85" y1="75" x2="233" y2="75" marker-end="url(#ib2-states-head)"/>
+ * <line x1="347" y1="75" x2="495" y2="75" marker-end="url(#ib2-states-head)"/>
+ * <line x1="616" y1="75" x2="764" y2="75" marker-end="url(#ib2-states-head)"/>
+ * <path d="M 836 103 L 836 128 L 99 128 L 99 153" marker-end="url(#ib2-states-head)"/>
+ * <line x1="182" y1="181" x2="312" y2="181" marker-end="url(#ib2-states-head)"/>
+ * <line x1="441" y1="181" x2="571" y2="181" marker-end="url(#ib2-states-head)"/>
+ * <line x1="700" y1="181" x2="830" y2="181" marker-end="url(#ib2-states-head)"/>
  * </g>
  * <g class="dgm-arrow dgm-optional">
- * <path d="M 564 100 L 564 218 L 435 218 L 435 250" marker-end="url(#ib2-states-head)"/>
- * <path d="M 916 72 L 931 72 L 931 234 L 500 234 L 500 250" marker-end="url(#ib2-states-head)"/>
- * <line x1="544" y1="278" x2="700" y2="278" marker-end="url(#ib2-states-head)"/>
+ * <path d="M 556 103 L 556 221 L 427 221 L 427 253" marker-end="url(#ib2-states-head)"/>
+ * <path d="M 908 75 L 923 75 L 923 237 L 492 237 L 492 253" marker-end="url(#ib2-states-head)"/>
+ * <line x1="536" y1="281" x2="692" y2="281" marker-end="url(#ib2-states-head)"/>
  * </g>
- * <text class="dgm-label" x="167" y="76" text-anchor="middle">MSG 1 STARTS</text>
- * <text class="dgm-label" x="429" y="76" text-anchor="middle">X READ</text>
- * <text class="dgm-label" x="698" y="76" text-anchor="middle">NOISE PART READ</text>
- * <text class="dgm-label" x="476" y="129" text-anchor="middle">PADDING READ</text>
- * <text class="dgm-label" x="255" y="182" text-anchor="middle">MSG 2 SENT</text>
- * <text class="dgm-label" x="514" y="182" text-anchor="middle">MSG 3 READ</text>
- * <text class="dgm-label" x="773" y="182" text-anchor="middle">SIGNATURE OK</text>
- * <text class="dgm-label" x="543" y="222" text-anchor="middle">DECRYPT FAIL</text>
- * <text class="dgm-label" x="796" y="238" text-anchor="middle">DECRYPT FAIL</text>
- * <text class="dgm-label" x="622" y="282" text-anchor="middle">GIVES UP</text>
- * <rect class="dgm-node" x="24" y="44" width="69" height="56" rx="6"/>
- * <text class="dgm-name" x="59" y="76" text-anchor="middle">IB_INIT</text>
- * <rect class="dgm-node" x="241" y="44" width="114" height="56" rx="6"/>
- * <text class="dgm-name" x="298" y="76" text-anchor="middle">IB_NTCP2_INIT</text>
- * <rect class="dgm-node" x="503" y="44" width="121" height="56" rx="6"/>
- * <text class="dgm-name" x="564" y="76" text-anchor="middle">IB_NTCP2_GOT_X</text>
- * <rect class="dgm-node" x="772" y="44" width="144" height="56" rx="6"/>
- * <text class="dgm-name" x="844" y="76" text-anchor="middle">IB_NTCP2_GOT_MSG1</text>
- * <rect class="dgm-node" x="24" y="150" width="166" height="56" rx="6"/>
- * <text class="dgm-name" x="107" y="182" text-anchor="middle">IB_NTCP2_GOT_PADDING</text>
- * <rect class="dgm-node" x="320" y="150" width="129" height="56" rx="6"/>
- * <text class="dgm-name" x="385" y="182" text-anchor="middle">IB_NTCP2_SENT_Y</text>
- * <rect class="dgm-node" x="579" y="150" width="129" height="56" rx="6"/>
- * <text class="dgm-name" x="644" y="182" text-anchor="middle">IB_NTCP2_GOT_RI</text>
- * <rect class="dgm-focal" x="838" y="150" width="76" height="56" rx="6"/>
- * <text class="dgm-name" x="876" y="182" text-anchor="middle">VERIFIED</text>
- * <rect class="dgm-node" x="378" y="250" width="166" height="56" rx="6"/>
- * <text class="dgm-name" x="461" y="282" text-anchor="middle">IB_NTCP2_READ_RANDOM</text>
- * <rect class="dgm-store" x="700" y="250" width="69" height="56" rx="6"/>
- * <text class="dgm-name" x="735" y="282" text-anchor="middle">CORRUPT</text>
+ * <text class="dgm-label" x="159" y="79" text-anchor="middle">MSG 1 STARTS</text>
+ * <text class="dgm-label" x="421" y="79" text-anchor="middle">X READ</text>
+ * <text class="dgm-label" x="690" y="79" text-anchor="middle">NOISE PART READ</text>
+ * <text class="dgm-label" x="468" y="132" text-anchor="middle">PADDING READ</text>
+ * <text class="dgm-label" x="247" y="185" text-anchor="middle">MSG 2 SENT</text>
+ * <text class="dgm-label" x="506" y="185" text-anchor="middle">MSG 3 READ</text>
+ * <text class="dgm-label" x="765" y="185" text-anchor="middle">SIGNATURE OK</text>
+ * <text class="dgm-label" x="535" y="225" text-anchor="middle">DECRYPT FAIL</text>
+ * <text class="dgm-label" x="788" y="241" text-anchor="middle">DECRYPT FAIL</text>
+ * <text class="dgm-label" x="614" y="285" text-anchor="middle">GIVES UP</text>
+ * <rect class="dgm-node" x="16" y="47" width="69" height="56" rx="6"/>
+ * <text class="dgm-name" x="51" y="79" text-anchor="middle">IB_INIT</text>
+ * <rect class="dgm-node" x="233" y="47" width="114" height="56" rx="6"/>
+ * <text class="dgm-name" x="290" y="79" text-anchor="middle">IB_NTCP2_INIT</text>
+ * <rect class="dgm-node" x="495" y="47" width="121" height="56" rx="6"/>
+ * <text class="dgm-name" x="556" y="79" text-anchor="middle">IB_NTCP2_GOT_X</text>
+ * <rect class="dgm-node" x="764" y="47" width="144" height="56" rx="6"/>
+ * <text class="dgm-name" x="836" y="79" text-anchor="middle">IB_NTCP2_GOT_MSG1</text>
+ * <rect class="dgm-node" x="16" y="153" width="166" height="56" rx="6"/>
+ * <text class="dgm-name" x="99" y="185" text-anchor="middle">IB_NTCP2_GOT_PADDING</text>
+ * <rect class="dgm-node" x="312" y="153" width="129" height="56" rx="6"/>
+ * <text class="dgm-name" x="377" y="185" text-anchor="middle">IB_NTCP2_SENT_Y</text>
+ * <rect class="dgm-node" x="571" y="153" width="129" height="56" rx="6"/>
+ * <text class="dgm-name" x="636" y="185" text-anchor="middle">IB_NTCP2_GOT_RI</text>
+ * <rect class="dgm-focal" x="830" y="153" width="76" height="56" rx="6"/>
+ * <text class="dgm-name" x="868" y="185" text-anchor="middle">VERIFIED</text>
+ * <rect class="dgm-node" x="370" y="253" width="166" height="56" rx="6"/>
+ * <text class="dgm-name" x="453" y="285" text-anchor="middle">IB_NTCP2_READ_RANDOM</text>
+ * <rect class="dgm-store" x="692" y="253" width="69" height="56" rx="6"/>
+ * <text class="dgm-name" x="727" y="285" text-anchor="middle">CORRUPT</text>
  * </svg>
  * </figure>
  * <p>Threading: All methods are synchronized. Caller must hold locks when

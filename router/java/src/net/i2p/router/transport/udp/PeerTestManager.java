@@ -53,17 +53,17 @@ and may update its behavior accordingly.  The testing process is
 quite simple:</p>
 
 <figure class="diagram">
-<svg class="dgm" viewBox="0 0 940 440" role="img" aria-labelledby="peertest-seq-title peertest-seq-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<svg class="dgm" viewBox="0 0 940 425" role="img" aria-labelledby="peertest-seq-title peertest-seq-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
 <title id="peertest-seq-title">The PeerTest message sequence</title>
 <desc id="peertest-seq-desc">Alice sends a PeerTest to Bob, Bob relays it to Charlie, Charlie returns it to Bob, Bob returns it to Alice, Charlie sends its own first PeerTest to Alice, Alice sends a PeerTest directly to Charlie, and Charlie returns a second PeerTest to Alice. Time runs downward; the dashed vertical lines are the three peers.</desc>
 <defs>
 <marker id="peertest-seq-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
 </defs>
-<text class="dgm-heading" x="24" y="26">THE PEER TEST SEQUENCE, RUN BY US AS ALICE</text>
+<text class="dgm-heading" x="470" y="26" text-anchor="middle">THE PEER TEST SEQUENCE, US AS ALICE</text>
 <g class="dgm-arrow dgm-optional">
-<line x1="110" y1="96" x2="110" y2="425"/>
-<line x1="470" y1="96" x2="470" y2="425"/>
-<line x1="830" y1="96" x2="830" y2="425"/>
+<line x1="110" y1="96" x2="110" y2="413"/>
+<line x1="470" y1="96" x2="470" y2="413"/>
+<line x1="830" y1="96" x2="830" y2="413"/>
 </g>
 <g class="dgm-arrow">
 <line x1="110" y1="130" x2="470" y2="130" marker-end="url(#peertest-seq-head)"/>

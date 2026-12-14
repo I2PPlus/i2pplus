@@ -27,34 +27,34 @@ import net.i2p.data.SessionKey;
  * <defs>
  * <marker id="buildresp-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
  * </defs>
- * <text class="dgm-heading" x="24" y="26">One message, one slot per hop</text>
- * <rect class="dgm-boundary" x="16" y="36" width="908" height="76" rx="6"/>
+ * <text class="dgm-heading" x="55" y="22">One message, one slot per hop</text>
+ * <rect class="dgm-boundary" x="47" y="32" width="908" height="76" rx="6"/>
  * <g class="dgm-arrow">
- * <line x1="99" y1="100" x2="99" y2="128" marker-end="url(#buildresp-head)"/>
+ * <line x1="130" y1="96" x2="130" y2="124" marker-end="url(#buildresp-head)"/>
  * </g>
- * <text class="dgm-label" x="99" y="119" text-anchor="middle">DECRYPTS</text>
- * <rect class="dgm-store" x="24" y="44" width="150" height="56" rx="6"/>
- * <text class="dgm-name" x="99" y="66" text-anchor="middle">hop 1</text>
- * <text class="dgm-sub" x="99" y="84" text-anchor="middle">its reply key</text>
- * <rect class="dgm-store" x="186" y="44" width="150" height="56" rx="6"/>
- * <text class="dgm-name" x="261" y="66" text-anchor="middle">hop 2</text>
- * <text class="dgm-sub" x="261" y="84" text-anchor="middle">its reply key</text>
- * <rect class="dgm-store" x="348" y="44" width="150" height="56" rx="6"/>
- * <text class="dgm-name" x="423" y="66" text-anchor="middle">hop 3</text>
- * <text class="dgm-sub" x="423" y="84" text-anchor="middle">its reply key</text>
- * <rect class="dgm-store" x="510" y="44" width="150" height="56" rx="6"/>
- * <text class="dgm-name" x="585" y="66" text-anchor="middle">hop 4</text>
- * <text class="dgm-sub" x="585" y="84" text-anchor="middle">its reply key</text>
- * <text class="dgm-heading" x="700" y="84">8 records, 528 B each</text>
- * <rect class="dgm-focal" x="24" y="134" width="380" height="56" rx="6"/>
- * <text class="dgm-name" x="214" y="156" text-anchor="middle">options, then padding</text>
- * <text class="dgm-sub" x="214" y="174" text-anchor="middle">bytes 0-510</text>
- * <rect class="dgm-node" x="416" y="134" width="140" height="56" rx="6"/>
- * <text class="dgm-name" x="486" y="156" text-anchor="middle">status</text>
- * <text class="dgm-sub" x="486" y="174" text-anchor="middle">byte 511</text>
- * <rect class="dgm-store" x="568" y="134" width="140" height="56" rx="6"/>
- * <text class="dgm-name" x="638" y="156" text-anchor="middle">Poly1305 tag</text>
- * <text class="dgm-sub" x="638" y="174" text-anchor="middle">bytes 512-527</text>
+ * <text class="dgm-label" x="130" y="115" text-anchor="middle">DECRYPTS</text>
+ * <rect class="dgm-store" x="55" y="40" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="130" y="62" text-anchor="middle">hop 1</text>
+ * <text class="dgm-sub" x="130" y="80" text-anchor="middle">its reply key</text>
+ * <rect class="dgm-store" x="217" y="40" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="292" y="62" text-anchor="middle">hop 2</text>
+ * <text class="dgm-sub" x="292" y="80" text-anchor="middle">its reply key</text>
+ * <rect class="dgm-store" x="379" y="40" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="454" y="62" text-anchor="middle">hop 3</text>
+ * <text class="dgm-sub" x="454" y="80" text-anchor="middle">its reply key</text>
+ * <rect class="dgm-store" x="541" y="40" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="616" y="62" text-anchor="middle">hop 4</text>
+ * <text class="dgm-sub" x="616" y="80" text-anchor="middle">its reply key</text>
+ * <text class="dgm-heading" x="731" y="80">8 records, 528 B each</text>
+ * <rect class="dgm-focal" x="55" y="130" width="380" height="56" rx="6"/>
+ * <text class="dgm-name" x="245" y="152" text-anchor="middle">options, then padding</text>
+ * <text class="dgm-sub" x="245" y="170" text-anchor="middle">bytes 0-510</text>
+ * <rect class="dgm-node" x="447" y="130" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="517" y="152" text-anchor="middle">status</text>
+ * <text class="dgm-sub" x="517" y="170" text-anchor="middle">byte 511</text>
+ * <rect class="dgm-store" x="599" y="130" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="669" y="152" text-anchor="middle">Poly1305 tag</text>
+ * <text class="dgm-sub" x="669" y="170" text-anchor="middle">bytes 512-527</text>
  * </svg>
  * </figure>
  * <p>

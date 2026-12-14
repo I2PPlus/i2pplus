@@ -33,58 +33,58 @@
 <defs>
 <marker id="tunnelshapes-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
 </defs>
-<text class="dgm-heading" x="24" y="26">Client tunnel, out to I2P</text>
-<text class="dgm-heading" x="24" y="122">Server tunnel, in from I2P</text>
-<text class="dgm-heading" x="24" y="218">Datagram tunnel</text>
-<rect class="dgm-boundary" x="706" y="28" width="210" height="252" rx="6"/>
-<text class="dgm-heading" x="718" y="112">I2P</text>
+<text class="dgm-heading" x="37" y="33">Client tunnel, out to I2P</text>
+<text class="dgm-heading" x="37" y="129">Server tunnel, in from I2P</text>
+<text class="dgm-heading" x="37" y="225">Datagram tunnel</text>
+<rect class="dgm-boundary" x="719" y="35" width="210" height="252" rx="6"/>
+<text class="dgm-heading" x="731" y="119">I2P</text>
 <g class="dgm-arrow">
-<line x1="24" y1="58" x2="100" y2="58" marker-end="url(#tunnelshapes-head)"/>
-<line x1="300" y1="58" x2="380" y2="58" marker-end="url(#tunnelshapes-head)"/>
-<line x1="580" y1="58" x2="730" y2="58" marker-end="url(#tunnelshapes-head)"/>
-<line x1="730" y1="154" x2="580" y2="154" marker-end="url(#tunnelshapes-head)"/>
-<line x1="380" y1="154" x2="300" y2="154" marker-end="url(#tunnelshapes-head)"/>
-<line x1="100" y1="154" x2="24" y2="154" marker-end="url(#tunnelshapes-head)"/>
-<line x1="24" y1="250" x2="100" y2="250" marker-end="url(#tunnelshapes-head)"/>
-<line x1="300" y1="250" x2="380" y2="250" marker-end="url(#tunnelshapes-head)"/>
-<line x1="580" y1="250" x2="730" y2="250" marker-end="url(#tunnelshapes-head)"/>
+<line x1="37" y1="65" x2="113" y2="65" marker-end="url(#tunnelshapes-head)"/>
+<line x1="313" y1="65" x2="393" y2="65" marker-end="url(#tunnelshapes-head)"/>
+<line x1="593" y1="65" x2="743" y2="65" marker-end="url(#tunnelshapes-head)"/>
+<line x1="743" y1="161" x2="593" y2="161" marker-end="url(#tunnelshapes-head)"/>
+<line x1="393" y1="161" x2="313" y2="161" marker-end="url(#tunnelshapes-head)"/>
+<line x1="113" y1="161" x2="37" y2="161" marker-end="url(#tunnelshapes-head)"/>
+<line x1="37" y1="257" x2="113" y2="257" marker-end="url(#tunnelshapes-head)"/>
+<line x1="313" y1="257" x2="393" y2="257" marker-end="url(#tunnelshapes-head)"/>
+<line x1="593" y1="257" x2="743" y2="257" marker-end="url(#tunnelshapes-head)"/>
 </g>
-<text class="dgm-label" x="62" y="62" text-anchor="middle">TCP</text>
-<text class="dgm-label" x="340" y="62" text-anchor="middle">COPY</text>
-<text class="dgm-label" x="655" y="62" text-anchor="middle">STREAM</text>
-<text class="dgm-label" x="655" y="158" text-anchor="middle">ACCEPT</text>
-<text class="dgm-label" x="340" y="158" text-anchor="middle">COPY</text>
-<text class="dgm-label" x="62" y="158" text-anchor="middle">TCP</text>
-<text class="dgm-label" x="62" y="254" text-anchor="middle">UDP</text>
-<text class="dgm-label" x="340" y="254" text-anchor="middle">BYTES</text>
-<text class="dgm-label" x="655" y="254" text-anchor="middle">DATAGRAM</text>
-<rect class="dgm-focal" x="100" y="36" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="200" y="54" text-anchor="middle">Local port</text>
-<text class="dgm-sub" x="200" y="70" text-anchor="middle">I2PTunnelClientBase</text>
-<rect class="dgm-node" x="380" y="36" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="480" y="54" text-anchor="middle">Byte copier</text>
-<text class="dgm-sub" x="480" y="70" text-anchor="middle">I2PTunnelRunner</text>
-<rect class="dgm-node" x="730" y="36" width="162" height="44" rx="6"/>
-<text class="dgm-name" x="811" y="54" text-anchor="middle">Streaming socket</text>
-<text class="dgm-sub" x="811" y="70" text-anchor="middle">I2PSocketManager</text>
-<rect class="dgm-focal" x="730" y="132" width="162" height="44" rx="6"/>
-<text class="dgm-name" x="811" y="150" text-anchor="middle">I2P listener</text>
-<text class="dgm-sub" x="811" y="166" text-anchor="middle">I2PServerSocket</text>
-<rect class="dgm-node" x="380" y="132" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="480" y="150" text-anchor="middle">Byte copier</text>
-<text class="dgm-sub" x="480" y="166" text-anchor="middle">I2PTunnelRunner</text>
-<rect class="dgm-node" x="100" y="132" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="200" y="150" text-anchor="middle">Local dial-out</text>
-<text class="dgm-sub" x="200" y="166" text-anchor="middle">I2PTunnelServer</text>
-<rect class="dgm-node" x="100" y="228" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="200" y="246" text-anchor="middle">Local UDP port</text>
-<text class="dgm-sub" x="200" y="262" text-anchor="middle">UDPSource * UDPSink</text>
-<rect class="dgm-node" x="380" y="228" width="200" height="44" rx="6"/>
-<text class="dgm-name" x="480" y="246" text-anchor="middle">Datagram bridge</text>
-<text class="dgm-sub" x="480" y="262" text-anchor="middle">udpTunnel.I2PSource</text>
-<rect class="dgm-node" x="730" y="228" width="162" height="44" rx="6"/>
-<text class="dgm-name" x="811" y="246" text-anchor="middle">I2P session</text>
-<text class="dgm-sub" x="811" y="262" text-anchor="middle">I2PSession</text>
+<text class="dgm-label" x="75" y="69" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="353" y="69" text-anchor="middle">COPY</text>
+<text class="dgm-label" x="668" y="69" text-anchor="middle">STREAM</text>
+<text class="dgm-label" x="668" y="165" text-anchor="middle">ACCEPT</text>
+<text class="dgm-label" x="353" y="165" text-anchor="middle">COPY</text>
+<text class="dgm-label" x="75" y="165" text-anchor="middle">TCP</text>
+<text class="dgm-label" x="75" y="261" text-anchor="middle">UDP</text>
+<text class="dgm-label" x="353" y="261" text-anchor="middle">BYTES</text>
+<text class="dgm-label" x="668" y="261" text-anchor="middle">DATAGRAM</text>
+<rect class="dgm-focal" x="113" y="43" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="213" y="61" text-anchor="middle">Local port</text>
+<text class="dgm-sub" x="213" y="77" text-anchor="middle">I2PTunnelClientBase</text>
+<rect class="dgm-node" x="393" y="43" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="493" y="61" text-anchor="middle">Byte copier</text>
+<text class="dgm-sub" x="493" y="77" text-anchor="middle">I2PTunnelRunner</text>
+<rect class="dgm-node" x="743" y="43" width="162" height="44" rx="6"/>
+<text class="dgm-name" x="824" y="61" text-anchor="middle">Streaming socket</text>
+<text class="dgm-sub" x="824" y="77" text-anchor="middle">I2PSocketManager</text>
+<rect class="dgm-focal" x="743" y="139" width="162" height="44" rx="6"/>
+<text class="dgm-name" x="824" y="157" text-anchor="middle">I2P listener</text>
+<text class="dgm-sub" x="824" y="173" text-anchor="middle">I2PServerSocket</text>
+<rect class="dgm-node" x="393" y="139" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="493" y="157" text-anchor="middle">Byte copier</text>
+<text class="dgm-sub" x="493" y="173" text-anchor="middle">I2PTunnelRunner</text>
+<rect class="dgm-node" x="113" y="139" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="213" y="157" text-anchor="middle">Local dial-out</text>
+<text class="dgm-sub" x="213" y="173" text-anchor="middle">I2PTunnelServer</text>
+<rect class="dgm-node" x="113" y="235" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="213" y="253" text-anchor="middle">Local UDP port</text>
+<text class="dgm-sub" x="213" y="269" text-anchor="middle">UDPSource * UDPSink</text>
+<rect class="dgm-node" x="393" y="235" width="200" height="44" rx="6"/>
+<text class="dgm-name" x="493" y="253" text-anchor="middle">Datagram bridge</text>
+<text class="dgm-sub" x="493" y="269" text-anchor="middle">udpTunnel.I2PSource</text>
+<rect class="dgm-node" x="743" y="235" width="162" height="44" rx="6"/>
+<text class="dgm-name" x="824" y="253" text-anchor="middle">I2P session</text>
+<text class="dgm-sub" x="824" y="269" text-anchor="middle">I2PSession</text>
 </svg>
 </figure>
 
