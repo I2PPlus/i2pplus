@@ -215,7 +215,10 @@ class StartExplorersJob extends JobImpl {
             try {
                 return Integer.parseInt(exploreBucketsProp);
             } catch (NumberFormatException nfe) {
-                _log.warn("Invalid value for exploreBuckets: " + exploreBucketsProp);
+                // The config key stays greppable as the value; the words say what
+                // was rejected and what the run does instead.
+                _log.warn("Invalid explorer bucket count -> Ignoring the override" +
+                          " * router.exploreBuckets: " + exploreBucketsProp);
             }
         }
 

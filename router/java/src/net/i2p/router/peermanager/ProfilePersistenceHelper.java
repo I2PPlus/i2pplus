@@ -699,7 +699,8 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
                 try {
                     profile.setFloodfillReliability(FloodfillReliability.valueOf(relStr));
                 } catch (IllegalArgumentException e) {
-                    if (_log.shouldWarn()) _log.warn("Invalid floodfillReliability: " + relStr);
+                    if (_log.shouldWarn()) _log.warn("Invalid floodfill reliability -> Keeping the default" +
+                                                     " * Stored: " + relStr);
                 }
             }
 
