@@ -138,34 +138,43 @@ public class GeoIPv6 {
     * <p>Read in and parse multiple IPv6 geoip CSV files,
     * merge them, and write out a gzipped binary IPv6 geoip file.
     * <p>
-    * Acceptable input formats (IPv6 only):
-    * <pre>
-    * #comment (# must be in column 1)
-    * "text IP", "text IP", "bigint IP", "bigint IP", "country code", "country name"
-    * </pre>
-    * Quotes and spaces optional. Sorting not required.
-    * Country code case-insensitive.
-    * Fields 1, 2, and 5 are used; fields 3, 4, and 6 are ignored.
-    * This is identical to the format of the MaxMind GeoLite IPv6 file.
+    * Acceptable input formats (IPv6 only). A line starting with <code>#</code> in
+    * column 1 is a comment. Quotes and spaces are optional, sorting is not
+    * required, and the country code is case-insensitive. This is identical to the
+    * format of the MaxMind GeoLite IPv6 file.
+    * <table class="doc-table">
+    * <caption>The CSV input row, in column order</caption>
+    * <thead><tr><th>Column</th><th>Holds</th><th>Used</th></tr></thead>
+    * <tbody>
+    * <tr><td>1</td><td>range start, as text</td><td>yes</td></tr>
+    * <tr><td>2</td><td>range end, as text</td><td>yes</td></tr>
+    * <tr><td>3</td><td>range start, as a big integer</td><td>no</td></tr>
+    * <tr><td>4</td><td>range end, as a big integer</td><td>no</td></tr>
+    * <tr><td>5</td><td>two letter country code</td><td>yes</td></tr>
+    * <tr><td>6</td><td>country name</td><td>no</td></tr>
+    * </tbody>
+    * </table>
     * <p>
     * Example:
     * <pre>
     * "2001:200::", "2001:200:ffff:ffff:ffff:ffff:ffff:ffff", "42540528726795050063891204319802818560", "42540528806023212578155541913346768895", "JP", "Japan"
     * </pre>
-    * <pre>
-    * Output format:
-    * Bytes 0-9: Magic number "I2PGeoIPv6"
-    * Bytes 10-11: version (0x0001)
-    * Bytes 12-15 flags (0)
-    * Bytes 16-23: Date (long)
-    * Bytes 24-xx: Comment (UTF-8)
-    * Bytes xx-255: null padding
-    * Bytes 256-: 18 byte records:
-    *       8 byte from (/64)
-    *       8 byte to (/64)
-    *       2 byte country code LOWER case (ASCII)
-    * Data must be sorted (SIGNED twos complement), no overlap
-    * </pre>
+    * <table class="doc-table">
+    * <caption>The binary output file</caption>
+    * <thead><tr><th>Bytes</th><th>Holds</th></tr></thead>
+    * <tbody>
+    * <tr><td>0-9</td><td>magic number <code>I2PGeoIPv6</code></td></tr>
+    * <tr><td>10-11</td><td>version, <code>0x0001</code></td></tr>
+    * <tr><td>12-15</td><td>flags, currently 0</td></tr>
+    * <tr><td>16-23</td><td>date written, as a long</td></tr>
+    * <tr><td>24-255</td><td>comment in UTF-8, then null padding</td></tr>
+    * <tr><td>256 onward</td><td>18 byte records: 8 byte range start, 8 byte range
+    * end, both a <code>/64</code>, then the two byte country code in lower case
+    * ASCII</td></tr>
+    * </tbody>
+    * </table>
+    * <p>
+    * The records must be sorted as signed twos complement and must not overlap.
     * <p>
     * SLOW. For preprocessing only!
     *

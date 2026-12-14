@@ -42,9 +42,11 @@ import java.util.Properties;
  * <text class="dgm-sub" x="736" y="80" text-anchor="middle">the message</text>
  * <rect class="dgm-store" x="814" y="40" width="102" height="56" rx="6"/>
  * <text class="dgm-name" x="865" y="62" text-anchor="middle">signature</text>
- * <text class="dgm-sub" x="865" y="80" text-anchor="middle">the sender's key</text>
- * <path class="dgm-rule" d="M 212 116 L 212 130 L 806 130 L 806 116"/>
- * <text class="dgm-label" x="509" y="152" text-anchor="middle">WHAT THE SIGNATURE COVERS</text>
+ * <text class="dgm-sub" x="865" y="80" text-anchor="middle">identity key</text>
+ * <g class="dgm-arrow">
+ * <path class="dgm-rule" d="M 212 116 L 212 130 L 420 130 M 598 130 L 806 130 L 806 116"/>
+ * </g>
+ * <text class="dgm-label" x="509" y="134" text-anchor="middle">WHAT THE SIGNATURE COVERS</text>
  * </svg>
  * </figure>
  *

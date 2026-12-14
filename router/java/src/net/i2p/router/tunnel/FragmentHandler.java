@@ -28,72 +28,82 @@ import net.i2p.util.SimpleTimer2;
  * I2NPMessages when they arrive, and dropping fragments if they take too long
  * to arrive.
  * <p>
- * From tunnel-alt.html.
-
-<p>When the gateway wants to deliver data through the tunnel, it first
-gathers zero or more <a href="{@docRoot}/net/i2p/data/i2np/package-summary.html">I2NP</a>
-messages, selects how much padding will be used,
-fragments it across the necessary number of 1KB tunnel messages, and decides how
-each I2NP message should be handled by the tunnel endpoint, encoding that
-data into the raw tunnel payload:</p>
-<ul>
-<li>The 4 byte Tunnel ID</li>
-<li>The 16 byte IV</li>
-<li>the first 4 bytes of the SHA256 of (the remaining preprocessed data concatenated
-    with the IV), using the IV as will be seen on the tunnel endpoint (for
-    outbound tunnels), or the IV as was seen on the tunnel gateway (for inbound
-    tunnels) (see below for IV processing).</li>
-<li>0 or more bytes containing random nonzero integers</li>
-<li>1 byte containing 0x00</li>
-<li>a series of zero or more { instructions, message } pairs</li>
-</ul>
-
-<p>Note that the padding, if any, must be before the instruction/message pairs.
-there is no provision for padding at the end.</p>
-
-<p>The instructions are encoded with a single control byte, followed by any
-necessary additional information.  The first bit in that control byte determines
-how the remainder of the header is interpreted - if it is not set, the message
-is either not fragmented or this is the first fragment in the message.  If it is
-set, this is a follow on fragment.</p>
-
-<p>With the first (leftmost or MSB) bit being 0, the instructions are:</p>
-<ul>
-<li>1 byte control byte:<pre>
-      bit 7: is follow on fragment?  (1 = true, 0 = false, must be 0)
-   bits 6-5: delivery type
-             (0x0 = LOCAL, 0x01 = TUNNEL, 0x02 = ROUTER)
-      bit 4: delay included?  (1 = true, 0 = false) (unimplemented)
-      bit 3: fragmented?  (1 = true, 0 = false)
-      bit 2: extended options?  (1 = true, 0 = false) (unimplemented)
-   bits 1-0: reserved</pre></li>
-<li>if the delivery type was TUNNEL, a 4 byte tunnel ID</li>
-<li>if the delivery type was TUNNEL or ROUTER, a 32 byte router hash</li>
-<li>if the delay included flag is true, a 1 byte value (unimplemented):<pre>
-      bit 7: type (0 = strict, 1 = randomized)
-   bits 0-6: delay exponent (2^value minutes)</pre></li>
-<li>if the fragmented flag is true, a 4 byte message ID</li>
-<li>if the extended options flag is true (unimplemented):<pre>
-   = a 1 byte option size (in bytes)
-   = that many bytes</pre></li>
-<li>2 byte size of the I2NP message or this fragment</li>
-</ul>
-
-<p>If the first bit being 1, the instructions are:</p>
-<ul>
-<li>1 byte control byte:<pre>
-      bit 7: is follow on fragment?  (1 = true, 0 = false, must be 1)
-   bits 6-1: fragment number
-      bit 0: is last? (1 = true, 0 = false)</pre></li>
-<li>4 byte message ID (same one defined in the first fragment)</li>
-<li>2 byte size of this fragment</li>
-</ul>
-
-<p>The I2NP message is encoded in its standard form, and the
-preprocessed payload must be padded to a multiple of 16 bytes.
-The total size, including the tunnel ID and IV, is 1028 bytes.
-</p>
-
+ * When the gateway wants to deliver data through the tunnel it gathers zero or
+ * more <a href="{@docRoot}/net/i2p/data/i2np/package-summary.html">I2NP</a>
+ * messages, chooses how much padding to use, splits them across as many 1 KB
+ * tunnel messages as they need, and writes in front of each message what the
+ * tunnel endpoint should do with it. The payload of one tunnel message, before
+ * encryption:
+ * <table class="doc-table">
+ * <caption>The tunnel message payload, as the gateway writes it</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-3</td><td>tunnel ID</td></tr>
+ * <tr><td>4-19</td><td>IV</td></tr>
+ * <tr><td>20-23</td><td>first 4 bytes of the SHA-256 of the rest of the payload
+ * concatenated with the IV, using the IV as the endpoint will see it - the IV as
+ * seen at the gateway for an inbound tunnel</td></tr>
+ * <tr><td>24-x</td><td>random nonzero padding, terminated by a 0x00 byte</td></tr>
+ * <tr><td>x-end</td><td>zero or more instruction / message pairs</td></tr>
+ * </tbody>
+ * </table>
+ * <p>
+ * The padding, if any, is always before the instruction and message pairs -
+ * there is no provision for padding at the end. The pairs are what the endpoint
+ * reads: each instruction travels with its own message, so one tunnel message
+ * can hand a payload to this router, another to a different tunnel, and a third
+ * to the router itself.
+ * <p>
+ * An instruction is one control byte plus only the fields its own flags call
+ * for. The high bit separates a first or unfragmented message from a follow-on
+ * fragment, and the rest of the byte says which of the remaining fields follow.
+ * <table class="doc-table">
+ * <caption>Control byte, first or unfragmented message, high bit 0</caption>
+ * <thead><tr><th>Bits</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>7</td><td>follow-on fragment, must be 0</td></tr>
+ * <tr><td>6-5</td><td>delivery type: 0 local, 1 tunnel, 2 router</td></tr>
+ * <tr><td>4</td><td>delay included, unimplemented</td></tr>
+ * <tr><td>3</td><td>fragmented</td></tr>
+ * <tr><td>2</td><td>extended options, unimplemented</td></tr>
+ * <tr><td>1-0</td><td>reserved</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>Fields after the control byte, first or unfragmented message</caption>
+ * <thead><tr><th>Size</th><th>Present when</th></tr></thead>
+ * <tbody>
+ * <tr><td>4 bytes</td><td>the delivery type is tunnel: the destination's tunnel ID</td></tr>
+ * <tr><td>32 bytes</td><td>the delivery type is tunnel or router: the endpoint's router hash</td></tr>
+ * <tr><td>1 byte</td><td>the delay flag is set, unimplemented: the high bit selects strict or
+ * randomized, the low 7 bits are the delay as 2^value minutes</td></tr>
+ * <tr><td>4 bytes</td><td>the fragmented flag is set: the message ID the fragments share</td></tr>
+ * <tr><td>1 + n bytes</td><td>the extended options flag is set, unimplemented: the option
+ * size in bytes, then that many bytes</td></tr>
+ * <tr><td>2 bytes</td><td>always: the size of the I2NP message or of this fragment</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>Control byte, follow-on fragment, high bit 1</caption>
+ * <thead><tr><th>Bits</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>7</td><td>follow-on fragment, must be 1</td></tr>
+ * <tr><td>6-1</td><td>fragment number</td></tr>
+ * <tr><td>0</td><td>last fragment</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>Fields after the control byte, follow-on fragment</caption>
+ * <thead><tr><th>Size</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>4 bytes</td><td>the message ID defined by the first fragment</td></tr>
+ * <tr><td>2 bytes</td><td>the size of this fragment</td></tr>
+ * </tbody>
+ * </table>
+ * <p>
+ * The I2NP message itself is in its standard form, and the preprocessed payload
+ * is padded to a multiple of 16 bytes - with the tunnel ID and the IV the total
+ * is 1028 bytes.
  *
  */
 class FragmentHandler {

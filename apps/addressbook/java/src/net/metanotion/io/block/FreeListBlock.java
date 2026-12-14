@@ -11,19 +11,23 @@ import net.metanotion.io.RandomAccessInterface;
  *
  * <p>Tracks available pages for allocation using a linked list of blocks.
  * Each block contains multiple free page references and fits on a single disk page.</p>
- *
- * <p>On-disk format:</p>
- * <pre>
- *    Magic number (long)
- *    next freelist block page (unsigned int)
- *    size (unsigned int)
- *    that many free pages (unsigned ints)
- * </pre>
- *
- * <p>Free page format:</p>
- * <pre>
- *    Magic number (long)
- * </pre>
+ * <table class="doc-table">
+ * <caption>On-disk format of a free list block</caption>
+ * <thead><tr><th>Field</th><th>Size</th></tr></thead>
+ * <tbody>
+ * <tr><td>magic number, "#frList#"</td><td>8 bytes</td></tr>
+ * <tr><td>next free list block page</td><td>4 bytes</td></tr>
+ * <tr><td>number of entries</td><td>4 bytes</td></tr>
+ * <tr><td>that many free pages</td><td>4 bytes each</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>On-disk format of a freed page</caption>
+ * <thead><tr><th>Field</th><th>Size</th></tr></thead>
+ * <tbody>
+ * <tr><td>magic number, "~!FREE!~"</td><td>8 bytes</td></tr>
+ * </tbody>
+ * </table>
  */
 class FreeListBlock {
 /** <p>Magic tag of a free list block, "#frList#". */

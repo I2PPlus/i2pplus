@@ -22,6 +22,44 @@
 </p>
 
 <p>
+    The layering is what the session tags are for. A first message pays for a
+    fresh session key with a 514-byte ElGamal section; every message after that
+    names the session with a 32-byte tag instead, and only the AES section grows
+    with the payload.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 200" role="img" aria-labelledby="elgwrap-title elgwrap-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="elgwrap-title">The two sections of an ElGamal/AES message</title>
+<desc id="elgwrap-desc">An ElGamal/AES message is an ElGamal section carrying a session key and a pre-IV, followed by an AES section holding the data, its hash, any session tags and padding. The AES section is keyed from the key the ElGamal section delivers.</desc>
+<defs>
+<marker id="elgwrap-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">One message, two sections</text>
+<rect class="dgm-boundary" x="16" y="36" width="908" height="76" rx="6"/>
+<g class="dgm-arrow">
+<line x1="149" y1="100" x2="149" y2="128" marker-end="url(#elgwrap-head)"/>
+</g>
+<text class="dgm-label" x="149" y="119" text-anchor="middle">KEYS THE AES</text>
+<rect class="dgm-store" x="24" y="44" width="250" height="56" rx="6"/>
+<text class="dgm-name" x="149" y="66" text-anchor="middle">ElGamal section</text>
+<text class="dgm-sub" x="149" y="84" text-anchor="middle">514 B, new session only</text>
+<rect class="dgm-focal" x="286" y="44" width="614" height="56" rx="6"/>
+<text class="dgm-name" x="593" y="66" text-anchor="middle">AES section</text>
+<text class="dgm-sub" x="593" y="84" text-anchor="middle">data, hash, tags, padding</text>
+<rect class="dgm-node" x="24" y="134" width="200" height="56" rx="6"/>
+<text class="dgm-name" x="124" y="156" text-anchor="middle">session key</text>
+<text class="dgm-sub" x="124" y="174" text-anchor="middle">32 B</text>
+<rect class="dgm-node" x="232" y="134" width="250" height="56" rx="6"/>
+<text class="dgm-name" x="357" y="156" text-anchor="middle">pre-IV</text>
+<text class="dgm-sub" x="357" y="174" text-anchor="middle">32 B, hashed to the IV</text>
+<rect class="dgm-node" x="490" y="134" width="200" height="56" rx="6"/>
+<text class="dgm-name" x="590" y="156" text-anchor="middle">padding</text>
+<text class="dgm-sub" x="590" y="174" text-anchor="middle">158 B</text>
+</svg>
+</figure>
+
+<p>
     Not here: the Double Ratchet and the post-quantum key exchange, in the
     {@link net.i2p.router.crypto.ratchet} and
     {@link net.i2p.router.crypto.pqc} subpackages. None of this is for use by

@@ -41,27 +41,39 @@ import net.i2p.util.SecureFileOutputStream;
 /**
  * <p>This helper class reads and writes files in the
  * same "eepPriv.dat" format used by the client code.
- * The format is:
- * <pre>
- *     - Destination (387 bytes if no certificate, otherwise longer)
- *        - Public key (256 bytes), random data as of 0.9.57 (except for RouterPrivateKeyFile)
- *        - Signing Public key (128 bytes)
- *        - Cert. type (1 byte)
- *        - Cert. length (2 bytes)
- *        - Certificate if length != 0
- *     - Private key (256 bytes for ElGamal, or length specified by key certificate)
- *        -          All zeros as of 0.9.57 (except for RouterPrivateKeyFile)
- *     - Signing Private key (20 bytes, or length specified by key certificate)
- *     - As of 0.9.38, if the Signing Private Key is all zeros,
- *       the offline signature section (see proposal 123):
- *        - Expires timestamp (4 bytes, seconds since epoch, rolls over in 2106)
- *        - Sig type of transient public key (2 bytes)
- *        - Transient Signing Public key (length as specified by transient sig type)
- *        - Signature of Signed Public key by offline key (length as specified by destination sig type)
- *        - Transient Signing Private key (length as specified by transient sig type)
- *
- *     Total: 663 or more bytes for ElGamal, may be smaller for other enc. types
- * </pre>
+ * The file is a serialized Destination followed by the private halves of its
+ * keys, and an offline signature section in place of the signing private key
+ * when that key is all zeros.
+ * <table class="doc-table">
+ * <caption>The destination at the head of the file</caption>
+ * <thead><tr><th>Field</th><th>Size</th><th>Notes</th></tr></thead>
+ * <tbody>
+ * <tr><td>encryption public key</td><td>256 bytes</td><td>random data as of 0.9.57, except in RouterPrivateKeyFile</td></tr>
+ * <tr><td>signing public key</td><td>128 bytes</td><td></td></tr>
+ * <tr><td>certificate type</td><td>1 byte</td><td></td></tr>
+ * <tr><td>certificate length</td><td>2 bytes</td><td></td></tr>
+ * <tr><td>certificate</td><td>as the length says</td><td>present only when the length is not zero</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>The key material after the destination</caption>
+ * <thead><tr><th>Field</th><th>Size</th><th>Notes</th></tr></thead>
+ * <tbody>
+ * <tr><td>encryption private key</td><td>256 bytes for ElGamal</td><td>or the length the key
+ * certificate gives; all zeros as of 0.9.57, except in RouterPrivateKeyFile</td></tr>
+ * <tr><td>signing private key</td><td>20 bytes</td><td>or the length the key certificate gives</td></tr>
+ * <tr><td>offline expires</td><td>4 bytes</td><td>seconds since the epoch, rolls over in 2106;
+ * this section replaces the signing private key when that key is all zeros, as of
+ * 0.9.38, proposal 123</td></tr>
+ * <tr><td>offline sig type</td><td>2 bytes</td><td>the type of the transient signing key</td></tr>
+ * <tr><td>transient signing public key</td><td>per the transient sig type</td><td></td></tr>
+ * <tr><td>signature of the signing public key</td><td>per the destination sig type</td><td>made by the offline key</td></tr>
+ * <tr><td>transient signing private key</td><td>per the transient sig type</td><td></td></tr>
+ * </tbody>
+ * </table>
+ * <p>
+ * An ElGamal file is 663 bytes or more; other encryption types are smaller
+ * because their keys are.
  * <p>
  * Destination encryption keys have been unused since 0.6 (2005).
  * As of 0.9.57, new Destination encryption public keys are simply random data,

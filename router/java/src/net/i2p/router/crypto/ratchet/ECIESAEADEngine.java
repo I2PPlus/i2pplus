@@ -50,6 +50,27 @@ import net.i2p.util.Log;
  * <p>
  * ECIES+AEAD encryption engine providing New Session, New Session Reply, and Existing Session message handling
  * <p>
+ * Four message shapes, and every scenario below is one of them. A new session
+ * pays for the handshake with two keys and a MAC; every message after it names
+ * the session with an eight-byte tag, and the payload carries its own MAC in
+ * every shape. The scenario methods refer to these names.
+ * <table class="doc-table">
+ * <caption>The four ratchet message shapes</caption>
+ * <thead><tr><th>Shape</th><th>Fields, in order</th><th>Minimum size</th></tr></thead>
+ * <tbody>
+ * <tr><td>New session (NS)</td><td>32 byte Elligator2 key, 32 byte static key and 16 byte MAC
+ * as the ECIES-encrypted handshake block, then the payload and a 16 byte MAC</td><td>103 bytes</td></tr>
+ * <tr><td>New session, anonymous (NS-N)</td><td>32 byte ephemeral key, not Elligator2, then the
+ * payload and a 16 byte MAC</td><td>55 bytes</td></tr>
+ * <tr><td>New session reply (NSR)</td><td>8 byte session tag, 32 byte Elligator2 key and 16 byte
+ * MAC as the handshake block, then the payload and a 16 byte MAC</td><td>72 bytes</td></tr>
+ * <tr><td>Existing session (ES)</td><td>8 byte session tag, then the payload and a 16 byte MAC</td><td>24 bytes</td></tr>
+ * </tbody>
+ * </table>
+ * <p>
+ * A new-session payload starts with a 7 byte datetime block, which is why its
+ * minimum is larger; an existing-session payload has none.
+ * <p>
  * No, this does not extend ElGamalAESEngine or AEADEngine or CryptixAEADEngine.
  *
  * @since 0.9.44
@@ -874,19 +895,9 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 1: New Session Message
-     * <p>
-     * Begin with 80 bytes, ECIES encrypted, containing:
-     * <pre>
-     * - 32 byte Elligator2 key
-     * - 32 byte static key
-     * - 16 byte MAC
-     * </pre>
-     * And then the data:
-     * <pre>
-     * - payload (7 bytes minimum for DateTime block)
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 1: New Session Message - the NS shape of the class javadoc,
+     * whose handshake block is 80 bytes ECIES-encrypted and whose payload starts
+     * with a 7 byte datetime block.
      *
      * @param data 103 bytes minimum
      * @param targetPrivateKey our private key matching the message's encryption type
@@ -1060,12 +1071,8 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 1A: New Session Message Anonymous.
-     * <pre>
-     * - 32 byte ephemeral key (NOT Elligator2)
-     * - payload (7 bytes minimum for DateTime block)
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 1A: New Session Message Anonymous - the NS-N shape of the class
+     * javadoc, whose payload starts with a 7 byte datetime block.
      *
      * @param data 55 bytes minimum
      * @param targetPrivateKey our private key matching the message's encryption type
@@ -1177,19 +1184,8 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 2: New Session Reply Message
-     * <p>
-     * Begin with 56 bytes, containing:
-     * <pre>
-     * - 8 byte SessionTag
-     * - 32 byte Elligator2 key
-     * - 16 byte MAC
-     * </pre>
-     * And then the data:
-     * <pre>
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 2: New Session Reply Message - the NSR shape of the class
+     * javadoc, whose handshake block is 56 bytes.
      *
      * @param tag 8 bytes, same as first 8 bytes of data
      * @param st the session tag object built from those 8 bytes, for the log lines
@@ -1361,12 +1357,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 3: Existing Session Message.
-     * <pre>
-     * - 8 byte SessionTag
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 3: Existing Session Message - the ES shape of the class javadoc.
      * <p>
      * If anything doesn't match up in decryption, it returns null
      *
@@ -1580,19 +1571,8 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 1: New Session Message
-     * <p>
-     * Begin with 80 bytes, ECIES encrypted, containing:
-     * <pre>
-     * - 32 byte Elligator2 key
-     * - 32 byte static key
-     * - 16 byte MAC
-     * </pre>
-     * And then the data:
-     * <pre>
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 1: New Session Message - the NS shape of the class javadoc,
+     * whose handshake block is 80 bytes ECIES-encrypted.
      *
      * @param cloves the cloves to encrypt and send
      * @param target the peer's static public key to encrypt to
@@ -1667,12 +1647,8 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 1A: New Session Message from an anonymous source.
-     * <pre>
-     * - 32 byte ephemeral key (NOT Elligator2)
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 1A: New Session Message from an anonymous source - the NS-N
+     * shape of the class javadoc.
      *
      * @param cloves the cloves to encrypt and send
      * @param target the peer's static public key to encrypt to
@@ -1710,19 +1686,8 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 2: New Session Reply Message
-     * <p>
-     * Begin with 56 bytes, containing:
-     * <pre>
-     * - 8 byte SessionTag
-     * - 32 byte Elligator2 key
-     * - 16 byte MAC
-     * </pre>
-     * And then the data:
-     * <pre>
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 2: New Session Reply Message - the NSR shape of the class
+     * javadoc, whose handshake block is 56 bytes.
      *
      * @param cloves the cloves to encrypt and send
      * @param target the peer's static public key we are replying to
@@ -1801,12 +1766,7 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Scenario 3: Existing Session Message.
-     * <pre>
-     * - 8 byte SessionTag
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * <p>Scenario 3: Existing Session Message - the ES shape of the class javadoc.
      *
      * @param cloves the cloves to encrypt and send
      * @param target only used if callback is non-null to register it
@@ -1839,12 +1799,7 @@ public final class ECIESAEADEngine {
      * Called from MessageWrapper.
      * <p>
      * No datetime, no next key, no acks, no ack requests.
-     * n=0, ad = the 8-byte session tag.
-     * <pre>
-     * - 8 byte SessionTag
-     * - payload
-     * - 16 byte MAC
-     * </pre>
+     * n=0, ad = the 8-byte session tag, in the ES shape of the class javadoc.
      *
      * @param cloves the cloves to encrypt and send
      * @param key existing session key for the ES scheme

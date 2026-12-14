@@ -21,6 +21,60 @@
 </p>
 
 <p>
+    The drawing is that nesting. A garlic message is one encrypted block, and
+    the cloves are inside it, so a router that can open the block reads every
+    clove's delivery instructions and forwards the payloads it is not addressed
+    to. The ElGamal form wraps the clove set in an ElGamal/AES block and carries
+    the session key, and any session tags, in front of it; the ECIES form
+    encrypts the clove set with the ratchet session, and its cloves hold only
+    the instructions and the message, because the ratchet already supplies the
+    id and the expiry.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 200" role="img" aria-labelledby="garlic-title garlic-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="garlic-title">A garlic message and the clove inside it</title>
+<desc id="garlic-desc">A garlic message is one encrypted block holding a clove count and then one clove per payload, each with its own delivery instructions. Opening a clove reveals the instructions that route its payload and the payload itself. Widths are not to scale.</desc>
+<defs>
+<marker id="garlic-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">One encrypted block, one clove per payload</text>
+<rect class="dgm-boundary" x="16" y="36" width="908" height="76" rx="6"/>
+<g class="dgm-arrow">
+<line x1="149" y1="100" x2="149" y2="128" marker-end="url(#garlic-head)"/>
+</g>
+<text class="dgm-label" x="149" y="119" text-anchor="middle">OPEN A CLOVE</text>
+<rect class="dgm-node" x="24" y="44" width="250" height="56" rx="6"/>
+<text class="dgm-name" x="149" y="66" text-anchor="middle">clove 1</text>
+<text class="dgm-sub" x="149" y="84" text-anchor="middle">instructions + payload</text>
+<rect class="dgm-node" x="286" y="44" width="250" height="56" rx="6"/>
+<text class="dgm-name" x="411" y="66" text-anchor="middle">clove 2</text>
+<text class="dgm-sub" x="411" y="84" text-anchor="middle">instructions + payload</text>
+<rect class="dgm-store" x="548" y="44" width="250" height="56" rx="6"/>
+<text class="dgm-name" x="673" y="66" text-anchor="middle">session tags</text>
+<text class="dgm-sub" x="673" y="84" text-anchor="middle">delivered with the key</text>
+<text class="dgm-heading" x="812" y="84">ElGamal only</text>
+<rect class="dgm-focal" x="24" y="134" width="280" height="56" rx="6"/>
+<text class="dgm-name" x="164" y="156" text-anchor="middle">delivery instructions</text>
+<text class="dgm-sub" x="164" y="174" text-anchor="middle">tunnel, or source route</text>
+<rect class="dgm-node" x="316" y="134" width="280" height="56" rx="6"/>
+<text class="dgm-name" x="456" y="156" text-anchor="middle">payload</text>
+<text class="dgm-sub" x="456" y="174" text-anchor="middle">the I2NP message</text>
+<rect class="dgm-store" x="608" y="134" width="280" height="56" rx="6"/>
+<text class="dgm-name" x="748" y="156" text-anchor="middle">id, expiry, certificate</text>
+<text class="dgm-sub" x="748" y="174" text-anchor="middle">ElGamal cloves only</text>
+</svg>
+</figure>
+
+<p>
+    A clove is addressed to a router, not to a destination: the instructions
+    name the tunnel to hand the payload to, or a source route to walk it along,
+    and the destination's lease set travels as one of the payloads. That is what
+    lets a lease set, a session key and the first stream data all arrive in one
+    message, each read by whoever can open the clove it is in.
+</p>
+
+<p>
     The outbound jobs are here too.
     {@link net.i2p.router.message.OutboundClientMessageOneShotJob} sends a
     client message down a tunnel and decides whether to bundle our lease set,

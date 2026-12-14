@@ -23,106 +23,170 @@ import net.i2p.router.networkdb.kademlia.MessageWrapper.OneTimeSession;
 import net.i2p.util.Log;
 
 /**
- * <p>A tunnel build request record, in one of three formats.
- * The original 222-byte ElGamal format, the new 464-byte ECIES format,
- * and the newest 154-byte ECIES format.
- * See proposal 152 and 157 for details on the new formats.
+ * <p>A tunnel build request record, in one of three formats: the 222-byte
+ * ElGamal format, the 464-byte ECIES long format, and the 154-byte ECIES short
+ * format. Proposals 152 and 157 specify the two ECIES formats.
  * <p>
  * Two formats were supported as of 0.9.48, three as of 0.9.51.
  * <p>
  * None of the readXXX() calls are cached. For efficiency,
  * they should only be called once.
  * <p>
+ * The drawing is the record as it travels and as the hop sees it: the outer
+ * wrapper is the same shape in all three formats and always 528 bytes on the
+ * wire, and only what the shaded box decrypts to differs. The tables below give
+ * the exact offsets of every field in each format.
+ * <figure class="diagram">
+ * <svg class="dgm" viewBox="0 0 940 214" role="img" aria-labelledby="buildrec-title buildrec-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+ * <title id="buildrec-title">A tunnel build request, wrapped and unwrapped</title>
+ * <desc id="buildrec-desc">On the wire, the hop's hash, key block, encrypted record and MAC.
+ * Decrypted, the record names this hop and the next, the keys for each layer, and the
+ * flags, times and options. Widths are not to scale.</desc>
+ * <defs>
+ * <marker id="buildrec-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+ * </defs>
+ * <text class="dgm-heading" x="24" y="26">The record on the wire, and what the hop reads</text>
+ * <g class="dgm-arrow">
+ * <line x1="620" y1="100" x2="620" y2="128" marker-end="url(#buildrec-head)"/>
+ * </g>
+ * <text class="dgm-label" x="620" y="119" text-anchor="middle">DECRYPTS TO</text>
+ * <rect class="dgm-store" x="24" y="44" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="94" y="66" text-anchor="middle">hop hash</text>
+ * <text class="dgm-sub" x="94" y="84" text-anchor="middle">16 B, truncated</text>
+ * <rect class="dgm-store" x="172" y="44" width="250" height="56" rx="6"/>
+ * <text class="dgm-name" x="297" y="66" text-anchor="middle">ephemeral key</text>
+ * <text class="dgm-sub" x="297" y="84" text-anchor="middle">32 B X25519, or 512 B ElGamal</text>
+ * <rect class="dgm-focal" x="430" y="44" width="380" height="56" rx="6"/>
+ * <text class="dgm-name" x="620" y="66" text-anchor="middle">ciphertext</text>
+ * <text class="dgm-sub" x="620" y="84" text-anchor="middle">ChaCha20, or AES-256-CBC</text>
+ * <rect class="dgm-store" x="818" y="44" width="98" height="56" rx="6"/>
+ * <text class="dgm-name" x="867" y="66" text-anchor="middle">MAC</text>
+ * <text class="dgm-sub" x="867" y="84" text-anchor="middle">16 B Poly1305</text>
+ * <rect class="dgm-node" x="24" y="134" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="94" y="156" text-anchor="middle">tunnel IDs</text>
+ * <text class="dgm-sub" x="94" y="174" text-anchor="middle">this hop, next hop</text>
+ * <rect class="dgm-node" x="172" y="134" width="180" height="56" rx="6"/>
+ * <text class="dgm-name" x="262" y="156" text-anchor="middle">next router</text>
+ * <text class="dgm-sub" x="262" y="174" text-anchor="middle">32 B identity hash</text>
+ * <rect class="dgm-node" x="360" y="134" width="200" height="56" rx="6"/>
+ * <text class="dgm-name" x="460" y="156" text-anchor="middle">layer keys</text>
+ * <text class="dgm-sub" x="460" y="174" text-anchor="middle">explicit, or derived</text>
+ * <rect class="dgm-node" x="568" y="134" width="180" height="56" rx="6"/>
+ * <text class="dgm-name" x="658" y="156" text-anchor="middle">reply keys</text>
+ * <text class="dgm-sub" x="658" y="174" text-anchor="middle">explicit, or derived</text>
+ * <rect class="dgm-node" x="756" y="134" width="160" height="56" rx="6"/>
+ * <text class="dgm-name" x="836" y="156" text-anchor="middle">flags</text>
+ * <text class="dgm-sub" x="836" y="174" text-anchor="middle">times, msg id, options</text>
+ * </svg>
+ * </figure>
+ * <p>
  * Original ElGamal format:
  * <p>
  * Holds the unencrypted 222-byte tunnel request record,
  * with a constructor for ElGamal decryption and a method for ElGamal encryption.
  * Iterative AES encryption/decryption is done elsewhere.
- * <p>
- * Cleartext:
- * <pre>
- * bytes     0-3: tunnel ID to receive messages as
- * bytes    4-35: local router identity hash (Unused and no accessor here)
- * bytes   36-39: next tunnel ID
- * bytes   40-71: next router identity hash
- * bytes  72-103: AES-256 tunnel layer key
- * bytes 104-135: AES-256 tunnel IV key
- * bytes 136-167: AES-256 reply key
- * bytes 168-183: reply IV
- * byte      184: flags
- * bytes 185-188: request time (in hours since the epoch)
- * bytes 189-192: next message ID
- * bytes 193-221: uninterpreted / random padding
- * </pre>
- * <p>
- * Encrypted:
- * <pre>
- * bytes    0-15: First 16 bytes of router hash
- * bytes  16-527: ElGamal encrypted block (discarding zero bytes at elg[0] and elg[257])
- * </pre>
+ * <table class="doc-table">
+ * <caption>ElGamal cleartext, 222 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-3</td><td>tunnel ID to receive messages as</td></tr>
+ * <tr><td>4-35</td><td>local router identity hash, unused and with no accessor here</td></tr>
+ * <tr><td>36-39</td><td>next tunnel ID</td></tr>
+ * <tr><td>40-71</td><td>next router identity hash</td></tr>
+ * <tr><td>72-103</td><td>AES-256 tunnel layer key</td></tr>
+ * <tr><td>104-135</td><td>AES-256 tunnel IV key</td></tr>
+ * <tr><td>136-167</td><td>AES-256 reply key</td></tr>
+ * <tr><td>168-183</td><td>reply IV</td></tr>
+ * <tr><td>184</td><td>flags</td></tr>
+ * <tr><td>185-188</td><td>request time, in hours since the epoch</td></tr>
+ * <tr><td>189-192</td><td>next message ID</td></tr>
+ * <tr><td>193-221</td><td>uninterpreted, random padding</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>ElGamal on the wire, 528 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-15</td><td>first 16 bytes of the hop's router hash</td></tr>
+ * <tr><td>16-527</td><td>ElGamal encrypted block, discarding zero bytes at elg[0] and elg[257]</td></tr>
+ * </tbody>
+ * </table>
  * <p>
  * ECIES long record format, ref: proposal 152:
  * <p>
  * Holds the unencrypted 464-byte tunnel request record,
  * with a constructor for ECIES decryption and a method for ECIES encryption.
  * Iterative AES encryption/decryption is done elsewhere.
- * <p>
- * Cleartext:
- * <pre>
- * bytes     0-3: tunnel ID to receive messages as, nonzero
- * bytes     4-7: next tunnel ID, nonzero
- * bytes    8-39: next router identity hash
- * bytes   40-71: AES-256 tunnel layer key
- * bytes  72-103: AES-256 tunnel IV key
- * bytes 104-135: AES-256 reply key
- * bytes 136-151: AES-256 reply IV
- * byte      152: flags
- * bytes 153-155: more flags, unused, set to 0 for compatibility
- * bytes 156-159: request time (in minutes since the epoch, rounded down)
- * bytes 160-163: request expiration (in seconds since creation)
- * bytes 164-167: next message ID
- * bytes   168-x: tunnel build options (Mapping)
- * bytes     x-x: other data as implied by flags or options
- * bytes   x-463: random padding
- * </pre>
- * <p>
- * Encrypted:
- * <pre>
- * bytes    0-15: Hop's truncated identity hash
- * bytes   16-47: Sender's ephemeral X25519 public key
- * bytes  48-511: ChaCha20 encrypted BuildRequestRecord
- * bytes 512-527: Poly1305 MAC
- * </pre>
+ * <table class="doc-table">
+ * <caption>ECIES long cleartext, 464 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-3</td><td>tunnel ID to receive messages as, nonzero</td></tr>
+ * <tr><td>4-7</td><td>next tunnel ID, nonzero</td></tr>
+ * <tr><td>8-39</td><td>next router identity hash</td></tr>
+ * <tr><td>40-71</td><td>AES-256 tunnel layer key</td></tr>
+ * <tr><td>72-103</td><td>AES-256 tunnel IV key</td></tr>
+ * <tr><td>104-135</td><td>AES-256 reply key</td></tr>
+ * <tr><td>136-151</td><td>AES-256 reply IV</td></tr>
+ * <tr><td>152</td><td>flags</td></tr>
+ * <tr><td>153-155</td><td>more flags, unused, set to 0 for compatibility</td></tr>
+ * <tr><td>156-159</td><td>request time, in minutes since the epoch, rounded down</td></tr>
+ * <tr><td>160-163</td><td>request expiration, in seconds since creation</td></tr>
+ * <tr><td>164-167</td><td>next message ID</td></tr>
+ * <tr><td>168-x</td><td>tunnel build options (Mapping)</td></tr>
+ * <tr><td>x-x</td><td>other data as implied by the flags or options</td></tr>
+ * <tr><td>x-463</td><td>random padding</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>ECIES long on the wire, 528 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-15</td><td>hop's truncated identity hash</td></tr>
+ * <tr><td>16-47</td><td>sender's ephemeral X25519 public key</td></tr>
+ * <tr><td>48-511</td><td>ChaCha20 encrypted BuildRequestRecord</td></tr>
+ * <tr><td>512-527</td><td>Poly1305 MAC</td></tr>
+ * </tbody>
+ * </table>
  * <p>
  * ECIES short record format, ref: proposal 157:
  * <p>
  * Holds the unencrypted 154-byte tunnel request record,
  * with a constructor for ECIES decryption and a method for ECIES encryption.
  * Iterative AES encryption/decryption is done elsewhere.
+ * <table class="doc-table">
+ * <caption>ECIES short cleartext, 154 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-3</td><td>tunnel ID to receive messages as, nonzero</td></tr>
+ * <tr><td>4-7</td><td>next tunnel ID, nonzero</td></tr>
+ * <tr><td>8-39</td><td>next router identity hash</td></tr>
+ * <tr><td>40</td><td>flags</td></tr>
+ * <tr><td>41-42</td><td>more flags, unused, set to 0 for compatibility</td></tr>
+ * <tr><td>43</td><td>layer encryption type</td></tr>
+ * <tr><td>44-47</td><td>request time, in minutes since the epoch, rounded down</td></tr>
+ * <tr><td>48-51</td><td>request expiration, in seconds since creation</td></tr>
+ * <tr><td>52-55</td><td>next message ID</td></tr>
+ * <tr><td>56-x</td><td>tunnel build options (Mapping)</td></tr>
+ * <tr><td>x-x</td><td>other data as implied by the flags or options</td></tr>
+ * <tr><td>x-153</td><td>random padding</td></tr>
+ * </tbody>
+ * </table>
  * <p>
- * Cleartext:
- * <pre>
- * bytes     0-3: tunnel ID to receive messages as, nonzero
- * bytes     4-7: next tunnel ID, nonzero
- * bytes    8-39: next router identity hash
- * byte       40: flags
- * bytes   41-42: more flags, unused, set to 0 for compatibility
- * byte       43: layer enc. type
- * bytes   44-47: request time (in minutes since the epoch, rounded down)
- * bytes   48-51: request expiration (in seconds since creation)
- * bytes   52-55: next message ID
- * bytes    56-x: tunnel build options (Mapping)
- * bytes     x-x: other data as implied by flags or options
- * bytes   x-153: random padding
- * </pre>
- * <p>
- * Encrypted:
- * <pre>
- * bytes    0-15: Hop's truncated identity hash
- * bytes   16-47: Sender's ephemeral X25519 public key
- * bytes  48-201: ChaCha20 encrypted BuildRequestRecord
- * bytes 202-217: Poly1305 MAC
- * </pre>
+ * No key appears in the short cleartext at all. The layer, IV, reply and garlic
+ * keys are derived by HKDF from the ECIES shared secret, with a distinct info
+ * label per key, so the 304 bytes the long format spends carrying them are
+ * recovered for options and padding.
+ * <table class="doc-table">
+ * <caption>ECIES short on the wire, 218 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-15</td><td>hop's truncated identity hash</td></tr>
+ * <tr><td>16-47</td><td>sender's ephemeral X25519 public key</td></tr>
+ * <tr><td>48-201</td><td>ChaCha20 encrypted BuildRequestRecord</td></tr>
+ * <tr><td>202-217</td><td>Poly1305 MAC</td></tr>
+ * </tbody>
+ * </table>
  *
  */
 public class BuildRequestRecord {

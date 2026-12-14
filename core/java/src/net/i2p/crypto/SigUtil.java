@@ -789,17 +789,25 @@ public final class SigUtil {
      * Only supports sigs up to about 65530 bytes. See code to fix BER encoding for this before you
      * add a SigType with bigger signatures.
      * <p>
-     * The output is an ASN.1 DER SEQUENCE of two INTEGER values, {@code r} and {@code s}, in that order:
-     * <pre>
-     *  SEQUENCE ::= { r INTEGER, s INTEGER }
-     *
-     *  30 -- tag indicating SEQUENCE
-     *  xx - length in octets
-     *
-     *  02 -- tag indicating INTEGER
-     *  xx - length in octets
-     *  xxxxxx - value
-     * </pre>
+     * The output is an ASN.1 DER SEQUENCE of two INTEGER values, {@code r} and {@code s}, in that order,
+     * as {@code SEQUENCE ::= { r INTEGER, s INTEGER }}:
+     * <table class="doc-table">
+     * <caption>The DER encoding, in byte order</caption>
+     * <thead><tr><th>Bytes</th><th>Holds</th></tr></thead>
+     * <tbody>
+     * <tr><td>0</td><td><code>0x30</code>, the tag for a SEQUENCE</td></tr>
+     * <tr><td>1-3</td><td>length of the SEQUENCE contents: one byte when it is under 128,
+     * otherwise <code>0x81</code> and one byte up to 255, or <code>0x82</code> and two
+     * bytes up to 65535</td></tr>
+     * <tr><td>next</td><td><code>0x02</code>, the tag for an INTEGER, then the length of
+     * {@code r} in the same form, then {@code r}</td></tr>
+     * <tr><td>next</td><td><code>0x02</code>, the tag for an INTEGER, then the length of
+     * {@code s} in the same form, then {@code s}</td></tr>
+     * </tbody>
+     * </table>
+     * <p>
+     * Each value is written as signed twos complement, so a value whose high bit is set
+     * carries a leading zero byte to keep it positive.
      *
      * @param r non-negative
      * @param s non-negative

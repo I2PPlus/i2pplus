@@ -31,6 +31,35 @@ import net.i2p.util.SimpleByteCache;
  * <p>Handles the actual ElGamal+AES encryption and decryption scenarios using the
  * supplied keys and data.
  * <p>
+ * A message is two sections. The ElGamal section carries a fresh session key and
+ * the pre-IV the AES section is keyed from; the AES section carries the data and
+ * its hash, any session tags being delivered with the key, and any rekey block.
+ * Decryption tries the session-tag form first and falls back to the ElGamal form,
+ * so the first 32 bytes decide which scenario runs. The tables below are the
+ * canonical layout every scenario below refers to.
+ * <table class="doc-table">
+ * <caption>The ElGamal section, 222 bytes before encryption, 514 after</caption>
+ * <thead><tr><th>Field</th><th>Size</th></tr></thead>
+ * <tbody>
+ * <tr><td>session key</td><td>32 bytes</td></tr>
+ * <tr><td>pre-IV for the AES section</td><td>32 bytes</td></tr>
+ * <tr><td>random padding</td><td>158 bytes</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>The AES section, in the order it is encrypted</caption>
+ * <thead><tr><th>Field</th><th>Size</th></tr></thead>
+ * <tbody>
+ * <tr><td>number of session tags</td><td>2 bytes</td></tr>
+ * <tr><td>that many session tags</td><td>32 bytes each</td></tr>
+ * <tr><td>length of the data</td><td>4 bytes</td></tr>
+ * <tr><td>SHA-256 of the data</td><td>32 bytes</td></tr>
+ * <tr><td>rekey flag; when it is 1 a new session key follows</td><td>1 byte</td></tr>
+ * <tr><td>the data</td><td>as the length says</td></tr>
+ * <tr><td>random padding</td><td>until the total exceeds paddedSize and is a multiple of 16</td></tr>
+ * </tbody>
+ * </table>
+ * <p>
  * No, this does not extend AESEngine or CryptixAESEngine.
  *
  * @since 0.9.38 moved from net.i2p.crypto
@@ -283,16 +312,11 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * <p>Scenario 1:
-     * Begin with 222 bytes, ElG encrypted, containing:
-     * <pre>
-     * - 32 byte SessionKey
-     * - 32 byte pre-IV for the AES
-     * - 158 bytes of random padding
-     * </pre>
-     * After encryption, the ElG section is 514 bytes long.
-     * Then encrypt with AES using that session key and the first 16 bytes of the SHA256 of the pre-IV, using
-     * the decryptAESBlock method &amp; structure.
+     * <p>Scenario 1: the message opens with the ElGamal section, 514 bytes, and
+     * the AES section follows it. The ElGamal section decrypts to the 222 bytes
+     * laid out in the class javadoc - session key, pre-IV, padding - and the AES
+     * section is decrypted with that key and the first 16 bytes of the SHA-256 of
+     * the pre-IV, in the structure the class javadoc gives.
      *
      * @param data the encrypted message: the ElGamal-encrypted section first,
      *             then the AES-encrypted section
@@ -341,18 +365,9 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * <p>Scenario 2:
-     * The data begins with 32 byte session tag, which also serves as the preIV.
-     * Then decrypt with AES using that session key and the first 16 bytes of the SHA256 of the pre-IV:
-     * <pre>
-     * - 2 byte integer specifying the # of session tags
-     * - that many 32 byte session tags
-     * - 4 byte integer specifying data.length
-     * - SHA256 of data
-     * - 1 byte flag that, if == 1, is followed by a new SessionKey
-     * - data
-     * - random bytes, padding the total size to greater than paddedSize with a mod 16 = 0
-     * </pre>
+     * <p>Scenario 2: the data begins with a 32 byte session tag, which also serves
+     * as the pre-IV. The rest is the AES section of the class javadoc, decrypted
+     * with that key and the first 16 bytes of the SHA-256 of the pre-IV.
      * <p>
      * If anything doesn't match up in decryption, it falls back to decryptNewSession
      *
@@ -398,16 +413,9 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * <p>Decrypt the AES data with the session key and IV.  The result should be:
-     * <pre>
-     * - 2 byte integer specifying the # of session tags
-     * - that many 32 byte session tags
-     * - 4 byte integer specifying data.length
-     * - SHA256 of data
-     * - 1 byte flag that, if == 1, is followed by a new SessionKey
-     * - data
-     * - random bytes, padding the total size to greater than paddedSize with a mod 16 = 0
-     * </pre>
+     * <p>Decrypt the AES data with the session key and IV. The plaintext is the
+     * AES section of the class javadoc: tag count, tags, data length, hash, rekey
+     * flag and key, the data, then padding.
      * <p>
      * If anything doesn't match up in decryption, return null.  Otherwise, return
      * the decrypted data and update the session as necessary.  If the sentTag is not null,
@@ -609,24 +617,10 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * <p>Scenario 1:
-     * Begin with 222 bytes, ElG encrypted, containing:
-     * <pre>
-     * - 32 byte SessionKey
-     * - 32 byte pre-IV for the AES
-     * - 158 bytes of random padding
-     * </pre>
-     * After encryption, the ElG section is 514 bytes long.
-     * Then encrypt the following with AES using that session key and the first 16 bytes of the SHA256 of the pre-IV:
-     * <pre>
-     * - 2 byte integer specifying the # of session tags
-     * - that many 32 byte session tags
-     * - 4 byte integer specifying data.length
-     * - SHA256 of data
-     * - 1 byte flag that, if == 1, is followed by a new SessionKey
-     * - data
-     * - random bytes, padding the total size to greater than paddedSize with a mod 16 = 0
-     * </pre>
+     * <p>Scenario 1: the ElGamal section carries the new session key and the
+     * pre-IV, and after encryption it is 514 bytes; the AES section is then
+     * encrypted with that key and the first 16 bytes of the SHA-256 of the
+     * pre-IV, in the structure the class javadoc gives.
      *
      * @param data the plaintext to encrypt into the AES section
      * @param target public key of the recipient, must be ELGAMAL_2048
@@ -674,18 +668,10 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * <p>Scenario 2:
-     * Begin with 32 byte session tag, which also serves as the preIV.
-     * Then encrypt with AES using that session key and the first 16 bytes of the SHA256 of the pre-IV:
-     * <pre>
-     * - 2 byte integer specifying the # of session tags
-     * - that many 32 byte session tags
-     * - 4 byte integer specifying data.length
-     * - SHA256 of data
-     * - 1 byte flag that, if == 1, is followed by a new SessionKey
-     * - data
-     * - random bytes, padding the total size to greater than paddedSize with a mod 16 = 0
-     * </pre>
+     * <p>Scenario 2: the message opens with a 32 byte session tag, which also
+     * serves as the pre-IV, and the AES section after it is encrypted with that
+     * key and the first 16 bytes of the SHA-256 of the pre-IV, in the structure
+     * the class javadoc gives.
      *
      * @param data the plaintext to encrypt into the AES section
      * @param key the existing session key used for the AES section
@@ -737,18 +723,10 @@ public final class ElGamalAESEngine {
     }
 
     /**
-     * <p>For both scenarios, this method encrypts the AES area using the given key, iv
-     * and making sure the resulting data is at least as long as the paddedSize and
-     * also mod 16 bytes.  The contents of the encrypted data is:
-     * <pre>
-     * - 2 byte integer specifying the # of session tags
-     * - that many 32 byte session tags
-     * - 4 byte integer specifying data.length
-     * - SHA256 of data
-     * - 1 byte flag that, if == 1, is followed by a new SessionKey
-     * - data
-     * - random bytes, padding the total size to greater than paddedSize with a mod 16 = 0
-     * </pre>
+     * <p>For both scenarios, this method encrypts the AES area using the given key
+     * and iv, and makes sure the resulting data is at least as long as the
+     * paddedSize and also a multiple of 16 bytes. The plaintext is the AES section
+     * of the class javadoc.
      * <p>
      * Note: package private for {@code ElGamalTest.testAES()}
      *

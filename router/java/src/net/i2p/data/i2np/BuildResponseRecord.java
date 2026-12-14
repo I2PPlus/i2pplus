@@ -11,14 +11,87 @@ import net.i2p.data.SessionKey;
 /**
  * <p>Class that creates an encrypted tunnel build message record.
  * <p>
- * The reply record is the same size as the request record (528 bytes).
+ * There is no separate reply message on the wire: each hop writes its answer
+ * into a free slot of the build request it is forwarding, so the message coming
+ * back carries one record per hop, each encrypted with that hop's own reply key.
+ * The long format has eight slots of 528 bytes; the short format's records are
+ * 218 bytes and the message carries its record count. The drawing is that
+ * message and the record each hop fills in; the tables below give the offsets
+ * for all three reply formats.
+ * <figure class="diagram">
+ * <svg class="dgm" viewBox="0 0 940 200" role="img" aria-labelledby="buildresp-title buildresp-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+ * <title id="buildresp-title">A build request coming back with one record per hop</title>
+ * <desc id="buildresp-desc">Each hop writes an encrypted record into a free slot of the build
+ * request it forwards, so the message returning to the requester carries one record per
+ * hop, each keyed to that hop. Widths are not to scale.</desc>
+ * <defs>
+ * <marker id="buildresp-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+ * </defs>
+ * <text class="dgm-heading" x="24" y="26">One message, one slot per hop</text>
+ * <rect class="dgm-boundary" x="16" y="36" width="908" height="76" rx="6"/>
+ * <g class="dgm-arrow">
+ * <line x1="99" y1="100" x2="99" y2="128" marker-end="url(#buildresp-head)"/>
+ * </g>
+ * <text class="dgm-label" x="99" y="119" text-anchor="middle">DECRYPTS</text>
+ * <rect class="dgm-store" x="24" y="44" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="99" y="66" text-anchor="middle">hop 1</text>
+ * <text class="dgm-sub" x="99" y="84" text-anchor="middle">its reply key</text>
+ * <rect class="dgm-store" x="186" y="44" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="261" y="66" text-anchor="middle">hop 2</text>
+ * <text class="dgm-sub" x="261" y="84" text-anchor="middle">its reply key</text>
+ * <rect class="dgm-store" x="348" y="44" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="423" y="66" text-anchor="middle">hop 3</text>
+ * <text class="dgm-sub" x="423" y="84" text-anchor="middle">its reply key</text>
+ * <rect class="dgm-store" x="510" y="44" width="150" height="56" rx="6"/>
+ * <text class="dgm-name" x="585" y="66" text-anchor="middle">hop 4</text>
+ * <text class="dgm-sub" x="585" y="84" text-anchor="middle">its reply key</text>
+ * <text class="dgm-heading" x="700" y="84">8 records, 528 B each</text>
+ * <rect class="dgm-focal" x="24" y="134" width="380" height="56" rx="6"/>
+ * <text class="dgm-name" x="214" y="156" text-anchor="middle">options, then padding</text>
+ * <text class="dgm-sub" x="214" y="174" text-anchor="middle">bytes 0-510</text>
+ * <rect class="dgm-node" x="416" y="134" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="486" y="156" text-anchor="middle">status</text>
+ * <text class="dgm-sub" x="486" y="174" text-anchor="middle">byte 511</text>
+ * <rect class="dgm-store" x="568" y="134" width="140" height="56" rx="6"/>
+ * <text class="dgm-name" x="638" y="156" text-anchor="middle">Poly1305 tag</text>
+ * <text class="dgm-sub" x="638" y="174" text-anchor="middle">bytes 512-527</text>
+ * </svg>
+ * </figure>
  * <p>
- * When decrypted:
- * <pre>
- * Bytes 0-31 contain the hash of bytes 32-527
- * Bytes 32-526 contain random data.
- * Byte 527 contains the reply.
- * </pre>
+ * A hop that rejects the build answers with a nonzero status rather than staying
+ * silent, and the requester reads one record per hop, so the hop that refused
+ * names itself instead of leaving a gap to infer.
+ * <table class="doc-table">
+ * <caption>Reply record, ElGamal, AES-256-CBC, 528 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-31</td><td>SHA-256 of bytes 32-527, so a corrupted record fails the hash</td></tr>
+ * <tr><td>32-526</td><td>random padding</td></tr>
+ * <tr><td>527</td><td>status, 0 for success</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>Reply record, ECIES long, ChaCha20-Poly1305, 528 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-x</td><td>build options, empty today, then random padding to 510</td></tr>
+ * <tr><td>511</td><td>status, 0 for success</td></tr>
+ * <tr><td>512-527</td><td>Poly1305 tag over bytes 0-510</td></tr>
+ * </tbody>
+ * </table>
+ * <table class="doc-table">
+ * <caption>Reply record, ECIES short, ChaCha20-Poly1305, 218 bytes</caption>
+ * <thead><tr><th>Bytes</th><th>Field</th></tr></thead>
+ * <tbody>
+ * <tr><td>0-x</td><td>build options, empty today, then random padding to 200</td></tr>
+ * <tr><td>201</td><td>status, 0 for success</td></tr>
+ * <tr><td>202-217</td><td>Poly1305 tag over bytes 0-201</td></tr>
+ * </tbody>
+ * </table>
+ * <p>
+ * The short record has no room for a nonce of its own, so the slot number the
+ * record was written into is used as the ChaCha20 nonce, and the requester
+ * decrypts each slot with the nonce that slot number implies.
  */
 public class BuildResponseRecord {
 

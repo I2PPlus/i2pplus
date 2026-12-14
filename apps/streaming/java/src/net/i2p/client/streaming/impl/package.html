@@ -13,6 +13,83 @@
 </p>
 
 <p>
+    Every streaming packet is carved out of a tunnel message, and the drawing is
+    that carving: each bar is one stage of the packet, drawn to a shared scale so
+    a bar is exactly as wide as the bytes it names, and each arrow names what the
+    next stage loses. The shaded bar is the payload a {@link java.io.OutputStream}
+    actually gets. The two numbers in each bar are the one-tunnel-message and the
+    two-tunnel-message budgets, and the reason both exist is that
+    {@link net.i2p.client.streaming.impl.ConnectionOptions} negotiates a maximum
+    message size and a packet has to fit in a whole number of tunnel messages
+    without fragmenting.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 494" role="img" aria-labelledby="mtubudget-title mtubudget-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="mtubudget-title">From a tunnel message to a streaming payload</title>
+<desc id="mtubudget-desc">A 1024-byte tunnel message loses its batched header, the delivery instructions, the garlic and clove fields, two I2NP headers, the gzip framing and the streaming header on the way down to a 738-byte streaming payload; the two-message budget ends at 1730 bytes.</desc>
+<defs>
+<marker id="mtubudget-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker>
+</defs>
+<text class="dgm-heading" x="24" y="26">One tunnel message, and the two-message budget beside it</text>
+<g class="dgm-arrow">
+<line x1="140" y1="78" x2="140" y2="100" marker-end="url(#mtubudget-head)"/>
+<line x1="140" y1="134" x2="140" y2="156" marker-end="url(#mtubudget-head)"/>
+<line x1="140" y1="190" x2="140" y2="212" marker-end="url(#mtubudget-head)"/>
+<line x1="140" y1="246" x2="140" y2="268" marker-end="url(#mtubudget-head)"/>
+<line x1="140" y1="302" x2="140" y2="324" marker-end="url(#mtubudget-head)"/>
+<line x1="140" y1="358" x2="140" y2="380" marker-end="url(#mtubudget-head)"/>
+<line x1="140" y1="414" x2="140" y2="436" marker-end="url(#mtubudget-head)"/>
+</g>
+<text class="dgm-label" x="140" y="89" text-anchor="middle">- 21 BATCHED HEADER</text>
+<text class="dgm-label" x="140" y="145" text-anchor="middle">- 39 DELIVERY INSTRUCTIONS</text>
+<text class="dgm-label" x="140" y="201" text-anchor="middle">- 20 I2NP HEADER AND LENGTH</text>
+<text class="dgm-label" x="140" y="257" text-anchor="middle">- 135 GARLIC AND CLOVE FIELDS</text>
+<text class="dgm-label" x="140" y="313" text-anchor="middle">- 20 I2NP HEADER AND LENGTH</text>
+<text class="dgm-label" x="140" y="369" text-anchor="middle">- 23 GZIP FRAMING</text>
+<text class="dgm-label" x="140" y="425" text-anchor="middle">- 28 STREAMING HEADER AND OPTIONS</text>
+<rect class="dgm-store" x="24" y="44" width="676" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="59">Tunnel message</text>
+<text class="dgm-sub" x="32" y="74">1024 B * 2048 B for two</text>
+<rect class="dgm-node" x="24" y="100" width="662" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="115">Tunnel payload</text>
+<text class="dgm-sub" x="32" y="130">1003 B * 2006 B for two</text>
+<rect class="dgm-node" x="24" y="156" width="636" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="171">Garlic message</text>
+<text class="dgm-sub" x="32" y="186">964 B * 1956 B for two</text>
+<rect class="dgm-node" x="24" y="212" width="623" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="227">Garlic AES payload</text>
+<text class="dgm-sub" x="32" y="242">944 B * 1936 B for two</text>
+<rect class="dgm-node" x="24" y="268" width="534" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="283">Data message</text>
+<text class="dgm-sub" x="32" y="298">809 B * 1801 B for two</text>
+<rect class="dgm-node" x="24" y="324" width="521" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="339">Gzipped I2NP message</text>
+<text class="dgm-sub" x="32" y="354">789 B * 1781 B for two</text>
+<rect class="dgm-node" x="24" y="380" width="506" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="395">I2NP message</text>
+<text class="dgm-sub" x="32" y="410">766 B * 1758 B for two</text>
+<rect class="dgm-focal" x="24" y="436" width="487" height="34" rx="6"/>
+<text class="dgm-name" x="32" y="451">Streaming payload</text>
+<text class="dgm-sub" x="32" y="466">738 B * 1730 B for two</text>
+</svg>
+</figure>
+
+<p>
+    The deductions are not all fixed. The 21-byte batched header and the 39-byte
+    unfragmented delivery instructions are what
+    {@link net.i2p.router.tunnel.BatchedPreprocessor} and
+    {@link net.i2p.router.tunnel.TrivialPreprocessor} always add; the 135 bytes of
+    garlic and clove fields assume a reply lease set and session keys are not
+    bundled, and a bundled lease set costs about a kilobyte more. The gzip
+    overhead is always paid and rarely compresses anything, because the HTTP
+    server and most P2P payloads are already compressed. Three tunnel messages
+    allow 2722 bytes, and {@link net.i2p.client.streaming.impl.Packet} caps a
+    payload far above all of these, so a packet larger than the negotiated message
+    size is fragmented across tunnel messages rather than refused.
+</p>
+
+<p>
     Note that this class is split across two jars, streaming.jar and ministreaming.jar. The interfaces and some code are in ministreaming.jar, but the real work gets done in streaming.jar. Clients must have both jars in their classpath.
 </p>
 

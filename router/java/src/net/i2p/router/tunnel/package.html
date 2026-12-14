@@ -144,10 +144,10 @@
 <line x1="636" y1="382" x2="644" y2="382" marker-end="url(#tunnelchains-head)"/>
 <line x1="772" y1="382" x2="780" y2="382" marker-end="url(#tunnelchains-head)"/>
 <line x1="228" y1="438" x2="236" y2="438" marker-end="url(#tunnelchains-head)"/>
-<line x1="364" y1="438" x2="372" y2="438" marker-end="url(#tunnelchains-head)"/>
-<line x1="500" y1="438" x2="508" y2="438" marker-end="url(#tunnelchains-head)"/>
-<line x1="636" y1="438" x2="644" y2="438" marker-end="url(#tunnelchains-head)"/>
-<line x1="772" y1="438" x2="780" y2="438" marker-end="url(#tunnelchains-head)"/>
+<line x1="372" y1="438" x2="380" y2="438" marker-end="url(#tunnelchains-head)"/>
+<line x1="508" y1="438" x2="516" y2="438" marker-end="url(#tunnelchains-head)"/>
+<line x1="644" y1="438" x2="652" y2="438" marker-end="url(#tunnelchains-head)"/>
+<line x1="780" y1="438" x2="788" y2="438" marker-end="url(#tunnelchains-head)"/>
 </g>
 <rect class="dgm-focal" x="24" y="64" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="82" text-anchor="middle">Outbound gateway</text>
@@ -167,19 +167,19 @@
 <rect class="dgm-store" x="784" y="64" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="844" y="82" text-anchor="middle">OutNet</text>
 <text class="dgm-sub" x="844" y="98" text-anchor="middle">MessagePool</text>
-<rect class="dgm-focal" x="24" y="120" width="200" height="44" rx="6"/>
+<rect class="dgm-node" x="24" y="120" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="138" text-anchor="middle">Outbound zero-hop</text>
 <text class="dgm-sub" x="124" y="154" text-anchor="middle">gateway and endpoint</text>
 <rect class="dgm-node" x="240" y="120" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="300" y="138" text-anchor="middle">TunnelGateway</text>
 <text class="dgm-sub" x="300" y="154" text-anchor="middle">ZeroHop</text>
 <rect class="dgm-node" x="376" y="120" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="436" y="138" text-anchor="middle">OutboundMessage</text>
-<text class="dgm-sub" x="436" y="154" text-anchor="middle">Distributor</text>
+<text class="dgm-name" x="436" y="138" text-anchor="middle">Outbound</text>
+<text class="dgm-sub" x="436" y="154" text-anchor="middle">MessageDistributor</text>
 <rect class="dgm-store" x="512" y="120" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="572" y="138" text-anchor="middle">OutNet</text>
 <text class="dgm-sub" x="572" y="154" text-anchor="middle">MessagePool</text>
-<rect class="dgm-focal" x="24" y="176" width="200" height="44" rx="6"/>
+<rect class="dgm-node" x="24" y="176" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="194" text-anchor="middle">Inbound endpoint</text>
 <text class="dgm-sub" x="124" y="210" text-anchor="middle">more than zero hops</text>
 <rect class="dgm-node" x="240" y="176" width="120" height="44" rx="6"/>
@@ -189,15 +189,15 @@
 <text class="dgm-name" x="436" y="194" text-anchor="middle">Fragment</text>
 <text class="dgm-sub" x="436" y="210" text-anchor="middle">Handler</text>
 <rect class="dgm-node" x="512" y="176" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="572" y="194" text-anchor="middle">InboundEndpoint</text>
-<text class="dgm-sub" x="572" y="210" text-anchor="middle">Processor</text>
+<text class="dgm-name" x="572" y="194" text-anchor="middle">Inbound</text>
+<text class="dgm-sub" x="572" y="210" text-anchor="middle">EndpointProcessor</text>
 <rect class="dgm-node" x="648" y="176" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="708" y="194" text-anchor="middle">InboundMessage</text>
 <text class="dgm-sub" x="708" y="210" text-anchor="middle">Distributor</text>
 <rect class="dgm-store" x="784" y="176" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="844" y="194" text-anchor="middle">InNet</text>
 <text class="dgm-sub" x="844" y="210" text-anchor="middle">MessagePool</text>
-<rect class="dgm-focal" x="24" y="232" width="200" height="44" rx="6"/>
+<rect class="dgm-node" x="24" y="232" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="250" text-anchor="middle">Inbound zero-hop</text>
 <text class="dgm-sub" x="124" y="266" text-anchor="middle">gateway and endpoint</text>
 <rect class="dgm-node" x="240" y="232" width="120" height="44" rx="6"/>
@@ -209,7 +209,7 @@
 <rect class="dgm-store" x="512" y="232" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="572" y="250" text-anchor="middle">InNet</text>
 <text class="dgm-sub" x="572" y="266" text-anchor="middle">MessagePool</text>
-<rect class="dgm-focal" x="24" y="304" width="200" height="44" rx="6"/>
+<rect class="dgm-node" x="24" y="304" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="322" text-anchor="middle">Participant</text>
 <text class="dgm-sub" x="124" y="338" text-anchor="middle">neither end of the tunnel</text>
 <rect class="dgm-node" x="240" y="304" width="120" height="44" rx="6"/>
@@ -221,7 +221,7 @@
 <rect class="dgm-store" x="512" y="304" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="572" y="322" text-anchor="middle">OutNet</text>
 <text class="dgm-sub" x="572" y="338" text-anchor="middle">MessagePool</text>
-<rect class="dgm-focal" x="24" y="360" width="200" height="44" rx="6"/>
+<rect class="dgm-node" x="24" y="360" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="378" text-anchor="middle">Outbound endpoint</text>
 <text class="dgm-sub" x="124" y="394" text-anchor="middle">more than zero hops</text>
 <rect class="dgm-node" x="240" y="360" width="120" height="44" rx="6"/>
@@ -234,29 +234,29 @@
 <text class="dgm-name" x="572" y="378" text-anchor="middle">Hop</text>
 <text class="dgm-sub" x="572" y="394" text-anchor="middle">Processor</text>
 <rect class="dgm-node" x="648" y="360" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="708" y="378" text-anchor="middle">OutboundMessage</text>
-<text class="dgm-sub" x="708" y="394" text-anchor="middle">Distributor</text>
+<text class="dgm-name" x="708" y="378" text-anchor="middle">Outbound</text>
+<text class="dgm-sub" x="708" y="394" text-anchor="middle">MessageDistributor</text>
 <rect class="dgm-store" x="784" y="360" width="120" height="44" rx="6"/>
 <text class="dgm-name" x="844" y="378" text-anchor="middle">OutNet</text>
 <text class="dgm-sub" x="844" y="394" text-anchor="middle">MessagePool</text>
 <rect class="dgm-focal" x="24" y="416" width="200" height="44" rx="6"/>
 <text class="dgm-name" x="124" y="434" text-anchor="middle">Inbound gateway</text>
 <text class="dgm-sub" x="124" y="450" text-anchor="middle">more than zero hops</text>
-<rect class="dgm-node" x="240" y="416" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="300" y="434" text-anchor="middle">ThrottledPumped</text>
-<text class="dgm-sub" x="300" y="450" text-anchor="middle">TunnelGateway</text>
-<rect class="dgm-node" x="376" y="416" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="436" y="434" text-anchor="middle">BatchedRouter</text>
-<text class="dgm-sub" x="436" y="450" text-anchor="middle">Preprocessor</text>
-<rect class="dgm-node" x="512" y="416" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="572" y="434" text-anchor="middle">Inbound</text>
-<text class="dgm-sub" x="572" y="450" text-anchor="middle">Sender</text>
-<rect class="dgm-node" x="648" y="416" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="708" y="434" text-anchor="middle">InboundGateway</text>
-<text class="dgm-sub" x="708" y="450" text-anchor="middle">Receiver</text>
-<rect class="dgm-store" x="784" y="416" width="120" height="44" rx="6"/>
-<text class="dgm-name" x="844" y="434" text-anchor="middle">OutNet</text>
-<text class="dgm-sub" x="844" y="450" text-anchor="middle">MessagePool</text>
+<rect class="dgm-node" x="240" y="416" width="128" height="44" rx="6"/>
+<text class="dgm-name" x="304" y="434" text-anchor="middle">ThrottledPumped</text>
+<text class="dgm-sub" x="304" y="450" text-anchor="middle">TunnelGateway</text>
+<rect class="dgm-node" x="384" y="416" width="120" height="44" rx="6"/>
+<text class="dgm-name" x="444" y="434" text-anchor="middle">BatchedRouter</text>
+<text class="dgm-sub" x="444" y="450" text-anchor="middle">Preprocessor</text>
+<rect class="dgm-node" x="520" y="416" width="120" height="44" rx="6"/>
+<text class="dgm-name" x="580" y="434" text-anchor="middle">Inbound</text>
+<text class="dgm-sub" x="580" y="450" text-anchor="middle">Sender</text>
+<rect class="dgm-node" x="656" y="416" width="120" height="44" rx="6"/>
+<text class="dgm-name" x="716" y="434" text-anchor="middle">InboundGateway</text>
+<text class="dgm-sub" x="716" y="450" text-anchor="middle">Receiver</text>
+<rect class="dgm-store" x="792" y="416" width="120" height="44" rx="6"/>
+<text class="dgm-name" x="852" y="434" text-anchor="middle">OutNet</text>
+<text class="dgm-sub" x="852" y="450" text-anchor="middle">MessagePool</text>
 </svg>
 </figure>
 

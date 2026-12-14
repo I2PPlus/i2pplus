@@ -62,6 +62,53 @@
     transport each message should use.
 </p>
 
+<p>
+    Every message this package sends wears the same envelope before its own body,
+    and the drawing is that envelope. The shaded box is the only part a message
+    class reads for itself: {@link net.i2p.data.i2np.I2NPMessage#readMessage} in
+    each subclass parses the body, while
+    {@link net.i2p.data.i2np.I2NPMessageImpl} reads the five header fields once,
+    before any subclass is chosen.
+</p>
+
+<figure class="diagram">
+<svg class="dgm" viewBox="0 0 940 160" role="img" aria-labelledby="i2npenvelope-title i2npenvelope-desc" xmlns="http://www.w3.org/2000/svg" style="min-width:940px">
+<title id="i2npenvelope-title">The I2NP envelope</title>
+<desc id="i2npenvelope-desc">An I2NP message is a 16-byte header - one type byte, a four-byte id, an eight-byte expiry, a two-byte body length and a one-byte checksum - followed by the body the message class parses. Widths are not to scale.</desc>
+<text class="dgm-heading" x="24" y="26">The envelope every message in this package wears</text>
+<rect class="dgm-boundary" x="16" y="44" width="616" height="86" rx="6"/>
+<rect class="dgm-node" x="24" y="56" width="80" height="56" rx="6"/>
+<text class="dgm-name" x="64" y="78" text-anchor="middle">type</text>
+<text class="dgm-sub" x="64" y="96" text-anchor="middle">1 B</text>
+<rect class="dgm-node" x="114" y="56" width="110" height="56" rx="6"/>
+<text class="dgm-name" x="169" y="78" text-anchor="middle">message id</text>
+<text class="dgm-sub" x="169" y="96" text-anchor="middle">4 B, random</text>
+<rect class="dgm-node" x="234" y="56" width="130" height="56" rx="6"/>
+<text class="dgm-name" x="299" y="78" text-anchor="middle">expires</text>
+<text class="dgm-sub" x="299" y="96" text-anchor="middle">8 B, ms since epoch</text>
+<rect class="dgm-node" x="374" y="56" width="90" height="56" rx="6"/>
+<text class="dgm-name" x="419" y="78" text-anchor="middle">size</text>
+<text class="dgm-sub" x="419" y="96" text-anchor="middle">2 B</text>
+<rect class="dgm-node" x="474" y="56" width="150" height="56" rx="6"/>
+<text class="dgm-name" x="549" y="78" text-anchor="middle">checksum</text>
+<text class="dgm-sub" x="549" y="96" text-anchor="middle">first byte of SHA-256</text>
+<rect class="dgm-focal" x="640" y="56" width="276" height="56" rx="6"/>
+<text class="dgm-name" x="778" y="78" text-anchor="middle">body</text>
+<text class="dgm-sub" x="778" y="96" text-anchor="middle">read by readMessage()</text>
+<text class="dgm-heading" x="28" y="124">The header, 16 bytes</text>
+</svg>
+</figure>
+
+<p>
+    Two of those fields are easy to read wrong. The checksum is not a checksum of
+    the header: it is the first byte of the SHA-256 of the body, so a mismatch
+    means the body was corrupted in transit and the message is refused before its
+    type is looked up. The expiry is milliseconds since the epoch, and the inbound
+    pool drops a message already past it rather than delivering a late one, which
+    is why the same id can reappear later in a
+    {@link net.i2p.router.InNetMessagePool} drop row.
+</p>
+
 <h2>Destination Sends a Message</h2>
 
 <p>
