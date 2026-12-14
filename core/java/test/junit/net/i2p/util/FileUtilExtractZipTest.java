@@ -312,6 +312,71 @@ public class FileUtilExtractZipTest {
     }
 
     /**
+     * <p>An entry that reaches above the directory being extracted into is refused,
+     * and nothing is written beside it. The archive an update ships is unpacked into
+     * the install directory, so an entry like {@code ../../escaped.txt} would leave a
+     * file the update can neither see nor undo, one level up and named for whatever
+     * the archive chose.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void anEntryAboveTheTargetDirIsRefusedAndWritesNothing() throws Exception {
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("../escaped.txt", "escaped".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        File dir = _tmp.newFolder("install");
+        assertFalse("a traversal entry reported success", FileUtil.extractZip(zip, dir));
+        assertFalse("the entry was written above the install",
+                    new File(_tmp.getRoot(), "escaped.txt").exists());
+    }
+
+    /**
+     * <p>The same traversal written with a backslash is refused too: {@code \} is a
+     * separator on every JVM that runs an install on Windows, and the substring test
+     * this replaced only looked for {@code ..} anywhere in the name, so it caught
+     * this entry by accident while also refusing ordinary filenames.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void anEntryUsingTheWindowsSeparatorIsRefused() throws Exception {
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("..\\..\\escaped.txt", "escaped".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        File dir = _tmp.newFolder("install");
+        assertFalse("a backslash traversal entry reported success", FileUtil.extractZip(zip, dir));
+        assertFalse("the entry was written above the install",
+                    new File(_tmp.getRoot(), "escaped.txt").exists());
+    }
+
+    /**
+     * <p>A name that only carries two dots inside a filename is an ordinary entry,
+     * and a path that walks back and returns inside the target lands where it
+     * resolves to. The substring guard refused both shapes, so an archive holding a
+     * file named a..b.jar failed the whole update over a name that never left the
+     * install directory.
+     *
+     * @throws Exception on a temporary folder or write failure
+     */
+    @Test
+    public void anOrdinaryNameCarryingTwoDotsIsExtracted() throws Exception {
+        File zip = _tmp.newFile("update.zip");
+        java.util.Map<String, byte[]> entries = new LinkedHashMap<String, byte[]>();
+        entries.put("lib/a..b.jar", "two dots".getBytes(StandardCharsets.UTF_8));
+        entries.put("lib/../lib/back.jar", "walked back".getBytes(StandardCharsets.UTF_8));
+        entries.put("docs/x..y/note.txt", "a note".getBytes(StandardCharsets.UTF_8));
+        makeZip(zip, entries);
+        File dir = _tmp.newFolder("install");
+        assertTrue("extract refused", FileUtil.extractZip(zip, dir));
+        assertEquals("two dots", text(new File(dir, "lib/a..b.jar")));
+        assertEquals("walked back", text(new File(dir, "lib/back.jar")));
+        assertEquals("a note", text(new File(dir, "docs/x..y/note.txt")));
+    }
+
+    /**
      * <p>The permission set of a path.
      *
      * @param path the file or directory to read

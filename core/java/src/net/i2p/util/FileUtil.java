@@ -103,6 +103,44 @@ public class FileUtil {
     }
 
     /**
+     * <p>Whether a zip entry name stays inside the directory it is extracted to.
+     * <p>
+     * The name is walked segment by segment, on both separators a JVM may honour,
+     * and a {@code ..} segment is refused once it would step above the extraction
+     * directory itself - the shape of a zip-slip archive, in which an entry like
+     * {@code ../../../../etc/cron.d/x} writes outside an install. A {@code .} or an
+     * empty segment is dropped, as File resolves it to the same directory, and a
+     * name that only carries two dots inside a filename (a..b.jar) is accepted,
+     * which the substring test this replaces refused outright. Nothing is resolved
+     * against the filesystem, so a symlinked directory in an install extracts into
+     * its target exactly as it always has.
+     *
+     * @param name the entry name as stored in the archive
+     * @return true if the entry may be written under the extraction directory
+     * @since 0.9.72+
+     */
+    static boolean isEntryInsideTarget(String name) {
+        int depth = 0;
+        int start = 0;
+        int len = name.length();
+        while (start <= len) {
+            int end = start;
+            while (end < len && name.charAt(end) != '/' && name.charAt(end) != '\\') {
+                end++;
+            }
+            String segment = name.substring(start, end);
+            if (segment.equals("..")) {
+                depth--;
+                if (depth < 0) {return false;}
+            } else if (!segment.isEmpty() && !segment.equals(".")) {
+                depth++;
+            }
+            start = end + 1;
+        }
+        return true;
+    }
+
+    /**
      * <p>Extract every entry of the zip archive into targetDir, creating missing
      * parent directories as needed.
      * <p>
@@ -138,8 +176,8 @@ public class FileUtil {
             Enumeration<? extends ZipEntry> entries = zip.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry =  entries.nextElement();
-                if (entry.getName().contains("..")) {
-                    System.err.println("Refusing to extract a zip entry with '..' in it [" +
+                if (!isEntryInsideTarget(entry.getName())) {
+                    System.err.println("Refusing to extract a zip entry above the target dir [" +
                                        entry.getName() + "]");
                     return false;
                 }
