@@ -200,9 +200,9 @@ class ConnectionHandler {
      * Don't make this too big: removal of an expired entry is O(queue size), so
      * a sweep that reaps the whole queue is O(n**2) - sortof.
      * <p>Read from {@code i2p.streaming.maxQueueSize} on every call, so a config
-     * change applies without a restart. The {@link I2PSocketManagerFull} override
-     * is checked first, but the Tuner has no parameter for the queue size and
-     * never writes it, so in a running router the config value is what applies.
+     * change applies without a restart. The Tuner's override
+     * ({@link I2PSocketManagerFull#getMaxSYNQueueSize()}) is checked first, so a
+     * change on the tuning page takes effect on the next SYN.
      * @return the max queue size
      */
     private int getMaxQueueSize() {
@@ -217,12 +217,15 @@ class ConnectionHandler {
      * <p>The inbound SYN rate cap in force: how many SYNs this hosted destination
      * will start a handshake for per window. Re-read for every SYN, like the
      * queue cap, so the guard can be turned on, retuned, or turned off in the
-     * middle of a flood without a restart.
+     * middle of a flood without a restart. The Tuner's override is checked first,
+     * then {@code i2p.streaming.maxInboundSynRate}.
      *
      * @return the cap per window, 0 or less for unlimited
      * @since 0.9.72+
      */
     private int getInboundSynRateCap() {
+        int tuner = I2PSocketManagerFull.getInboundSynRateCap();
+        if (tuner > 0) return tuner;
         return _context.getProperty(PROP_INBOUND_SYN_RATE, INBOUND_SYN_RATE_DEFAULT);
     }
 
@@ -290,6 +293,35 @@ class ConnectionHandler {
      */
     static boolean synAdmitted(int queued, int max) {
         return max <= 0 || queued < max;
+    }
+
+    /**
+     * <p>Pure decision: can this inbound SYN be dropped without the peer noticing?
+     * <p>It names a handshake already in the dispatch table, from the peer that
+     * owns it, and that connection's SYN-ACK throttle says another SYN-ACK is not
+     * due. An accept worker would reach exactly that conclusion after dequeuing
+     * it, so dropping it here changes nothing the peer can observe - it saves the
+     * queue slot, the dequeue and the worker iteration.
+     * <p>When a re-send IS due the SYN is queued and answered as before, on a
+     * worker thread, where the crypto cost of the SYN-ACK belongs. And when the
+     * handshake is over - the re-send cap spent, the peer silent for its whole
+     * connect window - the SYN has to be queued too, because the worker's job then
+     * is not to answer it but to close the handshake and free the dispatch-table
+     * entry and stream id it holds. Dropping that SYN at the door would keep the
+     * entry alive until the inactivity action sent a keepalive and re-armed the
+     * timer, which is the cost that close exists to avoid.
+     *
+     * @param existing the connection this SYN's stream id names, or null if none
+     * @param from the sender the SYN names, or null if it names none
+     * @param now current time in ms since epoch
+     * @return true to drop the SYN without queueing it
+     * @since 0.9.72+
+     */
+    static boolean synIsRedundant(Connection existing, Destination from, long now) {
+        return existing != null && from != null &&
+               from.equals(existing.getRemotePeer()) &&
+               !existing.shouldResendSynAck(now) &&
+               !existing.handshakeAbandoned(now);
     }
 
     /**
@@ -420,6 +452,42 @@ class ConnectionHandler {
     }
 
     /**
+     * <p>Pure decision: is the pool below the accept-worker count the router is
+     * configured for?
+     * <p>{@link #acceptWorkerNeeded(int, int, int, int)} opens workers on queue
+     * pressure; this opens them because the setting says there should be more. The
+     * SYN reaper asks both once a sweep, so raising
+     * {@code i2p.streaming.acceptWorkerThreads} - by config or on the tuning page -
+     * is served within a second instead of at the next listener the hosted
+     * application opens. Clamped to {@link #MAX_ACCEPT_WORKERS}, the ceiling the
+     * pressure rule honours too, so a config value of 50 does not start 50 threads.
+     *
+     * @param workers accept workers running now
+     * @param configured the accept-worker count in force, 0 or less for none
+     * @return true to start one more accept worker
+     * @since 0.9.72+
+     */
+    static boolean acceptWorkerFloor(int workers, int configured) {
+        return workers < Math.min(configured, MAX_ACCEPT_WORKERS);
+    }
+
+    /**
+     * <p>The line the reaper writes when it opens a worker because the configured
+     * accept-worker count is above what is running.
+     *
+     * @param configured the accept-worker count in force now
+     * @param workers the count running before this one was started
+     * @param queued SYNs waiting in the accept queue
+     * @return the line to log
+     * @since 0.9.72+
+     */
+    static String acceptWorkerRaiseText(int configured, int workers, int queued) {
+        return "Accept worker count raised -> Starting one" +
+               " * Running: " + workers + " of " + configured +
+               " * Queued: " + queued + " SYNs";
+    }
+
+    /**
      * <p>The line the reaper writes when a sweep adds an accept worker: the action
      * it took, then the depth and the bound that depth is measured against.
      * <p>Extracted from the reaper so the rendering is testable, and so the depth
@@ -488,10 +556,10 @@ class ConnectionHandler {
 
     /**
      * <p>Number of accept worker threads, from
-     * {@code i2p.streaming.acceptWorkerThreads}. The {@link I2PSocketManagerFull}
-     * override is checked first, but the Tuner has no parameter for it and never
-     * writes it, so in a running router the config value, or
-     * {@link #DEFAULT_ACCEPT_WORKERS}, is what applies.
+     * {@code i2p.streaming.acceptWorkerThreads}. The Tuner's override
+     * ({@link I2PSocketManagerFull#getAcceptWorkerThreads()}) is checked first, and
+     * the SYN reaper raises a running pool to this count within one sweep, so a
+     * raise on the tuning page is served without waiting for the next listener.
      * @return the number of accept worker threads
      */
     private int getAcceptWorkerCount() {
@@ -778,6 +846,10 @@ class ConnectionHandler {
         int residence = (int) Math.min(Integer.MAX_VALUE,
                 _context.clock().now() - entry.enqueuedMs);
         if (residence < 0) {residence = 0;}
+        // The queue's own latency, once per accepted SYN: the number the adaptive
+        // accept timeout is built from, and the one that says whether a deep queue
+        // is costing handshakes yet.
+        _context.statManager().addRateData("stream.con.synResidenceMs", residence);
         _synQueueResidenceMs = synResidenceEwma(_synQueueResidenceMs, residence);
     }
 
@@ -1275,6 +1347,34 @@ class ConnectionHandler {
         // Re-read the max queue size dynamically — Tuner override or config change
         // applies without a restart.
         int max = getMaxQueueSize();
+        // A retransmitted SYN for a handshake we have already answered is the
+        // common flood case, and it used to pay for an accept-queue slot before
+        // anyone noticed: 203,050 SYNs were refused as "queue full" in 12.7 hours
+        // while duplicates sat in that queue. The accept worker recognises the
+        // duplicate and drops it when the SYN-ACK throttle says no re-send is due,
+        // so queueing one buys a slot, a dequeue and a worker iteration to arrive
+        // at a drop. Ask the same question at the door.
+        if (synIsRedundant(_manager.getConnectionByOutboundId(packet.getReceiveStreamId()),
+                           synPeer, _context.clock().now())) {
+            _context.statManager().addRateData("stream.synDupDropped", 1);
+            packet.releasePayload();
+            return;
+        }
+        // Same reasoning for the per-destination burst: the burst window is
+        // already over its threshold, and the SYN would take a slot in the one
+        // accept queue every peer of this destination shares, for a handshake
+        // receiveConnection() goes on to gate anyway. Read the window, do not
+        // record into it - the strike and ban accounting stays where it is, so a
+        // SYN is never counted twice toward a ban.
+        if (synDestHash != null && _manager.synBurstActive(synDestHash, _context.clock().now())) {
+            _context.statManager().addRateData("stream.synBurstShed", 1);
+            _log.infoThrottled("streaming-syn-burst-" + synDestHash.toShortBase32(),
+                               "Dropping inbound SYN" +
+                               " -> Destination over its SYN burst rate" +
+                               " * From [" + synDestHash.toShortBase32() + ']');
+            packet.releasePayload();
+            return;
+        }
         boolean success = synAdmitted(_synQueue.size(), max) && _synQueue.offer(packet);
         if (success) {
             _synEnqueueTimes.put(packet, new SynEntry(_context.clock().now(), timeoutMs));
@@ -1668,7 +1768,19 @@ class ConnectionHandler {
             if (_active) {
                 int queued = _synQueue.size();
                 int workers = _activeWorkerCount.get();
-                if (acceptWorkerNeeded(queued, max, workers, expired)) {
+                // One sample per sweep, taken on the same numbers the sweep is
+                // acting on: depth and worker count are what separate a queue that
+                // is too small from a pool that is too thin.
+                _context.statManager().addRateData("stream.con.synQueueDepth", queued);
+                _context.statManager().addRateData("stream.con.acceptWorkers", workers);
+                if (acceptWorkerFloor(workers, getAcceptWorkerCount())) {
+                    // The configured count is above what is running - an operator
+                    // or the Tuner raised it - so the sweep serves it instead of
+                    // waiting for the next listener to be opened.
+                    startAcceptWorker();
+                    if (_log.shouldInfo())
+                        _log.info(acceptWorkerRaiseText(getAcceptWorkerCount(), workers, queued));
+                } else if (acceptWorkerNeeded(queued, max, workers, expired)) {
                     startAcceptWorker();
                     if (_log.shouldInfo()) {
                         _log.info(synQueuePressureText(queued, max, _activeWorkerCount.get(), expired));

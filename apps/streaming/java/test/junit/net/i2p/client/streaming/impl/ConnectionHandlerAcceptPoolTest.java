@@ -8,6 +8,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import net.i2p.I2PAppContext;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Clock;
 import net.i2p.util.SimpleTimer2;
 
@@ -64,6 +65,10 @@ public class ConnectionHandlerAcceptPoolTest {
         // LogManager.getLog() is final, so it cannot be stubbed: use the real log
         // from the global context, which any TimedEvent already builds.
         when(_ctx.logManager()).thenReturn(I2PAppContext.getGlobalContext().logManager());
+        // The accept path reports what it did (queue depth, residence, duplicates
+        // dropped at the door), so a handler with no stat manager at all cannot
+        // even take a SYN off the queue.
+        when(_ctx.statManager()).thenReturn(mock(StatManager.class));
         Clock clock = mock(Clock.class);
         when(clock.now()).thenReturn(1_000_000_000L);
         when(_ctx.clock()).thenReturn(clock);

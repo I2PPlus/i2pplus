@@ -582,10 +582,38 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static int getAcceptWorkerThreads() { return acceptWorkerThreads; }
 
     /**
-     * <p>The accept-worker override; clamped to [0, 16]. Not Tuner-driven. @since 0.9.71+.
+     * <p>The accept-worker override; clamped to [0, 16], the same ceiling the
+     * accept-pool scale-up honours. Written by the Tuner's
+     * {@code i2p.streaming.acceptWorkerThreads} parameter. @since 0.9.71+.
      * @param val the accept-worker override; 0 removes it
      */
     static void setAcceptWorkerThreads(int val) { acceptWorkerThreads = Math.max(0, Math.min(16, val)); }
+
+    /**
+     * <p>Inbound SYN rate cap per window, as an override set by the Tuner's
+     * {@code i2p.streaming.maxInboundSynRate} parameter; 0 = no override, so the
+     * config property of the same name applies - and that defaults to 0, which
+     * leaves the guard off while one peer's flood fills the single accept queue
+     * every peer of that destination shares. 203,050 SYNs were refused as "queue
+     * full" in 12.7 hours with the guard never having shed a single one.
+     * @since 0.9.72+
+     */
+    static volatile int inboundSynRateCap = 0;
+
+    /**
+     * <p>The Tuner's inbound SYN rate cap; 0 = none. @since 0.9.72+.
+     * @return the per-destination SYN cap per window, or 0 if the config applies
+     */
+    static int getInboundSynRateCap() { return inboundSynRateCap; }
+
+    /**
+     * <p>The Tuner's inbound SYN rate cap, clamped to [0, 10000] SYNs per window.
+     * The ceiling is headroom, not a target: the busiest hosted destination
+     * measured here accepts a few dozen handshakes a second, and a cap above
+     * 10,000 sheds nothing worth shedding. @since 0.9.72+.
+     * @param val the per-destination SYN cap per window; 0 removes the override
+     */
+    static void setInboundSynRateCap(int val) { inboundSynRateCap = Math.max(0, Math.min(10000, val)); }
 
     /**
      * <p>Operator-tunable ceiling for the Tuner's stream-cap override.

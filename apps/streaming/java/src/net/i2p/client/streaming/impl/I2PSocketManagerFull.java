@@ -1181,17 +1181,16 @@ public class I2PSocketManagerFull implements I2PSocketManager {
 
     /**
      * <p>Largest SYN queue allowed, as an override set through this API.
-     * <p>The Tuner has no parameter for the SYN queue size, so nothing writes this
-     * in a running router: it stays 0 and {@link ConnectionHandler#getMaxQueueSize}
-     * falls through to {@code i2p.streaming.maxQueueSize}. The javadoc here used to
-     * say "dynamically adjustable by the Tuner", which read as if the queue were
-     * self-tuning when the branch that would apply an override is unreachable.
+     * <p>Written by the Tuner's {@code i2p.streaming.maxQueueSize} parameter. When
+     * it is 0 - never tuned, or tuned back to automatic - {@link
+     * ConnectionHandler#getMaxQueueSize} falls through to the config property of
+     * that name, whose default is 4,096.
      */
     private static volatile int _maxSYNQueueSize;
 
     /**
      * <p>Max SYN queue size override, 0 for none. See
-     * {@link #_maxSYNQueueSize} for why this is 0 in a running router.
+     * {@link #_maxSYNQueueSize}.
      * @return the current max SYN queue size override, or 0 if none
      * @since 0.9.71+
      */
@@ -1199,10 +1198,15 @@ public class I2PSocketManagerFull implements I2PSocketManager {
 
     /**
      * <p>Max SYN queue size override. See {@link #_maxSYNQueueSize}.
+     * <p>Clamped to {@code [0, ConnectionHandler.SYN_QUEUE_BACKSTOP]}: the accept
+     * deque is allocated at that capacity, so a larger number is not a deeper
+     * queue, it is the same queue with a cap it can never reach.
      * @param val the new max SYN queue size, 0 to fall back to the config property
      * @since 0.9.71+
      */
-    public static void setMaxSYNQueueSize(int val) { _maxSYNQueueSize = val; }
+    public static void setMaxSYNQueueSize(int val) {
+        _maxSYNQueueSize = Math.max(0, Math.min(ConnectionHandler.SYN_QUEUE_BACKSTOP, val));
+    }
 
     /** <p>SYN timeout scale, Tuner override. */
     private static volatile int _rttSynTimeoutScale;
@@ -1259,7 +1263,7 @@ public class I2PSocketManagerFull implements I2PSocketManager {
     /**
      * <p>The accept-worker override set through this API; 0 = no override, so each
      * manager's configured {@code i2p.streaming.acceptWorkerThreads} applies.
-     * The Tuner has no parameter for it, so a running router uses the config value.
+     * Written by the Tuner's parameter of that name.
      * @return the current override worker count, or 0 if disabled
      * @since 0.9.71+
      */
@@ -1269,11 +1273,38 @@ public class I2PSocketManagerFull implements I2PSocketManager {
 
     /**
      * <p>Set the accept-worker override. Clamped to {@code [0, 16]}; 0 removes the
-     * override. Not Tuner-driven — see {@link #getAcceptWorkerThreads()}.
+     * override. @since 0.9.71+.
      * @param val the new override worker count, or 0 to disable
-     * @since 0.9.71+
      */
     public static void setAcceptWorkerThreads(int val) {
         ConnectionOptions.setAcceptWorkerThreads(val);
+    }
+
+    /**
+     * <p>Inbound SYN rate cap per window, per hosted destination: how many SYNs
+     * this manager will start handshakes for before it answers further SYNs with a
+     * reset. 0 = no override, so the configured
+     * {@code i2p.streaming.maxInboundSynRate} applies - and that defaults to 0,
+     * which leaves the guard off.
+     * <p>The guard exists because one hosted destination has one accept queue and
+     * one accept pool, shared by every peer connecting to it: with the cap off, one
+     * peer's flood fills that queue and every other peer's handshake to the same
+     * destination is reset by it - 203,050 of those resets in 12.7 hours, while the
+     * cap shed nothing.
+     * @return the current override cap, or 0 if the config applies
+     * @since 0.9.72+
+     */
+    public static int getInboundSynRateCap() {
+        return ConnectionOptions.getInboundSynRateCap();
+    }
+
+    /**
+     * <p>Set the inbound SYN rate cap override. Clamped to {@code [0, 10000]};
+     * 0 removes the override and lets the config property apply.
+     * @param val SYNs per window per destination, 0 to disable the override
+     * @since 0.9.72+
+     */
+    public static void setInboundSynRateCap(int val) {
+        ConnectionOptions.setInboundSynRateCap(val);
     }
 }

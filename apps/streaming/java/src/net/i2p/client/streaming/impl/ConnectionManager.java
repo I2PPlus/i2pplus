@@ -2047,6 +2047,51 @@ class ConnectionManager {
     }
 
     /**
+     * <p>Read-only view of a destination's SYN burst window: is it already over the
+     * burst threshold, without recording this SYN into it?
+     * <p>The admission path asks this so a flooding peer's SYNs stop taking slots
+     * in the one accept queue every peer of this hosted destination shares. It
+     * records nothing and strikes nothing - the strike and autoban accounting stays
+     * with {@link #checkInboundSynFlood(Hash, long)}, so one SYN is never counted
+     * twice toward a ban.
+     * <p>The window only exists while the burst gate is enabled, which needs
+     * {@code i2p.streaming.tempBanSynBurst} and {@code tempBanSynRate} positive and
+     * autoban on, because that gate is what maintains it; with the gate off this
+     * is always false.
+     *
+     * @param h remote dest hash, null for none
+     * @param now current clock time
+     * @return true if this destination is mid-burst right now
+     * @since 0.9.72+
+     */
+    boolean synBurstActive(Hash h, long now) {
+        if (h == null)
+            return false;
+        long[] cur = _recentSyns.get(h);
+        if (cur == null)
+            return false;
+        // Same per-dest window lock checkSynBurst() bumps under, so the count read
+        // here is one the gate actually recorded, not a torn half-update.
+        synchronized (cur) {
+            return synBurstActive((int) cur[1], now - cur[0], _synRateMs, _synBurst);
+        }
+    }
+
+    /**
+     * <p>Pure decision behind {@link #synBurstActive(Hash, long)}.
+     *
+     * @param recorded SYNs already counted in this destination's window
+     * @param elapsedMs how long ago that window opened
+     * @param windowMs the burst window length, 0 or less when the gate is off
+     * @param burst the threshold, 0 or less when the gate is off
+     * @return true if the window is live and at or over the threshold
+     * @since 0.9.72+
+     */
+    static boolean synBurstActive(int recorded, long elapsedMs, long windowMs, int burst) {
+        return windowMs > 0 && burst > 0 && elapsedMs < windowMs && recorded >= burst;
+    }
+
+    /**
      * <p>Returns the temp ban length from the config.
      *
      * @return the ban length in minutes
@@ -2382,6 +2427,22 @@ class ConnectionManager {
           // a DEBUG line, so "is anyone still sending us the old handshake form?"
           // had no number to answer it.
           _context.statManager().createRateStat("stream.con.synNoFromDropped", "Inbound SYNs dropped for naming no sender", "Stream", RATES);
+          // The accept queue with no numbers on it: until now the only trace of a
+          // backlog was the reset row it forced, which says nothing about how deep
+          // the queue was, how long a SYN sat in it, or how many workers were
+          // draining it. Those three are what separate "queue too small" from
+          // "not enough workers" from "one destination flooding", and the Tuner's
+          // accept knobs cannot be judged without them.
+          _context.statManager().createRateStat("stream.con.synQueueDepth", "SYNs waiting in the accept queue, sampled each sweep", "Stream", RATES);
+          _context.statManager().createRateStat("stream.con.synResidenceMs", "How long an accepted SYN waited in the accept queue", "Stream", RATES);
+          _context.statManager().createRateStat("stream.con.acceptWorkers", "Accept worker threads draining the queue, sampled each sweep", "Stream", RATES);
+          // The two door guards, counted apart from the queue cap that answers with
+          // a reset: a duplicate SYN for a handshake already answered, and a SYN
+          // from a destination already mid-burst. Both drop without a reply, so
+          // without a counter they are invisible - and they are the two cases the
+          // queue was being filled by.
+          _context.statManager().createRequiredRateStat("stream.synDupDropped", "Inbound SYNs dropped at the door as duplicates", "Stream", RATES);
+          _context.statManager().createRequiredRateStat("stream.synBurstShed", "Inbound SYNs dropped at the door mid-burst", "Stream", RATES);
           // The answer to a stall, not another way to see it: an established stream
           // with no forward ACK progress for RETRANSMIT_STALL_MS puts its next send -
           // resends go through PacketQueue.enqueue() too - on a different outbound
