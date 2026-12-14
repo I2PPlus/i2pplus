@@ -1,399 +1,438 @@
-# Just to try and prevent some noob disasters.
-# Use git add -f foo.jar to ignore this ignore list
+# Ignore list for the I2P+ source tree.
+#
+# Everything here is generated: an artifact a build target writes, a
+# distribution a download script fetches, or state a router or a test run
+# leaves behind. Nothing meant for review belongs on this list, so a clean
+# clone plus a build should produce every name in it and nothing else.
+#
+# docs/GIT.md is the long form: why each group exists, the runtime-state
+# checker behind the router section, how to debug a rule, and the commit policy
+# this list supports. Keep the three lists in step when a generated name
+# changes - this file, the names in
+# tools/scripts/tests/check-runtime-artifacts.sh, and the patterns ant's
+# distclean target (cleanTestArtifacts) deletes.
+#
+# Format: a banner, then the explanation, then the rules. Rules are sorted,
+# with a group's re-inclusions last, because git reads this file top to bottom
+# and cannot re-include a file under a directory an earlier rule excluded. Sort
+# within a group; never move a file re-inclusion above the directory
+# re-inclusion it depends on.
 
-# generated release files
-*.exe
-*.[gx]z
-*.bz2
-*.[rwjt]ar
-*.sig
-*.su[d23]
-*.deb
-*.zip
-*.torrent
-
-*~
-*.swp
-web-fragment.xml
-web-out.xml
-*.out
-*.bak
-*.orig
-git.rev
-local.properties
-override.properties
-
-# Build artifacts
-*.mo
-*.mo.*
-config/
-apps/i2psnark/java/i2psnark/
-
-# Temporary/build dirs
+# ---------------------------------------------------------------------------
+# Build output
+#
+# build/ matches at any depth, so a module's build directory and everything
+# under it are covered. dist/ is the one directory a build is expected to leave
+# files in: the installer, the update zips, the test and coverage reports.
+# AppImage/ is the staging tree build-appimage.sh assembles at the repo root,
+# and the node_modules directories hold the dependencies the JS harness and the
+# jsdoc build download in place.
+# ---------------------------------------------------------------------------
+AppImage/
 build/
-pkg-temp/
-!pkg-temp/README.md
 classes/
 dist/
+tools/jsdoc/docdash-template/node_modules/
+tools/test/js/node_modules/
 !dist/README.md
-installer/resources/locale/mo
-/tmp
-/apps/jetty/jettylib
-*_jsp.java
-*.class
-./gradle/
-./apps/i2psnark/java/i2psnark
 
-# OSX temp dirs
-launchers/common/target
-launchers/macosx/target
-launchers/output
-launchers/project/project
-launchers/project/target
-installer/resources/macosx/target
-
-# Debian-related
-/debian/copyright
-/debian/changelog
-.pc/
-
-# Build property overrides
-#/override.properties
-
-# repo-index per-checkout config (machine-local: what this checkout indexes)
-.repo-index.json
-
-# Reporting
-*.fba
-sloccount.sc
-/reports/
-/apps/reports/
-findbugs.html
-
-# Don't allow patches
-*.(diff|patch)
-
-# but allow debian/patches
-!/debian/patches/*.(patch|diff)
-
-# IDE project files
-# Eclipse
-.classpath
-.project
-.settings/
-.externalToolBuilders/
-# NetBeans
-nbproject/
-# IDEA
-*.iml
-.idea
-# VSCode
-.vscode/
-
-# Gradle
-.gradle
-
-# TODO: why does this file appear?
+# ---------------------------------------------------------------------------
+# Compiled and generated sources
+#
+# web-out.xml and web-fragment.xml are the Jasper precompile's output in each
+# web app, and *_jsp.java is what it generates from a JSP. favicon.ico lands in
+# the JSP directory when a war build is interrupted there.
+# ---------------------------------------------------------------------------
 apps/routerconsole/jsp/favicon.ico
+*.class
+*_jsp.java
+web-fragment.xml
+web-out.xml
 
-# Gradle
-.gradle/
-!gradle/wrapper/
-!gradle/wrapper/*.jar
-!gradle/wrapper/*.properties
+# ---------------------------------------------------------------------------
+# Release artifacts
+#
+# Installers, update packages and archives. The targets write these to dist/ or
+# the build root, so the patterns are insurance against a tool run by hand from
+# the repo root. '*.[rwjt]ar' also hides the checked-in Jetty and Tomcat jars,
+# which are re-included under vendored distributions.
+# ---------------------------------------------------------------------------
+*.[gx]z
+*.[rwjt]ar
+*.bz2
+*.deb
+*.exe
+*.su[2d3]
+*.torrent
+*.zip
 
-# Gradle build output directories (comprehensive)
-**/build/
-!pkg-temp/README.md
-!dist/README.md
-
-# Gradle-specific files
-.gradle/
-**/.gradle/
-**/gradlew
-**/gradlew.bat
-**/gradle-wrapper.jar
-
-# Gradle cache and daemon directories (if accidentally created in project)
-**/.gradle/caches/
-**/.gradle/daemon/
-**/.gradle/native/
-**/.gradle/notifications/
-**/.gradle/workers/
-**/.gradle/.tmp/
-**/.gradle/build-scan-data/
-
-# Gradle test output
-**/build/test-results/
-**/build/reports/
-**/build/tmp/
-**/build/classes/
-**/build/resources/
-
-# Gradle wrapper output
-gradle/wrapper/.gradle/
-
-# Gradle build artifacts in bin directories
+# ---------------------------------------------------------------------------
+# Anything under a bin/ directory
+#
+# Eclipse and the module builds put output there. The IzPack 4 patches tree and
+# the Tomcat jars are source, not output, and are re-included in the blocks
+# that need them, after this rule.
+# ---------------------------------------------------------------------------
 **/bin/
 !**/bin/README.md
-# ...but the IzPack 4 patches tree is source, not build output: ant izpack-patches
-# jars installer/lib/izpack/4/patches into patches.jar, and the **/bin/ rule above
-# hides the langpacks and flags under it from git entirely.
-!installer/lib/izpack/4/patches/bin/
-# ...and the checked-in Jasper/Tomcat jars are vendored artifacts the build reads
-# from apps/jetty/apache-tomcat-<ver>/, not build output: the blanket '*.[rwjt]ar'
-# rule at the top and the '**/bin/' rule above hide every one of them, so a plain
-# 'git add' after tools/scripts/update-tomcat.sh apply stages the NOTICE and
-# silently skips all nine jars.
+
+# ---------------------------------------------------------------------------
+# Locale and message build output
+#
+# The .mo files bundleTranslations compiles from the .po sources are staged
+# under the build root; this catches a run that left them in the module
+# directory.
+# ---------------------------------------------------------------------------
+*.mo
+
+# ---------------------------------------------------------------------------
+# Native build output (jbigi, jcpuid)
+#
+# core/c/jbigi is where download_gmp.sh unpacks GMP and the JNI build drops its
+# objects and generated libraries. The shipped binaries under
+# installer/lib/jbigi are tracked; *.so keeps a locally built one out of a
+# commit.
+# ---------------------------------------------------------------------------
+*.so
+core/c/jbigi/*.tar.bz2
+core/c/jbigi/bin/
+core/c/jbigi/gmp-*/
+core/c/jbigi/lib/
+
+# ---------------------------------------------------------------------------
+# Vendored distributions and downloads
+#
+# Fetched by the download-*.sh scripts, never shipped, and never in the source
+# tarball. The Jetty and Tomcat trees are the exception: their jars are checked
+# in because the build reads them from apps/jetty/, so they are re-included
+# here, after the '*.[rwjt]ar' and '**/bin/' rules above.
+# ---------------------------------------------------------------------------
+/apps/jetty/jettylib
+installer/lib/wrapper/Makefile-windows-*.mingw
+installer/lib/wrapper/build-temp/
+installer/lib/wrapper/cache/
+installer/lib/wrapper/win64/*.o
+installer/lib/wrapper/win64/*.rc
+installer/lib/wrapper/win64/console.ico
 !apps/jetty/apache-tomcat-*/bin/
 !apps/jetty/apache-tomcat-*/bin/*.jar
 !apps/jetty/apache-tomcat-*/lib/*.jar
 
-# JBIGI build artifacts
-core/c/jbigi/bin/
-core/c/jbigi/lib/
-core/c/jbigi/gmp-*/
-core/c/jbigi/*.tar.bz2
+# ---------------------------------------------------------------------------
+# Installer build output
+#
+# The IzPack 5 tasks stage langpacks at the repo root and cache the
+# distribution, its version stamp and its machine-local settings under
+# installer/lib/izpack/5, and izpack2exe.py gets an exe-work/ scratch
+# directory. The IzPack 4 patches tree is source - ant izpack-patches jars it
+# into patches.jar - so it is re-included here, after the '**/bin/' rule above.
+# ---------------------------------------------------------------------------
+/com/
+/installer/lib/izpack/5/exe-work/
+/installer/lib/izpack/5/izpack
+/installer/lib/izpack/5/izpack-*/
+/installer/lib/izpack/5/izpack5.properties
+/installer/lib/izpack/5/version.txt
+!installer/lib/izpack/4/patches/bin/
 
-# Ant <junit fork="yes"> scratch files. The junit tasks set tempdir to
-# ${java.io.tmpdir}/build-i2p/junit-tmp, so these should never land here, but an
-# interrupted or crashed test run can leave them behind in the module basedir.
+# ---------------------------------------------------------------------------
+# Gradle
+#
+# The wrapper lives in tools/gradle/ and is tracked. .gradle/ is the local
+# project cache, at the root or in a subproject, and everything under it.
+# gradlew and the wrapper jar are ignored only where a plugin or a vendored
+# tree generates one.
+# ---------------------------------------------------------------------------
+.gradle/
+**/.gradle/
+**/gradle-wrapper.jar
+**/gradlew
+**/gradlew.bat
+
+# ---------------------------------------------------------------------------
+# Ant test scratch files
+#
+# <junit fork="yes"> writes these next to the JVM's working directory. The
+# junit targets set tempdir under the build root, so they should never appear
+# here, but an interrupted or crashed run can leave them in the module basedir.
+# ---------------------------------------------------------------------------
 junit*.properties
 junitvmwatcher*.properties
 
-# Static analysis tools (downloaded at runtime)
-tools/*
-!apps/**/tools/
-!tools/test/js/
-# JS harness dependencies: downloaded by tools/test/js/helpers/setup.mjs at build time
-tools/test/js/node_modules/
-!tools/sonarqube/*.sh
-!tools/sonarqube/*.py
-!tools/sonarqube/*.properties
-!tools/sonarqube/*.xml
-!tools/sonarqube/README.md
-!tools/gradle/
-# The forked javadoc generator: the doclet fork, the driver and its gate scripts,
-# the assets the documentation ships, and the package-doc checkers. Tracked as a
-# tree because build.xml and the gradle targets run it and a clean clone needs it.
-# svgo/ is the vendored npm install svg-minify.py finds by path: a build-time
-# dependency, never shipped and never in the source tarball, so it stays out and
-# needs no licence entry.
-!tools/javadoc/
-tools/javadoc/svgo/
-!tools/README.md
-!tools/EXCLUSIONS.md
-# tools/* excludes every child of tools/, so a checker script added under
-# tools/scripts/tests is invisible to git until the directory and that script
-# are re-included here. The checkers already in the tree predate this rule and
-# stayed tracked; a new one needs a line. Keep it per-file, so untracked
-# scratch files in that directory stay out of the way.
-!tools/scripts/
-tools/scripts/*
-!tools/scripts/tests/
-tools/scripts/tests/*
-!tools/scripts/tests/checkdockerconfig.sh
-# The javadoc link-inventory checker gates build.properties, the build files and
-# the lists under installer/resources/package-lists, so it is tracked too.
-!tools/scripts/tests/checkpackagelists.sh
-# The appimagetool release-resolution checker gates the AppImage build's version
-# lookup, including the pinned fallback tag in tools/appimage, so it is tracked.
-!tools/scripts/tests/checkappimagetool.sh
-# The JSP static checks run from the ant and gradle war targets, so they must be
-# tracked along with the build files that call them.
-!tools/scripts/checkjsps.py
-!tools/scripts/jsp-audit.py
-!tools/scripts/jsp-security-audit.py
-# The Jasper/Tomcat updater is the only place the checked-in jar set is named, so
-# it has to be tracked along with the pins it rewrites.
-!tools/scripts/update-tomcat.sh
-# The build-file validator gates every ant and Gradle file in the tree, so it has
-# to be tracked along with the build files it checks.
-!tools/scripts/check-build-files.py
-# The scratch roots the test harness, the module builds and check-changes.sh all
-# have to agree on, so the one file that names them is tracked with them.
-!tools/scripts/build-paths.sh
-!tools/pmd/*.py
-!tools/pmd/*.css
-!tools/pmd/*.sh
-!tools/pmd/*.xml
-tools/pmd/version.txt
-tools/pmd/ruleset-java-jpinpoint.xml
-!tools/codeql/*.sh
-!tools/codeql/*.py
-!tools/codeql/*.md
-!tools/checkstyle/*.py
-!tools/checkstyle/*.xml
-!tools/checkstyle/*.md
-!tools/checkstyle/*.sh
-!tools/spotbugs/*.sh
-!tools/spotbugs/*.py
-!tools/spotbugs/*.md
-!tools/spotbugs/*.xml
-!tools/spotbugs/config/
-!tools/jsdoc/
-!tools/test/
-!tools/test/*
-tools/test/*.jar
-# JMH benchmark libraries: downloaded on first use by tools/test/jmh/download-jmh.sh
-tools/test/jmh/*.jar
-tools/test/jmh/version.txt
-!tools/ant-contrib.jar
-!tools/java-format/google-java-format.jar
-!tools/java-format/exclude.txt
-!tools/java-format/java-formatter.py
-!tools/fix-java-issues.py
-!tools/template/icons/*
-!tools/template/js/*
-!tools/template/report-all-java.py
-!tools/template/common.py
-!tools/template/report.css
-tools/template/config.txt
+# ---------------------------------------------------------------------------
+# Router runtime state
+#
+# A test or a dev-run router writes these when it builds an I2PAppContext
+# without i2p.dir.* set: the context creates its logs, run and PrivateKeys
+# directories, and a router adds netDb, peerProfiles, the autotune file and the
+# session bans. logger.config matches at any depth, and the router lines are
+# what a manually started router writes beside its own config. Keep this set in
+# step with check-runtime-artifacts.sh and cleanTestArtifacts.
+# ---------------------------------------------------------------------------
+*.config.d/
+autotune.config
+dht.dat
+logger.config
+logs/
+netDb/
+peerProfiles/
+PrivateKeys/
+router/router.config
+router/wrapper.log*
+run/
+sessionbans/
+test-i2psnark-lookup/
+
+# ---------------------------------------------------------------------------
+# Deb build residue
+#
+# build-deb.sh stages its payload, its debian/ tree and its source backups
+# under the build root, and cleans them up on every exit path, so the only
+# thing it leaves in the workspace is the .deb under dist/. These are what an
+# aborted run can leave behind: the debian/ tree, its quilt .pc/ directory, and
+# a root history.txt that is the deb's copy of docs/history.txt.
+# ---------------------------------------------------------------------------
+/debian/
+/.pc/
+/history.txt
+
+# ---------------------------------------------------------------------------
+# Reports and static-analysis output
+#
+# The ant targets write most of these into dist/ or the build root; the
+# patterns also cover a tool run by hand from the repo root. config/ is the
+# ruleset directory the findbugs target expects beside build.xml, filled in
+# from tools/spotbugs/config.
+# ---------------------------------------------------------------------------
+/apps/reports/
+/reports/
 *.sarif
-nohup.out
-builds/
-opencodetmp/
-.codenomad/
-.continue/
-.ruff_cache/
-.opencode/
-opencode.json
-AGENTS.md
-CLAUDE.md
-
-# Dependabot config
-.github/dependabot.yml
-
-# Javadoc output (generated by javadoc tool)
+config/
 docs/javadoc/
 docs/jsdoc/
+sloccount.sc
+tools/java-format-errors.txt
 
-# Python
-.python-version
-__pycache__/
-tools/codeql/db/
-tools/codeql/packs/
-tools/codeql/codeql-*/
-tools/codeql/version.txt
-tools/checkstyle/version.txt
-tools/pmd/version.txt
+# ---------------------------------------------------------------------------
+# Downloaded tool trees under tools/
+#
+# tools/* excludes every child of tools/, because most of them are downloaded
+# distributions - pmd, checkstyle, spotbugs, sonarqube, codeql, jsdoc, the
+# javadoc assets. Every tracked subtree and script under it is therefore
+# re-included by name, and a new checker script needs its own line. The groups
+# below follow the tree, and each re-includes a directory before the files
+# inside it.
+# ---------------------------------------------------------------------------
+tools/*
+!apps/**/tools/
+!tools/EXCLUSIONS.md
+!tools/README.md
+!tools/ant-contrib.jar
+!tools/fix-java-issues.py
+
+# ---------------------------------------------------------------------------
+# The AppImage build
+#
+# The scripts, the AppRun, the icons and the metadata the image ships are
+# tracked; the downloaded packer, its version stamp and the staging output stay
+# out.
+# ---------------------------------------------------------------------------
 !tools/appimage/
 tools/appimage/*
-!tools/appimage/plus.png
-!tools/appimage/build-appimage.sh
-!tools/appimage/download-appimagetool.sh
-!tools/appimage/AppRun
-!tools/appimage/README.md
-# The AppStream metadata build-appimage.sh copies into the AppDir as
-# usr/share/metainfo/io.github.i2pplus.i2pplus.appdata.xml: appimagetool warns
-# about an image without it, and the software centres that catalogue
-# applications show nothing about this one without it, so the text lives next to
-# the script that installs it. tools/* excludes every child of tools/, hence the
-# directory re-inclusion above; the downloaded packer and its version stamp stay
-# out.
-!tools/appimage/io.github.i2pplus.i2pplus.appdata.xml
-# The release tag download-appimagetool.sh falls back to when the GitHub API and
-# the releases page both fail to answer - a rate-limited runner gets the first, a
-# network outage gets the second, and this is the third, needing no request at
-# all. Keep it in step with the floor in the script.
-!tools/appimage/appimagetool-version.txt
+tools/appimage/*.AppImage
+tools/appimage/*.appimage
 tools/appimage/appimagetool
 tools/appimage/squashfs-root/
 tools/appimage/version.txt
-tools/appimage/*.appimage
-tools/appimage/*.AppImage
-# The staging tree build-appimage.sh assembles at the repo root (APPDIR="AppImage"),
-# deleted again by ant distclean and gradlew distclean.
-AppImage/
-TODO.md
-google-java-format/
-!tools/java-format/google-java-format/build.sh
-tools/java-format-errors.txt
+!tools/appimage/AppRun
+!tools/appimage/README.md
+!tools/appimage/appimagetool-version.txt
+!tools/appimage/build-appimage.sh
+!tools/appimage/download-appimagetool.sh
+!tools/appimage/io.github.i2pplus.i2pplus.appdata.xml
+!tools/appimage/plus.png
 
-# Local documentation etc
+# ---------------------------------------------------------------------------
+# The javadoc and jsdoc generators
+#
+# The doclet fork, its driver and gate scripts, the assets the documentation
+# ships, and the package-doc checkers are tracked as trees, because build.xml
+# and the gradle targets run them and a clean clone needs them. svgo/ is a
+# build-time dependency fetched into the javadoc tree, never shipped.
+# ---------------------------------------------------------------------------
+!tools/javadoc/
+tools/javadoc/svgo/
+!tools/jsdoc/
+
+# ---------------------------------------------------------------------------
+# The Java formatter
+#
+# The jar, its exclusion list and its driver are tracked; google-java-format/
+# is the upstream checkout the driver fetches.
+# ---------------------------------------------------------------------------
+google-java-format/
+!tools/java-format/exclude.txt
+!tools/java-format/google-java-format.jar
+!tools/java-format/google-java-format/build.sh
+!tools/java-format/java-formatter.py
+
+# ---------------------------------------------------------------------------
+# The Gradle build scripts
+#
+# tools/gradle is the build's own source: settings.gradle pulls it in, so it is
+# tracked as a tree, wrapper included.
+# ---------------------------------------------------------------------------
+!tools/gradle/
+
+# ---------------------------------------------------------------------------
+# The scripts under tools/scripts
+#
+# The two directories are re-included, their contents excluded, and each script
+# tracked by name, so scratch files beside them stay out of the way. The
+# build-file validator, the JSP auditors, the Tomcat updater and the
+# scratch-root table are run by the build files themselves; the checkers under
+# tests/ each have a self-test of the same name and gate what a build file
+# cannot.
+# ---------------------------------------------------------------------------
+!tools/scripts/
+tools/scripts/*
+!tools/scripts/build-paths.sh
+!tools/scripts/check-build-files.py
+!tools/scripts/checkjsps.py
+!tools/scripts/jsp-audit.py
+!tools/scripts/jsp-security-audit.py
+!tools/scripts/update-tomcat.sh
+!tools/scripts/tests/
+tools/scripts/tests/*
+!tools/scripts/tests/check-runtime-artifacts-test.sh
+!tools/scripts/tests/check-runtime-artifacts.sh
+!tools/scripts/tests/checkappimagetool.sh
+!tools/scripts/tests/checkdockerconfig.sh
+!tools/scripts/tests/checkpackagelists.sh
+
+# ---------------------------------------------------------------------------
+# The downloaded analysis and scanning distributions
+#
+# Only the driver scripts, their rulesets and their notes are tracked; the
+# download, the version stamp and the unpacked tree are not.
+# ---------------------------------------------------------------------------
+!tools/checkstyle/*.md
+!tools/checkstyle/*.py
+!tools/checkstyle/*.sh
+!tools/checkstyle/*.xml
+tools/checkstyle/version.txt
+tools/codeql/codeql-*/
+tools/codeql/db/
+tools/codeql/packs/
+tools/codeql/version.txt
+!tools/codeql/*.md
+!tools/codeql/*.py
+!tools/codeql/*.sh
+!tools/pmd/*.css
+!tools/pmd/*.py
+!tools/pmd/*.sh
+!tools/pmd/*.xml
+tools/pmd/ruleset-java-jpinpoint.xml
+tools/pmd/version.txt
+!tools/sonarqube/*.properties
+!tools/sonarqube/*.py
+!tools/sonarqube/*.sh
+!tools/sonarqube/*.xml
+!tools/sonarqube/README.md
+!tools/spotbugs/config/
+!tools/spotbugs/*.md
+!tools/spotbugs/*.py
+!tools/spotbugs/*.sh
+!tools/spotbugs/*.xml
+
+# ---------------------------------------------------------------------------
+# The report templates and the test harness
+#
+# The templates and the generator that fills them in are tracked; config.txt is
+# the machine-local list of reports to run. Of the test harness, the harness
+# itself is tracked and the jars it downloads are not; the JMH libraries are
+# fetched on first use.
+# ---------------------------------------------------------------------------
+!tools/template/common.py
+!tools/template/icons/*
+!tools/template/js/*
+!tools/template/report-all-java.py
+!tools/template/report.css
+tools/template/config.txt
+!tools/test/
+!tools/test/*
+tools/test/*.jar
+tools/test/jmh/*.jar
+tools/test/jmh/version.txt
+
+# ---------------------------------------------------------------------------
+# IDE and editor project files
+# ---------------------------------------------------------------------------
+.classpath
+.externalToolBuilders/
+.idea
+*.iml
+.project
+.settings/
+.vscode/
+nbproject/
+
+# ---------------------------------------------------------------------------
+# Editor and patch residue
+#
+# '*.(diff|patch)' keeps a patch applied by hand out of a commit. The packaging
+# trees that carried a debian/patches directory are gone, so there is no
+# re-inclusion for it.
+# ---------------------------------------------------------------------------
+*.(diff|patch)
+*.bak
+*.old
+*.orig
+*.swp
+*~
+
+# ---------------------------------------------------------------------------
+# Machine-local configuration
+#
+# override.properties and local.properties are the documented ways to set build
+# properties on one machine; uncomment the line below to commit a checked-in
+# default. repo-index's per-checkout config says what this checkout indexes.
+# ---------------------------------------------------------------------------
+local.properties
+override.properties
+.repo-index.json
+#/override.properties
+
+# ---------------------------------------------------------------------------
+# Local scratch and agent state
+#
+# Working notes, and the state the coding agents and their linters keep in the
+# workspace. None of it is reviewable and none of it is pushed. AGENTS.md is
+# the agent rule file for this checkout and is never committed.
+# ---------------------------------------------------------------------------
+AGENTS.md
+CLAUDE.md
+TODO.md
 WIP/
+.codenomad/
+.continue/
+.github/dependabot.yml
+.opencode/
+.python-version
+.ruff_cache/
+__pycache__/
+builds/
+opencodetmp/
+opencode.json
 wip/
 
-# Native JNI libraries
-*.so
-
-# Log files
-logs/
-core/java/logs/
-router/java/logs/
-
-# Router runtime state a test or a dev-run router writes when an I2PAppContext
-# is built without i2p.dir.* set. The same names run-tests.sh fails the suite on
-# (check_no_runtime_artifacts) and ant distclean removes (cleanTestArtifacts) -
-# keep the three sets in step.
-PrivateKeys/
-run/
-sessionbans/
-peerProfiles/
-netDb/
-autotune.config
-dht.dat
-*.config.d/
-test-i2psnark-lookup/
-
-# Logger config
-logger.config
-core/java/logger.config
-core/logger.config
-
-# Dev-run router state (manual `ant` router starts in the workspace)
-router/router.config
-router/wrapper.log*
-
-# JSDoc template dependencies
-tools/jsdoc/docdash-template/node_modules/
-
-# JVM crash logs
-hs_err_*.log
-
-# Log files
+# ---------------------------------------------------------------------------
+# Logs and crash dumps
+#
+# *.out covers a tool run in the workspace: the GMP build under core/c/jbigi
+# and the checker scripts both leave one beside build.xml.
+# ---------------------------------------------------------------------------
 *.log
-
-# Wrapper cache (source and delta pack downloads)
-installer/lib/wrapper/cache/
-installer/lib/wrapper/build-temp/
-installer/lib/wrapper/Makefile-windows-*.mingw
-installer/lib/wrapper/win64/*.o
-installer/lib/wrapper/win64/*.rc
-installer/lib/wrapper/win64/console.ico
-
-# Installer build artifacts
-installer/build/
-installer/bin/
-installer/java/build/
-installer/lib/izpack/patches.jar
-# IzPack 5 langpack staging (written by the installer5 tasks)
-/com/
-# IzPack 5 distribution cache (downloaded and auto-updated by
-# installer/lib/izpack/5/download-izpack5.sh)
-/installer/lib/izpack/5/izpack
-/installer/lib/izpack/5/izpack-*/
-/installer/lib/izpack/5/version.txt
-# machine-local IzPack settings, written by the same script
-/installer/lib/izpack/5/izpack5.properties
-# izpack2exe.py scratch dir (installer.7z + config.txt)
-/installer/lib/izpack/5/exe-work/
-
-# Session bans
-router/sessionbans/
-
-# Runtime data generated by tests/dev runs (tests redirect to /tmp/build-i2p/test-router)
-autotune.config
-sessionbans/
-peerProfiles/
-]*
-
-# Build temp
-build/messages-news-src-tmp/
-
-# Test artifacts
-test-i2psnark-lookup.config.d/
-apps/i2psnark/java/test-i2psnark-lookup.config.d/
-
-# Backup files
-*.old
+*.out
+hs_err_*.log
+nohup.out
