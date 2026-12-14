@@ -78,15 +78,21 @@ public class ConnectionStallRowTest {
     }
 
     /**
-     * <p>The silent-peer row carries both the silence and the window it ran past,
-     * because the finding is the comparison, not either number alone.
+     * <p>The silent-peer row is one line, and the duration it names is the window
+     * the silence outlasted. The silence itself is not measured: the decision is
+     * only that the whole budget ran out, and the two durations used to render
+     * identically beside each other on a line of their own. The window is printed
+     * as a duration, never as the milliseconds the setting is held in.
      */
     @Test
-    public void silentRowCarriesTheComparison() {
-        String row = Connection.peerSilentRow(PEER, 300_000L, 300_000L);
-        assertTrue(row.contains("Silent for: "));
-        assertTrue(row.contains("Window: "));
-        assertTrue(row.split("\n")[0].contains(PEER));
+    public void silentRowIsOneLineNamingTheWindow() {
+        String row = Connection.peerSilentRow(PEER, 300_000L);
+        assertEquals("one rendered line: " + row, 1, row.split("\n").length);
+        assertEquals("Peer silent for the full inactivity window (5m) -> " +
+                     "Forcing disconnect for " + PEER, row);
+        assertFalse("no millisecond dump: " + row, row.contains("300000"));
+        assertTrue("10m renders as 10m: " + Connection.peerSilentRow(PEER, 600_000L),
+                   Connection.peerSilentRow(PEER, 600_000L).contains("(10m)"));
     }
 
     /**
@@ -98,7 +104,7 @@ public class ConnectionStallRowTest {
         String[] rows = {
             Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345),
             Connection.stallForcingRow(PEER, 3_600_000L, 61_000L),
-            Connection.peerSilentRow(PEER, 3_600_000L, 3_600_000L),
+            Connection.peerSilentRow(PEER, 3_600_000L),
         };
         for (String row : rows) {
             String[] lines = (row + TALLY).split("\n");

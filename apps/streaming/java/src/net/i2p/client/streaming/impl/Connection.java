@@ -4919,18 +4919,20 @@ class Connection {
     /**
      * <p>The row for a stream closed because the peer said nothing at all for the
      * whole inactivity window.
+     * <p>One line, with the window in the subject beside the finding. The silence
+     * itself is not measured in the row: the decision is only that the peer went
+     * quiet for the whole budget, and the two durations used to be printed side by
+     * side on a continuation line of their own - "Silent for: 5m * Window: 5m" -
+     * where they rendered identically on every occurrence, one number spent twice.
      *
      * @param peer the remote destination, in its bracketed hash form
-     * @param silentMs how long the peer has been silent
-     * @param windowMs the inactivity window that was exceeded
-     * @return the row, with both durations so the reader can compare the silence
-     *         against the budget it ran past
+     * @param windowMs the inactivity window the silence outlasted
+     * @return the row, one line, naming the window and the stream it closed
      * @since 0.9.72+
      */
-    static String peerSilentRow(String peer, long silentMs, long windowMs) {
-        return "Peer silent for the full inactivity window -> Forcing disconnect for " + peer +
-               "\n* Silent for: " + DataHelper.formatDuration(silentMs) +
-               " * Window: " + DataHelper.formatDuration(windowMs);
+    static String peerSilentRow(String peer, long windowMs) {
+        return "Peer silent for the full inactivity window (" +
+               DataHelper.formatDuration(windowMs) + ") -> Forcing disconnect for " + peer;
     }
 
     /**
@@ -7831,8 +7833,7 @@ synchronized boolean checkRetransmitStall() {
             }
             if (remoteSilentTooLong(_lastReceivedOn, (int) inactivityWindow, now)) {
                 _log.warnThrottled("connPeerSilent-" + tag,
-                                   peerSilentRow(getRemotePeerString(),
-                                                 now - _lastReceivedOn, inactivityWindow));
+                                   peerSilentRow(getRemotePeerString(), inactivityWindow));
                 return ERR_PEER_SILENT;
             }
             return null;
