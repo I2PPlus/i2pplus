@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Router clock tests</title>
+</head>
+<body>
+<p>
+    Who may leave the wait for the first time sync. {@code RouterTimestamper}
+    made that wait a single conditional call, so any wakeup that was not the
+    sync itself - a spurious one, or the {@code notifyAll()} another path
+    through the class makes - released router startup with the date still
+    wrong, and the router then signed and verified with that date. The suite
+    drives the initialization flag reflectively, because the context it builds
+    has NTP disabled: the constructor starts no query thread, and the flag
+    stands in for a router whose first query has not come back.
+</p>
+
+<p>
+    A wakeup that is not the sync must not release the caller. Three notifies
+    with the flag clear leave it waiting, and it returns once the flag is set;
+    the old shape returned on the first of those notifies.
+</p>
+</body>
+</html>

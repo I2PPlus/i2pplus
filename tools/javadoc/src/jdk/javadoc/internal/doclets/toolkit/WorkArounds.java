@@ -158,7 +158,6 @@ public class WorkArounds {
      * <p>
      *
      * It consists of the following information:
-     * <p>
      *
      * <pre>
      * 1. Whether class is Serializable or Externalizable.
