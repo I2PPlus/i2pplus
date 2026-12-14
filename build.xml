@@ -12,14 +12,21 @@
          jbigi.jar into that same base directory. Measured: a JVM that only prints
          its usage line still creates all three directories.
          So the flag is -Di2p.dir.base=<scratch> for the tools that read nothing from
-         their base directory, and the three -Di2p.dir.* flags below for the two SU3
+         their base directory, and the -Di2p.dir.* flags below for the two SU3
          verify steps, whose base has to stay installer/resources because that is
-         where they find the certificates/ directory they verify against. Either way
-         the scratch root is under the build root, so it is wiped with the build and
-         nothing is left in the workspace. -->
+         where they find the certificates/ directory they verify against. That base
+         is pinned absolute, and the config and router directories are pinned with
+         it: the context derives run/, logs/ and PrivateKeys/ from the router
+         directory, which defaults to the config directory, which defaults to the
+         base - so a fork that reads a tracked directory has every directory it
+         could create pointed somewhere else, and the tracked one stays tracked.
+         Either way the scratch root is under the build root, so it is wiped with
+         the build and nothing is left in the workspace. -->
     <property name="build.i2p.scratch" location="${build.root}i2p-scratch"/>
     <property name="build.i2p.scratch.jvmargs"
-              value="-Di2p.dir.log=${build.i2p.scratch}/logs -Di2p.dir.keys=${build.i2p.scratch}/PrivateKeys -Di2p.dir.pid=${build.i2p.scratch}/run"/>
+              value="-Di2p.dir.config=${build.i2p.scratch} -Di2p.dir.router=${build.i2p.scratch}
+                     -Di2p.dir.log=${build.i2p.scratch}/logs -Di2p.dir.keys=${build.i2p.scratch}/PrivateKeys
+                     -Di2p.dir.pid=${build.i2p.scratch}/run"/>
     <!-- The AppImage AppDir: the tree build-appimage.sh fills with a Java runtime,
          the payload and the desktop entries before appimagetool packs it. Staged
          under build.root with every other staging directory, so a build cannot
@@ -566,8 +573,10 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
-        <!-- set base dir so it can find the pubkey cert -->
-        <jvmarg value="-Di2p.dir.base=installer/resources"/>
+        <!-- base dir so it can find the pubkey cert under certificates/ - absolute,
+             so the lookup does not depend on the directory ant was started in, and
+             every writable directory the context derives from it is pinned away -->
+        <jvmarg value="-Di2p.dir.base=${basedir}/installer/resources"/>
         <jvmarg line="${build.i2p.scratch.jvmargs}"/>
         <arg value="verifysig"/>
         <arg value="@{outfile}"/>
@@ -576,8 +585,10 @@
         <classpath>
           <pathelement location="${build.root}build/i2p.jar"/>
         </classpath>
-        <!-- set base dir so it can find the pubkey cert -->
-        <jvmarg value="-Di2p.dir.base=installer/resources"/>
+        <!-- base dir so it can find the pubkey cert under certificates/ - absolute,
+             so the lookup does not depend on the directory ant was started in, and
+             every writable directory the context derives from it is pinned away -->
+        <jvmarg value="-Di2p.dir.base=${basedir}/installer/resources"/>
         <jvmarg line="${build.i2p.scratch.jvmargs}"/>
         <arg value="showversion"/>
         <arg value="@{outfile}"/>
@@ -1696,7 +1707,13 @@
         <pathelement location="${core.java.build.dir}/i2p.jar"/>
         <pathelement location="${build.root}build/jbigi.jar"/>
       </classpath>
-      <jvmarg value="-Djava.library.path=installer/lib/jbigi:core/c/jbigi/lib/net/i2p/util"/>
+      <!-- The benchmark builds the global context, and that context both creates
+           its directories and drops the libjbigi.so / libjcpuid.so it extracts out
+           of jbigi.jar under its base directory - the repo root, unpinned. The
+           library path is absolute for the same reason: neither lookup may depend
+           on the directory ant was started in. -->
+      <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
+      <jvmarg value="-Djava.library.path=${basedir}/installer/lib/jbigi:${basedir}/core/c/jbigi/lib/net/i2p/util"/>
     </java>
   </target>
 
@@ -3268,6 +3285,12 @@
       <classpath>
         <pathelement location="${build.root}build/i2p.jar"/>
       </classpath>
+      <!-- checkall() asks the global context for the CRL store, and that context
+           defaults i2p.dir.base to the fork's working directory - the repo root,
+           since this target runs from the top-level build. It then creates logs/,
+           run/ and PrivateKeys/ there, and the test run's artifact check blames a
+           test for what this signing-adjacent fork left behind. -->
+      <jvmarg value="-Di2p.dir.base=${build.i2p.scratch}"/>
       <arg value="checkall"/>
       <arg value="${pkg.temp.dir}/certificates"/>
     </java>
@@ -4366,7 +4389,13 @@
        the CustomLangPack merged over the selected langpack wins. Uses the real
        LocaleDatabase from the izpack-core the installer runs on, against the built jar
        rather than the source tree. See the test for the full reasoning. -->
-  <target name="izpack-branding-check" depends="ensureIzpack5-libs">
+  <target name="izpack-branding-check" depends="ensureIzpack5-libs, izpack-panel-jar">
+    <!-- The check reads the langpacks out of the built installer, so it reports
+         the previous build's strings unless dist/install.jar is current. Fail
+         loudly rather than checking a jar that is not there. -->
+    <available file="${basedir}/dist/install.jar" property="branding.jar.present"/>
+    <fail unless="branding.jar.present"
+           message="${basedir}/dist/install.jar is missing - run 'ant installer5' first"/>
     <mkdir dir="${build.root}test"/>
     <javac srcdir="${basedir}/installer/lib/izpack/5/patches/java/test"
            destdir="${build.root}test"
@@ -4374,6 +4403,13 @@
            source="8" target="8" encoding="UTF-8" nowarn="true">
       <classpath>
         <fileset dir="${izpack5.home}/lib" includes="*.jar"/>
+        <!-- The panel classes, not just the installer: this compiles the whole
+             test directory, and LocalizedResourcesTest imports
+             LocalizedHTMLInfoPanel. An IzPack4 dist/install.jar (what `ant
+             installer` writes) carries no panel classes, so without this the
+             check only compiles after `ant installer5` has overwritten the jar
+             with an IzPack5 build. -->
+        <pathelement location="${izpack5.panel.jar}"/>
         <pathelement location="${basedir}/dist/install.jar"/>
       </classpath>
     </javac>
@@ -4975,6 +5011,13 @@
       <exec executable="tools/scripts/tests/checkxml.sh" failonerror="false"/>
       <exec executable="tools/scripts/tests/checkscripts.sh" failonerror="false"/>
       <exec executable="tools/scripts/tests/checkdockerconfig.sh" failonerror="false"/>
+      <exec executable="tools/scripts/tests/check-runtime-artifacts-test.sh" failonerror="false"/>
+      <!-- The build files get the same treatment as the scripts: the checker
+           self-probes first, so a rule that stopped checking exits 3 rather than
+           reporting a clean tree. -->
+      <exec executable="python3" failonerror="false">
+        <arg value="tools/scripts/check-build-files.py"/>
+      </exec>
     </parallel>
     <echo message="--------------------------------------------------------------------------------"/>
     <echo message="Test scripts execution completed, review the output above for possible issues..."/>
