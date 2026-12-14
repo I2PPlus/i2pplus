@@ -682,8 +682,16 @@ public final class ECIESAEADEngine {
         try {
             return x_decryptSlow(data, targetPrivateKey, keyManager);
         } catch (DataFormatException dfe) {
-            if (_log.shouldWarn())
-                _log.warn("ECIES decryption error", dfe);
+            // The frame is the sender's, not ours. The tag verified before the
+            // payload was parsed, so these are the bytes the remote encrypted, and
+            // the message already carries the defect in its own block table - "Block
+            // 2 type 11 length 732 at offset 916 runs over frame of size 1166". The
+            // stack only names call sites this method already knows, so it is
+            // debug-only: one malformed New Session from a peer was 30 log lines.
+            if (_log.shouldDebug())
+                _log.debug("ECIES decryption error -> " + DataHelper.messageOf(dfe), dfe);
+            else if (_log.shouldWarn())
+                _log.warn("ECIES decryption error -> " + DataHelper.messageOf(dfe));
             return NO_CLOVES;
         } catch (Exception e) {
             // Plain line at WARN; the stack is debug-only, so an unexpected
