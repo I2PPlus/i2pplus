@@ -1,7 +1,7 @@
 # Tanuki Java Service Wrapper
 
 This directory contains the Tanuki Java Service Wrapper binaries for all supported platforms.
-The wrapper version is managed via `version.txt` (currently **3.7.4**), and
+The wrapper version is managed via `version.txt` (currently **3.7.5**), and
 `README.md` names the same version. `sync-wrapper-version.sh` keeps the two in
 step; `wrapper-update.sh` and the scripts it runs do that for you.
 
