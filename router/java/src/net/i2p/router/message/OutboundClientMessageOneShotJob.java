@@ -1317,10 +1317,14 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     _log.warnThrottled(debugKey(_toString, "unbuildable-" + rc),
                                        "Cannot send to " + _toString + " -> " + sendFailureName(rc) +
                                        " * Status: " + rc +
-                                       "\n* Peer encryption: " +
-                                       (_leaseSet != null ? encryptionTypes(_leaseSet) : "none") +
-                                       " * Our encryption: " + encryptionTypes(localSupportedTypes()) +
-                                       "\n* Our destination: " + localTag());
+                                       // No lease set means the peer's types are unknown,
+                                       // not "none", so the segment is left out and the
+                                       // continuation line opens on our own side.
+                                       "\n" +
+                                       (_leaseSet != null ? "* Peer encryption: " +
+                                        encryptionTypes(_leaseSet) + " " : "") +
+                                       "* Our encryption: " + encryptionTypes(localSupportedTypes()) +
+                                       " * Our destination: " + localTag());
                 }
                 dieFatal(rc);
             }
