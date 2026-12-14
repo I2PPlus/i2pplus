@@ -740,6 +740,21 @@ class ConnectionHandler {
     }
 
     /**
+     * <p>Smooth one SYN queue-residence sample into the running value.
+     * <p>Extracted so the arithmetic is testable, and widened to <code>long</code>:
+     * two samples near {@link Integer#MAX_VALUE} ms overflowed the sum and produced
+     * a negative residence, which reads as "no RTT data" to the adaptive floor.
+     *
+     * @param prevMs the running smoothed value, 0 if none sampled yet
+     * @param residenceMs the residence of one freshly accepted SYN, never negative
+     * @return the value to store, halfway between the two
+     * @since 0.9.72+
+     */
+    static int synResidenceEwma(int prevMs, int residenceMs) {
+        return (int) (((long) Math.max(0, prevMs) + Math.max(0, residenceMs)) / 2);
+    }
+
+    /**
      * <p>Record how long a freshly accepted SYN spent in the accept queue.
      * <p>Called from the accept loop immediately before a fresh SYN is handed to
      * {@code receiveConnection()}.  The enqueue timestamp (stamped in
@@ -747,6 +762,10 @@ class ConnectionHandler {
      * sampled {@link #getRttMs} input to the adaptive SYN timeout.  The sample
      * is lightly smoothed toward the previous value so a single slow acceptance
      * does not swing the floor all the way to configured on its own.
+     * <p>The caller must sample <em>before</em> it refreshes the enqueue record:
+     * the refresh re-stamps the entry with the current clock, so sampling after it
+     * measured a residence of about zero for every SYN and the RTT-aware floor
+     * never rose above {@link #SYN_STRESS_MIN_TIMEOUT}.
      * <p>Retransmitted and poison SYNs never reach this point, so only genuinely
      * fresh handshakes are measured.
      *
@@ -759,8 +778,7 @@ class ConnectionHandler {
         int residence = (int) Math.min(Integer.MAX_VALUE,
                 _context.clock().now() - entry.enqueuedMs);
         if (residence < 0) {residence = 0;}
-        int prev = _synQueueResidenceMs;
-        _synQueueResidenceMs = (prev + residence) / 2;
+        _synQueueResidenceMs = synResidenceEwma(_synQueueResidenceMs, residence);
     }
 
     /**
@@ -1137,13 +1155,21 @@ class ConnectionHandler {
                             continue;
                         }
                     }
+                    // Sampled before the refresh below, which re-stamps the record
+                    // with the current clock. Sampling after it measured a residence
+                    // of about zero for every SYN, so the RTT-aware accept floor
+                    // never rose above SYN_STRESS_MIN_TIMEOUT no matter how deep the
+                    // queue got.
+                    sampleSynResidence(syn);
                     int timeoutMs = getEffectiveAcceptTimeout();
                     // Refreshes the enqueue record so a depart-of-timeout SYN matches
                     // the timeout quoted when the worker picked it up.
                     _synEnqueueTimes.put(syn, new SynEntry(_context.clock().now(), timeoutMs));
-                    _synQueueProcessed.increment();
+                    // Not counted here: receiveNewSyn() already counted this SYN when
+                    // it queued it. Counting it again at pickup doubled the denominator
+                    // of stream.con.synExpireRate, halving the reported expire rate and
+                    // keeping the stress clamp below its own trigger threshold.
                     try {
-                        sampleSynResidence(syn);
                         Connection con = _manager.receiveConnection(syn);
                         if (con != null) {
                             _resultQueue.put(con);
