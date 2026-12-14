@@ -40,9 +40,11 @@ if [ -z "$VERSION" ]; then
     fi
 fi
 
+# Where the deb build stages its payload and the .deb output. dist/ is the one
+# directory this script is allowed to leave files in - the installer, the update
+# zips and the reports are the workspace's build artifacts, and everything else the
+# build touches belongs under the build root, which both builds wipe.
 DISTDIR="dist"
-BUILD_DIR="..debian-pkg"
-TMP_DEB="deb-tmp"
 
 echo "Building I2P+ Debian package v${VERSION}..."
 
@@ -59,8 +61,43 @@ if [ ! -d "$PKG_TEMP_DIR" ]; then
     exit 1
 fi
 
+# Stage the deb's own directories next to the payload, under the build root, so a
+# build - successful or not - leaves nothing in the workspace but dist/*.deb. The
+# older flow this replaced staged them in the repo root as ..debian-pkg/ and deb-tmp/
+# and cleaned them only on the success path, so an aborted build left them behind.
+# The payload directory is always the build root's pkg-temp, both in ant's layout
+# (${build.root}pkg-temp) and gradle's, so its parent is the build root. Resolved
+# through cd + pwd so a trailing slash or a relative path cannot change that.
+_build_root="$(cd "$PKG_TEMP_DIR" && pwd)"; _build_root="$(dirname "$_build_root")"
+BUILD_DIR="${_build_root}/debian-pkg"
+TMP_DEB="${_build_root}/deb-tmp"
+SRC_BACKUP="${_build_root}/deb-src-backup"
+
+# The bundled-libs patch below edits two tracked sources. They are restored from a
+# copy taken here, on every exit path, rather than from git: a git checkout would
+# also throw away whatever the person running the build had in those files, and a
+# build that dies half way through would leave the patched copies in the tree.
+PATCHED_SOURCES=(
+    apps/routerconsole/java/src/net/i2p/router/web/WebAppConfiguration.java
+    apps/routerconsole/java/src/net/i2p/router/web/RouterConsoleRunner.java
+)
+
+cleanup_deb_build() {
+    rm -rf "$BUILD_DIR" "$TMP_DEB"
+    for f in "${PATCHED_SOURCES[@]}"; do
+        if [ -f "${SRC_BACKUP}/${f}" ]; then
+            cp -a "${SRC_BACKUP}/${f}" "$f" || true
+        fi
+    done
+    rm -rf "$SRC_BACKUP"
+    # Left from the dpkg-buildpackage flow this script replaced.
+    rm -rf debian .pc history.txt
+    rm -f core/c/jbigi/*.o core/c/jbigi/*.so core/c/jcpuid/*.o core/c/jcpuid/*.so
+}
+trap cleanup_deb_build EXIT
+
 echo "Step 2: Setting up debian build directory..."
-rm -rf "$BUILD_DIR" "$TMP_DEB" deb-tmp
+rm -rf "$BUILD_DIR" "$TMP_DEB"
 mkdir -p "$BUILD_DIR/debian"
 mkdir -p "$BUILD_DIR/I2P"
 mkdir -p "$TMP_DEB"
@@ -80,8 +117,18 @@ cp docs/history.txt "$BUILD_DIR/" 2>/dev/null || true
 
 echo "Step 3: Creating debian package files..."
 
-# Patch code for bundled libs (remove system Tomcat dependencies)
+# Patch code for bundled libs (remove system Tomcat dependencies).
+# Note this edits the sources; the payload above was already copied from the built
+# jars, so nothing in this .deb is compiled from them - the patch is kept because the
+# source-build flow that consumed it may come back, and made safe either way.
 echo "Patching code for bundled libs..."
+mkdir -p "$(dirname "${SRC_BACKUP}")"
+for f in "${PATCHED_SOURCES[@]}"; do
+    if [ -f "$f" ]; then
+        mkdir -p "${SRC_BACKUP}/$(dirname "$f")"
+        cp -a "$f" "${SRC_BACKUP}/${f}"
+    fi
+done
 if grep -q "SimpleInstanceManager" apps/routerconsole/java/src/net/i2p/router/web/WebAppConfiguration.java 2>/dev/null; then
     sed -i 's/import org.apache.tomcat.SimpleInstanceManager;//' apps/routerconsole/java/src/net/i2p/router/web/WebAppConfiguration.java
     sed -i 's/context.getServletContext().setAttribute("org.apache.tomcat.InstanceManager", new SimpleInstanceManager());/\/\/ Removed for bundled libs/' apps/routerconsole/java/src/net/i2p/router/web/WebAppConfiguration.java
@@ -249,14 +296,10 @@ fakeroot dpkg-deb --build "$TMP_DEB" "$BASEDIR/$DISTDIR/i2p_${VERSION}_all.deb"
 echo "Packages in $DISTDIR:"
 ls -la "$BASEDIR/$DISTDIR/"*.deb 2>/dev/null || echo "No .deb files found"
 
-# Cleanup
+# Cleanup - the same function the EXIT trap runs, called here so the message lands
+# before the summary. The trap is what covers a build that dies half way through.
 cd "$BASEDIR"
-rm -rf "$BUILD_DIR" "$TMP_DEB"
-rm -rf debian .pc history.txt
-rm -rf core/c/jbigi/*.o core/c/jbigi/*.so core/c/jcpuid/*.o core/c/jcpuid/*.so
-
-# Restore original source
-echo "Restoring original source..."
-git checkout -- apps/routerconsole/java/src/net/i2p/router/web/WebAppConfiguration.java apps/routerconsole/java/src/net/i2p/router/web/RouterConsoleRunner.java 2>/dev/null || true
+echo "Restoring the patched sources and clearing the staging directories..."
+cleanup_deb_build
 
 echo "Done! .deb files in dist/"
