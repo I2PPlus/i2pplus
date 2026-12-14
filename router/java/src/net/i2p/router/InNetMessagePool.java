@@ -259,13 +259,32 @@ public class InNetMessagePool implements Service {
     }
 
     /**
+     * <p>The running duplicate count and the filter's collision rate, as segments
+     * of the drop's one continuation line. A full bloom filter calls a message a
+     * duplicate without having seen it, so the count and the rate qualify the
+     * claim, and they belong beside the XOR id and the expiry they are read with -
+     * a third rendered line for two numbers is the defect this replaces.
+     *
+     * @param count the validator's running duplicate count
+     * @param falsePositive the filter's false-positive rate, 0 or less to omit it
+     * @return a {@code " * key: value"} segment per value present, never null and
+     *         never carrying a line break
+     * @since 0.9.72+
+     */
+    static String duplicateClause(long count, double falsePositive) {
+        return " * Duplicates: " + count +
+               (falsePositive > 0 ? " * False positive rate: " + falsePositive : "");
+    }
+
+    /**
      * <p>The drop as a phrase with its cause after the arrow: the validator's reason
      * folded into what is being dropped rather than repeated verbatim. "Dropping
      * duplicate DatabaseLookupMessage -&gt; Already seen" says the same thing as
      * "Dropping DatabaseLookupMessage -&gt; Duplicate message" in fewer words, and
      * it leaves the one duration the reason carried to {@link #expiryClause}, so
-     * the entry stays on two rendered lines, three when the duplicate count rides
-     * it, instead of the three to five it ran to before.
+     * the entry stays on two rendered lines for every reason, including the
+     * duplicate count that qualifies the claim, instead of the three to five it
+     * ran to before.
      * <p>
      * Every phrase carries an arrow. A subject followed by {@code * key: value}
      * segments and no arrow never says what happened to the message, and the pool
@@ -326,9 +345,8 @@ public class InNetMessagePool implements Service {
                 // every duplicate, with a message id the reader could not line up
                 // with this one - the pool's id is the XOR'd one.
                 MessageValidator validator = _context.messageValidator();
-                double fp = validator.getFalsePositiveRate();
-                line += "\n* Duplicates: " + validator.getDuplicateCount() +
-                        (fp > 0 ? " * False positive rate: " + fp : "");
+                line += duplicateClause(validator.getDuplicateCount(),
+                                        validator.getFalsePositiveRate());
             }
             if (_log.shouldInfo()) {
                 _log.info(line);

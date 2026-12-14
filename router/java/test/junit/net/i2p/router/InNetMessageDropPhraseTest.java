@@ -93,9 +93,9 @@ public class InNetMessageDropPhraseTest {
         assertFalse("the first line named a class the message was not: " + old,
                     old.split("\n")[1].contains(NAME));
         String now = InNetMessagePool.dropPhrase(NAME, "Duplicate message") +
-                     " * XOR MsgID: 9876543210" +
+                     "\n* XOR MsgID: 9876543210" +
                      InNetMessagePool.expiryClause(1_760_000_240_000L, 1_760_000_000_000L) +
-                     "\n* Duplicates: 42";
+                     InNetMessagePool.duplicateClause(42, 0);
         assertEquals("one entry, two lines: " + now, 2, now.split("\n").length);
         assertEquals("the cause named once: " + now, 1, count(now, "duplicate "));
         assertTrue("the class is named on the first line: " + now,
@@ -121,18 +121,39 @@ public class InNetMessageDropPhraseTest {
     }
 
     /**
-     * <p>The full duplicate row - phrase, XOR id, expiry and the running count -
-     * stays inside the guide's width on every rendered line, measured with the
-     * longest class name this path drops in practice.
+     * <p>The full duplicate row - the phrase, then the XOR id, the expiry and the
+     * running count on one continuation line - stays inside the guide's width on
+     * every rendered line, measured with the longest class name this path drops in
+     * practice. The count qualifies the same finding as the id and the expiry, so
+     * it joins their line rather than starting a third.
      */
     @Test
     public void testDuplicateRowFitsTheLogWidth() {
         String line = InNetMessagePool.dropPhrase("DatabaseSearchReplyMessage", "Duplicate message")
                       + "\n* XOR MsgID: 2053387030"
                       + InNetMessagePool.expiryClause(1_760_000_240_000L, 1_760_000_000_000L)
-                      + "\n* Duplicates: 42 * False positive rate: 0.001";
-        for (String part : line.split("\n")) {
+                      + InNetMessagePool.duplicateClause(42, 0.001);
+        String[] parts = line.split("\n");
+        assertEquals("the count starts no third line: " + line, 2, parts.length);
+        for (String part : parts) {
             assertTrue("[" + part.length() + " " + part + "]", part.length() <= 100);
+        }
+    }
+
+    /**
+     * <p>The count and the rate are segments of the line that already carries the
+     * id and the expiry, so the clause opens with the separator and never with a
+     * line break, and a filter that has never lied is not mentioned at all.
+     */
+    @Test
+    public void testDuplicateClauseStaysOnTheRowItJoins() {
+        String both = InNetMessagePool.duplicateClause(42, 0.001);
+        assertEquals(" * Duplicates: 42 * False positive rate: 0.001", both);
+        assertEquals(" * Duplicates: 0", InNetMessagePool.duplicateClause(0, 0));
+        assertEquals(" * Duplicates: 7", InNetMessagePool.duplicateClause(7, -1));
+        for (String clause : new String[] {both, InNetMessagePool.duplicateClause(0, 0)}) {
+            assertFalse("no line break in: " + clause, clause.indexOf('\n') >= 0);
+            assertTrue("opens with the separator: " + clause, clause.startsWith(" * "));
         }
     }
 
