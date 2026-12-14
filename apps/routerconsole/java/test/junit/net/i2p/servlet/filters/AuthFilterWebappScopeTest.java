@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Proxy;
+import java.net.URLDecoder;
 
 import javax.servlet.FilterConfig;
 
@@ -85,14 +86,39 @@ public class AuthFilterWebappScopeTest {
      */
     @Test
     public void testLoginUrlIsTheConsolePage() {
-        assertEquals("/login?redirect=/i2psnark/", AuthFilter.loginUrl("/i2psnark/"));
-        assertEquals("/login?redirect=/susidns/subscriptions",
+        assertEquals("/login?redirect=%2Fi2psnark%2F", AuthFilter.loginUrl("/i2psnark/"));
+        assertEquals("/login?redirect=%2Fsusidns%2Fsubscriptions",
                      AuthFilter.loginUrl("/susidns/subscriptions"));
         // the console's own, unchanged: its context path is empty
-        assertEquals("/login?redirect=/configclients", AuthFilter.loginUrl("/configclients"));
+        assertEquals("/login?redirect=%2Fconfigclients", AuthFilter.loginUrl("/configclients"));
         assertEquals("/login", AuthFilter.loginUrl("/"));
         assertEquals("/login", AuthFilter.loginUrl(""));
         assertEquals("/login", AuthFilter.loginUrl(null));
+    }
+
+    /**
+     * <p>The redirect is a query parameter, so the path is percent-encoded on the way
+     * in. Written raw, an {@code &amp;} in a path would end the parameter and drop
+     * the rest of the URI, a {@code +} would come back from the container as a space,
+     * and a {@code %} would start an escape the container never asked for and read as
+     * a malformed parameter. What the login page reads back with
+     * {@code getParameter()} - and what {@code LoginServlet} then validates before
+     * sending the browser on - is the path the browser asked for.
+     *
+     * @throws Exception if the parameter could not be decoded
+     */
+    @Test
+    public void testRedirectCarriesThePathItWasGiven() throws Exception {
+        String[] paths = {"/i2psnark/", "/netdb", "/search/a&b", "/a+b", "/a%20b",
+                          "/a b", "/susidns/ключ"};
+        for (String path : paths) {
+            String url = AuthFilter.loginUrl(path);
+            assertTrue(path + " lost its redirect", url.startsWith("/login?redirect="));
+            String param = url.substring("/login?redirect=".length());
+            assertFalse(path + " left a second parameter in the URL", param.contains("&"));
+            assertEquals("the redirect came back changed for " + path,
+                         path, URLDecoder.decode(param, "UTF-8"));
+        }
     }
 
     /**

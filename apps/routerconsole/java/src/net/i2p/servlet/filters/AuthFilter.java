@@ -1,6 +1,8 @@
 package net.i2p.servlet.filters;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -190,16 +192,32 @@ public class AuthFilter implements Filter {
      * context path, and for the console the context path is empty, so this is the
      * URL the console has always used.
      * <p>
+     * The path is percent-encoded on the way in, so a URI carrying {@code &},
+     * {@code +} or {@code %} arrives at the login page as one parameter with its
+     * value intact - written raw, an {@code &} in the path would end the redirect
+     * parameter and a {@code +} would come back as a space. The login page reads it
+     * back with {@code getParameter()}, which reverses the encoding, and
+     * {@link net.i2p.router.web.servlets.LoginServlet} validates the target before
+     * sending the browser on to it.
+     * <p>
      * Package-visible for testing.
      *
      * @param rawPath the request URI as the client sent it, or null
-     * @return the login URL, carrying a redirect for anything but the root page
+     * @return the login URL, carrying an encoded redirect for anything but the root
+     *         page
      * @since 0.9.72+
      */
     static String loginUrl(String rawPath) {
         String url = "/login";
         if (rawPath != null && !rawPath.equals("/") && !rawPath.isEmpty()) {
-            url += "?redirect=" + rawPath;
+            String encoded;
+            try {
+                encoded = URLEncoder.encode(rawPath, "UTF-8");
+            } catch (UnsupportedEncodingException e) {
+                // UTF-8 is required of every JVM, so this cannot happen.
+                encoded = rawPath;
+            }
+            url += "?redirect=" + encoded;
         }
         return url;
     }
