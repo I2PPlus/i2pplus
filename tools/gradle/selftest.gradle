@@ -33,6 +33,7 @@ def documentedTasks = [
     'javadoc', 'javadocStandalone', 'javadocConsole', 'javadocWithSource',
     'javadocWithSourceZip', 'javadocWithSourceConsole',
     'javadocWithSourceConsoleZip', 'javadocStock', 'javadocZip',
+    'jsdoc', 'jsdocZip', 'devdocs', 'devdocsZip',
     'testCore', 'testRouter', 'testApps', 'checkJsps',
     'preppkg', 'preppkg-nowindows', 'preppkg-linux-only',
     'preppkg-freebsd-only', 'preppkg-osx-only', 'preppkg-windows-only',

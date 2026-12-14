@@ -30,21 +30,21 @@ scripts are laid out, so a task is documented next to the file that declares it.
 
 ### Update packages
 
-| Task                          | Description                                                         | Output                                     |
-| ----------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
-| `./gradlew updater`           | Build full update zip                                               | `dist/i2pupdate.zip`                       |
-| `./gradlew updaterSmall`      | Build minimal update (router + essential apps)                      | `dist/i2pupdate.zip`                       |
-| `./gradlew updaterRouter`     | Build router-only update                                            | `dist/i2pupdate.zip`                       |
-| `./gradlew updaterCompact`    | Compact update zip, no translations (Ant `updaterCompact`)          | `dist/i2pupdate.zip`                       |
-| `./gradlew updater200`        | Full update zip, lib jars pack200-compressed (Ant `updater200`)     | `dist/i2pupdate200.zip`                    |
-| `./gradlew updater200Compact` | Compact + pack200 (Ant `updater200Compact`)                         | `dist/i2pupdate200.zip`                    |
-| `./gradlew updaterWithJavadoc` | Full update zip carrying the javadocs under `docs/javadoc/` (Ant `updaterWithJavadoc`) | `dist/i2pupdate.zip` |
-| `./gradlew updater200WithJavadoc` | The same, pack200-compressed (Ant `updater200WithJavadoc`)        | `dist/i2pupdate200.zip`                    |
-| `./gradlew updaterFull` | Full payload + every optional component: GeoIP and ASN databases, `jbigi.jar`, a wrapper release (Ant `updaterFull`) | `dist/i2pupdate.zip` |
-| `./gradlew updaterFullWithJavadoc` | The same, plus the console-themed javadocs under `docs/javadoc/` (Ant `updaterFullWithJavadoc`) | `dist/i2pupdate.zip` |
-| `./gradlew updater200Full` | The full-component payload, pack200-compressed (Ant `updater200Full`) | `dist/i2pupdate200.zip`               |
-| `./gradlew updater200FullWithJavadoc` | The full-component javadoc payload, pack200-compressed (Ant `updater200FullWithJavadoc`) | `dist/i2pupdate200.zip` |
-| `./gradlew pkg200`            | pack200 distribution set: `updater200` + `installer` (Ant `pkg200`) | `dist/`                                    |
+| Task                                  | Description                                                                                                          | Output                                     |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `./gradlew updater`                   | Build full update zip                                                                                                | `dist/i2pupdate.zip`                       |
+| `./gradlew updaterSmall`              | Build minimal update (router + essential apps)                                                                       | `dist/i2pupdate.zip`                       |
+| `./gradlew updaterRouter`             | Build router-only update                                                                                             | `dist/i2pupdate.zip`                       |
+| `./gradlew updaterCompact`            | Compact update zip, no translations (Ant `updaterCompact`)                                                           | `dist/i2pupdate.zip`                       |
+| `./gradlew updater200`                | Full update zip, lib jars pack200-compressed (Ant `updater200`)                                                      | `dist/i2pupdate200.zip`                    |
+| `./gradlew updater200Compact`         | Compact + pack200 (Ant `updater200Compact`)                                                                          | `dist/i2pupdate200.zip`                    |
+| `./gradlew updaterWithJavadoc`        | Full update zip carrying the javadocs under `docs/javadoc/` (Ant `updaterWithJavadoc`)                               | `dist/i2pupdate.zip`                       |
+| `./gradlew updater200WithJavadoc`     | The same, pack200-compressed (Ant `updater200WithJavadoc`)                                                           | `dist/i2pupdate200.zip`                    |
+| `./gradlew updaterFull`               | Full payload + every optional component: GeoIP and ASN databases, `jbigi.jar`, a wrapper release (Ant `updaterFull`) | `dist/i2pupdate.zip`                       |
+| `./gradlew updaterFullWithJavadoc`    | The same, plus the console-themed javadocs under `docs/javadoc/` (Ant `updaterFullWithJavadoc`)                      | `dist/i2pupdate.zip`                       |
+| `./gradlew updater200Full`            | The full-component payload, pack200-compressed (Ant `updater200Full`)                                                | `dist/i2pupdate200.zip`                    |
+| `./gradlew updater200FullWithJavadoc` | The full-component javadoc payload, pack200-compressed (Ant `updater200FullWithJavadoc`)                             | `dist/i2pupdate200.zip`                    |
+| `./gradlew pkg200`                    | pack200 distribution set: `updater200` + `installer` (Ant `pkg200`)                                                  | `dist/`                                    |
 
 Update zips land in `dist/` (repo root), like the Ant build. Every one of them
 prints `SHA256: <hash>  <name>` when it finishes, as the Ant `sha256sum` target
@@ -55,24 +55,24 @@ palette.
 
 ### Prep tasks (used by updater targets)
 
-| Task                   | Description                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `prepUpdate`           | Build all Java jars/wars and stage them into the package temp dir                             |
-| `prepUpdateSmall`      | Build and stage router + essential apps only                                                  |
-| `prepUpdateRouter`     | Build and stage router jars only                                                              |
-| `prepUpdateCompact`    | Stage the compact payload (own staging dir, so the compact and full chains never share files) |
-| `prepUpdateCompact200` | Copy the compact payload aside for pack200 (pack200 rewrites jars in place)                   |
-| `prepUpdate200`        | Copy the full payload aside for pack200                                                       |
-| `pack200Updater`       | Pack200-compress the compact payload jars and webapps (Ant `pack200`)                         |
-| `pack200FullUpdater`   | Pack200-compress the full payload (Ant `pack200` for `updater200`)                            |
-| `prepWrapperUpdate`    | Stage a wrapper release and its install scripts on top of the full payload (Ant `prepwrapperupdate`) |
-| `prepFullGeoIPUpdate`  | Stage the GeoIP and ASN databases, expanded, on top of the wrapper payload (Ant `prepgeoupdate`) |
-| `prepFullJbigiUpdate`  | Build `jbigi.jar` from every bundled native into the full-component payload (Ant `prepjbigiupdate`) |
-| `prepFullUpdate200`    | Copy the full-component payload aside for pack200                                             |
-| `pack200FullPayloadUpdater` | Pack200-compress the full-component payload (Ant `pack200` for `updater200Full`)          |
-| `prepFullJavadocUpdate` | Stage the console-themed javadocs on top of the full-component payload (Ant `copyJavadoc` for `updaterFullWithJavadoc`) |
-| `prepFullJavadocUpdate200` | Copy the full-component javadoc payload aside for pack200                                |
-| `pack200FullJavadocUpdater` | Pack200-compress the full-component javadoc payload (Ant `pack200` for `updater200FullWithJavadoc`) |
+| Task                        | Description                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `prepUpdate`                | Build all Java jars/wars and stage them into the package temp dir                                                       |
+| `prepUpdateSmall`           | Build and stage router + essential apps only                                                                            |
+| `prepUpdateRouter`          | Build and stage router jars only                                                                                        |
+| `prepUpdateCompact`         | Stage the compact payload (own staging dir, so the compact and full chains never share files)                           |
+| `prepUpdateCompact200`      | Copy the compact payload aside for pack200 (pack200 rewrites jars in place)                                             |
+| `prepUpdate200`             | Copy the full payload aside for pack200                                                                                 |
+| `pack200Updater`            | Pack200-compress the compact payload jars and webapps (Ant `pack200`)                                                   |
+| `pack200FullUpdater`        | Pack200-compress the full payload (Ant `pack200` for `updater200`)                                                      |
+| `prepWrapperUpdate`         | Stage a wrapper release and its install scripts on top of the full payload (Ant `prepwrapperupdate`)                    |
+| `prepFullGeoIPUpdate`       | Stage the GeoIP and ASN databases, expanded, on top of the wrapper payload (Ant `prepgeoupdate`)                        |
+| `prepFullJbigiUpdate`       | Build `jbigi.jar` from every bundled native into the full-component payload (Ant `prepjbigiupdate`)                     |
+| `prepFullUpdate200`         | Copy the full-component payload aside for pack200                                                                       |
+| `pack200FullPayloadUpdater` | Pack200-compress the full-component payload (Ant `pack200` for `updater200Full`)                                        |
+| `prepFullJavadocUpdate`     | Stage the console-themed javadocs on top of the full-component payload (Ant `copyJavadoc` for `updaterFullWithJavadoc`) |
+| `prepFullJavadocUpdate200`  | Copy the full-component javadoc payload aside for pack200                                                               |
+| `pack200FullJavadocUpdater` | Pack200-compress the full-component javadoc payload (Ant `pack200` for `updater200FullWithJavadoc`)                     |
 
 ### IzPack installers
 
@@ -240,17 +240,17 @@ non-zero, it re-runs the host JDK's own javadoc on the same arguments and says
 which generator produced the tree. The palette, stylesheets and minify passes are
 the driver's work and still apply; the fork's markup does not.
 
-| Task                             | Description                                                        | Output                  |
-| -------------------------------- | ------------------------------------------------------------------ | ----------------------- |
-| `./gradlew javadoc`              | the whole-tree build, by way of the plugin task (Ant `javadoc`)    | `dist/javadoc/`         |
-| `./gradlew javadocStandalone`    | API docs that stand on their own (Ant `javadoc`)                   | `dist/javadoc/`         |
-| `./gradlew javadocConsole`       | API docs for the console to frame, palette contract included (Ant `javadoc-console`) | `dist/javadoc/` |
-| `./gradlew javadocWithSource`    | API docs with each class's own source embedded (Ant `javadocWithSource`) | `dist/javadoc/`   |
-| `./gradlew javadocWithSourceConsole` | the same, for the console to frame (Ant `javadocWithSource-console`) | `dist/javadoc/` |
-| `./gradlew javadocWithSourceZip` | that tree archived (Ant `javadocWithSource-zip`)                   | `dist/javadoc/`, `dist/javadoc-with-source.zip` |
-| `./gradlew javadocWithSourceConsoleZip` | the console with-source tree archived (Ant `javadocWithSource-console-zip`) | `dist/javadoc/`, `dist/javadoc-console-with-source.zip` |
-| `./gradlew javadocStock`         | the fallback asked for: the host JDK's javadoc, package access, unminified (Ant `javadoc-stock`) | `dist/javadoc/` |
-| `./gradlew javadocZip`           | API docs plus the archive (Ant `javadoc-zip`)                      | `dist/javadoc/`, `dist/javadoc.zip` |
+| Task                                    | Description                                                                                      | Output                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `./gradlew javadoc`                     | the whole-tree build, by way of the plugin task (Ant `javadoc`)                                  | `dist/javadoc/`                                         |
+| `./gradlew javadocStandalone`           | API docs that stand on their own (Ant `javadoc`)                                                 | `dist/javadoc/`                                         |
+| `./gradlew javadocConsole`              | API docs for the console to frame, palette contract included (Ant `javadoc-console`)             | `dist/javadoc/`                                         |
+| `./gradlew javadocWithSource`           | API docs with each class's own source embedded (Ant `javadocWithSource`)                         | `dist/javadoc/`                                         |
+| `./gradlew javadocWithSourceConsole`    | the same, for the console to frame (Ant `javadocWithSource-console`)                             | `dist/javadoc/`                                         |
+| `./gradlew javadocWithSourceZip`        | that tree archived (Ant `javadocWithSource-zip`)                                                 | `dist/javadoc/`, `dist/javadoc-with-source.zip`         |
+| `./gradlew javadocWithSourceConsoleZip` | the console with-source tree archived (Ant `javadocWithSource-console-zip`)                      | `dist/javadoc/`, `dist/javadoc-console-with-source.zip` |
+| `./gradlew javadocStock`                | the fallback asked for: the host JDK's javadoc, package access, unminified (Ant `javadoc-stock`) | `dist/javadoc/`                                         |
+| `./gradlew javadocZip`                  | API docs plus the archive (Ant `javadoc-zip`)                                                    | `dist/javadoc/`, `dist/javadoc.zip`                     |
 
 The gradle zip tasks let the driver write the archive at its default deflate level; the ant
 `-zip` targets use ant's own zip task at level 9, so the two archives differ in size and not in
@@ -264,6 +264,42 @@ warning and fails rather than leaving a stale `dist/javadoc/` to pass for a fres
 one. The driver exits 3 when its own fallback has been spent, and both report
 that as the fork and the host javadoc having failed, rather than running the same
 failing command a second time.
+
+The driver reads the source path and classpath out of build.xml's `<javadoc>`
+task, which names the built jars in the ant layout (`${core.java.build.dir}`,
+`apps/jetty/build/jetty-util.jar`). A cleaned build root therefore fails the
+documentation build in both systems — `./gradlew distclean javadocZip` and
+`ant distclean javadoc` both die with "package org.eclipse.jetty.util does not
+exist" — and the driver says so: the failure summary names the missing path
+entries and points at `ant jar`. Gradle's own jars live elsewhere
+(`build/gradle/…`), so no gradle task satisfies that classpath; build with ant
+first, or run `ant javadoc`.
+
+The gradle `Zip` tasks normalize entry timestamps to the epoch, where ant's
+`<zip>` stamps the file mtimes. Measured on `devdocs.zip`: the two archives hold
+the same 1,457 entries at the same sizes, and differ only in the date field.
+
+### Developer documentation
+
+`ant jsdoc` and `ant devdocs` have gradle tasks of their own, and the `-zip`
+targets keep ant's split: the plain task generates the tree under `dist/`, the
+`Zip` task archives it.
+
+| Task                   | Description                                                      | Output                              |
+| ---------------------- | ---------------------------------------------------------------- | ----------------------------------- |
+| `./gradlew jsdoc`      | JavaScript API docs with the docdash template (Ant `jsdoc`)      | `dist/jsdoc/`                       |
+| `./gradlew jsdocZip`   | that tree archived (Ant `jsdoc-zip`)                             | `dist/jsdoc/`, `dist/jsdoc.zip`     |
+| `./gradlew devdocs`    | README.md and every `package.html`, consolidated (Ant `devdocs`) | `dist/devdocs/`                     |
+| `./gradlew devdocsZip` | that tree archived (Ant `devdocs-zip`)                           | `dist/devdocs/`, `dist/devdocs.zip` |
+
+`jsdoc` needs the docdash template, which the build does not vendor; CI
+installs it with `tools/jsdoc/install-jsdoc-deps.sh`, and the task says so
+rather than letting `npx` report a missing template as a jsdoc error. The
+passes ant chains onto each generator with `failonerror="false"` — the
+`jsdoc-patch.js` repair, the `jsdoc-api-table.js` table, the optional `minify`
+size pass — run inside the same task, in ant's order, and a pass that fails
+prints what was not applied rather than failing the build. `minify` runs only
+when `/usr/bin/minify` exists, which is ant's `<available>` check.
 
 ### Other
 

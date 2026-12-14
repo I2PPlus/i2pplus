@@ -1,0 +1,100 @@
+// ---------------------------------------------------------------------------
+// Developer documentation: the jsdoc and dev-docs generators, as ant runs them
+// ---------------------------------------------------------------------------
+
+// `ant jsdoc` builds the JavaScript API reference with jsdoc and the docdash
+// template under tools/jsdoc; `ant devdocs` runs tools/scripts/build-devdocs.py,
+// which consolidates README.md and every package.html into dist/devdocs/. The
+// -zip targets archive what the plain target wrote, and gradle keeps that split:
+// ./gradlew jsdocZip and ./gradlew devdocsZip produce the same dist/jsdoc.zip and
+// dist/devdocs.zip that `ant jsdoc-zip` and `ant devdocs-zip` do.
+//
+// Both generators write under dist/, so distclean removes their output along with
+// the rest of it - package.gradle's distFiles is a fileTree over dist/.
+//
+// The API documentation itself is not here: that is the forked generator under
+// tools/javadoc, documented in javadoc.gradle.
+
+// Each generator runs as one shell script rather than as a chain of tasks, because
+// the passes after the generator are ant's failonerror="false" steps: they may
+// fail, and the tree the generator wrote is then used as it stands. Running them
+// from a doLast closure would need providers.exec at execution time, which the
+// configuration cache refuses, and giving each one its own task would put three
+// no-op-looking entries in the task list for every documentation build. The script
+// keeps ant's semantics exactly: `set -e` over the generator, so its failure fails
+// the task, then `|| true` on each pass, with a line saying which pass was not
+// applied.
+//
+// The minify pass is ant's optional one, run only when the packer is installed
+// (<available file="/usr/bin/minify" property="htmlmin.present">). It is a size
+// pass over a tree that has already been written, so it is not load-bearing here
+// either.
+
+// The docdash template is an npm package the build does not vendor; CI installs it
+// with tools/jsdoc/install-jsdoc-deps.sh before it builds the docs. npx would
+// report the missing template as a jsdoc error, so say what is missing and where
+// to get it.
+def docdash = new File(rootDir, 'tools/jsdoc/docdash-template')
+
+task jsdoc(type: Exec) {
+    group = rootProject.ext.antSection.docs
+    description = 'JavaScript API docs with the docdash template (mirrors ant jsdoc).'
+    workingDir rootDir
+    doFirst {
+        if (!docdash.isDirectory()) {
+            throw new GradleException('jsdoc: tools/jsdoc/docdash-template is missing -' +
+                                      ' run tools/jsdoc/install-jsdoc-deps.sh first' +
+                                      ' (`ant jsdoc` needs it too)')
+        }
+    }
+    commandLine 'sh', '-c', '''
+        set -e
+        npx jsdoc -c tools/jsdoc/jsdoc.json -t tools/jsdoc/docdash-template
+        set +e
+        ./tools/jsdoc/jsdoc-patch.js dist/jsdoc ||
+            echo "jsdoc-patch: not applied - using the generated tree as written"
+        npx jsdoc -X -c tools/jsdoc/jsdoc.json 2>/dev/null |
+            node tools/jsdoc/jsdoc-api-table.js dist/jsdoc ||
+            echo "jsdoc-api-table: not applied - the API table is left out"
+        [ -x /usr/bin/minify ] && minify -q -r dist/jsdoc -o dist
+        exit 0
+    '''
+}
+
+task jsdocZip(type: Zip) {
+    group = rootProject.ext.antSection.docs
+    description = 'Package the jsdoc output as dist/jsdoc.zip (mirrors ant jsdoc-zip).'
+    dependsOn jsdoc
+    destinationDirectory = distDir
+    archiveFileName = 'jsdoc.zip'
+    // basedir=dist with includes=jsdoc/** in ant: the archive carries the jsdoc/
+    // prefix and nothing else from dist/, so the archive is not its own input.
+    from(distDir) {
+        include 'jsdoc/**'
+    }
+}
+
+task devdocs(type: Exec) {
+    group = rootProject.ext.antSection.docs
+    description = 'Consolidated developer documentation (mirrors ant devdocs).'
+    workingDir rootDir
+    commandLine 'sh', '-c', '''
+        set -e
+        python3 tools/scripts/build-devdocs.py
+        set +e
+        [ -x /usr/bin/minify ] && minify -q -r dist/devdocs -o dist
+        exit 0
+    '''
+}
+
+task devdocsZip(type: Zip) {
+    group = rootProject.ext.antSection.docs
+    description = 'Package the developer documentation as dist/devdocs.zip' +
+                  ' (mirrors ant devdocs-zip).'
+    dependsOn devdocs
+    destinationDirectory = distDir
+    archiveFileName = 'devdocs.zip'
+    from(distDir) {
+        include 'devdocs/**'
+    }
+}
