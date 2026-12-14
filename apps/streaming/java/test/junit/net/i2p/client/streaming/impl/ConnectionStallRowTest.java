@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * <p>Tests the three liveness-backstop rows: each one names the destination it is
+ * <p>Tests the four liveness-backstop rows: each one names the destination it is
  * about, and none of them runs past the log page.
  *
  * <p>They did not use to. The throttle key behind them was one string for the whole
@@ -126,5 +126,49 @@ public class ConnectionStallRowTest {
         assertTrue(row.contains("Stalled on this path: "));
         assertTrue(row.contains("Resends: 30"));
         assertEquals("one line for the finding, two for the numbers", 3, row.split("\n").length);
+    }
+
+    /**
+     * <p>The hold-spent row is the close the bound produces: the peer never went
+     * silent, so it has to read differently from the dead-session forcing row, and
+     * the hold length is the number that says how long the wait for a path change
+     * ran.
+     */
+    @Test
+    public void holdSpentRowNamesTheHoldItRanOut() {
+        String row = Connection.stallHoldSpentRow(PEER, 181_000L, 181_000L, 91_000L);
+        String first = row.split("\n")[0];
+        assertTrue("the destination is on the first line: " + first, first.contains(PEER));
+        assertTrue("the outcome follows the arrow: " + first,
+                   first.startsWith("Oldest unacked packet stalled -> Forcing disconnect for "));
+        assertTrue(first.contains("Stalled on this path: 3m"));
+        assertTrue(row.contains("Held for a live peer: 91s"));
+        assertFalse("one age needs no second line: " + row, row.contains("Packet unacked for"));
+    }
+
+    /**
+     * <p>The hold-spent row is a different finding from the forcing row - a live
+     * session on a destination that will not take our data, not a dead one - so it
+     * carries the hold beside the path age, and both ages when the path was
+     * re-anchored.
+     */
+    @Test
+    public void holdSpentRowSplitsTheAgesOnlyWhenTheyDiffer() {
+        String[] lines = Connection.stallHoldSpentRow(PEER, 181_000L, 240_000L,
+                                                      91_000L).split("\n");
+        assertEquals(2, lines.length);
+        assertTrue(lines[1].startsWith("* Held for a live peer: "));
+        assertTrue(lines[1].contains(" * Packet unacked for: 4m"));
+    }
+
+    /** <p>No hold-spent row runs past the log page, tally included. */
+    @Test
+    public void holdSpentRowFitsTheLogPage() {
+        String[] lines = (Connection.stallHoldSpentRow(PEER, 3_600_000L, 61_000L,
+                                                       3_600_000L) + TALLY).split("\n");
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
     }
 }

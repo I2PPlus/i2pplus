@@ -2450,6 +2450,15 @@ class ConnectionManager {
           // how often a stalled stream changed path instead of only reporting that it
           // was stuck.
           _context.statManager().createRequiredRateStat("stream.con.stallRotation", "Established streams that changed outbound tunnel on a retransmit stall", "Stream", RATES);
+          // What the hold branch of the liveness backstop asks for, and whether it
+          // worked. A stream held because the peer kept answering used to sit there
+          // retransmitting with the pool never told - one measured stream held for
+          // 5m and resent one packet 50 times - so nothing could distinguish a hold
+          // that was waiting for a path change from one that had simply stopped
+          // trying. The mark is counted once per stall episode; the second counter
+          // is the hold ending because the replacement path spent its budget too.
+          _context.statManager().createRequiredRateStat("stream.con.stallHoldMark", "Held streams that marked their destination for outbound tunnel rotation", "Stream", RATES);
+          _context.statManager().createRequiredRateStat("stream.con.stallHoldSpent", "Streams closed after a held stall spent its replacement path", "Stream", RATES);
           // A congestion window that stays at the loss-cut floor for minutes. Neither
           // verdict above can see it: bytes keep being acknowledged, just slowly, and
           // a stream that small is never below the goodput floor. This is the case

@@ -249,6 +249,15 @@ class Connection {
     private volatile long _pathReanchoredOn;
 
     /**
+     * <p>Clock value at which a held send-stall last published the rotation signal to
+     * the router, or 0 when this connection has never done so from the hold path. The
+     * hold branch runs on every retransmit pass, and a mark re-raised after the router
+     * has already acted on it condemns the replacement tunnel it chose, so one mark
+     * per stall episode is the whole signal. See {@link #publishStallOnHold(long, long)}.
+     */
+    private volatile long _stallHoldPublishedOn;
+
+    /**
      * <p>How long the retransmit timer must go without forward ACK progress before the
      * connection is called stalled. Matches {@link #STALL_GRACE_MS} so the timer-driven
      * and the goodput-driven detectors agree on what "stalled" means rather than one
@@ -280,6 +289,22 @@ class Connection {
      * @since 0.9.72+
      */
     static final int STALL_ROTATION_MAX = 6;
+    /**
+     * <p>Outbound paths one send-stalled stream is tried on before the liveness
+     * backstop closes it: the path it stalled on, plus the replacement its stall
+     * mark buys it.
+     * <p>The hold branch of the backstop leaves a stream whose peer still answers to
+     * retransmit, and until now that hold ended only when the peer fell silent for a
+     * whole inactivity window - five minutes on a live router, with the head packet
+     * resent 50 times down a path that had not carried a byte since the hold began.
+     * Nothing closed, so the application's own patience fired first and the stream
+     * stayed a zombie the whole time. One replacement path per hold is the recovery
+     * the hold exists to wait for; a second path that also spends the budget is
+     * evidence the destination is gone, not that the path was wrong.
+     *
+     * @since 0.9.72+
+     */
+    static final int STALL_PATH_TRIALS = 2;
     /**
      * <p>Fixed-point congestion-avoidance credit for the deterministic growth
      * ratchet in {@code ConnectionPacketHandler.adjustWindow}. Increments are
@@ -3247,21 +3272,40 @@ class Connection {
      * @since 0.9.71+
      */
     private void markStalledForRotation() {
-        try {
-            Destination remote = getRemotePeer();
-            if (remote == null) {return;}
-            long now = _context.clock().now();
-            StallRegistry.markStalled(remote.getHash(), now);
+        if (publishStallSignal()) {
             // Once per connection. The point is that the tunnel the router prefers
             // from here gets its own full trial, not the remainder of the budget
             // the abandoned path burned; re-anchoring again on every stall would
             // let a stream that keeps stalling never reach the backstop at all.
-            _pathReanchoredOn = stuckLifetimeReanchor(now, _pathReanchoredOn);
+            _pathReanchoredOn = stuckLifetimeReanchor(_context.clock().now(), _pathReanchoredOn);
+        }
+    }
+
+    /**
+     * <p>Writes the destination's stall mark, without touching this connection's
+     * liveness anchor.
+     * <p>The hold branch of the liveness backstop needs the rotation signal but not
+     * the re-anchor: it is asking for a different path while the give-up budget it
+     * was already running is still the clock that ends the hold, and moving the
+     * anchor there would hand the replacement path a second full budget on top of
+     * the one {@link #STALL_PATH_TRIALS} already gives it.
+     *
+     * @return true if the mark was written; false if the remote destination was
+     *         unknown or the write threw
+     * @since 0.9.72+
+     */
+    private boolean publishStallSignal() {
+        try {
+            Destination remote = getRemotePeer();
+            if (remote == null) {return false;}
+            StallRegistry.markStalled(remote.getHash(), _context.clock().now());
+            return true;
         } catch (RuntimeException re) {
             // Never let a telemetry path break a live stream.
             if (_log.shouldWarn()) {
                 _log.warn("Could not publish the stall signal for rotation -> Telemetry only: " + re);
             }
+            return false;
         }
     }
     /**
@@ -3614,6 +3658,62 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: does this pass of a held send-stall owe the router a fresh
+     * rotation mark?
+     * <p>The hold branch runs on every retransmit firing of a stalled stream, and the
+     * mark it would write is read by the router's per-pair tunnel cache, which acts on
+     * it by switching the pair to another tunnel. Re-raising the mark after that
+     * switch condemns the tunnel the switch just chose - measured on a live router as
+     * 33 stall switches for one destination in 19 minutes, the stream's packets split
+     * across both paths. One mark per stall episode is the whole signal, so the mark
+     * is written when no mark has been written yet, or when the current run of
+     * retransmit firings without forward ACK progress began after the last one.
+     *
+     * @param stallEpisodeStartMs when the current run of retransmit firings without
+     *                            forward ACK progress began
+     *                            ({@code Connection._retransmitStallSince}), or 0 when
+     *                            no such run is recorded
+     * @param publishedOnMs when this connection last published from the hold path, or
+     *                      0 if it never has
+     * @return true to publish the mark on this pass
+     * @since 0.9.72+
+     */
+    static boolean publishStallOnHold(long stallEpisodeStartMs, long publishedOnMs) {
+        return publishedOnMs <= 0 || stallEpisodeStartMs > publishedOnMs;
+    }
+
+    /**
+     * <p>Pure decision: has a held send-stall used up the replacement path it was
+     * held for?
+     * <p>A hold is not a licence to retransmit forever: it is waiting for the router
+     * to move the stream onto another outbound tunnel, and that trial is bounded by
+     * the same give-up budget the stall itself was measured against. The hold begins
+     * the moment the budget is first spent, so the budget times
+     * {@link #STALL_PATH_TRIALS} measured from the same anchor is the instant the
+     * replacement has been tried for a full budget and the stream is still stuck -
+     * at which point the destination, not the path, is the problem, and the
+     * application is better served by a closed stream it can retry than by a zombie
+     * it cannot.
+     * <p>Exact-inequality comparison, as elsewhere in the backstop: a stream on the
+     * boundary is still inside its trial.
+     *
+     * @param stallBudgetMs the wall-clock budget for one unacked packet, as for
+     *                      {@link #stuckLifetimeExceeded(long, long, long)};
+     *                      {@code <= 0} disables the check
+     * @param now current time in ms since epoch
+     * @param anchor what the stall budget is measured from, as for
+     *               {@link #stuckLifetimeAnchor(long, long)}; {@code <= 0} if unknown
+     * @param trials how many paths the stream is tried on, {@link #STALL_PATH_TRIALS}
+     * @return true to close the stream even though the peer is still answering
+     * @since 0.9.72+
+     */
+    static boolean stallHoldSpent(long stallBudgetMs, long now, long anchor, int trials) {
+        if (stallBudgetMs <= 0 || anchor <= 0 || trials < 1)
+            return false;
+        return now - anchor > stallBudgetMs * trials;
+    }
+
+    /**
      * <p>Pure predicate: has the oldest unacked packet been in flight beyond the
      * worst-case retransmit budget, measured from the anchor the caller supplies?
      * <p>The worst case is one transmission per RTO for the full per-packet
@@ -3656,7 +3756,9 @@ class Connection {
      * force-disconnect was what turned a recoverable stall into a dropped session,
      * so a stall closes the connection only once the remote has also gone silent
      * for the full inactivity window; a stream the peer is still talking to is left
-     * to retransmit.
+     * to retransmit. The hold that decision opens is bounded separately, by
+     * {@link #stallHoldSpent(long, long, long, int)} - this predicate answers only
+     * what the peer's own behaviour proves, not how long the recovery may take.
      * <p>A remote that has never sent a packet is not a live peer: treating "nothing
      * received yet" as alive would make the backstop unreachable.
      *
@@ -4911,6 +5013,33 @@ class Connection {
     }
 
     /**
+     * <p>The row for a stream closed because its hold ran out: the oldest unacked
+     * packet is still stuck, the replacement path its stall mark bought is spent as
+     * well, and the peer is still answering.
+     * <p>Distinct from {@link #stallForcingRow(String, long, long)} because the two
+     * closes mean different things to whoever reads them at 3am. That row is a dead
+     * session - nothing came back at all. This one is a live session on a destination
+     * that will not take our data, which is why the hold length is printed beside the
+     * path age: it is the time spent waiting for a path change that did not help.
+     *
+     * @param peer the remote destination, in its bracketed hash form
+     * @param stalledMs how long the path has been stuck, measured from the anchor
+     * @param packetAgeMs how long the head packet itself has been unacked, equal to
+     *                    {@code stalledMs} unless the path was re-anchored
+     * @param holdMs how long the stream was held open on a peer that kept answering
+     * @return the row, with the hold and the packet age on a continuation line
+     * @since 0.9.72+
+     */
+    static String stallHoldSpentRow(String peer, long stalledMs, long packetAgeMs, long holdMs) {
+        return "Oldest unacked packet stalled -> Forcing disconnect for " + peer +
+               " * Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               "\n* Held for a live peer: " + DataHelper.formatDuration(holdMs) +
+               (packetAgeMs == stalledMs
+                ? ""
+                : " * Packet unacked for: " + DataHelper.formatDuration(packetAgeMs));
+    }
+
+    /**
      * <p>The row for a stream left to retransmit: its oldest unacked packet is stuck,
      * but the peer answered inside the inactivity window, so the session is not dead.
      * <p>The destination is named on the first line. Without it the row is a
@@ -4931,7 +5060,7 @@ class Connection {
         return "Oldest unacked packet stalled -> Holding the stream for " + peer +
                "\n* Silence under the inactivity window * Last received: " +
                DataHelper.formatDuration(lastReceivedMs) +
-               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               " * Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
                " * Resends: " + resends;
     }
 
@@ -7794,7 +7923,10 @@ synchronized boolean checkRetransmitStall() {
          * inactivity window, or has been silent while the oldest unacked packet is
          * also past its wall-clock budget, forces a disconnect. A send-side stall
          * alone does not close the connection - see {@link #sendStallIsFatal(long,
-         * long, long, long, int)}.
+         * long, long, long, int)} - but it does not stay open for free either: the
+         * first pass of the hold tells the router to move the destination onto
+         * another outbound tunnel, and the hold ends when that replacement has spent
+         * its own budget, see {@link #stallHoldSpent(long, long, long, int)}.
          * <p>The answer is the cause, not just a yes: the two conditions are
          * different failures and the caller records whichever one fired, so the
          * application is not told a retransmit budget ran out when the peer simply
@@ -7826,8 +7958,9 @@ synchronized boolean checkRetransmitStall() {
             // row said which.
             String tag = remoteTag();
             if (stuckLifetimeExceeded(stallBudget, now, anchor)) {
-                if (sendStallIsFatal(stallBudget, now, anchor, _lastReceivedOn,
-                                     (int) inactivityWindow)) {
+                boolean peerGone = sendStallIsFatal(stallBudget, now, anchor, _lastReceivedOn,
+                                                    (int) inactivityWindow);
+                if (peerGone || stallHoldSpent(stallBudget, now, anchor, STALL_PATH_TRIALS)) {
                     // Publish the rotation signal if this stream never did. The
                     // goodput-floor watchdog is the only other writer, and it arms
                     // on the first acknowledged progress (shouldArmFloorCheck), so a
@@ -7847,9 +7980,21 @@ synchronized boolean checkRetransmitStall() {
                     // printed when they differ, because the shorter one is what this
                     // decision measured and a reader comparing the line against the
                     // configured budget has to be able to tell which is which.
-                    _log.warnThrottled("connStalled-" + tag,
-                                       stallForcingRow(getRemotePeerString(), now - anchor,
-                                                       now - createdOn));
+                    if (peerGone) {
+                        _log.warnThrottled("connStalled-" + tag,
+                                           stallForcingRow(getRemotePeerString(), now - anchor,
+                                                           now - createdOn));
+                    } else {
+                        // The peer never stopped answering, so the only thing that
+                        // changed is that the replacement path spent its own budget.
+                        // Counted separately from the rotations: the rotation says a
+                        // stall was reported, this says a reported stall did not help.
+                        _context.statManager().addRateData("stream.con.stallHoldSpent", 1);
+                        _log.warnThrottled("connStalled-" + tag,
+                                           stallHoldSpentRow(getRemotePeerString(), now - anchor,
+                                                             now - createdOn,
+                                                             now - anchor - stallBudget));
+                    }
                     return ERR_RETRANSMIT_LIMIT;
                 }
                 // The peer answered inside the inactivity window, so the session is
@@ -7858,6 +8003,21 @@ synchronized boolean checkRetransmitStall() {
                 // disconnect row leaves no trace at all. The head packet's send count
                 // says how deep the hole is, which is the one number that separates a
                 // hole that closes from one that does not.
+                //
+                // A hold with no path change in it is only a longer stall, so the
+                // first pass of each episode tells the router to pick another outbound
+                // tunnel for this destination. The retransmit pass asks for a fresh
+                // tunnel for the next packet it sends; this asks the pool to prefer a
+                // different one for the destination, which is the level that can move
+                // a stream already riding a cached pair. Live on 2026-12-14, one
+                // stream held for 5m retransmitted one packet 50 times with the pool
+                // never told, and the download behind it never resumed.
+                if (publishStallOnHold(_retransmitStallSince, _stallHoldPublishedOn)) {
+                    _stallHoldPublishedOn = now;
+                    if (publishStallSignal()) {
+                        _context.statManager().addRateData("stream.con.stallHoldMark", 1);
+                    }
+                }
                 _log.warnThrottled("connStallHeld-" + tag,
                                    stallHeldRow(getRemotePeerString(), now - anchor,
                                                 now - _lastReceivedOn,
