@@ -8298,8 +8298,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * origin fills that queue and resets handshakes: 203,050 resets in 12.7 hours
      * on one router, all of them by the queue cap, while the rate cap had never
      * shed one. This turns the cap on when the queue is
-     * filling, at a multiple of the handshake rate this router is actually
-     * accepting, and turns it back off when the queue stops filling.
+     * filling, at headroom over the SYNs actually arriving at that destination -
+     * accepted plus refused, counted over the enforcement window, which is 10s
+     * unless {@code i2p.streaming.inboundSynRateWindow} says otherwise - and eases
+     * it back toward off when the queue stops filling.
      * <p>Primary signal: {@code stream.connectionReceived}. Cross-refs:
      * {@code stream.con.synQueueDepth}, {@code stream.inboundSynShed},
      * {@code stream.synBurstShed}, {@code stream.synDupDropped}.
@@ -8336,13 +8338,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return getAdditionalEventCount(_context, _statName);
         }
 
-        /** <p>Enable on a filling queue, at headroom over the accepted SYN rate. */
+        /** <p>Enable on a filling queue, at headroom over the SYNs arriving per window. */
         protected int computeTarget(double observed) {
             double depth = getAdditionalStat(_context, "stream.con.synQueueDepth");
-            double shed = getAdditionalEventCount(_context, "stream.inboundSynShed");
-            double burstShed = getAdditionalEventCount(_context, "stream.synBurstShed");
+            // Per second, like the accepted rate: the three counts are the same kind
+            // of number and the cap is a rate, so none of them may stay a raw count.
+            double shed = getAdditionalEventCount(_context, "stream.inboundSynShed") / 60d;
+            double burstShed = getAdditionalEventCount(_context, "stream.synBurstShed") / 60d;
+            int windowSec = _context.getProperty(PROP_SYN_RATE_WINDOW, SYN_RATE_WINDOW_SEC_DEFAULT);
             return inboundSynRateTarget(getRuntimeValue(), _min, _max, _step,
-                                        observed / 60d, depth, shed, burstShed);
+                                        observed / 60d, depth, shed, burstShed, windowSec);
         }
     }
 
@@ -8374,41 +8379,123 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int SYN_RATE_MIN_CAP = 50;
 
     /**
-     * <p>Pure per-destination SYN rate cap decision.
-     * <p>Off until the shared accept queue is filling, then set to
-     * {@link #SYN_RATE_HEADROOM} times the handshake rate this router is accepting,
-     * rounded up to the step and floored at {@link #SYN_RATE_MIN_CAP}. Eases back
-     * toward off, one step per cycle, when the queue is empty and neither guard has
-     * shed anything - the guard earns its keep by shedding, and a cycle in which it
-     * shed nothing while nothing queued is a cycle that does not need it.
+     * <p>Config key for the window the per-destination cap is counted over, in
+     * seconds - {@code ConnectionHandler.PROP_INBOUND_SYN_WINDOW}, named as a
+     * literal because the cap is enforced in the streaming module and this side only
+     * has to convert rates into the same unit the enforcement uses.
      *
-     * @param current the cap in force, 0 for off
+     * @since 0.9.72+
+     */
+    static final String PROP_SYN_RATE_WINDOW = "i2p.streaming.inboundSynRateWindow";
+
+    /**
+     * <p>Window the cap is counted over when the config does not say, in seconds -
+     * {@code ConnectionHandler.INBOUND_SYN_WINDOW_DEFAULT}. The two must agree; a
+     * cap computed for a 10s window and enforced over 60s is six times too tight,
+     * and the reverse sheds nothing at all.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_RATE_WINDOW_SEC_DEFAULT = 10;
+
+    /**
+     * <p>Pure per-destination SYN rate cap decision.
+     * <p>The cap is a count <em>per enforcement window</em>, not per second, so the
+     * need is {@code SYN_RATE_HEADROOM} times the SYNs arriving in one window: at a
+     * 10s window, a destination taking 20 handshakes a second needs 800, and a cap
+     * of 80 resets four fifths of its traffic.
+     * <p>The arrival rate is accepted plus shed, not accepted alone. A cap that is
+     * too low refuses handshakes, and the refused ones never reach the accepted
+     * count, so a cap sized from accepts is sized from the traffic it already
+     * destroyed - measured live at one hosted destination, a cap of 50 per 10s shed
+     * about 1,000 handshakes in a window while the accept queue sat empty.
+     * <p>Off until the shared accept queue is filling, then at least the need. While
+     * the queue is not filling, a cap that is shedding is raised to the need, and a
+     * cap that is not shedding is eased down one step per cycle toward the need -
+     * and to off when nothing is arriving at all. The easing used to be gated on the
+     * guard having shed nothing, which pinned the cap: its own resets were the shed
+     * count the gate demanded be zero, so a cap below the legitimate rate could
+     * never be raised or lowered again.
+     *
+     * @param current the cap in force, in SYNs per window, 0 for off
      * @param min hard lower clamp (0 keeps "off" reachable)
      * @param max hard upper clamp
      * @param step per-cycle adjustment and the rounding grid for a new cap
      * @param synPerSec handshakes accepted per second, NaN for no traffic
      * @param depth mean accept-queue depth, NaN for no observation
-     * @param shed events the shared queue cap reset, over the window
-     * @param burstShed events the per-destination guard shed, over the window
-     * @return the cap to move to, clamped to {@code [min, max]}
+     * @param shed SYNs per second the shared queue cap reset, NaN for none
+     * @param burstShed SYNs per second the per-destination guard shed, NaN for none
+     * @param windowSec window the enforcement counts over, in seconds
+     * @return the cap to move to, in SYNs per window, clamped to {@code [min, max]}
      * @since 0.9.72+
      */
     static int inboundSynRateTarget(int current, int min, int max, int step, double synPerSec,
-                                    double depth, double shed, double burstShed) {
+                                    double depth, double shed, double burstShed, int windowSec) {
         if (Double.isNaN(depth))
             return current;
+        double arrivals = zeroIfNaN(synPerSec) + zeroIfNaN(shed) + zeroIfNaN(burstShed);
+        int want = neededSynRateCap(arrivals, step, windowSec);
         if (depth >= SYN_QUEUE_FILLING_SYNS) {
-            if (Double.isNaN(synPerSec) || synPerSec <= 0)
+            if (arrivals <= 0)
                 return Math.max(current, Math.min(max, SYN_RATE_MIN_CAP));
-            int want = (int) Math.ceil(synPerSec * SYN_RATE_HEADROOM);
-            if (step > 0)
-                want = ((want + step - 1) / step) * step;
-            want = Math.max(SYN_RATE_MIN_CAP, want);
-            return Math.max(min, Math.min(max, Math.max(current, want)));
+            return clampCap(current, Math.max(current, Math.max(want, SYN_RATE_MIN_CAP)), min, max);
         }
-        if (current > 0 && depth <= 0 && shed <= 0 && burstShed <= 0)
-            return Math.max(min, current - Math.max(1, step));
-        return Math.max(min, Math.min(max, current));
+        boolean shedding = zeroIfNaN(shed) > 0 || zeroIfNaN(burstShed) > 0;
+        if (shedding)
+            return current < want ? clampCap(current, want, min, max) : current;
+        if (current > 0 && depth <= 0)
+            return clampCap(current, Math.min(current, Math.max(want, current - Math.max(1, step))),
+                            min, max);
+        return current;
+    }
+
+    /**
+     * <p>The cap a destination needs: {@link #SYN_RATE_HEADROOM} times the SYNs it
+     * receives in one enforcement window, rounded up to the step. Zero arrivals, an
+     * unusable window or a NaN rate all mean no cap is needed, which is how the
+     * guard reaches "off".
+     *
+     * @param arrivalsPerSec SYNs arriving per second, accepted plus refused
+     * @param step the rounding grid, ignored below 2
+     * @param windowSec enforcement window in seconds
+     * @return the cap in SYNs per window, 0 when nothing needs capping
+     * @since 0.9.72+
+     */
+    static int neededSynRateCap(double arrivalsPerSec, int step, int windowSec) {
+        if (Double.isNaN(arrivalsPerSec) || arrivalsPerSec <= 0 || windowSec <= 0)
+            return 0;
+        double perWindow = arrivalsPerSec * windowSec * SYN_RATE_HEADROOM;
+        if (perWindow > Integer.MAX_VALUE)
+            return Integer.MAX_VALUE;
+        int want = (int) Math.ceil(perWindow);
+        if (step > 1)
+            want = ((want + step - 1) / step) * step;
+        return want;
+    }
+
+    /**
+     * <p>Treats a missing stat sample as no traffic rather than no decision.
+     *
+     * @param value the sample, NaN when the stat has no events
+     * @return the sample, or 0 when there was none
+     * @since 0.9.72+
+     */
+    private static double zeroIfNaN(double value) {
+        return Double.isNaN(value) ? 0d : value;
+    }
+
+    /**
+     * <p>Moves the cap to {@code target} and keeps it inside the band.
+     *
+     * @param current the cap in force
+     * @param target the cap being moved to
+     * @param min hard lower clamp
+     * @param max hard upper clamp
+     * @return the new cap, within {@code [min, max]}
+     * @since 0.9.72+
+     */
+    private static int clampCap(int current, int target, int min, int max) {
+        return Math.max(min, Math.min(max, target));
     }
 
     /**

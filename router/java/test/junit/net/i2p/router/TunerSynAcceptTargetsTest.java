@@ -146,18 +146,41 @@ public class TunerSynAcceptTargetsTest {
      */
     @Test
     public void theGuardStaysOffWhileTheQueueIsShallow() {
-        assertEquals(0, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 17.6d, 20d, 0d, 0d));
+        assertEquals(0, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 17.6d, 20d, 0d, 0d, 10));
     }
 
     /**
-     * <p>Once the queue is filling, the cap is set to headroom over the handshake
-     * rate this router is actually accepting, rounded up to the step - a flood is
-     * one peer, and a busy legitimate destination must not be capped by its own
-     * traffic.
+     * <p>Once the queue is filling, the cap is headroom over the SYNs arriving in one
+     * enforcement window, not over one second of them - a flood is one peer, and a
+     * busy legitimate destination must not be capped by its own traffic. 20 handshakes
+     * a second at a 10s window needs 800; a cap of 80 resets three quarters of it.
      */
     @Test
     public void aFillingQueueTurnsTheGuardOnWithHeadroom() {
-        assertEquals(100, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 17.6d, 200d, 0d, 0d));
+        assertEquals(800, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 20d, 200d, 0d, 0d, 10));
+    }
+
+    /**
+     * <p>The window belongs to the enforcement, not to the Tuner: the same arrival
+     * rate needs six times the cap at a 60s window, because that is the window the
+     * count is taken over. Nothing arrives, or no usable window, and no cap is needed.
+     */
+    @Test
+    public void theCapTracksTheEnforcementWindow() {
+        assertEquals(800, Tuner.neededSynRateCap(20d, 50, 10));
+        assertEquals(4800, Tuner.neededSynRateCap(20d, 50, 60));
+        assertEquals(0, Tuner.neededSynRateCap(0d, 50, 10));
+        assertEquals(0, Tuner.neededSynRateCap(20d, 50, 0));
+    }
+
+    /**
+     * <p>The refused handshakes count toward the need. A cap sized from accepts alone
+     * is sized from the traffic it already destroyed, which is how one destination
+     * came to be capped at 50 per 10s while 120 a second were arriving.
+     */
+    @Test
+    public void refusedSynsCountTowardTheNeed() {
+        assertEquals(200, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 1d, 200d, 4d, 0d, 10));
     }
 
     /**
@@ -167,36 +190,50 @@ public class TunerSynAcceptTargetsTest {
      */
     @Test
     public void aFillingQueueWithoutARateSamplePicksTheFloorCap() {
-        assertEquals(50, Tuner.inboundSynRateTarget(0, 0, 2000, 50, Double.NaN, 200d, 0d, 0d));
+        assertEquals(50, Tuner.inboundSynRateTarget(0, 0, 2000, 50, Double.NaN,
+                                                    200d, 0d, 0d, 10));
     }
 
     /**
-     * <p>The cap never runs past the band: a router accepting 900 handshakes a
+     * <p>The cap never runs past the band: a destination taking 900 handshakes a
      * second gets the ceiling, not a number that sheds nothing.
      */
     @Test
     public void theCapStopsAtTheCeiling() {
-        assertEquals(2000, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 900d, 4_000d, 0d, 0d));
+        assertEquals(2000, Tuner.inboundSynRateTarget(0, 0, 2000, 50, 900d, 4_000d, 0d, 0d, 10));
     }
 
     /**
      * <p>An empty queue and neither guard having shed anything is a cycle that did
-     * not need the cap, so it eases back one step per cycle until it is off - and
-     * off is reachable, which is what the shipped default is.
+     * not need the cap, so it eases back one step per cycle toward what the arrivals
+     * need - and on to off when nothing is arriving at all, which is the shipped
+     * default.
      */
     @Test
     public void aQuietQueueEasesTheGuardBackOff() {
-        assertEquals(450, Tuner.inboundSynRateTarget(500, 0, 2000, 50, 17.6d, 0d, 0d, 0d));
-        assertEquals(0, Tuner.inboundSynRateTarget(50, 0, 2000, 50, 17.6d, 0d, 0d, 0d));
+        assertEquals(450, Tuner.inboundSynRateTarget(500, 0, 2000, 50, 0.2d, 0d, 0d, 0d, 10));
+        assertEquals(0, Tuner.inboundSynRateTarget(50, 0, 2000, 50, 0d, 0d, 0d, 0d, 10));
     }
 
     /**
-     * <p>A guard that is shedding is earning its keep, so a quiet queue alone does
-     * not wind it down - the two are read together.
+     * <p>A cap that is shedding while below what the arrivals need is too tight, not
+     * earning its keep, and it is raised to the need in one cycle. Measured live: 50
+     * per 10s at one hosted destination shed about 1,000 handshakes in a window with
+     * the accept queue sitting empty. The easing rule used to require the shed count
+     * to be zero, so the cap's own resets were what kept it from ever moving again.
      */
     @Test
-    public void aSheddingGuardIsNotWoundDown() {
-        assertEquals(500, Tuner.inboundSynRateTarget(500, 0, 2000, 50, 17.6d, 0d, 12d, 0d));
+    public void aSheddingCapUnderItsNeedIsRaised() {
+        assertEquals(2000, Tuner.inboundSynRateTarget(50, 0, 2000, 50, 20d, 0d, 100d, 0d, 10));
+    }
+
+    /**
+     * <p>A cap that is shedding and already above what the arrivals need is doing its
+     * job, and an empty queue alone does not wind it down.
+     */
+    @Test
+    public void aSheddingCapOverItsNeedIsLeftAlone() {
+        assertEquals(2000, Tuner.inboundSynRateTarget(2000, 0, 2000, 50, 1d, 0d, 1d, 0d, 10));
     }
 
     /**
@@ -206,6 +243,6 @@ public class TunerSynAcceptTargetsTest {
     @Test
     public void noQueueSampleChangesNothing() {
         assertEquals(500, Tuner.inboundSynRateTarget(500, 0, 2000, 50, 17.6d,
-                                                     Double.NaN, 0d, 0d));
+                                                     Double.NaN, 0d, 0d, 10));
     }
 }
