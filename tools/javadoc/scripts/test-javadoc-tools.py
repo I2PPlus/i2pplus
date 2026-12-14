@@ -625,6 +625,11 @@ def test_missing_classpath_entry():
                           '/tmp/o', 'modern')
     ok('a missing path on the javadoc path is named',
        '/definitely/not/here/i2p.jar' in err.getvalue(), err.getvalue())
+    # The driver re-prints these names in its failure summary, so a run that dies
+    # with "cannot access <class>" says why. The list is the channel.
+    ok('the missing path is recorded for the failure summary',
+       modern.MISSING_PATHS == ['/definitely/not/here/i2p.jar'],
+       str(modern.MISSING_PATHS))
     with tempfile.TemporaryDirectory() as d:
         open(os.path.join(d, 'i2p.jar'), 'w').close()
         err2 = io.StringIO()
@@ -632,6 +637,8 @@ def test_missing_classpath_entry():
             modern.build_args(task, {'core.build.dir': d}, '/tmp/o', 'modern')
         ok('a path that exists produces no warning', err2.getvalue() == '',
            err2.getvalue())
+        ok('the recorded list is cleared by the next call',
+           modern.MISSING_PATHS == [], str(modern.MISSING_PATHS))
 
 
 def test_stock_target_lookup():
@@ -931,6 +938,39 @@ def test_count_diagnostics():
     ok('counter clean log', mod.count_diagnostics('nothing here\n') == (0, 0))
     ok('counter summary line not double-counted',
        mod.count_diagnostics('/x/A.java:1: error: boom\n2 errors\n') == (1, 0))
+
+
+def test_diagnostic_lines():
+    """The lines printed under a diagnostic count match how that count was taken.
+
+    The summary prints "N errors" and then the lines behind it. An echo filter
+    anchored at the start of the line matches none of javadoc's real diagnostics,
+    which are written as ``path:line: error: message``, so the run reported a
+    number with no explanation under it - the exact failure the echo exists to
+    prevent.
+    """
+    spec = importlib.util.spec_from_file_location(
+        'javadoc_fork', os.path.join(HERE, 'javadoc-fork.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    log = ('/repo/apps/jetty/java/src/net/i2p/jetty/I2PRequestLog.java:22: error: '
+           'package org.eclipse.jetty.util does not exist\n'
+           '  class file for org.eclipse.jetty.util.Loader not found\n'
+           '/repo/core/java/src/A.java:399: warning: no comment\n'
+           '2 errors\n')
+    lines = mod.diagnostic_lines(log)
+    ok('a path-prefixed error is echoed',
+       any('I2PRequestLog.java:22' in l for l in lines), str(lines))
+    ok('a path-prefixed warning is echoed',
+       any('A.java:399' in l for l in lines), str(lines))
+    ok('a context line is not echoed',
+       not any('class file for' in l for l in lines), str(lines))
+    ok('the echo holds exactly the counted lines', len(lines) == 2, str(lines))
+    ok('a path-prefixed warning is echoed',
+       any('A.java:399' in l for l in lines), str(lines))
+    ok('a context line is not echoed',
+       not any('class file for' in l for l in lines), str(lines))
+    ok('the summary line is not echoed', len(lines) == 2, str(lines))
 
 
 def test_bundle_js():
@@ -2735,6 +2775,7 @@ def main():
     test_fmt_continuation()
     test_boilerplate_above_doc()
     test_count_diagnostics()
+    test_diagnostic_lines()
     test_minify()
     test_minify_svg()
     test_svgo_vendored()

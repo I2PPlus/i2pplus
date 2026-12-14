@@ -71,13 +71,13 @@ passes are the driver's work and still apply, including over the host generator'
 **What a run costs**, measured on this tree (`--private --minify --console`,
 6,602 files, 157 MiB):
 
-| Phase          | Time  | What it is                                                                 |
-| -------------- | ----- | -------------------------------------------------------------------------- |
-| `Compile`      | 0.0s  | the fork's 163 sources, 1.4s when a source changed and 0 when it did not    |
-| `Generate`     | 6-9s  | the patched javadoc itself, under `-Xms1g -Xmx4g -XX:+UseParallelGC`        |
+| Phase          | Time  | What it is                                                                   |
+| -------------- | ----- | ---------------------------------------------------------------------------- |
+| `Compile`      | 0.0s  | the fork's 163 sources, 1.4s when a source changed and 0 when it did not     |
+| `Generate`     | 6-9s  | the patched javadoc itself, under `-Xms1g -Xmx4g -XX:+UseParallelGC`         |
 | `Pages`        | 2.0s  | one pass over every page: diagrams, external links, console plumbing, minify |
-| `Publish`      | 0.2s  | replacing `dist/javadoc/`, only after the generator succeeded               |
-| `Post-process` | 0.3s  | the script bundle, the asset minify, the palette swap, the watermark        |
+| `Publish`      | 0.2s  | replacing `dist/javadoc/`, only after the generator succeeded                |
+| `Post-process` | 0.3s  | the script bundle, the asset minify, the palette swap, the watermark         |
 
 The page pass is deliberately one walk, not five: the diagram shrink, the
 external-link rewrite, the mark that puts a class on a `pre` holding a single line
@@ -213,18 +213,18 @@ validation gate.
 > | `javadoc-pad-fix.py` | yes | `--fix` |
 > | `javadoc-ctor.py` | no — **writes unless told otherwise** | *(default)*, `--dry` to preview |
 
-| script                          | purpose                                                                                                                      | mode                                                |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `javadoc-scan.py`               | main sweep; the AGENTS.md rule set, doclint output, `--damage` / `--code-check`                                              | report                                              |
-| `javadoc-fmt.py`                | block format: asterisk-column drift, inline openers, `/****`, tag-continuation alignment. Prints `### FORMAT: OK` when clean | report                                              |
-| `javadoc-continuation.py`       | tag-continuation indentation — find misaligned wrapped tags                                                                  | report                                              |
-| `javadoc-align-continuation.py` | re-indent wrapped tag descriptions to their anchor column                                                                    | **fix — writes by default**, `--dry-run` to preview |
-| `javadoc-pad.py`                | asterisk padding: exactly one space after `*` on body lines, none extra before tags                                          | report                                              |
+| script                          | purpose                                                                                                                                                     | mode                                                |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `javadoc-scan.py`               | main sweep; the AGENTS.md rule set, doclint output, `--damage` / `--code-check`                                                                             | report                                              |
+| `javadoc-fmt.py`                | block format: asterisk-column drift, inline openers, `/****`, tag-continuation alignment. Prints `### FORMAT: OK` when clean                                | report                                              |
+| `javadoc-continuation.py`       | tag-continuation indentation — find misaligned wrapped tags                                                                                                 | report                                              |
+| `javadoc-align-continuation.py` | re-indent wrapped tag descriptions to their anchor column                                                                                                   | **fix — writes by default**, `--dry-run` to preview |
+| `javadoc-pad.py`                | asterisk padding: exactly one space after `*` on body lines, none extra before tags                                                                         | report                                              |
 | `javadoc-pad-fix.py`            | the fixer for that finding — collapses a two-spaced block to one space, leaving `<pre>` interiors, aligned tag continuations and bullet continuations alone | **fix** (`--fix`)                                   |
-| `javadoc-tagorder.py`           | tags in signature order, then `@return` / `@throws` / `@since`; prints `TOTAL N block(s)`                                    | **fix** (`--fix`)                                   |
-| `javadoc-split-opener.py`       | split a multi-line `/** Text` opener onto its own line                                                                       | **fix** (`--apply`)                                 |
-| `javadoc-paragraph.py`          | `<p>` paragraph tags: `check` (empty `<p>`, `<p>` inside `<pre>`), `tag` (bare separator → `<p>`), `empty`, `unpre`         | **fix** (`check` is report-only)                    |
-| `javadoc-layout-fix.py`         | opener / closer / star-column drift repair                                                                                   | **fix**                                             |
+| `javadoc-tagorder.py`           | tags in signature order, then `@return` / `@throws` / `@since`; prints `TOTAL N block(s)`                                                                   | **fix** (`--fix`)                                   |
+| `javadoc-split-opener.py`       | split a multi-line `/** Text` opener onto its own line                                                                                                      | **fix** (`--apply`)                                 |
+| `javadoc-paragraph.py`          | `<p>` paragraph tags: `check` (empty `<p>`, `<p>` inside `<pre>`), `tag` (bare separator → `<p>`), `empty`, `unpre`                                         | **fix** (`check` is report-only)                    |
+| `javadoc-layout-fix.py`         | opener / closer / star-column drift repair                                                                                                                  | **fix**                                             |
 
 ```
 python3 tools/javadoc/scripts/javadoc-fmt.py <file>              # must print "### FORMAT: OK"
@@ -266,17 +266,17 @@ earlier token, which reads as a correct wrap being two columns short.
 
 The gate after any bulk javadoc edit. Each answers one question about the diff.
 
-| script                   | question                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `verify-comment-only.py` | is the WHOLE working-tree diff comment-only? the bulk-edit regression gate     |
+| script                   | question                                                                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verify-comment-only.py` | is the WHOLE working-tree diff comment-only? the bulk-edit regression gate                                                                                                                    |
 | `audit-diff.py`          | do the lines the diff **adds** look damaged? 23 checks: star alignment, tabs, long lines, empty/nested/unbalanced inline tags, punctuation artifacts, bare `@param`, stranded blank-line runs |
-| `javadoc-deadlinks.py`   | dead links in generated javadoc: relative targets on disk, external URLs via curl; 403/429 reported as blocked, not dead |
-| `javadoc-codecmp.py`     | did the edit touch any non-comment code? Prints `OK code identical` when clean |
-| `javadoc-codeid.py`      | code identity against a git ref                                                |
-| `javadoc-codestrip.py`   | strip comments / strings / char literals so two revisions can be compared      |
-| `javadoc-loss.py`        | did the pass **drop** words rather than reword them?                           |
-| `javadoc-param-audit.py` | `@param` loss, renames and stale names across a change set                     |
-| `javadoc-gate.py`        | all of the above at once, per category, against a HEAD mirror of the same files |
+| `javadoc-deadlinks.py`   | dead links in generated javadoc: relative targets on disk, external URLs via curl; 403/429 reported as blocked, not dead                                                                      |
+| `javadoc-codecmp.py`     | did the edit touch any non-comment code? Prints `OK code identical` when clean                                                                                                                |
+| `javadoc-codeid.py`      | code identity against a git ref                                                                                                                                                               |
+| `javadoc-codestrip.py`   | strip comments / strings / char literals so two revisions can be compared                                                                                                                     |
+| `javadoc-loss.py`        | did the pass **drop** words rather than reword them?                                                                                                                                          |
+| `javadoc-param-audit.py` | `@param` loss, renames and stale names across a change set                                                                                                                                    |
+| `javadoc-gate.py`        | all of the above at once, per category, against a HEAD mirror of the same files                                                                                                               |
 
 ```
 python3 tools/javadoc/scripts/verify-comment-only.py               # tree vs HEAD: exit 1 on code lines
@@ -327,16 +327,16 @@ and line-length checks, a clean-room `javac` and the module suite.
 
 ## Description quality
 
-| script                   | flags                                                                                              |
-| ------------------------ | -------------------------------------------------------------------------------------------------- |
-| `javadoc-prose.py`       | prose audit per the AGENTS.md rules: first-sentence quality, vacuity, TODO-in-doc, authorship, plus `dup-consec` corruption signatures; `--check` exits 1 on our findings |
+| script                     | flags                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `javadoc-prose.py`         | prose audit per the AGENTS.md rules: first-sentence quality, vacuity, TODO-in-doc, authorship, plus `dup-consec` corruption signatures; `--check` exits 1 on our findings                         |
 | `javadoc-firstsent-fix.py` | **fix**: terminal periods and sentence capitalization in first paragraphs; also splits over-long first sentences at `; ` / em dash. Dry-run by default, `--apply` writes, `--all` sweeps our code |
-| `javadoc-reflink-fix.py` | **fix**: wrap bare `Foo.bar()` refs and config property keys (`udp.sendConfirmTime`) in `{@link}` / `{@code}`. Dry-run by default, `--apply` writes, `--all` sweeps our code |
-| `javadoc-boilerplate.py` | `param-echo`, `return-placeholder`, `short-tag`, `short-main-desc`, `vague-*`, `comment-above-doc` |
-| `javadoc-copypaste.py`   | descriptions copied across mismatched members                                                      |
-| `javadoc-spell.py`       | spelling in javadoc prose only — identifiers are left alone                                        |
-| `javadoc-deadcode.py`    | commented-out **code**, classified as test vs dead                                                 |
-| `javadoc-verify.py`      | broader validation across the checks above                                                         |
+| `javadoc-reflink-fix.py`   | **fix**: wrap bare `Foo.bar()` refs and config property keys (`udp.sendConfirmTime`) in `{@link}` / `{@code}`. Dry-run by default, `--apply` writes, `--all` sweeps our code                      |
+| `javadoc-boilerplate.py`   | `param-echo`, `return-placeholder`, `short-tag`, `short-main-desc`, `vague-*`, `comment-above-doc`                                                                                                |
+| `javadoc-copypaste.py`     | descriptions copied across mismatched members                                                                                                                                                     |
+| `javadoc-spell.py`         | spelling in javadoc prose only — identifiers are left alone                                                                                                                                       |
+| `javadoc-deadcode.py`      | commented-out **code**, classified as test vs dead                                                                                                                                                |
+| `javadoc-verify.py`        | broader validation across the checks above                                                                                                                                                        |
 
 ```
 python3 tools/javadoc/scripts/javadoc-prose.py                     # summary counts + samples
@@ -373,11 +373,11 @@ benchmark, a test source root, a patch staging dir — is not counted as a gap.
 
 | kind            | meaning                                                                                        |
 | --------------- | ---------------------------------------------------------------------------------------------- |
-| `missing`       | no `package.html` and no `package-info.java`                                                    |
-| `empty`         | a `package.html` with no prose, under `--min-chars` (default 10)                                |
-| `no-title`      | a `package.html` without the `<title>` the house format carries                                 |
-| `both`          | both files present: javadoc reads the `package-info` and ignores the html, so one is stale      |
-| `pkginfo-empty` | a `package-info.java` with no description above the declaration                                 |
+| `missing`       | no `package.html` and no `package-info.java`                                                   |
+| `empty`         | a `package.html` with no prose, under `--min-chars` (default 10)                               |
+| `no-title`      | a `package.html` without the `<title>` the house format carries                                |
+| `both`          | both files present: javadoc reads the `package-info` and ignores the html, so one is stale     |
+| `pkginfo-empty` | a `package-info.java` with no description above the declaration                                |
 
 ```
 python3 tools/javadoc/scripts/javadoc-pkgs.py --all                   # the javadoc sourcepath
@@ -453,10 +453,10 @@ in the `:root` wiring block, as a `var()` reference — so adding a theme means
 writing one palette block and never touching the wiring again. This tool enforces
 that shape:
 
-| command | what it does |
-| --- | --- |
+| command    | what it does                                                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `contract` | rewrites the built-in theme blocks into that form, allocating a primitive for each colour the wiring layer used to hold as a literal. A pure refactor: the resolved value of every property is unchanged, which the caller verifies by rendering |
-| `sync` | regenerates the `:root:not([data-theme])` block — the palette a browser with scripting off gets — from the dark block, so the two cannot drift |
+| `sync`     | regenerates the `:root:not([data-theme])` block — the palette a browser with scripting off gets — from the dark block, so the two cannot drift                                                                                                   |
 
 ```
 python3 tools/javadoc/scripts/javadoc-palette.py contract          # dry run
@@ -562,18 +562,18 @@ The checker measures the rest: text width is estimated from the CSS metrics (mon
 ≈ 7.5; body 11px semibold ≈ 7.3) and tested against the boxes, the connectors and
 the arrow heads.
 
-| Finding | What it catches |
-| --- | --- |
-| `viewbox-width` | a figure at a different scale from its neighbours |
-| `min-width` | a figure whose inline `min-width` is not its viewBox width |
-| `label-off-connector` | a label shoved aside instead of centred on its connector |
-| `label-hits-arrowhead` | a label printed over a head — the connector is shorter than the label needs |
-| `label-hits-box` / `text-hits-box` | text drawn over a box it does not belong to |
-| `text-outside-box` / `text-overflows-box` | a name or sub wider than the box it sits in |
-| `text-hits-text` / `box-hits-box` | two elements on top of each other |
-| `connector-crosses-box` | a line drawn across a component it does not join |
-| `text-overflow` | ink at the edge of the drawing |
-| `accent-count` | more than two shaded boxes, so the shading stops meaning anything |
+| Finding                                   | What it catches                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `viewbox-width`                           | a figure at a different scale from its neighbours                           |
+| `min-width`                               | a figure whose inline `min-width` is not its viewBox width                  |
+| `label-off-connector`                     | a label shoved aside instead of centred on its connector                    |
+| `label-hits-arrowhead`                    | a label printed over a head — the connector is shorter than the label needs |
+| `label-hits-box` / `text-hits-box`        | text drawn over a box it does not belong to                                 |
+| `text-outside-box` / `text-overflows-box` | a name or sub wider than the box it sits in                                 |
+| `text-hits-text` / `box-hits-box`         | two elements on top of each other                                           |
+| `connector-crosses-box`                   | a line drawn across a component it does not join                            |
+| `text-overflow`                           | ink at the edge of the drawing                                              |
+| `accent-count`                            | more than two shaded boxes, so the shading stops meaning anything           |
 
 An arrow head is 9 user units long on the house stroke (markerWidth 6 × stroke
 1.5, `refX` 8 of 10), 4.5 wide at its base, so a label may sit between two heads

@@ -646,6 +646,19 @@ def count_diagnostics(log):
     return len(_LOG_ERRORS.findall(log)), len(_LOG_WARNINGS.findall(log))
 
 
+def diagnostic_lines(log):
+    """The log lines behind those counts, in order.
+
+    The same two patterns as count_diagnostics, and they have to stay the same:
+    the summary prints a count and then these lines, so a filter that disagrees
+    with the counter prints a number with nothing under it. javadoc writes a
+    diagnostic as ``path:line: error: message``, so an anchored filter matches
+    almost none of them - the count is right and the explanation is missing.
+    """
+    return [line for line in log.splitlines()
+            if _LOG_ERRORS.search(line) or _LOG_WARNINGS.search(line)]
+
+
 def copy_favicon(out_dir, quiet=False):
     """Copy the favicons, as the Ant javadoc target does for the light one.
 
@@ -2451,14 +2464,29 @@ def main():
               % (BULLET, "the host javadoc" if stock else "the forked generator",
                  returncode, errors, warnings))
         print("%sOutput dir: %s (dist left untouched)" % (BULLET, out_dir))
+        # The most common cause of a whole-tree failure is not in the tree: the
+        # arguments come from build.xml, whose classpath names the built jars, so a
+        # cleaned build root fails in an unrelated source file with "cannot access"
+        # or "package ... does not exist". Name the holes and the fix.
+        missing = getattr(config, "MISSING_PATHS", [])
+        if missing:
+            print("%sCause: %d javadoc path %s missing - the classpath comes from "
+                  "build.xml and points at the built jars"
+                  % (BULLET, len(missing),
+                     "entry is" if len(missing) == 1 else "entries are"))
+            for entry in missing[:6]:
+                print("    %s" % entry)
+            if len(missing) > 6:
+                print("    ... and %d more" % (len(missing) - 6))
+            print("    Build the tree first: `ant jar` (or `ant buildCore` for a "
+                  "core-only failure).")
     vprint("%sLog: %s" % (BULLET, log_path))
 
     # Diagnostics are never hidden: a non-zero count prints the lines behind it,
     # so a bare number is always actionable.
     if warnings or errors:
-        for line in log.splitlines():
-            if "warning:" in line or line.startswith("error:"):
-                print("    " + line)
+        for line in diagnostic_lines(log):
+            print("    " + line)
 
     # Exit 3 says the host javadoc was already the second attempt, so a build
     # system that answers a non-zero exit by running it again would repeat a

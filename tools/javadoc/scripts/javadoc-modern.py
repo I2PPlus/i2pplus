@@ -45,6 +45,13 @@ import xml.dom.minidom
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 BUILD_XML = os.path.join(REPO, "build.xml")
 
+# Every sourcepath/classpath entry build_args found missing, filled in by each
+# build_args() call and empty otherwise. A module list rather than a return value
+# because the argument list is what callers want, and javadoc-fork.py reuses that
+# list verbatim for its fallback run. The driver reads it to explain a failed run:
+# a classpath hole shows up as "cannot access <class>" in an unrelated source file.
+MISSING_PATHS = []
+
 # Consolidated stylesheet: the JDK 27 stylesheet with the I2P theme merged in, so
 # only one sheet is linked instead of the JDK default plus an override.
 SHEET = "tools/javadoc/assets/css/javadoc.css"
@@ -348,11 +355,18 @@ def build_args(task, props, out_dir, mode, access=None, all_packages=False):
     # in some source file that looks nothing like a classpath problem. The usual
     # cause is a cleaned build dir: build.xml points at ${core.java.build.dir},
     # so `ant clean` alone breaks the documentation build.
-    for entry in sourcepath + classpath:
-        if not os.path.exists(entry):
-            sys.stderr.write(
-                "warning: %s is on the javadoc path but does not exist - build "
-                "it first, or its classes will not resolve\n" % entry)
+    #
+    # The names are also recorded in MISSING_PATHS for the caller's use: the fork
+    # driver prints them again in its failure summary, where the reader has only a
+    # count of errors and no reason.
+    missing = [entry for entry in sourcepath + classpath
+               if not os.path.exists(entry)]
+    del MISSING_PATHS[:]
+    MISSING_PATHS.extend(missing)
+    for entry in missing:
+        sys.stderr.write(
+            "warning: %s is on the javadoc path but does not exist - build "
+            "it first, or its classes will not resolve\n" % entry)
 
     for link in task.getElementsByTagName("link"):
         href = expand(link.getAttribute("href"), props)
