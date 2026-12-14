@@ -891,7 +891,7 @@ public class HostChecker {
     public PingResult testDestination(String hostname) {
         if (isHostBlacklisted(hostname)) {
             if (_log.shouldInfo()) {
-                _log.info("Skipping blacklisted host in testDestination: " + hostname);
+                _log.info("Skipping blacklisted host -> Not pinged * Host: " + hostname);
             }
             return createPingResult(false, System.currentTimeMillis(), -1, hostname);
         }
