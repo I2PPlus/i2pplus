@@ -1602,6 +1602,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // rather than waiting out the 15s slow cycle.
         addFastParam(initialWindowSize);
         _params.add(new StreamingReceiveWorkersParam());
+        // The accept path's three knobs. None of them was reachable from the
+        // tuning page before: the queue cap and the worker pool had override hooks
+        // nothing wrote, so only router.config governed them in a running router,
+        // and the per-destination SYN guard had no hook at all and had never shed
+        // a single SYN.
+        _params.add(new SynQueueSizeParam());
+        _params.add(new AcceptWorkersParam());
+        _params.add(new InboundSynRateParam());
         _params.add(new MaxRetransmissionsParam());
         _params.add(new MaxResendDelayParam());
         _params.add(new MaxRTOParam());
@@ -5982,12 +5990,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         bindReflectorTargets("net.i2p.client.streaming.impl.I2PSocketManagerFull",
                              "getDefaultInactivityTimeout", "getDefaultInitialAckDelay",
                              "getDefaultPassiveFlushDelay", "getInitialRTO", "getInitialWindowSize",
-                             "getMaxInboundBuffer", "getMaxMaxConcurrentStreams",
-                             "getMaxStreamsOverride",
+                             "getInboundSynRateCap", "getMaxInboundBuffer", "getMaxMaxConcurrentStreams",
+                             "getMaxStreamsOverride", "getMaxSYNQueueSize",
                              "getReceiveWorkerThreads", "resizeReceiveWorkers",
+                             "getAcceptWorkerThreads",
                              "setDefaultInactivityTimeout", "setDefaultInitialAckDelay",
                              "setDefaultPassiveFlushDelay", "setInitialRTO", "setInitialWindowSize",
-                             "setMaxInboundBuffer", "setMaxStreamsOverride");
+                             "setInboundSynRateCap", "setMaxInboundBuffer", "setMaxStreamsOverride",
+                             "setMaxSYNQueueSize", "setAcceptWorkerThreads");
 
         bindReflectorTargets("net.i2p.client.streaming.impl.ConnectionOptions",
                              "getDefaultCongestionAvoidanceGrowthRateFactorStatic",
@@ -8077,6 +8087,328 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             return computeReceiveWorkers(current, _min, _max, observed, queueDepth, rtxRatio, jobLag);
         }
+    }
+
+    /**
+     * <p>Tunes the accept-queue depth, {@code i2p.streaming.maxQueueSize}.
+     * <p>Grows while the queue is running near its cap or SYNs are expiring
+     * un-accepted - either way the queue, not the network, is what refused the
+     * handshake - and eases back toward the shipped default once the queue drains
+     * and handshakes stop expiring. Applied live: {@code ConnectionHandler} re-reads
+     * the cap for every SYN, so a change lands on the next inbound packet.
+     * <p>Primary signal: {@code stream.con.synQueueDepth}. Cross-refs:
+     * {@code stream.con.synExpireRate}, {@code stream.con.synResidenceMs}.
+     *
+     * @since 0.9.72+
+     */
+    private class SynQueueSizeParam extends BaseParam {
+
+        /** <p>Creates the parameter that sizes the SYN accept queue. */
+        SynQueueSizeParam() {
+            super("i2p.streaming.maxQueueSize", "SYN accept queue size",
+                  SUB_STREAMING,
+                  // 256 is the smallest queue worth tuning: below it a router with
+                  // several hosted destinations sheds handshakes on any burst. The
+                  // ceiling is the deque's own capacity, past which a bigger number
+                  // changes nothing.
+                  256, 16384, 256,
+                  "stream.con.synQueueDepth", _context, null, 4096);
+        }
+
+        /** <p>Apply the cap as the streaming override; 0 would mean "use config". */
+        protected void applyValue(int value) {
+            StreamingReflector.invokeSetInt("setMaxSYNQueueSize", value);
+        }
+
+        /** <p>Current cap: the override if one is set, else the config default. */
+        protected int getRuntimeValue() {
+            int v = StreamingReflector.invokeGetInt("getMaxSYNQueueSize");
+            if (v > 0) return v;
+            int cfg = _context.getProperty("i2p.streaming.maxQueueSize", 0);
+            return cfg > 0 ? cfg : 4096;
+        }
+
+        /** <p>Observed stat: mean queue depth over the sample window. */
+        protected double getObservedStat(RouterContext ctx) {
+            return getAdditionalStat(_context, _statName);
+        }
+
+        /** <p>Grow on a near-full queue or expiring SYNs, ease back when both clear. */
+        protected int computeTarget(double observed) {
+            double expirePct = getAdditionalStat(_context, "stream.con.synExpireRate");
+            double residenceMs = getAdditionalStat(_context, "stream.con.synResidenceMs");
+            return synQueueSizeTarget(getRuntimeValue(), _min, _max, observed, expirePct, residenceMs);
+        }
+    }
+
+    /**
+     * <p>Queue depth, as a fraction of the cap, at which the queue itself is the
+     * thing refusing handshakes.
+     *
+     * @since 0.9.72+
+     */
+    static final double SYN_QUEUE_FILL_RATIO = 0.75d;
+
+    /**
+     * <p>Percent of queued SYNs expiring un-accepted at which the accept queue is
+     * held too short, whatever its depth says.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_EXPIRE_PRESSURE_PCT = 10;
+
+    /**
+     * <p>Pure accept-queue decision, the counterpart of {@code
+     * ConnectionHandler.effectiveQueueLimit} on the tuning side.
+     * <p>Depth alone cannot tell a queue that is full from a queue that is full
+     * *and* losing handshakes, and an expiry is the event either way: 203,050 SYNs
+     * were refused as "queue full" in 12.7 hours on one router while the expire
+     * rate reached 29%. Growth doubles toward the ceiling; the way back is one
+     * halving per cycle down to the shipped default, never below it, so a router
+     * that has stopped flooding is not left holding a queue it no longer needs.
+     *
+     * @param current the cap being re-evaluated, in SYNs
+     * @param min hard lower clamp, in SYNs
+     * @param max hard upper clamp, in SYNs
+     * @param depth mean queue depth over the window, NaN for no observation
+     * @param expirePct percent of queued SYNs that expired, NaN for no sample
+     * @param residenceMs mean time an accepted SYN spent queued, NaN for none
+     * @return the cap to move to, clamped to {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int synQueueSizeTarget(int current, int min, int max, double depth,
+                                  double expirePct, double residenceMs) {
+        if (Double.isNaN(depth) && Double.isNaN(expirePct))
+            return current;
+        boolean nearFull = !Double.isNaN(depth) && depth >= current * SYN_QUEUE_FILL_RATIO;
+        boolean expiring = !Double.isNaN(expirePct) && expirePct >= SYN_EXPIRE_PRESSURE_PCT;
+        if (nearFull || expiring)
+            return Math.min(max, Math.max(current + 1, current * 2));
+        boolean idle = !Double.isNaN(depth) && depth <= current / 4 &&
+                       (Double.isNaN(expirePct) || expirePct <= 2) &&
+                       (Double.isNaN(residenceMs) || residenceMs < 250);
+        if (idle && current > 4096)
+            return Math.max(4096, current / 2);
+        return Math.max(min, Math.min(max, current));
+    }
+
+    /**
+     * <p>Tunes the accept worker pool, {@code i2p.streaming.acceptWorkerThreads}.
+     * <p>The queue is only as deep as the drain is slow, so this is the knob that
+     * answers a deep queue without enlarging it. Grows while accepted SYNs are
+     * sitting in the queue for seconds, shrinks when the queue is empty and the
+     * residence sample is near zero. The SYN reaper raises a running pool to this
+     * count within one sweep, so a raise lands without waiting for the next
+     * listener.
+     * <p>Primary signal: {@code stream.con.synResidenceMs}. Cross-refs:
+     * {@code stream.con.synQueueDepth}, {@code stream.con.acceptWorkers}.
+     *
+     * @since 0.9.72+
+     */
+    private class AcceptWorkersParam extends BaseParam {
+
+        /** <p>Creates the parameter that sizes the SYN accept worker pool. */
+        AcceptWorkersParam() {
+            super("i2p.streaming.acceptWorkerThreads", "Accept worker threads",
+                  SUB_STREAMING,
+                  // 2 keeps one accept path plus one drainer; 16 is the ceiling the
+                  // streaming scale-up rule honours.
+                  2, 16, 1,
+                  "stream.con.synResidenceMs", _context, null, 4);
+        }
+
+        /** <p>Apply the count as the streaming accept-worker override. */
+        protected void applyValue(int value) {
+            StreamingReflector.invokeSetInt("setAcceptWorkerThreads", value);
+        }
+
+        /** <p>Current count: the override if one is set, else the config default. */
+        protected int getRuntimeValue() {
+            int v = StreamingReflector.invokeGetInt("getAcceptWorkerThreads");
+            if (v > 0) return v;
+            int cfg = _context.getProperty("i2p.streaming.acceptWorkerThreads", 0);
+            return cfg > 0 ? cfg : 4;
+        }
+
+        /** <p>Observed stat: mean queue residence in ms over the sample window. */
+        protected double getObservedStat(RouterContext ctx) {
+            return getAdditionalStat(_context, _statName);
+        }
+
+        /** <p>One worker per cycle, up or down, on residence and depth together. */
+        protected int computeTarget(double observed) {
+            double depth = getAdditionalStat(_context, "stream.con.synQueueDepth");
+            return acceptWorkersTarget(getRuntimeValue(), _min, _max, observed, depth);
+        }
+    }
+
+    /**
+     * <p>Queue residence at which the accept path, not the network, is holding the
+     * handshake: a SYN that waited a second in our queue before a worker picked it
+     * up was never delayed by the tunnel.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_RESIDENCE_SLOW_MS = 1000;
+
+    /**
+     * <p>Queue residence under which an accept worker is doing nothing worth a
+     * thread: the queue is empty and the last accepted SYN was picked up at once.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_RESIDENCE_IDLE_MS = 50;
+
+    /**
+     * <p>Pure accept-worker pool decision.
+     * <p>Depth and residence are read together on purpose. A deep queue with a
+     * near-zero residence is a queue being drained faster than it fills, and adding
+     * a thread to it changes nothing; a shallow queue with a multi-second residence
+     * is one worker behind. Measured on a live router: one hosted destination ran
+     * with no accept worker at all, its queue climbed from 47 to 1,039, and 887
+     * handshakes were reset before the pressure rule added one.
+     *
+     * @param current workers running now
+     * @param min hard lower clamp
+     * @param max hard upper clamp, the streaming ceiling
+     * @param residenceMs mean queue residence, NaN for no observation
+     * @param depth mean queue depth, NaN for no observation
+     * @return the worker count to move to, clamped to {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int acceptWorkersTarget(int current, int min, int max, double residenceMs, double depth) {
+        if (Double.isNaN(residenceMs))
+            return current;
+        boolean slow = residenceMs >= SYN_RESIDENCE_SLOW_MS ||
+                       (!Double.isNaN(depth) && depth >= 8 && residenceMs >= 250);
+        if (slow)
+            return Math.min(max, current + 1);
+        boolean idle = residenceMs <= SYN_RESIDENCE_IDLE_MS &&
+                       (Double.isNaN(depth) || depth <= 0);
+        if (idle)
+            return Math.max(min, current - 1);
+        return Math.max(min, Math.min(max, current));
+    }
+
+    /**
+     * <p>Tunes the inbound SYN rate cap,
+     * {@code i2p.streaming.maxInboundSynRate}.
+     * <p>A hosted destination has one accept queue and one accept pool, shared by
+     * every peer connecting to it, so with the cap off a burst of handshakes of any
+     * origin fills that queue and resets handshakes: 203,050 resets in 12.7 hours
+     * on one router, all of them by the queue cap, while the rate cap had never
+     * shed one. This turns the cap on when the queue is
+     * filling, at a multiple of the handshake rate this router is actually
+     * accepting, and turns it back off when the queue stops filling.
+     * <p>Primary signal: {@code stream.connectionReceived}. Cross-refs:
+     * {@code stream.con.synQueueDepth}, {@code stream.inboundSynShed},
+     * {@code stream.synBurstShed}, {@code stream.synDupDropped}.
+     *
+     * @since 0.9.72+
+     */
+    private class InboundSynRateParam extends BaseParam {
+
+        /** <p>Creates the parameter that caps inbound SYNs per destination. */
+        InboundSynRateParam() {
+            super("i2p.streaming.maxInboundSynRate", "Inbound SYN rate cap",
+                  SUB_STREAMING,
+                  // 0 means "guard off", the shipped default; the band tops out at
+                  // 2,000 SYNs per window, far past any destination measured here.
+                  0, 2000, 50,
+                  "stream.connectionReceived", _context, null, 0);
+        }
+
+        /** <p>Apply the cap as the streaming override; 0 falls back to config. */
+        protected void applyValue(int value) {
+            StreamingReflector.invokeSetInt("setInboundSynRateCap", value);
+        }
+
+        /** <p>Current cap: the override if one is set, else the config default. */
+        protected int getRuntimeValue() {
+            int v = StreamingReflector.invokeGetInt("getInboundSynRateCap");
+            if (v > 0) return v;
+            int cfg = _context.getProperty("i2p.streaming.maxInboundSynRate", 0);
+            return cfg > 0 ? cfg : 0;
+        }
+
+        /** <p>Observed stat: handshakes accepted per 60s window. */
+        protected double getObservedStat(RouterContext ctx) {
+            return getAdditionalEventCount(_context, _statName);
+        }
+
+        /** <p>Enable on a filling queue, at headroom over the accepted SYN rate. */
+        protected int computeTarget(double observed) {
+            double depth = getAdditionalStat(_context, "stream.con.synQueueDepth");
+            double shed = getAdditionalEventCount(_context, "stream.inboundSynShed");
+            double burstShed = getAdditionalEventCount(_context, "stream.synBurstShed");
+            return inboundSynRateTarget(getRuntimeValue(), _min, _max, _step,
+                                        observed / 60d, depth, shed, burstShed);
+        }
+    }
+
+    /**
+     * <p>Accept-queue depth at which the shared queue counts as filling, and the
+     * per-destination guard is worth turning on.
+     * <p>Below this the queue is absorbing everything offered and the guard would
+     * only be adding resets of its own.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_QUEUE_FILLING_SYNS = 64;
+
+    /**
+     * <p>How far above the handshake rate this router is actually accepting the
+     * per-destination cap is set. A flood is one peer; the headroom is what keeps
+     * a busy but legitimate destination from being capped by its own traffic.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_RATE_HEADROOM = 4;
+
+    /**
+     * <p>Smallest cap worth turning on, in SYNs per window. Below it a normal
+     * burst of handshakes from a legitimate destination starts getting resets.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_RATE_MIN_CAP = 50;
+
+    /**
+     * <p>Pure per-destination SYN rate cap decision.
+     * <p>Off until the shared accept queue is filling, then set to
+     * {@link #SYN_RATE_HEADROOM} times the handshake rate this router is accepting,
+     * rounded up to the step and floored at {@link #SYN_RATE_MIN_CAP}. Eases back
+     * toward off, one step per cycle, when the queue is empty and neither guard has
+     * shed anything - the guard earns its keep by shedding, and a cycle in which it
+     * shed nothing while nothing queued is a cycle that does not need it.
+     *
+     * @param current the cap in force, 0 for off
+     * @param min hard lower clamp (0 keeps "off" reachable)
+     * @param max hard upper clamp
+     * @param step per-cycle adjustment and the rounding grid for a new cap
+     * @param synPerSec handshakes accepted per second, NaN for no traffic
+     * @param depth mean accept-queue depth, NaN for no observation
+     * @param shed events the shared queue cap reset, over the window
+     * @param burstShed events the per-destination guard shed, over the window
+     * @return the cap to move to, clamped to {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int inboundSynRateTarget(int current, int min, int max, int step, double synPerSec,
+                                    double depth, double shed, double burstShed) {
+        if (Double.isNaN(depth))
+            return current;
+        if (depth >= SYN_QUEUE_FILLING_SYNS) {
+            if (Double.isNaN(synPerSec) || synPerSec <= 0)
+                return Math.max(current, Math.min(max, SYN_RATE_MIN_CAP));
+            int want = (int) Math.ceil(synPerSec * SYN_RATE_HEADROOM);
+            if (step > 0)
+                want = ((want + step - 1) / step) * step;
+            want = Math.max(SYN_RATE_MIN_CAP, want);
+            return Math.max(min, Math.min(max, Math.max(current, want)));
+        }
+        if (current > 0 && depth <= 0 && shed <= 0 && burstShed <= 0)
+            return Math.max(min, current - Math.max(1, step));
+        return Math.max(min, Math.min(max, current));
     }
 
     /**
