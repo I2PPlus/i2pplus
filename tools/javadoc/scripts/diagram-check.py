@@ -9,12 +9,14 @@ viewBox is scaled up by half again and every label in it lands on top of the
 arrowhead it was meant to sit between, while the same 10px label in a 940-unit
 figure stays in its gap.
 
-This measures both without a browser. Text width is estimated from the CSS
-metrics (mono 10px is 6.0 px per character, plus 0.4 px of letter-spacing for a
-label; body 13px semibold is 7.5; body 11px semibold with 0.08em spacing is
-7.3), which is accurate enough to catch a collision and not accurate enough to
-certify a fit - a clean report is not a review, and diagram-render.py is still
-what shows the figure.
+This measures both without a browser, plus a third failure mode that is a frame
+problem rather than a content problem: a figure whose ink sits 24 units from the
+left edge and 76 from the right was drawn against one side, and the reader sees
+the gap. Text width is estimated from the CSS metrics (mono 10px is 6.0 px per
+character, plus 0.4 px of letter-spacing for a label; body 13px semibold is 7.5;
+body 11px semibold with 0.08em spacing is 7.3), which is accurate enough to catch
+a collision and not accurate enough to certify a fit - a clean report is not a
+review, and diagram-render.py is still what shows the figure.
 
 Usage:
   tools/javadoc/scripts/diagram-check.py FILE...
@@ -53,6 +55,15 @@ HEAD_HALF = 4.5
 
 BOX_CLASSES = ("dgm-node", "dgm-store", "dgm-focal")
 TEXT_CLASSES = tuple(_ADVANCE)
+
+# Edge clearance, in user units. The horizontal pair is a centre test: a figure
+# whose left margin is 24 and whose right margin is 76 was drawn against the
+# left edge and the reader sees the gap on the right, which reads as a mistake
+# in the drawing rather than a choice.
+_MINMARGIN = 12
+_MAXLOPSIDE = 16
+_MINTOP = 8
+_MINBOTTOM = 8
 
 
 def _text_box(node):
@@ -207,6 +218,37 @@ def check(svg, width=940):
     walk(root, False)
     if accent > 2:
         out.append("accent-count: %d shaded boxes, at most 2 carry meaning" % accent)
+
+    # Everything the reader sees, as one rectangle: boxes, text ink, connector
+    # legs, and the arrow heads that reach past a line's end. <defs> and marker
+    # geometry are excluded by walk(), which only follows connectors.
+    ink = [(b[1], b[2], b[3], b[4]) for b in boxes]
+    ink += [(t[2], t[3], t[4], t[5]) for t in texts]
+    ink += [(min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)) for ax, ay, bx, by in segments]
+    ink += [(tipx - HEAD_FWD, tipy - HEAD_HALF, tipx + HEAD_FWD, tipy + HEAD_HALF)
+            if dirx else
+            (tipx - HEAD_HALF, tipy - HEAD_FWD, tipx + HEAD_HALF, tipy + HEAD_FWD)
+            for tipx, tipy, dirx, diry in heads]
+    if ink:
+        left = min(i[0] for i in ink)
+        top = min(i[1] for i in ink)
+        right = max(i[2] for i in ink)
+        bottom = max(i[3] for i in ink)
+        # A figure is centred by eye, not measured against a template, so the
+        # rule is only that the drawing is not pushed to one side: both edges
+        # keep some clearance, and the two horizontal margins stay near equal.
+        if left < _MINMARGIN or right > vb_w - _MINMARGIN:
+            out.append("edge-margin: ink runs to x=%d..%d in a %d-wide drawing - "
+                       "each side needs %d units of clearance"
+                       % (left, right, vb_w, _MINMARGIN))
+        if abs((vb_w - right) - left) > _MAXLOPSIDE:
+            out.append("lopsided: left margin %d, right margin %d - the figure is "
+                       "drawn off to one side, off by %d units"
+                       % (left, vb_w - right, abs((vb_w - right) - left)))
+        if top < _MINTOP or bottom > vb_h - _MINBOTTOM:
+            out.append("edge-margin: ink runs to y=%d..%d in a %d-tall drawing - "
+                       "%d above and %d below are needed"
+                       % (top, bottom, vb_h, _MINTOP, _MINBOTTOM))
 
     for role, text, x1, y1, x2, y2 in texts:
         label = "%s %r" % (role, text)

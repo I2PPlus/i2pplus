@@ -547,15 +547,15 @@ def test_diagram_geometry():
                 '<path class="dgm-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>'
                 + body + '</svg>') % (width, minw or width)
 
-    boxes = ('<rect class="dgm-node" x="24" y="36" width="200" height="44" rx="6"/>'
-             '<text class="dgm-name" x="124" y="54" text-anchor="middle">Left stage</text>'
-             '<text class="dgm-sub" x="124" y="70" text-anchor="middle">LeftClass</text>'
-             '<rect class="dgm-node" x="324" y="36" width="200" height="44" rx="6"/>'
-             '<text class="dgm-name" x="424" y="54" text-anchor="middle">Right stage</text>'
-             '<text class="dgm-sub" x="424" y="70" text-anchor="middle">RightClass</text>')
-    clean = (boxes + '<g class="dgm-arrow"><line x1="224" y1="58" x2="324" y2="58" '
+    boxes = ('<rect class="dgm-node" x="24" y="36" width="380" height="44" rx="6"/>'
+             '<text class="dgm-name" x="214" y="54" text-anchor="middle">Left stage</text>'
+             '<text class="dgm-sub" x="214" y="70" text-anchor="middle">LeftClass</text>'
+             '<rect class="dgm-node" x="536" y="36" width="380" height="44" rx="6"/>'
+             '<text class="dgm-name" x="726" y="54" text-anchor="middle">Right stage</text>'
+             '<text class="dgm-sub" x="726" y="70" text-anchor="middle">RightClass</text>')
+    clean = (boxes + '<g class="dgm-arrow"><line x1="404" y1="58" x2="536" y2="58" '
              'marker-end="url(#h)"/></g>'
-             '<text class="dgm-label" x="274" y="62" text-anchor="middle">BITS</text>')
+             '<text class="dgm-label" x="470" y="62" text-anchor="middle">BITS</text>')
 
     ok('a well-spaced figure reports nothing', mod.check(fig(940, clean)) == [],
        str(mod.check(fig(940, clean))))
@@ -569,40 +569,57 @@ def test_diagram_geometry():
        any(f.startswith('min-width: 600') for f in mod.check(fig(940, clean, 600))),
        str(mod.check(fig(940, clean, 600))))
 
-    short = (boxes + '<g class="dgm-arrow"><line x1="224" y1="58" x2="258" y2="58" '
+    short = (boxes + '<g class="dgm-arrow"><line x1="404" y1="58" x2="438" y2="58" '
              'marker-end="url(#h)"/></g>'
-             '<text class="dgm-label" x="241" y="62" text-anchor="middle">BITS</text>')
+             '<text class="dgm-label" x="421" y="62" text-anchor="middle">BITS</text>')
     ok('a label that runs into the arrow head is named',
        any(f.startswith('label-hits-arrowhead') for f in mod.check(fig(940, short))),
        str(mod.check(fig(940, short))))
 
-    off = (boxes + '<g class="dgm-arrow"><line x1="224" y1="58" x2="324" y2="58" '
+    off = (boxes + '<g class="dgm-arrow"><line x1="404" y1="58" x2="536" y2="58" '
            'marker-end="url(#h)"/></g>'
-           '<text class="dgm-label" x="300" y="62" text-anchor="middle">BITS</text>')
+           '<text class="dgm-label" x="512" y="62" text-anchor="middle">BITS</text>')
     ok('a label shoved off the middle of its connector is named',
        any(f.startswith('label-off-connector') for f in mod.check(fig(940, off))),
        str(mod.check(fig(940, off))))
 
-    wide = clean.replace('>LeftClass<', '>LeftClass * AnotherClassName * YetMore<')
+    wide = clean.replace('>RightClass<',
+                         '>RightClass * AnotherClassName * YetMoreStillAndMoreAgainAndYetMore<')
     ok('a sub wider than the box it sits in is named',
        any(f.startswith('text-overflows-box') for f in mod.check(fig(940, wide))),
        str(mod.check(fig(940, wide))))
 
-    crossing = (boxes + '<g class="dgm-arrow"><line x1="100" y1="58" x2="400" y2="58" '
+    crossing = (boxes + '<g class="dgm-arrow"><line x1="100" y1="58" x2="700" y2="58" '
                 'marker-end="url(#h)"/></g>')
     ok('a connector drawn across a box it does not join is named',
        any(f.startswith('connector-crosses-box') for f in mod.check(fig(940, crossing))),
        str(mod.check(fig(940, crossing))))
 
-    overlap = clean.replace('x="324" y="36"', 'x="200" y="36"')
+    overlap = clean.replace('x="536" y="36"', 'x="300" y="36"')
     ok('two boxes drawn on top of each other are named',
        any(f.startswith('box-hits-box') for f in mod.check(fig(940, overlap))),
        str(mod.check(fig(940, overlap))))
 
-    edge = clean.replace('x="274" y="62"', 'x="930" y="62"')
+    edge = clean.replace('x="470" y="62"', 'x="930" y="62"')
     ok('ink at the edge of the drawing is named',
        any(f.startswith('text-overflow') for f in mod.check(fig(940, edge))),
        str(mod.check(fig(940, edge))))
+
+    # The frame: a figure drawn against the left edge leaves a gap on the right
+    # that reads as a mistake, and one drawn past the edge has its ink clipped.
+    lopsided = (clean.replace('x="536"', 'x="500"').replace('x="726"', 'x="690"')
+                .replace('x2="536"', 'x2="500"').replace('x="470"', 'x="452"'))
+    ok('a figure drawn off to one side of its own drawing is named',
+       any(f.startswith('lopsided') for f in mod.check(fig(940, lopsided))),
+       str(mod.check(fig(940, lopsided))))
+    ok('a centred figure is not called lopsided',
+       not any(f.startswith('lopsided') for f in mod.check(fig(940, clean))),
+       str(mod.check(fig(940, clean))))
+
+    cramped = clean.replace('x="24"', 'x="4"').replace('x="214"', 'x="194"')
+    ok('ink inside the edge clearance is named',
+       any(f.startswith('edge-margin') for f in mod.check(fig(940, cramped))),
+       str(mod.check(fig(940, cramped))))
 
 
 def test_missing_classpath_entry():
