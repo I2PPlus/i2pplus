@@ -11,14 +11,14 @@ the status page.
 
 ## Files
 
-| File | Read by | Notes |
-| --- | --- | --- |
-| `GeoLite2-Country.mmdb.gz` | `GeoIP` | the country database. The name is historical: `makegeoip.sh` downloads db-ip.com's `dbip-country-lite` database and renames it, so no MaxMind product has been the source for some time |
-| `db-ip-asn.mmdb.gz` | `GeoIP` | autonomous system numbers and organisation names, used by `getOrgName()`. **I2P+ only** — upstream ships no ASN database and has no `getASNBuildInfo()` |
-| `countries.txt` | `GeoIP`, `I2PSSLSocketFactory` | country code to country name. Header says it was last derived from MaxMind GeoLite on 2011-12-08; it is not regenerated |
-| `continents.txt` | `Zones` | country code to continent code, fetched 2015-04-21, used to pick the NTP pool zone. Not regenerated |
-| `geoipv6-extras.csv` | nothing at runtime | an input for the `GeoIPv6` command-line generator. The file it produces, `geoipv6.dat.gz`, is still understood by `GeoIPv6` but is no longer shipped or generated |
-| `makegeoip.sh` | release maintenance | regenerates the two `.mmdb.gz` files. Not run by the router or the installer |
+| File                       | Read by                        | Notes                                                                                                                                                                                   |
+| -------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GeoLite2-Country.mmdb.gz` | `GeoIP`                        | the country database. The name is historical: `makegeoip.sh` downloads db-ip.com's `dbip-country-lite` database and renames it, so no MaxMind product has been the source for some time |
+| `db-ip-asn.mmdb.gz`        | `GeoIP`                        | autonomous system numbers and organisation names, used by `getOrgName()`. **I2P+ only** — upstream ships no ASN database and has no `getASNBuildInfo()`                                 |
+| `countries.txt`            | `GeoIP`, `I2PSSLSocketFactory` | country code to country name. Header says it was last derived from MaxMind GeoLite on 2011-12-08; it is not regenerated                                                                 |
+| `continents.txt`           | `Zones`                        | country code to continent code, fetched 2015-04-21, used to pick the NTP pool zone. Not regenerated                                                                                     |
+| `geoipv6-extras.csv`       | nothing at runtime             | an input for the `GeoIPv6` command-line generator. The file it produces, `geoipv6.dat.gz`, is still understood by `GeoIPv6` but is no longer shipped or generated                       |
+| `makegeoip.sh`             | release maintenance            | regenerates the two `.mmdb.gz` files. Not run by the router or the installer                                                                                                            |
 
 A distribution-installed database is preferred over the shipped one when it is
 newer: `/usr/share/GeoIP/GeoIP.dat` (or the path in the `geoip.dat` property) is
@@ -51,11 +51,11 @@ databases are large and go stale, relying instead on the distribution's own
 
 ## Config keys
 
-| Key | Default | Effect |
-| --- | --- | --- |
-| `routerconsole.geoip.enable` | true | all GeoIP lookups |
-| `geoip.dir` | `geoip` | directory the files are read from, relative to the router directory |
-| `routerconsole.enableISPNameNormalization` | true | strips suffixes, abbreviates and title-cases organisation names read from the ASN database |
+| Key                                        | Default | Effect                                                                                     |
+| ------------------------------------------ | ------- | ------------------------------------------------------------------------------------------ |
+| `routerconsole.geoip.enable`               | true    | all GeoIP lookups                                                                          |
+| `geoip.dir`                                | `geoip` | directory the files are read from, relative to the router directory                        |
+| `routerconsole.enableISPNameNormalization` | true    | strips suffixes, abbreviates and title-cases organisation names read from the ASN database |
 
 ## I2P+ versus upstream
 

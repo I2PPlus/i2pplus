@@ -32,11 +32,11 @@ There is no `launch4j` shell script, no `manifest/`, no `web/changelog.html` and
 
 ## How the build calls it
 
-| Build | Target / task | Config |
-| --- | --- | --- |
-| ant | `launch4j` — `<taskdef>`, defines the task | — |
-| ant | `buildexe` | generated: `build/launchi2p.xml` |
-| ant | `installerexe` | `installer/i2pinstaller.xml` |
+| Build  | Target / task                                  | Config                               |
+| ------ | ---------------------------------------------- | ------------------------------------ |
+| ant    | `launch4j` — `<taskdef>`, defines the task     | —                                    |
+| ant    | `buildexe`                                     | generated: `build/launchi2p.xml`     |
+| ant    | `installerexe`                                 | `installer/i2pinstaller.xml`         |
 | gradle | `buildexe` / `installerexe` / `installerW4Exe` | generated in `${buildDir}/launch4j/` |
 
 ant drives the `<taskdef>` class in its own JVM; gradle runs the CLI, where the jar's
