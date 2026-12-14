@@ -58,6 +58,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import textwrap
 import xml.parsers.expat
 
@@ -619,7 +620,14 @@ def collect_property_keys(root, docs):
                         names.add(node.attrs[attr])
     names.update(('build.properties', 'override.properties'))
     for name in names:
-        if root is None or '${' in name:
+        if root is None:
+            continue
+        # Ant expands ${basedir} (and every other property) before it opens the
+        # file, so "${basedir}/installer/launcher-classpath.properties" loads a
+        # real file. Skipping any name that still holds ${...} lost the keys that
+        # file defines, and they came back as used-but-never-defined.
+        name = re.sub(r'^(?:\$\{[^}]*\}?[/\\]*)+', '', name)
+        if not name:
             continue
         path = os.path.normpath(os.path.join(root, name))
         try:
@@ -1770,11 +1778,59 @@ def self_test(rule):
     return ''
 
 
+def probe_property_files():
+    """A property file named through ${basedir} still defines its keys.
+
+    Ant expands ${basedir} before it opens the file, so build.xml's
+    <property file="${basedir}/installer/launcher-classpath.properties"/> is a
+    real definition of launcher.classpath. The collector used to skip any name
+    still holding ${...}, and the key came back as used-but-never-defined - a
+    finding that reads like a broken build in a file that builds fine. The probe
+    plants one such load and one genuinely undefined property, and asks for
+    exactly the second.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        os.makedirs(os.path.join(tmp, 'installer'))
+        # The corpus is built from the git index, so the fixture tree is a repo.
+        subprocess.run(['git', 'init', '-q'], cwd=tmp, check=True)
+        with open(os.path.join(tmp, 'installer', 'launcher-classpath.properties'),
+                  'w', encoding='utf-8') as fh:
+            fh.write('launcher.classpath=../lib/router.jar\n')
+        with open(os.path.join(tmp, 'build.xml'), 'w', encoding='utf-8') as fh:
+            fh.write('<project>\n'
+                     '  <property file="${basedir}/installer/launcher-classpath'
+                     '.properties"/>\n'
+                     '  <target name="jar"><jar><attribute name="Class-Path" '
+                     'value="${launcher.classpath}"/></jar></target>\n'
+                     '  <target name="bad"><echo message="${never.defined}"/>'
+                     '</target>\n'
+                     '</project>\n')
+        subprocess.run(['git', 'add', '-A'], cwd=tmp, check=True)
+        corpus, _files = build_corpus(tmp)
+        if corpus is None:
+            return 'undefined-property: the property-file fixture did not parse'
+        rule = next((r for r in rules() if r.name == 'undefined-property'), None)
+        if rule is None:
+            return 'undefined-property: the rule is not registered'
+        names = [f.detail for f in scan_rule(rule, corpus)]
+        if any('launcher.classpath' in d for d in names):
+            return ('undefined-property: a property file loaded through ${basedir} '
+                    'defines nothing to the checker (%s)' % names[0])
+        if not any('never.defined' in d for d in names):
+            return ('undefined-property: a property defined nowhere is not reported '
+                    '(%s)' % names)
+    return ''
+
+
 def probe_rules(active):
     """Run every active rule's self-probe; return the ones that are not checking."""
     bad = []
     for rule in active:
         probe = self_test(rule)
+        if probe:
+            bad.append(probe)
+    if any(rule.name == 'undefined-property' for rule in active):
+        probe = probe_property_files()
         if probe:
             bad.append(probe)
     return bad
