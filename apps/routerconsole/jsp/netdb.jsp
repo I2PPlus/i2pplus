@@ -57,7 +57,7 @@ const translate_requestedLS = "<%=net.i2p.util.Escapes.jsString(intl._t("Request
         if (!first) nextPageQuery.append("&");
         nextPageQuery.append("pg=").append(nextPage);
 %>
-<link rel=prefetch href="<%=request.getRequestURI() + "?" + nextPageQuery.toString() %>">
+<link rel=prefetch href="<%=net.i2p.data.DataHelper.escapeHTML(request.getRequestURI()) + "?" + nextPageQuery.toString() %>">
 <link rel=prefetch href="/netdb?show=all&ps=10000">
 <link href=/themes/console/tablesort.css rel=stylesheet>
 <% } %>
