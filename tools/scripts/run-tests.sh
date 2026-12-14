@@ -467,35 +467,23 @@ read_result() {
   fi
 }
 
-# Fail the run if a test wrote router runtime state into the source tree.
-# Every junit target passes i2p.dir.base at the build root, so one of these
-# names appearing under the workspace means something built an I2PAppContext
-# that ignored them - and a stray netDb/ or autotune.config is then one
-# `git add -A` away from being committed. The prunes are not test output: the
-# installer's sample data is tracked, a logs/ under a vendored tool
-# distribution belongs to that tool, and the scratch roots are the build and
-# test roots themselves, which land in the workspace only when TMPDIR points
-# there. The same names are ignored by git (.gitignore) and removed by ant's
-# distclean (cleanTestArtifacts); keep the three sets in step.
+# Fail if router runtime state is sitting in the source tree - see
+# tools/scripts/tests/check-runtime-artifacts.sh for the scan itself and why each
+# name is watched. The baseline is what makes the report honest: the suites are not
+# the only thing that runs in a workspace, and a build step that forked a JVM with no
+# i2p.dir.* set leaves the same logs/, run/ and PrivateKeys/ a test would. Recording
+# what is already there before the suites start means the failure names what this run
+# created, and says plainly when something predates it.
+save_runtime_artifacts_baseline() {
+  "${SCRIPT_DIR}/tests/check-runtime-artifacts.sh" --repo "$REPO_ROOT" \
+      --build-root "$BUILD_ROOT" --test-root "$TEST_ROOT" \
+      --save "${RESULTS_DIR}/runtime-artifacts.baseline" || true
+}
+
 check_no_runtime_artifacts() {
-  local found
-  found=$(find "$REPO_ROOT" -maxdepth 5 \
-            \( -name .git -o -name dist -o -name node_modules -o -name sonarqube \
-               -o -name 'jetty-distribution-*' -o -path "${REPO_ROOT}/installer/resources" \
-               -o -path "${BUILD_ROOT}" -o -path "${TEST_ROOT}" \) -prune -o \
-            \( -name autotune.config -o -name sessionbans -o -name peerProfiles \
-               -o -name netDb -o -name logs -o -name dht.dat -o -name '*.config.d' \
-               -o -name test-i2psnark-lookup -o -name PrivateKeys -o -name run \) -print 2>/dev/null |
-            sed "s|^${REPO_ROOT}/||" || true)
-  if [ -n "$found" ]; then
-    echo "ERROR: a test left runtime state in the source tree:" >&2
-    while IFS= read -r artifact; do
-      echo "  ${artifact}" >&2
-    done <<< "$found"
-    echo "Something built an I2PAppContext without i2p.dir.* set - point it at" >&2
-    echo "the build root, as RouterTestHelper.dataDir() does." >&2
-    exit 1
-  fi
+  "${SCRIPT_DIR}/tests/check-runtime-artifacts.sh" --repo "$REPO_ROOT" \
+      --build-root "$BUILD_ROOT" --test-root "$TEST_ROOT" \
+      --baseline "${RESULTS_DIR}/runtime-artifacts.baseline"
 }
 
 # --- Main ---
@@ -507,6 +495,10 @@ js_rc=0
 # Ant writes JUnit XML directly to RESULTS_DIR via junit.reports.dir property.
 rm -rf "${RESULTS_DIR}"
 mkdir -p "${RESULTS_DIR}"
+
+# Record what the workspace already holds before anything runs, so the artifact check
+# at the end can tell this run's mess from somebody else's.
+save_runtime_artifacts_baseline
 
 case "$SUITE" in
   core)
