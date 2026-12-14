@@ -42,8 +42,15 @@ if [ -z "$VERSION" ]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# The script lives in tools/scripts, so the repository root is two levels up.
+# One level up resolves to tools/, and the copy below then aims at
+# tools/installer/lib/wrapper, a path that does not exist.
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 WRAPPER_DIR="${PROJECT_ROOT}/installer/lib/wrapper"
+if [ ! -d "$WRAPPER_DIR" ]; then
+    echo "Error: not a repository root: ${WRAPPER_DIR} does not exist" >&2
+    exit 1
+fi
 EDITION="st"
 
 DOWNLOAD_URL="https://download.tanukisoftware.com/wrapper/${VERSION}/wrapper-delta-pack-${VERSION}-${EDITION}.zip"
@@ -76,7 +83,7 @@ if $DRY_RUN; then
     echo "DRY RUN - no files will be downloaded or modified."
     echo ""
     echo "Would update wrapper.jar:"
-    echo "  wrapper.jar -> all/wrapper.jar"
+    echo "  wrapper.jar -> ${JAR_TARGET}"
     echo ""
     echo "Would update platform binaries:"
 
@@ -105,8 +112,15 @@ if $DRY_RUN; then
     exit 0
 fi
 
-TMP_DIR=$(mktemp -d)
-trap 'rm -rf "${TMP_DIR}"' EXIT
+# Everything this script writes - the downloaded pack, the unzipped tree and any
+# staging - lives in one directory under the system temp dir (the same place
+# java.io.tmpdir points at), never in the working directory or the repository.
+# The EXIT trap removes it on success, on a failed copy, and on a signal.
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/i2p-wrapper-update-XXXXXX")"
+cleanup() { rm -rf "${TMP_DIR}"; }
+trap cleanup EXIT
+echo "Work dir: ${TMP_DIR}"
+echo ""
 
 if [ -n "$FILE" ]; then
     echo "Using local delta pack: ${FILE}"
@@ -141,6 +155,7 @@ BIN="${DELTA_DIR}/bin"
 
 echo ""
 echo "Updating wrapper.jar..."
+mkdir -p "${JAR_TARGET%/*}"
 cp "${LIB}/wrapper.jar" "${JAR_TARGET}"
 
 echo ""
@@ -201,6 +216,9 @@ for dir in macosx macosx32 macosx-arm64; do
     fi
 done
 
+cleanup
+echo ""
+echo "Work dir removed."
 echo ""
 echo "=== Done ==="
 echo "Updated wrapper ${VERSION} (${EDITION} edition)."
