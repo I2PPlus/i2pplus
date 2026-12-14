@@ -25,11 +25,14 @@ if [ -z "$1" ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
 fi
 
  # Parse arguments
+# no_proxy is the standard environment variable for proxy bypass, and this script
+# runs at top level, so a shell that inherits no_proxy=127.0.0.1,localhost,::1 - the
+# usual setting on a router host - would look like -c was passed and reject every -p.
 args=""
 for a in $@; do
     case $a in
         -c) # -c no proxy
-            no_proxy=true
+            no_proxy_set=true
             args="$args -c "
             shift
             ;;
@@ -85,7 +88,7 @@ for a in $@; do
         -p) # -p proxy:port
             shift
             if [ "$1" = ":0" ]; then
-                no_proxy=true
+                no_proxy_set=true
             fi
             proxy="$1"
             args="$args -p $proxy "
@@ -122,7 +125,7 @@ for a in $@; do
     esac
 done
 
-if [ "$no_proxy" ] && [ "$proxy" ]; then
+if [ "$no_proxy_set" ] && [ "$proxy" ]; then
     echo " ✖ arguments -c and -p can not be used together."
     send_help 1
 fi
