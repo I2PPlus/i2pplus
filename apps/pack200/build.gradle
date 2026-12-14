@@ -26,9 +26,12 @@ processResources {
 }
 
 jar {
-    from('java/src') {
-        include 'io/pack200/intrinsic.properties'
-    }
+    // No `from('java/src')` here, even though ant's java/build.xml jar task names
+    // the properties file again: processResources above already stages it, and the
+    // jar packs its resources, so a second copy is a duplicate entry - which ant
+    // folds silently and Gradle 9 refuses outright ("no duplicate handling
+    // strategy has been set"). One source of the entry, and it is the one the
+    // tests read off the classpath.
     manifest {
         attributes 'Implementation-Title': 'Pack200',
                 'Implementation-Version': '14',
