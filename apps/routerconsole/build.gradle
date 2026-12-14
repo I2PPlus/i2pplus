@@ -296,6 +296,13 @@ task generateTxStatus(type: JavaExec) {
         project(':core').tasks.named('jar').flatMap { it.archiveFile }
     )
     systemProperty 'i2p.src.dir', rootDir
+    // ant runs this fork with dir="${build.root}build/". A JavaExec works in its own
+    // project directory unless told otherwise, and TranslationStatus builds an
+    // I2PAppContext on i2p.jar - which creates logs/, PrivateKeys/ and run/ under
+    // whatever directory it starts in, here apps/routerconsole/. Same scratch
+    // directory under the build root that the SU3 tools use.
+    def runDir = new File(buildDirPath, 'i2p-scratch')
+    workingDir runDir
     args '-h'
     txReportArtifacts.each { path, name ->
         // archiveFile is a computed output location, so this is the path of the
@@ -304,6 +311,7 @@ task generateTxStatus(type: JavaExec) {
         args(artifact)
     }
     doFirst {
+        runDir.mkdirs()
         def outFile = new File("${buildDirPath}/txstatus/WEB-INF/classes/net/i2p/router/web/resources/translationstatus.html")
         outFile.parentFile.mkdirs()
         standardOutput = new FileOutputStream(outFile)

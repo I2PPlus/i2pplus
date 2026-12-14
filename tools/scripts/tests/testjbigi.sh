@@ -17,22 +17,27 @@ TMP=/tmp/testjbigi$$
 mkdir "$TMP"
 trap 'rm -rf "$TMP"' EXIT
 
+# Both classes below build an I2PAppContext, and the context creates a logs/, a run/
+# and a PrivateKeys/ under its base directory - the directory this script cd'd into,
+# which is a tracked directory. The scratch $TMP is already there and already cleaned
+# up, so make it the base.
+
 echo "> Testing 32 bit libcpuid ..."
 ln -s $PWD/libjcpuid-x86-linux.so $TMP/libjcpuid.so
-java -cp ../../../build/i2p.jar -Djava.library.path=$TMP freenet.support.CPUInformation.CPUID
+java -Di2p.dir.base="$TMP" -cp ../../../build/i2p.jar -Djava.library.path="$TMP" freenet.support.CPUInformation.CPUID
 rm -f $TMP/libjcpuid.so
 echo
 
 echo "> Testing 64 bit libcpuid ..."
 ln -s $PWD/libjcpuid-x86_64-linux.so $TMP/libjcpuid.so
-java -cp ../../../build/i2p.jar -Djava.library.path=$TMP freenet.support.CPUInformation.CPUID
+java -Di2p.dir.base="$TMP" -cp ../../../build/i2p.jar -Djava.library.path="$TMP" freenet.support.CPUInformation.CPUID
 rm -f $TMP/libjcpuid.so
 echo
 
 for i in libjbigi-linux-*.so; do
   echo "> Testing $i ..."
   ln -s "$PWD/$i" "$TMP/libjbigi.so"
-  java -cp ../../../build/i2p.jar -Djava.library.path="$TMP" net.i2p.util.NativeBigInteger |
+  java -Di2p.dir.base="$TMP" -cp ../../../build/i2p.jar -Djava.library.path="$TMP" net.i2p.util.NativeBigInteger |
     grep -E 'java|native|However'
   if [ $? -ne 0 ]; then
     echo "! FAILED CHECK FOR $i"
