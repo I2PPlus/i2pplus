@@ -120,12 +120,14 @@ public class TunerSynAcceptTargetsTest {
     }
 
     /**
-     * <p>An empty queue picked up at once is a worker with nothing to do, so the
-     * pool gives one back - down to the floor, and no further.
+     * <p>An empty queue picked up at once is a worker with nothing to do, so the pool
+     * gives one back - and stops at the shipped default, not at the band's floor. A
+     * pool below the default was put there by hand and is left alone, never raised.
      */
     @Test
     public void anIdleQueueGivesAWorkerBack() {
-        assertEquals(3, Tuner.acceptWorkersTarget(4, 2, 16, 10d, 0d));
+        assertEquals(4, Tuner.acceptWorkersTarget(5, 2, 16, 10d, 0d));
+        assertEquals(4, Tuner.acceptWorkersTarget(4, 2, 16, 10d, 0d));
         assertEquals(2, Tuner.acceptWorkersTarget(2, 2, 16, 10d, 0d));
         assertEquals(16, Tuner.acceptWorkersTarget(16, 2, 16, 5_000d, 400d));
     }

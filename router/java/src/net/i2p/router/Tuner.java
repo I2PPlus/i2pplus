@@ -8212,9 +8212,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("i2p.streaming.acceptWorkerThreads", "Accept worker threads",
                   SUB_STREAMING,
                   // 2 keeps one accept path plus one drainer; 16 is the ceiling the
-                  // streaming scale-up rule honours.
+                  // streaming scale-up rule honours. The way back stops at the
+                  // shipped default, not at 2.
                   2, 16, 1,
-                  "stream.con.synResidenceMs", _context, null, 4);
+                  "stream.con.synResidenceMs", _context, null, SYN_ACCEPT_WORKERS_DEFAULT);
         }
 
         /** <p>Apply the count as the streaming accept-worker override. */
@@ -8260,6 +8261,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int SYN_RESIDENCE_IDLE_MS = 50;
 
     /**
+     * <p>Shipped accept-worker count, {@code i2p.streaming.acceptWorkerThreads}'s
+     * default - the size the way back stops at, for the same reason the accept queue
+     * stops at its shipped 4,096: below it the first burst is served by a pool
+     * smaller than the one the streaming scale-up rule assumes, and has to be
+     * climbed again one worker per cycle.
+     *
+     * @since 0.9.72+
+     */
+    static final int SYN_ACCEPT_WORKERS_DEFAULT = 4;
+
+    /**
      * <p>Pure accept-worker pool decision.
      * <p>Depth and residence are read together on purpose. A deep queue with a
      * near-zero residence is a queue being drained faster than it fills, and adding
@@ -8267,9 +8279,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * is one worker behind. Measured on a live router: one hosted destination ran
      * with no accept worker at all, its queue climbed from 47 to 1,039, and 887
      * handshakes were reset before the pressure rule added one.
+     * <p>The way back gives one worker per cycle and stops at the shipped default,
+     * never below it - a pool an operator set below the default is left where they
+     * set it rather than raised.
      *
      * @param current workers running now
-     * @param min hard lower clamp
+     * @param min hard lower clamp, reachable only by hand
      * @param max hard upper clamp, the streaming ceiling
      * @param residenceMs mean queue residence, NaN for no observation
      * @param depth mean queue depth, NaN for no observation
@@ -8286,7 +8301,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         boolean idle = residenceMs <= SYN_RESIDENCE_IDLE_MS &&
                        (Double.isNaN(depth) || depth <= 0);
         if (idle)
-            return Math.max(min, current - 1);
+            return Math.min(current, Math.max(Math.max(min, SYN_ACCEPT_WORKERS_DEFAULT),
+                                              current - 1));
         return Math.max(min, Math.min(max, current));
     }
 
