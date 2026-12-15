@@ -4499,18 +4499,32 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * a ceiling of 8,000 written under a 1GB heap survived a move to 4GB, against
          * a code range of 800-16,000, so the profile cap stayed halved and the store
          * evicted continuously against it.
+         * <p>A bound lying <em>outside</em> the code band is stale on its own, whatever
+         * the shipped default does. Nothing narrows a range past the band the code
+         * enforces - the console form and the clamp in {@link #refreshStoredRanges}
+         * both keep a stored bound inside it - so a bound outside the band was written
+         * under a different code band and never re-derived. Measured live on
+         * {@code netdb.singleSearchTime}: a stored 1,000-6,000 sat beside a stamp of
+         * 2,500-8,000-250, and because the 1,000 floor was also what the tuner believed
+         * the code shipped, the shipped-default test saw nothing wrong. The stored
+         * ceiling of 6,000 then bound the band to 2,500-6,000, which is exactly the
+         * value the code ships, so the per-peer search budget could never grow above
+         * its own default while LeaseSet searches were failing all afternoon.
          *
          * @param storedMin the range minimum in the config file
          * @param storedMax the range maximum in the config file
          * @param floor the code minimum for the param
          * @param ceil the code maximum for the param
          * @param factoryDefault the value the code ships
-         * @return true when the stored range excludes the shipped value that the code
-         *         range includes
+         * @return true when the stored range lies outside the code range, or excludes
+         *         the shipped value that the code range includes
          * @since 0.9.72+
          */
         static boolean staleStoredRange(int storedMin, int storedMax, int floor, int ceil,
                                         int factoryDefault) {
+            if (storedMin < floor || storedMax > ceil) {
+                return true;
+            }
             return factoryDefault >= floor && factoryDefault <= ceil &&
                    (factoryDefault < storedMin || factoryDefault > storedMax);
         }

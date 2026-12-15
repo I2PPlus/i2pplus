@@ -58,12 +58,33 @@ public class TunerStaleStoredRangeTest {
     }
 
     /**
-     * <p>A stored range wider than the code range is clamped by the loader, not
-     * reset: the shipped value sits inside both, so nothing is being excluded.
+     * <p>A stored range that reaches outside the code range was written under a
+     * different code range. Nothing narrows a band past the one the code enforces -
+     * the console form and the loader's clamp both keep a stored bound inside it -
+     * so a bound outside the code band is a leftover, and the loader's clamp only
+     * hides it: the file keeps saying 100-40,000 while the router tunes inside
+     * 800-16,000.
      */
     @Test
-    public void widerStoredRangeIsNotStale() {
-        assertFalse(Tuner.BaseParam.staleStoredRange(100, 40000, 800, 16000, 16000));
+    public void storedRangeOutsideTheCodeRangeIsStale() {
+        assertTrue(Tuner.BaseParam.staleStoredRange(100, 40000, 800, 16000, 16000));
+        assertTrue(Tuner.BaseParam.staleStoredRange(100, 16000, 800, 16000, 16000));
+        assertTrue(Tuner.BaseParam.staleStoredRange(800, 40000, 800, 16000, 16000));
+    }
+
+    /**
+     * <p>The live {@code netdb.singleSearchTime} case: a stored 1,000-6,000 sat
+     * beside a stamp of 2,500-8,000-250, and the shipped 6,000 sits inside the
+     * stored band, so the shipped-default test saw nothing. The stored ceiling
+     * bound the band to 2,500-6,000 - exactly the default - so the per-peer search
+     * budget could not grow above its own default while LeaseSet searches were
+     * failing for hours. The out-of-band floor is what catches it.
+     */
+    @Test
+    public void aStoredBandLeftBehindByTheCodeFloorIsStale() {
+        assertTrue(Tuner.BaseParam.staleStoredRange(1000, 6000, 2500, 8000, 6000));
+        // and the same band narrowed by hand inside the code band is kept
+        assertFalse(Tuner.BaseParam.staleStoredRange(2500, 6000, 2500, 8000, 6000));
     }
 
     /**
