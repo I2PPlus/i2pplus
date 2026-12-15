@@ -5,14 +5,18 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 /**
- * <p>Tests the two pure helpers behind the async body stall policy:
- * {@link I2PTunnelHTTPServer#computeStallWindowMs} and
+ * <p>Tests the three pure helpers behind the async body stall policy:
+ * {@link I2PTunnelHTTPServer#computeStallWindowMs},
+ * {@link I2PTunnelHTTPServer#stallWindowMs} and
  * {@link I2PTunnelHTTPServer#classifyStalledSide}.
  *
- * <p>Background: a 45MB download stalled after 3.2MB and was logged as
- * "local backend silent" while the same backend served the whole file in 4ms
- * on a fresh connection. The window was also a flat 5s regardless of how much
- * had already transferred. Both are pinned here.
+ * <p>Background: a 45MB download stalled after 3.2MB and was logged as "local
+ * backend silent" while the same backend served the whole file in 4ms on a
+ * fresh connection, and the window was a flat 5s whatever had already
+ * transferred. Once the stalled side was named correctly, every kill a live
+ * router logged turned out to be a body parked writing to the destination, cut
+ * at the 60s floor while its stream was still alive. All three defects are
+ * pinned here.
  *
  * @since 0.9.71+
  */
@@ -258,4 +262,97 @@ public class StallPolicyTest {
         assertEquals("between copy steps", I2PTunnelHTTPServer.describeStallPhase(17));
     }
 
+    // ---- stallWindowMs ----
+
+    /**
+     * <p>A body parked writing to the I2P destination is rate-limited, not dead, so
+     * it is not cut at the configured window. This is the exact case every kill on a
+     * live router was: 400,862 bytes moved, then 64,903ms parked in the write, at
+     * which point the transfer was closed and the client had to resume.
+     */
+    @Test
+    public void aBodyBlockedOnTheDestinationIsNotCutAtTheConfiguredWindow() {
+        long window = I2PTunnelHTTPServer.stallWindowMs(BASE, 400_862L,
+                                                       I2PTunnelHTTPServer.STALL_PHASE_WRITE);
+        assertEquals(I2PTunnelHTTPServer.DEST_STALL_WINDOW_MS, window);
+        assertTrue("the 64.9s stall that killed this transfer must now survive it",
+                   window > 64_903L);
+    }
+
+    /**
+     * <p>A body parked reading from the local backend keeps the configured window:
+     * a silent backend is a hung backend, and the handler thread behind it is pinned.
+     */
+    @Test
+    public void aBodyBlockedOnTheSourceKeepsTheConfiguredWindow() {
+        assertEquals(BASE, I2PTunnelHTTPServer.stallWindowMs(BASE, 400_862L,
+                                                            I2PTunnelHTTPServer.STALL_PHASE_READ));
+    }
+
+    /**
+     * <p>Between copy steps there is no in-flight call to attribute the stall to, so
+     * the configured window stands.
+     */
+    @Test
+    public void anIdleCopyStepKeepsTheConfiguredWindow() {
+        assertEquals(BASE, I2PTunnelHTTPServer.stallWindowMs(BASE, 400_862L,
+                                                            I2PTunnelHTTPServer.STALL_PHASE_IDLE));
+        assertEquals(I2PTunnelHTTPServer.stallWindowMs(BASE, 400_862L,
+                                                       I2PTunnelHTTPServer.STALL_PHASE_IDLE),
+                     I2PTunnelHTTPServer.stallWindowMs(BASE, 400_862L, 99));
+    }
+
+    /**
+     * <p>The destination floor never shrinks a window the body already earned by
+     * progress: a 32MB body at the 60s base scales to 480s, well past the 300s floor.
+     */
+    @Test
+    public void theFloorNeverShortensAnEarnedWindow() {
+        long earned = I2PTunnelHTTPServer.stallWindowMs(BASE, 32L * 1024 * 1024,
+                                                       I2PTunnelHTTPServer.STALL_PHASE_WRITE);
+        assertEquals(BASE * 8, earned);
+        assertTrue(earned > I2PTunnelHTTPServer.DEST_STALL_WINDOW_MS);
+    }
+
+    /**
+     * <p>A base of zero is the sentinel for stall detection being off, and the floor
+     * must not turn it back into a live window.
+     */
+    @Test
+    public void aDisabledWindowStaysDisabledForEveryPhase() {
+        assertEquals(0, I2PTunnelHTTPServer.stallWindowMs(0, 45_447_097L,
+                                                          I2PTunnelHTTPServer.STALL_PHASE_WRITE));
+        assertEquals(0, I2PTunnelHTTPServer.stallWindowMs(-1, 0,
+                                                          I2PTunnelHTTPServer.STALL_PHASE_READ));
+    }
+
+    /**
+     * <p>The destination window is never shorter than the window for any other phase,
+     * across every progress tier - the whole point of the split.
+     */
+    @Test
+    public void theDestinationWindowIsNeverTheShortest() {
+        long[] bytes = { 0, 1024, 1_048_576, 8L * 1024 * 1024, 32L * 1024 * 1024, 1L << 40 };
+        for (long b : bytes) {
+            long dest = I2PTunnelHTTPServer.stallWindowMs(BASE, b,
+                                                          I2PTunnelHTTPServer.STALL_PHASE_WRITE);
+            long src = I2PTunnelHTTPServer.stallWindowMs(BASE, b,
+                                                         I2PTunnelHTTPServer.STALL_PHASE_READ);
+            long idle = I2PTunnelHTTPServer.stallWindowMs(BASE, b,
+                                                          I2PTunnelHTTPServer.STALL_PHASE_IDLE);
+            assertTrue("dest window shrank at " + b, dest >= src);
+            assertTrue("dest window shrank at " + b, dest >= idle);
+            assertTrue("the window must stay bounded",
+                       dest <= I2PTunnelHTTPServer.MAX_STALL_WINDOW_MS);
+        }
+    }
+
+    /**
+     * <p>The floor is the streaming layer's own inactivity window, not a second
+     * number invented here: the stream, not this server, decides that a peer is dead.
+     */
+    @Test
+    public void theFloorMatchesTheStreamingInactivityWindow() {
+        assertEquals(300_000L, I2PTunnelHTTPServer.DEST_STALL_WINDOW_MS);
+    }
 }

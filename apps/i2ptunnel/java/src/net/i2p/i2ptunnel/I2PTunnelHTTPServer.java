@@ -953,6 +953,28 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         return Math.min(MAX_STALL_WINDOW_MS, scaled);
     }
 
+    /**
+     * <p>The stall window to apply to a body, given the copy step in flight: the
+     * progress-scaled window of {@link #computeStallWindowMs}, with a floor for a
+     * transfer blocked writing to the destination rather than reading from the
+     * source. See {@link #DEST_STALL_WINDOW_MS} for why those are not one
+     * decision.
+     *
+     * @param baseMs configured window, {@link #ioStallTimeoutMs}
+     * @param bytesTransferred bytes already moved by the body
+     * @param phase the copy step in flight, one of {@link #STALL_PHASE_READ},
+     *              {@link #STALL_PHASE_WRITE} or {@link #STALL_PHASE_IDLE}
+     * @return the window to apply, ms; 0 means stall detection is off
+     * @since 0.9.72+
+     */
+    static long stallWindowMs(long baseMs, long bytesTransferred, int phase) {
+        long window = computeStallWindowMs(baseMs, bytesTransferred);
+        // A 0 is the disabled sentinel - the floor must not turn it into a window.
+        if (window == 0)
+            return 0;
+        return phase == STALL_PHASE_WRITE ? Math.max(window, DEST_STALL_WINDOW_MS) : window;
+    }
+
     /** <p>Progress thresholds for {@link #computeStallWindowMs}. @since 0.9.71+. */
     private static final long BULK_STALL_1M = 1024L * 1024L;
     /**
@@ -974,6 +996,27 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @since 0.9.71+
      */
     static final long MAX_STALL_WINDOW_MS = 600_000L;
+
+    /**
+     * <p>Minimum stall window when the copy loop is parked writing to the I2P
+     * destination, ms.
+     * <p>A write that will not return is not a dead transfer: it means the
+     * destination is not accepting, and the stream itself stays alive while that
+     * happens. Every body this server killed on a live router was parked in the
+     * write - eleven of them, each at the configured 60s floor, after moving
+     * 7KB to 400KB - and the same file resumed at speed on the next attempt, so
+     * the kill was destroying a download that was merely rate-limited. One
+     * browser fetch needed twelve attempts and 52 minutes to move 151MB.
+     * <p>The streaming layer already owns the dead-peer decision and enforces it
+     * at its own inactivity window (300s by default,
+     * {@code i2p.streaming.inactivityTimeout}), so a write-parked body is left to
+     * that rule rather than being cut at a fifth of it. A read-parked body - the
+     * local backend silent - is still cut at the configured window, because that
+     * one is a hung backend and a pinned thread.
+     *
+     * @since 0.9.72+
+     */
+    static final long DEST_STALL_WINDOW_MS = 300_000L;
 
     /** <p>Stall side reported when both stamps are equally stale. @since 0.9.71+. */
     static final String STALL_SIDE_INDETERMINATE = "source or destination (indeterminate)";
@@ -3268,8 +3311,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     long idleMs = (System.nanoTime() - last) / 1_000_000L;
                     // Scale with body progress exactly as BodyWatchdog and the
                     // Sender loop do: a keepalive body that has already moved
-                    // megabytes has demonstrably earned patience.
-                    long stallMs = computeStallWindowMs(baseStallMs, s.getBytesTransferred());
+                    // megabytes has demonstrably earned patience. A body parked
+                    // writing to the destination also gets the destination floor
+                    // - see DEST_STALL_WINDOW_MS for why that case is not a kill.
+                    long stallMs = stallWindowMs(baseStallMs, s.getBytesTransferred(),
+                                                 s.getInFlightPhase());
                     if (idleMs >= stallMs) {
                         f.cancel(true); // interrupts the Sender thread
                         noteStallEvent();
@@ -3689,7 +3735,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 cancel();
                 return;
             }
-            long stallMs = computeStallWindowMs(ioStallTimeoutMs, _body.getBytesTransferred());
+            int phase = _body.getInFlightPhase();
+            long stallMs = stallWindowMs(ioStallTimeoutMs, _body.getBytesTransferred(), phase);
             long stallNs = stallMs * 1_000_000L;
             if (!isBodyWatchdogStalled(_body.getLastReadNanos(), System.nanoTime(), stallNs)) {
                 // Self-reschedule; cancel() in a later run terminates us.
@@ -3705,7 +3752,6 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 long nowNanos = System.nanoTime();
                 long readAgeMs = (nowNanos - _body.getLastReadNanos()) / 1_000_000L;
                 long writeAgeMs = (nowNanos - _body.getLastWriteNanos()) / 1_000_000L;
-                int phase = _body.getInFlightPhase();
                 String side = classifyStalledSide(readAgeMs, writeAgeMs,
                                                  _body.getBytesTransferred(), phase);
                 _log.warn("[HTTPServer] Async body stalled on the " + side + " -> Closing" +
