@@ -16515,8 +16515,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double rtxRatio = getAdditionalStatHourly(_context, "stream.rtxRatio");
             double failsafeCloses = getAdditionalEventCount(_context, "ntcp.failsafeCloses");
             double mtuDecrease = getAdditionalEventCount(_context, "udp.mtuDecrease");
+            double sendBps = getAdditionalStat(_context, "bw.sendBps");
+            double rttMs = getAdditionalStat(_context, "udp.avgRTO");
             int idleFloor = Math.max(_defaultValue, _min);
-            return sendWindowTarget(getRuntimeValue(), _min, _max, _step, idleFloor,
+            // The band's own ceiling is a memory bound, not a network one, so the
+            // growth branches need the measured bandwidth-delay product instead -
+            // see sendWindowBdpCap().
+            int growCeiling = Math.min(_max, sendWindowBdpCap(sendBps, rttMs, idleFloor, _max));
+            return sendWindowTarget(getRuntimeValue(), _min, growCeiling, _step, idleFloor,
                                     observed, jobLag, getMemoryPressure(),
                                     retransmits, congCWIN, sendWindow,
                                     rtxRatio, failsafeCloses, mtuDecrease);
@@ -16560,6 +16566,56 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How far above one round trip of the measured outbound rate the send window
+     * may sit, as a percentage of that round trip.
+     * <p>One round trip is the point at which the link stays busy without the sender
+     * waiting on an ACK; below it the pipe idles. Above it, extra bytes are a queue
+     * rather than a window, and every queued byte is one the retransmit timer has to
+     * cover. The margin is there because both inputs are averages - {@code
+     * udp.avgRTO} is a mean over every live peer, and a single peer whose path is
+     * twice as slow as that mean would stall at a bare single-RTT window.
+     *
+     * @since 0.9.72+
+     */
+    static final int BDP_MARGIN_PCT = 200;
+
+    /**
+     * <p>The ceiling the CWIN growth branches may reach, taken from what the link is
+     * actually carrying rather than from how much heap this router has.
+     * <p>The parameter's band maximum is {@code PeerState.MAX_SEND_WINDOW_CEILING},
+     * about 1MB per 256MB of heap, and every growth branch climbs toward it, so the
+     * heap bound is the only thing holding the window down. A live router reached
+     * 12,877,824 bytes - 98 times its own shipped default - while the transport
+     * reported 114,661 bytes in flight across all its peers, at 610,448 bytes per
+     * second out and a 1,155ms round trip: a window holding twenty round trips of
+     * the rate it was achieving, buffering bytes that only ever leave after a
+     * retransmit.
+     * <p>Both inputs are already recorded. {@code bw.sendBps} is the outbound rate
+     * in bytes per second; {@code udp.avgRTO} is the transport's own round-trip
+     * estimate, an RTO rather than an RTT and therefore slightly over it, which errs
+     * toward the larger window. Either one missing leaves the band's own ceiling in
+     * place - no measurement, no clamp.
+     * <p>The cap never falls below {@code idleFloor}, the shipped default, so the
+     * loop cannot ratchet itself down: a window that is small because throughput was
+     * low must not make that throughput lower by being smaller still.
+     *
+     * @param sendBps {@code bw.sendBps}, outbound bytes per second (NaN = no data)
+     * @param rttMs   {@code udp.avgRTO}, round-trip estimate in ms (NaN = no data)
+     * @param idleFloor the shipped default, the floor the cap itself cannot go under
+     * @param max the parameter's hard ceiling in bytes
+     * @return the growth ceiling in bytes, {@code max} while nothing is measured
+     * @since 0.9.72+
+     */
+    static int sendWindowBdpCap(double sendBps, double rttMs, int idleFloor, int max) {
+        if (Double.isNaN(sendBps) || Double.isNaN(rttMs) || sendBps <= 0 || rttMs <= 0) {
+            return max;
+        }
+        double bdp = sendBps * (rttMs / 1000.0d) * (BDP_MARGIN_PCT / 100.0d);
+        if (bdp >= max) {return max;}
+        return (int) Math.max(idleFloor, bdp);
+    }
+
+    /**
      * <p>Pure CWIN growth/shrink decision for the max send window, extracted from
      * {@code MaxSendWindowParam#computeTarget} so the branches are unit-testable
      * without a Tuner context.
@@ -16576,7 +16632,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @param current    the current runtime CWIN in bytes
      * @param min        hard lower clamp in bytes
-     * @param max        hard upper clamp in bytes
+     * @param growCeiling upper bound the growth branches may reach, in bytes: the
+     *                    transport's hard ceiling narrowed by the measured
+     *                    bandwidth-delay product, see {@link #sendWindowBdpCap}.
+     *                    Never above the parameter's own {@code max}, which
+     *                    {@code clampTarget()} still enforces.
      * @param step       per-cycle adjustment in bytes
      * @param idleFloor  anti-ratchet floor for idle shrink (max of default and min)
      * @param observed   {@code udp.avgSendWindow} usage (NaN = no data)
@@ -16592,7 +16652,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @return the new CWIN target, already clamped to [min, max]
      * @since 0.9.71+
      */
-    static int sendWindowTarget(int current, int min, int max, int step, int idleFloor,
+    static int sendWindowTarget(int current, int min, int growCeiling, int step, int idleFloor,
                                 double observed, double jobLag, double memPressure,
                                 double retransmits, double congCWIN, double sendWindow,
                                 double rtxRatio, double failsafeCloses, double mtuDecrease) {
@@ -16610,7 +16670,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (memPressure > 0.85) { return Math.max(min, current - step * 4); }
             // Death spiral: rtxRatio > 1000 = grow window to break logjam
             if (deathSpiral && cpuFree && memOk) {
-                return Math.min(max, current + step * 4);
+                return Math.min(growCeiling, current + step * 4);
             }
             // Failsafe closes or MTU shrinking = extreme congestion — shrink window
             if (failsafeActive || mtuShrinking) {
@@ -16619,12 +16679,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // CWIN collapse during congestion: grow aggressively to provide headroom
             // (the old "low usage" logic incorrectly shrunk during collapse)
             if ((congested || congestionActive) && cpuFree && memOk) {
-                return Math.min(max, current + step * 4);
+                return Math.min(growCeiling, current + step * 4);
             }
             // High usage + CPU free + memory OK = grow fast (4x step so a
             // saturated window reaches 8 MB in ~60 s, outpacing the 3x
             // pre-ramp and the 1x shrink below: fast up, slow down)
-            if (highUsage && cpuFree && memOk) { return Math.min(max, current + step * 4); }
+            if (highUsage && cpuFree && memOk) { return Math.min(growCeiling, current + step * 4); }
             boolean lowUsage = !Double.isNaN(observed) && observed < current * 0.3;
             // Stale-ratchet recovery: a persisted value pinned below the idle
             // floor (e.g. the 64KB freeze from before the param was re-added, or
@@ -16636,7 +16696,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 return current;
             }
             // Clean-path pre-ramp: no memory/CPU constraint and the window not
-            // idling low → climb toward the ceiling so a fast pipe is never
+            // idling low → climb toward the growth ceiling so a fast pipe is never
             // capped by the transport window. A high ceiling never loads a slow
             // path — in-flight bytes are actual usage, not a reservation (same
             // rationale as the streaming max-window ceiling) — so pre-ramping
@@ -16645,8 +16705,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // walks down at 1x step: fast up, slow down. Gated on !lowUsage so
             // an idle router with live stats doesn't jitter between the floor
             // and floor + step (the shrink below pulls it back).
-            if (!lowUsage && cpuFree && memOk && current < max) {
-                return Math.min(max, current + step * 3);
+            if (!lowUsage && cpuFree && memOk && current < growCeiling) {
+                return Math.min(growCeiling, current + step * 3);
             }
             // Low usage + no congestion + healthy = shrink to reduce buffering,
             // but never below the stable default (anti-ratchet floor).
