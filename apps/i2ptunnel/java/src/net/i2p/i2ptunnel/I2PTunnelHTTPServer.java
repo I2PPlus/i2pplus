@@ -1824,6 +1824,51 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
+     * <p>Set once this tunnel has published its read-timeout budgets.
+     *
+     * @since 0.9.72+
+     */
+    private final AtomicBoolean _budgetsLogged = new AtomicBoolean();
+
+    /**
+     * <p>Publish the two read-timeout budgets a server tunnel serves with, once.
+     * <p>They bound different sockets, and the keys say which: the client budget is
+     * the I2P-side client socket ({@code 0} or less means no timeout, and header
+     * reads carry their own budget), the backend budget is the local server's
+     * socket, applied before its response is read. A row that named neither read as
+     * the backend's made a bounded backend look unbounded.
+     * <p>Once per tunnel, not per connection: they are tunnel settings the
+     * stall-window tuner moves, and printing them on every connection put 37,508
+     * two-line records of two constants into the 25 minutes one log ring holds.
+     *
+     * @param tunnelId the tunnel as its nickname and short base32, never null
+     * @param clientTimeoutMs the client-side read timeout in ms, 0 or less for none
+     * @param backendTimeoutMs the local backend's read timeout in ms
+     * @since 0.9.72+
+     */
+    void logReadBudgets(String tunnelId, long clientTimeoutMs, long backendTimeoutMs) {
+        if (_log.shouldInfo() && _budgetsLogged.compareAndSet(false, true)) {
+            _log.info(readBudgetsLine(tunnelId, clientTimeoutMs, backendTimeoutMs));
+        }
+    }
+
+    /**
+     * <p>Builds the read-budget row. Extracted so the wording and its width are
+     * testable without a live tunnel.
+     *
+     * @param tunnelId the tunnel as its nickname and short base32, never null
+     * @param clientTimeoutMs the client-side read timeout in ms, 0 or less for none
+     * @param backendTimeoutMs the local backend's read timeout in ms
+     * @return the line to log, on one line
+     * @since 0.9.72+
+     */
+    static String readBudgetsLine(String tunnelId, long clientTimeoutMs, long backendTimeoutMs) {
+        return "[HTTPServer] Read budgets for " + tunnelId + " -> Client: " +
+               (clientTimeoutMs > 0 ? clientTimeoutMs + "ms" : "none") +
+               " * Backend: " + backendTimeoutMs + "ms";
+    }
+
+    /**
      * <p>Called by the thread pool of I2PSocket handlers.
      * Handles a single client connection through the HTTP proxy lifecycle:
      * read headers, validate, apply spoofing, compress, and forward.
@@ -1838,24 +1883,22 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         String peerB32 = socket.getPeerDestination().toBase32();
         String tunnelId = getTunnelLogId(socket.getThisDestination());
         if (_log.shouldDebug()) {
-            // The two read-timeout budgets live here rather than beside the
-            // request that applies them: they are tunnel settings that only the
-            // stall-window tuner moves, not per-request values, and writing them
-            // once per request put 37,508 two-line records of two constants in
-            // the 25 minutes the log ring holds. They bound different sockets, and
-            // the keys say which: the first is the I2P-side client socket (-1 means
-            // no timeout, and header reads carry their own budget), the second is
-            // the local backend's socket, applied before its response is read. A
-            // row that named neither read as the backend's made a bounded backend
-            // look unbounded. The local port is client-driven
-            // (socket.getLocalPort()), not read from any eepgsite config, so the
-            // resolved target and the client are named here too - a failing
-            // request is otherwise impossible to attribute to a backend.
-            _log.debug("[HTTPServer] Incoming connection -> " + toString().replace("/", "") + ":" + socket.getLocalPort() +
-                       " " + tunnelId + "\n* Client: " + HttpHeaderFormatter.shortB32(peerB32) +
-                       " on port " + socket.getPort() +
-                       " * Client read timeout: " + (readTimeout > 0 ? readTimeout + "ms" : "none") +
-                       " * Backend read timeout: " + SERVER_READ_TIMEOUT_GET + "ms");
+            // One line naming the client, the tunnel and the backend it is served
+            // from. The two read-timeout budgets used to ride every connection,
+            // which put 37,508 two-line records of two constants in the 25 minutes
+            // the log ring holds: they are tunnel settings the stall-window tuner
+            // moves, not per-request values, so they are published once per tunnel
+            // by the first connection instead. The client's own local port was
+            // dropped as well - {@code socket.getPort()} is 0 on every I2P socket
+            // (36,521 of 36,521 in one window), so the row spent 11 characters
+            // saying "on port 0" per connection. The port after the backend
+            // address is kept: {@code getLocalPort()} is the port the client
+            // connected to on this tunnel, which is how a request is attributed to
+            // one of several backends.
+            _log.debug("[HTTPServer] Incoming connection" + clientFrom(peerB32) +
+                       " -> " + tunnelId + " at " + remoteHost.getHostAddress() +
+                       ':' + remotePort + ':' + socket.getLocalPort());
+            logReadBudgets(tunnelId, readTimeout, SERVER_READ_TIMEOUT_GET);
         }
         // local is fast, so synchronously. Does not need that many threads.
         try {
@@ -1955,7 +1998,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // other time this line repeated a pair the dump already carried.
                 if (alt && _log.shouldDebug()) {
                     _log.debug("[HTTPServer] Request encoding -> " +
-                               logHeaderOrAbsent("Accept-Encoding", enc) + " * " +
+                               logHeaderOrAbsent("Accept-Encoding", enc) + "\n* " +
                                logHeaderOrAbsent("X-Accept-Encoding", altEnc) +
                                clientSegments(null, peerB32));
                 }
@@ -2057,8 +2100,13 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                               clientSegments(tunnelId, peerB32));
                 }
             } else if (_log.shouldDebug()) {
-                _log.debug("[HTTPServer] Request error -> " + exMsg +
-                           clientSegments(tunnelId, peerB32) +
+                // Two lines, each short: the finding with the client that hit it,
+                // then the tunnel and the backend it was served from. All four facts
+                // on one line ran 123 characters, and the checker's estimate of the
+                // two call-typed segments (8 characters each) reads that as 65, so
+                // nothing flagged it.
+                _log.debug("[HTTPServer] Request error" + clientFrom(peerB32) + " -> " + exMsg +
+                           "\n* Tunnel: " + tunnelId +
                            " * Backend: " + getSocketString(socket.getLocalPort()));
             }
         } catch (OutOfMemoryError oom) {
