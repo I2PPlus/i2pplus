@@ -4575,7 +4575,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             System.arraycopy(_statHistory, 0, sh, 0, _historyCount);
             double obsVal = Double.NaN;
             try {
-                obsVal = getObservedStat(_ctx);
+                obsVal = peekObservedStat(_ctx);
             } catch (Exception e) {
                 if (_log.shouldDebug()) _log.debug("Snapshot stat unavailable for " + _name, e);
             }
@@ -4612,6 +4612,28 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @return observed stat value for autotuning
          */
         protected abstract double getObservedStat(RouterContext ctx);
+
+        /**
+         * <p>The same reading {@link #getObservedStat(RouterContext)} gives the
+         * autotuner, without consuming it.
+         * <p>A display path must not advance the signal it is only showing. The
+         * stall-window parameter reads a monotonic counter and keeps the previous
+         * reading as its baseline, so every {@code /tuning} page load - which
+         * snapshots every parameter - moved that baseline and the next tuning cycle
+         * saw a delta of zero. The window it controls then sat at its floor while
+         * transfers were being cut off, and the operator's own page load was the
+         * thing suppressing the evidence.
+         * <p>The default is the tuning read itself, which is correct for every
+         * parameter whose signal is a stateless stat lookup. Only a parameter that
+         * keeps state across calls has to override this with a non-advancing read.
+         *
+         * @param ctx router context, never null
+         * @return observed stat value, unchanged by the call
+         * @since 0.9.72+
+         */
+        protected double peekObservedStat(RouterContext ctx) {
+            return getObservedStat(ctx);
+        }
         /**
          * <p>Target tunable value computed from the observed stat.
          *
@@ -17376,6 +17398,23 @@ protected int computeTarget(double observed) {
     }
 
     /**
+     * <p>Deepest {@code i2ptunnel.serverHandler.queueDepth} that is treated as a
+     * backlog worth growing the pool for, before the pool-relative
+     * {@code current / 2} takes over.
+     * <p>This used to be an absolute 32, which a small pool can never reach: a live
+     * router ran its per-tunnel handler cap at 9 threads with the queue peaking at
+     * 18.2 - twice the pool - and no branch of the policy fired, because 18 is under
+     * 32 while the saturation branch also demanded the active count sit at 90% of a
+     * pool it samples only twice a minute. Meanwhile the 60s average of the same
+     * queue was 0.8, so the reclaim branch kept shrinking the pool to its floor.
+     * Eight is the floor the saturation test in the same method already uses, so the
+     * two halves of the policy agree on what a backlog is.
+     *
+     * @since 0.9.72+
+     */
+    static final int SERVER_HANDLER_BACKLOG_FLOOR = 8;
+
+    /**
      * <p>Pure decision logic for the I2PTunnel server handler pool size.
      * Extracted (package-visible, static) so unit tests can exercise the policy
      * without a live {@link RouterContext}.
@@ -17457,10 +17496,12 @@ protected int computeTarget(double observed) {
         // the pool size the queue is the bottleneck (more tasks waiting than
         // threads can run), so grow decisively even if latency-bound — a high
         // SYN-expire rate alone must not stall a pool that is demonstrably
-        // under-provisioned relative to its own queue. Absolute floor of 32 keeps
-        // a tiny pool from thrashing on single-digit jitter; relative floor
-        // (current/2) fires before the gate's drain-ETA on large pools.
-        int backlogFloor = Math.max(32, current / 2);
+        // under-provisioned relative to its own queue. The threshold is relative
+        // to the pool, with the same small absolute floor the saturation test
+        // above uses (see SERVER_HANDLER_BACKLOG_FLOOR for why the old absolute
+        // 32 starved a small pool). Relative floor (current/2) fires before the
+        // gate's drain-ETA on large pools.
+        int backlogFloor = Math.max(SERVER_HANDLER_BACKLOG_FLOOR, current / 2);
         if (!cpuPressure && queueDepth > backlogFloor) {
             if (queueDepth > current)
                 return Math.min(max, current + Math.max(current / 2, 8));
@@ -17693,13 +17734,29 @@ protected int computeTarget(double observed) {
         }
 
         protected double getObservedStat(RouterContext ctx) {
-            RateStat rs = _context.statManager().getRate(_statName);
-            if (rs == null) return Double.NaN;
-            Rate rate = rs.getRate(STAT_PERIOD);
-            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
-            return rate.getAverageValue();
+            // The backlog the per-tunnel cap has to serve: the worse of the live
+            // aggregate queue depth and its 60s average. The global budget parameter
+            // reads the live depth and this one read only the average, so the two
+            // disagreed on every burst. On a live router the average was 0.8 while the
+            // live depth peaked at 18.2: the global budget grew to 2,028 threads on the
+            // burst and this cap was reclaimed down to 9 on the average, in the same
+            // 15s cycle. The average is what a sustained load looks like and the live
+            // value is what a burst looks like, and the cap has to be sized for
+            // whichever of the two is worse right now.
+            double average = Double.NaN;
+            RateStat rs = ctx.statManager().getRate(_statName);
+            if (rs != null) {
+                Rate rate = rs.getRate(STAT_PERIOD);
+                if (rate != null && rate.getLastEventCount() != 0) {
+                    average = rate.getAverageValue();
+                }
+            }
+            return worstQueueDepth(average, I2PTunnelReflector.invokeGetInt("getLiveServerHandlerQueueDepth"));
         }
 
+        /**
+         * <p>Adjusts the per-tunnel cap from the combined backlog reading.
+         */
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
@@ -17714,6 +17771,23 @@ protected int computeTarget(double observed) {
             return computeServerHandlerThreads(current, _min, cap, observed, active,
                                               blockingTime, jobLag, synExpire);
         }
+    }
+
+    /**
+     * <p>Combines the two views of the same handler queue. Extracted as a static
+     * helper so the rule is testable without a live {@link RouterContext}.
+     *
+     * @param average   the 60s average depth, NaN when that window holds no events
+     * @param liveDepth the instantaneous depth across every pool, negative when the
+     *                  pools could not be read
+     * @return the larger of the two readings, NaN only when neither is known
+     * @since 0.9.72+
+     */
+    static double worstQueueDepth(double average, double liveDepth) {
+        double live = liveDepth < 0 ? Double.NaN : liveDepth;
+        if (Double.isNaN(live)) return average;
+        if (Double.isNaN(average)) return live;
+        return Math.max(average, live);
     }
 
     /**
@@ -17881,33 +17955,72 @@ protected int computeTarget(double observed) {
     static final int STALL_TIMEOUT_FLOOR_MS = 60_000;
 
     /**
-     * <p>Next I/O stall window for an observed per-cycle stall delta.
-     * <p>Pure, so the policy is testable without a router.
-     * <p>The window only <b>loosens above the floor</b> when transfers are
-     * being cut off, and relaxes back to the floor when they are not. It never
-     * goes below the floor, and there is deliberately no "no stalls, tighten"
-     * branch: a shorter window kills more legitimate transfers, which produces
-     * more stall events, which loosens the window, which then tightens again on
-     * the next quiet cycle. That limit cycle parked the window at its 5s
-     * floor, shorter than any pause in a bulk transfer, and aborted 45MB
-     * downloads partway through.
+     * <p>How far the stall window moves per tuning cycle, ms. Also the slider
+     * granularity offered on {@code /tuning}: the policy moves in these steps, so
+     * a coarser step (the 60s this parameter used to carry as its step) cannot
+     * express a value the tuner itself chose.
      *
-     * @param current  the window in effect, ms
-     * @param observed stall events in this cycle
-     * @param minMs    the floor in ms; a negative value is raised to 0
-     * @param maxMs    the ceiling in ms; the returned window never exceeds it
-     * @return the next window, ms
-     * @since 0.9.71+
+     * @since 0.9.72+
      */
-    static int nextStallTimeoutMs(int current, double observed, int minMs, int maxMs) {
+    static final int STALL_TIMEOUT_STEP_MS = 10_000;
+
+    /**
+     * <p>Stalls per minute at which transfers are being cut off repeatedly rather
+     * than occasionally, and the window earns its large step.
+     *
+     * @since 0.9.72+
+     */
+    static final double STALL_BURST_PER_MINUTE = 4;
+
+    /**
+     * <p>Consecutive cycles with no stall at all before the window starts relaxing
+     * back toward the floor. One quiet cycle is not evidence: a bulk transfer that
+     * needed the wider window pauses between bursts, and tightening on the first
+     * quiet cycle cut it off again on the next one. That limit cycle is what the
+     * 5s floor history records.
+     *
+     * @since 0.9.72+
+     */
+    static final int STALL_QUIET_WINDOWS = 3;
+
+    /**
+     * <p>Next I/O stall window for an observed stall rate.
+     * <p>Pure, so the policy is testable without a router.
+     * <p>The window loosens whenever a transfer was cut off at all, and relaxes
+     * back toward the floor only after several quiet cycles in a row. It never goes
+     * below the floor.
+     * <p>The loosen threshold used to be more than two stall events per tuning
+     * cycle - eight per minute. A live router ran 21 minutes with five stalls,
+     * 0.24 per minute, and bodies were being killed at 62s idle the whole time: the
+     * threshold was unreachable, so the window never left its floor and the only
+     * branch that ever ran was the quiet one. A stall at the floor is by itself the
+     * evidence that the floor was too tight for that transfer.
+     *
+     * @param current        the window in effect, ms
+     * @param stallsPerMinute stall events per minute, NaN for no observation
+     * @param quietWindows   consecutive cycles that saw no stall at all
+     * @param minMs          the floor in ms; a negative value is raised to 0
+     * @param maxMs          the ceiling in ms; the returned window never exceeds it
+     * @return the next window, ms
+     * @since 0.9.72+
+     */
+    static int nextStallTimeoutMs(int current, double stallsPerMinute, int quietWindows,
+                                  int minMs, int maxMs) {
         int floor = Math.max(0, minMs);
         int target;
-        if (observed > 2) {
-            // Transfers are being cut off: give them room.
-            target = current + 10_000;
-        } else if (observed < 0.5) {
-            // Nothing is being cut off: settle back to the floor, never below.
-            target = Math.max(current - 10_000, floor);
+        if (Double.isNaN(stallsPerMinute)) {
+            // No reading yet (router just started): hold rather than guess.
+            target = current;
+        } else if (stallsPerMinute > 0) {
+            // A transfer was cut off: give the next one room, more of it when
+            // transfers are being cut off repeatedly.
+            int step = stallsPerMinute >= STALL_BURST_PER_MINUTE ? 3 * STALL_TIMEOUT_STEP_MS
+                                                                 : STALL_TIMEOUT_STEP_MS;
+            target = current + step;
+        } else if (quietWindows >= STALL_QUIET_WINDOWS && current > floor) {
+            // Nothing has been cut off for several cycles: settle back toward the
+            // floor, never below it.
+            target = current - STALL_TIMEOUT_STEP_MS;
         } else {
             target = current;
         }
@@ -17920,14 +18033,21 @@ protected int computeTarget(double observed) {
      * the Sender is interrupted and the handler thread continues to cleanup.
      * Lower values free threads faster when peers are unresponsive; higher
      * values tolerate legitimate slow transfers without premature cancellation.
-     * <p>Signal: delta stall events per tuning cycle. A high stall rate means the
-     * current timeout is too aggressive and is cutting off legitimate transfers,
-     * so tightening further would make it worse; a low stall rate means the
-     * timeout can be loosened to tolerate slower peers.
+     * <p>Signal: stall events per minute, from the monotonic counter the Sender
+     * keeps. A rate, not a per-cycle count, because the tuning cycle length is not
+     * part of the policy - eight stalls a minute means the same thing whether the
+     * cycle is 5s or 15s.
      */
     private class I2PTunnelServerIOStallTimeoutParam extends BaseParam {
-        /** <p>Stall count at the last check, to spot new stalls. */
+
+        /** <p>Stall count at the last tuning cycle, to spot new stalls. */
         private long _prevStallCount;
+
+        /** <p>Wall clock of that reading, ms, so the count becomes a rate. */
+        private long _prevStallNow;
+
+        /** <p>Consecutive tuning cycles that saw no stall at all. */
+        private int _quietWindows;
 
         /** <p>Creates the parameter that tunes the I2PTunnel I/O stall timeout in ms. */
         I2PTunnelServerIOStallTimeoutParam() {
@@ -17936,8 +18056,10 @@ protected int computeTarget(double observed) {
             // Tuner acts on this cycle rather than on a closed stat window.
             super("i2ptunnel.serverIO.stallTimeoutMs", "I2PTunnel I/O stall timeout (ms)",
                   SUB_TUNNEL,
-                   STALL_TIMEOUT_FLOOR_MS, 300_000, STALL_TIMEOUT_FLOOR_MS, "i2ptunnel.serverIO.stallEvents", _context);
+                   STALL_TIMEOUT_FLOOR_MS, 300_000, STALL_TIMEOUT_STEP_MS,
+                   "i2ptunnel.serverIO.stallEvents", _context);
             _prevStallCount = I2PTunnelReflector.invokeGetLong("getStallEventCount");
+            _prevStallNow = _context.clock().now();
         }
 
         protected void applyValue(int value) {
@@ -17949,25 +18071,56 @@ protected int computeTarget(double observed) {
         }
 
         /**
-         * <p>Observe the delta stall events since last tuning cycle.
-         * A monotonically increasing counter; we return the per-cycle delta
-         * so the Tuner sees a rate, not an accumulator.
+         * <p>Stall events per minute since the last tuning cycle.
+         * <p>The counter is monotonic, so the reading is a delta over the elapsed
+         * wall clock rather than a raw count: the old per-cycle count made the
+         * threshold a function of how often the Tuner happens to run.
          */
         protected double getObservedStat(RouterContext ctx) {
-            long now = I2PTunnelReflector.invokeGetLong("getStallEventCount");
-            long delta = now - _prevStallCount;
-            _prevStallCount = now;
-            return delta;
+            return stallRate(ctx, true);
         }
 
         /**
-         * <p>Adjust timeout based on stall rate:
-         * - High stall rate (>2 per cycle): the timeout is too tight, loosen it
-         * - Zero stalls: timeout may be too conservative, tighten slightly
-         * - Low stall rate (1 per cycle): no change.
+         * <p>The same rate without moving the baseline, so a {@code /tuning} page
+         * load cannot consume the stalls the next cycle is meant to react to.
+         */
+        protected double peekObservedStat(RouterContext ctx) {
+            return stallRate(ctx, false);
+        }
+
+        /**
+         * <p>Reads the stall counter and turns it into events per minute.
+         *
+         * @param ctx     router context, never null
+         * @param advance whether this reading is the tuning read, which moves the
+         *                baseline; a display read leaves it alone
+         * @return stall events per minute, or NaN before the first interval or when
+         *         the counter is unavailable
+         */
+        private double stallRate(RouterContext ctx, boolean advance) {
+            long now = I2PTunnelReflector.invokeGetLong("getStallEventCount");
+            long nowMs = ctx.clock().now();
+            if (now < 0 || _prevStallNow <= 0 || nowMs <= _prevStallNow) {
+                return Double.NaN;
+            }
+            long delta = Math.max(0, now - Math.max(0, _prevStallCount));
+            double rate = delta * 60_000d / (nowMs - _prevStallNow);
+            if (advance) {
+                _prevStallCount = now;
+                _prevStallNow = nowMs;
+            }
+            return rate;
+        }
+
+        /**
+         * <p>Loosen whenever a transfer was cut off, relax toward the floor only
+         * after {@link #STALL_QUIET_WINDOWS} quiet cycles in a row. See
+         * {@link #nextStallTimeoutMs(int, double, int, int, int)}.
          */
         protected int computeTarget(double observed) {
-            return nextStallTimeoutMs(getRuntimeValue(), observed, _min, _max);
+            int target = nextStallTimeoutMs(getRuntimeValue(), observed, _quietWindows, _min, _max);
+            _quietWindows = Double.isNaN(observed) || observed > 0 ? 0 : _quietWindows + 1;
+            return target;
         }
     }
 
