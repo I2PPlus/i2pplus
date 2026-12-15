@@ -39,14 +39,20 @@ class ExpireLeasesJob extends JobImpl {
     private final Log _log;
     /** <p>The facade whose leases expire. */
     private final KademliaNetworkDatabaseFacade _facade;
-    /** <p>Pause before the next pass - 30 seconds. */
-    private static final long RERUN_DELAY_MS = 30*1000L;
+    /**
+     * <p>Pause before the next pass - 30 seconds. Package-visible so a test can pin
+     * the refresh window against it - see {@link #REFRESH_THRESHOLD_MS}.
+     */
+    static final long RERUN_DELAY_MS = 30*1000L;
     /** <p>Most leases a floodfill checks in one pass. */
     private static final int LIMIT_LEASES_FF = 1250;
     /** <p>Most leases a normal router checks in one pass. */
     private static final int LIMIT_LEASES_CLIENT = SystemVersion.isSlow() ? 300 : 750;
-    /** <p>Refresh leasesets with less than this much time remaining before expiry. */
-    private static final long REFRESH_THRESHOLD_MS = 2 * 60 * 1000L;
+    /**
+     * <p>Refresh leasesets with less than this much time remaining before expiry.
+     * Package-visible so a test can pin it against the pass spacing.
+     */
+    static final long REFRESH_THRESHOLD_MS = 2 * 60 * 1000L;
     /**
      * <p>After this long past expiry, a leaseset is considered stale and purged
      * immediately by {@link #purgeStaleLeasesets} in a client database.
@@ -156,16 +162,52 @@ class ExpireLeasesJob extends JobImpl {
             boolean isLocal = ctx.clientManager().isLocal(h);
             if (isLocal) {continue;}
             long expiry = ls.getLatestLeaseDate();
-            if (expiry > now && expiry - now < REFRESH_THRESHOLD_MS) {
+            if (leaseSetExpiresTooSoon(expiry, now, REFRESH_THRESHOLD_MS)) {
                 if (_log.shouldInfo()) {_log.info("Refreshing LeaseSet [" + h.toShortBase32() + "] before expiry");}
-                if (_facade.isClientDb()) {
-                    // Client sub-DB drops null-fromLocalDest searches; use main NetDb (exploratory)
-                    getContext().netDb().lookupLeaseSetRemotely(h, null);
-                } else {
-                    _facade.lookupLeaseSetRemotely(h, null);
-                }
+                // The fresh copy lands in the store of the facade that runs the
+                // search. A client sub-NetDB search with no local destination is
+                // delegated to the main NetDB, so this used to refresh the main
+                // copy and leave the client's own copy to expire: on a live router
+                // the IRC client's copy of one destination sat expired with 3 dead
+                // leases through 524 failed sends while this pass ran every 30s.
+                // Search on this facade, with this client's tunnels.
+                Hash fromLocalDest = refreshSearchLocalDest(_facade.isClientDb(), _facade.getDbid());
+                _facade.lookupLeaseSetRemotely(h, fromLocalDest);
             }
         }
+    }
+
+    /**
+     * <p>Pure decision: is this LeaseSet inside the window in which it should be
+     * re-fetched before any of its leases die?
+     *
+     * @param latestLeaseDateMs the LeaseSet's latest lease end date, ms since the epoch
+     * @param nowMs the current time, ms since the epoch
+     * @param thresholdMs how long before that date the re-fetch starts, see
+     *                    {@link #REFRESH_THRESHOLD_MS}
+     * @return true to start the re-fetch on this pass
+     * @since 0.9.72+
+     */
+    static boolean leaseSetExpiresTooSoon(long latestLeaseDateMs, long nowMs, long thresholdMs) {
+        return latestLeaseDateMs > nowMs && latestLeaseDateMs - nowMs < thresholdMs;
+    }
+
+    /**
+     * <p>Pure decision: whose tunnels carry a pre-expiry refresh search, which also
+     * decides whose store the answer is written to. A client sub-NetDB has no
+     * exploratory tunnels to search with - a search started there with no local
+     * destination is handed to the main NetDB, which stores the answer in its own
+     * copy and leaves the client's copy expiring. So a client sub-NetDB must
+     * search as its own destination, the one this facade belongs to.
+     *
+     * @param isClientDb true for a client sub-database rather than the main netDb
+     * @param dbid this facade's id, the local destination whose tunnels to use,
+     *             null for the main netDb
+     * @return the local destination to search with, or null for an exploratory search
+     * @since 0.9.72+
+     */
+    static Hash refreshSearchLocalDest(boolean isClientDb, Hash dbid) {
+        return isClientDb ? dbid : null;
     }
 
     /**

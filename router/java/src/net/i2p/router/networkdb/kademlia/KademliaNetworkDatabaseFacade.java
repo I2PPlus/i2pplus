@@ -694,6 +694,17 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
+     * <p>This database's identifier: null for the main NetDB, otherwise the hash
+     * of the local destination whose client sub-NetDB this is. Package-visible so
+     * the recurring jobs in this package can start a search on the right facade -
+     * see {@link ExpireLeasesJob#refreshAboutToExpire}.
+     *
+     * @return the local destination's hash for a client sub-NetDB, null for the main NetDB
+     * @since 0.9.72+
+     */
+    Hash getDbid() { return _dbid; }
+
+    /**
      * <p>Open the backing store, build the KBuckets, and prime the negative cache
      * and the recurring expiry, refresh, and exploration jobs. Called once by
      * the router at startup.
