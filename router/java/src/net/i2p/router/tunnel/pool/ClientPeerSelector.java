@@ -266,8 +266,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
     /**
      * <p>One selection pass for a new tunnel. Delegates from
      * {@link #selectPeers(TunnelPoolSettings, Set)}; the busy first hops are
-     * carried into {@link #buildExclusions} and enforced at the first hop, so
-     * a peer already carrying a build is never handed back as the gateway.
+     * carried into {@link #buildExclusions} and enforced at the first hop, so a
+     * peer at the gateway cap is never handed back as the gateway.
      *
      * @param settings the pool's settings, supplying tunnel length, variance,
      *                 depth, bandwidth and IP restriction for this selection
@@ -568,8 +568,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
      *                     per selection
      * @param length tunnel length being built, used to decide whether first-hop
      *               cooldowns may be relaxed
-     * @param busyFirstHops first hops already carrying a build, kept out of
-     *                      gateway selection only, may be null
+     * @param busyFirstHops first hops the executor would hold a build back from,
+     *                      kept out of gateway selection only, may be null
      * @return the exclusions to apply while selecting this tunnel's hops
      */
     private SelectionExclusions buildExclusions(TunnelPoolSettings settings, boolean isInbound,
@@ -1135,13 +1135,15 @@ class ClientPeerSelector extends TunnelPeerSelector {
     }
 
     /**
-     * <p>Whether this candidate is a first hop the executor is already building to.
-     * <p>Kept out of gateway selection only: the guard exists so two build
-     * requests do not stack on one peer and slow each other down, so the same
-     * peer stays eligible for the middle and last slots of the tunnel. Pure and
-     * static so the rule can be pinned without a router.
+     * <p>Whether this candidate is a first hop the executor would hold a new build
+     * back from: one already carrying {@link BuildExecutor#MAX_BUILDS_PER_FIRST_HOP}
+     * builds of ours, or one this pass has already picked a gateway for.
+     * <p>Kept out of gateway selection only: the guard exists so build requests do
+     * not stack on one peer and slow each other down, so the same peer stays
+     * eligible for the middle and last slots of the tunnel. Pure and static so the
+     * rule can be pinned without a router.
      *
-     * @param busyFirstHops the first hops already carrying a build, null when
+     * @param busyFirstHops the first hops held out of gateway selection, null when
      *                      the caller has none to report
      * @param candidate the peer being considered for the first hop
      * @return true to reject this candidate as a first hop
@@ -1149,6 +1151,34 @@ class ClientPeerSelector extends TunnelPeerSelector {
      */
     static boolean isBusyFirstHop(Set<Hash> busyFirstHops, Hash candidate) {
         return busyFirstHops != null && busyFirstHops.contains(candidate);
+    }
+
+    /**
+     * <p>The exclusion set a first-hop candidate query should use: the caller's
+     * exclusions plus the first hops the executor would hold a build back from.
+     * <p>Holding those hops out of the query, rather than testing them after the
+     * batch arrives, is what makes the quality loop's budget buy anything. The
+     * ordering takes the best build record first, and the peers with the best record
+     * are the ones we are constantly building to, so a batch of four drawn without
+     * this filter came back full of hops the loop then rejected: 8,003 rejections
+     * reading "It already carries another build" in six minutes on a live router,
+     * 283 selections that spent all sixteen attempts and accepted nobody, and every
+     * client pool falling back to a leftover hop.
+     *
+     * @param exclude the caller's exclusions, never null
+     * @param busyFirstHops first hops held out of gateway selection, may be null or
+     *                      empty
+     * @return the combined exclusions, or {@code exclude} itself when there is
+     *         nothing to add
+     * @since 0.9.72+
+     */
+    static Set<Hash> firstHopCandidateExclusions(Set<Hash> exclude, Set<Hash> busyFirstHops) {
+        if (busyFirstHops == null || busyFirstHops.isEmpty())
+            return exclude;
+        Set<Hash> rv = new HashSet<>(exclude.size() + busyFirstHops.size() + 1);
+        rv.addAll(exclude);
+        rv.addAll(busyFirstHops);
+        return rv;
     }
 
     /**
@@ -1198,34 +1228,49 @@ class ClientPeerSelector extends TunnelPeerSelector {
         // HighCapacity is proven-reliability, and neither ranking is trustworthy
         // enough when success is low or the Fast tier is small to justify
         // choosing between them.
+        // Keep the hops this pass is already building to out of the batch. They
+        // were only tested inside the quality loop below, so the best-evidenced
+        // peers - which the ordering hands back first, every pass - were drawn,
+        // rejected and drawn again. See firstHopCandidateExclusions().
+        Set<Hash> candidateExclude = firstHopCandidateExclusions(exclude, ex.busyFirstHops);
         if (matches.isEmpty()) {
             boolean widen = shouldWidenBothTiers(params.buildSuccess,
                                               ctx.profileOrganizer().getFastPeerCount());
             if (params.useHighCapPrimary) {
-                ctx.profileOrganizer().selectHighCapacityPeers(FIRST_HOP_CANDIDATES, exclude, matches, params.ipRestriction, params.ipSet);
+                ctx.profileOrganizer().selectHighCapacityPeers(FIRST_HOP_CANDIDATES,
+                                                                candidateExclude, matches,
+                                                                params.ipRestriction, params.ipSet);
                 if (widen) {
-                    topUpFromFastTier(params, exclude, matches);
+                    topUpFromFastTier(params, candidateExclude, matches);
                 }
                 if (matches.isEmpty()) {
-                    ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, exclude, matches, false, 0, null);
+                    ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, candidateExclude, matches, false, 0, null);
                 }
             } else {
-                ctx.profileOrganizer().selectFastPeers(FIRST_HOP_CANDIDATES, exclude, matches, params.ipRestriction, params.ipSet);
+                ctx.profileOrganizer().selectFastPeers(FIRST_HOP_CANDIDATES, candidateExclude, matches, params.ipRestriction, params.ipSet);
                 if (widen) {
-                    topUpFromHighCapacityTier(params, exclude, matches);
+                    topUpFromHighCapacityTier(params, candidateExclude, matches);
                 }
             }
-        }
-        // Fallback to connected peers. KeepAlive job maintains active peer count
-        // at all uptimes, so no startup leniency needed.
-        if (matches.isEmpty()) {
-            ctx.profileOrganizer().selectActiveNotFailingPeers(FIRST_HOP_CANDIDATES, exclude, matches, 0, null);
-        }
-        if (matches.isEmpty()) {
-            ctx.profileOrganizer().selectNotFailingPeers(1, exclude, matches, false, 0, null);
-        }
-        if (matches.isEmpty()) {
-            ctx.profileOrganizer().selectAllNotFailingPeers(1, exclude, matches, false);
+            // Fallback to connected peers. KeepAlive job maintains active peer count
+            // at all uptimes, so no startup leniency needed.
+            if (matches.isEmpty()) {
+                ctx.profileOrganizer().selectActiveNotFailingPeers(FIRST_HOP_CANDIDATES, candidateExclude, matches, 0, null);
+            }
+            if (matches.isEmpty()) {
+                ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, candidateExclude, matches, false, 0, null);
+            }
+            if (matches.isEmpty()) {
+                ctx.profileOrganizer().selectAllNotFailingPeers(1, candidateExclude, matches, false);
+            }
+            // Last resort, without the in-flight hops held out: every tier above came
+            // back empty once they were, so the only candidates left are busy ones,
+            // and a hop that already carries a build still beats no build at all -
+            // the dispatch guard re-rolls it, which is what the leftover path below
+            // ends up doing today anyway.
+            if (matches.isEmpty() && candidateExclude != exclude) {
+                ctx.profileOrganizer().selectAllNotFailingPeers(1, exclude, matches, false);
+            }
         }
         // Soft fallback: when all standard tiers fail, try peers that were
         // excluded ONLY for "no-signal" but have proven track records
@@ -1234,8 +1279,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
         // than failing the build entirely.
         boolean softInStartup = isStartupGracePeriod(ctx);
         if (matches.isEmpty() && !softInStartup) {
-            Set<Hash> softExclude = buildSoftFallbackExclude(exclude, ex);
-            if (softExclude.size() < exclude.size()) {
+            Set<Hash> softExclude = buildSoftFallbackExclude(candidateExclude, ex);
+            if (softExclude.size() < candidateExclude.size()) {
                 ctx.profileOrganizer().selectNotFailingPeers(1, softExclude, matches, false, 0, null);
                 if (matches.isEmpty()) {
                     ctx.profileOrganizer().selectAllNotFailingPeers(1, softExclude, matches, false);
@@ -1519,22 +1564,29 @@ class ClientPeerSelector extends TunnelPeerSelector {
                                 SelectionExclusions ex, ArraySet<Hash> matches,
                                 boolean inStartup) {
         if (!matches.isEmpty()) { return; }
+        // Same filter as the first batch: a refill that hands back the hops we are
+        // already building to spends the remaining attempts on rejections.
+        Set<Hash> exclude = firstHopCandidateExclusions(ex.exclude, ex.busyFirstHops);
         if (params.useHighCapPrimary) {
-            ctx.profileOrganizer().selectHighCapacityPeers(FIRST_HOP_CANDIDATES, ex.exclude, matches,
+            ctx.profileOrganizer().selectHighCapacityPeers(FIRST_HOP_CANDIDATES, exclude, matches,
                                                            params.ipRestriction, params.ipSet);
             if (matches.isEmpty()) {
-                ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, ex.exclude, matches,
+                ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, exclude, matches,
                                                              false, 0, null);
             }
         } else {
-            ctx.profileOrganizer().selectFastPeers(FIRST_HOP_CANDIDATES, ex.exclude, matches,
+            ctx.profileOrganizer().selectFastPeers(FIRST_HOP_CANDIDATES, exclude, matches,
                                                    params.ipRestriction, params.ipSet);
         }
         if (matches.isEmpty()) {
-            ctx.profileOrganizer().selectActiveNotFailingPeers(FIRST_HOP_CANDIDATES, ex.exclude, matches, 0, null);
+            ctx.profileOrganizer().selectActiveNotFailingPeers(FIRST_HOP_CANDIDATES, exclude, matches, 0, null);
         }
         if (matches.isEmpty()) {
-            ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, ex.exclude, matches, false, 0, null);
+            ctx.profileOrganizer().selectNotFailingPeers(FIRST_HOP_CANDIDATES, exclude, matches, false, 0, null);
+        }
+        if (matches.isEmpty() && exclude != ex.exclude) {
+            // Last resort, in-flight hops included - see selectFirstHop().
+            ctx.profileOrganizer().selectAllNotFailingPeers(1, ex.exclude, matches, false);
         }
     }
 
@@ -2545,8 +2597,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
          * @param firstHopFailCount the recent first-hop failure count
          * @param firstPeerExclusions the peers to skip at the first hop
          * @param firstHopCooldowns the first hop peers still cooling down
-         * @param busyFirstHops the first hops already carrying a build, may be
-         *                      null
+         * @param busyFirstHops the first hops held out of gateway selection, may
+         *                      be null
          */
         SelectionExclusions(Excluder excluder, Set<Hash> exclude,
                             int peerCooldownExcluded, int firstHopFailCount, Set<Hash> firstPeerExclusions,
