@@ -13640,6 +13640,28 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How far a NetDB search-time target has to sit from the running value
+     * before either search-time parameter moves at all.
+     * <p>Both parameters were measured walking their own band back and forth with no
+     * trend: over five hours the per-peer budget ran 5,000 to 5,250 to 5,500 to
+     * 6,000 to 5,750 and back to 5,000, one 250ms step per ~90s cycle, while the
+     * total cap mirrored it 24,000 to 28,000. Eight rows in five minutes for the
+     * pair. The signal flips pass to pass - one pass the searches are failing, so
+     * the budget widens; the next it is derived from a successful search's own
+     * duration, roughly 584ms, so the budget tightens - and each row is a real
+     * change to the deadline of every search the router then starts.
+     * <p>Twelve percent is above every measured reversal - the largest was 500ms at
+     * a running 5,500ms - and far below the moves that mean something: the shipped
+     * per-peer budget is 6,000ms and the band floor is 2,500, a 3,500ms difference,
+     * and a search that dies at the cap asks for the cap to move by its whole step
+     * at once. Near the floors the percentage is close to the step, so the step
+     * governs there and nothing changes.
+     *
+     * @since 0.9.72+
+     */
+    static final int SEARCH_TIME_DEADBAND_PCT = 12;
+
+    /**
      * <p>NetDB total search time cap (ms) — the hard deadline each iterative search
      * works within, bounding the LS deadline cap and the per-hop message window.
      * Tracks how long our own failed searches actually run: when they die at the
@@ -13661,6 +13683,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
                   15 * 1000, 30 * 1000, 1000, "netDb.failedTime", _context,
                   null, IterativeSearchJob.getDefaultMaxSearchTimeMs());
+            // Measured over five hours: the cap mirrored the per-peer budget
+            // 24,000 -> 25,000 -> 26,000 -> 28,000 -> 27,000 -> 24,000, one 1,000ms
+            // step per cycle, with no trend in either direction.
+            _deadbandPct = SEARCH_TIME_DEADBAND_PCT;
         }
 
         protected void applyValue(int value) {
@@ -13812,6 +13838,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
                   2500, 8000, 250, "netDb.successTime", _context,
                   null, IterativeSearchJob.getDefaultSingleSearchTimeMs());
+            // Measured over five hours: 5,000 -> 5,250 -> 5,500 -> 6,000 -> 5,750 ->
+            // 5,000, one 250ms step per ~90s cycle, because one pass sees failing
+            // searches and widens the budget while the next derives a target from a
+            // successful search's own 584ms duration and tightens it again.
+            _deadbandPct = SEARCH_TIME_DEADBAND_PCT;
         }
 
         protected void applyValue(int value) {
