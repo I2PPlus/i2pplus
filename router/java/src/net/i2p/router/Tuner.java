@@ -4387,6 +4387,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     _log.info("Reset the tuning range for " + _name +
                               " -> The range moved in code" +
                               "\n* Was: " + stored + " * Now: " + stamp);
+            } else {
+                int storedMin = _autotune.getInt(_keyMin, floor);
+                int storedMax = _autotune.getInt(_keyMax, ceil);
+                if (staleStoredRange(storedMin, storedMax, floor, ceil, _factoryDefault)) {
+                    // The stamp says this range was written under the code range that
+                    // is running, yet the stored min and max are not that range and
+                    // exclude the value the code ships: the stamp landed and the range
+                    // keys did not. Measured live on profileOrganizer.maxProfiles - a
+                    // stamp of 800-16000-200 beside a stored ceiling of 8,000 and a
+                    // value of 8,000, so the profile cap stayed halved after the heap
+                    // quadrupled and the store evicted against it with 7,138 peers
+                    // known. A narrowing that still brackets the shipped default is
+                    // left alone here as well.
+                    _autotune.setProperty(_keyMin, String.valueOf(floor));
+                    _autotune.setProperty(_keyMax, String.valueOf(ceil));
+                    _autotune.setProperty(_keyStep, String.valueOf(step));
+                    _autotune.save();
+                    if (_log.shouldInfo())
+                        _log.info("Reset the tuning range for " + _name +
+                                  " -> The stored range excluded the shipped default" +
+                                  "\n* Stored: " + storedMin + '-' + storedMax +
+                                  " * Default: " + _factoryDefault + " * Now: " + stamp);
+                }
             }
             _min = _autotune.getInt(_keyMin, floor);
             _max = _autotune.getInt(_keyMax, ceil);

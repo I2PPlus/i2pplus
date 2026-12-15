@@ -380,4 +380,43 @@ public class TunerAutotuneKeyTest {
         param.refreshRanges(_ctx);
         assertEquals("1-100-5", _autotune.getProperty(_param + ".range"));
     }
+
+    /**
+     * <p>The half-written state the live profile cap was stuck in: a stamp that
+     * matches the code range, beside a stored range that cannot hold the value the
+     * code ships. The stamp says the range was written under this code, so it is the
+     * range keys that did not land, and honouring them keeps the shipped default out
+     * of reach - measured as a ceiling of 8,000 against a shipped 16,000.
+     */
+    @Test
+    public void aStampedRangeThatExcludesTheDefaultIsReset() {
+        _autotune.setProperty(_param + ".range", "1-100-5");
+        _autotune.setProperty(_param + ".min", "8");
+        _autotune.setProperty(_param + ".max", "40");
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+
+        assertEquals("1", _autotune.getProperty(_param + ".min"));
+        assertEquals("100", _autotune.getProperty(_param + ".max"));
+        assertEquals(1, param.getMin());
+        assertEquals(100, param.getMax());
+    }
+
+    /**
+     * <p>A narrowing that still brackets the shipped default is an operator's choice,
+     * and the same check leaves it alone.
+     */
+    @Test
+    public void aStampedNarrowingThatHoldsTheDefaultSurvives() {
+        _autotune.setProperty(_param + ".range", "1-100-5");
+        _autotune.setProperty(_param + ".min", "20");
+        _autotune.setProperty(_param + ".max", "90");
+        ProbeParam param = new ProbeParam(_param, _ctx, _autotune);
+
+        param.refreshRanges(_ctx);
+
+        assertEquals(20, param.getMin());
+        assertEquals(90, param.getMax());
+    }
 }
