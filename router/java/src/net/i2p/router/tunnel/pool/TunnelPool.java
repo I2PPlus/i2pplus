@@ -312,6 +312,18 @@ public class TunnelPool {
     private long _lastAttributionLogTime;
     /** <p>When the last "tunnel kept because builds are failing" warning was logged. */
     private long _lastStressSpareWarnTime;
+    /**
+     * <p>The build-success percentage the last "tunnel kept because builds are
+     * failing" warning reported, -1 before the first one. Together with
+     * {@link #_lastStressSpareFailures} this is the state that row prints, so it is
+     * what decides whether the next one would say anything new.
+     */
+    private int _lastStressSpareSuccessPct = -1;
+    /**
+     * <p>The soft-failure count the last "tunnel kept because builds are failing"
+     * warning reported, -1 before the first one.
+     */
+    private int _lastStressSpareFailures = -1;
     /** <p>Recent soft send failures per destination, so one dead peer cannot retire the pool. */
     private final SoftFailureAttribution _softAttribution = new SoftFailureAttribution();
     /** <p>When the last condemn warning was logged. */
@@ -6507,10 +6519,22 @@ public class TunnelPool {
             // has no replacement coming. Say so: an operator looking at a short
             // pool needs to know the tunnels in it were not left there by
             // accident.
-            if (_log.shouldWarn() && shouldLogSendFailure(now, _lastStressSpareWarnTime)) {
+            // Report the state, not the visit. This branch is entered on every soft
+            // failure while builds are stressed, and the three values it prints move
+            // far less often than it is entered: a live router wrote 111 byte-identical
+            // rows for one pool in 21 minutes, all of them "Build success: 65% * Soft
+            // failures: 32". A row that repeats the last one says nothing the previous
+            // one did not, so it is held back until the state changes or the state has
+            // gone long enough that restating it proves the condition is still live.
+            int successPct = (int) Math.round(buildSuccess * 100);
+            boolean changed = successPct != _lastStressSpareSuccessPct ||
+                              failures != _lastStressSpareFailures;
+            if (_log.shouldWarn() && shouldWarnStressSpare(changed, now, _lastStressSpareWarnTime)) {
                 _lastStressSpareWarnTime = now;
+                _lastStressSpareSuccessPct = successPct;
+                _lastStressSpareFailures = failures;
                 _log.warn(toString() + " -> Kept a soft-failing tunnel in service"
-                          + " * Build success: " + Math.round(buildSuccess * 100) +
+                          + " * Build success: " + successPct +
                           "% * Soft failures: " + failures);
             }
         }
@@ -10774,6 +10798,34 @@ public class TunnelPool {
 
             /** <p>Minimum gap between data-phase failure log lines, per pool. */
     private static final long SEND_FAILURE_LOG_INTERVAL_MS = 10_000L;
+
+    /**
+     * <p>How long an unchanged "kept a soft-failing tunnel in service" state goes
+     * before it is restated, even though nothing about it has moved. The condition is
+     * a standing one on a build-stressed router, and a log that stops mentioning it
+     * cannot be told from one where it ended, so the state is repeated on this gap.
+     */
+    private static final long STRESS_SPARE_RESTATE_MS = 5L * 60 * 1000;
+
+    /**
+     * <p>Whether to report that a soft-failing tunnel is being kept in service
+     * because no replacement is coming.
+     * <p>This is a state report rather than an event, so it is gated on the state
+     * changing, not on a fixed interval. A timer alone reprints the same numbers: a
+     * live router produced 111 identical rows for one pool in 21 minutes, every one of
+     * them {@code Build success: 65% * Soft failures: 32}, because the pool re-enters
+     * the branch on every soft failure while the printed values sit still.
+     *
+     * @param stateChanged true when the build-success percentage or the soft-failure
+     *                     count differs from the last row printed
+     * @param now the current time in ms
+     * @param lastWarnTime the last row's time in ms, 0 before the first
+     * @return true if the row should be written
+     * @since 0.9.72+
+     */
+    static boolean shouldWarnStressSpare(boolean stateChanged, long now, long lastWarnTime) {
+        return stateChanged || now - lastWarnTime >= STRESS_SPARE_RESTATE_MS;
+    }
 
             /** <p>Silent in the first 3 minutes of uptime: peers are still being discovered. */
     private static final long SELECT_PEERS_FAILURE_SILENCE_MS = 3L * 60 * 1000;
