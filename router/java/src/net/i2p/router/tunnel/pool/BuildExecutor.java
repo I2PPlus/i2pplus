@@ -1200,6 +1200,11 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat("tunnel.buildPacedOut", "Tunnel build skipped (1st hop busy)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildPacedReselect", "Tunnel build kept by re-picking the 1st hop", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildStaggeredOut", "Tunnel build dropped (1st hop dispatched too recently)", "Tunnels", RATES);
+        // Our own builds sharing one first hop, sampled as each one is dispatched.
+        // The cap of MAX_BUILDS_PER_FIRST_HOP is an anonymity claim about this
+        // router's hop spread, and until now nothing on the router measured it, so
+        // the claim could not be confirmed or refuted from a running router.
+        stats.createRequiredRateStat("tunnel.buildFirstHopSharing", "Our builds in flight to the same first hop (incl. this one)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildStalePruned", "Builds pruned due to stale queue", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildNoSession", "Build abandoned (first hop has no session)", "Tunnels", RATES);
         // The first-hop selector ranks candidates by their build record; these two
@@ -4514,6 +4519,14 @@ public class BuildExecutor implements Runnable {
         if (firstHop != null) {
             long now = System.currentTimeMillis();
             _lastDispatchTime.put(firstHop, now);
+            // The cap of MAX_BUILDS_PER_FIRST_HOP is an anonymity argument, and an
+            // argument that is never measured cannot be checked: nothing on the
+            // router said how many of our own builds share one first hop, so a
+            // change that quietly raised the sharing would have been invisible.
+            // Sampled at the one point that knows the build was really dispatched.
+            _context.statManager().addRateData(
+                "tunnel.buildFirstHopSharing",
+                firstHopSharing(_currentlyBuildingMap.values(), firstHop, cfg));
             if (_lastDispatchTime.size() > STAGGER_TRACK_MAX) {
                 // Drop only entries that can no longer suppress anything. The
                 // stagger window is milliseconds long, so anything older is
@@ -4897,6 +4910,24 @@ public class BuildExecutor implements Runnable {
             if (firstHop.equals(BuildRequestor.getBuildRequestPeer(other))) {count++;}
         }
         return count;
+    }
+
+    /**
+     * <p>How many of our own builds ride on one first hop once this build is
+     * dispatched - the ones already in flight to it, plus this one.
+     * <p>Pure decision, split out of the dispatch path so the bound the first-hop cap
+     * exists to hold can be pinned without an executor, a building map or a router.
+     *
+     * @param inFlight the building map's values, may be null
+     * @param firstHop the hop being counted, may be null
+     * @param self the build being dispatched: excluded from {@code inFlight} by the
+     *             count and added back here
+     * @return the builds of ours on that hop including this one, never below 1
+     * @since 0.9.72+
+     */
+    static int firstHopSharing(Iterable<PooledTunnelCreatorConfig> inFlight, Hash firstHop,
+                               PooledTunnelCreatorConfig self) {
+        return countBuildsToFirstHop(inFlight, firstHop, self) + 1;
     }
 
     /**
