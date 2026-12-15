@@ -6520,15 +6520,18 @@ public class TunnelPool {
             // pool needs to know the tunnels in it were not left there by
             // accident.
             // Report the state, not the visit. This branch is entered on every soft
-            // failure while builds are stressed, and the three values it prints move
-            // far less often than it is entered: a live router wrote 111 byte-identical
-            // rows for one pool in 21 minutes, all of them "Build success: 65% * Soft
-            // failures: 32". A row that repeats the last one says nothing the previous
-            // one did not, so it is held back until the state changes or the state has
-            // gone long enough that restating it proves the condition is still live.
+            // failure while builds are stressed, so a row per visit is a row per
+            // failure: one pool wrote 111 byte-identical rows in 21 minutes, all of
+            // them "Build success: 65% * Soft failures: 32". Holding back an exact
+            // repeat is not enough either - the build-success figure is a moving
+            // average, so it differs from the last row almost every time, and the
+            // same pool wrote 8,741 rows over 5.7 hours. A row is written when the
+            // state moves materially, or often enough that a quiet log cannot be
+            // mistaken for the condition having ended.
             int successPct = (int) Math.round(buildSuccess * 100);
-            boolean changed = successPct != _lastStressSpareSuccessPct ||
-                              failures != _lastStressSpareFailures;
+            boolean changed = stressSpareStateChanged(_lastStressSpareSuccessPct,
+                                                      _lastStressSpareFailures,
+                                                      successPct, failures);
             if (_log.shouldWarn() && shouldWarnStressSpare(changed, now, _lastStressSpareWarnTime)) {
                 _lastStressSpareWarnTime = now;
                 _lastStressSpareSuccessPct = successPct;
@@ -10816,8 +10819,8 @@ public class TunnelPool {
      * them {@code Build success: 65% * Soft failures: 32}, because the pool re-enters
      * the branch on every soft failure while the printed values sit still.
      *
-     * @param stateChanged true when the build-success percentage or the soft-failure
-     *                     count differs from the last row printed
+     * @param stateChanged true when the reported state has moved materially, as
+     *                     decided by {@link #stressSpareStateChanged(int, int, int, int)}
      * @param now the current time in ms
      * @param lastWarnTime the last row's time in ms, 0 before the first
      * @return true if the row should be written
@@ -10825,6 +10828,48 @@ public class TunnelPool {
      */
     static boolean shouldWarnStressSpare(boolean stateChanged, long now, long lastWarnTime) {
         return stateChanged || now - lastWarnTime >= STRESS_SPARE_RESTATE_MS;
+    }
+
+    /**
+     * <p>Build-success movement, in percentage points, that counts as a state change
+     * for the kept-tunnel row. The figure is a moving average over recent build
+     * attempts, so it differs from the last row on nearly every visit: gating on any
+     * difference at all left one pool writing 8,741 rows over 5.7 hours.
+     *
+     * @since 0.9.72+
+     */
+    private static final int STRESS_SPARE_SUCCESS_BAND_PCT = 5;
+
+    /**
+     * <p>Soft-failure movement that counts as a state change for the kept-tunnel
+     * row. The count climbs by one per soft failure, so an exact-difference test
+     * reports on every failure; a pool under a sustained congestion event moves this
+     * figure tens of times a minute.
+     *
+     * @since 0.9.72+
+     */
+    private static final int STRESS_SPARE_FAILURE_BAND = 10;
+
+    /**
+     * <p>Whether the kept-tunnel state has moved enough to earn another row.
+     * <p>Both figures are counters that drift continuously while the condition holds,
+     * so "differs from the last row" is not a state change - it is the same state
+     * reprinted. Only a move across a band counts; the restate interval covers the
+     * case where the state stands still and the log must not go silent on it.
+     *
+     * @param lastSuccessPct build-success percentage of the last row, -1 before the first
+     * @param lastFailures soft-failure count of the last row, -1 before the first
+     * @param successPct current build-success percentage, 0-100
+     * @param failures current soft-failure count
+     * @return true if the values have moved enough to report again
+     * @since 0.9.72+
+     */
+    static boolean stressSpareStateChanged(int lastSuccessPct, int lastFailures,
+                                           int successPct, int failures) {
+        if (lastSuccessPct < 0 || lastFailures < 0)
+            return true;
+        return Math.abs(successPct - lastSuccessPct) >= STRESS_SPARE_SUCCESS_BAND_PCT ||
+               Math.abs(failures - lastFailures) >= STRESS_SPARE_FAILURE_BAND;
     }
 
             /** <p>Silent in the first 3 minutes of uptime: peers are still being discovered. */

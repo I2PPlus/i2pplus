@@ -181,4 +181,94 @@ public class TunnelPoolSendFailureLogRateTest {
         assertFalse(TunnelPool.shouldWarnStressSpare(false, BASE - 5_000L, BASE));
         assertTrue(TunnelPool.shouldWarnStressSpare(false, BASE + RESTATE, BASE));
     }
+
+    // ---- stressSpareStateChanged ----
+
+    /**
+     * <p>The first time a pool reports the state there is nothing to compare with, so
+     * it is a change whatever the values are.
+     */
+    @Test
+    public void theFirstReportIsAlwaysAChange() {
+        assertTrue(TunnelPool.stressSpareStateChanged(-1, -1, 65, 32));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, -1, 65, 32));
+    }
+
+    /**
+     * <p>Drift inside the bands is not a state change. The build-success figure is a
+     * moving average and the soft-failure count climbs by one per failure, so on
+     * every visit both differ from the last row - and a live router printed a row for
+     * every one of them: 8,741 rows over 5.7 hours for a single pool.
+     */
+    @Test
+    public void driftInsideTheBandsIsNotAChange() {
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 66, 32));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 65, 33));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 68, 40));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 61, 23));
+    }
+
+    /**
+     * <p>A move across a band is a change in either direction - a pool recovering is
+     * as worth a row as one getting worse.
+     */
+    @Test
+    public void aBandMoveIsAChangeInEitherDirection() {
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 70, 32));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 60, 32));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 65, 42));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 65, 22));
+    }
+
+    /**
+     * <p>Over a sustained congestion event the row tracks the state, not the visit
+     * count: 21 minutes of soft failures every 11 seconds, with both figures drifting
+     * as they do live, yields a handful of rows where reporting any difference yields
+     * one per failure.
+     */
+    @Test
+    public void aSustainedEventReportsTheStateNotEveryFailure() {
+        int visits = 21 * 60 * 1000 / 11_000 + 1;
+        int bandRule = countStressSpareRows(true);
+        int exactRule = countStressSpareRows(false);
+        assertEquals(115, visits);
+        assertTrue("expected a handful of rows from the band rule, got " + bandRule,
+                   bandRule <= 20);
+        assertTrue("the standing state must still be restated, got " + bandRule,
+                   bandRule >= 4);
+        assertTrue("the band rule must report less often than an exact-difference rule: " +
+                   bandRule + " vs " + exactRule, bandRule < exactRule);
+    }
+
+    /**
+     * <p>Runs 21 minutes of soft failures, one every 11 seconds, with the two printed
+     * figures drifting as they do live - success wandering by a point or two, the
+     * failure count climbing by one - and returns how many rows the gate writes.
+     *
+     * @param useBands true to treat only a band move as a state change, false to
+     *                 treat any difference as one
+     * @return the number of rows written
+     */
+    private static int countStressSpareRows(boolean useBands) {
+        int lastPct = 65;
+        int lastFailures = 8;
+        long last = BASE;
+        int rows = 0;
+        int visit = 0;
+        for (long t = BASE; t < BASE + 21L * 60 * 1000; t += 11_000L) {
+            visit++;
+            int pct = 65 + (visit % 3) - 1;
+            int failures = 8 + visit;
+            boolean changed = useBands
+                ? TunnelPool.stressSpareStateChanged(lastPct, lastFailures, pct, failures)
+                : pct != lastPct || failures != lastFailures;
+            if (TunnelPool.shouldWarnStressSpare(changed, t, last)) {
+                rows++;
+                last = t;
+                lastPct = pct;
+                lastFailures = failures;
+            }
+        }
+        return rows;
+    }
 }
