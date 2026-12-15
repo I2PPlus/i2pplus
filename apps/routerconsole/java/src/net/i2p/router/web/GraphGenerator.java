@@ -1677,7 +1677,15 @@ public class GraphGenerator implements Runnable, ClientApp {
                                                    ",rdns.executor.queueSize.60000" +
                                                    ",rdns.executor.threads.60000" +
                                                    ",ntcp.sendFinisher.queueSize.60000" +
-                                                   ",ntcp.sendFinisher.threads.60000";
+                                                   ",ntcp.sendFinisher.threads.60000" +
+                                                   ",i2ptunnel.serverHandler.queueDepthTotal.60000" +
+                                                   ",i2ptunnel.serverHandler.activeTotal.60000" +
+                                                   ",i2ptunnel.serverHandler.threads.60000" +
+                                                   ",i2ptunnel.serverHandler.active.60000" +
+                                                   ",i2ptunnel.serverHandler.socketConnectTime.60000" +
+                                                   ",i2ptunnel.serverHandler.blockingHandleTime.60000" +
+                                                   ",i2ptunnel.clientRunner.threads.60000" +
+                                                   ",i2ptunnel.clientRunner.activeThreads.60000";
 
     /**
      * <p>How many stats are being recorded right now.
