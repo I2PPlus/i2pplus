@@ -1072,6 +1072,69 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_URGENT = "tunnel.buildPassUrgentWanted";
 
     /**
+     * <p>Tally index: build requests queued because a pool holds no active tunnel.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEMAND_COLLAPSED = 0;
+
+    /**
+     * <p>Tally index: build requests queued because the only tunnel standing for a
+     * pool is a zero-hop fallback, which carries no anonymity.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEMAND_ZERO_HOP = 1;
+
+    /**
+     * <p>Tally index: build requests queued to fill a pool below its target.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEMAND_SHORTFALL = 2;
+
+    /**
+     * <p>Tally index: build requests queued to replace tunnels that are still good and
+     * merely approaching expiry, including the latency-motivated replacements.
+     *
+     * @since 0.9.72+
+     */
+    static final int DEMAND_EXPIRY = 3;
+
+    /** <p>How many reasons the per-pass demand tally separates.</p> */
+    static final int DEMAND_REASONS = 4;
+
+    /**
+     * <p>Stat name for each entry of the per-pass demand tally, in tally order.
+     * <p>The pass counters say how many builds were queued and how many slots existed
+     * - 27.8 urgent requests a pass against 8.4 slots - and nothing said what the
+     * requests were for, so the 3.4x oversubscription could only be argued about. A
+     * pool replacing tunnels that expire on schedule wants something different from a
+     * pool that has lost every tunnel, and the rationing policy cannot tell them apart
+     * until they are counted apart.
+     *
+     * @since 0.9.72+
+     */
+    static final String[] DEMAND_STATS = {
+        "tunnel.buildDemandCollapsed", "tunnel.buildDemandZeroHop",
+        "tunnel.buildDemandShortfall", "tunnel.buildDemandExpiry"
+    };
+
+    /**
+     * <p>Console description for each entry of the per-pass demand tally, in the same
+     * order as {@link #DEMAND_STATS}, so a new reason cannot be registered without a
+     * description and the two arrays stay the same length.
+     *
+     * @since 0.9.72+
+     */
+    static final String[] DEMAND_DESCRIPTIONS = {
+        "Builds queued for a pool with no active tunnel",
+        "Builds queued for a pool left on a zero-hop tunnel",
+        "Builds queued to fill a pool below its target",
+        "Builds queued to replace tunnels before they expire"
+    };
+
+    /**
      * <p>Stat name for the queued build requests this pass set aside because their
      * pool is inside the configure throttle and could not have been configured
      * by this pass at all.
@@ -1252,6 +1315,13 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat(STAT_PASS_STARVED, "Build requests queued by a dispatch pass that got no slot", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_URGENT, "Queued builds that cannot wait, per dispatch pass", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_THROTTLED, "Queued builds set aside (pool configure-throttled)", "Tunnels", RATES);
+        // What the queued builds were for. The pass counters above say a pass wanted
+        // 27.8 builds against 8.4 slots and nothing said why, so the oversubscription
+        // could not be rationed: a pool replacing tunnels that expire on schedule and a
+        // pool that has lost every tunnel both look like one entry in the wanted list.
+        for (int i = 0; i < Math.min(DEMAND_STATS.length, DEMAND_DESCRIPTIONS.length); i++) {
+            stats.createRequiredRateStat(DEMAND_STATS[i], DEMAND_DESCRIPTIONS[i], "Tunnels", RATES);
+        }
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
         String bwTiers = RouterInfo.BW_CAPABILITY_CHARS; // For each bandwidth tier, create tunnel build agree/reject/expire stats
@@ -1292,6 +1362,57 @@ public class BuildExecutor implements Runnable {
         ctx.statManager().addRateData(STAT_PASS_SLOTS, spend);
         ctx.statManager().addRateData(STAT_PASS_STARVED, Math.max(0, demand - spend));
         ctx.statManager().addRateData(STAT_PASS_URGENT, Math.max(0, urgentWanted));
+    }
+
+    /**
+     * <p>Add one pool's build requests to the pass's demand tally, under the one reason
+     * that put them there.
+     * <p>The reasons are checked in the order the router would act on them: a pool whose
+     * only standing tunnel is a zero-hop fallback is an anonymity emergency whatever its
+     * count, a pool with nothing usable is next, and a pool that is merely at capacity
+     * and replacing tunnels on schedule is last. A pool is counted once per pass under
+     * one reason, so the tally adds up to the queue the pass built rather than
+     * triple-counting the same request.
+     *
+     * @param tally the pass's tally, indexed by the {@code DEMAND_*} constants
+     * @param collapsed true if the pool holds no active tunnel
+     * @param zeroHopFallback true if the pool's only standing tunnel is a zero-hop
+     *                        fallback
+     * @param shortfall true if the pool is below its target count
+     * @param builds how many requests this pool queued on this pass
+     * @since 0.9.72+
+     */
+    static void noteBuildDemand(int[] tally, boolean collapsed, boolean zeroHopFallback,
+                                boolean shortfall, int builds) {
+        if (tally == null || tally.length < DEMAND_REASONS || builds <= 0) {return;}
+        int why;
+        if (zeroHopFallback) {
+            why = DEMAND_ZERO_HOP;
+        } else if (collapsed) {
+            why = DEMAND_COLLAPSED;
+        } else if (shortfall) {
+            why = DEMAND_SHORTFALL;
+        } else {
+            why = DEMAND_EXPIRY;
+        }
+        tally[why] += builds;
+    }
+
+    /**
+     * <p>Record the pass's demand tally, one sample per reason.
+     * <p>A pass that queued nothing records zeros: the absence of demand is the fact a
+     * reader needs to see beside a later pass that queued thirty.
+     *
+     * @param ctx the router context whose stat manager records the samples
+     * @param tally the tally from {@link #noteBuildDemand}
+     * @since 0.9.72+
+     */
+    static void noteBuildDemandStats(RouterContext ctx, int[] tally) {
+        if (ctx == null || tally == null || tally.length < DEMAND_REASONS) {return;}
+        StatManager sm = ctx.statManager();
+        for (int i = 0; i < DEMAND_REASONS; i++) {
+            sm.addRateData(DEMAND_STATS[i], Math.max(0, tally[i]));
+        }
     }
 
     /**
@@ -4065,7 +4186,9 @@ public class BuildExecutor implements Runnable {
                 // Simplified paired replenishment algorithm
                 // Target: max(4, wanted + 2) tunnels per direction with > 5 min expiry
                 wanted.clear();
-                calculatePairedBuilds(pools, wanted);
+                int[] demandReasons = new int[DEMAND_REASONS];
+                calculatePairedBuilds(pools, wanted, demandReasons);
+                noteBuildDemandStats(_context, demandReasons);
 
                 // Lift the concurrency ceiling for expiry-urgent pools before
                 // allowed() reads it, so this pass can act on the urgency it just
@@ -5706,8 +5829,28 @@ public class BuildExecutor implements Runnable {
      * @param pools all pools examined this cycle
      * @param wanted the pools wanting builds; pools whose urgency warrants a build are added here
      */
-    private void calculatePairedBuilds(List<TunnelPool> pools, List<TunnelPool> wanted) {
+    /**
+     * <p>Work out which pools want a build this pass and queue one entry per build they
+     * want.
+     * <p>Pools are visited in urgency order - collapsed first, then near-collapse - so
+     * a healthy pool early in the list cannot take the slots a collapsed pool needs.
+     * Each pool's request is capped by its own target, by the test queue's free slots,
+     * and by its direction's proportional share of its destination's budget.
+     * <p>The tally is a side output because the reasons only exist here: by the time the
+     * dispatch loop reads the wanted list, every entry looks the same and a pool
+     * replacing tunnels that expire on schedule is indistinguishable from one that has
+     * lost all of them - which is the distinction the pass's 3.4x oversubscription
+     * turns on.
+     *
+     * @param pools every live pool, in any order
+     * @param wanted cleared and refilled by this call, one entry per build wanted
+     * @param demand cleared and refilled with why those builds were wanted, indexed by
+     *               the {@code DEMAND_*} constants
+     */
+    private void calculatePairedBuilds(List<TunnelPool> pools, List<TunnelPool> wanted,
+                                       int[] demand) {
         long now = _context.clock().now();
+        if (demand != null) {Arrays.fill(demand, 0);}
 
         /* Pre-collect per-direction targets for paired destinations.
          Used for proportional build allocation so one direction of a pair
@@ -5957,6 +6100,7 @@ public class BuildExecutor implements Runnable {
             for (int i = 0; i < builds; i++) {
                 wanted.add(pool);
             }
+            noteBuildDemand(demand, activeCount == 0, zeroEmergency, remainingWanted > 0, builds);
         }
     }
 

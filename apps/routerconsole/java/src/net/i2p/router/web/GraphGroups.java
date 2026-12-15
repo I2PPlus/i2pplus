@@ -212,6 +212,27 @@ public final class GraphGroups {
         g.put("buildRejectBanned", Arrays.asList(
                 "tunnel.buildBanHit", "tunnel.buildBanFiltered"));
 
+        // What one build dispatch pass could spend against what the pools asked for.
+        // Both are counts per pass, and the ratio between them is the tunnel
+        // subsystem's throughput ceiling in operation: a live router queued 27.8
+        // cannot-wait builds a pass against 8.4 slots, so every pool was rationed and
+        // nothing on the graph said so. Drawn as a pair because either number alone
+        // reads as a trend - a falling slot count looks like idle pools when it is the
+        // cap moving, and a rising demand line looks like a tunnel problem when it is
+        // the same cap.
+        g.put("buildPassBudget", Arrays.asList(
+                "tunnel.buildPassSlots", "tunnel.buildPassUrgentWanted"));
+
+        // The two ends of the same per-pass demand tally: builds queued because a pool
+        // holds no active tunnel, and builds queued to replace tunnels that are still
+        // good and merely approaching expiry. Both are counts per pass, and the pair is
+        // the question the rationing cap turns on - a collapsed pool needs a slot now,
+        // an expiry replacement can wait for the next pass. The other two reasons
+        // (zero-hop fallback, below-target fill) stay individual graphs; a tile holds
+        // two series, and these are the ends of the range.
+        g.put("buildDemandSplit", Arrays.asList(
+                "tunnel.buildDemandCollapsed", "tunnel.buildDemandExpiry"));
+
         // NetDb lookup durations, both milliseconds.
         g.put("netDbLookupTime", Arrays.asList("netDb.successTime", "netDb.failedTime"));
 
@@ -357,6 +378,8 @@ public final class GraphGroups {
         t.put("rdnsExecutor", "rDNS Executor");
         t.put("ntcpSendFinisher", "Send Finisher");
         t.put("buildRejectBanned", "Builds Refused as Banned");
+        t.put("buildPassBudget", "Build Slots vs Demand");
+        t.put("buildDemandSplit", "Build Demand by Reason");
         t.put("netDbLookupTime", "Lookup Time");
         t.put("udpRto", "UDP Retransmission Timeouts");
         t.put("udpEstablishTime", "Session Establishment Time");
@@ -410,6 +433,8 @@ public final class GraphGroups {
         subsystems.put("rdnsExecutor", "Router");
         subsystems.put("ntcpSendFinisher", "NTCP");
         subsystems.put("buildRejectBanned", "Tunnel");
+        subsystems.put("buildPassBudget", "Tunnel");
+        subsystems.put("buildDemandSplit", "Tunnel");
         subsystems.put("netDbLookupTime", "NetDb");
         subsystems.put("leaseSetLookupTime", "NetDb");
         subsystems.put("udpRto", "Transport");
