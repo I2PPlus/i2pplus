@@ -1146,8 +1146,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             // not fatal
             if (_log.shouldWarn()) {
                 _log.warn("[SSU] Received a request -> Ignoring it" +
-                          "\n* Packet: " + headerTypeLabel(type)
-                          + "\n* " + toShortString());
+                          "\n* Packet: " + headerTypeLabel(type) + " * " + toShortString());
             }
             return;
         }
