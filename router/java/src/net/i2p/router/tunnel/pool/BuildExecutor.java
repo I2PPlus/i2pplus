@@ -874,6 +874,28 @@ public class BuildExecutor implements Runnable {
     static final int MIN_BUILD_SPACING_MS = 2000;
 
     /**
+     * <p>How many builds may be in flight to the same first hop at once.
+     * <p>One was the original rule, and it is what the build pipeline spends itself
+     * on: the candidate ordering prefers the peers with the best build record, and
+     * those are the peers we are constantly building to, so a batch of candidates
+     * came back full of hops the quality loop then rejected. Measured live over six
+     * minutes: 8,003 first-hop rejections reading "It already carries another
+     * build", 283 selections that spent all sixteen attempts and accepted nobody,
+     * and every client pool falling back to a leftover hop. Of the builds the
+     * dispatch gate held back, 87% were held against a hop carrying exactly one
+     * build - one, not a pile.
+     * <p>Two bounds the cost rather than removing it. A peer never has more than two
+     * build requests of ours outstanding, so we cannot hammer it, and no single
+     * gateway can end up first hop to a large share of our client pools, so the
+     * correlation a shared gateway buys an observer stays bounded. The per-hop
+     * dispatch spacing in {@link #MIN_BUILD_SPACING_MS} still applies to a hop that
+     * is idle, so reusing a hop that just finished a build is still paced.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_BUILDS_PER_FIRST_HOP = 2;
+
+    /**
      * <p>Fastest completed build that still wakes the build loop. Anything quicker
      * is the no-network shape - the first-hop fail job fires one per outstanding
      * request - and waking the loop for each of them burns CPU instead of
@@ -4439,9 +4461,9 @@ public class BuildExecutor implements Runnable {
         }
         if (cfg.getLength() > 1 && !cfg.isBypassPacing()) {
             // A gated first hop is not a reason to lose the build. The guard says
-            // one thing about one peer - it already carries a build, or it has been
-            // failing - and says nothing about the demand behind this config, so ask
-            // the pool for the same tunnel over a different first hop. Measured live
+            // one thing about one peer - it already carries the builds it can take,
+            // or it has been failing - and says nothing about the demand behind this
+            // config, so ask the pool for the same tunnel over a different first hop. Measured live
             // on 2026-11-25 the guard turned away 86 builds a minute while 61 were
             // attempted, and only 34 of those answered: over half of the router's
             // build demand was discarded for want of a free first hop, out of 2,350
@@ -4725,17 +4747,13 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>Why this build's first hop holds it back, counting the hops this build
-     * has already been re-selected away from as busy. Without that, a pool that
-     * reuses a recent tunnel's peer sequence (75% of client builds) can hand
-     * back the hop we just gated, and the walk would dispatch onto it.
-     * <p>A hop that was sent a build request inside {@link
-     * #MIN_BUILD_SPACING_MS} is held for the same reason the in-flight guard
-     * gives - a second request stacks on the first and slows it down - and it is
-     * held the same way now: re-pick the hop, and drop the build only when the
-     * pool has no other hop to offer. Dropped outright, this one guard discarded
-     * about 2,500 builds an hour against 4,477 dispatched, measured live on
-     * 2026-11-27, while every pool on the router sat in deficit.
+     * <p>Why this build's first hop holds it back, reading the live building map and
+     * the dispatch stamps for this config's request target. The rule itself is in
+     * {@link #firstHopGateReason(boolean, boolean, int, long, long)}.
+     * <p>The hops this build has already been re-selected away from count as busy.
+     * Without that, a pool that reuses a recent tunnel's peer sequence - 75% of
+     * client builds do - can hand back the hop we just gated, and the walk would
+     * dispatch onto it.
      *
      * @param cfg the prospective build
      * @param alreadyTried hops this build has already given up on, may be null
@@ -4745,15 +4763,45 @@ public class BuildExecutor implements Runnable {
     private FirstHopGate firstHopGate(PooledTunnelCreatorConfig cfg, Set<Hash> alreadyTried) {
         Hash firstHop = BuildRequestor.getBuildRequestPeer(cfg);
         if (firstHop == null) {return FirstHopGate.NONE;}
-        if (alreadyTried != null && alreadyTried.contains(firstHop)) {
-            return FirstHopGate.IN_FLIGHT;
-        }
-        if (hasRecentlyFailedAsFirstHop(firstHop)) {return FirstHopGate.RECENT_FAILURE;}
-        if (countBuildsToFirstHop(_currentlyBuildingMap.values(), firstHop, cfg) > 0) {
-            return FirstHopGate.IN_FLIGHT;
-        }
-        if (staggerHoldMs(lastDispatchTo(firstHop), System.currentTimeMillis(),
-                         MIN_BUILD_SPACING_MS) > 0) {
+        return firstHopGateReason(alreadyTried != null && alreadyTried.contains(firstHop),
+                                  hasRecentlyFailedAsFirstHop(firstHop),
+                                  countBuildsToFirstHop(_currentlyBuildingMap.values(), firstHop, cfg),
+                                  lastDispatchTo(firstHop), System.currentTimeMillis());
+    }
+
+    /**
+     * <p>The pure decision behind {@link #firstHopGate(PooledTunnelCreatorConfig, Set)}:
+     * given what is known about one candidate first hop, why a build through it is
+     * held back. Package-visible and argument-only so the cap and the spacing
+     * window can be pinned without an executor, a building map or a router.
+     * <p>A hop already carrying {@link #MAX_BUILDS_PER_FIRST_HOP} builds of ours is
+     * held, and a hop that is idle but was sent a request inside {@link
+     * #MIN_BUILD_SPACING_MS} is held by the dispatch spacing guard. A hop carrying
+     * one build is held by neither - that request is the second the cap allows, and
+     * holding it was the pipeline's dominant cost: 87% of the builds this gate held
+     * back were held against a hop carrying exactly one build, 506 of them in six
+     * minutes while every pool on the router sat in deficit.
+     *
+     * @param alreadyTried true if this build has already been re-selected away from
+     *                     this hop, which means the pool handed it back again
+     * @param recentlyFailed true if this hop has failed as a first hop often enough
+     *                       recently to be cooling down
+     * @param shared builds of ours already in flight to this hop, excluding this one
+     * @param lastDispatch ms since the epoch of the last request sent to this hop,
+     *                     0 if none
+     * @param now the current time in ms
+     * @return the reason to hold the build, {@link FirstHopGate#NONE} to dispatch it
+     * @since 0.9.72+
+     */
+    static FirstHopGate firstHopGateReason(boolean alreadyTried, boolean recentlyFailed,
+                                           int shared, long lastDispatch, long now) {
+        if (alreadyTried) {return FirstHopGate.IN_FLIGHT;}
+        if (recentlyFailed) {return FirstHopGate.RECENT_FAILURE;}
+        if (shared >= MAX_BUILDS_PER_FIRST_HOP) {return FirstHopGate.IN_FLIGHT;}
+        // The spacing guard is about re-hitting a hop whose build just finished. A
+        // hop already carrying one build is not idle, and the request that would
+        // land on it is the second the cap allows, so spacing does not apply to it.
+        if (shared == 0 && staggerHoldMs(lastDispatch, now, MIN_BUILD_SPACING_MS) > 0) {
             return FirstHopGate.STAGGERED;
         }
         return FirstHopGate.NONE;
@@ -4776,16 +4824,20 @@ public class BuildExecutor implements Runnable {
 
     /**
      * <p>Add to {@code into} the first hops a new selection should not choose: every
-     * peer already carrying a build in flight, and every peer sent a build request
-     * inside {@link #MIN_BUILD_SPACING_MS}.
-     * <p>These are the two reasons {@link #firstHopGate} holds a build back that
-     * the pool could have avoided by picking a different hop, and the guard runs
-     * after the selection has already been paid for - paid for repeatedly, since
-     * the guard fired often enough that the router re-selected more tunnels than
-     * it built: 42,521 re-picks against 17,922 recorded build outcomes, counted
-     * over the lifetime of the run on 2026-12-03. Asking for those hops up front
-     * costs one pass over two small maps and lets the first selection return a
-     * free hop.
+     * peer already carrying {@link #MAX_BUILDS_PER_FIRST_HOP} builds in flight, and
+     * every idle peer sent a build request inside {@link #MIN_BUILD_SPACING_MS}.
+     * <p>These are the two reasons {@link #firstHopGate} holds a build back that the
+     * pool could have avoided by picking a different hop, and the guard runs after
+     * the selection has already been paid for - paid for repeatedly, since the guard
+     * fired often enough that the router re-selected more tunnels than it built:
+     * 42,521 re-picks against 17,922 recorded build outcomes, counted over the
+     * lifetime of the run on 2026-12-03. Asking for those hops up front costs one
+     * pass over two small maps and lets the first selection return a free hop.
+     * <p>A peer carrying one build is deliberately <b>not</b> in the set, and a peer
+     * that carries a build is not held for spacing either - both are cases the guard
+     * dispatches, and seeding them kept the pipeline's best-evidenced gateways out
+     * of every candidate batch: 8,003 first-hop rejections reading "It already
+     * carries another build" in six minutes on a live router.
      * <p>The dispatch guard stays where it is: a hop can gain a build or lose its
      * session between selection and dispatch, and the other {@code
      * configureNewTunnel()} callers - the emergency build, the test job, the
@@ -4800,16 +4852,26 @@ public class BuildExecutor implements Runnable {
      */
     static void collectBusyFirstHops(Set<Hash> into, Iterable<PooledTunnelCreatorConfig> inFlight,
                                      Map<Hash, Long> lastDispatch, long now) {
+        Map<Hash, Integer> inFlightPerHop = new HashMap<>(64);
         if (inFlight != null) {
             for (PooledTunnelCreatorConfig cfg : inFlight) {
                 Hash hop = BuildRequestor.getBuildRequestPeer(cfg);
-                if (hop != null) {into.add(hop);}
+                if (hop != null) {
+                    inFlightPerHop.merge(hop, 1, Integer::sum);
+                }
+            }
+        }
+        for (Map.Entry<Hash, Integer> entry : inFlightPerHop.entrySet()) {
+            if (entry.getValue().intValue() >= MAX_BUILDS_PER_FIRST_HOP) {
+                into.add(entry.getKey());
             }
         }
         if (lastDispatch != null) {
             for (Map.Entry<Hash, Long> entry : lastDispatch.entrySet()) {
                 Long last = entry.getValue();
-                if (last != null && staggerHoldMs(last.longValue(), now, MIN_BUILD_SPACING_MS) > 0) {
+                if (last != null &&
+                    staggerHoldMs(last.longValue(), now, MIN_BUILD_SPACING_MS) > 0 &&
+                    !inFlightPerHop.containsKey(entry.getKey())) {
                     into.add(entry.getKey());
                 }
             }

@@ -172,7 +172,7 @@ import net.i2p.util.SystemVersion;
      * every build request and RouterInfo lookup we send rides through one.
      *
      * @param settings the tunnel pool settings
-     * @param busyFirstHops peers already carrying a build in this batch, kept
+     * @param busyFirstHops peers the executor would hold a build back from, kept
      *                      out of this tunnel's selection, may be null
      * @return ordered list of Hash objects (ENDPOINT FIRST), including this
      *         router; never null, an empty list means no peers could be selected

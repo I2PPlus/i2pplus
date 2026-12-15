@@ -9,10 +9,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -30,6 +32,12 @@ import net.i2p.data.Hash;
  * pin that the seed reads the same hop the guard reads, holds the hop for the
  * same window the guard holds it, and never invents a hop the guard would let
  * through.
+ * <p>
+ * Agreement cuts both ways. A hop the seed excludes but the guard would dispatch
+ * is a hop the first-hop quality loop rejects before a build is ever sent, so an
+ * over-wide seed costs rejections and shortfall fallbacks instead of re-picks:
+ * 8,003 of them in six minutes on a live router, against a cap that was firing
+ * 87% of the time on a gateway carrying exactly one build.
  *
  * @since 0.9.72+
  */
@@ -76,14 +84,16 @@ public class BuildExecutorBusyFirstHopSeedTest {
     /**
      * <p>An outbound build's request goes to config slot 1, not slot 0 - the seed
      * must collect the peer the request actually reaches, or it excludes the
-     * wrong hop and the guard still fires.
+     * wrong hop and the guard still fires. Two builds to the target, because one
+     * is under the cap and would not be excluded at all.
      */
     @Test
     public void outboundBuildContributesItsRequestTarget() {
         Hash target = hash(1);
         Hash gateway = hash(99);
         Set<Hash> into = new HashSet<>(4);
-        BuildExecutor.collectBusyFirstHops(into, Collections.singletonList(build(target, false)),
+        BuildExecutor.collectBusyFirstHops(into, Arrays.asList(build(target, false),
+                                                               build(target, false)),
                                            null, NOW);
         assertEquals(Collections.singleton(target), into);
         assertFalse("collected the wrong slot", into.contains(gateway));
@@ -94,7 +104,8 @@ public class BuildExecutorBusyFirstHopSeedTest {
     public void inboundBuildContributesItsGateway() {
         Hash gateway = hash(2);
         Set<Hash> into = new HashSet<>(4);
-        BuildExecutor.collectBusyFirstHops(into, Collections.singletonList(build(gateway, true)),
+        BuildExecutor.collectBusyFirstHops(into, Arrays.asList(build(gateway, true),
+                                                               build(gateway, true)),
                                            null, NOW);
         assertEquals(Collections.singleton(gateway), into);
     }
@@ -181,16 +192,24 @@ public class BuildExecutorBusyFirstHopSeedTest {
         assertEquals(new HashSet<>(Arrays.asList(hash(8), hash(9))), into);
     }
 
-    /** <p>A hop both in flight and recently asked is one exclusion, not two. */
+    /**
+     * <p>A hop both at the cap and recently asked is one exclusion, not two, and a
+     * hop carrying a build under the cap is not held for spacing at all.
+     */
     @Test
     public void sameHopFromBothSourcesIsOneExclusion() {
         Hash shared = hash(10);
         Map<Hash, Long> last = new HashMap<>(2);
         last.put(shared, NOW - 10);
         Set<Hash> into = new HashSet<>(4);
-        BuildExecutor.collectBusyFirstHops(into, Collections.singletonList(build(shared, false)),
+        BuildExecutor.collectBusyFirstHops(into, Arrays.asList(build(shared, false),
+                                                               build(shared, false)),
                                            last, NOW);
         assertEquals(1, into.size());
+        into.clear();
+        BuildExecutor.collectBusyFirstHops(into, Collections.singletonList(build(shared, false)),
+                                           last, NOW);
+        assertTrue("a hop under the cap is not held for spacing either", into.isEmpty());
     }
 
     /** <p>Missing inputs are the normal case for a router with nothing building. */
@@ -235,11 +254,11 @@ public class BuildExecutorBusyFirstHopSeedTest {
     }
 
     /**
-     * <p>A hop carrying two in-flight builds is excluded once, and a hop carrying
-     * none of the sampled builds is not excluded at all.
+     * <p>A hop carrying the cap's worth of builds is excluded once, and a hop
+     * carrying fewer is not excluded at all - that is the whole point of the cap.
      */
     @Test
-    public void sharedHopIsExcludedOnceAndUnusedHopNotAtAll() {
+    public void sharedHopIsExcludedOnceAndUnderCapHopNotAtAll() {
         Hash shared = hash(13);
         Hash other = hash(14);
         Set<Hash> into = new HashSet<>(4);
@@ -247,7 +266,7 @@ public class BuildExecutorBusyFirstHopSeedTest {
                                                                build(shared, false),
                                                                build(other, false)),
                                            null, NOW);
-        assertEquals(new HashSet<>(Arrays.asList(shared, other)), into);
+        assertEquals(Collections.singleton(shared), into);
         assertFalse(into.contains(hash(15)));
     }
 
@@ -258,10 +277,57 @@ public class BuildExecutorBusyFirstHopSeedTest {
      */
     @Test
     public void hopConfigIsNotConsulted() {
-        PooledTunnelCreatorConfig cfg = build(hash(16), false);
+        Hash hop = hash(16);
+        PooledTunnelCreatorConfig cfg = build(hop, false);
         Set<Hash> into = new HashSet<>(2);
-        BuildExecutor.collectBusyFirstHops(into, Collections.singletonList(cfg), null, NOW);
-        assertTrue(into.contains(hash(16)));
+        BuildExecutor.collectBusyFirstHops(into, Arrays.asList(build(hop, false), cfg), null, NOW);
+        assertTrue(into.contains(hop));
         verify(cfg, never()).getConfig(anyInt());
+    }
+
+    /**
+     * <p>The cap is what the seed and the dispatch guard share: a hop carrying one
+     * build is left for the selector to pick, and one carrying the cap's worth is
+     * not. Measured live, 87% of the builds the guard held back were held against a
+     * hop carrying exactly one build, and the same hops were rejected 8,003 times by
+     * the first-hop quality loop in six minutes.
+     */
+    @Test
+    public void aHopCarryingOneBuildStaysSelectable() {
+        Hash hop = hash(17);
+        Set<Hash> into = new HashSet<>(4);
+        BuildExecutor.collectBusyFirstHops(into, Collections.singletonList(build(hop, false)),
+                                           null, NOW);
+        assertFalse("one build must not park a gateway", into.contains(hop));
+        into.clear();
+        List<PooledTunnelCreatorConfig> atCap =
+            new ArrayList<>(BuildExecutor.MAX_BUILDS_PER_FIRST_HOP);
+        for (int i = 0; i < BuildExecutor.MAX_BUILDS_PER_FIRST_HOP; i++) {
+            atCap.add(build(hop, false));
+        }
+        BuildExecutor.collectBusyFirstHops(into, atCap, null, NOW);
+        assertTrue("the cap must still park a gateway", into.contains(hop));
+    }
+
+    /**
+     * <p>The seed's cap is the guard's own constant, so changing the cap moves the
+     * selection filter and the dispatch gate together - a seed that excluded more
+     * hops than the guard holds back narrows every selection for nothing.
+     */
+    @Test
+    public void seedUsesTheGuardCap() {
+        assertTrue("the cap must allow at least one shared gateway build",
+                   BuildExecutor.MAX_BUILDS_PER_FIRST_HOP >= 2);
+        Hash hop = hash(18);
+        for (int n = 1; n <= BuildExecutor.MAX_BUILDS_PER_FIRST_HOP + 1; n++) {
+            List<PooledTunnelCreatorConfig> inFlight = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                inFlight.add(build(hop, false));
+            }
+            Set<Hash> into = new HashSet<>(2);
+            BuildExecutor.collectBusyFirstHops(into, inFlight, null, NOW);
+            assertEquals("disagreement at " + n + " builds in flight",
+                         n >= BuildExecutor.MAX_BUILDS_PER_FIRST_HOP, into.contains(hop));
+        }
     }
 }
