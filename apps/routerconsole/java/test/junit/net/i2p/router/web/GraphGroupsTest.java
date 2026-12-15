@@ -228,6 +228,7 @@ public class GraphGroupsTest {
         assertUnitsAgree("bwLimiterPending", "requests");
         assertUnitsAgree("i2ptunnelClientThreads", "threads");
         assertUnitsAgree("i2ptunnelServerThreads", "threads");
+        assertUnitsAgree("i2ptunnelServerLoad", "count");
         assertUnitsAgree("leaseSetLookupTime", "ms");
         assertUnitsAgree("inNetPoolDrops", "events");
         assertUnitsAgree("clientDrops", "events");

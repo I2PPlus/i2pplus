@@ -687,6 +687,11 @@ public class TuningHelper extends HelperBase {
         METRIC_STATS.put("reset rate", new String[] {"stream.resetReceived", "count"});
         // I2CP
         METRIC_STATS.put("serverHandler.queueDepth", new String[] {"i2ptunnel.serverHandler.queueDepth", "num"});
+        // The handler-thread rule decides on the queue summed across every server
+        // tunnel pool, not on the per-tunnel sample above, so the tooltip that
+        // explains a thread change has to carry the sum as well.
+        METRIC_STATS.put("serverHandler.queueDepthTotal", new String[] {"i2ptunnel.serverHandler.queueDepthTotal", "num"});
+        METRIC_STATS.put("serverHandler.activeTotal", new String[] {"i2ptunnel.serverHandler.activeTotal", "num"});
         METRIC_STATS.put("client.sendDropped", new String[] {"client.sendDropped", "count"});
         // Peers
         METRIC_STATS.put("peer.fastPeerCount", new String[] {"peer.fastPeerCount", "num"});

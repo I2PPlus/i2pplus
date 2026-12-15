@@ -294,5 +294,11 @@ public class TunerParamRegistrationTest {
                       _stats.getRate(reused));
         assertNotNull(THROTTLE_TARGET_STAT + " is written but never created",
                       _stats.getRate(THROTTLE_TARGET_STAT));
+        String queueTotal = Tuner.HANDLER_QUEUE_TOTAL_STAT;
+        String activeTotal = Tuner.HANDLER_ACTIVE_TOTAL_STAT;
+        assertNotNull(queueTotal + " is written but never created",
+                      _stats.getRate(queueTotal));
+        assertNotNull(activeTotal + " is written but never created",
+                      _stats.getRate(activeTotal));
     }
 }

@@ -1781,6 +1781,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _context.statManager().createRequiredRateStat(
             MessageProcessingThrottleParam.THROTTLE_TARGET_STAT,
             "Message processing throttle target as the rule computed it", "Tuner", cpuRates);
+        // The handler-thread rule reads the queue and busy-handler counts summed
+        // across every server tunnel pool, while the console's serverHandler
+        // stats are per-tunnel samples taken one connection at a time. The two
+        // numbers were never both recorded, so no change row could be checked
+        // against /stats. Record the summed readings the rule actually used.
+        _context.statManager().createRequiredRateStat(HANDLER_QUEUE_TOTAL_STAT,
+            "Server handler tasks waiting across every pool", "I2PTunnel",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        _context.statManager().createRequiredRateStat(HANDLER_ACTIVE_TOTAL_STAT,
+            "Server handler threads busy across every pool", "I2PTunnel",
+            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
     }
 
     /**
@@ -2090,6 +2101,28 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @see #noteParamUpdateFailure
      */
     static final String PARAM_UPDATE_FAILED_STAT = "tuner.paramUpdateFailed";
+
+    /**
+     * <p>Records the I2PTunnel handler queue depth summed across every server
+     * tunnel pool, as the handler-thread rule read it. The console's
+     * {@code i2ptunnel.serverHandler.queueDepth} is a per-tunnel sample taken one
+     * connection at a time, so it cannot be compared with a decision the rule made
+     * on the sum.
+     *
+     * @see #computeServerHandlerThreads
+     * @since 0.9.72+
+     */
+    static final String HANDLER_QUEUE_TOTAL_STAT = "i2ptunnel.serverHandler.queueDepthTotal";
+
+    /**
+     * <p>Records the handler threads busy across every I2PTunnel server tunnel
+     * pool, as the handler-thread rule read it, for the same reason as
+     * {@link #HANDLER_QUEUE_TOTAL_STAT}.
+     *
+     * @see #computeServerHandlerThreads
+     * @since 0.9.72+
+     */
+    static final String HANDLER_ACTIVE_TOTAL_STAT = "i2ptunnel.serverHandler.activeTotal";
 
     /**
      * <p>Counts parameters sitting against one end of their range, per tuning
@@ -3576,7 +3609,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             { "transport.sendProcessingTime", "sendMessageFailureLifetime", "sendMessageSize", "ntcp.sendPool.utilization", "udp.avgRTO" },
             { "router.knownPeers", "netDb.lookupsDropped", "netDb.floodThrottled", "netDb.ackTime" },
             { "connect success rate", "RTT", "rtx ratio", "reset rate" },
-            { "serverHandler.queueDepth", "client.sendDropped" },
+            { "serverHandler.queueDepth", "serverHandler.queueDepthTotal",
+              "serverHandler.activeTotal", "client.sendDropped" },
             { "peer.fastPeerCount", "peer.highCapPeerCount", "router.unreachablePeers", "router.activePeers" },
             { "udp.congestionOccurred", "udp.retransmitEvents", "udp.sendExpired", "inNetPool.dropped" },
             { "EDHEmpty/Used", "XDHEmpty/Used", "MLKEMEmpty/Used" }
@@ -17569,9 +17603,71 @@ protected int computeTarget(double observed) {
             double blockingTime = getAdditionalStat(_context, "i2ptunnel.serverHandler.blockingHandleTime");
             double active = I2PTunnelReflector.invokeGetInt("getLiveServerHandlerActiveCount");
             double synExpire = getAdditionalStat(_context, "stream.con.synExpireRate");
+            int pools = I2PTunnelReflector.invokeGetInt("getServerHandlerPoolCount");
+            _lastQueued = observed;
+            _lastBusy = active;
+            _lastPools = pools;
+            // The console only carries the per-tunnel samples of these two, recorded
+            // one connection at a time by I2PTunnelServer, so a reader comparing a
+            // Tuner row with /stats sees a queue of 1.8 against a decision that
+            // needed more than a thousand. Record what this pass actually read.
+            _context.statManager().addRateData(HANDLER_QUEUE_TOTAL_STAT, (int) observed);
+            _context.statManager().addRateData(HANDLER_ACTIVE_TOTAL_STAT, (int) active);
             return computeServerHandlerThreads(current, _min, _effMax, observed, active,
                                               blockingTime, jobLag, synExpire);
         }
+
+        /**
+         * <p>The backlog reading the last tuning pass decided on, for the change row.
+         *
+         * @since 0.9.72+
+         */
+        private double _lastQueued;
+
+        /**
+         * <p>Busy handler threads across every server tunnel pool at the last tuning
+         * pass, for the change row.
+         *
+         * @since 0.9.72+
+         */
+        private double _lastBusy;
+
+        /**
+         * <p>Server tunnel pools sharing the budget at the last tuning pass, for the
+         * change row.
+         *
+         * @since 0.9.72+
+         */
+        private int _lastPools;
+
+        /**
+         * <p>Reports the backlog this parameter read, so the row that changes the
+         * budget says what it was sized against. The two readings are summed across
+         * every server tunnel pool, which is what the parameter reads and is not the
+         * number {@code /stats} shows for {@code serverHandler.queueDepth} or
+         * {@code serverHandler.active} - those are per-tunnel samples.
+         *
+         * @return the reason clause for the change row
+         * @since 0.9.72+
+         */
+        protected String decisionReason() {
+            return handlerLoadReason((int) _lastQueued, (int) _lastBusy, _lastPools);
+        }
+    }
+
+    /**
+     * <p>Formats the handler backlog a tuning pass read, for the change row.
+     * <p>Split out and package-visible so the wording, the units and the line length
+     * can be pinned without a router, an I2PTunnel reflector or a live handler pool.
+     *
+     * @param queued tasks waiting for a handler thread across every server tunnel pool
+     * @param busy handler threads running a connection across every pool
+     * @param pools server tunnel pools sharing the thread budget
+     * @return the reason clause, wrapped so no emitted line passes 100 characters
+     * @since 0.9.72+
+     */
+    static String handlerLoadReason(int queued, int busy, int pools) {
+        return "Queued: " + queued + " tasks\n* Busy handlers: " + busy + " * Pools: " + pools;
     }
 
     /**

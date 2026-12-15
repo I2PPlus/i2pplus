@@ -308,6 +308,14 @@ public final class GraphGroups {
                 "i2ptunnel.clientRunner.activeThreads", "i2ptunnel.clientRunner.threads"));
         g.put("i2ptunnelServerThreads", Arrays.asList(
                 "i2ptunnel.serverHandler.active", "i2ptunnel.serverHandler.threads"));
+        // What the handler-thread rule actually reads: the queue and the busy
+        // handler count summed across every server tunnel pool. The frame above is
+        // one pool's sample taken one connection at a time, so a change row that
+        // grew the budget on a backlog of a thousand could not be reconciled with
+        // it. Both of these are summed live counts, so they share an axis.
+        g.put("i2ptunnelServerLoad", Arrays.asList(
+                "i2ptunnel.serverHandler.queueDepthTotal",
+                "i2ptunnel.serverHandler.activeTotal"));
 
         // Remote LeaseSet lookup time, split by outcome.
         g.put("leaseSetLookupTime", Arrays.asList(
@@ -364,6 +372,7 @@ public final class GraphGroups {
         t.put("bwLimiterPending", "Limiter Pending");
         t.put("i2ptunnelClientThreads", "Client Threads");
         t.put("i2ptunnelServerThreads", "Server Threads");
+        t.put("i2ptunnelServerLoad", "Server Handler Load");
         t.put("leaseSetLookupTime", "Remote LeaseSet Lookup Time");
         t.put("inNetPoolDrops", "Inbound Pool Messages");
         t.put("clientDrops", "Client Messages Dropped");
@@ -417,6 +426,7 @@ public final class GraphGroups {
         subsystems.put("bwLimiterPending", "Bandwidth");
         subsystems.put("i2ptunnelClientThreads", "I2CP");
         subsystems.put("i2ptunnelServerThreads", "I2CP");
+        subsystems.put("i2ptunnelServerLoad", "I2CP");
         subsystems.put("inNetPoolDrops", "Router");
         subsystems.put("clientDrops", "Router");
         subsystems.put("i2ptunnelServerTime", "I2PTunnel");
