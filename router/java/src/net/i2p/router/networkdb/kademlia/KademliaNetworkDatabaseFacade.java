@@ -203,8 +203,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     /** <p>Maximum number of entries per batch. */
     private static final int MAX_BATCH_SIZE = 1024;
 
-    /** <p>Interval between local leaseset refreshes. */
-    private static final long LOCAL_LEASESET_REFRESH_INTERVAL = 150*1000L;  // 2.5 minutes
+    /**
+     * <p>Interval between client LeaseSet refresh passes. Package-visible so a test
+     * can pin the proactive window against it - see {@link #PROACTIVE_REFRESH_THRESHOLD}.
+     */
+    static final long LOCAL_LEASESET_REFRESH_INTERVAL = 150*1000L;  // 2.5 minutes
 
     /** <p>Singleton job to refresh client LeaseSets - only one instance exists. */
     private volatile RefreshClientLeaseSetsJob _refreshClientLeaseSetsJob; // NOSONAR S1450: created and queued in startup()
@@ -1245,6 +1248,18 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     @Override
     public LeaseSet lookupLeaseSetLocally(Hash key) {
         if (!_initialized) {return null;}
+        // Track every remote LeaseSet we look up, current or not, so the refresh
+        // loop keeps it current. This used to sit below the currency check, so the
+        // moment an entry's leases all passed their end date getLocalLeaseSet()
+        // returned null, the lookup never recorded the destination, the loop dropped
+        // it after 150s of silence, and nothing refreshed the expired entry again:
+        // a live router held postman's LeaseSet expired with 3 dead leases in it,
+        // failed 524 sends to it with status 20, and re-fetched it only reactively
+        // when a send could wait for a search. An IRC session to that destination
+        // then died and reconnected every few minutes.
+        if (tracksLeaseSetLookup(isClientDb(), isLocalDestination(key))) {
+            _clientLeaseSetAccessTime.put(key, _context.clock().now());
+        }
         LeaseSet ls = getLocalLeaseSet(key);
         if (ls == null && shouldFallbackLocalLookupToMain(isClientDb(), isLocalDestination(key), false)) {
             // publish() mirrors locally-hosted LeaseSets into the main NetDb
@@ -1259,12 +1274,6 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             // Interesting key, so either refetch it or simply explore with it
             if (_exploreKeys != null) {_exploreKeys.add(explore);}
             return null;
-        }
-        // Track every LeaseSet we actually use so refreshClientLeaseSets()
-        // keeps it current - mainline behavior. Skip our own published
-        // LeaseSets; the refresh loop drops those anyway.
-        if (isClientDb() && !isLocalDestination(key)) {
-            _clientLeaseSetAccessTime.put(key, _context.clock().now());
         }
         return ls;
     }
@@ -4718,8 +4727,46 @@ return false;
      * applies to the client NetDB, not the main NetDB. Each refresh cycle
      * removes LeaseSets not accessed in 150s, re-fetches every tracked
      * LeaseSet, and refreshes early when expiry is nearer than this value.
+     * <p>It has to exceed {@link #LOCAL_LEASESET_REFRESH_INTERVAL}: the pass is the
+     * only thing that reads this window, so a window narrower than the pass spacing
+     * is one a LeaseSet can cross entirely between two passes. At the 90s this held
+     * against a 150s pass, a LeaseSet 120s from expiry was inside the window at one
+     * pass and past expiry at the next, and the live router then held postman's
+     * LeaseSet expired for minutes while 524 sends to it failed with status 20.
      */
-    private static final long PROACTIVE_REFRESH_THRESHOLD = 90 * 1000L;  // Refresh if < 90s to expiry
+    static final long PROACTIVE_REFRESH_THRESHOLD = 4 * 60 * 1000L;  // Refresh if < 4m to expiry
+
+    /**
+     * <p>Pure decision: is a tracked LeaseSet close enough to expiry to be re-fetched
+     * now rather than on the next access?
+     * <p>An entry already past its earliest lease ({@code timeToExpiryMs <= 0}) is
+     * not this branch's case - the pass re-fetches every tracked LeaseSet whatever
+     * its date, and what kept an expired one out of the tracked set at all is fixed
+     * in {@link #lookupLeaseSetLocally}.
+     *
+     * @param timeToExpiryMs ms until the earliest lease in the LeaseSet expires,
+     *                       {@code <= 0} once it has expired
+     * @param proactiveThresholdMs the window in ms, see {@link #PROACTIVE_REFRESH_THRESHOLD}
+     * @return true to start the re-fetch on this pass
+     * @since 0.9.72+
+     */
+    static boolean leaseSetExpiresTooSoon(long timeToExpiryMs, long proactiveThresholdMs) {
+        return timeToExpiryMs > 0 && timeToExpiryMs < proactiveThresholdMs;
+    }
+
+    /**
+     * <p>Pure decision: is a local LeaseSet lookup one to record for the refresh
+     * loop? Only the client NetDB holds LeaseSets the loop owns, and a LeaseSet we
+     * publish ourselves is refreshed by the republish job, not by a lookup.
+     *
+     * @param isClientDb true for a client sub-NetDb, false for the main NetDB
+     * @param isLocalDestination true when the key is a destination we host
+     * @return true to record the access so the loop keeps the entry current
+     * @since 0.9.72+
+     */
+    static boolean tracksLeaseSetLookup(boolean isClientDb, boolean isLocalDestination) {
+        return isClientDb && !isLocalDestination;
+    }
 
     /** <p>Refresh client lease sets. */
     private void refreshClientLeaseSets() {
@@ -4835,7 +4882,7 @@ return false;
             // stays full and floodfill propagation can complete in time.
             long expires = ls.getEarliestLeaseDate();
             long timeToExpiry = expires - now;
-            if (timeToExpiry > 0 && timeToExpiry < PROACTIVE_REFRESH_THRESHOLD) {
+            if (leaseSetExpiresTooSoon(timeToExpiry, PROACTIVE_REFRESH_THRESHOLD)) {
                 _clientLeaseSetAccessTime.put(key, now);
                 lookupLeaseSetRemotely(key, _dbid);
                 if (_log.shouldDebug()) {
