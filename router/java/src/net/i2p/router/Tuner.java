@@ -3308,6 +3308,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How far one cycle may move when rolling back a divergence the signal has
+     * turned against.
+     * <p>The rollback used to be capped at twice the parameter's own tuning step,
+     * which is a granularity, not a ramp limit. A parameter whose step is 1 but
+     * whose decision sits hundreds away from the running value therefore walked
+     * that decision two units a cycle: on a live router the shared I2PTunnel
+     * handler ceiling spent 31 minutes reclaiming - 100 down-steps of 2 against 2
+     * up-steps, 95 log rows, net -136 - and never reached the value the policy had
+     * already chosen. {@code udp.peer.maxRTO} walked 3,000 to 67,320 and back
+     * across 112 rows the same way.
+     * <p>A recovery move goes all the way to the target. It is the one move the
+     * Tuner has no reason to ration: it is a rollback toward the factory default,
+     * it is already clamped to the parameter's range, and the reversal gate that
+     * slows every other move deliberately does not hold it. What a ramp buys here
+     * is only a slower arrival and a log row per cycle on the way.
+     *
+     * @param current the value the param holds now
+     * @param target the value this cycle's {@code computeTarget()} asked for
+     * @param step the parameter's tuning step; less than 1 counts as 1
+     * @return how far this cycle moves toward {@code target}; the caller clamps it
+     *         to the target so the move never overshoots
+     * @since 0.9.72+
+     */
+    static int recoveryStep(int current, int target, int step) {
+        return Math.max(Math.max(step, 1) * 2, Math.abs(target - current));
+    }
+
+    /**
      * <p>Job queue pressure score (0.0 = idle, 1.0 = severe).
      * Combines jobLag, readyJobs, and droppedJobs into a single metric.
      * @return the job queue pressure
@@ -5818,8 +5846,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                        (divergedDown && target > current);
             boolean recovery = statMovedAgainst && Math.abs(target - current) > _step;
             if (recovery) {
-                // accelerate rollback: 2x step in the revert direction
-                int fastStep = _step * 2;
+                // accelerate rollback, bounded by the distance rather than by the
+                // parameter's step - see recoveryStep()
+                int fastStep = recoveryStep(current, target, _step);
                 if (target < current)
                     target = Math.max(target, current - fastStep);
                 else
