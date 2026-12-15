@@ -3391,6 +3391,37 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Whether a requested move is too small to be worth making at all.
+     * <p>Three parameters were measured straddling one threshold in their signal and
+     * answering every pass with the opposite value: {@code tunnel.pool.failureThreshold}
+     * wrote 39 rows to move a net of one, {@code router.exploreBredth} 39 rows for
+     * one, {@code netdb.searchLimit} 35 rows for thirteen. Each of those moves is
+     * applied to a live subsystem - a pool failure threshold, an exploratory search
+     * breadth, a lookup candidate count - and then undone a cycle later, so the
+     * router is not being tuned, it is being shaken.
+     * <p>A move no larger than the parameter's own tuning step, plus any percentage
+     * of the running value the parameter asks for, is held where it is. A signal
+     * that keeps drifting still moves the parameter, one step behind: the deadband
+     * costs a cycle of lag, not the trend.
+     *
+     * @param current the value the param holds now
+     * @param target the value this cycle's {@code computeTarget()} asked for
+     * @param step the parameter's tuning step; less than 1 counts as 1
+     * @param deadbandPct how far from the running value, as a percentage, still
+     *                    counts as "not moved"; 0 holds a one-step move only, and a
+     *                    negative value disables the deadband altogether
+     * @return true to leave the parameter where it is
+     * @since 0.9.72+
+     */
+    static boolean withinDeadband(int current, int target, int step, int deadbandPct) {
+        if (deadbandPct < 0) {return false;}
+        long distance = Math.abs((long) target - (long) current);
+        long allowed = Math.max(Math.max(step, 1),
+                                Math.abs((long) current) * deadbandPct / 100L);
+        return distance <= allowed;
+    }
+
+    /**
      * <p>Job queue pressure score (0.0 = idle, 1.0 = severe).
      * Combines jobLag, readyJobs, and droppedJobs into a single metric.
      * @return the job queue pressure
@@ -3997,6 +4028,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private int _lastReported = NO_PREVIOUS_MOVE;
+
+        /**
+         * <p>How far from the running value, as a percentage, a requested move still
+         * counts as "not moved" and is held. 0 holds a move of one tuning step or
+         * less, which is what a parameter whose signal straddles a threshold asks
+         * for on every other pass. -1, the default, disables the deadband, so every
+         * parameter that does not ask for one behaves exactly as before. Set by the
+         * parameters measured shaking rather than trending.
+         *
+         * @since 0.9.72+
+         */
+        int _deadbandPct = -1;
 
         /**
          * <p>How often this parameter is retuned, in ms.
@@ -5918,6 +5961,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
             boolean divergedUp = current > _defaultValue;
             boolean divergedDown = current < _defaultValue;
+            // A parameter whose signal straddles a threshold asks for the opposite
+            // value on every other pass and is shaken, not tuned - see
+            // withinDeadband(). Held before the reversal gate, which is about the
+            // direction a move goes and has nothing to say about its size.
+            if (withinDeadband(current, target, _step, _deadbandPct)) {
+                if (_log.shouldDebug()) {
+                    _log.debug("Held " + _name + " at " + current +
+                               " -> Asked for " + target + " inside the deadband");
+                }
+                return;
+            }
             boolean statMovedAgainst = (divergedUp && target < current) ||
                                        (divergedDown && target > current);
             boolean recovery = statMovedAgainst && Math.abs(target - current) > _step;
@@ -13393,6 +13447,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   SUB_NETDB,
 
                    16, 40, 1, "netDb.failedRetries", _context);
+            // Measured over 41 minutes: 35 rows for a net move of 13, the signal
+            // straddling one candidate-count threshold.
+            _deadbandPct = 0;
         }
 
         protected void applyValue(int value) {
@@ -14062,6 +14119,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   SUB_NETDB,
 
                   1, 6, 1, "peer.fastPeerCount", _context);
+            // Measured over 41 minutes: 39 rows for a net move of 1, the fast-peer
+            // tier count crossing one threshold every other pass.
+            _deadbandPct = 0;
         }
 
         protected void applyValue(int value) {
@@ -20210,6 +20270,10 @@ protected int computeTarget(double observed) {
             super("tunnel.pool.failureThreshold", "Pool failure threshold (count)",
                   SUB_TUNNEL, POOL_FAILURE_THRESHOLD_FLOOR, POOL_FAILURE_THRESHOLD_CEILING, 1,
                   "tunnel.buildSuccessRate", _context);
+            // Measured over 41 minutes: 39 rows for a net move of 1. The build
+            // success rate crosses this parameter's thresholds on alternate passes,
+            // and each of those moves is applied to every pool on the router.
+            _deadbandPct = 0;
         }
         protected void applyValue(int value) { BuildExecutor.setPoolFailureThreshold(value); }
         protected int getRuntimeValue() { return BuildExecutor.getPoolFailureThreshold(); }
