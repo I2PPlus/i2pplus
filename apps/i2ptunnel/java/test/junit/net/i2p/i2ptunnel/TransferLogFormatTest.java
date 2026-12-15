@@ -58,6 +58,43 @@ public class TransferLogFormatTest {
                      Sender.describeTarget("[skank / aanoquc2]", "GET /installers/i2pinstall.exe"));
     }
 
+    // ---- describeClient ----
+
+    /**
+     * <p>A transfer row names the tunnel it ran on and the request it carried, but
+     * not the sender - and a server tunnel carries every visitor, so the rows that
+     * matter (one client stalling a body, one client's send failing) could not be
+     * attributed to anyone.
+     */
+    @Test
+    public void clientIsOneSegment() {
+        assertEquals(" * Client: [abcdefgh]", Sender.describeClient("[abcdefgh]"));
+    }
+
+    /** <p>No client known: no segment, never an empty bullet or a placeholder.</p> */
+    @Test
+    public void unknownClientRendersNothing() {
+        assertEquals("", Sender.describeClient(null));
+        assertEquals("", Sender.describeClient(""));
+    }
+
+    /**
+     * <p>The label is stored in the eight-character bracketed form the console
+     * linkifier turns into a link, from whichever form the socket hands over - a
+     * full base32 address or a {@code .b32.i2p} one.
+     */
+    @Test
+    public void clientLabelIsStoredInLinkifierForm() {
+        Sender sender = new Sender(null, null, "from Client to Server", null, null);
+        sender.setClientLabel("abcdefghijklmnopqrstuvwxyz234567abcdefghi");
+        assertEquals("[abcdefgh]", sender.getClientLabel());
+        sender.setClientLabel("abcdefghijklmnopqrstuvwxyz234567abcdefghi.b32.i2p");
+        assertEquals("[abcdefgh]", sender.getClientLabel());
+        sender.setClientLabel(null);
+        assertEquals(null, sender.getClientLabel());
+        assertEquals("", Sender.describeClient(sender.getClientLabel()));
+    }
+
     /** <p>A transfer whose request line is not parsed yet still names the tunnel. */
     @Test
     public void labelAloneIsRendered() {

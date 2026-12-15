@@ -29,15 +29,43 @@ public class I2PTunnelHTTPServerRequestLineTest {
     /** <p>The tunnel label, as the server builds it: nickname then bracketed address. */
     private static final String TUNNEL = "ZzzOT [by7luzwh]";
 
+    /** <p>A client's full base32 address, as the socket hands it over. */
+    private static final String CLIENT = "abcdefghijklmnopqrstuvwxyz234567abcdefghi";
+
     /**
-     * <p>One line, naming the request and the tunnel it arrived on.
+     * <p>One line, naming the request, the tunnel it arrived on and the client that
+     * asked for it.
      */
     @Test
-    public void oneLineNamesTheRequestAndTheTunnel() {
-        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET /index.html HTTP/1.1");
-        assertEquals("[HTTPServer] Forwarding the request -> Handing it to the backend" +
-                     " * Request: GET /index.html HTTP/1.1 * Tunnel: ZzzOT [by7luzwh]", line);
-        assertEquals(1, line.split("\n").length);
+    public void oneLineNamesTheRequestTheTunnelAndTheClient() {
+        String request = "GET /index.html HTTP/1.1";
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, request, CLIENT);
+        assertEquals("[HTTPServer] Forwarding the request from [abcdefgh] ->" +
+                     " Handing it to the backend" +
+                     "\n* Request: " + request + " * Tunnel: " + TUNNEL, line);
+        assertEquals(2, line.split("\n").length);
+    }
+
+    /**
+     * <p>The tunnel is not the client: a server tunnel carries every visitor, so a
+     * row naming only the tunnel cannot say who asked. The sender is the eight
+     * characters of base32 the console linkifier turns into a link.
+     */
+    @Test
+    public void theClientIsNamedInTheLinkifierForm() {
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET /a HTTP/1.1", CLIENT);
+        assertTrue(line, line.contains(" from [abcdefgh] ->"));
+        String from = I2PTunnelHTTPServer.clientFrom(CLIENT);
+        String prefix = from.substring(" from [".length(), from.length() - 1);
+        assertEquals("client prefix is 8 characters", 8, prefix.length());
+    }
+
+    /** <p>No client known: the row says nothing about the sender rather than a blank.</p> */
+    @Test
+    public void anUnknownClientIsNotNamed() {
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET /a HTTP/1.1", null);
+        assertFalse(line, line.contains("from ["));
+        assertEquals("", I2PTunnelHTTPServer.clientFrom(""));
     }
 
     /**
@@ -46,7 +74,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
      */
     @Test
     public void theHeadersAreNotPartOfTheLine() {
-        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET /a HTTP/1.1");
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET /a HTTP/1.1", CLIENT);
         assertFalse(line, line.contains("User-Agent"));
         assertFalse(line, line.contains("X-I2P-DestB32"));
         assertFalse(line, line.contains("Accept-Encoding"));
@@ -58,7 +86,7 @@ public class I2PTunnelHTTPServerRequestLineTest {
      */
     @Test
     public void theTunnelIsNamedOnce() {
-        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "POST /p HTTP/1.1");
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "POST /p HTTP/1.1", CLIENT);
         assertEquals(1, line.split("ZzzOT", -1).length - 1);
         assertTrue(line, line.endsWith("* Tunnel: " + TUNNEL));
     }
@@ -69,19 +97,20 @@ public class I2PTunnelHTTPServerRequestLineTest {
      */
     @Test
     public void aHeadRequestIsReportedLikeAnyOther() {
-        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "HEAD /health HTTP/1.1");
-        assertTrue(line, line.contains("* Request: HEAD /health HTTP/1.1"));
+        String request = "HEAD /health HTTP/1.1";
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, request, CLIENT);
+        assertTrue(line, line.contains("* Request: " + request));
     }
 
     /**
-     * <p>The brackets on the line are only the ones around the destination prefix -
+     * <p>The brackets on the line are only the ones around the destination prefixes -
      * the form the console linkifier turns into a link.
      */
     @Test
-    public void onlyTheAddressIsBracketed() {
-        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET / HTTP/1.1");
-        // the only brackets are the leading [HTTPServer] tag and the address
-        assertEquals(2, line.length() - line.replace("[", "").length());
+    public void onlyTheAddressesAreBracketed() {
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET / HTTP/1.1", CLIENT);
+        // the leading [HTTPServer] tag, the client, and the tunnel's own address
+        assertEquals(3, line.length() - line.replace("[", "").length());
         assertEquals(8, TUNNEL.length() - TUNNEL.indexOf('[') - 2);
         assertFalse(line, line.contains("[HTTPServer] ["));
     }
@@ -92,8 +121,8 @@ public class I2PTunnelHTTPServerRequestLineTest {
      */
     @Test
     public void theArrowPointsAtWords() {
-        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET / HTTP/1.1");
-        assertTrue(line, line.contains("-> Handing it to the backend * Request:"));
+        String line = I2PTunnelHTTPServer.requestLine(TUNNEL, "GET / HTTP/1.1", CLIENT);
+        assertTrue(line, line.contains("-> Handing it to the backend\n* Request:"));
         assertFalse(line, line.endsWith("->"));
     }
 }

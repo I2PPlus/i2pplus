@@ -1779,22 +1779,48 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
     /**
      * <p>The line for a request being handed to the local web server: what was
-     * asked for, and which tunnel it arrived on.
+     * asked for, which tunnel it arrived on, and which client asked.
      * <p>
      * INFO used to dump the whole header block for every request - three or four
      * lines each, 2,132 records in an 18-minute ring - the same text debug
      * already carried, with the tunnel named twice in the head line and the
      * request itself buried below it in the dump. One line at info now says what
      * the request was; the headers stay debug detail.
+     * <p>
+     * The client is named because the tunnel is not the client: a server tunnel
+     * carries every visitor, so a row that names only the tunnel cannot say who
+     * asked for a path, and the requests that matter - one client hammering an
+     * endpoint, one client's path being probed - are unattributable. Eight
+     * characters of the sender's base32, bracketed, is the form the console
+     * linkifier turns into a link.
      *
      * @param tunnelId the tunnel label, "nickname [prefix]"
      * @param command the request line, e.g. "GET /index.html HTTP/1.1"
+     * @param peerB32 the client's base32 address, may be null
      * @return the line to log
      * @since 0.9.72+
      */
-    static String requestLine(String tunnelId, CharSequence command) {
-        return "[HTTPServer] Forwarding the request -> Handing it to the backend" +
-               " * Request: " + command + " * Tunnel: " + tunnelId;
+    static String requestLine(String tunnelId, CharSequence command, String peerB32) {
+        return "[HTTPServer] Forwarding the request" + clientFrom(peerB32) +
+               " -> Handing it to the backend" +
+               "\n* Request: " + command + " * Tunnel: " + tunnelId;
+    }
+
+    /**
+     * <p>The client as the phrase that names the sender of a request, for the
+     * subject line of a row: {@code " from [xxxxxxxx]"}.
+     * <p>Distinct from {@link #clientSegments(String, String)}, which writes the
+     * same identity as a {@code " * "} measurement for rows whose subject line is
+     * already full. Here the sender belongs in the sentence, because the sentence
+     * is short and the sender is the finding.
+     *
+     * @param peerB32 the client's base32 address, may be null
+     * @return {@code " from [prefix]"}, or "" when the client is unknown
+     * @since 0.9.72+
+     */
+    static String clientFrom(String peerB32) {
+        if (peerB32 == null || peerB32.isEmpty()) {return "";}
+        return " from " + HttpHeaderFormatter.shortB32(peerB32);
     }
 
     /**
@@ -1844,7 +1870,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
             do {
                 if (requestCount > 0 && _log.shouldDebug()) {
-                    _log.debug("[HTTPServer] KeepAlive " + tunnelId + " -> Awaiting request #" + requestCount);
+                    _log.debug("[HTTPServer] KeepAlive -> Awaiting request #" + requestCount +
+                               clientSegments(tunnelId, peerB32));
                 }
 
                 // The headers _should_ be in the first packet, but may not be, depending on the client-side options
@@ -1929,7 +1956,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 if (alt && _log.shouldDebug()) {
                     _log.debug("[HTTPServer] Request encoding -> " +
                                logHeaderOrAbsent("Accept-Encoding", enc) + " * " +
-                               logHeaderOrAbsent("X-Accept-Encoding", altEnc));
+                               logHeaderOrAbsent("X-Accept-Encoding", altEnc) +
+                               clientSegments(null, peerB32));
                 }
                 // Don't pass this on, outproxies should strip so I2P traffic isn't so obvious but they probably don't
                 if (alt) {headers.remove("X-Accept-Encoding");}
@@ -1943,20 +1971,21 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // every request cost three or four lines at the default level -
                 // 2,132 records in an 18-minute ring - with the tunnel named twice
                 // in the head line and the request itself buried below it. INFO now
-                // writes one line naming the request and the tunnel; the headers are
-                // debug detail.
+                // writes one line naming the request, the tunnel and the client; the
+                // headers are debug detail.
                 if (_log.shouldDebug()) {
-                    _log.debug("[HTTPServer] Forwarding request headers -> Tunnel: " + tunnelId +
+                    _log.debug("[HTTPServer] Forwarding request headers -> Sending them to the backend" +
+                               clientContinuation(tunnelId, peerB32) +
                                HttpHeaderFormatter.formatHeadersForLog(headers, command));
                 } else if (_log.shouldInfo()) {
-                    _log.info(requestLine(tunnelId, command));
+                    _log.info(requestLine(tunnelId, command, peerB32));
                 }
 
                 boolean compress = allowGZIP && useGZIP;
                 AtomicInteger waiter = keepalive ? new AtomicInteger() : null;
                 Runnable t = new CompressedRequestor(s, socket, modifiedHeader, getTunnel().getContext(),
                                                      _log, compress, upgrade, _clientExecutor, keepalive, waiter,
-                                                     this::getIOExecutor, tunnelId);
+                                                     this::getIOExecutor, tunnelId, peerB32);
                 // Persistent connections run inline so the waiter can gate the
                 // next request on this connection. Non-keepalive requests
                 // (including GET/HEAD with keepalive off or Connection: close)
@@ -1994,7 +2023,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
                 long afterHandle = getTunnel().getContext().clock().now();
                 recordInitialTiming(afterAccept, afterHeaders, afterSocket, afterHandle, requestCount, peerB32);
-                if (keepalive && !shouldKeepalive(waiter, afterAccept, requestCount))
+                if (keepalive && !shouldKeepalive(waiter, afterAccept, requestCount, peerB32))
                     break;
 
                 // go around again
@@ -2008,7 +2037,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             // Don't complain too early, Jetty may not be ready.
             int level = getTunnel().getContext().clock().now() - _startedOn > START_INTERVAL ? Log.ERROR : Log.WARN;
             if (_log.shouldLog(level)) {
-                _log.log(level, "[HTTPServer] Error connecting to HTTP server " + getSocketString(port) + " " + tunnelId);
+                _log.log(level, "[HTTPServer] Error connecting to HTTP server -> The local backend was not reachable" +
+                                "\n* Backend: " + getSocketString(port) +
+                                clientContinuation(tunnelId, peerB32));
             }
         } catch (IOException ex) {
             try {
@@ -2035,7 +2066,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             // java.lang.OutOfMemoryError: unable to create new native thread
             sendErrorAndClose(socket);
             if (_log.shouldError()) {
-                _log.error("[HTTPServer] Out of Memory error " + tunnelId + " -> " + oom.getMessage());
+                _log.error("[HTTPServer] Out of Memory error -> Dropping the request" +
+                           clientContinuation(tunnelId, peerB32) +
+                           "\n* Error: " + oom.getMessage());
             }
         }
     }
@@ -2139,7 +2172,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         } catch (SocketTimeoutException ste) {
             if (requestCount > 0) {
                 if (log.shouldDebug())
-                     log.debug("[HTTPServer] Timeout reached awaiting request #" + requestCount + " " + tunnelId);
+                     log.debug("[HTTPServer] Timeout reached awaiting request #" + requestCount +
+                               clientSegments(tunnelId, peerB32));
             } else {
                 try {sendError(socket, ERR_REQUEST_TIMEOUT);}
                 catch (IOException ioe) { /* ignored */ }
@@ -2426,9 +2460,13 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // sent ClientHello).  Reset the socket so the browser gets a
                 // clean failure instead of a silent hang.
                 if (_log != null) {
+                    // The client is named because this is the only row a failed
+                    // passthrough writes, and without the sender it says which
+                    // tunnel broke but not for whom.
                     _log.warnThrottled("httpserver-443-failed",
                                        "[HTTPServer] 443 passthrough failed -> Reset the socket" +
-                                       (e != null ? "\n* Reason: " + DataHelper.messageOf(e) : ""));
+                                       (e != null ? "\n* Reason: " + DataHelper.messageOf(e) : "") +
+                                       clientContinuation(null, socket.getPeerDestination().toBase32()));
                 }
                 try { socket.reset(); }
                 catch (IOException ioe) { /* ignored */ }
@@ -2858,7 +2896,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @param requestCount the request number (for debug logging)
      * @return true if the waiter returned keepalive-eligible (value 2)
      */
-    private boolean shouldKeepalive(AtomicInteger waiter, long afterAccept, int requestCount) {
+    private boolean shouldKeepalive(AtomicInteger waiter, long afterAccept, int requestCount, String peerB32) {
         if (_log.shouldDebug()) {
             long timeToWait = getTunnel().getContext().clock().now() - afterAccept;
             // 0: not done; 1: not keepalive-able response; 2: keepalive
@@ -2869,7 +2907,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 case 2: code = "KeepAlive"; break;
                 default: code = "Unknown";
            }
-           _log.debug("[HTTPServer] Waited " + timeToWait + "ms for response #" + requestCount + " to complete -> " + code);
+           _log.debug("[HTTPServer] Waited " + timeToWait + "ms for response #" + requestCount +
+                      " to complete -> " + code + clientSegments(null, peerB32));
         }
         return waiter.get() == 2;
     }
@@ -2958,6 +2997,15 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          * @since 0.9.71+
          */
         private final String _tunnelId;
+        /**
+         * <p>The client's base32 address, for the rows this task writes. A response
+         * copy runs on another thread long after the handler read the request, so the
+         * sender cannot look it up again - and a compress error or a stalled body with
+         * no sender in it cannot be attributed to anyone.
+         *
+         * @since 0.9.72+
+         */
+        private final String _clientB32;
         /** <p>The web server socket. */
         private final Socket _webserver;
         /** <p>The browser's I2P socket. */
@@ -3003,7 +3051,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                                      ThreadPoolExecutor tpe, boolean keepalive, AtomicInteger waiter,
                                      Supplier<ThreadPoolExecutor> ioPool) {
               this(webserver, browser, headers, ctx, log, shouldCompress, upgrade, tpe, keepalive, waiter,
-                   ioPool, null);
+                   ioPool, null, null);
           }
 
           /**
@@ -3022,13 +3070,16 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
            * @param ioPool resolves the owning tunnel's I/O transfer pool (never returns null in production)
            * @param tunnelId far-side label for transfer logs, e.g.
            *                 {@code [skank / aanoquc2]}; may be null
+           * @param peerB32 the client's base32 address, for the transfer and error
+           *                rows; may be null
            * @since 0.9.71+
            */
           public CompressedRequestor(Socket webserver, I2PSocket browser, String headers,
                                      I2PAppContext ctx, Log log, boolean shouldCompress, boolean upgrade,
                                      ThreadPoolExecutor tpe, boolean keepalive, AtomicInteger waiter,
-                                     Supplier<ThreadPoolExecutor> ioPool, String tunnelId) {
+                                     Supplier<ThreadPoolExecutor> ioPool, String tunnelId, String peerB32) {
               _tunnelId = tunnelId;
+              _clientB32 = peerB32;
               _webserver = webserver;
               _browser = browser;
               _headers = headers;
@@ -3107,7 +3158,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                  // a transient overload, not a permanent state.
                  sampleIOLoad(ioPool);
                  if (_log.shouldWarn()) {
-                     _log.warn("[HTTPServer] I/O pool saturated, falling back to inline " + desc);
+                     _log.warn("[HTTPServer] I/O pool saturated -> Falling back to an inline copy" +
+                               "\n* Phase: " + desc + clientContinuation(_tunnelId, _clientB32));
                  }
                  s.run();
                  return;
@@ -3196,6 +3248,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                                             SERVER_READ_TIMEOUT_POST);     // long
                     _keepalive = false;
                     sender = new Sender(serverout, browserin, "from Client to Server", _tunnelId, _log);
+                    sender.setClientLabel(_clientB32);
                     // The request line is only known now, so label the request
                     // direction after the fact; the response direction already
                     // carries the URL in its name.
@@ -3243,6 +3296,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                       s = new Sender(browserout, serverin, "Server to Client",
                                      _tunnelId, _log);
                 }
+                // Both directions of this response carry the client's identity: the
+                // copy runs on the I/O pool, where no socket is in scope to ask.
+                s.setClientLabel(_clientB32);
                 // Keep the local backend's read timeout in lockstep with the
                 // progress-scaled stall window, so a backend that pauses
                 // mid-body gets the same patience the I2P side would, instead
@@ -3290,7 +3346,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 }
                 runOnIO(s, "Server to Client");
             } catch (SSLException she) {
-                if (_log.shouldError()) {_log.error("[HTTPServer] SSL error", she);}
+                if (_log.shouldError()) {
+                    _log.error("[HTTPServer] Copying the response failed -> SSL error" +
+                               clientContinuation(_tunnelId, _clientB32), she);
+                }
                 try {
                     if (_browser.getLocalPort() == 443) {_browser.reset();}
                     else {
@@ -3305,6 +3364,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // "EOF reached before the end of the headers"
                 if (_log.shouldDebug()) {
                     _log.debug("[HTTPServer] Error compressing -> " + ioe.getMessage() +
+                               clientContinuation(_tunnelId, _clientB32) +
                                urlSuffix(req));
                 }
                 ioex = ioe;
@@ -3347,7 +3407,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // A context without a timer pool (headless tests) runs the
                 // transfer unsupervised; socket soTimeout still bounds reads.
                 if (_log.shouldWarn()) {
-                    _log.warn("[HTTPServer] Unable to schedule body watchdog", re);
+                    _log.warn("[HTTPServer] Scheduling the body watchdog failed -> The transfer runs unsupervised" +
+                              clientContinuation(_tunnelId, _clientB32), re);
                 }
             }
         }
@@ -3401,8 +3462,9 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             if (serverin != null) try { serverin.close(); } catch (IOException ioe) { /* ignored */ }
             try { _webserver.close(); } catch (IOException ioe) { /* ignored */ }
             if (_log.shouldDebug()) {
-                _log.debug("[HTTPServer] Finished the server-to-browser copy -> Compressed: " +
+                _log.debug("[HTTPServer] Finished the response copy -> Compressed: " +
                            _shouldCompress + " * Keep-alive: " + _keepalive +
+                           clientContinuation(_tunnelId, _clientB32) +
                            urlSuffix(req));
             }
         }
@@ -3561,7 +3623,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 _log.warn("[HTTPServer] Async body stalled on the " + side + " -> Closing" +
                           "\n* Read idle: " + readAgeMs + "ms * Write idle: " + writeAgeMs +
                           "ms * Transferred: " + _body.getBytesTransferred() + " bytes" +
-                          "\n* Body: " + _body.getName());
+                          "\n* Body: " + _body.getName() +
+                          Sender.describeClient(_body.getClientLabel()));
             }
             closeQuietly(_browserin);
             closeQuietly(_serverin);
@@ -3599,6 +3662,16 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          * @since 0.9.71+
          */
         private volatile String _requestLabel;
+        /**
+         * <p>The client as a bracketed eight-character base32 prefix, e.g.
+         * {@code [abcdefgh]}, or null when unknown. A transfer row named the
+         * eepsite and the request but never the sender, so the rows that matter
+         * - one client stalling a body, one client's send failing - could not be
+         * attributed to anyone.
+         *
+         * @since 0.9.72+
+         */
+        private volatile String _clientLabel;
         /** <p>Logger, shadows the one in the superclass. */
         private final Log _log;
         /** <p>The failure that ended the copy, if any. */
@@ -3704,6 +3777,31 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
+         * <p>Set the client for the transfer rows, as the full base32 address the
+         * socket reports. Stored in the eight-character bracketed form the console
+         * linkifier turns into a link, so the cost is one substring, not a second
+         * base32 encoding per row.
+         *
+         * @param peerB32 the client's base32 address; null or empty leaves it unset
+         * @since 0.9.72+
+         */
+        void setClientLabel(String peerB32) {
+            _clientLabel = (peerB32 == null || peerB32.isEmpty())
+                           ? null : HttpHeaderFormatter.shortB32(peerB32);
+        }
+
+        /**
+         * <p>The client as stored by {@link #setClientLabel(String)}, for the
+         * watchdog that reports a stalled body from another thread.
+         *
+         * @return the bracketed prefix, null when the client is unknown
+         * @since 0.9.72+
+         */
+        String getClientLabel() {
+            return _clientLabel;
+        }
+
+        /**
          * <p>Install the hook that raises the source socket read timeout as this
          * body earns a larger stall window. Call before {@link #run()}; the
          * first application happens after the first body chunk is read.
@@ -3756,6 +3854,23 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
+         * <p>Describe the client for a transfer row, as one {@code " * "} segment:
+         * {@code " * Client: [abcdefgh]"}. The tunnel label says which eepsite took
+         * the traffic; only the sender says who sent it, and a server tunnel carries
+         * every visitor.
+         * <p>Pure and static so the formatting is testable without streams.
+         *
+         * @param clientLabel the bracketed prefix from {@link #setClientLabel(String)};
+         *                    may be null
+         * @return the segment to append to a transfer row, "" when the client is unknown
+         * @since 0.9.72+
+         */
+        static String describeClient(String clientLabel) {
+            return (clientLabel == null || clientLabel.isEmpty())
+                   ? "" : " * Client: " + clientLabel;
+        }
+
+        /**
          * <p>Format a transfer rate as {@code 10.5K/s} / {@code 1.2M/s}, in bytes
          * per second using 1000-based units. Suffixes are B/s below 1 KB/s, K/s
          * below 1 MB/s, and M/s above, so a rate never reads as a bare number
@@ -3798,7 +3913,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         public void run() {
             if (_log != null && _log.shouldDebug()) {
                 _log.debug("[HTTPServer] Begin sending " + _name +
-                           describeTarget(_targetLabel, _requestLabel));
+                           describeTarget(_targetLabel, _requestLabel) +
+                           describeClient(_clientLabel));
             }
             long startNanos = System.nanoTime();
             _lastReadNanos = startNanos;
@@ -3832,6 +3948,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                                                "[HTTPServer] No data from the sender -> Stopped the transfer" +
                                                "\n* Direction: " + _name +
                                                describeTarget(_targetLabel, _requestLabel) +
+                                               describeClient(_clientLabel) +
                                                " * After: " + (stallNs / 1_000_000L) +
                                                "ms * Transferred: " + _bytesTransferred + " bytes");
                         }
@@ -3846,13 +3963,15 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 }
                 long elapsed = System.nanoTime() - startNanos;
                 String target = describeTarget(_targetLabel, _requestLabel);
+                String client = describeClient(_clientLabel);
                 if (_log != null && _log.shouldInfo() && elapsed > 5_000_000_000L) {
                     double secs = elapsed / 1_000_000_000.0;
                     _log.info("[HTTPServer] Done sending -> " + _bytesTransferred + " bytes in " +
                               String.format(Locale.ROOT, "%.1f", secs) + "s " + formatTransferRate(_bytesTransferred, secs) +
-                              " * " + _name + target);
+                              " * " + _name + target + client);
                 } else if (_log != null && _log.shouldDebug()) {
-                    _log.debug("[HTTPServer] Done sending -> " + _bytesTransferred + " bytes * " + _name + target);
+                    _log.debug("[HTTPServer] Done sending -> " + _bytesTransferred + " bytes * " + _name +
+                               target + client);
                 }
             } catch (IOException ioe) {
                 // The outer null test is gone because DataHelper.messageOf never
@@ -3867,14 +3986,16 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     // client closed connection early, or thread interrupted for cancellation
                     if (_log != null && _log.shouldDebug()) {
                         _log.debug("[HTTPServer] Send error -> " + sendErr + " * " + _name +
-                                   describeTarget(_targetLabel, _requestLabel));
+                                   describeTarget(_targetLabel, _requestLabel) +
+                                   describeClient(_clientLabel));
                     }
                 } else {
                     if (_log != null) {
                         _log.warnThrottled("httpserver-send-failed",
                                            "[HTTPServer] Send failed -> Aborting the transfer" +
                                            "\n* Reason: " + sendErr + " * Direction: " + _name +
-                                           describeTarget(_targetLabel, _requestLabel));
+                                           describeTarget(_targetLabel, _requestLabel) +
+                                           describeClient(_clientLabel));
                     }
                 }
                 synchronized(this) {_failure = ioe;}
