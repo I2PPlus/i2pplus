@@ -15,6 +15,7 @@ import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 import java.util.StringTokenizer;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,6 +41,7 @@ import net.i2p.data.BlindData;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.data.i2cp.HostReplyMessage;
 import net.i2p.i2ptunnel.localServer.LocalHTTPServer;
 import net.i2p.util.ConvertToHash;
 import net.i2p.util.DNSOverHTTPS;
@@ -166,6 +168,90 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * @since 0.9.71+
      */
     static final long NAMING_SERVICE_TIMEOUT_MS = 30 * 1000;
+
+    /**
+     * <p>How long one destination's failed lookup goes before it is reported again.
+     * <p>A destination that cannot be resolved stays unresolvable, and the browser
+     * in front of the proxy retries it on every refresh: measured live, one
+     * destination wrote 16 identical WARN rows in four minutes and three
+     * destinations wrote 54 rows over the log window, with no backoff at all. The
+     * lookup itself is not throttled - only the row.
+     *
+     * @since 0.9.72+
+     */
+    static final long RESOLVE_WARN_INTERVAL_MS = 15L * 60 * 1000;
+
+    /**
+     * <p>When each destination's failed lookup was last reported, in ms, for the
+     * rate limit above. Bounded by {@link #RESOLVE_WARN_TRACKED_MAX}.
+     *
+     * @since 0.9.72+
+     */
+    private static final Map<String, Long> _lastResolveWarn = new ConcurrentHashMap<>();
+
+    /**
+     * <p>Destinations remembered between resolve-failure reports before the map is
+     * pruned, so a proxy that visits many one-off addresses does not accumulate
+     * them forever.
+     *
+     * @since 0.9.72+
+     */
+    static final int RESOLVE_WARN_TRACKED_MAX = 200;
+
+    /**
+     * <p>Pure decision: whether a destination's failed lookup earns a row now.
+     *
+     * @param now current time in ms
+     * @param lastWarn when the same destination was last reported, or 0 when never
+     * @return true to write the row, false to leave the repeat unreported
+     * @since 0.9.72+
+     */
+    static boolean shouldWarnResolveFailure(long now, long lastWarn) {
+        return lastWarn == 0 || now - lastWarn >= RESOLVE_WARN_INTERVAL_MS;
+    }
+
+    /**
+     * <p>Whether this destination's failed lookup is reported, recording the report
+     * when it is.
+     *
+     * @param destination the address that could not be resolved, may be null
+     * @param now current time in ms
+     * @return true to write the row
+     * @since 0.9.72+
+     */
+    private static boolean shouldReportResolveFailure(String destination, long now) {
+        String key = destination != null ? destination : "";
+        Long last = _lastResolveWarn.get(key);
+        if (shouldWarnResolveFailure(now, last != null ? last.longValue() : 0L)) {
+            if (_lastResolveWarn.size() >= RESOLVE_WARN_TRACKED_MAX) {
+                _lastResolveWarn.clear();
+            }
+            _lastResolveWarn.put(key, Long.valueOf(now));
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * <p>How a resolve-failure row names the destination it could not resolve.
+     * <p>A base32 or blinded address is 60 to 77 characters, and the row printed the
+     * first 15 of them followed by an ellipsis. That is not the form the console
+     * linkifier parses, so the one identifier a reader could act on was dead text,
+     * and the ellipsis said nothing. A base32 address is rendered in the house
+     * 8-character bracketed form, which links to the destination; a nickname is
+     * printed as written.
+     *
+     * @param destination the address that could not be resolved, may be null
+     * @return the name for the log row, never null
+     * @since 0.9.72+
+     */
+    static String resolveFailureTarget(String destination) {
+        if (destination == null) {return "an unknown destination";}
+        if (NamingService.isB32Host(destination) || NamingService.isBlindedHost(destination)) {
+            return '[' + destination.substring(0, 8) + ']';
+        }
+        return destination;
+    }
 
     /**
      * <p>Per-destination concurrent outbound connection limit.
@@ -1712,8 +1798,10 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             _log.warn("[HTTPClient] Resolved b33: " + bd);
                         }
                     } catch (IllegalArgumentException iae) {
-                        if (_log.shouldWarn()) {
-                            _log.warn("[HTTPClient] Unable to resolve b33: " + destination, iae);
+                        if (_log.shouldWarn() &&
+                            shouldReportResolveFailure(destination, _context.clock().now())) {
+                            _log.warn("[HTTPClient] Unable to resolve blinded address " +
+                                      resolveFailureTarget(destination), iae);
                         }
                         // b33 error page
                         String header = getErrorPage("b32", ERR_DESTINATION_UNKNOWN);
@@ -1752,8 +1840,12 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                         clientDest = lresult.getDestination();
                         int code = lresult.getResultCode();
                         if (code != LookupResult.RESULT_SUCCESS) {
-                            if (_log.shouldWarn()) {
-                                _log.warn("[HTTPClient] Unable to resolve b33 " + destination + " error code " + code);
+                            if (_log.shouldWarn() &&
+                                shouldReportResolveFailure(destination, _context.clock().now())) {
+                                _log.warn("[HTTPClient] Unable to resolve blinded address " +
+                                          resolveFailureTarget(destination) + " -> " +
+                                          HostReplyMessage.getResultString(code) +
+                                          " (Status: " + code + ')');
                             }
                             if (code != LookupResult.RESULT_FAILURE) {
                                 // form to supply missing data
@@ -1814,12 +1906,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             }
 
             if (clientDest == null) {
-                if (_log.shouldWarn()) {
-                    String destName = destination;
-                    if (destination != null && destination.length() > 20) {
-                        destName = destination.substring(0,15) + "...";
-                    }
-                    _log.warn("[HTTPClient] Unable to resolve " + destName +
+                if (_log.shouldWarn() &&
+                    shouldReportResolveFailure(destination, _context.clock().now())) {
+                    _log.warn("[HTTPClient] Unable to resolve " + resolveFailureTarget(destination) +
                               (usingWWWProxy ? " (Outproxy)" : "") + "\n* Request: " + targetRequest);
                 }
                 String header;
