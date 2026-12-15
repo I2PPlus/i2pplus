@@ -13014,7 +13014,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * so it is tuned on the stream's own round trip. It was tuned on
      * {@code udp.sendConfirmTime} — 80-107ms live against a completed-stream RTT of
      * 1,407ms — so its tighten branch was true on every cycle and the value sat
-     * pinned at the 120s floor whatever the streams were doing.
+     * pinned at the 120s floor whatever the streams were doing. Reading the
+     * completed-stream RTT instead removed the wrong signal but not the pinning: a
+     * live router's 891ms stream RTT implies 89,100ms, under the 120s floor, so the
+     * product still sat below the floor and the value was walked down to it again.
+     * The shipped default is therefore the floor the product may ask for — see
+     * {@link #nextInactivityTimeoutMs}.
      */
     private class InactivityTimeoutParam extends ConditionDrivenParam {
 
@@ -13054,7 +13059,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int computeTarget(double observed) {
             return nextInactivityTimeoutMs(getRuntimeValue(), observed,
                                            isStreamLossy(getStreamingLossRate(_context)),
-                                           _min, _max, _step);
+                                           _min, _max, _step, _defaultValue);
         }
     }
 
@@ -13062,8 +13067,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>Round trips of silence the streaming inactivity timeout must cover before
      * silence looks like a dead stream rather than a slow one. The shipped
      * bracket implies the multiple: the 120s floor is 100 round trips at 1.2s, the
-     * 300s default at 3s, and the 600s ceiling at 6s — the range of stream RTTs
-     * this router reports.
+     * 300s default at 3s, and the 600s ceiling at 6s.
+     * <p>The multiple is only the upper half of the rule. A live router reported a
+     * completed-stream RTT of 891ms, under the 1.2s the floor implies, so the
+     * product sat below the floor and every clean cycle pressed the timeout down
+     * to it - 300,000 to 180,000ms in 36 minutes, heading for 120,000. See {@link
+     * #nextInactivityTimeoutMs} for why the product may not go under the shipped
+     * default.
      *
      * @since 0.9.72+
      */
@@ -13079,10 +13089,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * A cycle within one step of the target holds, so the value settles instead of
      * walking past it, and a cycle with no completed stream to measure holds too.
      * The dead zone is strictly under one step: a target exactly one step away is
-     * landed on, so the bracket's own floor and ceiling stay reachable.
+     * landed on, so the target itself stays reachable from either side.
      * A cycle while streams are retransmitting also holds: the RTT sample is
      * inflated by the retransmit waits themselves, so it cannot say which way the
      * timeout should move.
+     * <p>The RTT product may raise the window above the shipped default and may walk
+     * an elevated one back down to it, but it may not go under it. A round trip
+     * says how fast a break could be noticed, not how long the application on the
+     * other end stays quiet: an IRC link keeps its own keepalive at roughly two
+     * minutes, and a window below that closes the stream before the keepalive that
+     * was meant to keep it arrives. The live router measured that closing 1,265
+     * times in 51 minutes, and the stall hold in {@code
+     * net.i2p.client.streaming.impl.Connection} ends on this same window, so a
+     * window at the 120s floor lands on the same instant as the hold's own 120s
+     * deadline and the hold recovers nothing.
+     * <p>The band's floor stays where the streaming setter enforces it, so an
+     * operator pinning the parameter below the default is still honoured, and a
+     * value a previous cycle left below the default climbs back one step per cycle.
      *
      * @param current the timeout in effect, in ms
      * @param streamRttMs completed-stream RTT in ms, or NaN when none has completed
@@ -13090,15 +13113,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param min floor in ms, the value the streaming setter itself enforces
      * @param max ceiling in ms
      * @param step maximum movement per cycle, in ms
+     * @param patienceFloor the shipped default in ms, the shortest window the RTT
+     *                      product may ask for; below {@code min} it is raised to it
      * @return the timeout to apply, in [min, max]
      * @since 0.9.72+
      */
     static int nextInactivityTimeoutMs(int current, double streamRttMs, boolean dropping,
-                                       int min, int max, int step) {
+                                       int min, int max, int step, int patienceFloor) {
         if (Double.isNaN(streamRttMs) || streamRttMs <= 0 || dropping)
             return current;
+        int floor = Math.max(min, patienceFloor);
         double want = streamRttMs * INACTIVITY_RTT_ROUNDS;
-        int target = (int) Math.min(max, Math.max(min, want));
+        int target = (int) Math.min(max, Math.max(floor, want));
         // less than one step from the target already: moving would risk a limit
         // cycle, and exactly one step moves so the floor and ceiling stay reachable
         if (Math.abs((long) current - target) < step)
