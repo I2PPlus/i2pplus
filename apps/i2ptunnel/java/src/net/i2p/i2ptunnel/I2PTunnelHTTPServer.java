@@ -992,29 +992,40 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
     /**
      * <p>Which side of a stalled body transfer stopped making progress.
-     * <p>Read and write stamps bracket the same copy step from opposite sides:
-     * the read stamp advances before the write runs, the write stamp only
-     * after it returns. A body blocked mid-write therefore leaves the read
-     * stamp fresh and the write stamp old; a body blocked mid-read leaves the
-     * write stamp fresh (from the last completed write) and the read stamp
-     * old. The two cases never look identical while a transfer is in flight —
-     * the age comparison alone separates them.
-     * <p>Equal stamps occur only before the first read completes, when both
-     * still hold the start value: nothing has been read from the source yet,
-     * so the source is the silent side.
+     * <p>The stamps alone cannot tell the two failures apart, whatever the model of
+     * the copy loop suggests. The read stamp advances as soon as a read returns and
+     * the write stamp as soon as the write that follows it returns - microseconds
+     * apart - so a thread parked in either call for a whole stall window leaves both
+     * stamps the same age. Every stall row a live router logged read
+     * {@code Read idle: 62198ms * Write idle: 62198ms}, and the classification came
+     * back indeterminate every time.
+     * <p>What separates them is the call the copy loop is parked in when the watchdog
+     * fires, which the transfer reports as it enters and leaves each blocking call:
+     * parked in the read, the source is silent; parked in the write or flush, the
+     * destination's egress is congested.
      * <p>Reporting the ambiguous case as the source is actively misleading: a
-     * 45MB download that stalled after 3.2MB was logged as "local backend
-     * silent" while the same backend served the whole file in 4ms on a fresh
-     * connection, sending every diagnosis to the wrong layer.
+     * 45MB download that stalled after 3.2MB was logged as "local backend silent"
+     * while the same backend served the whole file in 4ms on a fresh connection,
+     * sending every diagnosis to the wrong layer.
      *
      * @param readAgeMs age of the last-read stamp
      * @param writeAgeMs age of the last-write stamp
      * @param bytesTransferred bytes already moved by the body
+     * @param phase the copy step in flight when the stall was seen, one of
+     *              {@link #STALL_PHASE_READ}, {@link #STALL_PHASE_WRITE} or
+     *              {@link #STALL_PHASE_IDLE}
      * @return one of {@link #STALL_SIDE_SOURCE}, {@link #STALL_SIDE_DESTINATION},
      *         or {@link #STALL_SIDE_INDETERMINATE}
-     * @since 0.9.71+
+     * @since 0.9.72+
      */
-    static String classifyStalledSide(long readAgeMs, long writeAgeMs, long bytesTransferred) {
+    static String classifyStalledSide(long readAgeMs, long writeAgeMs, long bytesTransferred,
+                                      int phase) {
+        // The parked call is the direct observation; the stamps are only a model of
+        // it, and the model fails whenever the two stamps land in the same copy step.
+        if (phase == STALL_PHASE_READ)
+            return STALL_SIDE_SOURCE;
+        if (phase == STALL_PHASE_WRITE)
+            return STALL_SIDE_DESTINATION;
         // Write fresher than read: the sink is moving, so the source went quiet.
         if (writeAgeMs < readAgeMs)
             return STALL_SIDE_SOURCE;
@@ -1025,8 +1036,36 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         // still at the start value) — the source has sent nothing.
         if (bytesTransferred == 0)
             return STALL_SIDE_SOURCE;
-        // Post-progress nanoTime tie: too close to call.
+        // Post-progress tie with no in-flight step: too close to call.
         return STALL_SIDE_INDETERMINATE;
+    }
+
+    /**
+     * <p>The copy step a body transfer is parked in, reported by the transfer itself
+     * as it enters and leaves each blocking call. This is what tells a stalled
+     * transfer's silent side: the read and write stamps cannot, because they advance
+     * microseconds apart inside one copy step.
+     *
+     * @since 0.9.72+
+     */
+    static final int STALL_PHASE_IDLE = 0;
+    /** <p>Parked in the blocking read from the local source. @since 0.9.72+ */
+    static final int STALL_PHASE_READ = 1;
+    /** <p>Parked in the blocking write or flush to the I2P destination. @since 0.9.72+ */
+    static final int STALL_PHASE_WRITE = 2;
+
+    /**
+     * <p>The in-flight copy step in the words an operator reads, for the stall row.
+     *
+     * @param phase one of {@link #STALL_PHASE_IDLE}, {@link #STALL_PHASE_READ} or
+     *              {@link #STALL_PHASE_WRITE}
+     * @return the prose form, never null
+     * @since 0.9.72+
+     */
+    static String describeStallPhase(int phase) {
+        if (phase == STALL_PHASE_READ) return "reading from the source";
+        if (phase == STALL_PHASE_WRITE) return "writing to the destination";
+        return "between copy steps";
     }
 
     /**
@@ -3666,12 +3705,14 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 long nowNanos = System.nanoTime();
                 long readAgeMs = (nowNanos - _body.getLastReadNanos()) / 1_000_000L;
                 long writeAgeMs = (nowNanos - _body.getLastWriteNanos()) / 1_000_000L;
+                int phase = _body.getInFlightPhase();
                 String side = classifyStalledSide(readAgeMs, writeAgeMs,
-                                                 _body.getBytesTransferred());
+                                                 _body.getBytesTransferred(), phase);
                 _log.warn("[HTTPServer] Async body stalled on the " + side + " -> Closing" +
                           "\n* Read idle: " + readAgeMs + "ms * Write idle: " + writeAgeMs +
                           "ms * Transferred: " + _body.getBytesTransferred() + " bytes" +
-                          "\n* Body: " + _body.getName() +
+                          "\n* Body: " + _body.getName() + " * Parked in: " +
+                          describeStallPhase(phase) +
                           Sender.describeClient(_body.getClientLabel()));
             }
             closeQuietly(_browserin);
@@ -3737,15 +3778,31 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          * <p>NanoTime of the last completed write to _out. Tracked separately from
          * the read stamp because the two stall for entirely different reasons:
          * a stale read stamp means the local source is not delivering, while a
-         * fresh read with a stale write stamp means the destination is not
-         * accepting, i.e. I2P egress congestion. Both used to look identical,
-         * because the read stamp was only advanced after the write returned, so a
-         * write blocked on congestion was reported as a stalled source and
-         * pointed every diagnosis at the wrong layer.
+         * stale write stamp with the read stamp behind it means the destination is
+         * not accepting, i.e. I2P egress congestion.
+         * <p>The pair says which side <i>stopped making progress</i>, not which call
+         * is blocking: both stamps advance inside one copy step, microseconds apart,
+         * so a thread parked in either one for a whole stall window leaves them the
+         * same age. {@link #_inFlightPhase} is what names the parked call.
          *
          * @since 0.9.71+
          */
         private volatile long _lastWriteNanos;
+        /**
+         * <p>The blocking call this copy loop is parked in right now, one of
+         * {@link #STALL_PHASE_READ}, {@link #STALL_PHASE_WRITE} or
+         * {@link #STALL_PHASE_IDLE}, set before the call is entered and cleared when
+         * it returns.
+         * <p>The stall watchdog runs on another thread and has to say which side of
+         * the transfer went silent, and the read and write stamps cannot tell it -
+         * they are set microseconds apart inside one copy step, so a thread parked in
+         * either call for the whole window leaves both equally stale. Every stall row
+         * a live router logged read {@code Read idle: 62198ms * Write idle: 62198ms}
+         * and the side came back indeterminate. This field is the direct observation.
+         *
+         * @since 0.9.72+
+         */
+        private volatile int _inFlightPhase;
         /**
          * <p>Optional hook raising the source socket's read timeout as the body
          * earns a larger stall window. A response Sender reads the local
@@ -3970,8 +4027,15 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             try {
                 byte[] buf = new byte[BUF_SIZE];
                 int read;
-                while ((read = _in.read(buf)) != -1) {
+                while (true) {
+                    // Announce the blocking call before entering it: the watchdog
+                    // runs on another thread and needs to know which call this one is
+                    // parked in when the window expires. See classifyStalledSide().
+                    _inFlightPhase = STALL_PHASE_READ;
+                    read = _in.read(buf);
                     long now = System.nanoTime();
+                    _inFlightPhase = STALL_PHASE_IDLE;
+                    if (read == -1) {break;}
                     long stallNs = now - _lastReadNanos;
                     // Stamp the read before the write. The write is the step that
                     // blocks on I2P egress congestion, so advancing this stamp
@@ -3982,9 +4046,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     // Raise the source read timeout in step with the earned
                     // window before the next (possibly long) blocking read.
                     applySourceReadTimeout();
+                    _inFlightPhase = STALL_PHASE_WRITE;
                     _out.write(buf, 0, read);
                     _out.flush();
                     _lastWriteNanos = System.nanoTime();
+                    _inFlightPhase = STALL_PHASE_IDLE;
                     // Progress includes the write: a slow but advancing I2P flush is
                     // not a stall. Idle is measured from the last completed copy step
                     // by runOnIO via getLastReadNanos(); the inter-read break below
@@ -4086,14 +4152,25 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         public long getLastReadNanos() { return _lastReadNanos; }
 
         /**
-         * <p>NanoTime of the last completed write. Compared against
-         * {@link #getLastReadNanos} to tell a silent local source from a
-         * congested I2P destination.
+         * <p>NanoTime of the last completed write. Together with
+         * {@link #getLastReadNanos} it says when the transfer last made progress; it
+         * cannot say which call is blocking, because both stamps advance inside one
+         * copy step. {@link #getInFlightPhase} does that.
          *
          * @return {@link java.lang.System#nanoTime} of the last completed write
          * @since 0.9.72+
          */
         public long getLastWriteNanos() { return _lastWriteNanos; }
+
+        /**
+         * <p>The blocking call the copy loop is parked in right now, for a stall
+         * watchdog running on another thread: one of {@link #STALL_PHASE_READ},
+         * {@link #STALL_PHASE_WRITE} or {@link #STALL_PHASE_IDLE}.
+         *
+         * @return the in-flight copy step
+         * @since 0.9.72+
+         */
+        public int getInFlightPhase() { return _inFlightPhase; }
 
         /**
          * <p>Abort this transfer without ever running it, closing both ends so the
