@@ -413,6 +413,28 @@ public class TunnelControllerGroup implements ClientApp {
         return g == null ? 0 : g._serverHandlers.size();
     }
 
+    /**
+     * <p>The largest handler pool among the live server tunnels: the biggest
+     * {@link ThreadPoolExecutor#getMaximumPoolSize} any one pool is sized at. The
+     * Tuner will not reclaim the per-tunnel cap below this, because lowering the cap
+     * resizes that pool downward and takes threads away from the tunnel running it.
+     *
+     * @return the largest live per-pool thread cap, 0 if no pool exists
+     * @since 0.9.72+
+     */
+    public static int getBusiestServerHandlerPoolThreads() {
+        TunnelControllerGroup g = instance;
+        if (g == null) return 0;
+        int largest = 0;
+        for (ServerHandler h : g._serverHandlers.values()) {
+            ThreadPoolExecutor ex = h.executor;
+            if (ex != null) {
+                largest = Math.max(largest, ex.getMaximumPoolSize());
+            }
+        }
+        return largest;
+    }
+
     /** <p>Tuned by Tuner: default per-tunnel ceiling on server handler threads. */
     private static volatile int serverThreadsPerTunnel =
         Math.max(64, Math.min(SERVER_HANDLER_PER_TUNNEL_MAX, SystemVersion.getCores() * 16));

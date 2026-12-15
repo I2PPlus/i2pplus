@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * <p>What the handler-thread change row says about the backlog it decided on.
+ * <p>What the handler-thread change row says about the decision behind it.
  * <p>
  * The rule reads the queue depth and the busy handler count summed across every
  * I2PTunnel server tunnel pool, while {@code /stats} records per-tunnel samples
@@ -15,6 +15,12 @@ import org.junit.Test;
  * a gap of about fifty times the pool count - so no {@code Changing
  * i2ptunnel.serverHandler.threads} row could be checked against the console at
  * all. The row now carries the numbers the pass actually read.
+ * <p>
+ * It also names the branch. The policy has seven ways to move these caps and the
+ * row named none of them, so a reader watching the summed cap walk 33 to 29 to 6
+ * to 2 could not tell a reclaim from a growth step the next pass undid. The
+ * branch comes out of the decision itself, not from a second reading of the
+ * signals, so the two cannot drift apart.
  * <p>
  * These tests pin the wording, the units and the emitted line length, since the
  * row is the only place the summed readings are ever visible to a reader.
@@ -27,14 +33,16 @@ public class TunerHandlerLoadRowTest {
     public TunerHandlerLoadRowTest() {}
 
     /**
-     * <p>The row names both readings and the number of pools sharing the budget, so
-     * a reader can tell a backlog spread over many idle tunnels from one tunnel
-     * genuinely saturated.
+     * <p>The row names the branch that fired, both readings and the number of pools
+     * sharing the budget, so a reader can tell a backlog spread over many idle tunnels
+     * from one tunnel genuinely saturated, and can tell which of the policy's branches
+     * produced the move.
      */
     @Test
-    public void theRowNamesBothReadingsAndThePoolCount() {
-        assertEquals("Queued: 1204 tasks\n* Busy handlers: 1002 * Pools: 15",
-                     Tuner.handlerLoadReason(1204, 1002, 15));
+    public void theRowNamesTheBranchBothReadingsAndThePoolCount() {
+        assertEquals("Reclaiming an idle pool\n* Queued: 1204 tasks * " +
+                     "Busy handlers: 1002 * Pools: 15",
+                     Tuner.handlerLoadReason("Reclaiming an idle pool", 1204, 1002, 15));
     }
 
     /**
@@ -43,7 +51,7 @@ public class TunerHandlerLoadRowTest {
      */
     @Test
     public void everyValueCarriesItsUnit() {
-        String row = Tuner.handlerLoadReason(7, 3, 2);
+        String row = Tuner.handlerLoadReason("Handlers saturated", 7, 3, 2);
         assertTrue(row, row.contains("7 tasks"));
         assertTrue(row, row.contains("Busy handlers: 3"));
         assertTrue(row, row.contains("Pools: 2"));
@@ -59,7 +67,8 @@ public class TunerHandlerLoadRowTest {
     public void noEmittedLinePassesTheHouseLimit() {
         String prefix = "Changing i2ptunnel.serverHandler.threads from 2048 to 1798 " +
                         "(default: 128) -> ";
-        String row = prefix + Tuner.handlerLoadReason(1_204_800, 1_002_000, 15);
+        String row = prefix + Tuner.handlerLoadReason("Queue outruns the cap",
+                                                      1_204_800, 1_002_000, 15);
         String[] lines = row.split("\n");
         assertEquals(2, lines.length);
         for (String line : lines) {
@@ -73,7 +82,18 @@ public class TunerHandlerLoadRowTest {
      */
     @Test
     public void aQuietRouterStillReportsWhatItRead() {
-        assertEquals("Queued: 0 tasks\n* Busy handlers: 0 * Pools: 0",
-                     Tuner.handlerLoadReason(0, 0, 0));
+        assertEquals("No load signal\n* Queued: 0 tasks * Busy handlers: 0 * Pools: 0",
+                     Tuner.handlerLoadReason("No load signal", 0, 0, 0));
+    }
+
+    /**
+     * <p>A pass that recorded no branch still gets a clause after the arrow. A row
+     * ending on the arrow reports nothing, and the branch is only missing when the
+     * reason is built before any decision has run.
+     */
+    @Test
+    public void aMissingBranchStillLeavesAReason() {
+        assertTrue(Tuner.handlerLoadReason(null, 1, 1, 1).startsWith("No branch recorded\n* "));
+        assertTrue(Tuner.handlerLoadReason("", 1, 1, 1).startsWith("No branch recorded\n* "));
     }
 }

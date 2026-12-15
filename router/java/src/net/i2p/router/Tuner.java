@@ -6433,6 +6433,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                              "getIOStallTimeoutMs", "getIOSumPoolMaxima",
                              "getIOTransferActiveCount",
                              "getIOTransferThreads", "getLiveServerHandlerActiveCount",
+                             "getLiveServerHandlerMaxThreads", "getBusiestServerHandlerPoolThreads",
                              "getLiveServerHandlerQueueDepth", "getServerBacklogQueueCapacity",
                              "getServerHandlerPoolCount", "getServerHandlerThreads",
                              "getServerThreadsPerTunnel",
@@ -17604,6 +17605,7 @@ protected int computeTarget(double observed) {
             double active = I2PTunnelReflector.invokeGetInt("getLiveServerHandlerActiveCount");
             double synExpire = getAdditionalStat(_context, "stream.con.synExpireRate");
             int pools = I2PTunnelReflector.invokeGetInt("getServerHandlerPoolCount");
+            int liveMax = I2PTunnelReflector.invokeGetInt("getLiveServerHandlerMaxThreads");
             _lastQueued = observed;
             _lastBusy = active;
             _lastPools = pools;
@@ -17613,8 +17615,15 @@ protected int computeTarget(double observed) {
             // needed more than a thousand. Record what this pass actually read.
             _context.statManager().addRateData(HANDLER_QUEUE_TOTAL_STAT, (int) observed);
             _context.statManager().addRateData(HANDLER_ACTIVE_TOTAL_STAT, (int) active);
-            return computeServerHandlerThreads(current, _min, _effMax, observed, active,
-                                              blockingTime, jobLag, synExpire);
+            // A cap only ever binds from above, so the load policy may raise it and the
+            // reclaim is bounded by what the live pools already hold - see
+            // handlerCapFloor() and handlerCapTarget() for the measured cost of not
+            // doing that.
+            int floor = handlerCapFloor(_min, _effMax, liveMax);
+            HandlerCap cap = handlerCapDecision(current, floor, _effMax, observed, active,
+                                                blockingTime, jobLag, synExpire);
+            _lastBranch = cap.branch;
+            return handlerCapTarget(cap.target, _effMax, floor);
         }
 
         /**
@@ -17641,33 +17650,49 @@ protected int computeTarget(double observed) {
         private int _lastPools;
 
         /**
-         * <p>Reports the backlog this parameter read, so the row that changes the
-         * budget says what it was sized against. The two readings are summed across
-         * every server tunnel pool, which is what the parameter reads and is not the
-         * number {@code /stats} shows for {@code serverHandler.queueDepth} or
-         * {@code serverHandler.active} - those are per-tunnel samples.
+         * <p>The branch of the load policy that produced the last pass's target, carried
+         * out of {@link #computeTarget} so the change row names the branch that fired
+         * instead of leaving the reader to work it out from the readings.
+         *
+         * @since 0.9.72+
+         */
+        private String _lastBranch;
+
+        /**
+         * <p>Reports the branch that fired and the backlog it read, so the row that
+         * changes the budget says both what decided and what it was sized against. The
+         * two readings are summed across every server tunnel pool, which is what the
+         * parameter reads and is not the number {@code /stats} shows for
+         * {@code serverHandler.queueDepth} or {@code serverHandler.active} - those are
+         * per-tunnel samples.
          *
          * @return the reason clause for the change row
          * @since 0.9.72+
          */
         protected String decisionReason() {
-            return handlerLoadReason((int) _lastQueued, (int) _lastBusy, _lastPools);
+            return handlerLoadReason(_lastBranch, (int) _lastQueued, (int) _lastBusy, _lastPools);
         }
     }
 
     /**
-     * <p>Formats the handler backlog a tuning pass read, for the change row.
+     * <p>Formats the branch that fired and the handler backlog a tuning pass read, for
+     * the change row.
      * <p>Split out and package-visible so the wording, the units and the line length
      * can be pinned without a router, an I2PTunnel reflector or a live handler pool.
      *
+     * @param branch the branch of the load policy that produced the move, from {@link
+     *               #handlerCapDecision}; null or empty falls back to a clause that says
+     *               nothing was recorded, never a bare arrow
      * @param queued tasks waiting for a handler thread across every server tunnel pool
      * @param busy handler threads running a connection across every pool
      * @param pools server tunnel pools sharing the thread budget
      * @return the reason clause, wrapped so no emitted line passes 100 characters
      * @since 0.9.72+
      */
-    static String handlerLoadReason(int queued, int busy, int pools) {
-        return "Queued: " + queued + " tasks\n* Busy handlers: " + busy + " * Pools: " + pools;
+    static String handlerLoadReason(String branch, int queued, int busy, int pools) {
+        String why = branch == null || branch.isEmpty() ? "No branch recorded" : branch;
+        return why + "\n* Queued: " + queued + " tasks * Busy handlers: " + busy +
+               " * Pools: " + pools;
     }
 
     /**
@@ -17727,6 +17752,59 @@ protected int computeTarget(double observed) {
                                            double queueDepth, double active,
                                            double blockingTime, double jobLag,
                                            double synExpire) {
+        return handlerCapDecision(current, min, max, queueDepth, active, blockingTime,
+                                  jobLag, synExpire).target;
+    }
+
+    /**
+     * <p>A handler-thread cap and the branch of the load policy that asked for it.
+     * <p>The branch travels with the value because the change row has to say why the
+     * cap moved. A reason computed separately from the decision drifts from it the
+     * moment either side is edited, which is what made the old row print the readings
+     * and leave the reader to guess which of six branches produced the move.
+     *
+     * @since 0.9.72+
+     */
+    static final class HandlerCap {
+
+        /** <p>The value the load policy asks the cap to hold.</p> */
+        final int target;
+
+        /** <p>What the policy read that made it ask, in words for the change row.</p> */
+        final String branch;
+
+        /**
+         * <p>Bind a requested value to the branch that requested it.
+         *
+         * @param target the value asked for
+         * @param branch what was read, in words, never a method name
+         */
+        HandlerCap(int target, String branch) {
+            this.target = target;
+            this.branch = branch;
+        }
+    }
+
+    /**
+     * <p>The load policy for a handler-thread cap, as a value and the branch that
+     * produced it. Same signals and same branches as {@link
+     * #computeServerHandlerThreads}, which delegates here.
+     *
+     * @param current      the cap in force on this pass
+     * @param min          the floor the shrink branch stops at
+     * @param max          the ceiling every growth branch clamps to
+     * @param queueDepth   60s avg of {@code i2ptunnel.serverHandler.queueDepth}, or NaN
+     * @param active       60s avg of {@code i2ptunnel.serverHandler.active}, or NaN
+     * @param blockingTime 60s avg of {@code i2ptunnel.serverHandler.blockingHandleTime}, or NaN
+     * @param jobLag       60s avg of {@code jobQueue.jobLag}, or NaN
+     * @param synExpire    60s avg of {@code stream.con.synExpireRate} (percent), or NaN
+     * @return the requested cap and the branch that asked for it
+     * @since 0.9.72+
+     */
+    static HandlerCap handlerCapDecision(int current, int min, int max,
+                                         double queueDepth, double active,
+                                         double blockingTime, double jobLag,
+                                         double synExpire) {
         boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
         boolean blockedSlow = !Double.isNaN(blockingTime) && blockingTime > 2000;
         boolean blockedAny = !Double.isNaN(blockingTime) && blockingTime > 1000;
@@ -17753,7 +17831,8 @@ protected int computeTarget(double observed) {
 
         // Emergency: handlers blocked >10s on the local connect side -> largest step
         if (!cpuPressure && !Double.isNaN(blockingTime) && blockingTime > 10000) {
-            return Math.min(max, current + Math.max(current / 2, 8));
+            return new HandlerCap(Math.min(max, current + Math.max(current / 2, 8)),
+                                  "Handlers blocked 10s+");
         }
         // Saturated handler pool with a backlog -> aggressive growth so the accept
         // loop stops starving connections (never shrink a saturated pool). Restrained
@@ -17762,8 +17841,9 @@ protected int computeTarget(double observed) {
         // fast as the I2P fabric allows.
         if (!cpuPressure && saturated) {
             return latencyBound
-                ? Math.min(max, current + 2)
-                : Math.min(max, current + Math.max(current / 2, 8));
+                ? new HandlerCap(Math.min(max, current + 2), "Handlers saturated")
+                : new HandlerCap(Math.min(max, current + Math.max(current / 2, 8)),
+                                 "Handlers saturated");
         }
         // Queue backlog + no CPU pressure -> grow pool. When the backlog exceeds
         // the pool size the queue is the bottleneck (more tasks waiting than
@@ -17777,17 +17857,21 @@ protected int computeTarget(double observed) {
         int backlogFloor = Math.max(SERVER_HANDLER_BACKLOG_FLOOR, current / 2);
         if (!cpuPressure && queueDepth > backlogFloor) {
             if (queueDepth > current)
-                return Math.min(max, current + Math.max(current / 2, 8));
-            return Math.min(max, current + (latencyBound ? 2 : Math.max(current / 4, 4)));
+                return new HandlerCap(Math.min(max, current + Math.max(current / 2, 8)),
+                                      "Queue outruns the cap");
+            return new HandlerCap(Math.min(max, current + (latencyBound ? 2 : Math.max(current / 4, 4))),
+                                  "Backlog above the floor");
         }
 
         // Handlers blocking >2s -> grow pool to reduce per-handler load
         if (blockedSlow && !cpuPressure)
-            return Math.min(max, current + Math.max(current / 4, 2));
+            return new HandlerCap(Math.min(max, current + Math.max(current / 4, 2)),
+                                  "Handlers blocked 2s+");
 
         // Handlers blocking >1s -> grow pool
         if (blockedAny && !cpuPressure)
-            return Math.min(max, current + Math.max(current / 8, 1));
+            return new HandlerCap(Math.min(max, current + Math.max(current / 8, 1)),
+                                  "Handlers blocked 1s+");
 
         // Idle pool with minimal queue and handlers not blocking -> reclaim threads.
         // The step is proportional, like every growth branch above it. It used to be a
@@ -17808,10 +17892,54 @@ protected int computeTarget(double observed) {
             int target = Math.max(busyFloor, current - Math.max(1, current / 8));
             // A busy floor above the pool is not a reason to grow it here - this is
             // the reclaim branch, and the growth branches above already cover load.
-            return Math.max(min, Math.min(current, target));
+            return new HandlerCap(Math.max(min, Math.min(current, target)),
+                                  "Reclaiming an idle pool");
         }
 
-        return current;
+        return new HandlerCap(current, "No load signal");
+    }
+
+    /**
+     * <p>The lowest a handler-thread cap may be reclaimed to.
+     * <p>A cap is not a pool. A handler pool sized at 384 with no traffic holds no
+     * threads - its core threads expire on the 30s keepalive - so a cap above what the
+     * server tunnels use costs nothing, while a cap below it takes threads away: both
+     * setters call rebalanceAll(), which resizes the live pools to the new value. The
+     * live router held the summed cap at 4 and the per-tunnel cap at 4 against shipped
+     * defaults of 96 and 384, because every quiet pass reclaimed them and nothing bound
+     * the reclaim, so the next burst queued behind four handler threads until the growth
+     * branch walked the cap back up one pass per 15s. The floor is what the pools are
+     * already sized at, which is the point below which a reclaim stops being free.
+     *
+     * @param min the parameter's own floor
+     * @param heapMax the heap-derived ceiling for this cap
+     * @param liveMax threads the live pools are sized at, negative when unknown
+     * @return the reclaim floor, always within [min, heapMax]
+     * @since 0.9.72+
+     */
+    static int handlerCapFloor(int min, int heapMax, int liveMax) {
+        if (liveMax < 0) {return min;}
+        return Math.max(min, Math.min(heapMax, liveMax));
+    }
+
+    /**
+     * <p>Keeps a handler-thread cap inside the band that is safe to hold.
+     * <p>Load may move the cap anywhere in that band and the heap ceiling pulls it down
+     * when the budget shrinks; what may not happen is a move below {@code floor}, which
+     * is where a cap stops being a number and starts removing threads from live pools.
+     * The policy's own branches already clamp to {@code floor} and {@code heapMax}, so
+     * this is the invariant stated once, at the point the value leaves the policy - and
+     * it catches a branch that returns outside the band, which the reclaim branch does
+     * whenever the floor has risen past the running value.
+     *
+     * @param loadTarget the value the load policy asked for
+     * @param heapMax the heap-derived ceiling for this cap
+     * @param floor the reclaim floor from {@link #handlerCapFloor}
+     * @return the value to apply, never below the floor nor above the heap ceiling
+     * @since 0.9.72+
+     */
+    static int handlerCapTarget(int loadTarget, int heapMax, int floor) {
+        return Math.max(floor, Math.min(heapMax, loadTarget));
     }
 
     /**
@@ -18041,8 +18169,14 @@ protected int computeTarget(double observed) {
             // ceiling only stays honest if it tracks them.
             int pools = I2PTunnelReflector.invokeGetInt("getServerHandlerPoolCount");
             int cap = perTunnelThreadCap(memoryDerivedClientThreadMax(), pools, _min, _effMax);
-            return computeServerHandlerThreads(current, _min, cap, observed, active,
+            // Same rule as the summed budget: this cap sizes live pools, so a reclaim
+            // is free down to the largest pool already in service and takes threads
+            // away below it - see handlerCapFloor().
+            int liveMax = I2PTunnelReflector.invokeGetInt("getBusiestServerHandlerPoolThreads");
+            int floor = handlerCapFloor(_min, cap, liveMax);
+            HandlerCap d = handlerCapDecision(current, floor, cap, observed, active,
                                               blockingTime, jobLag, synExpire);
+            return handlerCapTarget(d.target, cap, floor);
         }
     }
 
