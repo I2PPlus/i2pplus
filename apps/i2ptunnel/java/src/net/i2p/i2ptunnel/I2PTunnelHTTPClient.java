@@ -667,6 +667,17 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     private InternalSocketRunner isr;
 
     /**
+     * <p>Why the last reconnect refused, in words, for the row the runner writes when it
+     * declines to resume a body. Written by the reconnect callback and by {@link
+     * #openEmptyReconnect} and read back by the runner on the same thread - the runner
+     * calls {@code reconnect()} and then asks for this - so it needs no synchronisation.
+     * Null means no reason was recorded and the row falls back to its generic clause.
+     *
+     * @since 0.9.72+
+     */
+    private String _lastReconnectDecline;
+
+    /**
      * <p>Actually start working on incoming connections.
      * Overridden to start an internal socket too.
      */
@@ -2228,15 +2239,14 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                     hrunner.setReconnectCallback(new I2PTunnelRunner.ReconnectCallback() {
                         @Override
                         public I2PSocket reconnect(Exception cause) {
+                            _lastReconnectDecline = null;
                             // Once the browser has hung up nobody is waiting for the
                             // rest of the body, and a server that declares more than
                             // it sends can keep the resume loop opening streams to
-                            // itself. Stop here instead.
+                            // itself. Stop here instead, and leave the reason for the
+                            // row the runner writes over the truncated body.
                             if (isBrowserPeerClosed(s, reader, reconnectMethod)) {
-                                if (_log.shouldInfo()) {
-                                    _log.info(getPrefix(requestId) +
-                                              "Browser closed before the body-resume -> Leaving the response as delivered");
-                                }
+                                _lastReconnectDecline = "The browser closed the connection";
                                 return null;
                             }
                             I2PSocket warm = slot.take(reconnectHash, reconnectPort);
@@ -2263,6 +2273,15 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             return openEmptyReconnect(reconnectDest, reconnectPort,
                                     scaledEmptyReconnectBudget(emptyBudget, expectedLength),
                                     requestId, false, delivered);
+                        }
+
+                        /**
+                         * <p>The reason the reconnect above refused, for the runner's
+                         * row over the truncated body.
+                         */
+                        @Override
+                        public String reconnectDeclineReason() {
+                            return _lastReconnectDecline;
                         }
 
                         @Override
@@ -2867,6 +2886,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                               + "\n* Attempt: " + attempt + " of " + emptyBudget
                               + " * Deadline: " + DataHelper.formatDuration(EMPTY_RECONNECT_DEADLINE_MS));
                 }
+                _lastReconnectDecline = "The reconnect deadline of " +
+                                        DataHelper.formatDuration(EMPTY_RECONNECT_DEADLINE_MS) +
+                                        " passed";
                 return null;
             }
             try {
@@ -2910,17 +2932,28 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                   + "\n* Attempt: " + attempt + " of " + emptyBudget
                                   + " * Body delivered: " + bodyReceived + " bytes");
                     }
+                    _lastReconnectDecline = "The client tunnel pool has no tunnels";
                     return null;
                 }
-                if (!sleepQuietly(delayMs)) {return null;}
+                if (!sleepQuietly(delayMs)) {
+                    _lastReconnectDecline = "The reconnect wait was interrupted";
+                    return null;
+                }
             } catch (I2PException ie) {
                 long delayMs = reconnectRetryDelayMs(poolState(), bodyReceived,
                                                      deadlineMs - System.currentTimeMillis(),
                                                      getConnectRetryDelayMs(attempt));
-                if (delayMs < 0) {return null;}
-                if (!sleepQuietly(delayMs)) {return null;}
+                if (delayMs < 0) {
+                    _lastReconnectDecline = "The client tunnel pool has no tunnels";
+                    return null;
+                }
+                if (!sleepQuietly(delayMs)) {
+                    _lastReconnectDecline = "The reconnect wait was interrupted";
+                    return null;
+                }
             }
         }
+        _lastReconnectDecline = "The connect budget of " + emptyBudget + " attempts ran out";
         return null;
     }
 

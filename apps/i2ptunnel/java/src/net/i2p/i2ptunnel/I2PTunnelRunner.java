@@ -903,6 +903,20 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         public I2PSocket reconnect(Exception cause);
 
         /**
+         * <p>Why the last {@link #reconnect(Exception)} returned null, in words for the
+         * log, or null when the callback has nothing to add.
+         * <p>A null return ends a body resume and leaves the browser a truncated entity,
+         * and the row reporting it is the only trace of the decision. The callback knows
+         * which of its branches refused - the browser hung up, the connect budget ran
+         * out, the deadline passed - and the runner does not, so without this the row
+         * names the outcome and leaves the cause to Info lines that are off by default.
+         *
+         * @return the reason for the most recent refusal, or null if none was recorded
+         * @since 0.9.72+
+         */
+        public default String reconnectDeclineReason() {return null;}
+
+        /**
          * <p>Open one or two sockets for an empty-response retry. Two sockets are
          * raced by the runner (first response byte wins) so a dest that black-holes
          * one tunnel path still recovers on the alternate. The default opens a
@@ -1830,6 +1844,29 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
+     * <p>The row for a body resume the callback refused, naming why it refused.
+     * <p>Split out and package-visible so the wording, the arrow and the fallback clause
+     * can be pinned without a browser, a socket or a runner. The cause goes after the
+     * arrow because the byte counts on the first line are the event, and the one thing a
+     * reader at 3am cannot tell from them is whether the browser hung up or we could not
+     * open another stream.
+     *
+     * @param received entity bytes already handed to the browser
+     * @param total the entity size the response promised, -1 when it promised none
+     * @param reason why the callback refused, from {@link
+     *               ReconnectCallback#reconnectDeclineReason()}, or null for none
+     * @return the row, with the cause after the arrow
+     * @since 0.9.72+
+     */
+    static String bodyResumeDeclineRow(long received, long total, String reason) {
+        String why = reason == null || reason.isEmpty()
+                     ? "No replacement stream was opened"
+                     : reason;
+        return "Body-resume reconnect declined at " + received + '/' + total +
+               " bytes -> " + why;
+    }
+
+    /**
      * <p>Resume an incomplete Content-Length body on a fresh I2P connection.
      * <p>Rotates to a new tunnel via {@link ReconnectCallback}, re-sends the
      * buffered GET/HEAD with {@code Range: bytes=N-} for the undelivered
@@ -1880,8 +1917,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             I2PSocket fresh = _reconnectCallback.reconnect(e);
             if (fresh == null) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Body-resume reconnect declined at " + bp.bodyReceived + '/' +
-                              bp.contentLength + " bytes -> Leaving the download truncated");
+                    _log.warn(bodyResumeDeclineRow(bp.bodyReceived, bp.contentLength,
+                                                   _reconnectCallback.reconnectDeclineReason()));
                 }
                 return;
             }
