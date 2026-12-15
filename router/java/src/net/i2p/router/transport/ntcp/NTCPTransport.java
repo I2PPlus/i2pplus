@@ -291,7 +291,7 @@ public class NTCPTransport extends TransportImpl {
         stats.createRateStat("ntcp.failsafeWrites", "Extra nio writes added to peer (failsafe)", "Transport [NTCP]", RATES);
         stats.createRequiredRateStat("ntcp.writeBufs.size", "Write buffer queue size per connection", "Transport [NTCP]", RATES);
         stats.createRequiredRateStat("ntcp.readQueueSize", "Pending connections awaiting reader threads", "Transport [NTCP]", RATES);
-        stats.createRateStat("ntcp.inboundEstablishedDuplicate", "Duplicate established Inbound NTCP connections", "Transport [NTCP]", RATES);
+        stats.createRateStat("ntcp.inboundEstablishedDuplicate", "Duplicate inbound connection replaced (ms)", "Transport [NTCP]", RATES);
         stats.createRequiredRateStat("ntcp.inboundEstablished", "Established Inbound NTCP connections", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.inboundIPv4Conn", "Inbound IPv4 NTCP connections", "Transport [NTCP]", RATES);
         stats.createRateStat("ntcp.inboundIPv6Conn", "Inbound IPv6 NTCP connections", "Transport [NTCP]", RATES);

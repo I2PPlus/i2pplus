@@ -505,7 +505,7 @@ public class UDPTransport extends TransportImpl {
         stats.createRateStat("udp.addressUpdated", "How often we adjust our own reachable IP address", "Transport [UDP]", RATES);
         stats.createRateStat("udp.alreadyConnected", "Lifetime of a reestablished session", "Transport [UDP]", RATES);
         stats.createRateStat("udp.blockRejected", "Payload blocks rejected as wrong on their face", "Transport [UDP]", RATES);
-        stats.createRateStat("udp.droppedPeer", "How long ago dropped peer sent us a message (duration = session lifetime", "Transport [UDP]", RATES);
+        stats.createRateStat("udp.droppedPeer", "Peer silence before the drop (ms)", "Transport [UDP]", RATES);
         stats.createRateStat("udp.dropPeerConsecutiveFailures", "Consecutive failed sends to a peer before establishing new session (lifetime is inactivity period)", "Transport [UDP]", RATES);
         stats.createRateStat("udp.dropPeerDroplist", "Number of current peers experiencing dropped packets when new peer is added to list", "Transport [UDP]", RATES);
         stats.createRateStat("udp.inboundIPv4Conn", "Inbound IPv4 UDP Connection", "Transport [UDP]", RATES);
@@ -2620,6 +2620,8 @@ public class UDPTransport extends TransportImpl {
                 markUnreachable(peer.getRemotePeer());
             }
             long now = _context.clock().now();
+            // Two values in one stat: how long the peer had been silent when we
+            // dropped it, and how long the session it went silent in had been up.
             _context.statManager().addRateData("udp.droppedPeer", now - peer.getLastReceiveTime(), now - peer.getKeyEstablishedTime());
             altByIdent = _peersByIdent.remove(peer.getRemotePeer());
         }
