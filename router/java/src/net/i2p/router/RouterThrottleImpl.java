@@ -76,6 +76,9 @@ public class RouterThrottleImpl implements RouterThrottle {
     /** <p>Default processing time limit, in ms. */
     private static final int DEFAULT_MAX_PROCESSINGTIME = SystemVersion.isSlow() ? 3000 : 2000;
 
+    /** <p>Default steepness of the rejection curve. */
+    private static final int DEFAULT_THROTTLE_REJECT_EXPONENT = 10;
+
     /** <p>Tunnel acceptance. */
     public static final int TUNNEL_ACCEPT = 0;
 
@@ -659,6 +662,18 @@ public class RouterThrottleImpl implements RouterThrottle {
         return ctx.getProperty(PROP_MAX_PROCESSINGTIME, DEFAULT_MAX_PROCESSINGTIME);
     }
 
+    /**
+     * <p>The processing time limit this class ships with, before any operator
+     * property or tuned value is applied. The auto-tuner needs that figure as its
+     * revert target: reading the live value instead makes an operator's own
+     * {@code router.defaultProcessingTimeThrottle} the default the parameter
+     * heals back to.
+     *
+     * @return the shipped limit in ms, 2s, or 3s on a slow system
+     * @since 0.9.72+
+     */
+    public static int getDefaultMaxProcessingTimeMs() { return DEFAULT_MAX_PROCESSINGTIME; }
+
     /** <p>Tuner override for the reject exponent, -1 if unset. */
     private static volatile int _tunedThrottleRejectExponent = -1;
 
@@ -679,9 +694,22 @@ public class RouterThrottleImpl implements RouterThrottle {
      */
     public static int getThrottleRejectExponent(RouterContext ctx) {
         int tuned = _tunedThrottleRejectExponent;
-        int exp = tuned >= 0 ? tuned : ctx.getProperty("router.throttleRejectExponent", 10);
+        int exp = tuned >= 0 ? tuned : ctx.getProperty("router.throttleRejectExponent", DEFAULT_THROTTLE_REJECT_EXPONENT);
         return Math.max(throttleRejectExponentMin(), Math.min(throttleRejectExponentMax(), exp));
     }
+
+    /**
+     * <p>The rejection-curve steepness this class ships with, before any operator
+     * property or tuned value is applied. The auto-tuner needs that figure as its
+     * revert target: reading the live value instead makes an operator's own
+     * {@code router.throttleRejectExponent} the default the parameter heals back
+     * to, and a router holding 1 there - under this method's own validity window -
+     * had the window floor as its revert target instead.
+     *
+     * @return the shipped exponent, 10
+     * @since 0.9.72+
+     */
+    public static int getDefaultThrottleRejectExponent() { return DEFAULT_THROTTLE_REJECT_EXPONENT; }
 
     /**
      * <p>The lowest rejection exponent the throttle applies.

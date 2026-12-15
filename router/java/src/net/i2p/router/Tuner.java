@@ -50,6 +50,7 @@ import net.i2p.router.transport.crypto.X25519KeyFactory;
 import net.i2p.util.SyntheticREDQueue;
 import net.i2p.router.client.ClientManagerFacadeImpl;
 import net.i2p.router.networkdb.kademlia.ExploreJob;
+import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.networkdb.kademlia.IterativeSearchJob;
 import net.i2p.router.networkdb.kademlia.SearchJob;
 import net.i2p.router.peermanager.ProfileOrganizer;
@@ -1265,6 +1266,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static int lsLookupCeilingMs() {
         return (int) IterativeSearchJob.getMaxSearchTime();
+    }
+
+    /**
+     * <p>The NetDB candidate limit the search code ships with for this router:
+     * 24 peers once a floodfill is past its first hour, 32 otherwise. The tuner
+     * needs the shipped figure, not the live one, because the live one falls back
+     * to the {@code netdb.searchLimit} operator property - and a router holding
+     * 11 there made 11 the value the tuner believed the code shipped, below the
+     * parameter's 16-40 band, pinning the revert target to the floor.
+     *
+     * @param ctx the router context
+     * @return the shipped candidate limit in peers per search
+     * @since 0.9.72+
+     */
+    static int netDbSearchLimitDefault(RouterContext ctx) {
+        NetworkDatabaseFacade nd = ctx.netDb();
+        boolean ff = nd instanceof FloodfillNetworkDatabaseFacade &&
+                     ((FloodfillNetworkDatabaseFacade) nd).floodfillEnabled();
+        return IterativeSearchJob.getDefaultSearchLimit(ff, ctx.router().getUptime());
     }
     /**
      * <p>Memory-derived ceiling for the I2PTunnel client worker pool and its admission
@@ -11257,7 +11277,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("router.peerOutboundQueueSize", "Max router outbound messages (per peer)",
                   SUB_ROUTER,
 
-                  50, 2000, 50, "peer.activeProfileCount", _context);
+                  50, 2000, 50, "peer.activeProfileCount", _context,
+                  // The shipped depth is memory-derived (16-64 messages) and sits
+                  // under this band's floor, so the floor is the lowest value the
+                  // tuner can revert to. Passing it explicitly keeps an operator's
+                  // own router.peerOutboundQueueSize - 1,000 on a live router - from
+                  // becoming the value the tuner heals back to.
+                  null, Math.max(50, PeerState.getDefaultOutboundQueueSize()));
         }
 
         protected void applyValue(int value) {
@@ -11426,10 +11452,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /** <p>Creates the parameter that tunes the message processing time throttle in ms. */
         MessageProcessingThrottleParam() {
+            // The shipped limit is passed explicitly: this parameter's runtime
+            // value falls back to the router.defaultProcessingTimeThrottle operator
+            // property, and an operator value would otherwise become the value the
+            // tuner heals back to.
             super("router.defaultProcessingTimeThrottle", "Message processing throttle (ms)",
                   SUB_ROUTER,
 
-                  2000, 8000, 500, "transport.sendProcessingTime", _context);
+                  2000, 8000, 500, "transport.sendProcessingTime", _context,
+                  null, RouterThrottleImpl.getDefaultMaxProcessingTimeMs());
         }
 
         protected void applyValue(int value) {
@@ -11500,7 +11531,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   // reads as one that will not take effect.
                   RouterThrottleImpl.throttleRejectExponentMin(),
                   RouterThrottleImpl.throttleRejectExponentMax(),
-                  1, "tunnel.buildSuccessRate", _context);
+                  1, "tunnel.buildSuccessRate", _context,
+                  // The shipped exponent is passed explicitly: this parameter's
+                  // runtime value falls back to the router.throttleRejectExponent
+                  // operator property, and a router holding 1 there - under the
+                  // validity window above - had that window's floor as its revert
+                  // target instead of the shipped 10.
+                  null, RouterThrottleImpl.getDefaultThrottleRejectExponent());
         }
 
         protected void applyValue(int value) {
@@ -11755,10 +11792,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /** <p>Creates the parameter that caps the tunnels used for transit. */
         MaxParticipatingTunnelsParam() {
+            // The shipped cap is passed explicitly because this parameter's runtime
+            // value is the live static its own applyValue writes: a cap raised by an
+            // earlier session's transit load would otherwise become the value the
+            // tuner heals back to.
             super("router.maxParticipatingTunnels", "Max transit tunnels",
                   SUB_ROUTER,
 
-                  500, 20000, 500, "tunnel.participating InBps", _context);
+                  500, 20000, 500, "tunnel.participating InBps", _context,
+                  null, RouterThrottleImpl.getDefaultMaxTunnels());
         }
 
         /**
@@ -13534,10 +13576,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // 16..40 brackets the untuned values (32 normally, 24 on a floodfill);
             // the old 8..24 range sat entirely below stock, so the tuner could only
             // ever cut the candidate set, and it did so hardest when lookups failed.
+            // The shipped candidate limit is passed explicitly: this parameter's
+            // runtime value falls back to the netdb.searchLimit operator property,
+            // and a router holding 11 there - below this band's floor - pinned the
+            // revert target to that floor, so the candidate set could only shrink.
             super("netdb.searchLimit", "NetDB peers per search",
                   SUB_NETDB,
 
-                   16, 40, 1, "netDb.failedRetries", _context);
+                  16, 40, 1, "netDb.failedRetries", _context,
+                  null, netDbSearchLimitDefault(_context));
             // Measured over 41 minutes: 35 rows for a net move of 13, the signal
             // straddling one candidate-count threshold.
             _deadbandPct = 0;
@@ -13606,10 +13653,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // Floor is the untuned default (15s). The old 10s floor let the tuner
             // cut the cap below stock, which is where live routers were pinning it
             // while LeaseSet searches died at the deadline.
+            // The shipped cap is passed explicitly because this parameter's runtime
+            // value is the live static its own applyValue writes: a cap moved by an
+            // earlier pass would otherwise become the value the tuner heals back to.
             super(IterativeSearchJob.PROP_MAX_SEARCH_TIME, "NetDB search cap (ms)",
                   SUB_NETDB,
 
-                  15 * 1000, 30 * 1000, 1000, "netDb.failedTime", _context);
+                  15 * 1000, 30 * 1000, 1000, "netDb.failedTime", _context,
+                  null, IterativeSearchJob.getDefaultMaxSearchTimeMs());
         }
 
         protected void applyValue(int value) {
@@ -13751,10 +13802,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // 2500..8000 brackets the untuned SINGLE_SEARCH_TIME of 6s. The old
             // 1000ms floor was a sixth of stock, and live routers were pinned there
             // with LeaseSet searches timing out per peer.
+            // The shipped 6s is passed explicitly: this parameter's runtime value is
+            // read from netdb.singleSearchTime, and a router holding 1000 there made
+            // 1000 the value the tuner believed the code shipped - which kept its
+            // stored 1000-6000 band looking like a deliberate narrowing and pinned
+            // the ceiling at the default itself.
             super("netdb.singleSearchTime", "NetDB search timeout (ms)",
                   SUB_NETDB,
 
-                  2500, 8000, 250, "netDb.successTime", _context);
+                  2500, 8000, 250, "netDb.successTime", _context,
+                  null, IterativeSearchJob.getDefaultSingleSearchTimeMs());
         }
 
         protected void applyValue(int value) {
@@ -14311,10 +14368,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         /** <p>Creates the parameter that caps concurrent I2NP handshakes. */
         MaxConcurrentEstablishParam() {
+            // The shipped cap is passed explicitly: this parameter's runtime value
+            // falls back to the i2np.udp.maxConcurrentEstablish operator property,
+            // and a router holding 1,024 there - this band's ceiling - could only
+            // ever be tuned down from a number it had been handed.
             super("i2np.udp.maxConcurrentEstablish", "I2NP max concurrent handshakes",
                   SUB_TRANSPORT,
 
-                  32, 1024, 32, "udp.outboundEstablishTime", _context);
+                  32, 1024, 32, "udp.outboundEstablishTime", _context,
+                  null, EstablishmentManager.getDefaultLowMaxConcurrentEstablish());
         }
 
         protected void applyValue(int value) {

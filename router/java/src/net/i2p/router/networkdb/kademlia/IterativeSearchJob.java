@@ -431,6 +431,18 @@ public class IterativeSearchJob extends FloodSearchJob {
     public static long getMaxSearchTime() { return _maxSearchTime; }
 
     /**
+     * <p>The total search time cap this class ships with, before any tuned value
+     * is applied - what the cap means when nothing has touched it. The tuner
+     * needs that figure as its revert target: the live value is the static its
+     * own applyValue writes, so reading that instead makes a cap an earlier pass
+     * moved the default the parameter heals back to.
+     *
+     * @return the shipped cap in ms, 15s
+     * @since 0.9.72+
+     */
+    public static int getDefaultMaxSearchTimeMs() { return (int) MAX_SEARCH_TIME_DEFAULT; }
+
+    /**
      * <p>Total search time cap. Tuner may call this.
      *
      * @param val ms, clamped to [10s, 30s]
@@ -609,6 +621,18 @@ public class IterativeSearchJob extends FloodSearchJob {
      */
     public static void setSingleSearchTime(int ms) { _tunedSingleSearchTime = ms; }
     /**
+     * <p>The per-peer reply budget this class ships with, before any operator
+     * property or tuned value is applied. The tuner needs that figure as its
+     * revert target - reading the live value instead makes an operator's own
+     * {@code netdb.singleSearchTime} the default the parameter heals back to,
+     * and a value below the tuning band then pins the revert target to the band
+     * floor for the life of the install.
+     *
+     * @return the shipped per-peer budget in ms, 6s
+     * @since 0.9.72+
+     */
+    public static int getDefaultSingleSearchTimeMs() { return (int) SINGLE_SEARCH_TIME; }
+    /**
      * <p>The search limit in effect, tuned value if set else config.
      * @param ctx the router context
      * @param def fallback when neither tuned nor configured
@@ -619,6 +643,23 @@ public class IterativeSearchJob extends FloodSearchJob {
         int t = _tunedSearchLimit;
         if (t >= 0) return t;
         return ctx.getProperty("netdb.searchLimit", def);
+    }
+    /**
+     * <p>The candidate limit this class ships with, before any operator property
+     * or tuned value is applied - 24 peers once a floodfill is past its first
+     * hour, 32 otherwise. The auto-tuner needs that figure as its revert target:
+     * reading the live value instead makes an operator's own
+     * {@code netdb.searchLimit} the default the parameter heals back to, and a
+     * router holding 11 there - below the tuning band's 16 - pinned the revert
+     * target to the band floor, so the candidate set could only ever be cut.
+     *
+     * @param isFloodfill whether the facade running the search is floodfill-enabled
+     * @param uptimeMs how long this router has been running, in ms
+     * @return the shipped candidate limit in peers
+     * @since 0.9.72+
+     */
+    public static int getDefaultSearchLimit(boolean isFloodfill, long uptimeMs) {
+        return isFloodfill && uptimeMs > 60*60*1000 ? TOTAL_SEARCH_LIMIT_WHEN_FF : TOTAL_SEARCH_LIMIT;
     }
     /**
      * <p>The single search time in effect, tuned value if set else config.
@@ -651,8 +692,7 @@ public class IterativeSearchJob extends FloodSearchJob {
                               Job onFind, Job onFailed, int timeoutMs, boolean isLease, Hash fromLocalDest) {
         super(ctx, facade, key, onFind, onFailed, timeoutMs, isLease);
         int known = ctx.netDb().getKnownRouters();
-        int totalSearchLimit = (facade.floodfillEnabled() && ctx.router().getUptime() > 60*60*1000) ?
-                                TOTAL_SEARCH_LIMIT_WHEN_FF : TOTAL_SEARCH_LIMIT;
+        int totalSearchLimit = getDefaultSearchLimit(facade.floodfillEnabled(), ctx.router().getUptime());
         // RouterInfo lookups are capped well below the max search time so transit
         // next-hop lookups for a missing peer fail fast instead of holding the
         // message; LeaseSet lookups use their own adaptive cap.

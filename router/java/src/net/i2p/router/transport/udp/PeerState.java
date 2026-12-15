@@ -686,6 +686,22 @@ public class PeerState {
         if (i > 0) return i;
         return ctx.getProperty("router.peerOutboundQueueSize", def);
     }
+    /**
+     * <p>Outbound message queue depth per peer this class ships with, before any
+     * operator property or tuned value is applied, scaled from the maximum heap
+     * (16 messages at 4GB or less, 64 at 16GB). The auto-tuner needs that figure
+     * as its revert target: reading the live value instead makes an operator's
+     * own {@code router.peerOutboundQueueSize} the default the parameter heals
+     * back to, and a router holding 1,000 there tuned against a ceiling it had
+     * been handed rather than one it had earned.
+     *
+     * @return the shipped queue depth in messages per peer
+     * @since 0.9.72+
+     */
+    public static int getDefaultOutboundQueueSize() {
+        long maxMemory = SystemVersion.getMaxMemory();
+        return Math.max(16, Math.min(64, (int) (maxMemory / (256 * 1024 * 1024L))));
+    }
     /** <p>How frequently do we want to send ACKs to a peer? (dynamically tuned). */
     private static final AtomicInteger ACK_FREQUENCY = new AtomicInteger(300);
     /**
@@ -1297,9 +1313,7 @@ public class PeerState {
         if (rtt > 0) {recalculateTimeouts(rtt);}
         else {_rttDeviation = _rtt;}
 
-        long maxMemory = SystemVersion.getMaxMemory();
-        int defaultQueueSize = Math.max(16, Math.min(64, (int)(maxMemory / (256 * 1024 * 1024L))));
-        int outboundQueueSize = getOutboundQueueSize(ctx, defaultQueueSize);
+        int outboundQueueSize = getOutboundQueueSize(ctx, getDefaultOutboundQueueSize());
 
         _inboundMessages = new ConcurrentHashMap<>(16);
         _outboundMessages = new CachedIteratorCollection<>();
