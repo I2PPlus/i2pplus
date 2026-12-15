@@ -1,3 +1,110 @@
+2026-12-15 dr|z3d
+  * Router / Tuner:
+    - Hold every tuning band to the shipped values, land a rollback in the cycle
+      it was decided in, report a run of moves once, and hold a parameter that
+      asks one step at a time: a 1,000ms band parked the resend and RTO ceilings
+      under one round trip, a 250-thread reclaim walked 2 per 15s for 31 minutes
+    - Bound that rollback at a quarter of the running value per cycle, full
+      distance only toward the shipped default: dropping the old cap let a UDP
+      send window jump 32,768 to 2,129,920 bytes in one 15s pass and back
+    - Stop a quiet handler queue reclaiming the caps it drove up, bounded now by
+      the capacity the live pools already hold, name the branch that fired, and
+      let a stale autotune.config value end on the pass that restored it
+  * Router / Streaming:
+    - Write one stall mark per destination per 30s: a page fetch is a dozen
+      streams, and 332 marks a minute kept every pair to it rotating off its
+      tunnel - 122 rotations a minute, each re-blaming the one it moved to
+  * Router / Tunnel builds:
+    - Let one gateway carry two of our builds and draw candidates with the busy
+      gateways excluded: 506 of the 638 builds the pacing gate held back were
+      held against a hop carrying exactly one
+    - Count the builds one pass queued by why - collapsed, zero-hop, below
+      target, expiry - and graph that against the slots: 27.8 cannot-wait builds
+      a pass against 8.4 slots, and nothing said which was which
+  * Router / I2PTunnel:
+    - Report the kept-tunnel state when it moves, an unresolvable destination
+      once per 15 minutes as the bracketed hash, and each tunnel's read budgets
+      once - 8,741 rows in 5.7 hours, 36,521 of them carrying "on port 0"
+    - Let a stalled body outlive the read timeout, patience taken from
+      streaming's own 90s give-up plus a margin, and name why a resume was
+      refused: the 11 kills were live transfers cut at 60s with 30s unspent
+    - Contract the resend rows to one line where they fit, report a killed batch
+      once per connection not per packet, and name the stalled side of a body
+      transfer by where the copy loop is parked
+  * Router Console / Graphs:
+    - Track every stat a graph frame declares, ratcheted by a test over the
+      group table - a frame naming untracked stats rendered as a page with no
+      title and no series - and add the frames the open questions need: bytes
+      resent against bytes sent (81% on a stalled stream), demand against slots
+
+2026-12-14 dr|z3d
+  * Build / Test:
+    - Point every forked build JVM at the build root and stage the jars there,
+      so the cert check, SU3 and jbigi bench stop building a context each
+    - Restore the jbigi, EdDSA and X25519 benchmark main a doc sweep deleted,
+      pin the entry point with a test, and drop the pack200 entry Gradle rejects
+    - Name the javadoc classpath holes that break a doc build, follow the
+      ${basedir} file, and run CI only when PUBLISHED_VERSION moves
+  * Core / Router Console:
+    - Resolve a zip entry against its target dir segment by segment - the
+      substring test failed an update over a..b.jar and missed ..\..\evil
+    - Encode the login redirect and escape the netdb prefetch path - a path
+      carrying & lost the rest of it, and a quote reached an href unescaped
+  * Router / Streaming:
+    - Say what was rejected and what the run does instead: the duplicate
+      lease-set drop, the silent peer, a malformed new session as one row with
+      the reason rather than a 30-line stack
+    - Drop a redundant SYN at the door instead of queueing it: a retransmit for
+      a handshake already answered, or one from a peer over its burst rate - the
+      shared queue shed 203,050 resets while the burst gate shed none
+    - Put the SYN accept queue, its worker pool and the inbound SYN rate cap on
+      the tuning page, with depth, residence and workers sampled each sweep:
+      the override hooks existed and nothing wrote them
+    - Size that cap for the 10s window it is enforced over, not per second, and
+      ease it off when it is not needed: its own shed count pinned it at 50
+  * Installer:
+    - Update the wrapper to 3.7.5, whose pack ships macOS per architecture, so
+      i2prouter, postinstall.sh and install-wrapper.sh resolve the launcher
+  * Docs:
+    - docs/GIT.md, the long form of the ignore list: the lists that must stay in
+      step, negation order, and the 191 rules checked over 7,248 paths
+    - Draw the wire shapes as inline SVG and the byte layouts as tables: 10
+      figures and 25 tables over 17 javadoc pages, each centred in its frame
+
+2026-12-13 dr|z3d
+  * Core / Streaming:
+   - Size a destination, a lease set and a signed certificate by the keys they
+     write, not the 256 + 128 slots, and sign the 384-byte key block itself -
+     a P521 destination is 395 not 391, and Ed25519 died before signing
+   - Keep a third-party destination's encryption type and its slot padding
+     through a certificate change - we wrote 167 bytes read back as 256
+   - Size a SYN's FROM option at the destination it writes - a P521 sender
+     declared four bytes short and the peer read our size from its key bytes
+  * Router:
+   - Publish the blocklist range list as one array-and-count pair, and search a
+     list that holds a single range - a one-range list was never searched
+   - Publish the ban logger through a volatile field and one lock, cap the
+     floods in flight at one thread per key, free a render slot to its taker
+   - Clamp each router.info padding slot at zero - a signing key wider than
+     its 128 bytes subtracted a negative and the identity read back wrong
+  * Router Console:
+   - Judge the graph watchdog by the coalesce timer's schedule, not its own
+     start - a healthy boot blamed the sweep 40s before its first pass ran
+   - Escape the nickname and host the netdb and keyring pages print, save
+     only a real engine name from the search page - one GET <img> wrote config
+   - Read enforceLogin with the sense the docs give it, and declare that filter
+     in the other four webapps
+  * I2PTunnel / SusiDNS / SAM / Addressbook:
+   - Validate the address-helper hostname against the pattern every other path
+     uses, escape the host the /add page puts in its title and body, and
+     sanitize the imported filename kept as the entry source
+  * Build / Test / Locales:
+   - Run the scala specs gradle's scalaTest task skipped, and point the forked
+     signing, bundling, translation, cert-check and spec JVMs at a scratch dir.
+     The cert fork built a context in the repo root and CI blamed a test
+   - Recompile the seven classes that inline RouterVersion's constants
+     instead of deleting them - the delete ran when the compile was skipped
+
 2026-12-12 dr|z3d
   * Router:
     - Name each pinned Tuner parameter on its own line with the bound it sits
