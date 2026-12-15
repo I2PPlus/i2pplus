@@ -200,6 +200,13 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
 
     /**
      * <p>Record that this packet was cancelled.
+     * <p>Logs nothing of its own. Every caller that cancels a packet logs why -
+     * the SYN give-up, the resend caps, the teardown at
+     * {@code Connection.ResendPacketEvent.retransmit()} - and this row repeated
+     * the packet's two-line description beside that row: 2,600 of them in one
+     * 55-minute window, none of them naming a reason. The one caller that had no
+     * row of its own, {@code Connection.killOutstandingPackets()}, now reports
+     * the whole batch in one line.
      */
     public void cancelled() {
         synchronized (this) {
@@ -207,8 +214,6 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
             releasePayload();
             notifyAll();
         }
-        if (_log.shouldDebug())
-            _log.debug("Resend cancelled! " + toString());
     }
 
     /**

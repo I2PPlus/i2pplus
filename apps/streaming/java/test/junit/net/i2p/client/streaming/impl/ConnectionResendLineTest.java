@@ -86,7 +86,10 @@ public class ConnectionResendLineTest {
 
     /**
      * <p>Only the first resend of a packet carries its full dump - the later ones
-     * repeat nine lines of unchanged flags.
+     * repeat nine lines of unchanged flags - and a later resend is one physical
+     * line: the finding and its two measurements fit the head line, so the wrap
+     * this row used to open spent a line on 31 characters, once per resend of
+     * every packet.
      */
     @Test
     public void onlyTheFirstResendCarriesTheDump() {
@@ -94,8 +97,8 @@ public class ConnectionResendLineTest {
         String later = Connection.resendLine(LABEL, packet(9, 7));
         assertTrue(first, first.contains("CLOSE"));
         assertFalse(later, later.contains("CLOSE"));
-        // the head line plus the measurements
-        assertEquals(2, later.split("\n").length);
+        // the head line, measurements included
+        assertEquals(1, later.split("\n").length);
     }
 
     /**
@@ -105,24 +108,29 @@ public class ConnectionResendLineTest {
     @Test
     public void aRefusedResendSaysTheQueueWouldNotTakeIt() {
         String line = Connection.resendRefusedLine(LABEL, packet(2, 88));
-        assertTrue(line, line.contains("-> Could not queue packet for a resend"));
+        assertTrue(line, line.contains("-> Resend refused by the queue"));
         assertTrue(line, line.contains("* Prior sends: 2"));
         assertTrue(line, line.contains("* Sequence: 88"));
         assertTrue(line, line.contains("CLOSE"));
+        // head line plus the packet's own report
+        assertEquals(2, line.split("\n").length);
     }
 
     /**
      * <p>A resend held for pacing is reported too - the paced path was silent, so a
      * reader could not tell it from a packet the router gave up on - and the hold
-     * is a duration with its unit, not a bare count of milliseconds.
+     * is a duration with its unit, not a bare count of milliseconds. The prior-send
+     * count is left to the row that fires when the hold ends and the packet goes
+     * out; keeping it here pushed this row - the most frequent resend row on a
+     * loaded router, 2,016 of them in one 55-minute window - onto a second line.
      */
     @Test
     public void aPacedResendNamesTheDelayWithItsUnit() {
         String line = Connection.pacedResendLine(LABEL, packet(4, 99), 250L);
-        assertTrue(line, line.contains("-> Holding the packet for a paced resend"));
+        assertTrue(line, line.contains("-> Holding the resend for pacing"));
         assertTrue(line, line.contains("* Delay: 250ms"));
-        assertTrue(line, line.contains("* Prior sends: 4"));
         assertTrue(line, line.contains("* Sequence: 99"));
+        assertEquals(line, 1, line.split("\n").length);
     }
 
     /**
@@ -160,6 +168,26 @@ public class ConnectionResendLineTest {
         String paced = Connection.pacedResendLine(LABEL, packet(9, 123456), 1500L);
         for (String part : paced.split("\n")) {
             assertTrue("[" + part.length() + " " + part + "]", part.length() <= 100);
+        }
+    }
+
+    /**
+     * <p>The measurements ride the head line on all three rows. Each of these fires
+     * once per packet per retransmit pass, and each used to open a continuation line
+     * for a segment of 30-45 characters that the head line had room for: measured on
+     * a live router over one log ring, the three wrote 17,796 continuation lines that
+     * were not earned by length. With the measurements on the head line, each row
+     * stays inside the house width.
+     */
+    @Test
+    public void theMeasurementsRideTheHeadLine() {
+        String[] lines = {Connection.resendLine(LABEL, packet(9, 1)),
+                          Connection.resendRefusedLine(LABEL, packet(9, 1)),
+                          Connection.pacedResendLine(LABEL, packet(9, 1), 48L)};
+        for (String line : lines) {
+            String head = line.split("\n")[0];
+            assertTrue(head, head.contains("* Sequence: 1"));
+            assertTrue("[" + head.length() + "] " + head, head.length() <= 100);
         }
     }
 

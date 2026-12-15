@@ -4301,6 +4301,11 @@ class Connection {
      * far" while reading it before the increment that {@code PacketQueue} does
      * on the real write, so the number shown was always one short of the send
      * being described.
+     * <p>The finding and its two measurements fit one line, so they are kept on
+     * one: the wrap this row used to carry spent a physical line on a 31-character
+     * segment, and the row fires on every resend of every packet. Only the packet
+     * dump - the first resend's flags and framing, which is a genuine breakdown -
+     * still opens a continuation line.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param packet the packet queued for another send
@@ -4310,14 +4315,17 @@ class Connection {
     static String resendLine(String label, PacketLocal packet) {
         int priorSends = packet.getNumSends();
         return label + " -> Queued packet for a resend"
-               + "\n* Prior sends: " + priorSends + " * Sequence: " + packet.getSequenceNum() +
+               + " * Prior sends: " + priorSends + " * Sequence: " + packet.getSequenceNum() +
                (shouldDumpResentPacket(priorSends) ? packet.formatAsString(false) : "");
     }
 
     /**
      * <p>The line for a resend the outbound queue would not take. Same shape as
      * {@link #resendLine(String, PacketLocal)} so the two read together, with
-     * the packet dump for the one case where the reader needs its shape.
+     * the packet dump for the one case where the reader needs its shape. The
+     * subject is shortened to {@code Resend refused by the queue} so the finding
+     * and both measurements stay on the caller's line - the row names the queue
+     * as the actor, which is what the longer wording was spending columns on.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param packet the packet the queue refused
@@ -4325,8 +4333,8 @@ class Connection {
      * @since 0.9.72+
      */
     static String resendRefusedLine(String label, PacketLocal packet) {
-        return label + " -> Could not queue packet for a resend"
-               + "\n* Prior sends: " + packet.getNumSends() +
+        return label + " -> Resend refused by the queue"
+               + " * Prior sends: " + packet.getNumSends() +
                " * Sequence: " + packet.getSequenceNum() +
                packet.formatAsString(false);
     }
@@ -4338,6 +4346,11 @@ class Connection {
      * immediate window - reported nothing, so a reader could not tell a paced
      * resend from a packet the router gave up on. Debug only: the paced path is
      * the high-volume one.
+     * <p>The prior-send count is left to {@link #resendLine(String, PacketLocal)}:
+     * the packet reaches that row when the hold ends and it actually goes out, so
+     * printing it here spent the columns this row needs to stay on one line - it is
+     * the most frequent resend row on a loaded router, 12,175 of them in one log
+     * ring, and the joined text ran 124 characters.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param packet the packet held for pacing
@@ -4346,9 +4359,8 @@ class Connection {
      * @since 0.9.72+
      */
     static String pacedResendLine(String label, PacketLocal packet, long delayMs) {
-        return label + " -> Holding the packet for a paced resend"
-               + "\n* Delay: " + DataHelper.formatDuration(delayMs) +
-               " * Prior sends: " + packet.getNumSends() +
+        return label + " -> Holding the resend for pacing"
+               + " * Delay: " + DataHelper.formatDuration(delayMs) +
                " * Sequence: " + packet.getSequenceNum();
     }
 
@@ -5358,11 +5370,13 @@ class Connection {
                         // The packet report opens its own continuation line, so the tally
                         // has to precede it, and the volume is a per-burst fact, not a
                         // per-packet one: 28,199 of these wrote 63,061 physical lines, 7.2%
-                        // of everything the router logged in one 80-minute window.
+                        // of everything the router logged in one 80-minute window. The tally
+                        // fits the head line, so it no longer opens a line of its own - of
+                        // those 63,061 physical lines, 28,199 were this segment alone.
                         if (_log.shouldDebug()) {
                             _log.debugThrottled(periodicDebugKey(shortLabel(), "resend-acked"),
                                                 shortLabel() + " -> Resent packet acknowledged" +
-                                                "\n* Sequence: " + p.getSequenceNum() +
+                                                " * Sequence: " + p.getSequenceNum() +
                                                 " * Active resends: " + _activeResends.get() +
                                                 p.formatAsString(false));
                         }
@@ -5806,14 +5820,23 @@ class Connection {
 
     /**
      * <p>Cancel and remove all packets awaiting ack.
+     * <p>One row for the whole batch, at the head of the teardown: the per-packet
+     * row {@code PacketLocal.cancelled()} used to write fired once per unacked
+     * packet here, so a stream torn down mid-transfer wrote one line per packet
+     * and never said how many were lost.
      */
     private void killOutstandingPackets() {
         synchronized (_outboundPacketsLock) {
             TreeMap<Long, PacketLocal> ob = outboundPackets();
             if (ob.isEmpty()) {return;} // short circuit iterator
+            int lost = ob.size();
             for (PacketLocal pl : ob.values()) {pl.cancelled();}
             ob.clear();
             _outboundPacketsLock.notifyAll();
+            if (_log.shouldDebug()) {
+                _log.debug(shortLabel() + " -> Dropped " + lost +
+                           " unacknowledged packets on the teardown");
+            }
         }
     }
 
@@ -8413,8 +8436,8 @@ synchronized boolean checkRetransmitStall() {
                         // fast resend per NACK, so the burst is collapsed to one row
                         // per connection per minute with the count beside it.
                         _log.infoThrottled("fast-resend-" + shortLabel(),
-                                           shortLabel() + " -> Fast resend queued\n* Next in: " +
-                                           DataHelper.formatDuration(timeout) +
+                                           shortLabel() + " -> Fast resend queued" +
+                                           " * Next in: " + DataHelper.formatDuration(timeout) +
                                            " * Active resends: " + _activeResends.get() +
                                            _packet.formatAsString(false));
                     }
