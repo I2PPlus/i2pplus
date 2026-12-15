@@ -17719,10 +17719,15 @@ protected int computeTarget(double observed) {
             // A cap only ever binds from above, so the load policy may raise it and the
             // reclaim is bounded by what the live pools already hold - see
             // handlerCapFloor() and handlerCapTarget() for the measured cost of not
-            // doing that.
+            // doing that. A cap restored below the shipped default is grown to that
+            // default rather than approached one fraction-of-current step at a time -
+            // see reachShippedDefault() for the measured crawl.
             int floor = handlerCapFloor(_min, _effMax, liveMax);
-            HandlerCap cap = handlerCapDecision(current, floor, _effMax, observed, active,
-                                                blockingTime, jobLag, synExpire);
+            HandlerCap cap = reachShippedDefault(handlerCapDecision(current, floor, _effMax,
+                                                                    observed, active,
+                                                                    blockingTime, jobLag,
+                                                                    synExpire),
+                                                 current, _defaultValue, _effMax);
             _lastBranch = cap.branch;
             return handlerCapTarget(cap.target, _effMax, floor);
         }
@@ -17887,9 +17892,46 @@ protected int computeTarget(double observed) {
     }
 
     /**
+     * <p>Corrects a growth request made by {@link #handlerCapDecision} when the cap
+     * it was made from sits below the value this parameter ships with.
+     * <p>Every growth branch steps by a fraction of the running value, which is
+     * right for a pool that has been sized by load and wrong for a number a previous
+     * session left behind. The live case was a summed handler cap restored at 2
+     * against a shipped default of 96: the "Handlers blocked 1s+" branch fired and
+     * added {@code max(current / 8, 1)} - one thread per 15s - so the cap crawled to
+     * 11 in eight minutes while the console queued behind it. The shipped default is
+     * a size chosen for a router of this class, not a ratchet to be approached one
+     * step at a time, and a restored number below it is not evidence against it.
+     * <p>Only a pass that asked to grow gets this. A pass that held or reclaimed is
+     * returned untouched, so the floor that bounds reclaiming still decides how far
+     * down a quiet pool goes, and the branch name carried into the change row is the
+     * one that asked.
+     *
+     * @param asked the cap the load policy requested and the branch that asked
+     * @param current the cap in force on this pass
+     * @param defaultValue the value the parameter ships with, the level a restored
+     *                     value below it is not evidence against
+     * @param max the ceiling every growth branch clamps to, heap-bounded at both
+     *            call sites, so the default cannot be reached past what memory allows
+     * @return the default when a growth request was made below it, otherwise
+     *         {@code asked} unchanged
+     * @since 0.9.72+
+     */
+    static HandlerCap reachShippedDefault(HandlerCap asked, int current, int defaultValue, int max) {
+        if (asked.target <= current || current >= defaultValue) {
+            return asked;
+        }
+        int reach = Math.min(max, defaultValue);
+        return reach > asked.target ? new HandlerCap(reach, asked.branch) : asked;
+    }
+
+    /**
      * <p>The load policy for a handler-thread cap, as a value and the branch that
      * produced it. Same signals and same branches as {@link
-     * #computeServerHandlerThreads}, which delegates here.
+     * #computeServerHandlerThreads}, which delegates here. This is the raw ladder:
+     * both Tuner parameters wrap the result in {@link #reachShippedDefault} before
+     * applying it, so a cap restored below the shipped default is not held there by
+     * a fraction-of-current step.
      *
      * @param current      the cap in force on this pass
      * @param min          the floor the shrink branch stops at
@@ -18275,8 +18317,14 @@ protected int computeTarget(double observed) {
             // away below it - see handlerCapFloor().
             int liveMax = I2PTunnelReflector.invokeGetInt("getBusiestServerHandlerPoolThreads");
             int floor = handlerCapFloor(_min, cap, liveMax);
-            HandlerCap d = handlerCapDecision(current, floor, cap, observed, active,
-                                              blockingTime, jobLag, synExpire);
+            // Same correction as the summed budget: a share restored at 9 against a
+            // shipped default of 384 is not a size the load policy agreed to, and a
+            // fraction-of-current step would spend an hour climbing back to it.
+            HandlerCap d = reachShippedDefault(handlerCapDecision(current, floor, cap,
+                                                                  observed, active,
+                                                                  blockingTime, jobLag,
+                                                                  synExpire),
+                                               current, _defaultValue, cap);
             return handlerCapTarget(d.target, cap, floor);
         }
     }
