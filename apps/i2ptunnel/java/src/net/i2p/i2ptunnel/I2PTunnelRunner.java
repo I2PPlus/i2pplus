@@ -291,9 +291,43 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
      * <p>No-bytes read timeout (ms) once a response body has started streaming.
      * Armed after the first body byte so a black-holed tunnel fails over to
      * Range resume instead of pinning the runner for the full browser window.
+     * <p>This is the timeout for the failover, not for the transfer: when the
+     * failover is refused, {@link #bodyPatienceWindowMs} re-arms a longer read
+     * so the body is not abandoned while streaming is still retransmitting.
      * @since 0.9.71+
      */
     static final long BODY_STALL_READ_TIMEOUT_MS = 30 * 1000;
+
+    /**
+     * <p>Streaming's own wall-clock budget for one unacked packet (ms), restating
+     * {@code ConnectionOptions.DEFAULT_STALL_GIVEUP_MS}. i2ptunnel does not compile
+     * against streaming, so the two meet only through the property name
+     * {@link #PROP_STALL_GIVEUP_MS} - this is the same default, not an import, and
+     * it is what the patience window below is measured against.
+     *
+     * @since 0.9.72+
+     */
+    static final long DEFAULT_STALL_GIVEUP_MS = 90 * 1000;
+
+    /**
+     * <p>Operator override for the transport's per-packet stall budget, the same
+     * property {@code ConnectionOptions} reads and {@code I2PTunnelIRCClient}
+     * restates. Read here so the body's patience follows an operator who has
+     * widened or narrowed streaming's budget.
+     *
+     * @since 0.9.72+
+     */
+    static final String PROP_STALL_GIVEUP_MS = "i2p.streaming.stallGiveupMs";
+
+    /**
+     * <p>Extra time (ms) past the transport's stall budget that a body transfer waits on
+     * a stream that is still open. The transport retransmits and rotates the path inside
+     * its budget; a margin past it covers the rotation landing, so the transfer is only
+     * truncated once the transport has stopped trying.
+     *
+     * @since 0.9.72+
+     */
+    static final long BODY_PATIENCE_MARGIN_MS = 15 * 1000;
 
     /**
      * <p>Sample periods for the body-transfer stats. A stalled download is a
@@ -1867,6 +1901,67 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
+     * <p>The transport's per-packet stall budget as configured, or the default when the
+     * property is unset or unreadable. A value of 0 or less is honoured as "no waiting"
+     * rather than falling back, so an operator who disables streaming's stall recovery
+     * does not inherit a patience window this class invented.
+     *
+     * @param configured the raw {@link #PROP_STALL_GIVEUP_MS} value, null when unset
+     * @param dflt the default to fall back to, in ms
+     * @return the budget in ms, 0 or less when disabled
+     * @since 0.9.72+
+     */
+    static long stallGiveupMs(String configured, long dflt) {
+        if (configured == null) {return dflt;}
+        try {
+            long val = Long.parseLong(configured.trim());
+            return val > 0 ? val : 0;
+        } catch (NumberFormatException e) {
+            return dflt;
+        }
+    }
+
+    /**
+     * <p>How much longer a body transfer keeps reading the stream it has after the resume
+     * was refused: what the transport has left of its own stall budget, plus a margin,
+     * never past the first-response deadline.
+     * <p>The 30s read timeout ends the forwarder while the stream underneath is still
+     * retransmitting - streaming holds an unacked packet for 90s by default and rotates
+     * the outbound tunnel partway through that - so a refused resume must not end the
+     * transfer on its own. The transport's remaining budget is the honest bound, which is
+     * why the window shrinks as the silence already observed grows.
+     *
+     * @param stallGiveupMs the transport's wall-clock budget for one unacked packet, from
+     *                      {@link #PROP_STALL_GIVEUP_MS}; 0 or less disables waiting
+     * @param idleMs how long the body has already been silent
+     * @return ms to keep reading the same stream, 0 to truncate now
+     * @since 0.9.72+
+     */
+    static long bodyPatienceWindowMs(long stallGiveupMs, long idleMs) {
+        if (stallGiveupMs <= 0) {return 0;}
+        long remaining = stallGiveupMs - Math.max(0, idleMs) + BODY_PATIENCE_MARGIN_MS;
+        if (remaining <= 0) {return 0;}
+        return Math.min(remaining, INITIAL_RESPONSE_TIMEOUT_MS);
+    }
+
+    /**
+     * <p>Whether a declined resume may be answered by waiting on the live stream at all.
+     * <p>Once per transfer: the wait spends no resume attempt, so an unbounded wait would
+     * let a transfer that stalls every window run on forever. A closed stream has nothing
+     * left to deliver, and a zero window says the transport's budget is already spent.
+     *
+     * @param streamOpen true if the I2P socket is still open
+     * @param alreadyWaited true if this transfer has spent its one window already
+     * @param patienceMs the window from {@link #bodyPatienceWindowMs}
+     * @return true to keep reading the same stream instead of truncating
+     * @since 0.9.72+
+     */
+    static boolean mayWaitOutLiveStream(boolean streamOpen, boolean alreadyWaited,
+                                        long patienceMs) {
+        return streamOpen && !alreadyWaited && patienceMs > 0;
+    }
+
+    /**
      * <p>Resume an incomplete Content-Length body on a fresh I2P connection.
      * <p>Rotates to a new tunnel via {@link ReconnectCallback}, re-sends the
      * buffered GET/HEAD with {@code Range: bytes=N-} for the undelivered
@@ -1896,6 +1991,9 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         // block completes. Without this flag the next eligibility check would
         // see headerWritten==false and silently abandon the download.
         boolean nonRangeFallback = false;
+        // Set once the transfer has been left on its own stream after a refused resume.
+        // The wait spends no resume attempt, so it is allowed exactly once per transfer.
+        boolean patienceUsed = false;
         while (true) {
             BodyProgress bp = getBodyProgress();
             if (bp == null) {return;}
@@ -1916,9 +2014,34 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             if (e == null && toI2P != null) {e = toI2P.getFailure();}
             I2PSocket fresh = _reconnectCallback.reconnect(e);
             if (fresh == null) {
+                String why = _reconnectCallback.reconnectDeclineReason();
+                I2PAppContext ctx = I2PAppContext.getGlobalContext();
+                long idleMs = _bodyStalledMs > 0
+                              ? Clock.getInstance().now() - _bodyStalledMs : 0;
+                long patienceMs = bodyPatienceWindowMs(
+                        stallGiveupMs(ctx != null ? ctx.getProperty(PROP_STALL_GIVEUP_MS) : null,
+                                      DEFAULT_STALL_GIVEUP_MS),
+                        idleMs);
+                if (mayWaitOutLiveStream(!i2ps.isClosed(), patienceUsed, patienceMs)) {
+                    // The resume was refused, but this stream is still open and still
+                    // retransmitting: ending the transfer here abandons a body the
+                    // transport is still trying to deliver. Spend the transport's own
+                    // remaining budget on it once, then truncate if nothing arrives.
+                    patienceUsed = true;
+                    i2ps.setReadTimeout(patienceMs);
+                    bodyStat("i2ptunnel.client.bodyStreamWaited",
+                             "Body transfers left on the live stream after a refused resume (count)",
+                             1);
+                    if (_log.shouldWarn()) {
+                        _log.warn(bodyResumeDeclineRow(bp.bodyReceived, bp.contentLength, why) +
+                                  "\n* Staying on the live stream for: " +
+                                  DataHelper.formatDuration(patienceMs));
+                    }
+                    redriveReceiveForwarder(out, null);
+                    continue;
+                }
                 if (_log.shouldWarn()) {
-                    _log.warn(bodyResumeDeclineRow(bp.bodyReceived, bp.contentLength,
-                                                   _reconnectCallback.reconnectDeclineReason()));
+                    _log.warn(bodyResumeDeclineRow(bp.bodyReceived, bp.contentLength, why));
                 }
                 return;
             }
