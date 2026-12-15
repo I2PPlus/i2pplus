@@ -29,6 +29,11 @@ import org.junit.Test;
  * that policy is about a limit remote peers drove, not about a value this router
  * was told to hold.
  *
+ * <p>A fourth case is a value that is legal and no longer wanted: inside the range,
+ * so the range gate says nothing, and left there by a session whose load is gone. It
+ * is restored, and the same pass that restored it moves it back, because a rollback
+ * toward the shipped default is not ramped.
+ *
  * @since 0.9.72+
  */
 public class TunerBootRestoreDecisionTest {
@@ -212,6 +217,42 @@ public class TunerBootRestoreDecisionTest {
     }
 
     /**
+     * <p>A persisted value that is inside the range is still a value the previous
+     * session chose, not this one, and the range gate says nothing about it. The live
+     * case was a handler ceiling left high by a session whose load had gone: legal,
+     * restored, and then walked back down at two threads every 15s because the
+     * rollback was capped at twice the tuning step - 31 minutes of log rows to undo
+     * one stale number. The first pass restores it and the same pass puts it right,
+     * because a rollback that targets the shipped default is the one move a ramp has
+     * no reason to slow.
+     */
+    @Test
+    public void aStaleValueInsideTheRangeIsGoneAfterTheFirstTuningPass() {
+        StaleParam param = new StaleParam(_param, _ctx, _autotune);
+        param.update();
+        assertEquals(CONFIGURED, param.getRuntimeValue());
+        assertEquals(String.valueOf(CONFIGURED), _autotune.getProperty(_param + ".value"));
+    }
+
+    /**
+     * <p>A stale value the signal has not turned against is left alone: the restore
+     * is the point of the first pass, and a param whose measurement still supports
+     * last session's number must not be moved by the fact that it came from a file.
+     * This is also the proof the previous case is about the rollback and not about a
+     * restore that never happened - the same fixture with the same persisted value
+     * holds 937 once the signal stops asking for the default.
+     */
+    @Test
+    public void aStaleValueTheSignalStillWantsIsNotMoved() {
+        StaleParam param = new StaleParam(_param, _ctx, _autotune);
+        param._seekDefault = false;
+        param.update();
+        assertEquals(PERSISTED, param.getRuntimeValue());
+        param.update();
+        assertEquals(PERSISTED, param.getRuntimeValue());
+    }
+
+    /**
      * <p>A param that only exists to be tuned: the observed stat is a constant, so
      * the pass reaches {@code computeTarget} instead of stopping at a missing
      * stat, and the target is a fixed move from wherever the value stands.
@@ -251,6 +292,32 @@ public class TunerBootRestoreDecisionTest {
         }
 
         protected boolean restorePersistedValue() { return _restore; }
+    }
+
+    /**
+     * <p>The same param with a signal that wants the shipped default, which is the
+     * shape a stale restore leaves behind: the value in the file is legal, the
+     * measurement this session has taken says the default is what the load needs.
+     */
+    private class StaleParam extends ProbeParam {
+
+        /** <p>Whether the signal asks for the default or for wherever the value stands. */
+        private boolean _seekDefault = true;
+
+        StaleParam(String name, RouterContext ctx, Tuner.AutotuneConfig autotune) {
+            super(name, true, ctx, autotune);
+        }
+
+        /**
+         * <p>The default when seeking it, otherwise the current value, so the pass
+         * converges and moves nothing.
+         *
+         * @param observed the constant this fixture always reports
+         * @return the value this pass asks for
+         */
+        protected int computeTarget(double observed) {
+            return _seekDefault ? _defaultValue : getRuntimeValue();
+        }
     }
 
     /** <p>Sanity check on the fixture: the persisted key really is what the param reads. */
