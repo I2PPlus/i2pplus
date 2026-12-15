@@ -305,6 +305,27 @@ class Connection {
      * @since 0.9.72+
      */
     static final int STALL_PATH_TRIALS = 2;
+
+    /**
+     * <p>How far apart two stall marks for one destination have to be to both take
+     * effect.
+     * <p>The mark is destination-level and one browser fetch is a dozen streams, so a
+     * destination with bad paths was marked once per stalled stream - 332 marks a minute
+     * on a live router, and 122 outbound-tunnel rotations a minute, every pair to that
+     * destination leaving its tunnel at the once-per-5s rate a live mark permits. One
+     * mark per window keeps the signal, since the destination stays marked for the
+     * router's whole rotation cooldown, while a burst of streams can no longer re-blame
+     * the replacement tunnel a rotation just chose.
+     *
+     * @since 0.9.72+
+     */
+    static final long STALL_MARK_WINDOW_MS = 30 * 1000L;
+
+    /** <p>Held streams that marked their destination for outbound tunnel rotation. */
+    static final String STAT_STALL_HOLD_MARK = "stream.con.stallHoldMark";
+
+    /** <p>Stall signals a mark already inside the write window made unnecessary. */
+    static final String STAT_STALL_HOLD_MARK_SUPPRESSED = "stream.con.stallHoldMarkSuppressed";
     /**
      * <p>Fixed-point congestion-avoidance credit for the deterministic growth
      * ratchet in {@code ConnectionPacketHandler.adjustWindow}. Increments are
@@ -3289,16 +3310,23 @@ class Connection {
      * was already running is still the clock that ends the hold, and moving the
      * anchor there would hand the replacement path a second full budget on top of
      * the one {@link #STALL_PATH_TRIALS} already gives it.
+     * <p>A mark inside the registry's write window is counted as suppressed and the
+     * earlier timestamp kept, which is what stops a dozen streams to one destination
+     * holding every pair to a permanent rotation; the destination is marked either
+     * way, so the caller's own path decision is unchanged.
      *
-     * @return true if the mark was written; false if the remote destination was
-     *         unknown or the write threw
+     * @return true if the destination carries a stall mark; false if it is unknown or
+     *         the write threw
      * @since 0.9.72+
      */
     private boolean publishStallSignal() {
         try {
             Destination remote = getRemotePeer();
             if (remote == null) {return false;}
-            StallRegistry.markStalled(remote.getHash(), _context.clock().now());
+            boolean written = StallRegistry.markStalled(remote.getHash(), _context.clock().now(),
+                                                       STALL_MARK_WINDOW_MS);
+            _context.statManager().addRateData(written ? STAT_STALL_HOLD_MARK
+                                                       : STAT_STALL_HOLD_MARK_SUPPRESSED, 1);
             return true;
         } catch (RuntimeException re) {
             // Never let a telemetry path break a live stream.
@@ -8037,9 +8065,7 @@ synchronized boolean checkRetransmitStall() {
                 // never told, and the download behind it never resumed.
                 if (publishStallOnHold(_retransmitStallSince, _stallHoldPublishedOn)) {
                     _stallHoldPublishedOn = now;
-                    if (publishStallSignal()) {
-                        _context.statManager().addRateData("stream.con.stallHoldMark", 1);
-                    }
+                    publishStallSignal();
                 }
                 _log.warnThrottled("connStallHeld-" + tag,
                                    stallHeldRow(getRemotePeerString(), now - anchor,

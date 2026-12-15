@@ -26,6 +26,11 @@ import net.i2p.data.Hash;
  * <p>This is a hint, never a veto. A destination whose every tunnel is inside
  * its cooldown must still be sent to, so the registry only answers "was this
  * marked" and the caller is responsible for falling back.
+ * <p>Marks are written at most once per destination per {@link
+ * #DEFAULT_MARK_WINDOW_MS}. The registry is keyed by destination and one page
+ * fetch opens a dozen streams, so an undamped write rate keeps the mark fresh for
+ * as long as any stream is stalling and every pair to that destination rotates on
+ * every cache miss.
  *
  * @since 0.9.71+
  */
@@ -48,20 +53,65 @@ public class StallRegistry {
     /** <p>Last stall time for each peer */
     private static final Map<Hash, Long> _stalls = new ConcurrentHashMap<>(256, 0.9f, 16);
 
+    /**
+     * <p>How long one mark stands on its own, before another stall to the same
+     * destination is allowed to move it forward.
+     * <p>The mark is destination-level and a browser fetches one site over a dozen
+     * streams, so a destination whose paths are bad is marked once per stalled stream:
+     * a live router wrote 332 marks a minute and the router rotated 122 times a minute,
+     * each pair moving off its tunnel at the once-per-5s rate the mark made possible.
+     * A mark written inside this window is counted as suppressed and the original
+     * timestamp is kept, so the mark ages out on the schedule the first stall set and
+     * one bad destination cannot hold every stream to it in a permanent rotation.
+     * <p>Thirty seconds is well above the 5s a pair is left on the tunnel it was moved
+     * onto, and well below the 90s a stalled stream takes to give up on a path, so a
+     * stall that is genuinely still there re-marks and rotates again.
+     */
+    public static final long DEFAULT_MARK_WINDOW_MS = 30 * 1000L;
+
     /** <p>Utility class, not intended for instantiation. */
     private StallRegistry() {}
 
     /**
-     * <p>Note that a stream to this destination stopped making progress.
+     * <p>Note that a stream to this destination stopped making progress, with the
+     * default write window.
      *
      * @param remote the remote destination hash; ignored when null
      * @param now    current time in ms
+     * @return true if this stall wrote the mark, false if a mark already in the write
+     *         window was left in place
      * @since 0.9.71+
      */
-    public static void markStalled(Hash remote, long now) {
-        if (remote == null) {return;}
+    public static boolean markStalled(Hash remote, long now) {
+        return markStalled(remote, now, DEFAULT_MARK_WINDOW_MS);
+    }
+
+    /**
+     * <p>Note that a stream to this destination stopped making progress.
+     *
+     * @param remote    the remote destination hash; ignored when null
+     * @param now       current time in ms
+     * @param windowMs how far apart two marks to the same destination have to be to
+     *                 both take effect; 0 lets every mark move the timestamp
+     * @return true if this stall wrote the mark, false if a mark already in the write
+     *         window was left in place
+     * @since 0.9.72+
+     */
+    public static boolean markStalled(Hash remote, long now, long windowMs) {
+        if (remote == null) {return false;}
         if (_stalls.size() >= MAX_ENTRIES) {prune(now);}
-        _stalls.put(remote, now);
+        long window = Math.max(windowMs, 0);
+        boolean[] wrote = new boolean[1];
+        _stalls.compute(remote, (k, prev) -> {
+            // A mark, no mark, an expired mark or a clock that stepped backwards all
+            // take the new one; only a mark still inside the window holds its ground.
+            if (prev == null || now - prev >= window || now < prev) {
+                wrote[0] = true;
+                return now;
+            }
+            return prev;
+        });
+        return wrote[0];
     }
 
     /**

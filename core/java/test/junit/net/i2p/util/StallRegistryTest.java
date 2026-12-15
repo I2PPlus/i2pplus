@@ -27,6 +27,9 @@ public class StallRegistryTest {
     private Hash _a;
     private Hash _b;
 
+    /** <p>Runs the cases; the registry is static and holds no per-test state.</p> */
+    public StallRegistryTest() {}
+
     /**
      * <p>Deterministic distinct destination, so key collisions cannot pass silently.
      *
@@ -43,6 +46,10 @@ public class StallRegistryTest {
         return new Hash(b);
     }
 
+    /**
+     * <p>Empties the registry and builds two distinct destinations, so no case can
+     * pass on a mark a previous one left behind.
+     */
     @Before
     public void setUp() {
         StallRegistry.clear();
@@ -50,6 +57,7 @@ public class StallRegistryTest {
         _b = hashOf(0xB0B0);
     }
 
+    /** <p>Empties the registry again so a case cannot leak its marks forward.</p> */
     @After
     public void tearDown() {StallRegistry.clear();}
 
@@ -185,5 +193,86 @@ public class StallRegistryTest {
         }
         assertTrue("a fresh mark must survive pruning",
                    StallRegistry.recentlyStalled(_a, 1001, COOLDOWN));
+    }
+
+    /**
+     * <p>A mark written inside the write window does not move the timestamp, so the
+     * mark ages out on the schedule the first stall set. A destination that a
+     * dozen streams keep marking used to stay marked for as long as any stream was
+     * stalling, which held every pair to it rotating off its tunnel.
+     */
+    @Test
+    public void testRemarkInsideTheWindowKeepsTheOriginalAge() {
+        long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
+        long half = win / 2;
+        assertTrue(StallRegistry.markStalled(_a, 1000));
+        assertFalse("inside the window the mark is not rewritten",
+                    StallRegistry.markStalled(_a, 1000 + half));
+        assertEquals("age still runs from the first mark",
+                     half, StallRegistry.stallAge(_a, 1000 + half, COOLDOWN));
+    }
+
+    /**
+     * <p>A suppressed mark is still a mark: the destination reads as stalled for
+     * the whole cooldown, so damping the write rate never loses the hint.
+     */
+    @Test
+    public void testSuppressedMarkStillHoldsTheHint() {
+        long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
+        StallRegistry.markStalled(_a, 0);
+        StallRegistry.markStalled(_a, win - 1);
+        assertTrue(StallRegistry.recentlyStalled(_a, win - 1, COOLDOWN));
+        assertTrue(StallRegistry.recentlyStalled(_a, COOLDOWN - 1, COOLDOWN));
+    }
+
+    /**
+     * <p>Past the window a fresh stall takes effect again, so a destination that is
+     * still bad keeps a mark in place instead of going unmarked for the rest of the
+     * session.
+     */
+    @Test
+    public void testRemarkAfterTheWindowTakesEffect() {
+        long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
+        StallRegistry.markStalled(_a, 0);
+        assertTrue("at the window boundary the mark is rewritten",
+                   StallRegistry.markStalled(_a, win));
+        assertEquals(0, StallRegistry.stallAge(_a, win, COOLDOWN));
+    }
+
+    /**
+     * <p>The window is per destination: streams to different peers each get their
+     * own mark, which is the whole point of keying the registry by destination.
+     */
+    @Test
+    public void testWindowIsPerDestination() {
+        StallRegistry.markStalled(_a, 0);
+        assertTrue("a different destination is not inside a's window",
+                   StallRegistry.markStalled(_b, 1));
+    }
+
+    /**
+     * <p>A zero window restores the old behaviour of taking every mark, which is
+     * what a caller that wants no damping asks for.
+     */
+    @Test
+    public void testZeroWindowTakesEveryMark() {
+        StallRegistry.markStalled(_a, 1000, 0);
+        assertTrue(StallRegistry.markStalled(_a, 1001, 0));
+        assertEquals(0, StallRegistry.stallAge(_a, 1001, COOLDOWN));
+    }
+
+    /**
+     * <p>The window has to sit between two known intervals to damp the churn
+     * without losing the signal: longer than the 5s a pair is left on the tunnel a
+     * rotation chose, shorter than the 90s a stalled stream spends on one path, and
+     * shorter than the 3-minute rotation cooldown, so a destination that is still
+     * bad re-marks inside every cooldown.
+     */
+    @Test
+    public void testWindowSitsBetweenTheIntervalsItDamps() {
+        long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
+        assertTrue("window " + win, win > 5 * 1000L);
+        assertTrue("window " + win, win < 90 * 1000L);
+        assertTrue("window " + win, win < COOLDOWN);
     }
 }

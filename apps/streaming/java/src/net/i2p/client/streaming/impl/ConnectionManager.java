@@ -2458,6 +2458,13 @@ class ConnectionManager {
           // trying. The mark is counted once per stall episode; the second counter
           // is the hold ending because the replacement path spent its budget too.
           _context.statManager().createRequiredRateStat("stream.con.stallHoldMark", "Held streams that marked their destination for outbound tunnel rotation", "Stream", RATES);
+          // Stall signals the registry refused because a mark for that destination is
+          // already inside its write window. A browser fetch is a dozen streams to one
+          // destination, and every one of them used to re-mark it, which held every
+          // pair to that destination rotating off its tunnel; this counts the signals
+          // the window dropped, so the damping can be measured against the marks that
+          // still got through.
+          _context.statManager().createRequiredRateStat("stream.con.stallHoldMarkSuppressed", "Stall marks a recent mark for the same destination made unnecessary", "Stream", RATES);
           _context.statManager().createRequiredRateStat("stream.con.stallHoldSpent", "Streams closed after a held stall spent its replacement path", "Stream", RATES);
           // A congestion window that stays at the loss-cut floor for minutes. Neither
           // verdict above can see it: bytes keep being acknowledged, just slowly, and
