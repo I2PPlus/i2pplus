@@ -218,8 +218,21 @@ public class PeerState {
     private static final long BACKOFF_START_LIFETIME = 5 * 1000L;
     /** <p>Initial concurrent messages per peer — configurable. */
     private static volatile int INIT_CONCURRENT_MSGS = SystemVersion.isSlow() ? 16 : 64;
+    /** <p>Cap on concurrent messages per peer this class ships with. */
+    private static final int DEFAULT_MAX_CONCURRENT_MSGS = SystemVersion.isSlow() ? 64 : 256;
     /** <p>Hard cap on concurrent messages per peer — adjustable via Tuner. */
-    private static volatile int MAX_CONCURRENT_MSGS = SystemVersion.isSlow() ? 64 : 256;
+    private static volatile int MAX_CONCURRENT_MSGS = DEFAULT_MAX_CONCURRENT_MSGS;
+
+    /**
+     * <p>Max concurrent messages per peer this class ships with, before any tuning
+     * - the cap that is in force when nothing has asked for another one. The
+     * auto-tuner needs that figure to size its band around it: a band whose floor
+     * sits above it cannot express the value the transport runs with.
+     *
+     * @return the shipped cap on concurrent messages per peer
+     * @since 0.9.72+
+     */
+    public static int getDefaultMaxConcurrentMessages() { return DEFAULT_MAX_CONCURRENT_MSGS; }
 
     /**
      * <p>Max concurrent messages per peer.
@@ -237,7 +250,7 @@ public class PeerState {
      * @since 0.9.70+
      */
     public static void setMaxConcurrentMessages(int max) {
-        int def = SystemVersion.isSlow() ? 64 : 256;
+        int def = DEFAULT_MAX_CONCURRENT_MSGS;
         int ramScaled = (int) (SystemVersion.getMaxMemory() / (4 * 1024 * 1024));
         int hardMax = Math.max(256, Math.min(4096, ramScaled));
         MAX_CONCURRENT_MSGS = Math.max(def / 2, Math.min(hardMax, max));

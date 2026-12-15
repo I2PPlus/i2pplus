@@ -2305,13 +2305,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
                 blind++;
             if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max) &&
-                !bp.rangeTracksLiveState()) {
+                !bp.rangeTracksLiveState() && !bp.bandExcludesShippedDefault()) {
                 // A band derived from a moving figure is deliberately not the code
-                // band - udp.peer.concurrentMaxMessages follows the live peer count and
-                // ntcp.sendPool.capacity the active peer count - so the shipped default
-                // sitting outside it is what that band means, not a range that needs
-                // editing. Only a constant band that has drifted away from its own
-                // default is a finding.
+                // band - i2p.streaming.maxRTO follows the current retransmit ceiling,
+                // netdb.lsLookupTimeout the total search cap, and ntcp.sendPool.capacity
+                // the active peer count - so the shipped default sitting outside it is
+                // what that band means, not a range that needs editing. A band scaled
+                // from cores or heap can leave the shipped default behind on purpose
+                // too - see bandExcludesShippedDefault(). Only a constant band that has
+                // drifted away from its own default is a finding.
                 defaultOutside++;
                 // Named, not just counted: the fix is one edit of the stored range,
                 // and a tally of 2 gives nobody the parameter to edit. The stored band
@@ -4487,6 +4489,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         protected boolean rangeTracksLiveState() {
+            return false;
+        }
+
+        /**
+         * <p>Does this parameter's band leave the value the code ships outside it on
+         * purpose?
+         * <p>A floor scaled from cores or heap can sit above a shipped default by
+         * design: what a small machine starts with is not where a busy one should be
+         * parked, and the rule refuses to send one back there. The pinned-parameter
+         * report reads a default outside the band as a range that needs editing,
+         * which is right for a band that drifted away from its own default and wrong
+         * for one sized this way - measured live it wrote
+         * {@code udp.peer.concurrentMaxMessages default 256 outside 768-1024} into
+         * every report on a 24-core router, a row nobody can act on. Say so here and
+         * the row is not written; the band itself is unchanged.
+         *
+         * @return true when the band is meant to exclude the shipped default
+         * @since 0.9.72+
+         */
+        protected boolean bandExcludesShippedDefault() {
             return false;
         }
 
@@ -10772,6 +10794,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   XDH_PRECALC_MIN, XDH_PRECALC_MAX, 8, "crypto.XDHUsed", _context);
         }
 
+        /**
+         * <p>The floor is scaled from cores and heap, far above the pool size the
+         * key factory starts with, so a busy router is never parked at the shipped
+         * minimum.
+         *
+         * @return true, the floor is scaled above the shipped pool size on purpose
+         */
+        @Override
+        protected boolean bandExcludesShippedDefault() {
+            return true;
+        }
+
         protected void applyValue(int value) {
             X25519KeyFactory f = X25519KeyFactory.getInstance();
             if (f != null) f.setMinSize(value);
@@ -11603,6 +11637,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   SUB_TRANSIT,
 
                   2, 40, 2, "tunnel.participating InBps", _context);
+        }
+
+        /**
+         * <p>The ceiling is a deliberate cap: the dispatcher derives a divisor of
+         * min(max tunnels, 100), and above 40 each transit tunnel is left with less
+         * than a 2.5% share, which the per-tunnel floor does not compensate for.
+         *
+         * @return true, the ceiling is below the derived default on purpose
+         */
+        @Override
+        protected boolean bandExcludesShippedDefault() {
+            return true;
         }
 
         protected void applyValue(int value) {
@@ -16124,12 +16170,28 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("udp.peer.concurrentMaxMessages", "Max UDP concurrent messages",
                   SUB_TRANSPORT,
 
-                  // Scale min with cores: at least 128, more on multi-core
+                  // Scale min with cores: at least 128, more on multi-core. This
+                  // deliberately sits above the cap the transport ships - see
+                  // bandExcludesShippedDefault().
                   Math.max(128, SystemVersion.getCores() * 32),
                   // Scale max with memory: 1 concurrent msg per 4MB heap, clamped
                   Math.max(1024, Math.min(32768,
                       (int) (SystemVersion.getMaxMemory() / (4 * 1024 * 1024)))),
                   64, "udp.allowConcurrentActive", _context);
+        }
+
+        /**
+         * <p>The floor is scaled from cores - 768 on a 24-core router - while the
+         * transport ships 256 ({@link PeerState#getDefaultMaxConcurrentMessages()}),
+         * so the band sits above the shipped cap by design: a machine with that many
+         * cores is not parked at the window a small one starts with. The shipped cap
+         * is still what the transport runs with until a pass asks for more.
+         *
+         * @return true, the floor is scaled above the shipped cap on purpose
+         */
+        @Override
+        protected boolean bandExcludesShippedDefault() {
+            return true;
         }
 
         protected void applyValue(int value) {
@@ -20877,6 +20939,16 @@ protected int computeTarget(double observed) {
         TunnelTargetBufferParam() {
             super("i2p.tunnel.targetBuffer", "Pool spare tunnel buffer",
                   SUB_TUNNEL, 2, 8, 1, "tunnel.buildSuccessRate", _context);
+        }
+        /**
+         * <p>The shipped value is 0, meaning "unset - use the pool's own sizing",
+         * and the rule never parks a pool at zero spares, so the band starts at 2.
+         *
+         * @return true, the floor is above the unset shipped default on purpose
+         */
+        @Override
+        protected boolean bandExcludesShippedDefault() {
+            return true;
         }
         protected void applyValue(int value) {
             BuildExecutor.setTunnelTargetBuffer(value);

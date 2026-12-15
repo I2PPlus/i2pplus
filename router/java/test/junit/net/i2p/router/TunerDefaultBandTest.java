@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.TreeSet;
 
 import net.i2p.router.transport.ntcp.NTCPTransport;
 import net.i2p.router.transport.udp.PeerState;
+import net.i2p.util.SystemVersion;
 
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -139,6 +141,29 @@ public class TunerDefaultBandTest {
     }
 
     /**
+     * <p>Calls one of the two report-exemption hooks of a parameter.
+     *
+     * @param param the registered parameter
+     * @param name the hook name, {@code rangeTracksLiveState} or
+     *             {@code bandExcludesShippedDefault}
+     * @return what the hook answers for that parameter
+     */
+    private static boolean hook(Object param, String name) {
+        for (Class<?> c = param.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                Method m = c.getDeclaredMethod(name);
+                m.setAccessible(true);
+                return (Boolean) m.invoke(param);
+            } catch (NoSuchMethodException nsme) {
+                // keep walking up to BaseParam, which declares both hooks
+            } catch (ReflectiveOperationException re) {
+                throw new AssertionError(name + " is not callable", re);
+            }
+        }
+        throw new AssertionError("no " + name + " on " + param.getClass());
+    }
+
+    /**
      * <p>Parameters whose shipped default falls outside their own band.
      *
      * @return the offending parameter names, in sorted order for the failure text
@@ -180,6 +205,42 @@ public class TunerDefaultBandTest {
             assertTrue(entry.getKey() + " no longer excludes its default (" + entry.getValue() +
                        ')', found.contains(entry.getKey()));
         }
+    }
+
+    /**
+     * <p>Every unconditional exception is exempt from the pinned-parameter report
+     * as well as from this list. The report calls a default that sits outside its
+     * band a range that needs editing, and for these parameters the band was sized
+     * that way on purpose, so the row is something nobody can act on - measured live
+     * it wrote {@code udp.peer.concurrentMaxMessages default 256 outside 768-1024}
+     * into every report on a 24-core router. A parameter listed here as deliberate
+     * but not exempted in the Tuner is that row coming back.
+     */
+    @Test
+    public void everyDeliberateExceptionIsExemptFromTheReport() {
+        for (Map.Entry<String, String> entry : DELIBERATE.entrySet()) {
+            Object p = param(entry.getKey());
+            assertTrue(entry.getKey() + " is deliberate but the report still names it (" +
+                       entry.getValue() + ')',
+                       hook(p, "rangeTracksLiveState") || hook(p, "bandExcludesShippedDefault"));
+        }
+    }
+
+    /**
+     * <p>The UDP concurrent-message floor is the cores-scaled figure the exception
+     * claims it is, and on a router with enough cores it sits above the cap the
+     * transport ships ({@link PeerState#getDefaultMaxConcurrentMessages()}) - which
+     * is what makes the exception a decision rather than a band that drifted.
+     */
+    @Test
+    public void concurrentMessagesFloorIsTheCoresScaledFigure() {
+        Tuner.TunableParam tp = param("udp.peer.concurrentMaxMessages");
+        int scaled = Math.max(128, SystemVersion.getCores() * 32);
+        assertEquals("floor is not the cores-scaled figure", scaled, tp.getMin());
+        int shipped = PeerState.getDefaultMaxConcurrentMessages();
+        if (scaled > shipped)
+            assertTrue("floor " + scaled + " should sit above the shipped cap " + shipped,
+                       tp.getMin() > shipped);
     }
 
     /**
