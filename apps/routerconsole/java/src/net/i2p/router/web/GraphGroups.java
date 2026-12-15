@@ -233,6 +233,17 @@ public final class GraphGroups {
         g.put("buildDemandSplit", Arrays.asList(
                 "tunnel.buildDemandCollapsed", "tunnel.buildDemandExpiry"));
 
+        // How much of what a stream sends is something it already sent. Both members
+        // are bytes per stream sampled when the stream closes, weighted by its
+        // lifetime, and the resend count is a subset of the send count, so the two
+        // lines on one axis are the ratio directly: a live router measured 81% of a
+        // stalled stream's bytes going out more than once, which is the number the
+        // congestion-window and stall work is trying to move. Drawn apart from any
+        // bandwidth frame because bw.* is bytes per second across the router, while
+        // these are per-stream totals - the same word, a different denominator.
+        g.put("streamResendShare", Arrays.asList(
+                "stream.con.lifetimeBytesSent", "stream.con.lifetimeDupBytesSent"));
+
         // NetDb lookup durations, both milliseconds.
         g.put("netDbLookupTime", Arrays.asList("netDb.successTime", "netDb.failedTime"));
 
@@ -380,6 +391,7 @@ public final class GraphGroups {
         t.put("buildRejectBanned", "Builds Refused as Banned");
         t.put("buildPassBudget", "Build Slots vs Demand");
         t.put("buildDemandSplit", "Build Demand by Reason");
+        t.put("streamResendShare", "Bytes Sent vs Resent");
         t.put("netDbLookupTime", "Lookup Time");
         t.put("udpRto", "UDP Retransmission Timeouts");
         t.put("udpEstablishTime", "Session Establishment Time");
@@ -435,6 +447,7 @@ public final class GraphGroups {
         subsystems.put("buildRejectBanned", "Tunnel");
         subsystems.put("buildPassBudget", "Tunnel");
         subsystems.put("buildDemandSplit", "Tunnel");
+        subsystems.put("streamResendShare", "Stream");
         subsystems.put("netDbLookupTime", "NetDb");
         subsystems.put("leaseSetLookupTime", "NetDb");
         subsystems.put("udpRto", "Transport");

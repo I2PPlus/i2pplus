@@ -1670,6 +1670,9 @@ public class GraphGenerator implements Runnable, ClientApp {
                                                    ",tunnel.buildPassUrgentWanted.60000" +
                                                    ",tunnel.buildDemandCollapsed.60000" +
                                                    ",tunnel.buildDemandExpiry.60000" +
+                                                   ",stream.con.lifetimeBytesSent.60000" +
+                                                   ",stream.con.lifetimeDupBytesSent.60000" +
+                                                   ",client.sendAckTime.60000" +
                                                    ",tunnel.testSuccessTime.60000" +
                                                    ",bw.recvRate.60000" +
                                                    ",router.fastPeers.60000" +
