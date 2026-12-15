@@ -16348,6 +16348,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How far from the running value a change to the UDP retransmit ceiling has to
+     * be before it is worth making at all, as a percentage.
+     * <p>The ceiling is driven by pass-to-pass flags - whether congestion fired,
+     * whether the window collapsed, whether sends expired - and those flip with the
+     * sample, so the rule was measured writing 22 rows in 25 minutes while the value
+     * walked 34,170 to 32,644 to 29,216 to 31,237 ms. Each of those is a real change
+     * to the retransmit schedule of every live peer, applied and then undone.
+     * <p>Twelve percent is above the parameter's 1,000ms step for every value at or
+     * above 10,000ms - the largest of the measured reversals was 10.5% of the
+     * running value - and below the moves that mean something: the ceiling is
+     * compared against per-peer RTT estimates that differ from one another by far
+     * more than this. Near the 3,000ms floor the percentage is smaller than the
+     * step, so the step governs and nothing changes there.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_RTO_DEADBAND_PCT = 12;
+
+    /**
      * <p>Maximum RTO — ceiling for retransmission timeout.
      * Lower = fail peers faster, higher = tolerates longer outages.
      * Primary signal: {@code udp.sendConfirmTime} (RTT) and {@code udp.sendExpired} (timeout failures).
@@ -16380,6 +16399,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   // 30,000ms this rule used to stop at.
                   PeerState.MAX_RTO_FLOOR, PeerState.MAX_RTO_CEILING, 1000,
                   "udp.sendConfirmTime", _context);
+            // Measured over 25 minutes: 22 rows, the value walking 34,170 ->
+            // 32,644 -> 29,216 -> 31,237 as the congestion flags flipped pass to
+            // pass. Every one of those moves was applied at full speed because a
+            // param below its default treats an upward move as a rollback - see
+            // recoveryStep() - so the reversal gate never engaged.
+            _deadbandPct = MAX_RTO_DEADBAND_PCT;
         }
 
         protected void applyValue(int value) {
