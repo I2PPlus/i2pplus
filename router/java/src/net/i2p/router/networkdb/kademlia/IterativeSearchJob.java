@@ -1785,6 +1785,9 @@ public class IterativeSearchJob extends FloodSearchJob {
             // doesn't lock out a live destination.
             if (sawReply) {_facade.lookupFailed(_key);}
             else {_facade.lookupTimeout(_key);}
+            // Same guard: a run of these is what the arrival row later measures, and
+            // a failure that never reached the network opens no run.
+            if (_isLease) {_facade.noteLeaseSetSearchFailed(_key);}
         }
         getContext().messageRegistry().unregisterPending(_out);
         // Blame the unheard-from (others already blamed in failed() above)

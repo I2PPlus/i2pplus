@@ -289,6 +289,34 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     /** <p>Cap on {@link #_storeRejectedUntil}; the map is swept when it is reached. */
     private static final int STORE_REJECT_MAX = 512;
 
+    /**
+     * <p>Epoch ms of the first failed search in the current failing run for a
+     * destination, keyed by that destination.
+     * <p>A destination that has been unreachable for hours ends its outage silently:
+     * measured live, a LeaseSet for a destination we had been failing to find for
+     * over two hours arrived between two rows 76 seconds apart, with no successful
+     * search row and no store row for it anywhere in the logs. The run's start is
+     * what makes that arrival a finding, and one row per run is what keeps it from
+     * becoming noise. Swept when full, like {@link #_storeRejectedUntil}.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, Long> _searchFailingSince = new ConcurrentHashMap<>(64);
+
+    /** <p>Cap on {@link #_searchFailingSince}; the map is swept when it is reached. */
+    static final int SEARCH_FAIL_TRACK_MAX = 512;
+
+    /** <p>A failing run older than this is dropped untracked, in ms. */
+    static final long SEARCH_FAIL_TRACK_MS = 24 * 60 * 60 * 1000L;
+
+    /**
+     * <p>A failing search run shorter than this is ordinary churn - a tunnel
+     * blip, one dead floodfill - and its end is not worth a row, in ms.
+     * <p>Two minutes is four of the negative cache's own first-trip holds, so a
+     * run this long has already refused several lookups.
+     */
+    static final long SEARCH_RECOVERY_MIN_RUN_MS = 2 * 60 * 1000L;
+
     /** <p>Cached set of blocked countries - lazily initialized. */
     private volatile Set<String> _blockedCountries;
 
@@ -2737,6 +2765,18 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
 
         if (rv == null) {knownLeaseSetsCount.incrementAndGet();}
 
+        // A LeaseSet landing for a destination we had been failing to find ends an
+        // outage, and nothing else says so: a search that never ran reports no
+        // success, and the store stats count messages, not destinations. Measured
+        // live, a destination's LeaseSet arrived 76 seconds after the last failed
+        // lookup in a run that had gone on over two hours, and the logs held no row
+        // for the arrival at all.
+        Long failingSince = _searchFailingSince.remove(key);
+        long storedAt = _context.clock().now();
+        if (reportsSearchRecovery(failingSince, storedAt) && _log.shouldInfo()) {
+            _log.info(searchRecoveryRow(key, failingSince.longValue(), storedAt));
+        }
+
         handleBlindStore(encls, leaseSet);
         return rv;
     }
@@ -4345,6 +4385,71 @@ return false;
      * @since 0.9.71+
      */
     void lookupTimeout(Hash key) {_negativeCache.lookupTimeout(key);}
+
+    /**
+     * <p>Open or extend the failing-search run for a destination whose LeaseSet
+     * search just failed, so the run's length can be reported when the LeaseSet
+     * finally arrives - see {@link #noteFailingRun}.
+     *
+     * @param key the destination the search failed for
+     */
+    void noteLeaseSetSearchFailed(Hash key) {
+        noteFailingRun(_searchFailingSince, key, _context.clock().now());
+    }
+
+    /**
+     * <p>Open or extend the failing-search run for {@code key} in {@code runs}.
+     * <p>The first failure of a run carries its start; later failures leave it
+     * alone, so the reported length is the outage, not the gap between the last
+     * two probes. The map is bounded: when it is full, runs older than
+     * {@link #SEARCH_FAIL_TRACK_MS} are dropped first, and if it is still full the
+     * new run is not tracked at all rather than evicting a live one.
+     *
+     * @param runs the runs being tracked, keyed by destination
+     * @param key the destination whose search just failed
+     * @param now the current time, in ms since the epoch
+     * @since 0.9.72+
+     */
+    static void noteFailingRun(ConcurrentHashMap<Hash, Long> runs, Hash key, long now) {
+        if (runs.containsKey(key)) {return;}
+        if (runs.size() >= SEARCH_FAIL_TRACK_MAX) {
+            runs.entrySet().removeIf(e -> e.getValue().longValue() < now - SEARCH_FAIL_TRACK_MS);
+            if (runs.size() >= SEARCH_FAIL_TRACK_MAX) {return;}
+        }
+        runs.put(key, Long.valueOf(now));
+    }
+
+    /**
+     * <p>Is a LeaseSet arriving for a key that had been failing worth a row?
+     * <p>A run shorter than {@link #SEARCH_RECOVERY_MIN_RUN_MS} is a tunnel blip
+     * that the next attempt already fixed, and one row per run is what keeps the
+     * long ones readable.
+     *
+     * @param failingSince when the run started, or null if the key was not failing
+     * @param now the current time, in ms since the epoch
+     * @return true to report the arrival
+     * @since 0.9.72+
+     */
+    static boolean reportsSearchRecovery(Long failingSince, long now) {
+        return failingSince != null &&
+               now - failingSince.longValue() >= SEARCH_RECOVERY_MIN_RUN_MS;
+    }
+
+    /**
+     * <p>The row reporting that a LeaseSet landed for a destination whose searches
+     * had been failing, and for how long they had been.
+     *
+     * @param key the destination the LeaseSet landed for
+     * @param failingSince when the failing run started, in ms since the epoch
+     * @param now the current time, in ms since the epoch
+     * @return the log message, with the duration formatted by
+     *         {@link DataHelper#formatDuration}
+     * @since 0.9.72+
+     */
+    static String searchRecoveryRow(Hash key, long failingSince, long now) {
+        return "LeaseSet for [" + liveShortBase32(key) + "] stored -> Searches for it " +
+               "had been failing for " + DataHelper.formatDuration(now - failingSince);
+    }
 
     /**
      * <p>Is the key in the negative lookup cache?
