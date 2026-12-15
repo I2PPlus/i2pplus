@@ -32,7 +32,6 @@ import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
-import net.i2p.util.SystemVersion;
 
 /**
  * <p>Write profiles to disk at shutdown, read at startup.
@@ -86,8 +85,52 @@ class ProfilePersistenceHelper {
     private static final String DIR_PREFIX = "p";
     /** <p>Alphabet of the base64 hash in the file names. */
     private static final String B64 = Base64.ALPHABET_I2P;
-    /** <p>Profiles kept on disk. */
-    private static final int LIMIT_PROFILES = SystemVersion.isSlow() ? 2000 : 8000;
+    /**
+     * <p>Profiles read back into RAM at startup - the cap the store runs under while
+     * it is up, not a number of its own.
+     * <p>{@link ProfileOrganizer} sizes its in-memory cap from the heap, up to
+     * {@link ProfileOrganizer#ABSOLUTE_MAX_PROFILES}, and the tuner moves it inside
+     * that band. A load capped at a fixed 8,000 could therefore never refill the
+     * store of a router whose cap is 16,000: the restart came up at half the cap,
+     * and every profile past the cap was deleted on the way in. Measured live,
+     * 11,188 files on disk, 8,000 loaded, 3,188 deleted at startup, and the RAM
+     * store then evicted against the same 8,000 the tuner had persisted under a
+     * smaller heap.
+     *
+     * @return the load cap in profiles, clamped the way the running cap is clamped
+     * @since 0.9.72+
+     */
+    int loadCap() {
+        return loadCap(_context.getProperty(ProfileOrganizer.PROP_MAX_PROFILES,
+                                            ProfileOrganizer.getDefaultMaxProfilesValue()));
+    }
+
+    /**
+     * <p>The load cap as a pure decision, for the tests.
+     *
+     * @param configuredMax the configured or heap-derived profile cap in force
+     * @return the number of profiles to read back, never above
+     *         {@link ProfileOrganizer#ABSOLUTE_MAX_PROFILES}
+     * @since 0.9.72+
+     */
+    static int loadCap(int configuredMax) {
+        return ProfileOrganizer.clampMaxProfiles(configuredMax);
+    }
+
+    /**
+     * <p>Profile files kept on disk before age alone justifies deleting one.
+     * <p>{@link ProfileOrganizer#MAX_STORED_PROFILE_FILES}, the same floor the
+     * organizer's own purge uses. This class used to trim against its own 8,000,
+     * which is below the floor above it, so the two limits fought: the trim deleted
+     * files the purge had deliberately decided to keep, and a profile evicted from
+     * RAM to stay under the memory cap lost the history the floor exists to preserve.
+     *
+     * @return the disk floor in files
+     * @since 0.9.72+
+     */
+    static int diskFloor() {
+        return ProfileOrganizer.MAX_STORED_PROFILE_FILES;
+    }
 
     /** <p>Directory holding the profile files. */
     private final File _profileDir;
@@ -143,6 +186,25 @@ class ProfilePersistenceHelper {
      * @since 0.9.71+
      */
     public int getStoredProfileCount() {return _storedProfileCount;}
+
+    /**
+     * <p>Count the profile files on disk now and publish that number.
+     * <p>The store pass writes as many profiles as the RAM cap allows and creates
+     * files this class has not seen since, so the cached count goes stale exactly as
+     * often as it changes. Recounting here keeps the console page and the
+     * {@code peer.storedProfileCount} gauge at most one write cycle behind the
+     * store, which is the 15 minutes {@code PeerManager.STORE_TIME} - the cadence
+     * the files themselves move on. A directory walk of 64 subdirectories is cheap
+     * next to the writes that just happened.
+     *
+     * @return the number of profile files on disk
+     * @since 0.9.72+
+     */
+    public int recountStoredProfiles() {
+        int count = selectFiles().size();
+        setStoredProfileCount(count);
+        return count;
+    }
 
     /**
      * <p>Construct a helper that reads and writes peer profiles under the router directory.
@@ -399,11 +461,23 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
     }
 
     /**
-     * <p>Load all existing profiles from the profile directory.
+     * <p>Load all existing profiles from the profile directory, up to the cap the
+     * store runs under.
      *
-     * @return the profiles read, most recently modified first, capped at the store limit
+     * @return the profiles read, most recently modified first, capped at the load cap
      */
     public List<PeerProfile> readProfiles() {
+        return readProfiles(loadCap());
+    }
+
+    /**
+     * <p>Load all existing profiles, with the load cap given explicitly.
+     *
+     * @param cap profiles to read back; files past it stay on disk
+     * @return the profiles read, most recently modified first, capped at {@code cap}
+     * @since 0.9.72+
+     */
+    List<PeerProfile> readProfiles(int cap) {
         long start = System.currentTimeMillis();
         long down = _context.router().getEstimatedDowntime();
         long cutoff;
@@ -418,9 +492,9 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
         setStoredProfileCount(files.size());
 
         // Determine deletion threshold
-        // If under the limit, be conservative (3 weeks) to preserve historical data.
-        // If over the limit, use the standard cutoff (14 days).
-        long deleteCutoff = (files.size() > LIMIT_PROFILES) ? cutoff : (start - 21*24*60*60*1000);
+        // If under the disk floor, be conservative (3 weeks) to preserve historical
+        // data; above it, use the standard cutoff (14 days).
+        long deleteCutoff = (files.size() > diskFloor()) ? cutoff : (start - 21*24*60*60*1000);
 
         // Pre-filter stale files by file timestamp to avoid reading them
         List<File> freshFiles = new ArrayList<>(files.size());
@@ -436,12 +510,17 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
         if (staleDeleted > 0 && _log.shouldInfo()) {
             _log.info("Deleted " + staleDeleted + " stale profile files by timestamp");
         }
+        // The age pass above removed files, so the cached count is refreshed here
+        // rather than left at the pre-pass number.
+        setStoredProfileCount(freshFiles.size());
 
         // Sort profiles by modification time (most recent first) to prioritize active peers
         Collections.sort(freshFiles, (f1, f2) -> Long.compare(f2.lastModified(), f1.lastModified()));
 
-List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles.size()));
+        List<PeerProfile> profiles = new ArrayList<>(Math.min(cap, freshFiles.size()));
           int count = 0;
+          // Files past the load cap, counted so the load row can say so.
+          int beyondCap = 0;
           // Latency load audit. Without a transport that reports a measured
           // round trip, firstHopRtt is absent from every stored profile and the
           // split below reads zero/zero, which is indistinguishable from a load
@@ -450,10 +529,18 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
           int withRtt = 0, rttExpired = 0, lowLatency = 0;
           long now = _context.clock().now();
           for (File f : freshFiles) {
-              if (count >= LIMIT_PROFILES) {
-                  // Delete least active profiles when over the limit
-                  f.delete();
-                  continue;
+              if (count >= cap) {
+                  // The files past the RAM cap stay on disk. The cap bounds what is
+                  // held in memory, and the organizer evicts back to it as peers come
+                  // and go; deleting the file here discarded the history of a peer
+                  // that was merely not among the most recently written, so the next
+                  // restart could not read it back, and a router whose cap had grown
+                  // with its heap came up at the old smaller number every time.
+                  // freshFiles is sorted most recently modified first, so what is
+                  // skipped is the oldest-written tail, and the purge job is the one
+                  // path allowed to delete it - by staleness, not by count.
+                  beyondCap = freshFiles.size() - count;
+                  break;
               }
               PeerProfile profile = readProfile(f, cutoff);
               if (profile != null) {
@@ -480,7 +567,10 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
           }
 
         long duration = System.currentTimeMillis() - start;
-        if (_log.shouldInfo()) {_log.info("Loaded " + count + " peer profiles in " + duration + "ms");}
+        if (_log.shouldInfo()) {
+            _log.info("Loaded " + count + " peer profiles in " + duration + "ms" +
+                      (beyondCap > 0 ? " -> Past the load cap, kept on disk: " + beyondCap : ""));
+        }
         return profiles;
     }
 
@@ -539,6 +629,9 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
 
     /**
      * <p>Delete profile files with timestamps older than 'age' ago.
+     * <p>Only a store above {@link #diskFloor()} is trimmed this way: below the
+     * floor, age alone is not a reason to throw away peer history, and the purge
+     * job is the path that deletes a genuinely stale peer at any store size.
      *
      * @param age how far back in milliseconds a profile must predate to be deleted
      * @return the number of profile files removed
@@ -547,16 +640,21 @@ List<PeerProfile> profiles = new ArrayList<>(Math.min(LIMIT_PROFILES, freshFiles
     public int deleteOldProfiles(long age) {
         long cutoff = System.currentTimeMillis() - age;
         List<File> files = selectFiles();
+        int floor = diskFloor();
         int i = 0;
-        for (File f : files) {
-            if (!f.isFile()) {continue;}
-            if (f.lastModified() < cutoff && files.size() > LIMIT_PROFILES) {
-                i++;
-                f.delete();
+        if (files.size() > floor) {
+            for (File f : files) {
+                if (!f.isFile()) {continue;}
+                if (f.lastModified() < cutoff) {
+                    i++;
+                    f.delete();
+                }
             }
         }
         if (_log.shouldWarn() && i > 0) {
-            _log.warn("Deleted " + i + " STALE peer profiles");
+            _log.warn("Deleted stale peer profiles -> Past the retention age" +
+                      "\n* Deleted: " + i + " files * Stored: " + (files.size() - i) +
+                      " files * Floor: " + floor + " files");
         }
         setStoredProfileCount(files.size() - i);
         return i;
