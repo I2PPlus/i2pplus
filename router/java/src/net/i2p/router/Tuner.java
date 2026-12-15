@@ -2251,7 +2251,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (bp.getPinnedBound() < 0) { atMin++; } else { atMax++; }
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
                 blind++;
-            if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max)) {
+            if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max) &&
+                !bp.rangeTracksLiveState()) {
+                // A band derived from a moving figure is deliberately not the code
+                // band - udp.peer.concurrentMaxMessages follows the live peer count and
+                // ntcp.sendPool.capacity the active peer count - so the shipped default
+                // sitting outside it is what that band means, not a range that needs
+                // editing. Only a constant band that has drifted away from its own
+                // default is a finding.
                 defaultOutside++;
                 // Named, not just counted: the fix is one edit of the stored range,
                 // and a tally of 2 gives nobody the parameter to edit. The stored band
