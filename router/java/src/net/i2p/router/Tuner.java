@@ -3336,6 +3336,61 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How far a parameter has to move, past the value its last row named, before
+     * another row is worth writing.
+     * <p>A parameter whose signal drifts asks for a new value every cycle, and every
+     * ask used to be a row: {@code crypto.edh.precalcMin} wrote 39 rows in 41
+     * minutes to walk 39 units, {@code udp.peer.initConcurrentMsgs} 48 rows for 192,
+     * and the Tuner as a whole wrote 1,677 of the router's 12,396 rows - 13% of the
+     * log - for 31 parameters doing the same thing. A row that reports one step of a
+     * run reports the step, not the change: the reader wants where the value got to.
+     * <p>Ten steps of the parameter's own tuning granularity, or a tenth of its
+     * range, whichever is wider, is the distance over which a run has said something
+     * new. A parameter with no range to speak of still restates every ten steps.
+     *
+     * @param step the parameter's tuning step; less than 1 counts as 1
+     * @param min the parameter's range floor
+     * @param max the parameter's range ceiling
+     * @return the distance from the last reported value that earns another row
+     * @since 0.9.72+
+     */
+    static int restatementDistance(int step, int min, int max) {
+        long band = (long) max - (long) min;
+        return (int) Math.max((long) Math.max(step, 1) * 10L, Math.max(1L, band / 10L));
+    }
+
+    /**
+     * <p>Whether applying {@code target} earns a {@code Changing ...} row.
+     * <p>The first move in a direction is reported, and so is a move that reverses
+     * the run - a turnaround is news whatever its size. What is held back is the
+     * middle of a run: the second, third and fortieth step in the same direction,
+     * each of which says only that the value is still going the way the last row
+     * said it was going. Those are counted instead, and the run is restated once it
+     * has covered {@link #restatementDistance(int, int, int)} from the value the
+     * last row named, so a quiet log cannot be read as the drift having stopped.
+     * <p>Logging only: the value is applied and persisted on every cycle regardless.
+     *
+     * @param current the value the param holds now
+     * @param target the value about to be applied
+     * @param lastDir direction of the run already reported: 1 up, -1 down, 0 when
+     *                nothing has been reported since the param last settled
+     * @param lastReported the value the last row named, or
+     *                     {@link #NO_PREVIOUS_MOVE} when there has been no row
+     * @param step the parameter's tuning step
+     * @param min the parameter's range floor
+     * @param max the parameter's range ceiling
+     * @return true to write the row, false to leave this step to the debug log
+     * @since 0.9.72+
+     */
+    static boolean shouldReportMove(int current, int target, int lastDir, int lastReported,
+                                    int step, int min, int max) {
+        if (target == current) {return false;}
+        int dir = target > current ? 1 : -1;
+        if (lastDir == 0 || lastReported == NO_PREVIOUS_MOVE || dir != lastDir) {return true;}
+        return Math.abs((long) target - (long) lastReported) >= restatementDistance(step, min, max);
+    }
+
+    /**
      * <p>Job queue pressure score (0.0 = idle, 1.0 = severe).
      * Combines jobLag, readyJobs, and droppedJobs into a single metric.
      * @return the job queue pressure
@@ -3923,6 +3978,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private int _reversalCycles;
+
+        /**
+         * <p>Direction of the run of moves the last {@code Changing ...} row reported:
+         * 1 up, -1 down, 0 when nothing has been reported since the param last
+         * settled. Read by {@link #shouldReportMove(int, int, int, int, int, int, int)}
+         * so the middle of a run is not written to the log once per cycle.
+         *
+         * @since 0.9.72+
+         */
+        private int _reportDir;
+
+        /**
+         * <p>The value the last {@code Changing ...} row named, so a continuing run is
+         * restated once it has moved far enough from that value to say something new.
+         * {@link #NO_PREVIOUS_MOVE} before the first row.
+         *
+         * @since 0.9.72+
+         */
+        private int _lastReported = NO_PREVIOUS_MOVE;
 
         /**
          * <p>How often this parameter is retuned, in ms.
@@ -5838,6 +5912,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _noEffectReported = false;
                 _lastMoveDir = 0;
                 _reversalCycles = 0;
+                _reportDir = 0;
+                _lastReported = NO_PREVIOUS_MOVE;
                 return;
             }
             boolean divergedUp = current > _defaultValue;
@@ -5879,8 +5955,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // Retrying a target that already failed to take effect is not tuning:
             // it emits the same log line every cycle while the value never moves.
             boolean repeatingNoEffect = target == _lastAppliedTarget;
+            // A run of moves in one direction is one report, not one per step -
+            // see shouldReportMove(). The value is applied and persisted either way.
+            boolean report = shouldReportMove(current, target, _reportDir, _lastReported,
+                                              _step, _min, _max);
             String reason = decisionReason();
-            if (_log.shouldInfo() && !repeatingNoEffect) {
+            if (_log.shouldInfo() && report && !repeatingNoEffect) {
                 if (reason != null) {
                     _log.info("Changing " + _name + " from " + current + " to " + target +
                               " (default: " + _defaultValue + ") -> " + reason);
@@ -5888,6 +5968,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     _log.info("Changing " + _name + " from " + current + " to " + target +
                               " (default: " + _defaultValue + ")");
                 }
+            } else if (!report && _log.shouldDebug()) {
+                _log.debug("Walked " + _name + " to " + target +
+                           " -> Continuing the run the last row reported" +
+                           "\n* Last reported: " + _lastReported);
+            }
+            if (report && !repeatingNoEffect) {
+                _reportDir = target > current ? 1 : -1;
+                _lastReported = target;
             }
             applyValue(target);
             persistValue(_ctx, target);
