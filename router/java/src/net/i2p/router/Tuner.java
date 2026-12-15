@@ -3351,21 +3351,37 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * up-steps, 95 log rows, net -136 - and never reached the value the policy had
      * already chosen. {@code udp.peer.maxRTO} walked 3,000 to 67,320 and back
      * across 112 rows the same way.
-     * <p>A recovery move goes all the way to the target. It is the one move the
-     * Tuner has no reason to ration: it is a rollback toward the factory default,
-     * it is already clamped to the parameter's range, and the reversal gate that
-     * slows every other move deliberately does not hold it. What a ramp buys here
-     * is only a slower arrival and a log row per cycle on the way.
+     * <p>Removing the cap entirely traded that walk for a jump. Going straight to
+     * the target is safe when the target <i>is</i> the shipped default - that value
+     * is known good, is what the router runs with no tuning at all, and a rollback
+     * to it is the one move the Tuner has no reason to ration. It is not safe when
+     * the target is whatever this pass's signal happened to derive: on a live router
+     * {@code udp.peer.maxSendWindow} then moved 32,768 to 2,129,920 bytes in one
+     * 15s cycle and back again, a 65x swing in the per-peer UDP send window handed
+     * straight to the transport, and the window crossed 32KB to 16MB repeatedly while
+     * streaming was resending 81% of its bytes.
+     * <p>So a rollback to the default lands in one cycle, and any other target is
+     * approached at a quarter to a half of the running value per cycle - never less
+     * than twice the step, and never more than twice the step unless the running value
+     * is smaller than that. A quarter is enough that the handler ceiling's 250-unit
+     * reclaim still lands in one cycle and a 16MB window crosses its band in minutes,
+     * while no single cycle can move a transport window by more than a factor of three.
      *
      * @param current the value the param holds now
      * @param target the value this cycle's {@code computeTarget()} asked for
      * @param step the parameter's tuning step; less than 1 counts as 1
+     * @param defaultValue the value the parameter ships with, the one target a rollback
+     *                     may reach without a ramp
      * @return how far this cycle moves toward {@code target}; the caller clamps it
      *         to the target so the move never overshoots
      * @since 0.9.72+
      */
-    static int recoveryStep(int current, int target, int step) {
-        return Math.max(Math.max(step, 1) * 2, Math.abs(target - current));
+    static int recoveryStep(int current, int target, int step, int defaultValue) {
+        int distance = Math.abs(target - current);
+        if (target == defaultValue) {return distance;}
+        long running = Math.max(current, 1);
+        long ramp = Math.max(Math.min(2L * Math.max(step, 1), 2L * running), running / 4L);
+        return (int) Math.min((long) distance, ramp);
     }
 
     /**
@@ -6010,9 +6026,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                        (divergedDown && target > current);
             boolean recovery = statMovedAgainst && Math.abs(target - current) > _step;
             if (recovery) {
-                // accelerate rollback, bounded by the distance rather than by the
-                // parameter's step - see recoveryStep()
-                int fastStep = recoveryStep(current, target, _step);
+                // accelerate rollback, bounded by the distance and by a ramp unless
+                // the target is the shipped default - see recoveryStep()
+                int fastStep = recoveryStep(current, target, _step, _defaultValue);
                 if (target < current)
                     target = Math.max(target, current - fastStep);
                 else
