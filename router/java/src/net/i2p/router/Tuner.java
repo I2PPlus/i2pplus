@@ -3125,6 +3125,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final double LATE_ANSWER_SHARE_MIN = 0.05d;
 
     /**
+     * <p>May the timeout-rate ramps raise the build reply budget at all?
+     * <p>A timeout rate on its own is not evidence that a longer deadline would have
+     * produced a tunnel. It says builds are being given up on; only
+     * {@code tunnel.buildClientLate} says any of them were answered afterwards, which
+     * is the one thing a longer deadline buys. Where that tail is measured and thin,
+     * the ramp is spending slot-time on builds the fabric was never going to answer.
+     * <p>Measured live on 2026-12-15: the timeout rate sat at 33% for a whole window,
+     * and the budget walked 5,000 -&gt; 7,000 -&gt; 6,000 -&gt; 5,000 ms inside fifteen
+     * minutes while {@code tunnel.buildClientLate} recorded no events at all and the
+     * "open session, no answer" tally spread 200 credits across 195 peers - the fabric
+     * not answering, not a deadline cutting answers off. The ramp raised the budget on
+     * the timeout rate, the measured-floor decrease pulled it back, and the pair
+     * rewrote the parameter every cycle without ever changing the outcome.
+     * <p>No share data allows the ramp: a window with no expirations recorded in it has
+     * measured nothing, and a param that froze on an empty stat could never be raised
+     * by the timeout-rate signal at all. The gate is a feedback loop, like the floor
+     * term it shares its threshold with - a deadline that really is too short starts
+     * answering late, the share rises over the threshold, and the ramp returns on its
+     * own.
+     *
+     * @param lateAnswerShare the share of expired builds answered afterwards, from
+     *                        {@link #lateAnswerShare(long, long)}, NaN for no data
+     * @return true when the timeout-rate ramps are allowed to raise the budget
+     * @since 0.9.72+
+     */
+    static boolean timeoutRateRampJustified(double lateAnswerShare) {
+        return Double.isNaN(lateAnswerShare) || lateAnswerShare >= LATE_ANSWER_SHARE_MIN;
+    }
+
+    /**
      * <p>Is the tunnel build success rate good enough for a param to act on it?
      * <p>No data counts as healthy rather than failing: a param that stopped
      * growing whenever the stats were empty would sit wherever startup left it,
@@ -14634,21 +14664,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     return current;
             }
 
-            // High timeout rate (>30%): aggressive increase — peers need more time
-            if (observed > 30)
+            // High timeout rate (>30%): aggressive increase — peers need more time.
+            // Gated on the late tail: with no answers arriving after the deadline, the
+            // extra time buys nothing and this branch fights the measured-floor decrease
+            // for the parameter - see timeoutRateRampJustified().
+            if (observed > 30 && timeoutRateRampJustified(lateShare))
                 return Math.min(_max, current + _step * 2);
 
             // Moderate timeout rate (15-30%) + low success or builds backed up: increase.
             // Gated on the floor: at the floor the decrease branch above undoes this
             // raise on the next pass, and the two walk the budget across the boundary
             // every cycle - see rampLeavesMeasuredFloor().
-            if (observed > 15 && !rampLeavesMeasuredFloor(current, floor, _step) &&
+            if (observed > 15 && timeoutRateRampJustified(lateShare) &&
+                !rampLeavesMeasuredFloor(current, floor, _step) &&
                 (buildsBackedUp ||
                 buildsWeak(buildSuccess)))
                 return Math.min(_max, current + _step);
 
             // Tunnel tests slow + timeout rate elevated: network latency is high
-            if (tunnelSlow && observed > 10 && !rampLeavesMeasuredFloor(current, floor, _step))
+            if (tunnelSlow && observed > 10 && timeoutRateRampJustified(lateShare) &&
+                !rampLeavesMeasuredFloor(current, floor, _step))
                 return Math.min(_max, current + _step);
 
             // Storm cleared (concurrentBuilds < 5) + low timeout rate + no backlog = decrease aggressively
