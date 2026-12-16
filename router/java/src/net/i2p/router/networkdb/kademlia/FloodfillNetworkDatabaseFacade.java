@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.crypto.SigType;
+import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Destination;
 import net.i2p.stat.RateConstants;
@@ -1456,7 +1457,15 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             FloodSearchJob existing = _activeFloodQueries.putIfAbsent(peer, searchJob);
             if (existing != null) return;
             if (_log.shouldDebug()) {
-                _log.debug("Probing stale peer [" + peer.toShortBase64() + "]");
+                // The age is the finding: "stale" alone never said how stale, and the
+                // row named no action either. Collapsed per peer - 2,852 rows in 64
+                // minutes at DEBUG, the same handful of peers the refresh sweep keeps
+                // coming back to.
+                _log.debugThrottled("probe-stale " + peer.toShortBase64(),
+                                    "Probing a stale peer [" + peer.toShortBase64() +
+                                    "] -> RouterInfo published " +
+                                    DataHelper.formatDuration(_context.clock().now() - ri.getPublished()) +
+                                    " ago");
             }
             _context.jobQueue().addJob(searchJob);
         }
