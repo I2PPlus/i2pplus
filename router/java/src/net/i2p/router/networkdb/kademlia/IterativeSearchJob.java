@@ -756,9 +756,13 @@ public class IterativeSearchJob extends FloodSearchJob {
         // landed the RI locally after the caller's own local check missed it.
         RouterInfo local = getContext().netDb().lookupRouterInfoLocally(_key);
         if (local != null) {
-            if (_log.shouldInfo()) {
-                _log.info("Search for " + entryKind(_isLease) + " " + keyTag() +
-                          " resolved locally -> Running the find jobs, no query sent");
+            if (_log.shouldDebug()) {
+                // DEBUG and collapsed per key: 1,289 rows in 53 minutes at INFO. The entry
+                // arrived while this search sat in the job queue, so no query went out -
+                // a search that cost nothing is not a finding.
+                _log.debugThrottled("search-local " + entryKind(_isLease) + ' ' + _key.toShortBase64(),
+                                    "Search for " + entryKind(_isLease) + " " + keyTag() +
+                                    " resolved locally -> Running the find jobs, no query sent");
             }
             success();
             return;
@@ -830,10 +834,16 @@ public class IterativeSearchJob extends FloodSearchJob {
         ReplyJob onReply = new FloodOnlyLookupMatchJob(getContext(), this);
         Job onTimeout = new FloodOnlyLookupTimeoutJob(getContext(), this);
         _out = getContext().messageRegistry().registerPending(replySelector, onReply, onTimeout);
-        if (_log.shouldInfo())
-            _log.info(searchStartLine(entryKind(_isLease), keyTag(), routingKeyFingerprint(_rkey), _timeoutMs,
-                                      _facade.toString()) +
-                      PeerLogFormatter.peerList(_toTry, "Querying", _toTry.size(), MAX_LOGGED_PEERS));
+        if (_log.shouldDebug()) {
+            // DEBUG, and collapsed per key. At INFO this was 17,709 rows in 53 minutes,
+            // 8.7% of the log - one per search pass, on a router that answers a search
+            // every few hundred milliseconds. What a reader wants at INFO is how a search
+            // ended, and that is on its own row; this one only says a pass started.
+            _log.debugThrottled("search-start " + entryKind(_isLease) + ' ' + _key.toShortBase64(),
+                                searchStartLine(entryKind(_isLease), keyTag(), routingKeyFingerprint(_rkey),
+                                                _timeoutMs, _facade.toString()) +
+                                PeerLogFormatter.peerList(_toTry, "Querying", _toTry.size(), MAX_LOGGED_PEERS));
+        }
         retry();
     }
 
@@ -906,8 +916,14 @@ public class IterativeSearchJob extends FloodSearchJob {
                         boolean ipClose = fingerprintClaimed();
                         if (shouldSkipPeer(recentlyQueried, overloaded, ipClose, _toTry.size())) {
                             // Only skip when alternatives remain - a starved search must still make progress
-                            if (ipClose && _log.shouldInfo()) {
-                                _log.info("Skipping query: Router [" +  h.toShortBase64() + "] is too close to others");
+                            if (ipClose && _log.shouldDebug()) {
+                                // DEBUG and collapsed per router: 6,471 rows in 53 minutes
+                                // at INFO. The decision is routine - we already have enough
+                                // routers at that address group - and it repeats for every
+                                // search that touches the same cluster.
+                                _log.debugThrottled("search-close " + h.toShortBase64(),
+                                                    "Skipping a query to [" + h.toShortBase64() +
+                                                    "] -> Too close to the peers already in the search");
                             }
                             _skippedPeers.add(h);
                             // go around again
@@ -941,8 +957,11 @@ public class IterativeSearchJob extends FloodSearchJob {
             // 2x the search limit is far more than beta.
             addClosest(_toTry, _facade.getAllRouters(), _rkey, getContext().routerHash(), _key,
                        2 * _totalSearchLimit);
-            if (_log.shouldInfo()) {
-                _log.info(widenedLine(entryKind(_isLease), keyTag(), _toTry.size()));
+            if (_log.shouldDebug()) {
+                // DEBUG and collapsed per key: 4,390 rows in 53 minutes at INFO, one per
+                // search that ran out of floodfills and fell back to beta peers.
+                _log.debugThrottled("search-widened " + entryKind(_isLease) + ' ' + _key.toShortBase64(),
+                                    widenedLine(entryKind(_isLease), keyTag(), _toTry.size()));
             }
         }
     }
@@ -1615,17 +1634,15 @@ public class IterativeSearchJob extends FloodSearchJob {
             if (_failedPeers.contains(peer) || _unheardFrom.contains(peer) || _skippedPeers.contains(peer)) {return;} // already tried or skipped
             if (!_toTry.add(peer)) {return;} // already in the list
         }
-        if (ri != null) {
-            // 45,340 of the 46,611 lines this site wrote said "already known" -
-            // a peer we already had, added to the list to try. The interesting
-            // case is the one that follows, a Floodfill we did not have.
-            if (_log.shouldDebug()) {
-                _log.debug("Router [" + peer.toShortBase64() + "] in a DbSearchReplyMsg" +
-                           " -> Already known, added to the peers to try");
-            }
-        } else if (_log.shouldInfo()) {
-            _log.info("Router [" + peer.toShortBase64() + "] in a DbSearchReplyMsg" +
-                      " -> New to us, added to the peers to try");
+        if (_log.shouldDebug()) {
+            // One row either way, collapsed per router and outcome. The "already known"
+            // case was 45,340 of the 46,611 lines this site wrote, and the "new to us"
+            // case beside it is no finding either: 2,525 rows in 53 minutes, on a router
+            // that relearns the same handful of floodfills from every search reply.
+            _log.debugThrottled("search-peer " + peer.toShortBase64() + (ri != null ? " known" : " new"),
+                                "Router [" + peer.toShortBase64() + "] in a DbSearchReplyMsg -> " +
+                                (ri != null ? "Already known, added to the peers to try"
+                                            : "New to us, added to the peers to try"));
         }
         retry();
     }
@@ -1961,11 +1978,15 @@ public class IterativeSearchJob extends FloodSearchJob {
             }
         }
         long time = System.currentTimeMillis() - _created;
-        if (_log.shouldInfo()) {
-            _log.info("Search for " + entryKind(_isLease) +
-                      " " + keyTag() + " succeeded -> Running the find jobs" +
-                      "\n* Peers queried: " + tries +
-                      " * Elapsed: " + DataHelper.formatDuration(time));
+        if (_log.shouldDebug()) {
+            // DEBUG and collapsed per key: 14,982 rows in 53 minutes at INFO, 7.4% of the
+            // log, and two physical lines each. A search succeeding is the ordinary end of
+            // an ordinary search; the failures and the timeouts stay at INFO.
+            _log.debugThrottled("search-ok " + entryKind(_isLease) + ' ' + _key.toShortBase64(),
+                                "Search for " + entryKind(_isLease) +
+                                " " + keyTag() + " succeeded -> Running the find jobs" +
+                                "\n* Peers queried: " + tries +
+                                " * Elapsed: " + DataHelper.formatDuration(time));
         }
         getContext().statManager().addRateData("netDb.successTime", time);
         getContext().statManager().addRateData("netDb.successRetries", (long) tries - 1);
