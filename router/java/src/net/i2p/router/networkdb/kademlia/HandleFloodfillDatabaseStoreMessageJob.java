@@ -666,7 +666,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 Runnable floodTask = () -> {
                     long floodBegin = System.currentTimeMillis();
                     try {
-                        _facade.flood(entry);
+                        // Skip the peer we got this from - it holds the entry already.
+                        _facade.flood(entry, senderHash());
                         long floodEnd = System.currentTimeMillis();
                         getContext().statManager().addRateData("netDb.storeFloodNew", floodEnd-floodBegin, 60L * 1000);
                     } finally {

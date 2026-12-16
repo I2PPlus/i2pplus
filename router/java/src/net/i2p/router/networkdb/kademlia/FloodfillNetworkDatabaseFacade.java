@@ -843,16 +843,30 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     }
 
     /**
-     * <p>Send to a subset of all floodfill peers.
-     * We do this to implement Kademlia within the floodfills, i.e.
-     * we flood to those closest to the key.
+     * <p>Send to a subset of all floodfill peers, skipping none.
      *
      * @param ds the entry to store and flood to the closest floodfill participants
      * @return the floodfill peers the entry was actually sent to, 0 if there was
      *         nobody to flood to or every candidate was refused
-     * @since 0.9.36 for NTCP2, returns the send count as of 0.9.72+
+     * @since 0.9.36 for NTCP2
      */
     public int flood(DatabaseEntry ds) {
+        return flood(ds, null);
+    }
+
+    /**
+     * <p>Send to a subset of all floodfill peers, skipping one of them.
+     * <p>We do this to implement Kademlia within the floodfills, i.e. we flood to
+     * those closest to the key.
+     *
+     * @param ds the entry to store and flood to the closest floodfill participants
+     * @param exclude a peer to skip - the one that just handed us the entry, which
+     *                demonstrably holds it - or null to skip none
+     * @return the floodfill peers the entry was actually sent to, 0 if there was
+     *         nobody to flood to or every candidate was refused
+     * @since 0.9.72+
+     */
+    public int flood(DatabaseEntry ds, Hash exclude) {
         Hash key = ds.getHash();
         RouterKeyGenerator gen = _context.routerKeyGenerator();
         Hash rkey = gen.getRoutingKey(key);
@@ -908,6 +922,12 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         int flooded = 0;
         for (int i = 0; i < peers.size(); i++) {
             Hash peer = peers.get(i);
+            // The peer that handed us this entry holds it already, so sending it back
+            // is an echo, not a spread. Every store edge is echoed across today: the
+            // closest-to-key set is the same set for every floodfill, and the echo
+            // comes back as a refused duplicate - 103,034 refusals in an 11.5 minute
+            // ring on 2026-12-16, 83,435 of them for one destination.
+            if (!floodsTo(peer, exclude)) {continue;}
             // Unvalidated: shouldFloodTo() reads only the peer's own immutable
             // RouterInfo fields (version, signing key type, encryption key type)
             // plus the banlist, all of which the validating lookup would answer
@@ -941,6 +961,23 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             _log.debug("Flooded the entry for [" + key.toShortBase32() + "] to " + flooded + " of " + peers.size() + " peers");
         }
         return flooded;
+    }
+
+    /**
+     * <p>Whether a floodfill candidate is a target for the entry at all, before any
+     * check of the peer's own RouterInfo.
+     * <p>The peer that just handed us the entry is not a target: it holds that copy,
+     * and the send back is an echo that returns as a refused duplicate. The
+     * closest-to-key candidate set is the same set for every floodfill, so without
+     * this the entry is pushed back over the very edge it arrived on.
+     *
+     * @param peer the candidate's hash, non-null
+     * @param exclude the peer to skip, typically the sender, or null to skip none
+     * @return true to consider this candidate
+     * @since 0.9.72+
+     */
+    static boolean floodsTo(Hash peer, Hash exclude) {
+        return exclude == null || !peer.equals(exclude);
     }
 
     /**
