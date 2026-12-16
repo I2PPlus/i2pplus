@@ -494,6 +494,17 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     static final String STAT_LEASESET_DROPPED = "netDb.leaseSetDropped";
 
     /**
+     * <p>Counts stores whose LeaseSet belongs to a different destination than the
+     * key it arrived under - a sender that paired the two wrong, which we refuse
+     * and do not re-flood. It is the only trace of that class that does not need
+     * the floodfill store job at DEBUG: one key carried another destination's
+     * LeaseSet 8,582 times in 14 minutes of a live router on 2026-12-16.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_STORE_KEY_MISMATCH = "netDb.storeKeyMismatch";
+
+    /**
      * <p>Initializes the Kademlia-based network database facade.
      *
      * @param context the router context
@@ -572,6 +583,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         context.statManager().createRateStat(STAT_LEASESET_DROPPED,
             "LeaseSets dropped when their leases expired or a lookup failed",
             "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.fail()
+        // The stores a sender wrote under the wrong key: refused, not re-flooded,
+        // and invisible unless something adds them up. See implicatesKey().
+        context.statManager().createRateStat(STAT_STORE_KEY_MISMATCH,
+            "Stores whose LeaseSet belongs to another destination than the key",
+            "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
         context.statManager().createRateStat("netDb.storeNoTunnel", "Store attempts that found no tunnel to send on", "NetworkDatabase", RATES); // StoreJob
         context.statManager().createRateStat("netDb.storeFailedPeers", "Peers each NetDb must be sent to before failing completely", "NetworkDatabase", RATES);
         context.statManager().createRateStat("netDb.storeLeaseSetSent", "Sent LeaseSet store messages", "NetworkDatabase", RATES);
@@ -2583,6 +2599,14 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     }
 
     /**
+     * <p>Start of the reason {@link #validateKeyMatch(Hash, LeaseSet)} gives when
+     * the payload is a well-formed LeaseSet that belongs to another destination.
+     * The store path reads this prefix to decide whether a refusal says anything
+     * about the key it was written under - see {@link #implicatesKey(String)}.
+     */
+    static final String KEY_MISMATCH_PREFIX = "Key does not match the LeaseSet destination [";
+
+    /**
      * <p>Check that the key matches the LeaseSet hash.
      * <p>
      * The validators return the reason and log nothing: the caller of
@@ -2615,8 +2639,27 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         // describe bytes that were rewritten after it was made - and the caller
         // prints the key beside this, so two renderings from different moments
         // read as one destination that is not itself.
-        return "Key does not match the LeaseSet destination ["
-               + liveShortBase32(lsHash) + "]";
+        return KEY_MISMATCH_PREFIX + liveShortBase32(lsHash) + ']';
+    }
+
+    /**
+     * <p>Does this store refusal say the key has no usable entry, as opposed to
+     * saying the sender paired a key and an entry that do not belong together?
+     * <p>A key mismatch is the sender's error and says nothing about the key: the
+     * entry we hold under it is untouched, and the payload is a valid LeaseSet
+     * for a destination that has its own key. Holding such a key rejected charges
+     * a definitive lookup failure to an innocent destination and stops us
+     * re-probing it for {@link #STORE_REJECT_MS}. Measured live on 2026-12-16, one
+     * key carried another destination's LeaseSet 8,582 times in 14 minutes, and
+     * every copy fed that key's negative-cache streak.
+     *
+     * @param err the reason from {@link #validate(Hash, LeaseSet)}
+     * @return true when the refusal is about this key and its entry, so the key
+     *         should be held rejected and counted as a lookup failure
+     * @since 0.9.72+
+     */
+    static boolean implicatesKey(String err) {
+        return err != null && !err.startsWith(KEY_MISMATCH_PREFIX);
     }
 
     /**
@@ -2783,7 +2826,15 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             // 1,639 re-fetches of one destination in 133 minutes of one live
             // router. Hold the key rejected for a bounded window and count one
             // definitive lookup failure against it.
-            rejectStore(key, now);
+            if (implicatesKey(err)) {
+                rejectStore(key, now);
+            } else {
+                // The payload belongs to another destination, so the key is not
+                // the suspect part of this store and its lookup record stays
+                // clean. Count it instead: the condition belongs to the sender,
+                // and it is only visible at all if something adds it up.
+                _context.statManager().addRateData(STAT_STORE_KEY_MISMATCH, 1);
+            }
             if (_log.shouldWarn()) {
                 // The reason is the fact, and it was only in the exception. The
                 // dates are relative to now, because the log line's own timestamp
