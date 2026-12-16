@@ -631,50 +631,42 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
             if (invalidMessage == null || dontBlamePeer) {
                 getContext().profileManager().dbStoreReceived(_fromHash, wasNew);
                 getContext().statManager().addRateData("netDb.storeHandled", ackEnd-recvEnd);
-            } else {
-                if (invalidMessage.contains("published over")) {
-                    if (_log.shouldDebug()) {
-                        _log.debug("Stale RouterInfo from [" +
-                                   _fromHash.toShortBase64() + "] -> " +
-                                   KademliaNetworkDatabaseFacade
-                                   .stripStoreWrapper(invalidMessage));
-                    }
-                } else {
-                    // The data was unusable and it was his fault: count it against
-                    // the peer's bad-reply rate, the counter a bad lookup reply
-                    // already feeds, so a peer that keeps serving us entries that
-                    // do not belong under their key stops being used for db work.
-                    getContext().profileManager().dbStoreInvalid(_fromHash);
-                    if (_log.shouldDebug()) {
-                        // The key is named because it is the half the reason does
-                        // not carry: the row says the LeaseSet belongs to [x],
-                        // while the fact worth having is which key it was written
-                        // under. Collapsed per key and payload pair - the pairing
-                        // belongs to the sender, and every floodfill closest to
-                        // the key forwards the same broken copy.
-                        _log.debugThrottled(invalidStoreRowKey(key, entry),
-                                            "Invalid store for [" +
-                                            storeKeyLabel(key, entry) + "] from [" +
-                                            _fromHash.toShortBase64() + "] -> " +
-                                            KademliaNetworkDatabaseFacade
-                                            .stripStoreWrapper(invalidMessage));
-                    }
-                }
-            }
-        } else if (invalidMessage != null && !dontBlamePeer) {
-            if (_log.shouldDebug()) {
-                if (invalidMessage.contains("published over")) {
-                    _log.debug("Stale RouterInfo from [unknown] -> " +
-                              KademliaNetworkDatabaseFacade
-                              .stripStoreWrapper(invalidMessage));
-                } else {
+            } else if (!invalidMessage.contains("published over")) {
+                // A RouterInfo older than the one we hold is left out of this branch on
+                // purpose: the facade already refused it and wrote the one row for that
+                // refusal, naming the sender and the deciding date, and this delivery is
+                // the same event - 4,630 second rows in 64 minutes. It also does not
+                // count against the peer.
+                //
+                // The data was unusable and it was his fault: count it against
+                // the peer's bad-reply rate, the counter a bad lookup reply
+                // already feeds, so a peer that keeps serving us entries that
+                // do not belong under their key stops being used for db work.
+                getContext().profileManager().dbStoreInvalid(_fromHash);
+                if (_log.shouldDebug()) {
+                    // The key is named because it is the half the reason does
+                    // not carry: the row says the LeaseSet belongs to [x],
+                    // while the fact worth having is which key it was written
+                    // under. Collapsed per key and payload pair - the pairing
+                    // belongs to the sender, and every floodfill closest to
+                    // the key forwards the same broken copy.
                     _log.debugThrottled(invalidStoreRowKey(key, entry),
                                         "Invalid store for [" +
-                                        storeKeyLabel(key, entry) + "] from [unknown] -> " +
+                                        storeKeyLabel(key, entry) + "] from [" +
+                                        _fromHash.toShortBase64() + "] -> " +
                                         KademliaNetworkDatabaseFacade
                                         .stripStoreWrapper(invalidMessage));
                 }
             }
+        } else if (invalidMessage != null && !dontBlamePeer && !invalidMessage.contains("published over")) {
+            // Delivered with no sender to blame - a store relayed to us over a path
+            // that does not name one. The stale case is left to the facade's row.
+            _log.debugThrottled(invalidStoreRowKey(key, entry),
+                                "Invalid store for [" +
+                                storeKeyLabel(key, entry) + "] -> " +
+                                KademliaNetworkDatabaseFacade
+                                .stripStoreWrapper(invalidMessage) +
+                                " * No sender to blame");
         }
 
         // flood it

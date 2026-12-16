@@ -209,6 +209,13 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      */
     static final long LOCAL_LEASESET_REFRESH_INTERVAL = 150*1000L;  // 2.5 minutes
 
+    /**
+     * <p>How many destinations the client LeaseSet refresh pass names on its one row.
+     * A pass that drops a dozen tracked destinations still fits on a second line; the
+     * row counts the rest rather than naming them all.
+     */
+    private static final int MAX_LOGGED_DROPPED = 6;
+
     /** <p>Singleton job to refresh client LeaseSets - only one instance exists. */
     private volatile RefreshClientLeaseSetsJob _refreshClientLeaseSetsJob; // NOSONAR S1450: created and queued in startup()
 
@@ -5343,6 +5350,9 @@ return false;
         Iterator<Map.Entry<Hash, Long>> iter = _clientLeaseSetAccessTime.entrySet().iterator();
         int processed = 0;
         int removed = 0;
+        // Named on the one row the pass writes, below, instead of one row each: this
+        // loop dropped 3,185 destinations in 64 minutes, one DEBUG line per drop.
+        List<String> dropped = new ArrayList<>(4);
         while (iter.hasNext()) {
             Map.Entry<Hash, Long> entry = iter.next();
             Hash key = entry.getKey();
@@ -5350,6 +5360,7 @@ return false;
             if (lastAccess == null) {
                 iter.remove();
                 removed++;
+                if (dropped.size() < MAX_LOGGED_DROPPED) {dropped.add(logName(ns, key));}
                 continue;
             }
 
@@ -5358,9 +5369,7 @@ return false;
             if (_context.clientManager().isLocal(key)) {
                 iter.remove();
                 removed++;
-                if (_log.shouldDebug()) {
-                    _log.debug("Skipping refresh - we publish this LeaseSet: " + logName(ns, key));
-                }
+                if (dropped.size() < MAX_LOGGED_DROPPED) {dropped.add(logName(ns, key));}
                 continue;
             }
 
@@ -5372,9 +5381,7 @@ return false;
             if (lastAccess < inactiveThreshold) {
                 iter.remove();
                 removed++;
-                if (_log.shouldDebug()) {
-                    _log.debug("Removing stale client LeaseSet: " + logName(ns, key));
-                }
+                if (dropped.size() < MAX_LOGGED_DROPPED) {dropped.add(logName(ns, key));}
             } else {
                 // Refresh every cycle while tracked — the server may have
                 // published new tunnel endpoints.  Do not gate on access
@@ -5383,9 +5390,6 @@ return false;
                 // entry alive, so one-shot destinations drop out after the
                 // inactive window instead of being refreshed forever.
                 lookupLeaseSetRemotely(key, _dbid);
-                if (_log.shouldDebug()) {
-                    _log.debug("Refreshing client LeaseSet: " + logName(ns, key));
-                }
                 processed++;
             }
         }
@@ -5393,12 +5397,32 @@ return false;
         // add up to: a tracked destination is refreshed every cycle, so one
         // row each is tens of rows an hour saying nothing new. The pass itself
         // runs every 12s, which wrote 443 rows in 92 minutes - the throttle
-        // keeps one a minute.
+        // keeps one a minute. The destinations dropped out of tracking are
+        // named here, on the row that already counts them.
         if (_log.shouldInfo() && (removed > 0 || processed > 0)) {
             _log.infoThrottled("lease-set-refresh",
                                "Client LeaseSet refresh -> Refreshed " + processed +
-                               " * Removed " + removed + " * Tracked " + _clientLeaseSetAccessTime.size());
+                               " * Removed " + removed + " * Tracked " + _clientLeaseSetAccessTime.size() +
+                               droppedNames(dropped, removed));
         }
+    }
+
+    /**
+     * <p>The destinations dropped out of the client LeaseSet refresh loop, for the
+     * one row the pass writes.
+     *
+     * @param dropped the names collected during the pass, at most six of them
+     * @param removed how many were dropped in total, so the row can say how many it
+     *                left out
+     * @return a continuation line naming them, or an empty string when none were dropped
+     * @since 0.9.72+
+     */
+    static String droppedNames(List<String> dropped, int removed) {
+        if (dropped.isEmpty()) {return "";}
+        StringBuilder buf = new StringBuilder("\n* Dropped ").append(String.join(" ", dropped));
+        int left = removed - dropped.size();
+        if (left > 0) {buf.append(" + ").append(left).append(" more");}
+        return buf.toString();
     }
 
     /** <p>Evict oldest tracked entries to cap map size. */
