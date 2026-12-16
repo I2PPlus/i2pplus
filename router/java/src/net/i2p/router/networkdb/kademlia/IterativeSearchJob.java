@@ -1789,6 +1789,10 @@ public class IterativeSearchJob extends FloodSearchJob {
             // a failure that never reached the network opens no run.
             if (_isLease) {_facade.noteLeaseSetSearchFailed(_key);}
         }
+        // A failed search reopens the key whatever the negative cache decides: the
+        // entry we hold is no longer the network's latest answer, so the next send
+        // asks again rather than waiting out the window of an older fetch.
+        if (_isLease) {_facade.forgetLeaseSetFetched(_key);}
         getContext().messageRegistry().unregisterPending(_out);
         // Blame the unheard-from (others already blamed in failed() above)
         for (Hash h : unheard) {getContext().profileManager().dbLookupFailed(h);}
@@ -1963,6 +1967,9 @@ public class IterativeSearchJob extends FloodSearchJob {
         }
         getContext().statManager().addRateData("netDb.successTime", time);
         getContext().statManager().addRateData("netDb.successRetries", (long) tries - 1);
+        // The entry is in the store now, so the network's answer for this key is
+        // known as of this moment - see KademliaNetworkDatabaseFacade#searchIsRedundant.
+        if (_isLease) {_facade.noteLeaseSetFetched(_key);}
         for (Job j : _onFind) {getContext().jobQueue().addJob(j);}
         _onFind.clear();
     }

@@ -317,6 +317,41 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      */
     static final long SEARCH_RECOVERY_MIN_RUN_MS = 2 * 60 * 1000L;
 
+    /**
+     * <p>Epoch ms of the last search that reached the network under this key and
+     * brought an entry back, keyed by that key.
+     * <p>An entry we fetched seconds ago is what the network holds now - leases run
+     * for minutes - so a second search for the same key inside the search's own
+     * window returns the same bytes at the cost of another fanout. Measured live on
+     * one client's own destination: 243 searches in 85 minutes, 217 of them
+     * successful, 3,587 queries sent, in bursts of nine searches inside ten seconds,
+     * because the copy each search brought back held no live lease and the next send
+     * therefore read the key as missing. Swept when full, like
+     * {@link #_searchFailingSince}.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, Long> _lsFetchedAt = new ConcurrentHashMap<>(64);
+
+    /** <p>Cap on {@link #_lsFetchedAt}; the map is swept when it is reached. */
+    static final int LS_FETCHED_TRACK_MAX = 512;
+
+    /** <p>A fetch stamp older than this is dropped untracked, in ms. */
+    static final long LS_FETCHED_TRACK_MS = 10 * 60 * 1000L;
+
+    /**
+     * <p>How long one successful fetch of a key answers for it: the shortest gap
+     * allowed between two searches for the same key, in ms.
+     * <p>Set to the LeaseSet search's own deadline: 15s on the measured router, the
+     * Tuner's netdb.maxSearchTime. The gate therefore never delays a re-fetch the
+     * search path would have started itself, and one fetch per window per key is the
+     * same cadence the background refresh already keeps. Leases run for minutes, so
+     * nothing the network can answer about a key changes inside the window.
+     *
+     * @since 0.9.72+
+     */
+    static final long RECENT_FETCH_WINDOW_MS = 15 * 1000L;
+
     /** <p>Cached set of blocked countries - lazily initialized. */
     private volatile Set<String> _blockedCountries;
 
@@ -1153,7 +1188,23 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             return LOOKUP_FAILED_LOCAL_NOT_STORED;
         }
         if (peekNegativeCached(key)) {return LOOKUP_FAILED_NEGATIVE_CACHE;}
+        if (redundantLeaseSetSearch(key)) {return LOOKUP_FAILED_RECENTLY_FETCHED;}
         return LOOKUP_SEARCH_STARTED;
+    }
+
+    /**
+     * <p>Whether a LeaseSet search under this key would repeat a fetch that finished
+     * inside {@link #RECENT_FETCH_WINDOW_MS} and brought back an entry with no live
+     * lease. Read by the gate that refuses the search and by the wording that
+     * explains the refusal, so the two cannot disagree about which gate fired.
+     *
+     * @param key the key the search would run under
+     * @return true to skip the search
+     * @since 0.9.72+
+     */
+    boolean redundantLeaseSetSearch(Hash key) {
+        return searchIsRedundant(_lsFetchedAt.get(key), heldLeaseSetHasNoLiveLease(key),
+                                 _context.clock().now(), RECENT_FETCH_WINDOW_MS);
     }
 
     /**
@@ -4417,6 +4468,96 @@ return false;
             if (runs.size() >= SEARCH_FAIL_TRACK_MAX) {return;}
         }
         runs.put(key, Long.valueOf(now));
+    }
+
+    /**
+     * <p>Record that a search under this key reached the network and brought an entry
+     * back, so the next search for the same key inside the search's own window is
+     * recognised as the repeat it is - see {@link #searchIsRedundant}.
+     * <p>The map is bounded: when it is full, stamps older than
+     * {@link #LS_FETCHED_TRACK_MS} are dropped first, and if it is still full the new
+     * fetch is not tracked at all rather than evicting one whose window is running.
+     *
+     * @param key the key the entry was fetched under
+     * @since 0.9.72+
+     */
+    void noteLeaseSetFetched(Hash key) {
+        long now = _context.clock().now();
+        if (_lsFetchedAt.size() >= LS_FETCHED_TRACK_MAX) {
+            _lsFetchedAt.entrySet().removeIf(e -> e.getValue().longValue() < now - LS_FETCHED_TRACK_MS);
+            if (_lsFetchedAt.size() >= LS_FETCHED_TRACK_MAX) {return;}
+        }
+        _lsFetchedAt.put(key, Long.valueOf(now));
+    }
+
+    /**
+     * <p>Drop the fetch stamp for a key whose search just failed, so a destination
+     * that becomes unreachable is probed again on the next send instead of being held
+     * off by the window of a fetch that succeeded before the outage.
+     *
+     * @param key the key whose search failed
+     * @since 0.9.72+
+     */
+    void forgetLeaseSetFetched(Hash key) {_lsFetchedAt.remove(key);}
+
+    /**
+     * <p>Pure decision: would a search under this key repeat work that finished
+     * moments ago?
+     * <p>True only when an entry fetched inside {@code windowMs} is held under the
+     * key and that entry has no live lease in it. A held entry with a live lease is
+     * never re-searched at all - the local lookup answers it - and a key with nothing
+     * held is searched whatever the stamp, so a destination that republished while we
+     * were not looking is fetched on the next send.
+     *
+     * @param fetchedAt when the last successful fetch under this key finished, or null
+     *                  if none did
+     * @param heldWithoutLiveLease true when the store holds an entry under the key and
+     *                             none of its leases is live
+     * @param now the current time, in ms since the epoch
+     * @param windowMs the search's own timeout, the longest gap allowed between two
+     *                 fetches of one key
+     * @return true to skip the search and run the failure callback
+     * @since 0.9.72+
+     */
+    static boolean searchIsRedundant(Long fetchedAt, boolean heldWithoutLiveLease, long now, long windowMs) {
+        return fetchedAt != null && heldWithoutLiveLease && windowMs > 0 &&
+               now - fetchedAt.longValue() < windowMs;
+    }
+
+    /**
+     * <p>Whether the store holds an entry under {@code key} whose leases are all dead
+     * - the second half of {@link #searchIsRedundant}, and the half that keeps a
+     * refresh of a still-live LeaseSet running: an entry that is current is never
+     * held off by the window, only one that cannot carry a message.
+     * <p>Reads the store without the currency filter {@link #getLocalLeaseSet} applies,
+     * and falls back to the main NetDb for a destination this router hosts, as
+     * {@link #lookupLeaseSetLocally} does.
+     *
+     * @param key the key being searched for
+     * @return true when an entry is held under the key and none of its leases is live
+     * @since 0.9.72+
+     */
+    boolean heldLeaseSetHasNoLiveLease(Hash key) {
+        LeaseSet ls = storedLeaseSet(key);
+        if (ls == null && shouldFallbackLocalLookupToMain(isClientDb(), isLocalDestination(key), false)) {
+            KademliaNetworkDatabaseFacade main = getMainFacade();
+            if (main != null && main != this) {ls = main.storedLeaseSet(key);}
+        }
+        return ls != null && !ls.isCurrent(Router.LEASE_FUDGE_FACTOR);
+    }
+
+    /**
+     * <p>The LeaseSet held under {@code key} in this database, whether or not its
+     * leases are live, or null if no LeaseSet is held.
+     *
+     * @param key the key to read
+     * @return the stored LeaseSet, or null
+     */
+    private LeaseSet storedLeaseSet(Hash key) {
+        if (key == null || _ds == null) {return null;}
+        DatabaseEntry rv = _ds.get(key);
+        if (rv == null || !rv.isLeaseSet()) {return null;}
+        return (LeaseSet) rv;
     }
 
     /**

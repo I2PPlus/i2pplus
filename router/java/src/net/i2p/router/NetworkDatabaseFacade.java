@@ -107,6 +107,17 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_FAILED_STORE_REJECTED = 4;
 
     /**
+     * <p>Return value when a search under this key fetched an entry moments ago and
+     * what it brought back has no live lease in it, so asking the network again
+     * inside the search's own window would return the same entry. The entry is kept
+     * in the store and the next window searches again - a destination that
+     * republishes is picked up on the following pass.
+     *
+     * @since 0.9.72+
+     */
+    public static final int LOOKUP_FAILED_RECENTLY_FETCHED = 5;
+
+    /**
      * <p>Plain words for one of the {@code LOOKUP_*} codes, for the log line that
      * reports a failed LeaseSet lookup. A reader skimming the log has no source
      * open, so the code is never printed on its own.
@@ -122,6 +133,7 @@ public abstract class NetworkDatabaseFacade implements Service {
             case LOOKUP_FAILED_LOCAL_NOT_STORED: return "Locally hosted LeaseSet not in this NetDb";
             case LOOKUP_FAILED_NEGATIVE_CACHE: return "Held in the negative cache";
             case LOOKUP_FAILED_STORE_REJECTED: return "Rejected by store validation";
+            case LOOKUP_FAILED_RECENTLY_FETCHED: return "Fetched moments ago, holds no live lease";
             default: return "Search failed";
         }
     }
