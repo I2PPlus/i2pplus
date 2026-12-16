@@ -3759,14 +3759,22 @@ return false;
                           capsStr.indexOf(Router.CAPABILITY_BW64) >= 0) && !isUs;
 
         if (uptime > 10*60*1000 && existing > 500 && isSlow && routerInfo.getPublished() < now - (ROUTER_INFO_EXPIRATION_MIN / 8)) {
-            if (_log.shouldInfo()) {
-                _log.info("Dropping RouterInfo [" + routerId + "] -> K, L or M tier and published over 1h ago");
+            if (_log.shouldDebug()) {
+                // DEBUG and collapsed per router: 7,707 rows in 53 minutes at INFO, one per
+                // slow-tier RouterInfo we refuse while we hold a full NetDb. The decision is
+                // a standing policy, not an event, and the drop counter is a stat.
+                _log.debugThrottled("drop-slow-1h " + routerId,
+                                    "Dropping RouterInfo [" + routerId +
+                                    "] -> Slow bandwidth tier and published over 1h ago");
             }
             return caps + " Router [" + routerId + "] -> Slow and published over 1h ago";
         }
         if (isSlow && routerInfo.getPublished() < now - (ROUTER_INFO_EXPIRATION_MIN / 4)) {
-            if (_log.shouldInfo()) {
-                _log.info("Dropping RouterInfo [" + routerId + "] -> K, L or M tier and published over 2h ago");
+            if (_log.shouldDebug()) {
+                // DEBUG and collapsed per router, as the 1h branch above.
+                _log.debugThrottled("drop-slow-2h " + routerId,
+                                    "Dropping RouterInfo [" + routerId +
+                                    "] -> Slow bandwidth tier and published over 2h ago");
             }
             return caps + " Router [" + routerId + "] -> Slow and published over 2h ago";
         }
@@ -5435,8 +5443,12 @@ return false;
                 _clientLeaseSetAccessTime.put(key, now);
                 lookupLeaseSetRemotely(key, _dbid);
                 if (_log.shouldDebug()) {
-                    _log.debug("Proactive refresh for " + logName(ns, key) +
-                               " -> Expires in " + DataHelper.formatDuration(timeToExpiry));
+                    // Collapsed per key: 8,081 rows in 53 minutes, one per access to a
+                    // lease set whose leases are about to die, and a live destination is
+                    // accessed constantly.
+                    _log.debugThrottled("proactive " + key.toShortBase32(),
+                                        "Proactive refresh for " + logName(ns, key) +
+                                        " -> Expires in " + DataHelper.formatDuration(timeToExpiry));
                 }
                 return true;
             }

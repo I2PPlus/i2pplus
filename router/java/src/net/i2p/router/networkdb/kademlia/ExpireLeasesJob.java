@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
@@ -163,7 +164,14 @@ class ExpireLeasesJob extends JobImpl {
             if (isLocal) {continue;}
             long expiry = ls.getLatestLeaseDate();
             if (leaseSetExpiresTooSoon(expiry, now, REFRESH_THRESHOLD_MS)) {
-                if (_log.shouldInfo()) {_log.info("Refreshing LeaseSet [" + h.toShortBase32() + "] before expiry");}
+                if (_log.shouldInfo()) {
+                // Collapsed per destination and carrying the age: 6,658 rows in 53 minutes
+                // at INFO, one per lease set this sweep found about to expire, and "before
+                // expiry" said nothing about how soon.
+                _log.infoThrottled("refresh-ls " + h.toShortBase32(),
+                                   "Refreshing a LeaseSet [" + h.toShortBase32() + "] -> Last lease ends in " +
+                                   DataHelper.formatDuration(expiry - now));
+            }
                 // The fresh copy lands in the store of the facade that runs the
                 // search. A client sub-NetDB search with no local destination is
                 // delegated to the main NetDB, so this used to refresh the main

@@ -968,7 +968,11 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             _context.commSystem().processMessage(m);
             flooded++;
             if (_log.shouldDebug()) {
-                _log.debug("Flooding the entry for [" + key.toShortBase32() + "] to [" + peer.toShortBase64() + "]");
+                // Collapsed per entry and peer: 8,550 rows in 53 minutes, one per floodfill
+                // we hand the same entry to, up to twenty per entry.
+                _log.debugThrottled("flood-send " + key.toShortBase32() + ' ' + peer.toShortBase64(),
+                                    "Flooding the entry for [" + key.toShortBase32() + "] -> Sending to [" +
+                                    peer.toShortBase64() + "]");
             }
             if (flooded >= MAX_TO_FLOOD) {break;}
         }
@@ -1340,7 +1344,11 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             // independently; complete() is a safe no-op if the key is not
             // in the map or if it removes the floodfill search's entry.
             if (_log.shouldDebug()) {
-                _log.debug("Client Search for key [" + key.toShortBase32() + "] -> " + this);
+                // Collapsed per key: 22,719 rows in 53 minutes, 7.5% of the log, one per
+                // client lookup, and a client that cannot resolve retries every few
+                // seconds. The search itself reports what it did and how it ended.
+                _log.debugThrottled("client-search " + key.toShortBase32(),
+                                    "Client search for [" + key.toShortBase32() + "] -> " + this);
             }
             IterativeSearchJob job = new IterativeSearchJob(_context, this, key, onFindJob, onFailedLookupJob,
                                                             (int)timeoutMs, isLease, fromLocalDest);
@@ -1362,8 +1370,12 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
 
             if (isNew) {
                 if (_log.shouldDebug()) {
-                    _log.debug("New Search via Exploratory tunnels" +
-                               " for key [" + key.toShortBase32() + "] -> " + this);
+                    // Collapsed per key: 9,127 rows in 53 minutes, one per search started
+                    // from an exploratory lookup, and the same key is searched again the
+                    // moment a reply times out.
+                    _log.debugThrottled("kad-search " + key.toShortBase32(),
+                                        "New search via exploratory tunnels for [" + key.toShortBase32() +
+                                        "] -> " + this);
                 }
                 _context.jobQueue().addJob(searchJob);
             } else {
