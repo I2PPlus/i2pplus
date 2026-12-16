@@ -672,10 +672,18 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     // do not belong under their key stops being used for db work.
                     getContext().profileManager().dbStoreInvalid(_fromHash);
                     if (_log.shouldDebug()) {
-                        _log.debug("Invalid data packet from [" +
-                                   _fromHash.toShortBase64() + "] -> " +
-                                   KademliaNetworkDatabaseFacade
-                                   .stripStoreWrapper(invalidMessage) + _from);
+                        // The key is named because it is the half the reason does
+                        // not carry: the row says the LeaseSet belongs to [x],
+                        // while the fact worth having is which key it was written
+                        // under. Collapsed per key and payload pair - the pairing
+                        // belongs to the sender, and every floodfill closest to
+                        // the key forwards the same broken copy.
+                        _log.debugThrottled(invalidStoreRowKey(key, entry),
+                                            "Invalid store for [" +
+                                            storeKeyLabel(key, entry) + "] from [" +
+                                            _fromHash.toShortBase64() + "] -> " +
+                                            KademliaNetworkDatabaseFacade
+                                            .stripStoreWrapper(invalidMessage));
                     }
                 }
             }
@@ -686,9 +694,11 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                               KademliaNetworkDatabaseFacade
                               .stripStoreWrapper(invalidMessage));
                 } else {
-                    _log.debug("Invalid data packet from [unknown] -> " +
-                              KademliaNetworkDatabaseFacade
-                              .stripStoreWrapper(invalidMessage));
+                    _log.debugThrottled(invalidStoreRowKey(key, entry),
+                                        "Invalid store for [" +
+                                        storeKeyLabel(key, entry) + "] from [unknown] -> " +
+                                        KademliaNetworkDatabaseFacade
+                                        .stripStoreWrapper(invalidMessage));
                 }
             }
         }
@@ -823,6 +833,49 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
             case DatabaseEntry.KEY_TYPE_SERVICE_LIST:   return "ServiceList";
             default:                                    return "unknown";
         }
+    }
+
+    /**
+     * <p>The key a store message names, in the bracketed form the console
+     * linkifier resolves for that entry type: six characters of base64 for a
+     * RouterInfo, eight of base32 for a LeaseSet. An eight-character base32
+     * string is parsed as a lease set, so a RouterInfo key rendered that way
+     * links to the wrong object, and an unbracketed or mis-sized hash is dead
+     * text in the log viewer.
+     *
+     * @param key the key from the store message, null if the message carried none
+     * @param entry the entry the store carries, null if it was not parsed
+     * @return the label to put inside the brackets
+     * @since 0.9.72+
+     */
+    static String storeKeyLabel(Hash key, DatabaseEntry entry) {
+        if (key == null) {return "unknown";}
+        return entry instanceof RouterInfo ? key.toShortBase64() : key.toShortBase32();
+    }
+
+    /**
+     * <p>The repeat suppressor's identity for a refused store. The condition
+     * belongs to the (key, payload) pair rather than to the delivery: every
+     * floodfill closest to the key forwards the same broken pairing, so the
+     * second and later copies report nothing new - one pair arrived 8,582 times
+     * in 14 minutes of a live router on 2026-12-16. The payload's own hash is
+     * part of the identity so a key that is handed several different wrong
+     * entries still gets one row per entry, not one row that hides the rest.
+     *
+     * @param key the key from the store message, null if the message carried none
+     * @param entry the entry the store carries, null if it was not parsed
+     * @return an identity for {@link net.i2p.util.Log#debugThrottled}
+     * @since 0.9.72+
+     */
+    static String invalidStoreRowKey(Hash key, DatabaseEntry entry) {
+        StringBuilder buf = new StringBuilder(40);
+        buf.append("netdb-store-invalid ");
+        buf.append(key != null ? key.toShortBase32() : "none");
+        if (entry != null) {
+            Hash eh = entry.getHash();
+            if (eh != null) {buf.append(' ').append(eh.toShortBase32());}
+        }
+        return buf.toString();
     }
 
     /**
