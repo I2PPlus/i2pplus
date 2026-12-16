@@ -2788,30 +2788,6 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * @throws UnsupportedCryptoException if that's why it failed.
      */
     public LeaseSet store(Hash key, LeaseSet leaseSet, boolean force) throws IllegalArgumentException {
-        return store(key, leaseSet, force, null);
-    }
-
-    /**
-     * <p>Store the leaseSet, naming the router that delivered it on the refusal row.
-     * <p>A refusal gets one row, written where the decision is made, and the caller is the
-     * only party that knows who pushed the copy at us — the half that separates one client
-     * republishing every second from two hundred floodfills echoing one generation. The
-     * label arrives pre-formatted because naming the sender belongs to the delivery, not to
-     * the store: an RI is usually pushed by the router it names, and a store that came in
-     * through a tunnel has no sender to name.
-     *
-     * @param key the hash key
-     * @param leaseSet the leaseSet to store
-     * @param force always store even if not newer
-     * @param senderLabel the words naming the deliverer, from
-     *                    {@link HandleFloodfillDatabaseStoreMessageJob#senderLabel}, or null to
-     *                    leave the sender off the row
-     * @return previous entry or null
-     * @throws IllegalArgumentException if the leaseSet is not valid
-     * @throws UnsupportedCryptoException if that's why it failed.
-     * @since 0.9.72+
-     */
-    LeaseSet store(Hash key, LeaseSet leaseSet, boolean force, String senderLabel) throws IllegalArgumentException {
         if (!_initialized) {return null;}
 
         LeaseSet rv;
@@ -2819,13 +2795,16 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             rv = (LeaseSet)_ds.get(key);
             if (rv != null && !force && !shouldAcceptLeaseSet(rv, leaseSet, _context.clock().now())) {
                 if (_log.shouldDebug()) {
-                    // Collapsed per key, because the condition belongs to the key and the
-                    // generation, not to the delivery: every floodfill closest to a key
-                    // forwards the same generation, so the second and later copies reach us
-                    // as duplicates. Measured live on 2026-12-16, one destination was refused
-                    // 18,394 times in one minute, 80% of a 103,034-row ring.
-                    _log.debugThrottled("ls-store-dup " + key.toShortBase32(),
-                                        duplicateStoreRow(key, rv, leaseSet, _context.clock().now(), senderLabel));
+                    // Collapsed per key and per NetDb, because the condition belongs to the key
+                    // and the generation, not to the delivery: every floodfill closest to a key
+                    // forwards the same generation, so the second and later copies reach us as
+                    // duplicates. The NetDb is in the key because the suppressor is shared by
+                    // every sub-NetDb — measured live on 2026-12-16, one destination was refused
+                    // 18,394 times in one minute, 80% of a 103,034-row ring, and the same key is
+                    // refused in several of the 16 client sub-NetDbs here.
+                    _log.debugThrottled("ls-store-dup " + this + ' ' + key.toShortBase32(),
+                                        duplicateStoreRow(key, rv, leaseSet, _context.clock().now(),
+                                                          toString()));
                 }
                 // Copy over relevant metadata flags without re-storing
                 copyStoreMetadata(rv, leaseSet);
@@ -3609,22 +3588,29 @@ return false;
     }
 
     /**
-     * <p>The same row, with the router that delivered the refused copy named on it.
+     * <p>The same row, naming the NetDb that refused it, after the hash and before the dates.
+     * <p>Sixteen client sub-NetDbs live on this router and one key is refused in several of
+     * them, so a refusal that does not say which one cannot be read against the receipt row
+     * that pairs with it. No sender is named here, unlike the RouterInfo row: measured over
+     * 93,423 LeaseSet refusals in a 217-minute ring, 98.1% carried no sender at all and the
+     * 1.9% that did named a floodfill the receipt row for the same key already names, and
+     * putting both on one row pushed the stale case to 105 characters, past the limit.
      *
      * @param key the key the store was attempted under
      * @param held the copy we already hold, non-null
      * @param incoming the copy that was refused, non-null
      * @param now the current time, in ms since the epoch
-     * @param senderLabel the words naming the deliverer, or null to leave it off the row
+     * @param dbLabel the NetDb that refused it, from {@link #toString()}, or null to leave
+     *                it off the row
      * @return the log message, on one line, with the dates relative to {@code now}
      * @since 0.9.72+
      */
-    static String duplicateStoreRow(Hash key, LeaseSet held, LeaseSet incoming, long now, String senderLabel) {
+    static String duplicateStoreRow(Hash key, LeaseSet held, LeaseSet incoming, long now, String dbLabel) {
         long heldDate = comparedDate(held);
         long incomingDate = comparedDate(incoming);
         return "Not storing " + refusalKind(heldDate, incomingDate) + " LeaseSet [" +
-               liveShortBase32(key) + "] -> " + refusalDates(heldDate, incomingDate, now) +
-               refusalSender(senderLabel);
+               liveShortBase32(key) + "]" + (dbLabel == null ? "" : " to " + dbLabel) + " -> " +
+               refusalDates(heldDate, incomingDate, now);
     }
 
     /**
@@ -3649,6 +3635,11 @@ return false;
 
     /**
      * <p>The same row, with the router that delivered the refused copy named on it.
+     * <p>No NetDb is named here: a RouterInfo lives only in the main NetDb, so that fact
+     * discriminates on a LeaseSet row and never on this one. The sender is named even when
+     * it is the router the entry names, because a router re-publishing a generation we
+     * already hold is the 19% exception, not the rule — unlike a receipt, where that same
+     * sender is 70.9% of the rows and is left off.
      *
      * @param key the router the store was attempted for
      * @param held the copy we already hold, non-null
@@ -3663,23 +3654,24 @@ return false;
         long heldDate = held.getPublished();
         long incomingDate = incoming.getPublished();
         return "Not storing " + refusalKind(heldDate, incomingDate) + " RouterInfo [" +
-               key.toShortBase64() + "] -> " + refusalDates(heldDate, incomingDate, now) +
-               refusalSender(senderLabel);
+               key.toShortBase64() + "]" + refusalSender(senderLabel) + " -> " +
+               refusalDates(heldDate, incomingDate, now);
     }
 
     /**
-     * <p>The {@code Sent by} segment of a refusal row, or nothing.
+     * <p>The {@code from} clause of a refusal row, written before the arrow with the rest of
+     * the delivery facts, or nothing.
      * <p>A refusal is one row, so the caller that knows the delivery hands the name to the
      * caller that decides the refusal rather than writing a second row beside it. A caller
      * with no delivery to report — a store we asked for, a store from a handshake — passes
      * null and the row reads exactly as it did before.
      *
      * @param senderLabel the words naming the deliverer, or null
-     * @return {@code " * Sent by <label>"}, or an empty string
+     * @return {@code " from <label>"}, or an empty string
      * @since 0.9.72+
      */
     static String refusalSender(String senderLabel) {
-        return senderLabel == null ? "" : " * Sent by " + senderLabel;
+        return senderLabel == null ? "" : " from " + senderLabel;
     }
 
     /**

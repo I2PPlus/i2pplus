@@ -24,8 +24,10 @@ import org.junit.Test;
  * deliveries compare equal on the publish date. Measured live on 2026-12-16, one
  * destination was refused 18,394 times in one minute, 80% of a 103,034-row ring, and
  * the row named neither the date it compared nor the router that pushed the copy.
- * <p>These tests pin what the row has to carry: which of the two kinds of copy it is,
- * the date that decided it, the sender, and that all of it fits on one line.
+ * <p>These tests pin what the row has to carry: which of the two kinds of copy it is, the
+ * date that decided it, the one delivery fact that discriminates for that entry type — the
+ * sender on a RouterInfo refusal, the sub-NetDb on a LeaseSet one — and that all of it fits
+ * on one line. Delivery facts sit before the arrow, the dates after it.
  *
  * @since 0.9.72+
  */
@@ -113,7 +115,7 @@ public class KademliaDuplicateStoreRowTest {
                 KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now),
                 KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now),
                 KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now,
-                                                               sender(key(1), key(2))),
+                                                               "ClientNetDb [by7luzwh]"),
                 KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), ri(now), ri(now), now),
                 KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), ri(now), ri(older), now),
                 KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), ri(now), ri(older), now,
@@ -138,20 +140,20 @@ public class KademliaDuplicateStoreRowTest {
     }
 
     /**
-     * <p>The sender rides on the facade's row as a six-character base64 hash in brackets,
-     * the form the console linkifier parses. A router is never the eight-character base32
-     * form, which reads as a destination.
+     * <p>The sender rides on the RouterInfo refusal row before the arrow, with the rest of
+     * the delivery facts, as a six-character base64 hash in brackets — the form the console
+     * linkifier parses. A router is never the eight-character base32 form, which reads as a
+     * destination.
      */
     @Test
     public void theSenderIsNamedAsABracketedRouterHash() {
         Hash from = key(2);
         long now = 1_700_000_000_000L;
-        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now,
-                                                                    sender(key(1), from));
+        String row = riRow(key(1), ri(now), ri(now), now, sender(key(1), from));
         String hash = from.toShortBase64();
         assertEquals(6, hash.length());
-        assertTrue(row, row.endsWith(" * Sent by [" + hash + "]"));
-        assertTrue(row, row.startsWith("Not storing duplicate LeaseSet ["));
+        assertTrue(row, row.contains(" from [" + hash + "] -> "));
+        assertTrue(row, row.startsWith("Not storing duplicate RouterInfo ["));
     }
 
     /**
@@ -162,11 +164,37 @@ public class KademliaDuplicateStoreRowTest {
     public void anUnknownSenderIsLeftOffTheRow() {
         long now = 1_700_000_000_000L;
         long older = now - 60 * 1000L;
-        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now,
-                                                                    sender(key(1), null));
-        assertFalse(row, row.contains("Sent by"));
+        String row = riRow(key(1), ri(now), ri(older), now, sender(key(1), null));
+        assertFalse(row, row.contains(" from "));
         assertTrue(row, row.endsWith(" * Theirs: " + KademliaNetworkDatabaseFacade.leaseDate(older, now)));
-        assertTrue(row, row.startsWith("Not storing stale LeaseSet ["));
+        assertTrue(row, row.startsWith("Not storing stale RouterInfo ["));
+    }
+
+    /**
+     * <p>A refused LeaseSet names the NetDb that refused it, after the hash and before the
+     * dates, and names no sender. 16 client sub-NetDbs live on this router and one key is
+     * refused in several of them, so a refusal that does not say which one cannot be read
+     * against the receipt row that pairs with it; but 98.1% of the 93,423 LeaseSet refusals
+     * in a 217-minute ring carried no sender at all, and sender plus sub-NetDb put the stale
+     * case past the line-length limit. A RouterInfo is never in a client sub-NetDb, so its
+     * row leaves the NetDb off and keeps the sender.
+     */
+    @Test
+    public void aRefusedLeaseSetNamesTheNetDbThatRefusedIt() {
+        long now = 1_700_000_000_000L;
+        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now,
+                                                                    "ClientNetDb [by7luzwh]");
+        assertTrue(row, row.matches("Not storing duplicate LeaseSet \\[[a-z2-7]{8}]" +
+                                   " to ClientNetDb \\[by7luzwh] -> .*"));
+        String main = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now,
+                                                                     "MainNetDb");
+        assertTrue(main, main.contains("] to MainNetDb -> "));
+        assertFalse(main, main.contains(" from "));
+        String bare = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now);
+        assertFalse(bare, bare.contains(" to "));
+        String unlabeled = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now),
+                                                                         ls2(now), now, null);
+        assertEquals(bare, unlabeled);
     }
 
     /**
@@ -182,17 +210,14 @@ public class KademliaDuplicateStoreRowTest {
         long now = 1_700_000_000_000L;
         long held = now - 5 * 60 * 1000L;
         long older = now - 20 * 60 * 1000L;
-        String merged = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(held), ls2(older), now,
-                                                                       sender(key(1), key(2)));
+        String merged = riRow(key(1), ri(held), ri(older), now, sender(key(1), key(2)));
         assertTrue(merged, merged.contains("Ours: 5m ago * Theirs: 20m ago"));
-        assertTrue(merged, merged.contains(" * Sent by [" + key(2).toShortBase64() + "]"));
+        assertTrue(merged, merged.contains(" from [" + key(2).toShortBase64() + "] -> "));
         // no delivery to report: the row reads exactly as it did before the sender moved
-        LeaseSet ours = ls2(held);
-        LeaseSet theirs = ls2(older);
-        String bare = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ours, theirs, now);
-        String unlabeled = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ours, theirs, now, null);
-        assertEquals(bare, unlabeled);
-        assertFalse(bare, bare.contains("Sent by"));
+        String bare = riRow(key(1), ri(held), ri(older), now, null);
+        assertEquals(bare, KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(1), ri(held),
+                                                                              ri(older), now));
+        assertFalse(bare, bare.contains(" from "));
         assertEquals("", KademliaNetworkDatabaseFacade.refusalSender(null));
     }
 
@@ -290,7 +315,7 @@ public class KademliaDuplicateStoreRowTest {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(h, ri(now), ri(now), now,
                                                                          sender(h, h));
-        assertTrue(row, row.endsWith(" * Sent by that router"));
+        assertTrue(row, row.contains(" from that router -> "));
         String hash = h.toShortBase64();
         assertEquals(row, row.indexOf(hash), row.lastIndexOf(hash));
     }
@@ -301,16 +326,16 @@ public class KademliaDuplicateStoreRowTest {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(5), ri(now), ri(now), now,
                                                                          sender(key(5), key(6)));
-        assertTrue(row, row.endsWith(" * Sent by [" + key(6).toShortBase64() + "]"));
+        assertTrue(row, row.contains(" from [" + key(6).toShortBase64() + "] -> "));
     }
 
-    /** <p>No sender at all leaves the {@code Sent by} segment off the row entirely. */
+    /** <p>No sender at all leaves the {@code from} clause off the row entirely. */
     @Test
     public void anUnknownRouterInfoSenderIsLeftOffTheRow() {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(5), ri(now), ri(now), now,
                                                                          sender(key(5), null));
-        assertFalse(row, row.contains("Sent by"));
+        assertFalse(row, row.contains(" from "));
     }
 
     /**
@@ -323,6 +348,22 @@ public class KademliaDuplicateStoreRowTest {
      */
     private static String sender(Hash key, Hash from) {
         return HandleFloodfillDatabaseStoreMessageJob.senderLabel(key, from);
+    }
+
+    /**
+     * <p>The RouterInfo refusal row, spelled short enough that the assertions around it stay
+     * on one line.
+     *
+     * @param key the router the store was attempted for
+     * @param held the copy we already hold
+     * @param incoming the copy that was refused
+     * @param now the current time, in ms since the epoch
+     * @param senderLabel the words naming the deliverer, or null to leave it off the row
+     * @return the row {@link KademliaNetworkDatabaseFacade#duplicateRouterInfoRow} builds
+     */
+    private static String riRow(Hash key, RouterInfo held, RouterInfo incoming, long now,
+                                String senderLabel) {
+        return KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key, held, incoming, now, senderLabel);
     }
 
     /** <p>A RouterInfo published at {@code published}. */
