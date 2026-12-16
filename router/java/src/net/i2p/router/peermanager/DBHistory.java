@@ -347,6 +347,14 @@ public class DBHistory {
 
     /** <p>The platform line separator. */
     private static final String NL = System.getProperty("line.separator");
+    /**
+     * <p>Prefix of every property this class persists, and the prefix
+     * {@link #load(java.util.Properties)} reads back. The counter names are
+     * written and read through this one constant so the two lists cannot drift
+     * apart again - they did, and the counters were written as comment lines
+     * only, so no profile ever carried them.
+     */
+    static final String PROP_PREFIX = "dbHistory.";
     /** <p>The comment header line of the stats file. */
     private static final String HR = "# ----------------------------------------------------------------------------------------";
     /**
@@ -383,21 +391,28 @@ public class DBHistory {
         add(buf, addComments, "successfulLookups", _successfulLookups.get(), "Number of times peer sent a valid response to a lookup request");
 
         out.write(buf.toString().getBytes(StandardCharsets.UTF_8));
-        _failedLookupRate.store(out, "dbHistory.failedLookupRate", addComments);
-        _invalidReplyRate.store(out, "dbHistory.invalidReplyRate", addComments);
+        _failedLookupRate.store(out, PROP_PREFIX + "failedLookupRate", addComments);
+        _invalidReplyRate.store(out, PROP_PREFIX + "invalidReplyRate", addComments);
     }
 
     /**
-     * <p>Appends one named statistic to the buffer.
+     * <p>Appends one named statistic to the buffer, as a comment line for a
+     * human-readable dump or as a {@code dbHistory.<name>=<value>} property line
+     * for the file the router reads back on startup. A zero is not written at
+     * all - the loader reads a missing key as zero, and the profile files are
+     * read for every peer on startup.
      *
      * @param buf the buffer to append to
-     * @param addComments true to write the value as a comment
-     * @param name the name of the statistic
-     * @param val the value to write
-     * @param description the description of the statistic
+     * @param addComments true to write the description and value as a comment,
+     *                    false to write the property {@link #load(java.util.Properties)} reads
+     * @param name the statistic's name, appended to {@link #PROP_PREFIX}
+     * @param val the value to write, skipped when 0
+     * @param description the description of the statistic, used in the comment form
      */
     private static void add(StringBuilder buf, boolean addComments, String name, long val, String description) {
+        if (val == 0) {return;}
         if (addComments) {buf.append("# ").append(description).append(": ").append(val).append(NL);}
+        else {buf.append(PROP_PREFIX).append(name).append('=').append(val).append(NL);}
     }
 
     /**
@@ -406,23 +421,23 @@ public class DBHistory {
      * @param props the persisted properties naming the dbHistory.* counters
      */
     public void load(Properties props) {
-        _failedLookups.set(getLong(props, "dbHistory.failedLookups"));
-        _unpromptedDbStoreNew.set(getLong(props, "dbHistory.unpromptedDbStoreNew"));
-        _unpromptedDbStoreOld.set(getLong(props, "dbHistory.unpromptedDbStoreOld"));
+        _failedLookups.set(getLong(props, PROP_PREFIX + "failedLookups"));
+        _unpromptedDbStoreNew.set(getLong(props, PROP_PREFIX + "unpromptedDbStoreNew"));
+        _unpromptedDbStoreOld.set(getLong(props, PROP_PREFIX + "unpromptedDbStoreOld"));
         // following 4 weren't persisted until 0.9.24
-        _lastLookupSuccessful = getLong(props, "dbHistory.lastLookupSuccessful");
-        _lastLookupFailed = getLong(props, "dbHistory.lastLookupFailed");
-        _lastStoreSuccessful = getLong(props, "dbHistory.lastStoreSuccessful");
-        _lastStoreFailed = getLong(props, "dbHistory.lastStoreFailed");
-        _successfulLookups.set(getLong(props, "dbHistory.successfulLookups"));
+        _lastLookupSuccessful = getLong(props, PROP_PREFIX + "lastLookupSuccessful");
+        _lastLookupFailed = getLong(props, PROP_PREFIX + "lastLookupFailed");
+        _lastStoreSuccessful = getLong(props, PROP_PREFIX + "lastStoreSuccessful");
+        _lastStoreFailed = getLong(props, PROP_PREFIX + "lastStoreFailed");
+        _successfulLookups.set(getLong(props, PROP_PREFIX + "successfulLookups"));
         try {
-            _failedLookupRate.load(props, "dbHistory.failedLookupRate", true);
+            _failedLookupRate.load(props, PROP_PREFIX + "failedLookupRate", true);
             _log.debug("Loading dbHistory.failedLookupRate");
         } catch (IllegalArgumentException iae) {
             _log.warn("Db History Failed Lookup rate is corrupt (" + iae.getMessage() + ") -> Resetting");
         }
 
-        try {_invalidReplyRate.load(props, "dbHistory.invalidReplyRate", true);}
+        try {_invalidReplyRate.load(props, PROP_PREFIX + "invalidReplyRate", true);}
         catch (IllegalArgumentException iae) {_log.warn("Db History Invalid Reply rate is corrupt -> " + iae.getMessage());}
     }
 

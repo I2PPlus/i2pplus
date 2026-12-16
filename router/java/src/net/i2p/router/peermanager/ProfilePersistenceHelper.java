@@ -776,11 +776,15 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
 
             // In the interest of keeping the in-memory profiles small,
             // don't load the DB info at all unless there is something interesting there
-            // (i.e. floodfills)
-            if ((getLong(props, "dbHistory.lastLookupSuccessful") > 0 ||
-                 getLong(props, "dbHistory.lastLookupFailed") > 0 ||
-                 getLong(props, "dbHistory.lastStoreSuccessful") > 0 ||
-                 getLong(props, "dbHistory.lastStoreFailed") > 0)) {
+            // (i.e. floodfills). The four keys are read through DBHistory's own prefix
+            // because they are the only thing that decides whether any of the NetDb
+            // history is loaded at all - when the writer and the reader disagreed about
+            // the key names, this gate saw four zeros and dropped the block, the two
+            // rates, the introduction times and the response times with it.
+            if ((getLong(props, DBHistory.PROP_PREFIX + "lastLookupSuccessful") > 0 ||
+                 getLong(props, DBHistory.PROP_PREFIX + "lastLookupFailed") > 0 ||
+                 getLong(props, DBHistory.PROP_PREFIX + "lastStoreSuccessful") > 0 ||
+                 getLong(props, DBHistory.PROP_PREFIX + "lastStoreFailed") > 0)) {
                 profile.expandDBProfile();
                 profile.getDBHistory().load(props);
                 profile.getDbIntroduction().load(props, "dbIntroduction", true);
