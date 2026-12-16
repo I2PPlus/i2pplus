@@ -16,17 +16,16 @@ import net.i2p.data.router.RouterInfo;
 import org.junit.Test;
 
 /**
- * <p>What the row says when a LeaseSet store is refused because we already hold a
- * copy that is not older.
+ * <p>What the row says when a store is refused because we already hold the entry.
  * <p>The old row claimed "Local copy is newer", and that is not what the rule does:
  * {@link KademliaNetworkDatabaseFacade#shouldAcceptLeaseSet} refuses an incoming copy
  * that is <em>equal</em> as well as older, and equal is the common case - every
  * floodfill closest to a key forwards the same generation, so the second and later
  * deliveries compare equal on the publish date. Measured live on 2026-12-16, one
  * destination was refused 18,394 times in one minute, 80% of a 103,034-row ring, and
- * the row named neither the dates it compared nor the router that pushed the copy.
- * <p>These tests pin the three facts the row has to carry: which of the two cases it
- * is, the dates the anti-clobber rule actually compared, and the sender.
+ * the row named neither the date it compared nor the router that pushed the copy.
+ * <p>These tests pin what the row has to carry: which of the two kinds of copy it is,
+ * the date that decided it, the sender, and that all of it fits on one line.
  *
  * @since 0.9.72+
  */
@@ -58,43 +57,66 @@ public class KademliaDuplicateStoreRowTest {
     }
 
     /**
-     * <p>An equal incoming copy must not be reported as "newer": the refusal also
-     * covers that case, and hedging it as "the same or newer" is what hid the
+     * <p>An equal incoming copy is a duplicate, not a "newer" one: the refusal also
+     * covers the equal case, and hedging it as "the same or newer" is what hid the
      * duplicate-flood finding, because the equal case is the common one.
      */
     @Test
-    public void theRowDoesNotClaimTheLocalCopyIsNewer() {
+    public void theRowCallsAnEqualCopyADuplicateNotANewerOne() {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 60 * 1000L),
                                                                     ls2(now - 60 * 1000L), now);
-        assertFalse(row, row.contains("Local copy is newer"));
-        assertTrue(row, row.contains("-> Local copy is the same"));
-        assertTrue(row, row.startsWith("Not storing LeaseSet ["));
-        assertTrue(row, row.contains("->"));
+        assertFalse(row, row.contains("stale"));
+        assertTrue(row, row.startsWith("Not storing duplicate LeaseSet ["));
+        assertTrue(row, row.contains("-> Published: 60s ago"));
     }
 
     /**
-     * <p>Two copies of one generation print the same date on both sides - the case the
-     * old wording described wrongly, and the case that dominates the traffic.
+     * <p>Two copies of one generation carry one date, and the row prints it once. The
+     * old row printed the same value under two labels - "Held: 13m ago * Incoming: 13m
+     * ago" - which makes the reader diff two strings to learn they match, after the
+     * subject has already called the copy a duplicate.
      */
     @Test
-    public void equalGenerationsPrintTheSameDate() {
+    public void equalGenerationsPrintTheDateOnce() {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 5 * 60 * 1000L),
                                                                     ls2(now - 5 * 60 * 1000L), now);
-        assertTrue(row, row.contains("Held: 5m ago * Incoming: 5m ago"));
+        assertTrue(row, row.endsWith("-> Published: 5m ago"));
+        assertFalse(row, row.contains("Ours"));
+        assertFalse(row, row.contains("Theirs"));
     }
 
     /**
-     * <p>A peer holding a stale copy prints two different dates, which is the only way
-     * a reader can tell an echo apart from a floodfill that needs repairing.
+     * <p>A peer holding a stale copy prints both dates, which is the only way a reader
+     * can tell an echo apart from a floodfill that needs repairing.
      */
     @Test
     public void anOlderIncomingCopyPrintsItsOwnDate() {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 5 * 60 * 1000L),
                                                                     ls2(now - 20 * 60 * 1000L), now);
-        assertTrue(row, row.contains("Held: 5m ago * Incoming: 20m ago"));
+        assertTrue(row, row.startsWith("Not storing stale LeaseSet ["));
+        assertTrue(row, row.endsWith("-> Ours: 5m ago * Theirs: 20m ago"));
+    }
+
+    /**
+     * <p>Neither row wraps. Both cases fit inside the line-length limit, and a single
+     * trailing clause on a {@code * } continuation line is a wrapping defect, not a
+     * formatting choice - the row the reader skims at 3am is one row.
+     */
+    @Test
+    public void neitherRowWrapsOntoAContinuationLine() {
+        long now = 1_700_000_000_000L;
+        long older = now - 90 * 60 * 1000L;
+        for (String row : new String[] {
+                KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now),
+                KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now),
+                KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), ri(now), ri(now), now),
+                KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), ri(now), ri(older), now)}) {
+            assertFalse(row, row.contains("\n"));
+            assertTrue("[" + row + "]", row.length() <= 100);
+        }
     }
 
     /**
@@ -106,8 +128,8 @@ public class KademliaDuplicateStoreRowTest {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 2 * 60 * 60 * 1000L),
                                                                     ls2(0), now);
-        assertTrue(row, row.contains("Held: 2h ago"));
-        assertTrue(row, row.contains("Incoming: unset"));
+        assertTrue(row, row.contains("Ours: 2h ago"));
+        assertTrue(row, row.contains("Theirs: unset"));
         assertFalse(row, row.contains(String.valueOf(now)));
     }
 
@@ -123,8 +145,8 @@ public class KademliaDuplicateStoreRowTest {
         String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), from, now, now);
         String hash = from.toShortBase64();
         assertEquals(6, hash.length());
-        assertTrue(row, row.contains("* From [" + hash + "]"));
-        assertTrue(row, row.contains("Local copy is the same"));
+        assertTrue(row, row.endsWith("-> Sent by [" + hash + "]"));
+        assertTrue(row, row.startsWith("Not storing duplicate LeaseSet ["));
     }
 
     /**
@@ -136,52 +158,71 @@ public class KademliaDuplicateStoreRowTest {
         long now = 1_700_000_000_000L;
         String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), null, now,
                                                                            now - 60 * 1000L);
-        assertTrue(row, row.contains("* From [unknown]"));
-        assertTrue(row, row.contains("Local copy is newer"));
+        assertTrue(row, row.endsWith("-> Sent by [unknown]"));
+        assertTrue(row, row.startsWith("Not storing stale LeaseSet ["));
     }
 
     /**
-     * <p>The arrow names which of the two cases it is, because the caller has already
-     * refused the entry and only two answers exist. "Newer" is the rarer one - every
-     * floodfill closest to a key forwards the same generation, so an equal date
-     * dominates: 93.7% of the dated refusal rows in the 2026-12-16 ring. The old
+     * <p>The subject calls the copy stale or a duplicate, never both and never a hedge,
+     * because the caller has already refused the entry and only two answers exist.
+     * "Duplicate" is the common one - every floodfill closest to a key forwards the same
+     * generation: 93.7% of the dated refusal rows in the 2026-12-16 ring. The old
      * hedged "the same or newer" hid that.
      */
     @Test
-    public void theArrowSaysNewerOrTheSameNotBoth() {
+    public void theSubjectSaysStaleOrDuplicateNotBoth() {
         long now = 1_700_000_000_000L;
-        assertEquals(" newer", KademliaNetworkDatabaseFacade.heldVersus(now, now - 1));
-        assertEquals(" the same", KademliaNetworkDatabaseFacade.heldVersus(now, now));
+        assertEquals("stale", KademliaNetworkDatabaseFacade.refusalKind(now, now - 1));
+        assertEquals("duplicate", KademliaNetworkDatabaseFacade.refusalKind(now, now));
         // Unreachable from a refusal, but pinned so the two answers stay distinct.
-        assertEquals(" the same", KademliaNetworkDatabaseFacade.heldVersus(now - 1, now));
+        assertEquals("duplicate", KademliaNetworkDatabaseFacade.refusalKind(now - 1, now));
         String same = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now);
-        assertTrue(same, same.contains("-> Local copy is the same\n* Held:"));
+        assertTrue(same, same.startsWith("Not storing duplicate LeaseSet ["));
         long older = now - 60 * 1000L;
         String newer = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now);
-        assertTrue(newer, newer.contains("-> Local copy is newer\n* Held:"));
+        assertTrue(newer, newer.startsWith("Not storing stale LeaseSet ["));
+    }
+
+    /**
+     * <p>The two rows written for one refusal - the facade's, which names the dates, and
+     * the store job's, which names the sender - have to call the copy the same thing, or
+     * a reader grepping for one finding gets two vocabularies.
+     */
+    @Test
+    public void theFacadeRowAndTheJobRowAgreeOnTheKind() {
+        long now = 1_700_000_000_000L;
+        long older = now - 60 * 1000L;
+        for (long[] pair : new long[][] {{now, now}, {now, older}}) {
+            String facade = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(pair[0]),
+                                                                           ls2(pair[1]), now);
+            String job = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), key(2),
+                                                                               pair[0], pair[1]);
+            String kind = KademliaNetworkDatabaseFacade.refusalKind(pair[0], pair[1]);
+            assertTrue(facade, facade.contains("Not storing " + kind + " LeaseSet ["));
+            assertTrue(job, job.contains("Not storing " + kind + " LeaseSet ["));
+        }
     }
 
     /**
      * <p>The RouterInfo row gets the same correction: the check is
      * {@code held.getPublished() >= incoming.getPublished()}, so an equal publish date
-     * is refused too, and both dates have to be on the row to tell an echo from a
-     * stale peer.
+     * is refused too, and the row has to say which case it is and carry the date that
+     * decided it.
      */
     @Test
-    public void theRouterInfoRowNamesWhichAndPrintsBothDates() {
+    public void theRouterInfoRowNamesTheKindAndTheDecidingDate() {
         long now = 1_700_000_000_000L;
         long fiveMinutesAgo = now - 5 * 60 * 1000L;
         RouterInfo held = ri(fiveMinutesAgo);
         String row = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), held,
                                                                          ri(fiveMinutesAgo), now);
-        assertFalse(row, row.contains("Local copy is newer"));
-        assertTrue(row, row.contains("-> Local copy is the same\n* Held:"));
-        assertTrue(row, row.startsWith("Not storing RouterInfo ["));
-        assertTrue(row, row.contains("Held: 5m ago * Incoming: 5m ago"));
+        assertFalse(row, row.contains("stale"));
+        assertTrue(row, row.startsWith("Not storing duplicate RouterInfo ["));
+        assertTrue(row, row.endsWith("-> Published: 5m ago"));
         String older = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), held,
                                                                            ri(now - 30 * 60 * 1000L), now);
-        assertTrue(older, older.contains("-> Local copy is newer"));
-        assertTrue(older, older.contains("Held: 5m ago * Incoming: 30m ago"));
+        assertTrue(older, older.startsWith("Not storing stale RouterInfo ["));
+        assertTrue(older, older.endsWith("-> Ours: 5m ago * Theirs: 30m ago"));
     }
 
     /**
@@ -214,7 +255,7 @@ public class KademliaDuplicateStoreRowTest {
         Hash h = key(4);
         long now = 1_700_000_000_000L;
         String row = HandleFloodfillDatabaseStoreMessageJob.refusedRouterInfoRow(h, h, now, now);
-        assertTrue(row, row.contains("* From that router"));
+        assertTrue(row, row.endsWith("-> Sent by that router"));
         String hash = h.toShortBase64();
         assertEquals(row, row.indexOf(hash), row.lastIndexOf(hash));
     }
@@ -224,7 +265,7 @@ public class KademliaDuplicateStoreRowTest {
     public void anotherRouterIsNamedAsABracketedHash() {
         long now = 1_700_000_000_000L;
         String row = HandleFloodfillDatabaseStoreMessageJob.refusedRouterInfoRow(key(5), key(6), now, now);
-        assertTrue(row, row.contains("* From [" + key(6).toShortBase64() + "]"));
+        assertTrue(row, row.endsWith("-> Sent by [" + key(6).toShortBase64() + "]"));
     }
 
     /** <p>No sender at all is named unknown rather than left off the row. */
@@ -232,7 +273,7 @@ public class KademliaDuplicateStoreRowTest {
     public void anUnknownRouterInfoSenderIsNamedUnknown() {
         long now = 1_700_000_000_000L;
         String row = HandleFloodfillDatabaseStoreMessageJob.refusedRouterInfoRow(key(5), null, now, now);
-        assertTrue(row, row.contains("* From [unknown]"));
+        assertTrue(row, row.endsWith("-> Sent by [unknown]"));
     }
 
     /** <p>A RouterInfo published at {@code published}. */

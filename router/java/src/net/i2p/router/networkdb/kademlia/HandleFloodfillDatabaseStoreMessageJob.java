@@ -766,9 +766,10 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
 
     /**
      * <p>The row naming the router that pushed us a LeaseSet we already hold.
-     * <p>{@link KademliaNetworkDatabaseFacade#store} reports the refusal and the two
-     * dates it compared; this is the half it cannot see, because the facade is handed
-     * an entry and a key and never learns who delivered them.
+     * <p>{@link KademliaNetworkDatabaseFacade#store} reports the refusal and the dates it
+     * compared; this is the half it cannot see, because the facade is handed an entry and
+     * a key and never learns who delivered them. The copy is called a duplicate or a
+     * stale one, the same two answers the facade uses.
      *
      * @param key the key the store was attempted under
      * @param from the router that sent it, or null for a tunnel-delivered publish
@@ -778,9 +779,9 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      * @since 0.9.72+
      */
     static String refusedStoreRow(Hash key, Hash from, long heldDate, long incomingDate) {
-        return "Not storing LeaseSet [" + key.toShortBase32() + "] -> Local copy is" +
-               KademliaNetworkDatabaseFacade.heldVersus(heldDate, incomingDate) +
-               " * From " + (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
+        return "Not storing " + KademliaNetworkDatabaseFacade.refusalKind(heldDate, incomingDate) +
+               " LeaseSet [" + key.toShortBase32() + "] -> Sent by " +
+               (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
     }
 
     /**
@@ -806,8 +807,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         } else {
             who = "[" + from.toShortBase64() + "]";
         }
-        return "Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is" +
-               KademliaNetworkDatabaseFacade.heldVersus(heldDate, incomingDate) + " * From " + who;
+        return "Not storing " + KademliaNetworkDatabaseFacade.refusalKind(heldDate, incomingDate) +
+               " RouterInfo [" + key.toShortBase64() + "] -> Sent by " + who;
     }
 
     /**
