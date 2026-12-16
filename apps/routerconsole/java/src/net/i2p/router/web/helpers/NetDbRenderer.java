@@ -369,12 +369,19 @@ class NetDbRenderer {
             out.append(buf);
             return;
         } else if (routerPrefix != null && routerPrefix.length() >= 44) {
-            Hash hash = new Hash(Base64.decode(routerPrefix));
-            RouterInfo routerInfo = lookupRouterInfoWithWait(networkDatabase, hash, LOOKUP_WAIT);
-            if (routerInfo != null) {renderRouterInfo(buf, routerInfo, false);}
-            else {buf.append("<div class=netdbnotfound>").append(_t("Router not found")).append("</div>");}
-            out.append(buf);
-            return;
+            // A whole hash: look it up directly, and remotely if we do not hold it.
+            // Anything that does not decode to exactly 32 bytes falls through to the
+            // filter, which reports it as no match instead of building a hash with no
+            // bytes in it.
+            byte[] data = Base64.decode(routerPrefix);
+            if (data != null && data.length == Hash.HASH_LENGTH) {
+                Hash hash = new Hash(data);
+                RouterInfo routerInfo = lookupRouterInfoWithWait(networkDatabase, hash, LOOKUP_WAIT);
+                if (routerInfo != null) {renderRouterInfo(buf, routerInfo, false);}
+                else {buf.append("<div class=netdbnotfound>").append(_t("Router not found")).append("</div>");}
+                out.append(buf);
+                return;
+            }
         }
 
         // Prepare URL for pagination
@@ -548,8 +555,13 @@ class NetDbRenderer {
                                          EncType encryptionType, String transport, String family,
                                          String ipAddress, int port, int highPort,
                                          Function<RouterInfo, String> countryOf) {
-        boolean prefixWanted = routerPrefix != null;
-        byte[] prefixBytes = prefixWanted ? Base64.decode(routerPrefix) : null;
+        // Matched as base64 text, not as decoded bytes: Base64.decode() returns null
+        // unless its input is a multiple of four characters, so the six-character
+        // prefix every log row, peer list and console table prints decoded to
+        // nothing and the search reported "no routers found" for a router we hold
+        // and published minutes ago.
+        String prefix = routerPrefix == null ? null : routerPrefix.trim();
+        boolean prefixWanted = prefix != null && !prefix.isEmpty();
         Set<String> countryCodes = country != null ?
                                    Arrays.stream(COMMA_SPACE_SPLIT.split(country)).map(String::trim).
                                            collect(Collectors.toSet()) :
@@ -560,8 +572,7 @@ class NetDbRenderer {
         int high = highPort > 0 ? highPort : port;
         List<RouterInfo> rv = new ArrayList<>(Math.min(routers.size(), 64));
         for (RouterInfo ri : routers) {
-            if (prefixWanted && (prefixBytes == null || prefixBytes.length == 0 ||
-                                 !startsWith(ri.getIdentity().getHash().getData(), prefixBytes))) {
+            if (prefixWanted && !matchesHashPrefix(ri.getIdentity().getHash(), prefix)) {
                 continue;
             }
             if (version != null && !version.equals(ri.getVersion())) {
@@ -600,6 +611,28 @@ class NetDbRenderer {
             rv.add(ri);
         }
         return rv;
+    }
+
+    /**
+     * <p>Does this router hash begin with the prefix as someone typed it?
+     * <p>Compared as base64 text, because {@link Base64#decode(String)} returns null
+     * unless its input is a multiple of four characters: a six-character prefix - the
+     * form every log row, peer list and console table prints, and the thing a reader
+     * pastes when they follow a hash out of the logs - decoded to nothing, and the
+     * search answered "no routers found" for a router held in the NetDb and published
+     * six minutes earlier. Text matching takes the whole prefix at any length, padded
+     * or not, and does no decoding at all.
+     *
+     * @param hash the router hash to test, null if the router has no hash
+     * @param prefix the base64 prefix as typed, from one character to the full form
+     * @return true if the hash's base64 form begins with the prefix
+     * @since 0.9.72+
+     */
+    static boolean matchesHashPrefix(Hash hash, String prefix) {
+        if (prefix == null || prefix.isEmpty()) {return true;}
+        if (hash == null || hash.getData() == null) {return false;}
+        String b64 = hash.toBase64();
+        return b64 != null && b64.startsWith(prefix);
     }
 
     /**
@@ -2360,21 +2393,6 @@ class NetDbRenderer {
             }
         }
         return fullHtml.toString();
-    }
-
-    /**
-     * <p>True if the needle is a prefix of the haystack.
-     *
-     * @param haystack the data to check, never null
-     * @param needle non-empty prefix to find
-     * @return whether haystack starts with needle
-     */
-    private static boolean startsWith(byte[] haystack, byte[] needle) {
-        if (needle.length > haystack.length) {return false;}
-        for (int i = 0; i < needle.length; i++) {
-            if (haystack[i] != needle[i]) {return false;}
-        }
-        return true;
     }
 
     /** <p>Filter bit for SSU routers. */
