@@ -988,21 +988,39 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
      * the one case worth answering - the equal-dated copies that make up the other 340
      * of every 341 refusals are echoes, and {@link #floodsTo} already stops us throwing
      * those back over the edge they arrived on.
-     * <p>Bounded three ways: once per (entry, peer, generation) through
-     * {@link #_toldNewerAt}, only to a floodfill we would store to anyway, and only
-     * while our own copy has a live lease.
+     * <p>"Newer" is the publish date, which is not the same as more useful, so the send
+     * is checked against the leases as well: ours must still have a live lease, and both
+     * copies must carry an expiry with ours the later of the two. A later generation
+     * with a shorter lease window would be accepted by the peer's own anti-clobber rule
+     * and then expire first, taking the destination out from under both of us.
+     * <p>Bounded four ways: once per (entry, peer, generation) through
+     * {@link #_toldNewerAt}, only to a floodfill we would store to anyway, only while
+     * our own copy has a live lease, and only when our lease outlasts theirs.
+     *
+     * <p>Lease sets only. A router publishes its own RouterInfo on its own schedule, so
+     * a floodfill holding an older one is corrected at that router's next publish, and a
+     * stale RouterInfo is usually still reachable - while a stale LeaseSet points at
+     * dead tunnels and nothing but a publish or this push replaces it. See the
+     * RouterInfo branch of {@link HandleFloodfillDatabaseStoreMessageJob}.
      *
      * @param key the key the entry is held under
      * @param held the copy we hold, strictly newer than what the peer sent
+     * @param incoming the copy the peer sent, older than ours
      * @param peer the floodfill that sent the older copy
      * @since 0.9.72+
      */
-    void pushNewerLeaseSet(Hash key, LeaseSet held, Hash peer) {
+    void pushNewerLeaseSet(Hash key, LeaseSet held, LeaseSet incoming, Hash peer) {
         if (!floodfillEnabled() || isClientDb() || key == null || held == null || peer == null) {return;}
         long heldDate = KademliaNetworkDatabaseFacade.comparedDate(held);
         // Nothing to repair with: a copy with no live lease is no better a guide than
         // the one the peer holds, and a date of zero is an entry that carries none.
         if (heldDate <= 0 || !held.isCurrent(Router.LEASE_FUDGE_FACTOR)) {return;}
+        long heldExpiry = KademliaNetworkDatabaseFacade.expiryDate(held);
+        long incomingExpiry = KademliaNetworkDatabaseFacade.expiryDate(incoming);
+        // A peer whose copy carries no expiry is not worth answering either: we cannot
+        // show our copy reaches further, and an entry with no expiry is not a stale
+        // generation we are repairing.
+        if (!pushExtendsReachability(heldExpiry, incomingExpiry)) {return;}
         long now = _context.clock().now();
         ConcurrentHashMap<Hash, Long> told = _toldNewerAt.get(key);
         if (!pushIsDue(told == null ? null : told.get(peer), heldDate)) {return;}
@@ -1027,8 +1045,32 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         _context.statManager().addRateData("netDb.staleStorePushed", 1);
         if (_log.shouldDebug()) {
             _log.debug("Pushing our newer LeaseSet for [" + KademliaNetworkDatabaseFacade.liveShortBase32(key) +
-                       "] to [" + peer.toShortBase64() + "] -> It holds an older copy");
+                       "] to [" + peer.toShortBase64() + "] -> It holds an older copy" +
+                       "\n* Ours expires: " + KademliaNetworkDatabaseFacade.leaseDate(heldExpiry, now) +
+                       " * Theirs expires: " + KademliaNetworkDatabaseFacade.leaseDate(incomingExpiry, now));
         }
+    }
+
+    /**
+     * <p>Pure decision: does our copy keep the destination reachable longer than the
+     * copy the peer is holding?
+     * <p>The generation check the caller has already made compares publish dates, and a
+     * later publication is not automatically a longer lease - a destination can
+     * republish with a shorter window. Sending that copy is worse than sending nothing:
+     * the peer's anti-clobber rule accepts the later date, it replaces the longer-lived
+     * entry, and the destination goes unreachable on both of us sooner. An entry with no
+     * expiry at all is refused on both sides for the same reason - nothing can be shown
+     * about how far it reaches.
+     *
+     * @param heldExpiry when our copy's last lease ends, 0 if it carries no expiry
+     * @param incomingExpiry when the peer's copy ends, 0 if it carries no expiry
+     * @return true to send ours
+     * @since 0.9.72+
+     */
+    static boolean pushExtendsReachability(long heldExpiry, long incomingExpiry) {
+        // An expiry of zero means the entry carries none, so it proves nothing about
+        // reachability - not ours, and not theirs if they sent a malformed entry.
+        return heldExpiry > 0 && incomingExpiry > 0 && heldExpiry > incomingExpiry;
     }
 
     /**

@@ -3430,10 +3430,27 @@ return false;
      * @return "N ago", "in N", or "unset"
      * @since 0.9.72+
      */
-    private static String leaseDate(long date, long now) {
+    static String leaseDate(long date, long now) {
         if (date <= 0) {return "unset";}
         long d = date - now;
         return d >= 0 ? "in " + DataHelper.formatDuration(d) : DataHelper.formatDuration(-d) + " ago";
+    }
+
+    /**
+     * <p>When a LeaseSet stops being usable - the end of its last lease, not the date
+     * it was published.
+     * <p>The publish date says which copy is the newer generation; this says which copy
+     * keeps the destination reachable longer, and the two are not the same number. An
+     * LS2 carries an explicit expiry; a v1 LeaseSet has none, so its latest lease end
+     * date is used, which is what {@link LeaseSet#isCurrent} tests.
+     *
+     * @param ls non-null
+     * @return the expiry in ms since the epoch, or 0 if the entry carries none
+     * @since 0.9.72+
+     */
+    static long expiryDate(LeaseSet ls) {
+        return ls.getType() != DatabaseEntry.KEY_TYPE_LEASESET ?
+               ((LeaseSet2) ls).getExpires() : ls.getLatestLeaseDate();
     }
 
     /**
@@ -3472,7 +3489,8 @@ return false;
     static String duplicateStoreRow(Hash key, LeaseSet held, LeaseSet incoming, long now) {
         long heldDate = comparedDate(held);
         long incomingDate = comparedDate(incoming);
-        return "Not storing LeaseSet [" + liveShortBase32(key) + "] -> Local copy is the same or newer" +
+        return "Not storing LeaseSet [" + liveShortBase32(key) + "] -> Local copy is" +
+               heldVersus(heldDate, incomingDate) +
                "\n* Held: " + leaseDate(heldDate, now) + " * Incoming: " + leaseDate(incomingDate, now);
     }
 
@@ -3494,7 +3512,8 @@ return false;
     static String duplicateRouterInfoRow(Hash key, RouterInfo held, RouterInfo incoming, long now) {
         long heldDate = held.getPublished();
         long incomingDate = incoming.getPublished();
-        return "Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is the same or newer" +
+        return "Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is" +
+               heldVersus(heldDate, incomingDate) +
                "\n* Held: " + leaseDate(heldDate, now) + " * Incoming: " + leaseDate(incomingDate, now);
     }
 

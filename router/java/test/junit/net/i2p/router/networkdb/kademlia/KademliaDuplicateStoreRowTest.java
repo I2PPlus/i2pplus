@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Method;
+
 import net.i2p.data.Hash;
 import net.i2p.data.Lease;
 import net.i2p.data.LeaseSet;
@@ -23,8 +25,8 @@ import org.junit.Test;
  * deliveries compare equal on the publish date. Measured live on 2026-12-16, one
  * destination was refused 18,394 times in one minute, 80% of a 103,034-row ring, and
  * the row named neither the dates it compared nor the router that pushed the copy.
- * <p>These tests pin the two facts the row has to carry: the dates the anti-clobber
- * rule actually compared, and the sender.
+ * <p>These tests pin the three facts the row has to carry: which of the two cases it
+ * is, the dates the anti-clobber rule actually compared, and the sender.
  *
  * @since 0.9.72+
  */
@@ -66,7 +68,7 @@ public class KademliaDuplicateStoreRowTest {
         String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 60 * 1000L),
                                                                     ls2(now - 60 * 1000L), now);
         assertFalse(row, row.contains("Local copy is newer"));
-        assertTrue(row, row.contains("Local copy is the same or newer"));
+        assertTrue(row, row.contains("-> Local copy is the same"));
         assertTrue(row, row.startsWith("Not storing LeaseSet ["));
         assertTrue(row, row.contains("->"));
     }
@@ -117,11 +119,12 @@ public class KademliaDuplicateStoreRowTest {
     @Test
     public void theSenderIsNamedAsABracketedRouterHash() {
         Hash from = key(2);
-        String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), from);
+        long now = 1_700_000_000_000L;
+        String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), from, now, now);
         String hash = from.toShortBase64();
         assertEquals(6, hash.length());
         assertTrue(row, row.contains("* From [" + hash + "]"));
-        assertTrue(row, row.contains("Local copy is the same or newer"));
+        assertTrue(row, row.contains("Local copy is the same"));
     }
 
     /**
@@ -130,8 +133,32 @@ public class KademliaDuplicateStoreRowTest {
      */
     @Test
     public void anUnknownSenderIsNamedUnknown() {
-        String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), null);
+        long now = 1_700_000_000_000L;
+        String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), null, now,
+                                                                           now - 60 * 1000L);
         assertTrue(row, row.contains("* From [unknown]"));
+        assertTrue(row, row.contains("Local copy is newer"));
+    }
+
+    /**
+     * <p>The arrow names which of the two cases it is, because the caller has already
+     * refused the entry and only two answers exist. "Newer" is the rarer one - every
+     * floodfill closest to a key forwards the same generation, so an equal date
+     * dominates: 93.7% of the dated refusal rows in the 2026-12-16 ring. The old
+     * hedged "the same or newer" hid that.
+     */
+    @Test
+    public void theArrowSaysNewerOrTheSameNotBoth() {
+        long now = 1_700_000_000_000L;
+        assertEquals(" newer", KademliaNetworkDatabaseFacade.heldVersus(now, now - 1));
+        assertEquals(" the same", KademliaNetworkDatabaseFacade.heldVersus(now, now));
+        // Unreachable from a refusal, but pinned so the two answers stay distinct.
+        assertEquals(" the same", KademliaNetworkDatabaseFacade.heldVersus(now - 1, now));
+        String same = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(now), now);
+        assertTrue(same, same.contains("-> Local copy is the same\n* Held:"));
+        long older = now - 60 * 1000L;
+        String newer = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now);
+        assertTrue(newer, newer.contains("-> Local copy is newer\n* Held:"));
     }
 
     /**
@@ -141,18 +168,40 @@ public class KademliaDuplicateStoreRowTest {
      * stale peer.
      */
     @Test
-    public void theRouterInfoRowNamesTheDatesAndTheSender() {
+    public void theRouterInfoRowNamesWhichAndPrintsBothDates() {
         long now = 1_700_000_000_000L;
         long fiveMinutesAgo = now - 5 * 60 * 1000L;
         RouterInfo held = ri(fiveMinutesAgo);
         String row = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), held,
                                                                          ri(fiveMinutesAgo), now);
-        assertTrue(row, row.contains("Local copy is the same or newer"));
+        assertFalse(row, row.contains("Local copy is newer"));
+        assertTrue(row, row.contains("-> Local copy is the same\n* Held:"));
         assertTrue(row, row.startsWith("Not storing RouterInfo ["));
         assertTrue(row, row.contains("Held: 5m ago * Incoming: 5m ago"));
         String older = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(2), held,
                                                                            ri(now - 30 * 60 * 1000L), now);
+        assertTrue(older, older.contains("-> Local copy is newer"));
         assertTrue(older, older.contains("Held: 5m ago * Incoming: 30m ago"));
+    }
+
+    /**
+     * <p>A refused RouterInfo store is reported but never pushed back. A router
+     * publishes its own RouterInfo on its own schedule, so a floodfill holding an older
+     * one is corrected at the next publish, and the traffic would be the expensive kind:
+     * 41,533 refusals over 5,699 routers in the 2026-12-16 ring, each one a full
+     * RouterInfo rather than the lease set we do push. Pinning the shape of the push
+     * keeps a RouterInfo overload from being added without that argument being weighed.
+     */
+    @Test
+    public void onlyLeaseSetsAreEverPushedBack() {
+        Method[] methods = FloodfillNetworkDatabaseFacade.class.getDeclaredMethods();
+        int pushes = 0;
+        for (Method m : methods) {
+            if (!"pushNewerLeaseSet".equals(m.getName())) {continue;}
+            pushes++;
+            assertEquals(LeaseSet.class, m.getParameterTypes()[1]);
+        }
+        assertEquals("exactly one push-back entry point", 1, pushes);
     }
 
     /**

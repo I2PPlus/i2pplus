@@ -208,6 +208,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 else {wasNew = false;}
                 if (!wasNew) {
                     Hash from = senderHash();
+                    long heldDate = match == null ? 0 : KademliaNetworkDatabaseFacade.comparedDate(match);
+                    long incomingDate = KademliaNetworkDatabaseFacade.comparedDate(ls);
                     if (_log.shouldDebug()) {
                         // The facade reports the refusal and the two dates it compared; this is
                         // the half it cannot see - who pushed the copy at us. Without it the
@@ -218,13 +220,14 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                         // pair, not one per delivery.
                         _log.debugThrottled("ls-store-dup " + key.toShortBase32() + ' ' +
                                             (from == null ? "unknown" : from.toShortBase64()),
-                                            refusedStoreRow(key, from));
+                                            refusedStoreRow(key, from, heldDate, incomingDate));
                     }
                     // Not an echo but a peer that is behind: hand it the copy we hold, so it
                     // stops answering later searches with the stale one. Equal dates get
-                    // nothing - that is the duplicate-flood case, 340 of every 341 refusals.
+                    // nothing - that is the duplicate-flood case, 93.7% of the dated rows
+                    // measured on 2026-12-16.
                     if (match != null && KademliaNetworkDatabaseFacade.isNewer(match, ls)) {
-                        _facade.pushNewerLeaseSet(key, match, from);
+                        _facade.pushNewerLeaseSet(key, match, ls, from);
                     }
                 }
             } catch (UnsupportedCryptoException uce) {
@@ -559,6 +562,16 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                         // The facade row carries the two dates it compared; this names the
                         // router that pushed the copy at us, which the facade never learns.
                         // prevNetDb is non-null here - a first-time store is a new entry.
+                        //
+                        // No push-back here, unlike the lease-set branch above. A router
+                        // publishes its own RouterInfo on its own schedule, so a floodfill
+                        // left holding an older one is corrected by that router at its next
+                        // publish; a LeaseSet is published by a client through its gateway,
+                        // and nothing else closes the gap. The traffic is not free either -
+                        // 41,533 refusals over 5,699 routers in the 2026-12-16 ring, and a
+                        // RouterInfo is orders of magnitude larger than the LeaseSet we do
+                        // push. A stale RouterInfo is usually still usable besides, while a
+                        // stale LeaseSet points at dead tunnels.
                         Hash from = senderHash();
                         _log.debugThrottled("ri-store-dup " + key.toShortBase64() + ' ' +
                                             (from == null ? "unknown" : from.toShortBase64()),
@@ -729,13 +742,15 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      *
      * @param key the key the store was attempted under
      * @param from the router that sent it, or null for a tunnel-delivered publish
+     * @param heldDate the compared date of the copy we hold, 0 if there is none
+     * @param incomingDate the compared date of the copy that was refused
      * @return the log message, with the sender as a six-character base64 hash
      * @since 0.9.72+
      */
-    static String refusedStoreRow(Hash key, Hash from) {
-        return "Not storing LeaseSet [" + key.toShortBase32() +
-               "] -> Local copy is the same or newer * From " +
-               (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
+    static String refusedStoreRow(Hash key, Hash from, long heldDate, long incomingDate) {
+        return "Not storing LeaseSet [" + key.toShortBase32() + "] -> Local copy is" +
+               KademliaNetworkDatabaseFacade.heldVersus(heldDate, incomingDate) +
+               " * From " + (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
     }
 
     /**
