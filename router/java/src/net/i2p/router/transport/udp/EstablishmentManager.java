@@ -2949,7 +2949,7 @@ public class EstablishmentManager {
                                      bobHash, null, data, spk)) {
                 if (_log.shouldWarn()) {
                     _log.warn("[SSU] Signature failed RelayResponse (" + parseReason(code) +
-                              ") as Alice from:\n* " + signerRI);
+                              ") as Alice from:" + signerRI);
                 }
                 istate = INTRO_STATE_FAILED;
                 charlie2.setIntroState(bobHash, istate);

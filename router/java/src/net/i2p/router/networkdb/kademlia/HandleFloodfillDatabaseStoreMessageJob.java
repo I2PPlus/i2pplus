@@ -633,7 +633,12 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
             } catch (IllegalArgumentException iae) {invalidMessage = iae.getMessage();}
         } else {
             if (_log.shouldError()) {
-                _log.error("[" + _facade + "] -> Invalid DbStoreMessage data type: " + entry.getType() + "\n* " + _message);
+                // Was a bare type int with the whole message dumped after it. The
+                // message's own rendering opens with a continuation line, so the "\n* "
+                // in front of it rendered as a blank "* " row, and the number named
+                // nothing.
+                _log.error("Handling a NetDbStore of unknown type -> Not a RouterInfo or a LeaseSet" +
+                           " * Type: " + typeName(entry.getType()));
             }
             return; // don't ack or flood
         }
@@ -793,6 +798,31 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         }
         return "Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is" +
                KademliaNetworkDatabaseFacade.heldVersus(heldDate, incomingDate) + " * From " + who;
+    }
+
+    /**
+     * <p>The name of a NetDb entry type, for a log row that reports an entry this job
+     * cannot handle. A bare type number is not a finding - a reader at 3am cannot tell
+     * 7 from 9 - so the row carries the word instead. Only the names a store message
+     * can actually carry are mapped; anything else is reported as unknown, which is
+     * itself the finding.
+     *
+     * @param type the {@link DatabaseEntry} type code from the store message
+     * @return the entry type's name, or {@code "unknown"} for a code outside the
+     *         types a store message can carry
+     * @since 0.9.72+
+     */
+    static String typeName(int type) {
+        switch (type) {
+            case DatabaseEntry.KEY_TYPE_ROUTERINFO:     return "RouterInfo";
+            case DatabaseEntry.KEY_TYPE_LEASESET:       return "LeaseSet";
+            case DatabaseEntry.KEY_TYPE_LS2:            return "LeaseSet2";
+            case DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2:  return "EncryptedLeaseSet2";
+            case DatabaseEntry.KEY_TYPE_META_LS2:       return "MetaLeaseSet";
+            case DatabaseEntry.KEY_TYPE_SERVICE_RECORD: return "ServiceRecord";
+            case DatabaseEntry.KEY_TYPE_SERVICE_LIST:   return "ServiceList";
+            default:                                    return "unknown";
+        }
     }
 
     /**

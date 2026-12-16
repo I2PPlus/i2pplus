@@ -2062,7 +2062,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                                " * Message size: " + (_msg != null ? _msg.getMessageSize() : 0) + " bytes" +
                                "\n* Lease gateway: " +
                                (_lease != null ? "[" + _lease.getGateway().toShortBase64() + "]" : "none") +
-                               "\n* " + _lease);
+                               (_lease != null ? _lease.toString() : "\n* No lease"));
                 }
                 TunnelInfo failover = selectOutboundTunnel(_to);
                 if (failover != null && !failover.equals(_outTunnel)) {

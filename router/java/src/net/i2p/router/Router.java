@@ -714,7 +714,7 @@ public class Router implements RouterClock.ClockShiftListener {
             _routerInfo = info;
         } finally {_routerInfoLock.writeLock().unlock();}
         log = _log;
-        if (log != null && log.shouldInfo()) {log.info("Storing our RouterInfo\n* " + info);}
+        if (log != null && log.shouldInfo()) {log.info("Storing our RouterInfo" + info);}
         _context.jobQueue().addJob(new PersistRouterInfoJob(_context));
     }
 
