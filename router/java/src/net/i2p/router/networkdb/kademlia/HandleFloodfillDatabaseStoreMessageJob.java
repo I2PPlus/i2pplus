@@ -8,7 +8,6 @@ package net.i2p.router.networkdb.kademlia;
  */
 
 import java.util.Collection;
-import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
@@ -260,14 +259,6 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     break;
                 }
             }
-            if (_log.shouldDebug()) {
-                // Was an unconditional INFO that dumped the whole message on every router
-                // info store, and it repeated what the row below reports. The compact form
-                // at DEBUG names the edge it arrived on, the one thing the row below does
-                // not say.
-                _log.debug("Handling a NetDbStore of a RouterInfo [" + key.toShortBase64() + "] -> " +
-                           (_message.getReplyToken() > 0 ? "A reply to a lookup we sent" : "Sent to us unsolicited"));
-            }
             String cap = ri.getCapabilities();
             boolean isFF = cap.contains("f");
             getContext().statManager().addRateData("netDb.storeRouterInfoHandled", 1);
@@ -281,17 +272,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 } else {ri.setReceivedAsPublished();}
             }
             if (_log.shouldInfo()) {
-                String req = ((_message.getReplyToken() > 0) ? " reply req." : "") +
-                             ((_fromHash == null && ri.getReceivedAsPublished()) ? " unsolicited" : "");
-                String desc = "] -> Handling a NetDbStore of " + cap + (isFF ? " floodfill" : " router") +
-                              " [" + key.toShortBase64() + "]\n* Published ";
-                if (_fromHash == null)
-                    _log.info("[" + _facade + desc + DataHelper.formatTime(ri.getPublished()) + req);
-                else if (_fromHash.equals(key))
-                    _log.info("[" + _facade + desc + DataHelper.formatTime(ri.getPublished()) + " from that router" + req);
-                else
-                    _log.info("[" + _facade + desc + DataHelper.formatTime(ri.getPublished()) +
-                              " from: [" + _fromHash.toShortBase64() + "] " + req);
+                _log.info(routerInfoStoreRow(_facade.toString(), key, _fromHash,
+                                             _message.getReplyToken() > 0, ri.getPublished(), now));
             }
             try {
                 /**
@@ -536,11 +518,13 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     } else if (prevNetDb.getPublished() >= ri.getPublished()) {shouldStore = false;}
                     else {
                         if (_log.shouldInfo()) {
-                            _log.info("[" + _facade + "]"
-                                      + " -> Found a newer RouterInfo [" + key.toShortBase64() + "]"
-                                      + " in a DbStore message"
-                                      + "\n* Published: " + DataHelper.formatTime(ri.getPublished()) +
-                                      ", newer than the local copy: " + DataHelper.formatTime(prevNetDb.getPublished()));
+                            // Ages, not wall-clock times, and one line: the row used to
+                            // print two absolute publish dates on a continuation line under
+                            // a [MainNetDb] prefix the console reads as a router hash.
+                            _log.info(_facade + " -> Found a newer RouterInfo [" + key.toShortBase64() +
+                                      "] * Published: " +
+                                      KademliaNetworkDatabaseFacade.leaseDate(ri.getPublished(), now) +
+                                      " * Ours: " + KademliaNetworkDatabaseFacade.leaseDate(prevNetDb.getPublished(), now));
                         }
                         if (!ri.getIdentity().getPublicKey().equals(prevNetDb.getIdentity().getPublicKey())) {
                             if (_log.shouldWarn()) {
@@ -799,16 +783,56 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      * @since 0.9.72+
      */
     static String refusedRouterInfoRow(Hash key, Hash from, long heldDate, long incomingDate) {
-        String who;
-        if (from == null) {
-            who = "[unknown]";
-        } else if (from.equals(key)) {
-            who = "that router";
-        } else {
-            who = "[" + from.toShortBase64() + "]";
-        }
         return "Not storing " + KademliaNetworkDatabaseFacade.refusalKind(heldDate, incomingDate) +
-               " RouterInfo [" + key.toShortBase64() + "] -> Sent by " + who;
+               " RouterInfo [" + key.toShortBase64() + "] -> Sent by " + senderLabel(key, from);
+    }
+
+    /**
+     * <p>How to name the router that delivered a store.
+     * <p>An RI is the one entry whose key and sender are usually the same router - a
+     * router publishes its own, and floodfills carry it onward - so when they match the
+     * row says so in words rather than printing one hash twice and leaving the reader to
+     * notice. A store that arrived through a tunnel carries no sender at all, and that is
+     * named too rather than left off.
+     *
+     * @param key the router the entry names
+     * @param from the router that sent it, or null for a tunnel-delivered store
+     * @return {@code "that router"}, a six-character bracketed base64 hash, or
+     *         {@code "[unknown]"}
+     * @since 0.9.72+
+     */
+    static String senderLabel(Hash key, Hash from) {
+        if (from == null) {return "[unknown]";}
+        return from.equals(key) ? "that router" : "[" + from.toShortBase64() + "]";
+    }
+
+    /**
+     * <p>The row for a RouterInfo store we received, before it is validated or stored.
+     * <p>One line, and the NetDb leads without brackets. The row used to open with
+     * {@code [MainNetDb]} - a form the console linkifier parses as a router hash - wrap
+     * the publish time onto a continuation line, print it as a wall-clock time rather than
+     * an age, and append "reply req." or "unsolicited" as a bare suffix. It named the
+     * sender's capability string, which repeats what the peers page says, and left out
+     * which edge the store arrived on, the one thing that separates a client publish from
+     * a flood. Measured live on 2026-12-16: 13,149 of these rows in a 29-minute ring,
+     * 6.8% of the log, each on two lines, with a second row at DEBUG saying the same
+     * thing again.
+     *
+     * @param facade the NetDb that received it, {@code MainNetDb} or {@code ClientNetDb}
+     * @param key the router the store names
+     * @param from the router that sent it, or null for a tunnel-delivered store
+     * @param isReply true if it answers a lookup we sent
+     * @param published the store's publish date, in ms since the epoch
+     * @param now the current time, in ms since the epoch
+     * @return the log message, on one line, with the publish age and the sender
+     * @since 0.9.72+
+     */
+    static String routerInfoStoreRow(String facade, Hash key, Hash from, boolean isReply, long published,
+                                     long now) {
+        return facade + " -> " + (isReply ? "RouterInfo store answering our lookup" :
+                                  "RouterInfo store pushed to us") + " [" + key.toShortBase64() +
+               "] * From " + senderLabel(key, from) +
+               " * Published: " + KademliaNetworkDatabaseFacade.leaseDate(published, now);
     }
 
     /**
