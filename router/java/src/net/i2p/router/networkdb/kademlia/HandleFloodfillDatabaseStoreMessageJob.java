@@ -206,6 +206,19 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                  * A real unsolicited store is likely to be new - hopefully...
                  */
                 else {wasNew = false;}
+                if (!wasNew && _log.shouldDebug()) {
+                    // The facade reports the refusal and the two dates it compared; this is
+                    // the half it cannot see - who pushed the copy at us. Without it the
+                    // 2026-12-16 finding is undiagnosable: 83,435 refusals for one
+                    // destination in 11 minutes, and no way to say whether one client was
+                    // republishing every second or 200 floodfills were echoing one
+                    // generation. Throttled per key and peer, so a storm costs one row per
+                    // pair, not one per delivery.
+                    Hash from = senderHash();
+                    _log.debugThrottled("ls-store-dup " + key.toShortBase32() + ' ' +
+                                        (from == null ? "unknown" : from.toShortBase64()),
+                                        refusedStoreRow(key, from));
+                }
             } catch (UnsupportedCryptoException uce) {
                 if (_log.shouldError()) {_log.error("Unsupported Encryption: " + uce.getMessage());}
                 invalidMessage = uce.getMessage();
@@ -673,6 +686,37 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 getContext().statManager().addRateData("netDb.storeFloodOld", 1);
             }
         }
+    }
+
+    /**
+     * <p>The router that sent this store message, or null when no sender came with it.
+     * <p>A direct send names itself - SSU hands us the peer hash, NTCP the peer's
+     * identity - but a publish delivered through a tunnel carries no router hash at
+     * all, and that is the one case the log has to say so rather than guess.
+     *
+     * @return the sender's hash, or null
+     * @since 0.9.72+
+     */
+    private Hash senderHash() {
+        if (_fromHash == null && _from != null) {_fromHash = _from.getHash();}
+        return _fromHash;
+    }
+
+    /**
+     * <p>The row naming the router that pushed us a LeaseSet we already hold.
+     * <p>{@link KademliaNetworkDatabaseFacade#store} reports the refusal and the two
+     * dates it compared; this is the half it cannot see, because the facade is handed
+     * an entry and a key and never learns who delivered them.
+     *
+     * @param key the key the store was attempted under
+     * @param from the router that sent it, or null for a tunnel-delivered publish
+     * @return the log message, with the sender as a six-character base64 hash
+     * @since 0.9.72+
+     */
+    static String refusedStoreRow(Hash key, Hash from) {
+        return "Not storing LeaseSet [" + key.toShortBase32() +
+               "] -> Local copy is the same or newer * From " +
+               (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
     }
 
     /**

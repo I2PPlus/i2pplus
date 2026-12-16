@@ -1,0 +1,161 @@
+package net.i2p.router.networkdb.kademlia;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import net.i2p.data.Hash;
+import net.i2p.data.Lease;
+import net.i2p.data.LeaseSet;
+import net.i2p.data.LeaseSet2;
+import net.i2p.data.TunnelId;
+
+import org.junit.Test;
+
+/**
+ * <p>What the row says when a LeaseSet store is refused because we already hold a
+ * copy that is not older.
+ * <p>The old row claimed "Local copy is newer", and that is not what the rule does:
+ * {@link KademliaNetworkDatabaseFacade#shouldAcceptLeaseSet} refuses an incoming copy
+ * that is <em>equal</em> as well as older, and equal is the common case - every
+ * floodfill closest to a key forwards the same generation, so the second and later
+ * deliveries compare equal on the publish date. Measured live on 2026-12-16, one
+ * destination was refused 18,394 times in one minute, 80% of a 103,034-row ring, and
+ * the row named neither the dates it compared nor the router that pushed the copy.
+ * <p>These tests pin the two facts the row has to carry: the dates the anti-clobber
+ * rule actually compared, and the sender.
+ *
+ * @since 0.9.72+
+ */
+public class KademliaDuplicateStoreRowTest {
+
+    /** <p>Runs the static row builders; they hold no state. */
+    public KademliaDuplicateStoreRowTest() {}
+
+    /** <p>An LS2 is compared on its publish date, not on its lease dates. */
+    @Test
+    public void anLs2IsComparedOnItsPublishDate() {
+        long now = 1_700_000_000_000L;
+        LeaseSet2 ls2 = new LeaseSet2();
+        ls2.setPublished(now - 5 * 60 * 1000L);
+        assertEquals(now - 5 * 60 * 1000L, KademliaNetworkDatabaseFacade.comparedDate(ls2));
+    }
+
+    /**
+     * <p>A v1 LeaseSet is compared on the earliest lease date, and with two leases it
+     * is the earlier of the two - the same value {@code isNewer} reads.
+     */
+    @Test
+    public void aV1LeaseSetIsComparedOnItsEarliestLease() {
+        long now = 1_700_000_000_000L;
+        LeaseSet ls = new LeaseSet();
+        ls.addLease(lease(now - 60 * 60 * 1000L));
+        ls.addLease(lease(now - 20 * 60 * 1000L));
+        assertEquals(now - 60 * 60 * 1000L, KademliaNetworkDatabaseFacade.comparedDate(ls));
+    }
+
+    /**
+     * <p>The row must not claim the local copy is newer: the refusal also covers an
+     * equal incoming copy, and saying "newer" for an equal one is what hid the
+     * duplicate-flood finding.
+     */
+    @Test
+    public void theRowDoesNotClaimTheLocalCopyIsNewer() {
+        long now = 1_700_000_000_000L;
+        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 60 * 1000L),
+                                                                    ls2(now - 60 * 1000L), now);
+        assertFalse(row, row.contains("Local copy is newer"));
+        assertTrue(row, row.contains("Local copy is the same or newer"));
+        assertTrue(row, row.startsWith("Not storing LeaseSet ["));
+        assertTrue(row, row.contains("->"));
+    }
+
+    /**
+     * <p>Two copies of one generation print the same date on both sides - the case the
+     * old wording described wrongly, and the case that dominates the traffic.
+     */
+    @Test
+    public void equalGenerationsPrintTheSameDate() {
+        long now = 1_700_000_000_000L;
+        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 5 * 60 * 1000L),
+                                                                    ls2(now - 5 * 60 * 1000L), now);
+        assertTrue(row, row.contains("Held: 5m ago * Incoming: 5m ago"));
+    }
+
+    /**
+     * <p>A peer holding a stale copy prints two different dates, which is the only way
+     * a reader can tell an echo apart from a floodfill that needs repairing.
+     */
+    @Test
+    public void anOlderIncomingCopyPrintsItsOwnDate() {
+        long now = 1_700_000_000_000L;
+        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 5 * 60 * 1000L),
+                                                                    ls2(now - 20 * 60 * 1000L), now);
+        assertTrue(row, row.contains("Held: 5m ago * Incoming: 20m ago"));
+    }
+
+    /**
+     * <p>Dates are relative to the row's own timestamp. A 13-digit epoch value makes
+     * the reader do arithmetic, and a missing date says "unset" rather than "0".
+     */
+    @Test
+    public void theDatesAreRelativeAndNeverEpochValues() {
+        long now = 1_700_000_000_000L;
+        String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now - 2 * 60 * 60 * 1000L),
+                                                                    ls2(0), now);
+        assertTrue(row, row.contains("Held: 2h ago"));
+        assertTrue(row, row.contains("Incoming: unset"));
+        assertFalse(row, row.contains(String.valueOf(now)));
+    }
+
+    /**
+     * <p>The sender is named as a six-character base64 hash in brackets, the form the
+     * console linkifier parses. A router is never the eight-character base32 form,
+     * which reads as a destination.
+     */
+    @Test
+    public void theSenderIsNamedAsABracketedRouterHash() {
+        Hash from = key(2);
+        String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), from);
+        String hash = from.toShortBase64();
+        assertEquals(6, hash.length());
+        assertTrue(row, row.contains("* From [" + hash + "]"));
+        assertTrue(row, row.contains("Local copy is the same or newer"));
+    }
+
+    /**
+     * <p>A publish delivered through a tunnel carries no router hash. The row says so
+     * instead of leaving the reader to guess whether the sender was ourself.
+     */
+    @Test
+    public void anUnknownSenderIsNamedUnknown() {
+        String row = HandleFloodfillDatabaseStoreMessageJob.refusedStoreRow(key(1), null);
+        assertTrue(row, row.contains("* From [unknown]"));
+    }
+
+    /** <p>A LeaseSet2 published at {@code published}. */
+    private static LeaseSet2 ls2(long published) {
+        LeaseSet2 ls2 = new LeaseSet2();
+        ls2.setPublished(published);
+        return ls2;
+    }
+
+    /** <p>A v1 lease ending at {@code end}. */
+    private static Lease lease(long end) {
+        Lease lease = new Lease();
+        lease.setGateway(key(3));
+        TunnelId id = new TunnelId(7);
+        lease.setTunnelId(id);
+        lease.setEndDate(end);
+        return lease;
+    }
+
+    /** <p>A distinct 32-byte hash, filled from {@code b}. */
+    private static Hash key(int b) {
+        byte[] bytes = new byte[32];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) (i + b);
+        }
+        return new Hash(bytes);
+    }
+}
