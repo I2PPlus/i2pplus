@@ -2917,11 +2917,20 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * <p>Copy the received-by / received-as-reply / received-as-published
      * metadata flags from the incoming LeaseSet onto the stored copy,
      * without re-storing the entry.
+     * <p>Only when the incoming payload is the same destination we hold. A store
+     * refused as a duplicate has not been validated yet, so a payload that belongs
+     * under another key gets here, and its flags describe another destination's
+     * delivery: copying them marks our held entry as replied-to or published
+     * because of a message about somebody else. The key-mismatch counter exists
+     * because peers do send exactly that.
      *
      * @param rv the stored copy, non-null
      * @param leaseSet the incoming LeaseSet
      */
-    private void copyStoreMetadata(LeaseSet rv, LeaseSet leaseSet) {
+    static void copyStoreMetadata(LeaseSet rv, LeaseSet leaseSet) {
+        Destination mine = rv.getDestination();
+        Destination theirs = leaseSet.getDestination();
+        if (mine == null || theirs == null || !mine.equals(theirs)) {return;}
         Hash to = leaseSet.getReceivedBy();
         if (to != null) {rv.setReceivedBy(to);}
         else if (leaseSet.getReceivedAsReply()) {rv.setReceivedAsReply();}
