@@ -774,17 +774,14 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
             profile.setLastThroughputUpdate(getLong(props, "lastThroughputUpdate"));
             profile.getTunnelHistory().load(props);
 
-            // In the interest of keeping the in-memory profiles small,
-            // don't load the DB info at all unless there is something interesting there
-            // (i.e. floodfills). The four keys are read through DBHistory's own prefix
-            // because they are the only thing that decides whether any of the NetDb
-            // history is loaded at all - when the writer and the reader disagreed about
-            // the key names, this gate saw four zeros and dropped the block, the two
-            // rates, the introduction times and the response times with it.
-            if ((getLong(props, DBHistory.PROP_PREFIX + "lastLookupSuccessful") > 0 ||
-                 getLong(props, DBHistory.PROP_PREFIX + "lastLookupFailed") > 0 ||
-                 getLong(props, DBHistory.PROP_PREFIX + "lastStoreSuccessful") > 0 ||
-                 getLong(props, DBHistory.PROP_PREFIX + "lastStoreFailed") > 0)) {
+            // In the interest of keeping the in-memory profiles small, don't load the
+            // DB info at all unless there is something interesting there (i.e.
+            // floodfills). The keys are read through DBHistory's own prefix because they
+            // are the only thing that decides whether any of the NetDb history is loaded
+            // at all - when the writer and the reader disagreed about the key names, this
+            // gate saw four zeros and dropped the block, the two rates, the introduction
+            // times and the response times with it.
+            if (hasDBHistory(props)) {
                 profile.expandDBProfile();
                 profile.getDBHistory().load(props);
                 profile.getDbIntroduction().load(props, "dbIntroduction", true);
@@ -817,6 +814,31 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
             file.delete();
             return null;
         }
+    }
+
+    /**
+     * <p>Does this stored profile carry any NetDb history to load?
+     * <p>Any key of the block counts, not just the four timestamps. A peer whose only
+     * NetDb record is the stores it pushed at us carries the counters and a rate block and
+     * no timestamp at all - unpromptedDbStore() stamps nothing - and 26 of the 573
+     * profiles written after the 2026-12-16 restart were exactly that, so their counters,
+     * both rates, the introduction times and the response times were read at startup and
+     * thrown away. The introduction and response-time blocks are named here too: they are
+     * loaded inside the same gate, and a profile carrying only one of them was dropped as
+     * well.
+     *
+     * @param props the properties read from a profile file, non-null
+     * @return true if the file carries a NetDb history, rate or introduction key
+     * @since 0.9.72+
+     */
+    static boolean hasDBHistory(Properties props) {
+        for (String name : props.stringPropertyNames()) {
+            if (name.startsWith(DBHistory.PROP_PREFIX) || name.startsWith("dbIntroduction") ||
+                name.startsWith("dbResponseTime")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

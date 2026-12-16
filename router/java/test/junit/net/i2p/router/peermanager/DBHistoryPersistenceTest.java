@@ -3,6 +3,7 @@ package net.i2p.router.peermanager;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -39,12 +40,16 @@ import org.junit.Test;
  */
 public class DBHistoryPersistenceTest {
 
+    /** <p>Builds an isolated context per test; the class holds no static state. */
+    public DBHistoryPersistenceTest() {}
+
     private RouterContext _ctx;
     private String _group;
 
     /** <p>The text of the last write, for the assertions that check line shape. */
     private String _written;
 
+    /** <p>An isolated context, so this test's rates stay out of the peer-selection stats. */
     @Before
     public void setUp() {
         // An isolated context keeps this test's rate data out of the
@@ -55,6 +60,7 @@ public class DBHistoryPersistenceTest {
                  Hash.create(new byte[Hash.HASH_LENGTH]).toBase64();
     }
 
+    /** <p>Drops this test's two rate statistics so its events do not reach a later test. */
     @After
     public void tearDown() {
         if (_ctx != null && _group != null) {
@@ -144,9 +150,10 @@ public class DBHistoryPersistenceTest {
     }
 
     /**
-     * <p>The four timestamps the profile loader gates on are present, because
-     * they decide whether any of the NetDb block - the two rates, the
-     * introduction times and the response times - is read back at all.
+     * <p>The four timestamps {@link DBHistory#load(Properties)} reads are present in a
+     * full block, under the names the loader asks for. They used to be the load gate's
+     * only test as well, which is where the block went missing: a profile with counters
+     * and no timestamp was read and thrown away.
      */
     @Test
     public void testTheLoadGateSeesTheTimestamps() {
@@ -156,6 +163,68 @@ public class DBHistoryPersistenceTest {
             assertNotNull("gate key " + key + " is absent, so the NetDb block is never loaded",
                           props.getProperty(DBHistory.PROP_PREFIX + key));
         }
+    }
+
+    /**
+     * <p>The load gate accepts a profile whose only NetDb record is the counters - the
+     * shape a peer leaves when all it ever did was push stores at us, because
+     * {@link DBHistory#unpromptedStoreReceived(boolean)} stamps no timestamp. 26 of the
+     * 573 profiles written after the 2026-12-16 restart had that shape, and the gate read
+     * four absent timestamps and dropped their counters, both rates, the introduction
+     * times and the response times with them.
+     */
+    @Test
+    public void testTheGateAcceptsACounterOnlyHistory() {
+        DBHistory hist = new DBHistory(_ctx, _group);
+        hist.unpromptedStoreReceived(true);
+        hist.unpromptedStoreReceived(false);
+        Properties props = roundTrip(hist, false);
+        assertNull("a timestamp was written, so this no longer pins the counter-only shape",
+                   props.getProperty(DBHistory.PROP_PREFIX + "lastLookupFailed"));
+        assertTrue("the gate still ignores a counter-only history",
+                   ProfilePersistenceHelper.hasDBHistory(props));
+        DBHistory back = new DBHistory(_ctx, _group + "-back");
+        back.load(props);
+        assertEquals(1, back.getUnpromptedDbStoreNew());
+        assertEquals(1, back.getUnpromptedDbStoreOld());
+    }
+
+    /** <p>A rate block on its own is NetDb history, so the gate opens for it. */
+    @Test
+    public void testTheGateAcceptsARateBlockAlone() {
+        Properties props = new Properties();
+        props.setProperty(DBHistory.PROP_PREFIX + "failedLookupRate.60m.period", "3600000");
+        assertTrue(ProfilePersistenceHelper.hasDBHistory(props));
+    }
+
+    /**
+     * <p>The introduction and response-time blocks are loaded inside the same gate, so a
+     * profile carrying only one of them has to open it too.
+     */
+    @Test
+    public void testTheGateAcceptsAnIntroductionOrResponseBlock() {
+        Properties intro = new Properties();
+        intro.setProperty("dbIntroduction.60m.period", "3600000");
+        assertTrue(ProfilePersistenceHelper.hasDBHistory(intro));
+        Properties response = new Properties();
+        response.setProperty("dbResponseTime.60m.period", "3600000");
+        assertTrue(ProfilePersistenceHelper.hasDBHistory(response));
+    }
+
+    /**
+     * <p>A profile with no NetDb block at all stays unexpanded - the point of the gate is
+     * to keep the in-memory profiles small for the thousands of peers we have never
+     * searched or stored through. A key that merely begins with the word is not a block.
+     */
+    @Test
+    public void testTheGateSkipsAProfileWithNoNetDbBlock() {
+        Properties props = new Properties();
+        props.setProperty("caps", "K");
+        props.setProperty("integrationBonus", "1000");
+        props.setProperty("dbHistory", "not a block");
+        props.setProperty("dbHistoryless", "not a block either");
+        assertFalse(ProfilePersistenceHelper.hasDBHistory(props));
+        assertFalse(ProfilePersistenceHelper.hasDBHistory(new Properties()));
     }
 
     /** <p>An untouched history writes no counter lines at all. */
