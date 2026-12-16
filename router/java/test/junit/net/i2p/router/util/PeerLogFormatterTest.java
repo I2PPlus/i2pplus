@@ -15,10 +15,11 @@ import org.junit.Test;
 
 /**
  * <p>Pins the peer-list layout: the label line with the count in parentheses, the
- * peers on that line when they fit the logging guide's width, otherwise five
- * spaces of indent and at most sixteen hashes per line, and the "more" tail.
- * The layout is what the peer selectors emit, so it is tested here rather than
- * at each call site.
+ * peers on that line when they fit the logging guide's width, otherwise a
+ * sub-list of at most sixteen hashes per line, each line opening with the house
+ * bullet and no indent spaces, with the "more" tail ending the last entry line
+ * rather than opening one. The layout is what the peer selectors emit, so it is
+ * tested here rather than at each call site.
  *
  * @since 0.9.72+
  */
@@ -84,7 +85,7 @@ public class PeerLogFormatterTest {
     /**
      * <p>The width decides the shape, not a fixed count: seven peers under "Slow or
      * capped" render at 84 characters and stay inline, the eighth puts the line
-     * past the logging guide's width and moves the whole list to the indented
+     * past the logging guide's width and moves the whole list to the bulleted
      * shape. A shorter label fits more peers on the line.
      */
     @Test
@@ -92,17 +93,17 @@ public class PeerLogFormatterTest {
         String inline = PeerLogFormatter.peerList(hashes(7), "Slow or capped", 7);
         assertEquals(1, splitLines(inline).length);
         assertTrue("not inline: [" + inline + ']', inline.startsWith("\n* Slow or capped (7): ["));
-        String indented = PeerLogFormatter.peerList(hashes(8), "Slow or capped", 8);
-        assertEquals(2, splitLines(indented).length);
-        assertTrue(indented.startsWith("\n* Slow or capped (8):\n"));
-        assertTrue(splitLines(indented)[1].startsWith("     ["));
+        String bulleted = PeerLogFormatter.peerList(hashes(8), "Slow or capped", 8);
+        assertEquals(2, splitLines(bulleted).length);
+        assertTrue(bulleted.startsWith("\n* Slow or capped (8):"));
+        assertTrue(splitLines(bulleted)[1].startsWith("* ["));
         // The same eight peers under a shorter label still fit on the label line.
         assertEquals(1, splitLines(PeerLogFormatter.peerList(hashes(8), "Good", 8)).length);
     }
 
     /**
      * <p>Whatever is rendered inline stays inside the logging guide's width, for
-     * every label length - the indented shape has its own rule, sixteen hashes
+     * every label length - the bulleted shape has its own rule, sixteen hashes
      * to a line, and is not what this checks.
      */
     @Test
@@ -128,7 +129,7 @@ public class PeerLogFormatterTest {
         assertEquals(16, countHashes(lines[1]));
     }
 
-    /** <p>The seventeenth entry opens a second indented line, not a wider first one. */
+    /** <p>The seventeenth entry opens a second bulleted line, not a wider first one. */
     @Test
     public void testSeventeenthEntryWraps() {
         String s = PeerLogFormatter.peerList(hashes(17), "Good", 17);
@@ -158,16 +159,18 @@ public class PeerLogFormatterTest {
     }
 
     /**
-     * <p>Every entry line is indented by five spaces and carries no bullet, so the
-     * block reads as one group under its label.
+     * <p>Every entry line opens with the house bullet and no indent spaces, so the
+     * block reads as one group under its label and every hash sits at the same
+     * column.
      */
     @Test
-    public void testEntryLinesAreIndentedNotBulleted() {
+    public void testEntryLinesAreBulletedNotIndented() {
         String s = PeerLogFormatter.peerList(hashes(20), "Ignoring", 20);
         String[] lines = splitLines(s);
         for (int i = 1; i < lines.length; i++) {
-            assertTrue("line " + i + " is not indented: [" + lines[i] + ']', lines[i].startsWith("     "));
-            assertFalse("line " + i + " carries a bullet: [" + lines[i] + ']', lines[i].contains("*"));
+            assertTrue("line " + i + " is not bulleted: [" + lines[i] + ']', lines[i].startsWith("* ["));
+            assertFalse("line " + i + " is indented with spaces: [" + lines[i] + ']',
+                        lines[i].startsWith(" ") || lines[i].startsWith("\t"));
         }
     }
 
@@ -178,14 +181,14 @@ public class PeerLogFormatterTest {
         assertEquals("\n* Tunnel (2): [" + shortHash(1) + "] [" + shortHash(2) + ']', s);
     }
 
-    /** <p>A cap names that many peers, then reports the rest as a count. */
+    /** <p>A cap names that many peers, then reports the rest as a count on the last entry line. */
     @Test
     public void testCapAddsMoreTail() {
         String s = PeerLogFormatter.peerList(hashes(30), "Ignoring", 30, 16);
         String[] lines = splitLines(s);
-        assertEquals(3, lines.length);
+        assertEquals(2, lines.length);
         assertEquals(16, countHashes(lines[1]));
-        assertEquals("     (+14 more)", lines[2]);
+        assertTrue(lines[1], lines[1].endsWith("(+14 more)"));
     }
 
     /** <p>A cap that is not reached adds no tail. */
@@ -196,21 +199,21 @@ public class PeerLogFormatterTest {
         assertFalse(s.contains("more)"));
     }
 
-    /** <p>A cap of exactly eight lands on one line plus the tail. */
+    /** <p>A cap of exactly eight lands on one entry line with the tail beside it. */
     @Test
     public void testCapOfEight() {
         String s = PeerLogFormatter.peerList(hashes(9), "Ignoring", 9, 8);
         String[] lines = splitLines(s);
-        assertEquals(3, lines.length);
+        assertEquals(2, lines.length);
         assertEquals(8, countHashes(lines[1]));
-        assertEquals("     (+1 more)", lines[2]);
+        assertTrue(lines[1], lines[1].endsWith("(+1 more)"));
     }
 
     /** <p>The count in parentheses is the full size, not the number named. */
     @Test
     public void testCapKeepsTheFullCount() {
         String s = PeerLogFormatter.peerList(hashes(30), "Ignoring", 30, 16);
-        assertTrue(s.startsWith("\n* Ignoring (30):\n"));
+        assertTrue(s.startsWith("\n* Ignoring (30):"));
     }
 
     /** <p>A cap of zero means no cap. */
@@ -269,14 +272,16 @@ public class PeerLogFormatterTest {
 
     /**
      * <p>A tail that would push the inline line past the width moves the whole list
-     * to the indented shape - a wrapped tail under an inline head is neither.
+     * to the bulleted shape - a wrapped tail under an inline head is neither - and
+     * the tail then ends the last entry line rather than opening one of its own.
      */
     @Test
-    public void testTailMovesALongListToTheIndentedShape() {
+    public void testTailMovesALongListToTheBulletedShape() {
         String s = PeerLogFormatter.peerList(hashes(7), "Slow or capped", 9, 7);
         String[] lines = splitLines(s);
-        assertEquals(3, lines.length);
-        assertEquals("     (+2 more)", lines[2]);
+        assertEquals(2, lines.length);
+        assertEquals(7, countHashes(lines[1]));
+        assertTrue(lines[1], lines[1].endsWith("(+2 more)"));
     }
 
     /**
@@ -293,7 +298,7 @@ public class PeerLogFormatterTest {
 
     /**
      * <p>The inline shape runs to {@link PeerLogFormatter#INLINE_LIMIT} entries, and
-     * one past it switches to the indented sub-list.
+     * one past it switches to the bulleted sub-list.
      */
     @Test
     public void testOrderedSwitchesShapeAtTheLimit() {
@@ -301,13 +306,13 @@ public class PeerLogFormatterTest {
                                                         PeerLogFormatter.INLINE_LIMIT);
         assertEquals(1, splitLines(inline).length);
         assertTrue(inline.startsWith("\n* Tunnel (" + PeerLogFormatter.INLINE_LIMIT + "): ["));
-        String indented = PeerLogFormatter.peerListOrdered(hashes(PeerLogFormatter.INLINE_LIMIT + 1), "Tunnel",
+        String bulleted = PeerLogFormatter.peerListOrdered(hashes(PeerLogFormatter.INLINE_LIMIT + 1), "Tunnel",
                                                           PeerLogFormatter.INLINE_LIMIT + 1);
-        // Label line, then the hashes indented under it - 11 of them, so one
-        // indented line, the wrap at sixteen being the other formatter's job.
-        assertEquals(2, splitLines(indented).length);
-        assertTrue(indented.startsWith("\n* Tunnel (" + (PeerLogFormatter.INLINE_LIMIT + 1) + "):\n"));
-        assertTrue(splitLines(indented)[1].startsWith("     ["));
+        // Label line, then the hashes bulleted under it - 11 of them, so one
+        // entry line, the wrap at sixteen being the other formatter's job.
+        assertEquals(2, splitLines(bulleted).length);
+        assertTrue(bulleted.startsWith("\n* Tunnel (" + (PeerLogFormatter.INLINE_LIMIT + 1) + "):"));
+        assertTrue(splitLines(bulleted)[1].startsWith("* ["));
     }
 
     /** <p>The ordered variant wraps at sixteen, and the arrow does not start a line. */
@@ -317,7 +322,7 @@ public class PeerLogFormatterTest {
         String[] lines = splitLines(s);
         assertEquals(3, lines.length);
         assertEquals(15, countArrows(lines[1]));
-        assertTrue(lines[2].startsWith("     [" + shortHash(17) + ']'));
+        assertTrue(lines[2].startsWith("* [" + shortHash(17) + ']'));
     }
 
     /** <p>The tally leads with the total, then the reasons on one bullet line. */

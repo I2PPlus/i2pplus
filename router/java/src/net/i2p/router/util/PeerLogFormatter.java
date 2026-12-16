@@ -12,10 +12,12 @@ import net.i2p.data.Hash;
  * <p>Renders the peer lists the peer selectors log, in one shape everywhere: a
  * label line with the count in parentheses, then the peers - on that same line
  * when they fit the logging guide's width, so the count and the names it counts
- * read as one row, or as an indented sub-list of at most sixteen bracketed
- * 6-character base64 hashes per line when they do not. The sub-list lines carry
- * no bullet of their own, so each group reads as one block under its label, and
- * every hash in the block lines up in the same column. An ordered list of up to
+ * read as one row, or as a sub-list of at most sixteen bracketed 6-character
+ * base64 hashes per line when they do not. Every line of that sub-list opens
+ * with the house {@code * } bullet, so the hashes sit at a fixed column under
+ * their label and each line stays a line the log viewer renders. A "more" tail
+ * always sits at the end of the last hash line, never on a row of its own,
+ * because it counts the names beside it. An ordered list of up to
  * {@link #INLINE_LIMIT} entries goes on the label's own line whatever its
  * width, which is the shape for a tunnel - three hops on one line read as a
  * path, three hops over two lines do not. A label with
@@ -33,14 +35,19 @@ public class PeerLogFormatter {
     /** <p>Peer hashes shown on one sub-list line before wrapping. */
     static final int ENTRIES_PER_LINE = 16;
 
-    /** <p>Spaces before the first hash on a sub-list line, lining the hashes up in one column. */
-    static final int INDENT = 5;
+    /**
+     * <p>What opens each line of a sub-list: a bullet of its own, the same one the
+     * label line uses. Spaces cannot carry the block - a wrapped group of bare names
+     * reads as a stray row - while a bullet keeps every line of the list inside the
+     * house shape and puts the hashes at a fixed column under their label.
+     */
+    static final String BULLET = "\n* ";
 
     /**
      * <p>Ordered entries small enough to read on the label's own line. A tunnel is
      * three hops, so the common case is a short list, and a three-hop path split
      * over two lines is harder to read than one long line; past this the list is
-     * long enough that the indented sub-list is the easier shape.
+     * long enough that the bulleted sub-list is the easier shape.
      */
     static final int INLINE_LIMIT = 10;
 
@@ -86,7 +93,7 @@ public class PeerLogFormatter {
     /**
      * <p>Target width of a rendered bullet line, the logging guide's 80-90 range.
      * A pair, peer or entry that would push the line past this starts a new line
-     * or moves the list to the indented shape.
+     * or moves the list to the bulleted shape.
      */
     private static final int MAX_BULLET_LINE = 90;
 
@@ -171,7 +178,7 @@ public class PeerLogFormatter {
      *
      * @param peers the excluded peers, null for none
      * @param count the number excluded
-     * @return the label line and the peers on it or indented under it, or the
+     * @return the label line and the peers on it or bulleted under it, or the
      *         sentence form when there is nothing to name
      */
     public static String excluding(Iterable<Hash> peers, int count) {
@@ -199,7 +206,7 @@ public class PeerLogFormatter {
      * @param label the label to show, e.g. "Excluding"
      * @param count the number of peers the label reports, shown in parentheses;
      *              pass the full size even when a cap truncates the list
-     * @return the label line and the peers on it or indented under it, or the
+     * @return the label line and the peers on it or bulleted under it, or the
      *         sentence form when there is nothing to name
      */
     public static String peerList(Iterable<Hash> peers, String label, int count) {
@@ -210,8 +217,8 @@ public class PeerLogFormatter {
      * <p>A labelled peer sub-list whose entries are joined by " -&gt; ", for a list
      * whose order is the point - a tunnel's gateway-to-endpoint sequence, for
      * example. Up to {@link #INLINE_LIMIT} entries go on the label's own line; a
-     * longer list uses the indented sub-list, sixteen entries per line, same
-     * indent as {@link #peerList}.
+     * longer list uses the bulleted sub-list, sixteen entries per line, the same
+     * shape as {@link #peerList}.
      *
      * @param peers the peers to show, in the order to print them; null is shown
      *              as no peers
@@ -237,12 +244,11 @@ public class PeerLogFormatter {
                     sb.append(" -> ");
                 }
             } else if (shown % ENTRIES_PER_LINE == 0) {
-                if (shown > 0) {sb.append('\n');}
                 if (first) {
-                    sb.append("\n* ").append(label).append(" (").append(count).append("):\n");
+                    sb.append("\n* ").append(label).append(" (").append(count).append("):");
                     first = false;
                 }
-                indent(sb);
+                sb.append(BULLET);
             } else {
                 sb.append(" -> ");
             }
@@ -260,7 +266,7 @@ public class PeerLogFormatter {
      * and names together: {@code * Slow or capped (4): [aaaaaa] [bbbbbb]
      * [cccccc] [dddddd]}. The rendered width decides, not a fixed number, so a
      * long label inlines fewer peers than a short one and either shape stays
-     * inside the logging guide's width. Past that point the indented sub-list is
+     * inside the logging guide's width. Past that point the bulleted sub-list is
      * the easier shape, sixteen hashes to a line.
      *
      * @param peers the peers to show; null is shown as no peers
@@ -268,7 +274,7 @@ public class PeerLogFormatter {
      * @param count the number of peers the label reports, shown in parentheses
      * @param maxShown the number of peers to name before the "more" tail; 0 or
      *                 less shows all of them
-     * @return the label line and the peers on it or indented under it, or the
+     * @return the label line and the peers on it or bulleted under it, or the
      *         sentence form when there is nothing to name
      */
     public static String peerList(Iterable<Hash> peers, String label, int count, int maxShown) {
@@ -304,20 +310,20 @@ public class PeerLogFormatter {
         }
         if (inline) {return sb.toString();}
         sb.setLength(0);
-        sb.append("\n* ").append(label).append(" (").append(count).append("):\n");
+        sb.append("\n* ").append(label).append(" (").append(count).append("):");
         for (int i = 0; i < n; i++) {
             if (i % ENTRIES_PER_LINE == 0) {
-                if (i > 0) {sb.append('\n');}
-                indent(sb);
+                sb.append(BULLET);
             } else {
                 sb.append(' ');
             }
             appendHash(sb, shown.get(i));
         }
+        // The tail joins the last line of hashes rather than starting one of its
+        // own: it counts the names beside it, and a row of its own reads as a
+        // separate item in the list above it.
         if (more > 0) {
-            sb.append('\n');
-            indent(sb);
-            sb.append("(+").append(more).append(" more)");
+            sb.append(" (+").append(more).append(" more)");
         }
         return sb.toString();
     }
@@ -375,13 +381,4 @@ public class PeerLogFormatter {
         return sb.toString();
     }
 
-    /**
-     * <p>Append the sub-list indent, the spaces that line every hash up in one
-     * column under its label.
-     *
-     * @param sb the buffer to append to
-     */
-    private static void indent(StringBuilder sb) {
-        for (int i = 0; i < INDENT; i++) {sb.append(' ');}
-    }
 }

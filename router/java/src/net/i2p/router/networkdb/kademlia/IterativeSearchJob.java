@@ -228,9 +228,11 @@ public class IterativeSearchJob extends FloodSearchJob {
      * characters each, because every candidate went out as a full 43-character
      * base64 hash - and an unbracketed string that long is dead text in the log
      * viewer, while a bracketed one of that length is linkified as a lease set
-     * rather than the router it is.
+     * rather than the router it is. Ten is the point where the names still fit on
+     * one line beside their count, the tail counting the rest joining that same
+     * line, so the whole list reads in one pass.
      */
-    private static final int MAX_LOGGED_PEERS = 16;
+    private static final int MAX_LOGGED_PEERS = 10;
 
     /** <p>Most non-floodfill peers queried. */
     private static final int MAX_NON_FF = 5;
