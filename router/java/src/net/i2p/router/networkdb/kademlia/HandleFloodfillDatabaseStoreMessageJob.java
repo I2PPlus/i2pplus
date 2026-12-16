@@ -555,6 +555,16 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     }
                     prevNetDb = _facade.store(key, ri);
                     wasNew = ((null == prevNetDb) || (prevNetDb.getPublished() < ri.getPublished()));
+                    if (!wasNew && _log.shouldDebug()) {
+                        // The facade row carries the two dates it compared; this names the
+                        // router that pushed the copy at us, which the facade never learns.
+                        // prevNetDb is non-null here - a first-time store is a new entry.
+                        Hash from = senderHash();
+                        _log.debugThrottled("ri-store-dup " + key.toShortBase64() + ' ' +
+                                            (from == null ? "unknown" : from.toShortBase64()),
+                                            refusedRouterInfoRow(key, from, prevNetDb.getPublished(),
+                                                                 ri.getPublished()));
+                    }
                 }
                 // Check new routerinfo address against blocklist
                 if (wasNew) {
@@ -726,6 +736,33 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         return "Not storing LeaseSet [" + key.toShortBase32() +
                "] -> Local copy is the same or newer * From " +
                (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
+    }
+
+    /**
+     * <p>The row naming the router that pushed us a RouterInfo we already hold.
+     * <p>An RI is the one entry whose key and sender are usually the same router - a
+     * router publishes its own, and floodfills carry it onward - so when they match the
+     * row says so in words rather than printing one hash twice and leaving the reader
+     * to notice.
+     *
+     * @param key the router the store was attempted for
+     * @param from the router that sent it, or null for a tunnel-delivered store
+     * @param heldDate the publish date of the copy we hold
+     * @param incomingDate the publish date of the copy that was refused
+     * @return the log message, with the sender as a six-character base64 hash
+     * @since 0.9.72+
+     */
+    static String refusedRouterInfoRow(Hash key, Hash from, long heldDate, long incomingDate) {
+        String who;
+        if (from == null) {
+            who = "[unknown]";
+        } else if (from.equals(key)) {
+            who = "that router";
+        } else {
+            who = "[" + from.toShortBase64() + "]";
+        }
+        return "Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is" +
+               KademliaNetworkDatabaseFacade.heldVersus(heldDate, incomingDate) + " * From " + who;
     }
 
     /**

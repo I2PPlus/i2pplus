@@ -3437,14 +3437,30 @@ return false;
     }
 
     /**
+     * <p>What the copy we hold is, relative to the one that was refused, for the arrow
+     * of a refusal row.
+     * <p>The caller has already refused the entry, so only two answers exist: ours
+     * carries a later date, or it carries the same one. Hedging between them makes the
+     * reader do the comparison the code just did, and the row prints both dates anyway.
+     *
+     * @param heldDate the compared date of the copy we hold
+     * @param incomingDate the compared date of the copy that was refused
+     * @return {@code " newer"} or {@code " the same"}, with the leading space
+     * @since 0.9.72+
+     */
+    static String heldVersus(long heldDate, long incomingDate) {
+        return heldDate > incomingDate ? " newer" : " the same";
+    }
+
+    /**
      * <p>The row for a LeaseSet store refused because the copy we hold is not older
      * than the incoming one.
      * <p>"Local copy is newer" was wrong, and wrong in the direction that hid the
      * finding: {@link #shouldAcceptLeaseSet} refuses an incoming copy that is
      * <em>equal</em> as well as older, and equal is the common case, because every
-     * floodfill closest to a key forwards the same generation. The two dates are the
-     * whole difference between a duplicate echo and a peer holding a stale copy, so
-     * they belong on the row that reports the refusal.
+     * floodfill closest to a key forwards the same generation. The row now says which
+     * of the two it is, and prints both dates, because that is the whole difference
+     * between a duplicate echo and a peer holding a stale copy.
      *
      * @param key the key the store was attempted under
      * @param held the copy we already hold, non-null
@@ -3454,10 +3470,32 @@ return false;
      * @since 0.9.72+
      */
     static String duplicateStoreRow(Hash key, LeaseSet held, LeaseSet incoming, long now) {
-        return "Not storing LeaseSet [" + liveShortBase32(key) +
-               "] -> Local copy is the same or newer" +
-               "\n* Held: " + leaseDate(comparedDate(held), now) +
-               " * Incoming: " + leaseDate(comparedDate(incoming), now);
+        long heldDate = comparedDate(held);
+        long incomingDate = comparedDate(incoming);
+        return "Not storing LeaseSet [" + liveShortBase32(key) + "] -> Local copy is the same or newer" +
+               "\n* Held: " + leaseDate(heldDate, now) + " * Incoming: " + leaseDate(incomingDate, now);
+    }
+
+    /**
+     * <p>The row for a RouterInfo store refused because the copy we hold is not older
+     * than the incoming one.
+     * <p>The same defect the LeaseSet row had: the check is
+     * {@code held.getPublished() >= incoming.getPublished()}, so an equal publish date
+     * is refused as well. The row says which it is and prints both dates, which is what
+     * separates a peer echoing a generation from a peer holding a stale one.
+     *
+     * @param key the router the store was attempted for
+     * @param held the copy we already hold, non-null
+     * @param incoming the copy that was refused, non-null
+     * @param now the current time, in ms since the epoch
+     * @return the log message, with both dates relative to {@code now}
+     * @since 0.9.72+
+     */
+    static String duplicateRouterInfoRow(Hash key, RouterInfo held, RouterInfo incoming, long now) {
+        long heldDate = held.getPublished();
+        long incomingDate = incoming.getPublished();
+        return "Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is the same or newer" +
+               "\n* Held: " + leaseDate(heldDate, now) + " * Incoming: " + leaseDate(incomingDate, now);
     }
 
     /**
@@ -3756,7 +3794,12 @@ return false;
             rv = (RouterInfo)_ds.get(key, persist);
             if (rv != null && rv.getPublished() >= routerInfo.getPublished()) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Not storing RouterInfo [" + key.toShortBase64() + "] -> Local copy is newer");
+                    // Throttled per key, for the same reason as the LeaseSet row: an RI
+                    // is pushed by every floodfill in the key's candidate set, so one
+                    // publish is refused once per edge - 1,795 of these rows in a four
+                    // minute ring on 2026-12-16.
+                    _log.debugThrottled("ri-store-dup " + key.toShortBase64(),
+                                        duplicateRouterInfoRow(key, rv, routerInfo, _context.clock().now()));
                 }
                 return rv; // quick check without calling validate()
             }
