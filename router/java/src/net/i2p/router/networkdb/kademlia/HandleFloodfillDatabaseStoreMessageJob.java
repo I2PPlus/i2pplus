@@ -132,7 +132,17 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         if (DatabaseEntry.isLeaseSet(type)) {
             getContext().statManager().addRateData("netDb.storeLeaseSetHandled", 1);
             if (_log.shouldDebug()) {
-                _log.debug("[" + _facade + "] -> Handling a NetDbStore of a LeaseSet" + _message);
+                // Throttled per destination and compact. This is the row that made the
+                // class unaffordable to turn on: it appended the whole message, whose own
+                // rendering is several lines, and a lease-set store runs at ~100/s here,
+                // so DEBUG on this class rotated a 30 MB log file in minutes and cost the
+                // history the floodfill diagnosis needs. What matters on the row is which
+                // edge it arrived on - a flood carries no reply token, a client publish
+                // asks for one.
+                _log.debugThrottled("ls-store-recv " + key.toShortBase32(),
+                                    "Handling a NetDbStore of a LeaseSet [" + key.toShortBase32() + "] -> " +
+                                    (_message.getReplyToken() > 0 ? "A client publish, a reply is expected" :
+                                     "A flood, no reply expected"));
             }
 
             try {
@@ -251,7 +261,12 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 }
             }
             if (_log.shouldDebug()) {
-                _log.debug("[" + _facade + "] -> Starting the handling of a dbStore of a RouterInfo\n* " + _message);
+                // Was an unconditional INFO that dumped the whole message on every router
+                // info store, and it repeated what the row below reports. The compact form
+                // at DEBUG names the edge it arrived on, the one thing the row below does
+                // not say.
+                _log.debug("Handling a NetDbStore of a RouterInfo [" + key.toShortBase64() + "] -> " +
+                           (_message.getReplyToken() > 0 ? "A reply to a lookup we sent" : "Sent to us unsolicited"));
             }
             String cap = ri.getCapabilities();
             boolean isFF = cap.contains("f");
