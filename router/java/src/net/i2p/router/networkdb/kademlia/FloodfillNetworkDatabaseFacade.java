@@ -88,6 +88,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     private final ConcurrentHashMap<Long, List<TimeoutEntry>> _searchTimeouts;
     /** <p>Periodic processor for elapsed search timeouts. */
     private final BatchedSearchTimeoutProcessor _timeoutProcessor;
+    /**
+     * <p>The generation of each entry we have already pushed to each floodfill that
+     * was holding an older copy, so a stale peer is told once per generation and not
+     * once per delivery. Outer key is the entry, inner key the floodfill, value the
+     * publish date we sent it.
+     */
+    private final ConcurrentHashMap<Hash, ConcurrentHashMap<Hash, Long>> _toldNewerAt;
 
     /**
      * <p>This is the flood redundancy. Entries are
@@ -101,6 +108,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     public static final int MAX_TO_FLOOD = 10;
     /** <p>Priority for flood outbound messages. */
     private static final int FLOOD_PRIORITY = OutNetMessage.PRIORITY_NETDB_FLOOD;
+
+    /** <p>Cap on {@link #_toldNewerAt}; the map is swept when it is reached. */
+    static final int STALE_PUSH_MAX_KEYS = 512;
+    /** <p>Peers recorded for one entry before its record is dropped and started over. */
+    static final int STALE_PUSH_MAX_PEERS = 16;
+    /** <p>A generation older than this is not worth pushing again, in ms. */
+    static final long STALE_PUSH_MS = 60 * 60 * 1000L;
 
     /**
      * <p>Max age (ms) for a RouterInfo stored in our NetDB before we consider
@@ -155,6 +169,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         _verifiesInProgress = new ConcurrentHashSet<>(8);
         _searchTimeouts = new ConcurrentHashMap<>();
         _timeoutProcessor = new BatchedSearchTimeoutProcessor();
+        _toldNewerAt = new ConcurrentHashMap<>(64);
 
         long[] rate = new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR };
         _context.statManager().createRequiredRateStat("netDb.successTime", "Time for successful NetDb lookup", "NetworkDatabase", rate);
@@ -171,6 +186,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         _context.statManager().createRequiredRateStat("netDb.successRetries", "Additional queries for successful Iterative search", "NetworkDatabase", rate);
         _context.statManager().createRateStat("netDb.searchMessageCount", "Total number of messages for all searches sent", "NetworkDatabase", rate);
         _context.statManager().createRateStat("netDb.searchSkippedRecentFetch", "LeaseSet searches skipped for a fetch seconds ago", "NetworkDatabase", rate);
+        _context.statManager().createRateStat("netDb.staleStorePushed", "Our newer LeaseSet sent to a floodfill holding an older copy", "NetworkDatabase", rate);
         // Removed: netDb.searchReplyValidated (no emission; read by the Tuner, which therefore saw an absent stat). It was never emitted, so it read as an
         // absent stat rather than a zero one, and every graph, Tuner rule and health
         // check that referenced it silently no-oped. Nothing here ever measured.
@@ -961,6 +977,89 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             _log.debug("Flooded the entry for [" + key.toShortBase32() + "] to " + flooded + " of " + peers.size() + " peers");
         }
         return flooded;
+    }
+
+    /**
+     * <p>Tell a floodfill about a LeaseSet we hold that is newer than the copy it just
+     * pushed at us.
+     * <p>A floodfill holding a stale copy answers every later search with it, and the
+     * store path repairs nothing: the refusal path acks the sender and drops the entry,
+     * so the peer stays behind until the destination happens to publish again. This is
+     * the one case worth answering - the equal-dated copies that make up the other 340
+     * of every 341 refusals are echoes, and {@link #floodsTo} already stops us throwing
+     * those back over the edge they arrived on.
+     * <p>Bounded three ways: once per (entry, peer, generation) through
+     * {@link #_toldNewerAt}, only to a floodfill we would store to anyway, and only
+     * while our own copy has a live lease.
+     *
+     * @param key the key the entry is held under
+     * @param held the copy we hold, strictly newer than what the peer sent
+     * @param peer the floodfill that sent the older copy
+     * @since 0.9.72+
+     */
+    void pushNewerLeaseSet(Hash key, LeaseSet held, Hash peer) {
+        if (!floodfillEnabled() || isClientDb() || key == null || held == null || peer == null) {return;}
+        long heldDate = KademliaNetworkDatabaseFacade.comparedDate(held);
+        // Nothing to repair with: a copy with no live lease is no better a guide than
+        // the one the peer holds, and a date of zero is an entry that carries none.
+        if (heldDate <= 0 || !held.isCurrent(Router.LEASE_FUDGE_FACTOR)) {return;}
+        long now = _context.clock().now();
+        ConcurrentHashMap<Hash, Long> told = _toldNewerAt.get(key);
+        if (!pushIsDue(told == null ? null : told.get(peer), heldDate)) {return;}
+        if (_toldNewerAt.size() >= STALE_PUSH_MAX_KEYS) {
+            long cutoff = now - STALE_PUSH_MS;
+            _toldNewerAt.entrySet().removeIf(e -> newestGeneration(e.getValue()) < cutoff);
+            if (_toldNewerAt.size() >= STALE_PUSH_MAX_KEYS) {return;}
+        }
+        RouterInfo target = lookupRIUnvalidated(peer);
+        if (target == null || _context.banlist().isBanlisted(peer)) {return;}
+        String caps = target.getCapabilities();
+        if (caps == null || caps.indexOf(CAPABILITY_FLOODFILL) < 0 || !StoreJob.shouldStoreTo(target)) {return;}
+        told = _toldNewerAt.computeIfAbsent(key, k -> new ConcurrentHashMap<>(4));
+        // Past the cap the record is started over rather than grown: the cost of losing
+        // it is one extra send to one peer, not a leak.
+        if (told.size() >= STALE_PUSH_MAX_PEERS) {told.clear();}
+        told.put(peer, Long.valueOf(heldDate));
+        DatabaseStoreMessage msg = new DatabaseStoreMessage(_context);
+        msg.setEntry(held);
+        OutNetMessage m = new OutNetMessage(_context, msg, now + FLOOD_TIMEOUT, FLOOD_PRIORITY, target);
+        _context.commSystem().processMessage(m);
+        _context.statManager().addRateData("netDb.staleStorePushed", 1);
+        if (_log.shouldDebug()) {
+            _log.debug("Pushing our newer LeaseSet for [" + KademliaNetworkDatabaseFacade.liveShortBase32(key) +
+                       "] to [" + peer.toShortBase64() + "] -> It holds an older copy");
+        }
+    }
+
+    /**
+     * <p>Pure decision: does this floodfill still need telling about the entry?
+     * <p>True the first time we find it behind, and again when our copy moves to a new
+     * generation - the date recorded is the generation we told it about, so a newer
+     * copy reopens the send and a repeat of the same one does not. That is what keeps a
+     * peer pushing one stale copy 300 times a second from being answered 300 times.
+     *
+     * @param toldAt the publish date we last pushed to this peer for this entry, or
+     *               null if we never have
+     * @param heldDate the publish date of the copy we hold now
+     * @return true to send our copy
+     * @since 0.9.72+
+     */
+    static boolean pushIsDue(Long toldAt, long heldDate) {
+        return toldAt == null || toldAt.longValue() != heldDate;
+    }
+
+    /**
+     * <p>The newest generation recorded for one entry, across every peer we told it to.
+     *
+     * @param peers the peer-to-generation record for one entry, non-null
+     * @return the newest publish date recorded, or 0 if the record is empty
+     */
+    private static long newestGeneration(ConcurrentHashMap<Hash, Long> peers) {
+        long rv = 0;
+        for (Long l : peers.values()) {
+            if (l.longValue() > rv) {rv = l.longValue();}
+        }
+        return rv;
     }
 
     /**

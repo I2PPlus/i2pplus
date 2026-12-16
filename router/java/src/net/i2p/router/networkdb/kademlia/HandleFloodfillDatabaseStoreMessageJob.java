@@ -206,18 +206,26 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                  * A real unsolicited store is likely to be new - hopefully...
                  */
                 else {wasNew = false;}
-                if (!wasNew && _log.shouldDebug()) {
-                    // The facade reports the refusal and the two dates it compared; this is
-                    // the half it cannot see - who pushed the copy at us. Without it the
-                    // 2026-12-16 finding is undiagnosable: 83,435 refusals for one
-                    // destination in 11 minutes, and no way to say whether one client was
-                    // republishing every second or 200 floodfills were echoing one
-                    // generation. Throttled per key and peer, so a storm costs one row per
-                    // pair, not one per delivery.
+                if (!wasNew) {
                     Hash from = senderHash();
-                    _log.debugThrottled("ls-store-dup " + key.toShortBase32() + ' ' +
-                                        (from == null ? "unknown" : from.toShortBase64()),
-                                        refusedStoreRow(key, from));
+                    if (_log.shouldDebug()) {
+                        // The facade reports the refusal and the two dates it compared; this is
+                        // the half it cannot see - who pushed the copy at us. Without it the
+                        // 2026-12-16 finding is undiagnosable: 83,435 refusals for one
+                        // destination in 11 minutes, and no way to say whether one client was
+                        // republishing every second or 200 floodfills were echoing one
+                        // generation. Throttled per key and peer, so a storm costs one row per
+                        // pair, not one per delivery.
+                        _log.debugThrottled("ls-store-dup " + key.toShortBase32() + ' ' +
+                                            (from == null ? "unknown" : from.toShortBase64()),
+                                            refusedStoreRow(key, from));
+                    }
+                    // Not an echo but a peer that is behind: hand it the copy we hold, so it
+                    // stops answering later searches with the stale one. Equal dates get
+                    // nothing - that is the duplicate-flood case, 340 of every 341 refusals.
+                    if (match != null && KademliaNetworkDatabaseFacade.isNewer(match, ls)) {
+                        _facade.pushNewerLeaseSet(key, match, from);
+                    }
                 }
             } catch (UnsupportedCryptoException uce) {
                 if (_log.shouldError()) {_log.error("Unsupported Encryption: " + uce.getMessage());}
