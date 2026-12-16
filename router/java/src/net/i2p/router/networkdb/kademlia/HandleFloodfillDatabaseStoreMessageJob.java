@@ -578,7 +578,9 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     }
                     if (prevNetDb == null) {
                         if (!forever && getContext().blocklist().isBlocklisted(ri)) {
-                            if (_log.shouldDebug()) {_log.debug("Blocklisting new peer [" + key.toShortBase64() + "]\n" + ri);}
+                            // toString() opens with its own "\n* " line, so a newline
+                            // here rendered as a blank row above the first segment.
+                            if (_log.shouldDebug()) {_log.debug("Blocklisting new peer [" + key.toShortBase64() + "]" + ri);}
                             else if (_log.shouldWarn()) {_log.warn("Blocklisting new peer [" + key.toShortBase64() + "]");}
                             wasNew = false; // don't flood
                             shouldStore = false; // don't call heardAbout()
