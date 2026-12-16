@@ -155,16 +155,17 @@ public class KademliaDuplicateStoreRowTest {
     }
 
     /**
-     * <p>A publish delivered through a tunnel carries no router hash. The row says so
-     * instead of leaving the reader to guess whether the sender was ourself.
+     * <p>A publish delivered through a tunnel carries no router hash, and neither does a
+     * flood. The row leaves the sender off rather than naming a router no one answers to.
      */
     @Test
-    public void anUnknownSenderIsNamedUnknown() {
+    public void anUnknownSenderIsLeftOffTheRow() {
         long now = 1_700_000_000_000L;
         long older = now - 60 * 1000L;
         String row = KademliaNetworkDatabaseFacade.duplicateStoreRow(key(1), ls2(now), ls2(older), now,
                                                                     sender(key(1), null));
-        assertTrue(row, row.endsWith(" * Sent by [unknown]"));
+        assertFalse(row, row.contains("Sent by"));
+        assertTrue(row, row.endsWith(" * Theirs: " + KademliaNetworkDatabaseFacade.leaseDate(older, now)));
         assertTrue(row, row.startsWith("Not storing stale LeaseSet ["));
     }
 
@@ -303,13 +304,13 @@ public class KademliaDuplicateStoreRowTest {
         assertTrue(row, row.endsWith(" * Sent by [" + key(6).toShortBase64() + "]"));
     }
 
-    /** <p>No sender at all is named unknown rather than left off the row. */
+    /** <p>No sender at all leaves the {@code Sent by} segment off the row entirely. */
     @Test
-    public void anUnknownRouterInfoSenderIsNamedUnknown() {
+    public void anUnknownRouterInfoSenderIsLeftOffTheRow() {
         long now = 1_700_000_000_000L;
         String row = KademliaNetworkDatabaseFacade.duplicateRouterInfoRow(key(5), ri(now), ri(now), now,
                                                                          sender(key(5), null));
-        assertTrue(row, row.endsWith(" * Sent by [unknown]"));
+        assertFalse(row, row.contains("Sent by"));
     }
 
     /**

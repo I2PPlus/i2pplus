@@ -130,10 +130,11 @@ public class StoreReceiptRowTest {
     }
 
     /**
-     * <p>The sender is named three ways: the router the entry names, in words, since
-     * printing one hash twice reads as two routers; any other router as a six-character
-     * bracketed base64 hash, the form the console linkifier parses; and a tunnel-delivered
-     * store as unknown rather than left off the row.
+     * <p>The sender is named when it is known: the router the entry names, in words, since
+     * printing one hash twice reads as two routers, and any other router as a six-character
+     * bracketed base64 hash, the form the console linkifier parses. A tunnel-delivered or
+     * flooded store carries no router at all, and the segment is dropped rather than
+     * naming a router no one answers to.
      */
     @Test
     public void theSenderIsNamedInWordsOrAsABracketedRouterHash() {
@@ -150,7 +151,8 @@ public class StoreReceiptRowTest {
         assertTrue(other, other.contains(" * From [" + key(9).toShortBase64() + "] * "));
 
         String unknown = routerInfoStoreRow("MainNetDb", router, null, false, published, now);
-        assertTrue(unknown, unknown.contains(" * From [unknown] * "));
+        assertFalse(unknown, unknown.contains("From "));
+        assertTrue(unknown, unknown.contains("] * Published: "));
     }
 
     /**
@@ -187,7 +189,8 @@ public class StoreReceiptRowTest {
 
     /**
      * <p>The receipt row and the refusal row name the same sender the same way, so a reader
-     * who greps one finding finds the other. Both go through
+     * who greps one finding finds the other, and both drop the segment when there is no
+     * sender to name. Both go through
      * {@link HandleFloodfillDatabaseStoreMessageJob#senderLabel}.
      */
     @Test
@@ -197,8 +200,13 @@ public class StoreReceiptRowTest {
             String store = routerInfoStoreRow("MainNetDb", key(1), from, false, now, now);
             String refusal = refusal(key(1), from, now);
             String label = sender(key(1), from);
-            assertTrue(store, store.contains(" * From " + label + " * "));
-            assertTrue(refusal, refusal.endsWith(" * Sent by " + label));
+            if (label == null) {
+                assertFalse(store, store.contains("From "));
+                assertFalse(refusal, refusal.contains("Sent by"));
+            } else {
+                assertTrue(store, store.contains(" * From " + label + " * "));
+                assertTrue(refusal, refusal.endsWith(" * Sent by " + label));
+            }
         }
     }
 

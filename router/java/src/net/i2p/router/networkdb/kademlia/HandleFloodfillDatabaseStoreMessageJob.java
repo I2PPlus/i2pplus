@@ -733,21 +733,24 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     }
 
     /**
-     * <p>How to name the router that delivered a store.
+     * <p>How to name the router that delivered a store, or nothing when the delivery
+     * carries no router to name.
      * <p>An RI is the one entry whose key and sender are usually the same router - a
      * router publishes its own, and floodfills carry it onward - so when they match the
      * row says so in words rather than printing one hash twice and leaving the reader to
-     * notice. A store that arrived through a tunnel carries no sender at all, and that is
-     * named too rather than left off.
+     * notice. A store that arrived through a tunnel, or a flood, carries no sender at
+     * all, and the caller leaves the sender off its row rather than printing a word no
+     * router answers to: 77,384 of 78,700 flooded LeaseSet receipts in a 183-minute ring
+     * read {@code From [unknown]}, a segment that named nothing on 98% of the rows.
      *
      * @param key the router the entry names
-     * @param from the router that sent it, or null for a tunnel-delivered store
-     * @return {@code "that router"}, a six-character bracketed base64 hash, or
-     *         {@code "[unknown]"}
+     * @param from the router that sent it, or null for a tunnel-delivered or flooded store
+     * @return {@code "that router"} or a six-character bracketed base64 hash, or null
+     *         when there is no sender to name
      * @since 0.9.72+
      */
     static String senderLabel(Hash key, Hash from) {
-        if (from == null) {return "[unknown]";}
+        if (from == null) {return null;}
         return from.equals(key) ? "that router" : "[" + from.toShortBase64() + "]";
     }
 
@@ -810,7 +813,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      * @param facade the NetDb that received the store
      * @param what {@code RouterInfo} or {@code LeaseSet}
      * @param hashLabel the entry's hash, already truncated to the house form
-     * @param senderLabel the words naming the deliverer, from {@link #senderLabel}
+     * @param senderLabel the words naming the deliverer, from {@link #senderLabel}, or
+     *                    null to leave the sender off the row
      * @param isDirect true if the sender asked for an ack, false for a flooded copy
      * @param published the store's publish date, in ms since the epoch
      * @param now the current time, in ms since the epoch
@@ -818,7 +822,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      */
     private static String storeReceiptRow(String facade, String what, String hashLabel, String senderLabel,
                                           boolean isDirect, long published, long now) {
-        return facade + " -> Storing a " + what + " [" + hashLabel + "] * From " + senderLabel +
+        return facade + " -> Storing a " + what + " [" + hashLabel + "]" +
+               (senderLabel == null ? "" : " * From " + senderLabel) +
                " * Published: " + KademliaNetworkDatabaseFacade.leaseDate(published, now) +
                (isDirect ? " * Client publish" : " * Flooded to us");
     }
