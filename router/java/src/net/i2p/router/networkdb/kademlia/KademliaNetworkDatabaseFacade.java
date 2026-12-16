@@ -2781,6 +2781,30 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * @throws UnsupportedCryptoException if that's why it failed.
      */
     public LeaseSet store(Hash key, LeaseSet leaseSet, boolean force) throws IllegalArgumentException {
+        return store(key, leaseSet, force, null);
+    }
+
+    /**
+     * <p>Store the leaseSet, naming the router that delivered it on the refusal row.
+     * <p>A refusal gets one row, written where the decision is made, and the caller is the
+     * only party that knows who pushed the copy at us — the half that separates one client
+     * republishing every second from two hundred floodfills echoing one generation. The
+     * label arrives pre-formatted because naming the sender belongs to the delivery, not to
+     * the store: an RI is usually pushed by the router it names, and a store that came in
+     * through a tunnel has no sender to name.
+     *
+     * @param key the hash key
+     * @param leaseSet the leaseSet to store
+     * @param force always store even if not newer
+     * @param senderLabel the words naming the deliverer, from
+     *                    {@link HandleFloodfillDatabaseStoreMessageJob#senderLabel}, or null to
+     *                    leave the sender off the row
+     * @return previous entry or null
+     * @throws IllegalArgumentException if the leaseSet is not valid
+     * @throws UnsupportedCryptoException if that's why it failed.
+     * @since 0.9.72+
+     */
+    LeaseSet store(Hash key, LeaseSet leaseSet, boolean force, String senderLabel) throws IllegalArgumentException {
         if (!_initialized) {return null;}
 
         LeaseSet rv;
@@ -2794,7 +2818,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                     // as duplicates. Measured live on 2026-12-16, one destination was refused
                     // 18,394 times in one minute, 80% of a 103,034-row ring.
                     _log.debugThrottled("ls-store-dup " + key.toShortBase32(),
-                                        duplicateStoreRow(key, rv, leaseSet, _context.clock().now()));
+                                        duplicateStoreRow(key, rv, leaseSet, _context.clock().now(), senderLabel));
                 }
                 // Copy over relevant metadata flags without re-storing
                 copyStoreMetadata(rv, leaseSet);
@@ -3565,10 +3589,26 @@ return false;
      * @since 0.9.72+
      */
     static String duplicateStoreRow(Hash key, LeaseSet held, LeaseSet incoming, long now) {
+        return duplicateStoreRow(key, held, incoming, now, null);
+    }
+
+    /**
+     * <p>The same row, with the router that delivered the refused copy named on it.
+     *
+     * @param key the key the store was attempted under
+     * @param held the copy we already hold, non-null
+     * @param incoming the copy that was refused, non-null
+     * @param now the current time, in ms since the epoch
+     * @param senderLabel the words naming the deliverer, or null to leave it off the row
+     * @return the log message, on one line, with the dates relative to {@code now}
+     * @since 0.9.72+
+     */
+    static String duplicateStoreRow(Hash key, LeaseSet held, LeaseSet incoming, long now, String senderLabel) {
         long heldDate = comparedDate(held);
         long incomingDate = comparedDate(incoming);
         return "Not storing " + refusalKind(heldDate, incomingDate) + " LeaseSet [" +
-               liveShortBase32(key) + "] -> " + refusalDates(heldDate, incomingDate, now);
+               liveShortBase32(key) + "] -> " + refusalDates(heldDate, incomingDate, now) +
+               refusalSender(senderLabel);
     }
 
     /**
@@ -3588,10 +3628,42 @@ return false;
      * @since 0.9.72+
      */
     static String duplicateRouterInfoRow(Hash key, RouterInfo held, RouterInfo incoming, long now) {
+        return duplicateRouterInfoRow(key, held, incoming, now, null);
+    }
+
+    /**
+     * <p>The same row, with the router that delivered the refused copy named on it.
+     *
+     * @param key the router the store was attempted for
+     * @param held the copy we already hold, non-null
+     * @param incoming the copy that was refused, non-null
+     * @param now the current time, in ms since the epoch
+     * @param senderLabel the words naming the deliverer, or null to leave it off the row
+     * @return the log message, on one line, with the dates relative to {@code now}
+     * @since 0.9.72+
+     */
+    static String duplicateRouterInfoRow(Hash key, RouterInfo held, RouterInfo incoming, long now,
+                                         String senderLabel) {
         long heldDate = held.getPublished();
         long incomingDate = incoming.getPublished();
         return "Not storing " + refusalKind(heldDate, incomingDate) + " RouterInfo [" +
-               key.toShortBase64() + "] -> " + refusalDates(heldDate, incomingDate, now);
+               key.toShortBase64() + "] -> " + refusalDates(heldDate, incomingDate, now) +
+               refusalSender(senderLabel);
+    }
+
+    /**
+     * <p>The {@code Sent by} segment of a refusal row, or nothing.
+     * <p>A refusal is one row, so the caller that knows the delivery hands the name to the
+     * caller that decides the refusal rather than writing a second row beside it. A caller
+     * with no delivery to report — a store we asked for, a store from a handshake — passes
+     * null and the row reads exactly as it did before.
+     *
+     * @param senderLabel the words naming the deliverer, or null
+     * @return {@code " * Sent by <label>"}, or an empty string
+     * @since 0.9.72+
+     */
+    static String refusalSender(String senderLabel) {
+        return senderLabel == null ? "" : " * Sent by " + senderLabel;
     }
 
     /**
@@ -3882,6 +3954,30 @@ return false;
      * @throws UnsupportedCryptoException if that's why it failed.
      */
     RouterInfo store(Hash key, RouterInfo routerInfo, boolean persist) throws IllegalArgumentException {
+        return store(key, routerInfo, persist, null);
+    }
+
+    /**
+     * <p>Store the routerInfo, naming the router that delivered it on the refusal row.
+     * <p>The same single-row rule as the LeaseSet store: the refusal is decided here, and
+     * only the caller knows who pushed the copy at us. Measured live on 2026-12-16, a
+     * floodfill refused 41,533 RouterInfo stores over 5,699 routers in one ring, and the
+     * row could not say whether the router published its own stale copy or a neighbour
+     * flooded one at us.
+     *
+     * @param key the hash key
+     * @param routerInfo the router info to store
+     * @param persist whether to persist to disk
+     * @param senderLabel the words naming the deliverer, from
+     *                    {@link HandleFloodfillDatabaseStoreMessageJob#senderLabel}, or null to
+     *                    leave the sender off the row
+     * @return previous entry or null
+     * @throws IllegalArgumentException if the routerInfo is not valid
+     * @throws UnsupportedCryptoException if that's why it failed.
+     * @since 0.9.72+
+     */
+    RouterInfo store(Hash key, RouterInfo routerInfo, boolean persist, String senderLabel)
+                                                                                          throws IllegalArgumentException {
         if (!_initialized || key == null || routerInfo == null) {return null;}
         if (isClientDb()) {throw new IllegalArgumentException("RouterInfo store to client DB");}
 
@@ -3895,7 +3991,8 @@ return false;
                     // publish is refused once per edge - 1,795 of these rows in a four
                     // minute ring on 2026-12-16.
                     _log.debugThrottled("ri-store-dup " + key.toShortBase64(),
-                                        duplicateRouterInfoRow(key, rv, routerInfo, _context.clock().now()));
+                                        duplicateRouterInfoRow(key, rv, routerInfo, _context.clock().now(),
+                                                               senderLabel));
                 }
                 return rv; // quick check without calling validate()
             }

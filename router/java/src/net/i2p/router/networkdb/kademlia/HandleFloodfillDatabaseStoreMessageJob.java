@@ -131,17 +131,17 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
         if (DatabaseEntry.isLeaseSet(type)) {
             getContext().statManager().addRateData("netDb.storeLeaseSetHandled", 1);
             if (_log.shouldDebug()) {
-                // Throttled per destination and compact. This is the row that made the
-                // class unaffordable to turn on: it appended the whole message, whose own
-                // rendering is several lines, and a lease-set store runs at ~100/s here,
-                // so DEBUG on this class rotated a 30 MB log file in minutes and cost the
-                // history the floodfill diagnosis needs. What matters on the row is which
-                // edge it arrived on - a flood carries no reply token, a client publish
-                // asks for one.
+                // DEBUG, and collapsed per destination, like the RouterInfo receipt below.
+                // This row used to append the whole message, whose own rendering is several
+                // lines, and a lease-set store runs at ~100/s here, so DEBUG on this class
+                // rotated a 30 MB log file in minutes and cost the history the floodfill
+                // diagnosis needs. One line, and the same verb pair as the refusal row:
+                // this one says we are storing it, the facade's says why it will not.
                 _log.debugThrottled("ls-store-recv " + key.toShortBase32(),
-                                    "Handling a NetDbStore of a LeaseSet [" + key.toShortBase32() + "] -> " +
-                                    (_message.getReplyToken() > 0 ? "A client publish, a reply is expected" :
-                                     "A flood, no reply expected"));
+                                    leaseSetStoreRow(_facade.toString(), key, senderHash(),
+                                                     _message.getReplyToken() > 0,
+                                                     KademliaNetworkDatabaseFacade.comparedDate((LeaseSet) entry),
+                                                     now));
             }
 
             try {
@@ -202,7 +202,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     }
                 }
 
-                LeaseSet match = _facade.store(key, ls);
+                LeaseSet match = _facade.store(key, ls, false, senderLabel(key, senderHash()));
                 if (match == null || KademliaNetworkDatabaseFacade.isNewer(ls, match)) {wasNew = true;}
                 /**
                  * <p>The FloodOnlyLookupSelector goes away after the first good reply
@@ -217,24 +217,12 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 else {wasNew = false;}
                 if (!wasNew) {
                     Hash from = senderHash();
-                    long heldDate = match == null ? 0 : KademliaNetworkDatabaseFacade.comparedDate(match);
-                    long incomingDate = KademliaNetworkDatabaseFacade.comparedDate(ls);
-                    if (_log.shouldDebug()) {
-                        // The facade reports the refusal and the two dates it compared; this is
-                        // the half it cannot see - who pushed the copy at us. Without it the
-                        // 2026-12-16 finding is undiagnosable: 83,435 refusals for one
-                        // destination in 11 minutes, and no way to say whether one client was
-                        // republishing every second or 200 floodfills were echoing one
-                        // generation. Throttled per key and peer, so a storm costs one row per
-                        // pair, not one per delivery.
-                        _log.debugThrottled("ls-store-dup " + key.toShortBase32() + ' ' +
-                                            (from == null ? "unknown" : from.toShortBase64()),
-                                            refusedStoreRow(key, from, heldDate, incomingDate));
-                    }
                     // Not an echo but a peer that is behind: hand it the copy we hold, so it
                     // stops answering later searches with the stale one. Equal dates get
                     // nothing - that is the duplicate-flood case, 93.7% of the dated rows
-                    // measured on 2026-12-16.
+                    // measured on 2026-12-16. The refusal itself is one row, written by the
+                    // facade that decided it, and the sender label passed to the store call
+                    // above is what names the deliverer on it.
                     if (match != null && KademliaNetworkDatabaseFacade.isNewer(match, ls)) {
                         _facade.pushNewerLeaseSet(key, match, ls, from);
                     }
@@ -271,9 +259,17 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     if (_message.getReplyToken() > 0) {ri.setReceivedAsPublished();}
                 } else {ri.setReceivedAsPublished();}
             }
-            if (_log.shouldInfo()) {
-                _log.info(routerInfoStoreRow(_facade.toString(), key, _fromHash,
-                                             _message.getReplyToken() > 0, ri.getPublished(), now));
+            if (_log.shouldDebug()) {
+                // DEBUG, and collapsed per key and edge, like the LeaseSet row above. At INFO
+                // this was the largest single family in the log: 11,919 rows in 8.6 minutes,
+                // 34.2% of the ring, one per RouterInfo store, on a router that receives
+                // ~1,400 of them an hour. The outcome of the store - stored, refused as a
+                // duplicate, refused as stale, rejected as invalid - is reported on its own
+                // row, so what is left here is a receipt, and a receipt is DEBUG.
+                _log.debugThrottled("ri-store-recv " + key.toShortBase64() + ' ' +
+                                    (_message.getReplyToken() > 0 ? "reply" : "push"),
+                                    routerInfoStoreRow(_facade.toString(), key, _fromHash,
+                                                       _message.getReplyToken() > 0, ri.getPublished(), now));
             }
             try {
                 /**
@@ -555,28 +551,22 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                                   key.toShortBase32() + "]" +
                                   "\n* Rare, and should have been handled by the inbound message dispatcher");
                     }
-                    prevNetDb = _facade.store(key, ri);
+                    // No push-back here, unlike the lease-set branch above. A router
+                    // publishes its own RouterInfo on its own schedule, so a floodfill
+                    // left holding an older one is corrected by that router at its next
+                    // publish; a LeaseSet is published by a client through its gateway,
+                    // and nothing else closes the gap. The traffic is not free either -
+                    // 41,533 refusals over 5,699 routers in the 2026-12-16 ring, and a
+                    // RouterInfo is orders of magnitude larger than the LeaseSet we do
+                    // push. A stale RouterInfo is usually still usable besides, while a
+                    // stale LeaseSet points at dead tunnels.
+                    //
+                    // The refusal is one row, at the store that decides it, and the sender
+                    // label is the half only this job knows: 41,533 refusals could not say
+                    // whether the router published its own stale copy or a neighbour
+                    // flooded one at us.
+                    prevNetDb = _facade.store(key, ri, true, senderLabel(key, senderHash()));
                     wasNew = ((null == prevNetDb) || (prevNetDb.getPublished() < ri.getPublished()));
-                    if (!wasNew && _log.shouldDebug()) {
-                        // The facade row carries the two dates it compared; this names the
-                        // router that pushed the copy at us, which the facade never learns.
-                        // prevNetDb is non-null here - a first-time store is a new entry.
-                        //
-                        // No push-back here, unlike the lease-set branch above. A router
-                        // publishes its own RouterInfo on its own schedule, so a floodfill
-                        // left holding an older one is corrected by that router at its next
-                        // publish; a LeaseSet is published by a client through its gateway,
-                        // and nothing else closes the gap. The traffic is not free either -
-                        // 41,533 refusals over 5,699 routers in the 2026-12-16 ring, and a
-                        // RouterInfo is orders of magnitude larger than the LeaseSet we do
-                        // push. A stale RouterInfo is usually still usable besides, while a
-                        // stale LeaseSet points at dead tunnels.
-                        Hash from = senderHash();
-                        _log.debugThrottled("ri-store-dup " + key.toShortBase64() + ' ' +
-                                            (from == null ? "unknown" : from.toShortBase64()),
-                                            refusedRouterInfoRow(key, from, prevNetDb.getPublished(),
-                                                                 ri.getPublished()));
-                    }
                 }
                 // Check new routerinfo address against blocklist
                 if (wasNew) {
@@ -621,7 +611,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 // message's own rendering opens with a continuation line, so the "\n* "
                 // in front of it rendered as a blank "* " row, and the number named
                 // nothing.
-                _log.error("Handling a NetDbStore of unknown type -> Not a RouterInfo or a LeaseSet" +
+                _log.error("Not storing an entry of unknown type -> Not a RouterInfo or a LeaseSet" +
                            " * Type: " + typeName(entry.getType()));
             }
             return; // don't ack or flood
@@ -749,45 +739,6 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     }
 
     /**
-     * <p>The row naming the router that pushed us a LeaseSet we already hold.
-     * <p>{@link KademliaNetworkDatabaseFacade#store} reports the refusal and the dates it
-     * compared; this is the half it cannot see, because the facade is handed an entry and
-     * a key and never learns who delivered them. The copy is called a duplicate or a
-     * stale one, the same two answers the facade uses.
-     *
-     * @param key the key the store was attempted under
-     * @param from the router that sent it, or null for a tunnel-delivered publish
-     * @param heldDate the compared date of the copy we hold, 0 if there is none
-     * @param incomingDate the compared date of the copy that was refused
-     * @return the log message, with the sender as a six-character base64 hash
-     * @since 0.9.72+
-     */
-    static String refusedStoreRow(Hash key, Hash from, long heldDate, long incomingDate) {
-        return "Not storing " + KademliaNetworkDatabaseFacade.refusalKind(heldDate, incomingDate) +
-               " LeaseSet [" + key.toShortBase32() + "] -> Sent by " +
-               (from == null ? "[unknown]" : "[" + from.toShortBase64() + "]");
-    }
-
-    /**
-     * <p>The row naming the router that pushed us a RouterInfo we already hold.
-     * <p>An RI is the one entry whose key and sender are usually the same router - a
-     * router publishes its own, and floodfills carry it onward - so when they match the
-     * row says so in words rather than printing one hash twice and leaving the reader
-     * to notice.
-     *
-     * @param key the router the store was attempted for
-     * @param from the router that sent it, or null for a tunnel-delivered store
-     * @param heldDate the publish date of the copy we hold
-     * @param incomingDate the publish date of the copy that was refused
-     * @return the log message, with the sender as a six-character base64 hash
-     * @since 0.9.72+
-     */
-    static String refusedRouterInfoRow(Hash key, Hash from, long heldDate, long incomingDate) {
-        return "Not storing " + KademliaNetworkDatabaseFacade.refusalKind(heldDate, incomingDate) +
-               " RouterInfo [" + key.toShortBase64() + "] -> Sent by " + senderLabel(key, from);
-    }
-
-    /**
      * <p>How to name the router that delivered a store.
      * <p>An RI is the one entry whose key and sender are usually the same router - a
      * router publishes its own, and floodfills carry it onward - so when they match the
@@ -808,31 +759,74 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
 
     /**
      * <p>The row for a RouterInfo store we received, before it is validated or stored.
-     * <p>One line, and the NetDb leads without brackets. The row used to open with
-     * {@code [MainNetDb]} - a form the console linkifier parses as a router hash - wrap
+     * <p>The pair to read it beside is {@link KademliaNetworkDatabaseFacade#duplicateRouterInfoRow}:
+     * this one says we are storing it, that one says why we are not. The row used to open
+     * with {@code [MainNetDb]} - a form the console linkifier parses as a router hash - wrap
      * the publish time onto a continuation line, print it as a wall-clock time rather than
      * an age, and append "reply req." or "unsolicited" as a bare suffix. It named the
      * sender's capability string, which repeats what the peers page says, and left out
      * which edge the store arrived on, the one thing that separates a client publish from
-     * a flood. Measured live on 2026-12-16: 13,149 of these rows in a 29-minute ring,
-     * 6.8% of the log, each on two lines, with a second row at DEBUG saying the same
-     * thing again.
+     * a flood. Measured live on 2026-12-16 after that fix: 11,919 of these rows in an
+     * 8.6-minute ring, 34.2% of the log, one per store, the largest family in the file -
+     * so the row is now DEBUG and collapsed per key and edge, like the LeaseSet receipt.
      *
      * @param facade the NetDb that received it, {@code MainNetDb} or {@code ClientNetDb}
      * @param key the router the store names
      * @param from the router that sent it, or null for a tunnel-delivered store
-     * @param isReply true if it answers a lookup we sent
+     * @param isDirect true if the sender asked for an ack, false for a flooded copy
      * @param published the store's publish date, in ms since the epoch
      * @param now the current time, in ms since the epoch
-     * @return the log message, on one line, with the publish age and the sender
+     * @return the log message, on one line, with the sender, the publish age and the edge
      * @since 0.9.72+
      */
-    static String routerInfoStoreRow(String facade, Hash key, Hash from, boolean isReply, long published,
+    static String routerInfoStoreRow(String facade, Hash key, Hash from, boolean isDirect, long published,
                                      long now) {
-        return facade + " -> " + (isReply ? "RouterInfo store answering our lookup" :
-                                  "RouterInfo store pushed to us") + " [" + key.toShortBase64() +
-               "] * From " + senderLabel(key, from) +
-               " * Published: " + KademliaNetworkDatabaseFacade.leaseDate(published, now);
+        return storeReceiptRow(facade, "RouterInfo", key.toShortBase64(), senderLabel(key, from), isDirect,
+                               published, now);
+    }
+
+    /**
+     * <p>The row for a LeaseSet store we received, before it is validated or stored.
+     * <p>The same pair as the RouterInfo receipt and the facade's refusal row: this row says
+     * we are storing it, the refusal row says why we are not. It used to read "Handling a
+     * NetDbStore of a LeaseSet", which named neither the verb the reader cares about nor the
+     * sender, and printed the destination at full 60-character base32.
+     *
+     * @param facade the NetDb that received it, {@code MainNetDb} or {@code ClientNetDb}
+     * @param key the destination the store names
+     * @param from the router that sent it, or null for a tunnel-delivered store
+     * @param isDirect true if the sender asked for an ack, false for a flooded copy
+     * @param published the store's publish date, in ms since the epoch
+     * @param now the current time, in ms since the epoch
+     * @return the log message, on one line, with the sender, the publish age and the edge
+     * @since 0.9.72+
+     */
+    static String leaseSetStoreRow(String facade, Hash key, Hash from, boolean isDirect, long published, long now) {
+        return storeReceiptRow(facade, "LeaseSet", KademliaNetworkDatabaseFacade.liveShortBase32(key),
+                               senderLabel(key, from), isDirect, published, now);
+    }
+
+    /**
+     * <p>The body of both receipt rows, so the two entry types cannot drift apart.
+     * <p>The edge the store arrived on is the finding: a client publishing its own
+     * LeaseSet, or a router publishing its own RouterInfo, asks for an ack, and a flood
+     * carries no reply token at all. That is the one thing on the row that separates a
+     * publish we have to answer from a copy a neighbour pushed at us.
+     *
+     * @param facade the NetDb that received the store
+     * @param what {@code RouterInfo} or {@code LeaseSet}
+     * @param hashLabel the entry's hash, already truncated to the house form
+     * @param senderLabel the words naming the deliverer, from {@link #senderLabel}
+     * @param isDirect true if the sender asked for an ack, false for a flooded copy
+     * @param published the store's publish date, in ms since the epoch
+     * @param now the current time, in ms since the epoch
+     * @return the log message, on one line
+     */
+    private static String storeReceiptRow(String facade, String what, String hashLabel, String senderLabel,
+                                          boolean isDirect, long published, long now) {
+        return facade + " -> Storing a " + what + " [" + hashLabel + "] * From " + senderLabel +
+               " * Published: " + KademliaNetworkDatabaseFacade.leaseDate(published, now) +
+               (isDirect ? " * Client publish" : " * Flooded to us");
     }
 
     /**
