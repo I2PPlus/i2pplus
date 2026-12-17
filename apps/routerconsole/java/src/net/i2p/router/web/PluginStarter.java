@@ -533,8 +533,11 @@ public class PluginStarter implements Runnable {
             File webappDir = new File(consoleDir, "webapps");
             File[] files = webappDir.listFiles(RouterConsoleRunner.WAR_FILTER);
             if (files != null) {
-                if(!pluginWars.containsKey(appName))
-                    pluginWars.put(appName, new ConcurrentHashSet<>());
+                // Held across the loop: the map is static and an uninstall takes
+                // this plugin's entry out of it, so a check-then-get here could
+                // get a null between the put and the add.
+                Collection<String> wars = pluginWars.computeIfAbsent(appName,
+                                                                     k -> new ConcurrentHashSet<String>());
                 for (int i = 0; i < files.length; i++) {
                     try {
                         String warName = files[i].getName();
@@ -550,7 +553,7 @@ public class PluginStarter implements Runnable {
                                 log.info("Starting webapp: " + warName);
                             String path = files[i].getCanonicalPath();
                             WebAppStarter.startWebApp(ctx, server, warName, path, appName);
-                            pluginWars.get(appName).add(warName);
+                            wars.add(warName);
                         }
                     } catch (IOException ioe) {
                         log.error("Error resolving '" + files[i] + "' in '" + webappDir, ioe);
