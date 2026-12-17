@@ -161,6 +161,10 @@ public abstract class Encoding {
 
    /**
     * <p>Decode a buffer into another buffer using the input stream.
+    * <p>This is the top-level reader of the input buffer, so it closes the
+    * stream it opened, whether or not the decode succeeded. A file-backed
+    * buffer would otherwise hold its file descriptor open until the buffer
+    * itself is collected.
     *
     * @param in the buffer containing data to decode
     * @param out the buffer to write decoded data to
@@ -169,7 +173,15 @@ public abstract class Encoding {
     * @throws IOException if reading from input stream fails
     * @since 0.9.34
     */
-   public void decode(Buffer in, Buffer out) throws IOException {decode(in.getInputStream(), out);}
+   public void decode(Buffer in, Buffer out) throws IOException {
+      boolean ok = false;
+      try {
+         decode(in.getInputStream(), out);
+         ok = true;
+      } finally {
+         in.readComplete(ok);
+      }
+   }
 
    /**
     * <p>Decode an input stream into a buffer.

@@ -60,6 +60,9 @@ public class FileBuffer implements Buffer {
  /**
   * <p>Get an InputStream for the file, skipping to the offset if needed.
   * Caller must call {@link #readComplete}.
+  * <p>An offset past the start reopens the file, and the stream that was
+  * open is closed on the way, so reading one file at several offsets does
+  * not leave a descriptor behind per read.
   *
 	 * @return a stream positioned at the offset, reusing the open one
 	 * @throws IOException on I/O error
@@ -67,6 +70,8 @@ public class FileBuffer implements Buffer {
 	public synchronized InputStream getInputStream() throws IOException {
 		if (_is != null && _offset <= 0)
 			return _is;
+		if (_is != null)
+			readComplete(false);
 		_is = new FileInputStream(_file);
 		if (_offset > 0)
 			DataHelper.skip(_is, _offset);

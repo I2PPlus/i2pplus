@@ -49,6 +49,9 @@ public class GzipFileBuffer extends FileBuffer {
 	/**
 	 * <p>Get a GZIP decompressing InputStream, wrapped with a counter.
 	 * Caller must call {@link #readComplete}.
+	 * <p>An offset behind what has already been read restarts the stream from
+	 * the top of the file, and the stream being replaced is closed on the way,
+	 * so reading one buffer at several offsets does not leak a stream per read.
 	 *
 	 * @return new InputStream chain for reading uncompressed data
 	 * @throws IOException on I/O error
@@ -61,6 +64,8 @@ public class GzipFileBuffer extends FileBuffer {
 			DataHelper.skip(_cis, _offset - _cis.getRead());
 			return _cis;
 		}
+		if (_cis != null)
+			readComplete(false);
 		_cis = new CountingInputStream(new GZIPInputStream(new BufferedInputStream(new FileInputStream(_file))));
 		if (_offset > 0)
 			DataHelper.skip(_cis, _offset);

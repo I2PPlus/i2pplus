@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Webmail encoding tests</title>
+</head>
+<body>
+<p>
+    The unit tests for {@link i2p.susi.webmail.encoding}, the transfer encodings the webmail
+    decodes a message body with. DecodingClosesTheInputBufferTest pins that decoding a buffer
+    closes the stream it opened, since a file-backed buffer holds a real file descriptor until the
+    reader reports it has finished, and that it reports the read failed when the decode threw.
+</p>
+
+<p>
+    Run by the susimail module's test target; none of these classes ship in the webmail.
+</p>
+</body>
+</html>
