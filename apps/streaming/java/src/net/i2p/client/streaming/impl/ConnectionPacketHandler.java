@@ -141,7 +141,9 @@ class ConnectionPacketHandler {
      * one the first time a connection hits it. This names the total, the
      * destinations behind it, and how many connections were actually ended.
      * <p>The busiest destination is always named however long its segment is — a
-     * tally that names nothing is not a tally.
+     * tally that names nothing is not a tally. When one destination is behind the
+     * whole window, its segment names it without a count: the head has already
+     * printed that number, and repeating it is a value spent twice.
      *
      * @param drops destination tag to packets dropped, non-empty
      * @param resets connections ended with a RESET in the same window
@@ -184,6 +186,13 @@ class ConnectionPacketHandler {
         if (unnamed > 0) {
             if (named > 0) {peers.append(" * ");}
             peers.append(AFTER_CLOSE_TALLY_REMAINDER).append(packets(unnamed));
+        } else if (named == 1) {
+            // One destination behind the whole window: the head line has already
+            // printed that count, so the segment repeats it - 701 of the 2,108
+            // tally rows in a 264-minute ring read "Dropping 1 packet" then
+            // "From [x]: 1 packet". The destination is the news; the number is not.
+            peers.setLength(0);
+            peers.append("From [").append(sorted.get(0).getKey()).append(']');
         }
         // The connections ended go on the head, beside the packets dropped: they are
         // the two totals of the window, and putting them on the breakdown line is how
