@@ -12,8 +12,10 @@ elif [ -n "$1" ]; then
     # Use current directory as basedir
     BASEDIR="$(pwd)"
 else
+    # Run by hand: the script lives in tools/scripts/, two levels below the
+    # project root, which is where build.xml and the rest of the paths are.
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    BASEDIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+    BASEDIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 fi
 cd "$BASEDIR"
 
@@ -53,6 +55,24 @@ mkdir -p "$DISTDIR"
 echo "Step 1: Checking build artifacts..."
 if [ ! -f "build.xml" ]; then
     echo "Error: Must be run from the project root directory (no build.xml here)."
+    exit 1
+fi
+# dpkg-deb is the one tool this build cannot do without, and the archive has to
+# record root:root for every path whatever uid ran the build. dpkg-deb 1.19 and
+# newer do that on their own with --root-owner-group; an older one needs fakeroot
+# wrapped around it. Checked here so the answer is a package name, not a
+# "command not found" three quarters of the way through a 42 MB build.
+if ! command -v dpkg-deb >/dev/null 2>&1; then
+    echo "Error: dpkg-deb is missing - install it with 'apt install dpkg-dev'."
+    exit 1
+fi
+if dpkg-deb --help 2>&1 | grep -q -- '--root-owner-group'; then
+    DPKG_DEB="dpkg-deb --root-owner-group"
+elif command -v fakeroot >/dev/null 2>&1; then
+    DPKG_DEB="fakeroot dpkg-deb"
+else
+    echo "Error: this dpkg-deb has no --root-owner-group and fakeroot is not installed."
+    echo "  Install fakeroot with 'apt install fakeroot', or a newer dpkg-dev."
     exit 1
 fi
 if [ ! -d "$PKG_TEMP_DIR" ]; then
@@ -112,10 +132,117 @@ if [ -d "installer/lib/jbigi" ]; then
     cp installer/lib/jbigi/libjbigi-linux-*.so "$BUILD_DIR/I2P/lib/jbigi/" 2>/dev/null || true
 fi
 
+# The payload is the cross-platform tree every package format starts from. This
+# package is Linux-only and installs a service, so what only another platform,
+# the IzPack unpacker, or a hand-run tarball install would use comes back out:
+#
+#   i2p.exe, *.bat, *.ps1, README-Windows.md   the Windows install
+#   *.command, net.i2p.router.plist.template,
+#   Start I2P Router.app                        the macOS install and its launchd daemon
+#   lib/wrapper/{win64,macosx*,freebsd64,solaris}
+#                                               the wrapper natives for hosts this package is not for
+#   postinstall.sh, uninstall-i2p.sh, osid      the tarball and IzPack install steps, which
+#                                               preinst and postinst do instead, differently
+#   runplain.sh                                 the no-wrapper launcher: this package runs the
+#                                               router under the wrapper, and i2prouter-nowrapper
+#                                               is not a command it installs
+#
+# What stays is what the router, the wrapper and the console read at run time,
+# plus the Linux wrapper natives for the two Debian architectures this package
+# carries (amd64 and arm64).
+#
+# The generic i2prouter goes with them: it is the same 2,100 lines for every unix
+# host, and its Debian-relevant half is decided at build time here. The
+# Debian-specific script from installer/resources/platform-specific/debian is
+# put in its place below, with the three directories named in it.
+for p in i2p.exe '*.bat' '*.ps1' README-Windows.md '*.command' \
+         net.i2p.router.plist.template 'Start I2P Router.app' \
+         postinstall.sh uninstall-i2p.sh osid runplain.sh i2prouter; do
+    find "$BUILD_DIR/I2P" -maxdepth 1 -name "$p" -exec rm -rf {} +
+done
+for d in freebsd64 macosx macosx-arm64 solaris win64; do
+    rm -rf "$BUILD_DIR/I2P/lib/wrapper/$d"
+done
+
+# The man pages go where man looks, not in the install tree: <cmd>.1 belongs in
+# /usr/share/man/man1 and <cmd>.<lang>.1 in /usr/share/man/<lang>/man1. Moved out
+# of the payload here and installed in step 4. The i2prouter-nowrapper pages
+# describe a launcher this package does not install, so they go.
+if [ -d "$BUILD_DIR/I2P/man" ]; then
+    mv "$BUILD_DIR/I2P/man" "$BUILD_DIR/man"
+    find "$BUILD_DIR/man" -name 'i2prouter-nowrapper*' -delete
+fi
+
 # Copy history.txt
 cp docs/history.txt "$BUILD_DIR/" 2>/dev/null || true
 
+# The deb's own fixed layout. The launcher, the systemd unit and the maintainer
+# scripts all resolve their paths from these four values, so they are stated
+# once here rather than repeated in each generated file. The config dir is the
+# data directory itself, not a .i2p inside it: the service user's home is
+# /var/lib/i2p, so the default would put the keys and router.config one level
+# below the directory the package owns and chowns.
+I2P_PREFIX=/usr/share/i2p
+I2P_DATA=/var/lib/i2p
+I2P_LOGS=/var/log/i2p
+I2P_USER=i2psvc
+
+# The Debian-only install resources: the launcher, the control file and the four
+# maintainer scripts. They are kept as files in the tree, not heredocs inside
+# this script, so they can be read, shell-checked and diffed on their own. Each
+# holds @I2P_*@ (and @VERSION@) placeholders, filled in by substitute_deb_paths
+# below - the same placeholder style the tree's i2prouter.service template uses.
+DEB_RES="installer/resources/platform-specific/debian"
+if [ ! -d "$DEB_RES" ]; then
+    echo "Error: $DEB_RES/ is missing - the Debian install resources are gone."
+    exit 1
+fi
+
+substitute_deb_paths() {
+    # substitute_deb_paths <file>... - fill in the placeholders, in place.
+    for f in "$@"; do
+        sed -i -e "s|@I2P_PREFIX@|$I2P_PREFIX|g" \
+               -e "s|@I2P_DATA@|$I2P_DATA|g" \
+               -e "s|@I2P_LOGS@|$I2P_LOGS|g" \
+               -e "s|@I2P_USER@|$I2P_USER|g" \
+               -e "s|@VERSION@|$VERSION|g" \
+               "$f"
+    done
+}
+
 echo "Step 3: Creating debian package files..."
+
+# The Debian-specific launcher, in place of the generic one just removed. The
+# generic script resolves its directories from the %INSTALL_PATH, %USER_HOME and
+# %SYSTEM_java_io_tmpdir placeholders the IzPack unpacker fills in, and dpkg never
+# substitutes any of them - which is how a shipped i2prouter ended up with
+# I2P="%INSTALL_PATH" in it, a directory that does not exist. Here the three
+# directories are named directly, from the same four values every other generated
+# file uses.
+if [ ! -f "$DEB_RES/i2prouter" ]; then
+    echo "Error: $DEB_RES/i2prouter is missing."
+    exit 1
+fi
+cp "$DEB_RES/i2prouter" "$BUILD_DIR/I2P/i2prouter"
+chmod 755 "$BUILD_DIR/I2P/i2prouter"
+substitute_deb_paths "$BUILD_DIR/I2P/i2prouter"
+
+# The router resolves i2p.dir.base to the JVM's working directory and
+# i2p.dir.config to the base when neither property is set, so a router started
+# by the wrapper from /usr/share/i2p would try to write router.config, its keys
+# and its logs into the read-only install tree. Name both. The wrapper reads
+# wrapper.java.additional as a contiguous numbered sequence, so the new keys are
+# numbered from the highest one already in the file.
+if [ -f "$BUILD_DIR/I2P/wrapper.config" ] &&
+   ! grep -q '^wrapper\.java\.additional\.[0-9]*=-Di2p\.dir\.' "$BUILD_DIR/I2P/wrapper.config"; then
+    _last=$(grep -oE '^wrapper\.java\.additional\.[0-9]+' "$BUILD_DIR/I2P/wrapper.config" |
+            sed 's/.*\.//' | sort -n | tail -1)
+    _last=${_last:-0}
+    printf 'wrapper.java.additional.%d=-Di2p.dir.base=%s\n' "$((_last + 1))" "$I2P_PREFIX" \
+        >> "$BUILD_DIR/I2P/wrapper.config"
+    printf 'wrapper.java.additional.%d=-Di2p.dir.config=%s\n' "$((_last + 2))" "$I2P_DATA" \
+        >> "$BUILD_DIR/I2P/wrapper.config"
+fi
 
 # Patch code for bundled libs (remove system Tomcat dependencies).
 # Note this edits the sources; the payload above was already copied from the built
@@ -137,130 +264,32 @@ if grep -q "realm.update\|realm.putUser" apps/routerconsole/java/src/net/i2p/rou
     sed -i 's/realm\.putUser/realm.update/g' apps/routerconsole/java/src/net/i2p/router/web/RouterConsoleRunner.java
 fi
 
-# debian/control
-cat > "$BUILD_DIR/debian/control" << EOF
-Source: i2p
-Section: net
-Priority: optional
-Maintainer: z3d@i2pmail.org
-Standards-Version: 4.5.0
-
-Package: i2p
-Architecture: all
-Depends: default-jre-headless (>= 1.8)
-Recommends: libjbigi-jni
-Description: I2P Router and Suite
- I2P is an anonymizing network.
- It protects you from traffic analysis, provides pseudonymous connections,
- and lets you use most Internet services privately and safely.
- .
- This package contains the I2P router and the I2P suite of tools including:
-  - I2PSnark (bittorrent client)
-  - I2P email
-  - address book
-  - router console
-
-Package: libjbigi-jni
-Architecture: any
-Description: I2P Big Integer Library
- Contains the JNI library for fast Big Integer math used by I2P.
-EOF
-
-# debian/changelog
-cat > "$BUILD_DIR/debian/changelog" << EOF
-i2p (${VERSION}) focal; urgency=medium
-
-  * New upstream version ${VERSION}
-
- -- z3d@i2pmail.org  $(date -R)
-
-EOF
-
-# debian/postinst
-cat > "$BUILD_DIR/debian/postinst" << 'EOF'
+# /usr/bin/i2prouter is the PATH entry for the payload's own control script -
+# the Java Service Wrapper script that implements start, stop, restart, status
+# and install. The build used to overwrite that script in the payload with a
+# six-line shim that exec'd i2prouter-nowrapper, a launcher this tree never
+# ships, which is where "./i2prouter-nowrapper: not found" came from and why the
+# wrapper was never reached.
+cat > "$BUILD_DIR/i2prouter-bin" << EOF
 #!/bin/sh
-set -e
-if [ -f "$I2P/lib/wrapper/javaservice-wrapper" ]; then
-    chmod 755 "$I2P/lib/wrapper/javaservice-wrapper" 2>/dev/null || true
-fi
-if [ -f "$I2P/i2prouter" ]; then
-    chmod 755 "$I2P/i2prouter" 2>/dev/null || true
-fi
-if command -v ldconfig >/dev/null 2>&1; then
-    ldconfig 2>/dev/null || true
-fi
-exit 0
+# Installed by the i2p package as /usr/bin/i2prouter.
+exec $I2P_PREFIX/i2prouter "\$@"
 EOF
-chmod 755 "$BUILD_DIR/debian/postinst"
+chmod 755 "$BUILD_DIR/i2prouter-bin"
 
-# debian/preinst
-cat > "$BUILD_DIR/debian/preinst" << 'EOF'
-#!/bin/sh
-set -e
-if ! getent passwd i2psvc > /dev/null 2>&1; then
-    adduser --system --home /var/lib/i2p --disabled-login --group i2psvc 2>/dev/null || true
+# The systemd unit the tree already ships, with its placeholders filled in for
+# this layout: forking, the wrapper's own start/stop/restart, and the pid file
+# the wrapper writes in the data directory. The hand-written unit this replaces
+# exec'd a script that did not exist, as a user that did not exist, with no
+# ExecStop and no PIDFile, and nothing ever enabled or started it.
+if [ ! -f installer/resources/platform-specific/unix/i2prouter.service ]; then
+    echo "Error: installer/resources/platform-specific/unix/i2prouter.service is missing."
+    exit 1
 fi
-mkdir -p /var/lib/i2p
-mkdir -p /var/log/i2p
-chown -R i2psvc:i2psvc /var/lib/i2p /var/log/i2p 2>/dev/null || true
-exit 0
-EOF
-chmod 755 "$BUILD_DIR/debian/preinst"
-
-# debian/postrm
-cat > "$BUILD_DIR/debian/postrm" << 'EOF'
-#!/bin/sh
-set -e
-if [ "$1" = "purge" ]; then
-    rm -rf /var/lib/i2p /var/log/i2p 2>/dev/null || true
-    deluser i2psvc 2>/dev/null || true
-fi
-exit 0
-EOF
-chmod 755 "$BUILD_DIR/debian/postrm"
-
-# debian/prerm
-cat > "$BUILD_DIR/debian/prerm" << 'EOF'
-#!/bin/sh
-set -e
-if [ -f /usr/bin/i2prouter ]; then
-    /usr/bin/i2prouter stop 2>/dev/null || true
-fi
-exit 0
-EOF
-chmod 755 "$BUILD_DIR/debian/prerm"
-
-# Create systemd service
-mkdir -p "$BUILD_DIR/debian/i2p"
-cat > "$BUILD_DIR/debian/i2p/i2p.service" << 'EOF'
-[Unit]
-Description=I2P Router
-Documentation=https://geti2p.net/en/docs
-After=network.target
-
-[Service]
-Type=forking
-ExecStart=/usr/bin/i2prouter console
-User=i2psvc
-Group=i2psvc
-Restart=on-failure
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-# Create startup wrapper
-cat > "$BUILD_DIR/I2P/i2prouter" << 'EOF'
-#!/bin/sh
-# I2P Router startup script
-if [ -z "$I2P" ]; then
-    I2P=/usr/share/i2p
-fi
-cd "$I2P"
-exec ./i2prouter-nowrapper "$@"
-EOF
-chmod 755 "$BUILD_DIR/I2P/i2prouter"
+sed -e "s|@INSTALL_PATH@|$I2P_PREFIX|g" \
+    -e "s|@I2P_CONFIG_DIR@|$I2P_DATA|g" \
+    -e "s|^#USER_LINE@|User=$I2P_USER\nGroup=$I2P_USER|" \
+    installer/resources/platform-specific/unix/i2prouter.service > "$BUILD_DIR/i2p.service"
 
 echo "Step 4: Building .deb packages..."
 
@@ -277,21 +306,110 @@ mkdir -p "$TMP_DEB/lib/systemd/system"
 # Copy I2P files
 cp -a "$BUILD_DIR/I2P/"* "$TMP_DEB/usr/share/i2p/"
 
-# Create symlinks
-ln -sf /var/lib/i2p "$TMP_DEB/usr/share/i2p/config"
-ln -sf /var/log/i2p "$TMP_DEB/usr/share/i2p/logs"
+# The install tree's own pointers to the two writable directories, so a user
+# browsing the install finds the data and the logs beside the program.
+ln -sf "$I2P_DATA" "$TMP_DEB/usr/share/i2p/config"
+ln -sf "$I2P_LOGS" "$TMP_DEB/usr/share/i2p/logs"
 
-# Install wrapper script
-cp "$BUILD_DIR/I2P/i2prouter" "$TMP_DEB/usr/bin/i2prouter"
+# dpkg-deb records the modes it finds, and the umask of whoever ran the build is
+# not the umask of the target: this payload arrived 0640 files and 0770
+# directories, so a router running as i2psvc - neither root nor in group root -
+# could not read its own lib/*.jar. Normalize the tree, then name what has to be
+# executable.
+chmod -R a+rX "$TMP_DEB/usr/share/i2p"
+find "$TMP_DEB/usr/share/i2p" -type d -exec chmod 755 {} +
+find "$TMP_DEB/usr/share/i2p" -type f -exec chmod 644 {} +
+for f in eepget eephead graceful_update hostping i2ping i2prouter; do
+    if [ -f "$TMP_DEB/usr/share/i2p/$f" ]; then
+        chmod 755 "$TMP_DEB/usr/share/i2p/$f"
+    fi
+done
+if [ -d "$TMP_DEB/usr/share/i2p/lib/wrapper" ]; then
+    find "$TMP_DEB/usr/share/i2p/lib/wrapper" -type f -name 'i2psvc*' -exec chmod 755 {} +
+    find "$TMP_DEB/usr/share/i2p/lib/wrapper" -type f -name 'libwrapper*' -exec chmod 644 {} +
+fi
 
-# Install systemd service
-cp "$BUILD_DIR/debian/i2p/i2p.service" "$TMP_DEB/lib/systemd/system/i2p.service"
+# The PATH entry, and the unit.
+cp "$BUILD_DIR/i2prouter-bin" "$TMP_DEB/usr/bin/i2prouter"
+chmod 755 "$TMP_DEB/usr/bin/i2prouter"
+cp "$BUILD_DIR/i2p.service" "$TMP_DEB/lib/systemd/system/i2p.service"
+chmod 644 "$TMP_DEB/lib/systemd/system/i2p.service"
 
-# Create control file
-printf 'Package: i2p\nVersion: %s\nSection: net\nPriority: optional\nArchitecture: all\nDepends: default-jre-headless (>= 1.8)\nMaintainer: z3d@i2pmail.org\nDescription: I2P Router and Suite\n I2P is an anonymizing network.\n It protects you from traffic analysis, provides pseudonymous connections,\n and lets you use most Internet services privately and safely.\n' "$VERSION" > "$TMP_DEB/DEBIAN/control"
+# The man pages, in Debian layout: <cmd>.1 in man1 and <cmd>.<lang>.1 in
+# <lang>/man1. The stem is split at the last dot only when what follows it looks
+# like a locale tag, so i2prouter.1 stays the English page and i2prouter.pt_BR.1
+# keeps its region.
+if [ -d "$BUILD_DIR/man" ]; then
+    for f in "$BUILD_DIR"/man/*.1; do
+        base=$(basename "$f")
+        stem=${base%.1}
+        last=${stem##*.}
+        rest=${stem%.*}
+        if [ "$last" != "$stem" ] && printf '%s\n' "$last" | grep -qE '^[a-z]{2}(_[A-Z]{2})?$'; then
+            cmd=$rest
+            lang=$last
+        else
+            cmd=$stem
+            lang=
+        fi
+        if [ -n "$lang" ]; then
+            dest="$TMP_DEB/usr/share/man/$lang/man1"
+        else
+            dest="$TMP_DEB/usr/share/man/man1"
+        fi
+        mkdir -p "$dest"
+        cp "$f" "$dest/$cmd.1"
+        chmod 644 "$dest/$cmd.1"
+    done
+fi
+
+# The two directories the service user owns. They ship empty; the maintainer
+# scripts do the chown, since the user is created at install time.
+chmod 700 "$TMP_DEB/var/lib/i2p"
+chmod 750 "$TMP_DEB/var/log/i2p"
+
+# ---------------------------------------------------------------------------
+# The control file and the four maintainer scripts.
+#
+# These go straight into DEBIAN/, the only place dpkg reads them from. They used
+# to be written beside a debian/control in the staging directory that nothing
+# installed, so the built package carried a control file and no scripts at all:
+# no user was created, no directory was owned, nothing was enabled, and nothing
+# was started.
+#
+# The text of each is a file in installer/resources/platform-specific/debian/;
+# only the placeholders are filled in here, so what ships is what is in the
+# tree. dpkg needs control readable and the four scripts executable.
+# ---------------------------------------------------------------------------
+for f in control.in preinst postinst prerm postrm; do
+    if [ ! -f "$DEB_RES/$f" ]; then
+        echo "Error: $DEB_RES/$f is missing."
+        exit 1
+    fi
+    dest="$TMP_DEB/DEBIAN/${f%.in}"
+    cp "$DEB_RES/$f" "$dest"
+    substitute_deb_paths "$dest"
+    if [ "$f" = control.in ]; then
+        chmod 644 "$dest"
+    else
+        chmod 755 "$dest"
+    fi
+done
 
 # Build package
-fakeroot dpkg-deb --build "$TMP_DEB" "$BASEDIR/$DISTDIR/i2p_${VERSION}_all.deb"
+DEB_FILE="$BASEDIR/$DISTDIR/i2p_${VERSION}_all.deb"
+$DPKG_DEB --build "$TMP_DEB" "$DEB_FILE"
+
+# Step 5: the artifact checks its own shape. Everything above is a set of
+# invariants - the scripts are installed, the launchers are the real ones, the
+# unit names files that exist, the modes are readable by the service user - and
+# each one has been broken by this build at least once. A package that fails
+# them is not shipped.
+echo "Step 5: Checking the package..."
+if ! tools/scripts/tests/checkdebpackage.sh "$DEB_FILE"; then
+    echo "Error: $DEB_FILE failed its package checks - not shipping it." >&2
+    exit 1
+fi
 
 echo "Packages in $DISTDIR:"
 ls -la "$BASEDIR/$DISTDIR/"*.deb 2>/dev/null || echo "No .deb files found"

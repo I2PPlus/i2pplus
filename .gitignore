@@ -304,6 +304,7 @@ tools/scripts/tests/*
 !tools/scripts/tests/check-runtime-artifacts-test.sh
 !tools/scripts/tests/check-runtime-artifacts.sh
 !tools/scripts/tests/checkappimagetool.sh
+!tools/scripts/tests/checkdebpackage.sh
 !tools/scripts/tests/checkdockerconfig.sh
 !tools/scripts/tests/checkpackagelists.sh
 !tools/scripts/tests/checktestdeps.sh

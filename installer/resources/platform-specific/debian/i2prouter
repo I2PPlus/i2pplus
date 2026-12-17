@@ -1,0 +1,210 @@
+#!/bin/sh
+# i2prouter - start, stop and inspect the I2P+ router service.
+# Usage: i2prouter {start|stop|restart|status|console|graceful}
+
+I2P=@I2P_PREFIX@
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+
+APP_NAME=i2p
+APP_LONG_NAME="I2P+ Router"
+WRAPPER_CMD="$I2P/i2psvc"
+WRAPPER_CONF="$I2P/wrapper.config"
+PIDDIR="$I2P_DATA/run"
+PIDFILE="$PIDDIR/$APP_NAME.pid"
+
+usage() {
+    echo "Usage: $0 {start|stop|restart|status|console|graceful}" >&2
+    echo "  start    start the router under the service wrapper" >&2
+    echo "  stop     stop it, waiting for the router to write its final state" >&2
+    echo "  restart  stop, then start" >&2
+    echo "  status   report whether it is running, and with what pid" >&2
+    echo "  console  run it in the foreground, logging to this terminal" >&2
+    echo "  graceful  ask a running router to shut down gracefully (SIGHUP)" >&2
+}
+
+# The java to run. The package depends on a headless JRE, and a machine with a
+# JDK in JAVA_HOME should get that one, the same order the generic script uses.
+java_binary() {
+    if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+        printf '%s\n' "$JAVA_HOME/bin/java"
+    else
+        printf '%s\n' "${I2P_JAVA:-java}"
+    fi
+}
+
+# running_pid - the pid of the wrapper when the router is running, empty when it
+# is not. A pid file left behind by a crash or an unclean shutdown may name a
+# process that belongs to somebody else by now, so the command line has to name
+# this install before the pid means anything. /proc is Linux, which this package
+# is the only installer for.
+running_pid() {
+    if [ ! -f "$PIDFILE" ]; then
+        printf '\n'
+        return 0
+    fi
+    pid=$(cat "$PIDFILE" 2>/dev/null)
+    case "$pid" in
+        ''|*[!0-9]*) printf '\n'; return 0 ;;
+    esac
+    if [ -r "/proc/$pid/cmdline" ]; then
+        if tr '\000' ' ' <"/proc/$pid/cmdline" | grep -q "$WRAPPER_CONF"; then
+            printf '%s\n' "$pid"
+            return 0
+        fi
+    fi
+    # the process is gone, or is not ours: the pid file is stale
+    rm -f "$PIDFILE"
+    printf '\n'
+}
+
+wrapper_present() {
+    if [ ! -x "$WRAPPER_CMD" ]; then
+        echo "The service wrapper is not installed at $WRAPPER_CMD." >&2
+        echo "Reinstall the i2p package, or run the router without it." >&2
+        return 1
+    fi
+    if [ ! -f "$WRAPPER_CONF" ]; then
+        echo "No wrapper configuration at $WRAPPER_CONF." >&2
+        return 1
+    fi
+    return 0
+}
+
+start() {
+    pid=$(running_pid)
+    if [ -n "$pid" ]; then
+        echo "$APP_LONG_NAME is already running (pid $pid)"
+        return 0
+    fi
+    mkdir -p "$PIDDIR" "$I2P_LOGS" 2>/dev/null || {
+        echo "Cannot create $PIDDIR - is $I2P_DATA owned by the service user?" >&2
+        return 1
+    }
+    echo "Starting $APP_LONG_NAME..."
+    "$WRAPPER_CMD" "$WRAPPER_CONF" \
+        wrapper.syslog.ident="$APP_NAME" \
+        wrapper.java.command="$(java_binary)" \
+        wrapper.pidfile="$PIDFILE" \
+        wrapper.name="$APP_NAME" \
+        wrapper.displayname="$APP_LONG_NAME" \
+        wrapper.daemonize=TRUE || {
+        echo "$APP_LONG_NAME failed to start - see $I2P_LOGS/wrapper.log" >&2
+        return 1
+    }
+    # The wrapper daemonizes and writes the pid file when it is up. The JVM takes
+    # a moment to come with it, so wait rather than declaring success too early.
+    i=0
+    while [ "$i" -lt 30 ]; do
+        pid=$(running_pid)
+        if [ -n "$pid" ]; then
+            echo "$APP_LONG_NAME started (pid $pid)"
+            return 0
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+    echo "$APP_LONG_NAME may have failed to start - see $I2P_LOGS/wrapper.log" >&2
+    return 1
+}
+
+stopit() {
+    pid=$(running_pid)
+    if [ -z "$pid" ]; then
+        echo "$APP_LONG_NAME was not running."
+        return 0
+    fi
+    echo "Stopping $APP_LONG_NAME..."
+    # SIGTERM to the wrapper is the wrapper's own shutdown: it stops the JVM
+    # politely and the router writes its state out on the way down.
+    kill -TERM "$pid" 2>/dev/null || {
+        echo "Unable to stop $APP_LONG_NAME (pid $pid)." >&2
+        return 1
+    }
+    # How long the router takes depends on its settings, so wait for the process
+    # to go rather than guessing a duration.
+    i=0
+    while [ "$i" -lt 120 ]; do
+        if running_gone "$pid"; then
+            echo "$APP_LONG_NAME stopped."
+            return 0
+        fi
+        if [ $((i % 10)) -eq 9 ]; then
+            echo "Waiting for $APP_LONG_NAME to exit..."
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+    echo "Failed to stop $APP_LONG_NAME (pid $pid still running)." >&2
+    return 1
+}
+
+# running_gone <pid> - true when that pid is no longer our wrapper
+running_gone() {
+    if [ ! -d "/proc/$1" ]; then
+        return 0
+    fi
+    if [ -r "/proc/$1/cmdline" ] &&
+       tr '\000' ' ' <"/proc/$1/cmdline" | grep -q "$WRAPPER_CONF"; then
+        return 1
+    fi
+    return 0
+}
+
+status() {
+    pid=$(running_pid)
+    if [ -n "$pid" ]; then
+        echo "$APP_LONG_NAME is running (pid $pid)"
+        return 0
+    fi
+    echo "$APP_LONG_NAME is not running."
+    return 3
+}
+
+console() {
+    pid=$(running_pid)
+    if [ -n "$pid" ]; then
+        echo "$APP_LONG_NAME is already running (pid $pid)"
+        return 0
+    fi
+    mkdir -p "$PIDDIR" "$I2P_LOGS" 2>/dev/null || true
+    echo "Running $APP_LONG_NAME in the foreground (Ctrl-C to stop)..."
+    exec "$WRAPPER_CMD" "$WRAPPER_CONF" \
+        wrapper.syslog.ident="$APP_NAME" \
+        wrapper.java.command="$(java_binary)" \
+        wrapper.pidfile="$PIDFILE" \
+        wrapper.name="$APP_NAME" \
+        wrapper.displayname="$APP_LONG_NAME"
+}
+
+graceful() {
+    pid=$(running_pid)
+    if [ -z "$pid" ]; then
+        echo "$APP_LONG_NAME was not running."
+        return 1
+    fi
+    echo "Asking $APP_LONG_NAME (pid $pid) to shut down gracefully..."
+    kill -HUP "$pid" 2>/dev/null || {
+        echo "Unable to signal $APP_LONG_NAME (pid $pid)." >&2
+        return 1
+    }
+}
+
+if [ $# -lt 1 ]; then
+    usage
+    exit 1
+fi
+
+if [ "$1" != "status" ]; then
+    wrapper_present || exit 1
+fi
+
+case "$1" in
+    start) start ;;
+    stop) stopit ;;
+    restart) stopit && start ;;
+    status) status ;;
+    console) console ;;
+    graceful) graceful ;;
+    *) usage; exit 1 ;;
+esac

@@ -1,0 +1,71 @@
+#!/bin/sh
+# postinst - put the wrapper where the launcher looks for it, then install,
+# enable and start the service.
+set -e
+I2P=@I2P_PREFIX@
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+I2P_USER=@I2P_USER@
+
+# --- wrapper placement helpers (exercised by tools/scripts/tests/checkdebpackage.sh) ---
+# The launcher looks for $I2P/i2psvc with libwrapper.so under lib/. The package
+# is Architecture: all, so which lib/wrapper build to use is only known here.
+wrapper_dir_for() {
+    # wrapper_dir_for <os> <machine> - the lib/wrapper subdirectory for that
+    # host, empty when the payload has none for it
+    case "$1" in
+        Linux)
+            case "$2" in
+                arm64 | aarch64) printf 'linux64-armv8\n' ;;
+                *)               printf 'linux64\n' ;;
+            esac
+            ;;
+        *) printf '\n' ;;
+    esac
+}
+
+place_wrapper() {
+    # place_wrapper <install-root> <os> <machine> - copy the launcher and the
+    # native library into place. Fails when the payload has no files for a host.
+    root=$1
+    sub=$(wrapper_dir_for "$2" "$3")
+    if [ -z "$sub" ] || [ ! -d "$root/lib/wrapper/$sub" ]; then
+        return 1
+    fi
+    for f in "$root"/lib/wrapper/"$sub"/i2psvc*; do
+        if [ -f "$f" ]; then
+            cp -f "$f" "$root/" || return 1
+            chmod 755 "$root/$(basename "$f")" || return 1
+        fi
+    done
+    for f in "$root"/lib/wrapper/"$sub"/libwrapper*; do
+        if [ -f "$f" ]; then
+            cp -f "$f" "$root/lib/" || return 1
+            chmod 644 "$root/lib/$(basename "$f")" || return 1
+        fi
+    done
+    return 0
+}
+# --- end wrapper placement helpers ---
+
+if [ -f "$I2P/i2prouter" ]; then
+    chmod 755 "$I2P/i2prouter"
+fi
+
+if ! place_wrapper "$I2P" "$(uname -s)" "$(uname -m)"; then
+    echo "warning: no service wrapper for $(uname -s) $(uname -m) in $I2P/lib/wrapper;" >&2
+    echo "         the router starts without a supervisor" >&2
+fi
+
+chown "$I2P_USER:$I2P_USER" "$I2P_DATA" "$I2P_LOGS" 2>/dev/null || true
+if command -v ldconfig >/dev/null 2>&1; then
+    ldconfig 2>/dev/null || true
+fi
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    # enable so it comes back after a reboot; restart, not start, so an upgrade
+    # comes back up on the new files.
+    systemctl enable i2p.service || true
+    systemctl restart i2p.service || true
+fi

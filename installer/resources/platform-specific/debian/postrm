@@ -1,0 +1,17 @@
+#!/bin/sh
+# postrm - reload systemd, and on purge take the data, the logs and the account.
+# A remove keeps them: the keys and the router identity belong to the operator.
+set -e
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+I2P_USER=@I2P_USER@
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+    systemctl reset-failed i2p.service || true
+fi
+if [ "$1" = "purge" ]; then
+    rm -rf "$I2P_DATA" "$I2P_LOGS" 2>/dev/null || true
+    deluser "$I2P_USER" 2>/dev/null || true
+    delgroup "$I2P_USER" 2>/dev/null || true
+fi

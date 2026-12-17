@@ -50,7 +50,10 @@ For JVM compatibility details, see https://i2pplus.github.io/i2pplus
 Only needed by the targets listed against each entry.
 
 - **MinGW** — only for `buildJbigi-win64` (Windows DLLs).
-- **fakeroot / dpkg-deb** — only for `buildDeb`.
+- **dpkg-dev** — only for `buildDeb`, which needs `dpkg-deb`. It records every
+  path as `root:root` with `--root-owner-group` (dpkg 1.19+); an older `dpkg-deb`
+  needs **fakeroot** wrapped around it instead, and the build says so and stops
+  when neither is available. See [DEBIAN.md](DEBIAN.md).
 - **launch4j** — bundled; used by `installerexe` (the IzPack 4 Windows wrapper)
   and `buildexe` (the standalone `i2p.exe`).
 - **Python 3** — only for `installer5exe`, which drives IzPack's `izpack2exe.py`.

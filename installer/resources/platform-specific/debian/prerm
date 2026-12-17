@@ -1,0 +1,12 @@
+#!/bin/sh
+# prerm - stop the service before the files it runs go away.
+set -e
+I2P=@I2P_PREFIX@
+
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+    systemctl stop i2p.service || true
+    systemctl disable i2p.service || true
+fi
+if [ -x "$I2P/i2prouter" ]; then
+    "$I2P/i2prouter" stop >/dev/null 2>&1 || true
+fi

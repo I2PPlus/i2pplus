@@ -1,0 +1,26 @@
+Package: i2p
+Version: @VERSION@
+Section: net
+Priority: optional
+Architecture: all
+Depends: default-jre-headless (>= 1.8), adduser
+Maintainer: z3d@i2pmail.org
+Homepage: https://i2pplus.github.io/
+Description: I2P+ router and suite for the I2P anonymizing network
+ I2P+ is a maintained soft-fork of the reference Java implementation of I2P,
+ the anonymizing overlay network that hides who you talk to and who talks to
+ you. Traffic is relayed through a chain of encrypted one-way tunnels held by
+ other peers, so no single peer sees both ends of a connection, and a service -
+ a hidden site, a torrent, an IRC channel - is addressed by a destination that
+ carries no location.
+ .
+ The router is installed as a system service, supervised by the Java Service
+ Wrapper, started at boot and restarted when it fails. The router console is at
+ http://127.0.0.1:7657/ once the service is up.
+ .
+ The package also carries the I2P suite:
+  - I2PSnark, a BitTorrent client that runs over I2P
+  - SusiMail, email over I2P
+  - SusiDNS, the address book and hidden-service manager
+  - SAM and BOB, the client APIs other applications connect to
+  - eepget, i2ping and hostping, command line tools
