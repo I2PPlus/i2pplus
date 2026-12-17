@@ -20,6 +20,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.Base32;
 import net.i2p.data.DataHelper;
 import net.i2p.stat.RateConstants;
+import net.i2p.stat.StatManager;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.I2PSSLSocketFactory;
 import net.i2p.util.Log;
@@ -589,12 +590,20 @@ public class SAMStreamSend {
 
         /**
          * <p>Closes the stream once and records its lifetime in the statistics.
+         * <p>The three statistics this connection created are named after its
+         * connection id, so they are dropped here: a client that talks to many
+         * peers otherwise accumulates three for every peer it ever had, held for
+         * the life of the process and listed on the stats page the whole time.
+         * A send still in flight when the connection dies adds its last byte
+         * count to a name that is gone, and {@code addRateData()} drops that
+         * silently.
          */
         public void closed() {
             if (_closed) return;
             _closed = true;
             long lifetime = _context.clock().now() - _started;
             _context.statManager().addRateData("send." + _connectionId + ".lifetime", lifetime, lifetime);
+            removeSendStats(_context.statManager(), _connectionId);
             try { _in.close(); } catch (IOException ioe) { /* ignored */ }
         }
 
@@ -716,5 +725,24 @@ public class SAMStreamSend {
                 _reader2.stopReading();
             _reader.stopReading();
         }
+    }
+
+    /**
+     * <p>Drops the three statistics one send connection created, so a client
+     * process does not hold a set per peer for the rest of its life.
+     * <p>The names carry the connection id, which is unique per peer, and
+     * nothing else removes them: the group they sit in is listed on the stats
+     * page, so every connection ever made stays visible there. A send still in
+     * flight when the connection dies adds its last byte count to a name that is
+     * already gone, and {@code StatManager.addRateData()} drops that silently.
+     *
+     * @param sm the stat manager holding the names, not null
+     * @param connectionId the connection whose statistics are dropped
+     * @since 0.9.72+
+     */
+    static void removeSendStats(StatManager sm, String connectionId) {
+        sm.removeRateStat("send." + connectionId + ".totalSent");
+        sm.removeRateStat("send." + connectionId + ".started");
+        sm.removeRateStat("send." + connectionId + ".lifetime");
     }
 }

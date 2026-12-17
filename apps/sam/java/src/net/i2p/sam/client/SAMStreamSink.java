@@ -22,6 +22,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.Base32;
 import net.i2p.data.DataHelper;
 import net.i2p.stat.RateConstants;
+import net.i2p.stat.StatManager;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.I2PSSLSocketFactory;
 import net.i2p.util.Log;
@@ -996,12 +997,18 @@ public class SAMStreamSink {
 
         /**
          * <p>Marks the sink closed and closes its output file.
+         * <p>The three statistics this sink created are named after its
+         * connection id, so they are dropped here: a client that accepts many
+         * connections otherwise accumulates three for every connection it ever
+         * had, held for the life of the process and listed on the stats page the
+         * whole time.
          */
         public void closed() {
             if (_closed) return;
             _closed = true;
             long lifetime = _context.clock().now() - _started;
             _context.statManager().addRateData("sink." + _connectionId + ".lifetime", lifetime, lifetime);
+            removeSinkStats(_context.statManager(), _connectionId);
             try {
                 _out.close();
             } catch (IOException ioe) {
@@ -1030,5 +1037,22 @@ public class SAMStreamSink {
 
             _lastReceivedOn = _context.clock().now();
         }
+    }
+
+    /**
+     * <p>Drops the three statistics one sink connection created, so a client
+     * process does not hold a set per connection for the rest of its life.
+     * <p>The names carry the connection id, which is unique per connection, and
+     * nothing else removes them: the group they sit in is listed on the stats
+     * page, so every connection ever accepted stays visible there.
+     *
+     * @param sm the stat manager holding the names, not null
+     * @param connectionId the connection whose statistics are dropped
+     * @since 0.9.72+
+     */
+    static void removeSinkStats(StatManager sm, String connectionId) {
+        sm.removeRateStat("sink." + connectionId + ".totalReceived");
+        sm.removeRateStat("sink." + connectionId + ".started");
+        sm.removeRateStat("sink." + connectionId + ".lifetime");
     }
 }
