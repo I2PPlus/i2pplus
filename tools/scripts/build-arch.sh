@@ -15,12 +15,13 @@ set -e
 pkg_init "$@" || exit 1
 
 DISTDIR="dist"
+PKG_NAME="Arch package"
 
-echo "Building I2P+ Arch package v${VERSION}..."
+pkg_start
 
 mkdir -p "$DISTDIR"
 
-echo "Step 1: Checking build tools..."
+pkg_step 1 "Checking build tools"
 # An Arch package is a tar with two metadata members, so tar and one compressor
 # are the whole toolchain - makepkg is not needed, and its PKGBUILD would download
 # and rebuild what this build has already staged.
@@ -53,7 +54,7 @@ cleanup_arch_build() {
 }
 trap cleanup_arch_build EXIT
 
-echo "Step 2: Staging the payload..."
+pkg_step 2 "Staging the payload"
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR/I2P"
 
@@ -69,7 +70,7 @@ fi
 prune_payload "$BUILD_DIR/I2P"
 move_man_out "$BUILD_DIR/I2P" "$BUILD_DIR"
 
-echo "Step 3: Creating arch package files..."
+pkg_step 3 "Creating ${PKG_NAME} files"
 install_service_launcher "$BUILD_DIR/I2P" || exit 1
 add_wrapper_config_dirs "$BUILD_DIR/I2P/wrapper.config"
 make_bin_shim "$BUILD_DIR/i2prouter-bin"
@@ -122,29 +123,26 @@ cp "$ARCH_RES/INSTALL.in" "$STAGE/.INSTALL"
 substitute_pkg_paths "$STAGE/.INSTALL"
 splice_service_helpers "$STAGE/.INSTALL" || exit 1
 
-echo "Step 4: Building the Arch package..."
+pkg_step 4 "Building the ${PKG_NAME}"
 # --owner and --group so the archive does not record whoever ran the build, and
 # --mtime and --sort so two builds of one tree produce one file.
 ARCH_FILE="$DISTDIR/i2p-${arch_pkgver}-${arch_pkgrel}-${arch_arch}.pkg.tar.${COMP_EXT}"
 tar --format=gnu --owner=root --group=root --mtime="@$builddate" --sort=name \
     -C "$STAGE" -cf - . | $COMP -9 >"$ARCH_FILE"
 
-# Step 5: the artifact checks its own shape - the same 88 invariants the .deb and
+# Step 5: the artifact checks its own shape - the same 91 invariants the .deb and
 # the .rpm are held to, read out of an arch package instead. A package that fails
 # them is not shipped.
-echo "Step 5: Checking the package..."
+pkg_step 5 "Checking the package"
 if ! tools/scripts/tests/checkservicepackage.sh "$BASEDIR/$ARCH_FILE"; then
     echo "Error: $ARCH_FILE failed its package checks - not shipping it." >&2
     exit 1
 fi
 
-print_pkg_sha256 "$BASEDIR/$ARCH_FILE"
-
-echo "Packages in $DISTDIR:"
-ls -la "$BASEDIR/$DISTDIR/"*.pkg.tar.* 2>/dev/null || echo "No .pkg.tar.* files found"
+pkg_summary "$BASEDIR/$ARCH_FILE" '*.pkg.tar.*'
 
 cd "$BASEDIR"
-echo "Clearing the staging directories..."
+pkg_cleanup
 cleanup_arch_build
 
-echo "Done! Arch package in $DISTDIR/"
+pkg_done "$ARCH_FILE"

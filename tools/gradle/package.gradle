@@ -146,25 +146,34 @@ task pkgTempDir {
 // preppkg-linux-only, because a package payload without lib/wrapper.jar has no
 // service wrapper to install - and hands it to its packer script. The script runs
 // the artifact checks and prints the SHA256 line itself, so the task is one exec.
-// A closure inside a factory function cannot see script-level locals, so the two
-// values it needs travel in one config map, as they do for the other factories.
+// The script also prints the build's own output - the header with the version, the
+// five numbered steps, the digest and the artifact listing - in one shape for the
+// deb, the rpm and the arch package, so one format's log reads against another's
+// line for line. The line printed before the exec is the target-level line ant's
+// three targets echo, so a gradle log and an ant log for one format open alike.
+// A closure inside a factory function cannot see script-level locals, so the values
+// it needs travel in one config map, as they do for the other factories.
 final def linuxPkgCfg = [ver: pkgVersion, stage: "${pkgStageRoot}/linux"]
 
-def makeLinuxPkgTask(String taskName, String script, String taskDesc, Map cfg) {
+def makeLinuxPkgTask(String taskName, String script, String taskDesc, String header, Map cfg) {
     task(taskName, type: Exec) {
         group = rootProject.ext.antSection.packaging
         description = taskDesc
         dependsOn 'preppkg-linux-only', 'jbigi-linux'
         commandLine 'bash', script, cfg.ver, cfg.stage
+        doFirst { println header }
     }
 }
 
 makeLinuxPkgTask('buildDeb', 'tools/scripts/build-deb.sh',
-    'Build the self-contained Debian package (mirrors ant buildDeb).', linuxPkgCfg)
+    'Build the self-contained Debian package (mirrors ant buildDeb).',
+    'Building I2P+ Debian package...', linuxPkgCfg)
 makeLinuxPkgTask('buildRpm', 'tools/scripts/build-rpm.sh',
-    'Build the self-contained RPM for Fedora, RHEL and openSUSE (mirrors ant buildRpm).', linuxPkgCfg)
+    'Build the self-contained RPM for Fedora, RHEL and openSUSE (mirrors ant buildRpm).',
+    'Building I2P+ RPM package...', linuxPkgCfg)
 makeLinuxPkgTask('buildArch', 'tools/scripts/build-arch.sh',
-    'Build the self-contained package for Arch Linux (mirrors ant buildArch).', linuxPkgCfg)
+    'Build the self-contained package for Arch Linux (mirrors ant buildArch).',
+    'Building I2P+ Arch package...', linuxPkgCfg)
 
 task tarball(type: Tar) {
     group = rootProject.ext.antSection.packaging

@@ -109,6 +109,50 @@ print_pkg_sha256() {
     fi
 }
 
+# What the packager calls its format in the header line and in the step lines:
+# "Debian package", "RPM", "Arch package". Set by each build script before the
+# first pkg_ output call, and the only per-format text in the whole output.
+PKG_NAME=""
+
+pkg_start() {
+    # pkg_start - the one header line, naming the format and the version being
+    # packaged. Both build systems run these scripts and pass their output
+    # through, so this is the header a person sees under ant and under gradle.
+    echo "Building I2P+ ${PKG_NAME} v${VERSION}..."
+}
+
+pkg_step() {
+    # pkg_step <number> <text> - one numbered step of the build. All three
+    # packagers run the same five, in this order: checking build tools, staging
+    # the payload, creating the format's own files, building the package, and
+    # checking the artifact. Same numbers and same wording for the deb, the rpm
+    # and the arch package, so a CI log for one format reads against another's
+    # line for line.
+    echo "Step $1: $2..."
+}
+
+pkg_summary() {
+    # pkg_summary <artifact> <glob> - the digest line, then what is sitting in
+    # dist/ for this format. The glob is unquoted so it expands against dist/.
+    print_pkg_sha256 "$1"
+    echo "Packages in $DISTDIR:"
+    ls -la "$BASEDIR/$DISTDIR"/$2 2>/dev/null || echo "No $2 files found"
+}
+
+pkg_cleanup() {
+    # pkg_cleanup - the line printed before the staging directories go away. The
+    # build script's own cleanup function runs after it, and the same function is
+    # the EXIT trap, so a build that dies half way through cleans up without the
+    # line claiming it did.
+    echo "Clearing the staging directories..."
+}
+
+pkg_done() {
+    # pkg_done <artifact> - the last line names the file that was written, which
+    # is the one thing a person copies out of the log.
+    echo "Done! $(basename "$1") in $DISTDIR/"
+}
+
 substitute_pkg_paths() {
     # substitute_pkg_paths <file>... - fill in the @I2P_*@ and @VERSION@
     # placeholders, in place.

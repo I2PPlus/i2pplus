@@ -15,12 +15,13 @@ set -e
 pkg_init "$@" || exit 1
 
 DISTDIR="dist"
+PKG_NAME="RPM package"
 
-echo "Building I2P+ RPM v${VERSION}..."
+pkg_start
 
 mkdir -p "$DISTDIR"
 
-echo "Step 1: Checking build tools..."
+pkg_step 1 "Checking build tools"
 # rpmbuild is the one tool this build cannot do without: unlike a .deb, an RPM
 # carries a binary header of digests, dependencies and scriptlets, and only the
 # rpm toolchain writes it. Checked here so the answer is a package name, not a
@@ -47,7 +48,7 @@ cleanup_rpm_build() {
 }
 trap cleanup_rpm_build EXIT
 
-echo "Step 2: Staging the payload..."
+pkg_step 2 "Staging the payload"
 rm -rf "$BUILD_DIR" "$TOPDIR"
 mkdir -p "$BUILD_DIR/I2P" "$TOPDIR/SPECS" "$TOPDIR/SOURCES" "$TOPDIR/BUILD" \
          "$TOPDIR/RPMS" "$TOPDIR/SRPMS"
@@ -64,7 +65,7 @@ fi
 prune_payload "$BUILD_DIR/I2P"
 move_man_out "$BUILD_DIR/I2P" "$BUILD_DIR"
 
-echo "Step 3: Creating rpm package files..."
+pkg_step 3 "Creating ${PKG_NAME} files"
 install_service_launcher "$BUILD_DIR/I2P" || exit 1
 add_wrapper_config_dirs "$BUILD_DIR/I2P/wrapper.config"
 make_bin_shim "$BUILD_DIR/i2prouter-bin"
@@ -121,7 +122,7 @@ sed -i -e "s|@RPM_VERSION@|$rpm_version|g" \
        "$spec"
 splice_service_helpers "$spec" || exit 1
 
-echo "Step 4: Building the RPM..."
+pkg_step 4 "Building the ${PKG_NAME}"
 rpmbuild --define "_topdir $TOPDIR" -bb "$spec" 2>&1 |
     sed -n '/^Wrote: /p;/^error:/p;/^RPM build errors:/,$p'
 
@@ -133,22 +134,19 @@ fi
 RPM_FILE="$DISTDIR/$(basename "$built")"
 cp -f "$built" "$RPM_FILE"
 
-# Step 5: the artifact checks its own shape - the same 88 invariants the .deb is
+# Step 5: the artifact checks its own shape - the same 91 invariants the .deb is
 # held to, read out of an rpm instead of a deb. A package that fails them is not
 # shipped.
-echo "Step 5: Checking the package..."
+pkg_step 5 "Checking the package"
 if ! tools/scripts/tests/checkservicepackage.sh "$BASEDIR/$RPM_FILE"; then
     echo "Error: $RPM_FILE failed its package checks - not shipping it." >&2
     exit 1
 fi
 
-print_pkg_sha256 "$BASEDIR/$RPM_FILE"
-
-echo "Packages in $DISTDIR:"
-ls -la "$BASEDIR/$DISTDIR/"*.rpm 2>/dev/null || echo "No .rpm files found"
+pkg_summary "$BASEDIR/$RPM_FILE" '*.rpm'
 
 cd "$BASEDIR"
-echo "Clearing the staging directories..."
+pkg_cleanup
 cleanup_rpm_build
 
-echo "Done! RPM in $DISTDIR/"
+pkg_done "$RPM_FILE"

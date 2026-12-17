@@ -3038,6 +3038,19 @@
     </antcall>
   </target>
 
+  <!-- The three Linux packagers all stage the same payload and all install the
+       router the same way - see docs/DEBIAN.md - so all three depend on the same
+       staging target and call their own script. Each script ends by checking the
+       artifact it wrote against tools/scripts/tests/checkservicepackage.sh and
+       refuses to ship it if it fails, and prints the SHA256 line itself, because
+       it is the only thing that knows the file name.
+
+       The script prints the build's own output - the header with the version, the
+       five numbered steps, the digest and the artifact listing - in one shape for
+       all three formats, so a deb run reads against an rpm run line for line in a
+       CI log. The echo above each one is the target-level line, the same line
+       gradle's buildDeb/buildRpm/buildArch print, so the two build systems and the
+       three formats all open a package build the same way. -->
   <target name="buildDeb" depends="preppkg-linux-only" description="Build self-contained Debian package">
     <echo message="Building I2P+ Debian package..."/>
     <exec executable="bash" dir="${basedir}" failonerror="true">
@@ -3047,14 +3060,8 @@
     </exec>
   </target>
 
-  <!-- The three Linux packagers all stage the same payload and all install the
-       router the same way - see docs/DEBIAN.md - so all three depend on the same
-       staging target and call their own script. Each script ends by checking the
-       artifact it wrote against tools/scripts/tests/checkservicepackage.sh and
-       refuses to ship it if it fails, and prints the SHA256 line itself, because
-       it is the only thing that knows the file name. -->
   <target name="buildRpm" depends="preppkg-linux-only" description="Build self-contained RPM for Fedora, RHEL and openSUSE">
-    <echo message="Building I2P+ RPM..."/>
+    <echo message="Building I2P+ RPM package..."/>
     <exec executable="bash" dir="${basedir}" failonerror="true">
       <arg value="tools/scripts/build-rpm.sh"/>
       <arg value="${full.version}"/>

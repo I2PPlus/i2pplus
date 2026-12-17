@@ -18,12 +18,13 @@ pkg_init "$@" || exit 1
 # zips and the reports are the workspace's build artifacts, and everything else the
 # build touches belongs under the build root, which both builds wipe.
 DISTDIR="dist"
+PKG_NAME="Debian package"
 
-echo "Building I2P+ Debian package v${VERSION}..."
+pkg_start
 
 mkdir -p "$DISTDIR"
 
-echo "Step 1: Checking build artifacts..."
+pkg_step 1 "Checking build tools"
 # dpkg-deb is the one tool this build cannot do without, and the archive has to
 # record root:root for every path whatever uid ran the build. dpkg-deb 1.19 and
 # newer do that on their own with --root-owner-group; an older one needs fakeroot
@@ -75,7 +76,7 @@ cleanup_deb_build() {
 }
 trap cleanup_deb_build EXIT
 
-echo "Step 2: Setting up debian build directory..."
+pkg_step 2 "Staging the payload"
 rm -rf "$BUILD_DIR" "$TMP_DEB"
 mkdir -p "$BUILD_DIR/debian"
 mkdir -p "$BUILD_DIR/I2P"
@@ -112,7 +113,7 @@ if [ ! -d "$DEB_RES" ]; then
     exit 1
 fi
 
-echo "Step 3: Creating debian package files..."
+pkg_step 3 "Creating ${PKG_NAME} files"
 
 # The Debian-specific launcher, in place of the generic one prune_payload removed.
 install_service_launcher "$BUILD_DIR/I2P" || exit 1
@@ -146,10 +147,9 @@ if [ ! -f "$UNIX_RES/i2prouter.service" ]; then
 fi
 make_service_unit "$UNIX_RES/i2prouter.service" "$BUILD_DIR/i2p.service"
 
-echo "Step 4: Building .deb packages..."
+pkg_step 4 "Building the ${PKG_NAME}"
 
 # Manual dpkg-deb build for i2p package
-echo "Building i2p package..."
 rm -rf "$TMP_DEB"
 mkdir -p "$TMP_DEB/DEBIAN"
 chmod 755 "$TMP_DEB/DEBIAN"
@@ -221,21 +221,20 @@ $DPKG_DEB --build "$TMP_DEB" "$DEB_FILE"
 # unit names files that exist, the modes are readable by the service user - and
 # each one has been broken by this build at least once. A package that fails
 # them is not shipped.
-echo "Step 5: Checking the package..."
+pkg_step 5 "Checking the package"
 if ! tools/scripts/tests/checkservicepackage.sh "$DEB_FILE"; then
     echo "Error: $DEB_FILE failed its package checks - not shipping it." >&2
     exit 1
 fi
 
-print_pkg_sha256 "$DEB_FILE"
+pkg_summary "$DEB_FILE" '*.deb'
 
-echo "Packages in $DISTDIR:"
-ls -la "$BASEDIR/$DISTDIR/"*.deb 2>/dev/null || echo "No .deb files found"
-
-# Cleanup - the same function the EXIT trap runs, called here so the message lands
-# before the summary. The trap is what covers a build that dies half way through.
+# Cleanup - the same function the EXIT trap runs, called here so the two cleanup
+# lines land before the final line. The trap is what covers a build that dies
+# half way through.
 cd "$BASEDIR"
-echo "Restoring the patched sources and clearing the staging directories..."
+echo "Restoring the patched sources..."
+pkg_cleanup
 cleanup_deb_build
 
-echo "Done! .deb files in dist/"
+pkg_done "$DEB_FILE"
