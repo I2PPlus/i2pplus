@@ -107,12 +107,18 @@ class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Clos
     public void remove() {throw new UnsupportedOperationException();}
 
     /**
-     * <p>Close the underlying stream.
+     * <p>Close the underlying stream, so a caller that stops before the end of the
+     * file does not leave it open. Closing is idempotent, and after a close the
+     * iterator reports no further entries rather than reading from a stream it
+     * just closed - which it did, and the read failed, and the failure was logged
+     * as an error reading the host file.
      */
     public void close() {
         if (input != null) {
             try {input.close();}
             catch (IOException ioe) { /* ignored */ }
+            input = null;
+            next = null;
         }
     }
 
