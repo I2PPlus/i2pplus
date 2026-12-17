@@ -21,9 +21,11 @@ import net.i2p.stat.RateStat;
 
 /**
  * <p>Tests the executor's per-first-hop in-flight guard. A build whose first hop
- * (peer 0 for inbound, peer 1 for outbound) already carries a build, or has
- * been failing as a first hop, is re-configured over another peer; only when
- * the pool cannot offer a different hop is the build dropped. Dropping a
+ * (peer 0 for inbound, peer 1 for outbound) already carries
+ * {@link BuildExecutor#MAX_BUILDS_PER_FIRST_HOP} builds, has been sent a request
+ * inside the spacing window while idle, or has been failing as a first hop, is
+ * re-configured over another peer; only when the pool cannot offer a different
+ * hop is the build dropped. Dropping a
  * build throws away a refill the pool still needs, so the guard has to be
  * measured by what it costs, not only by what it prevents: live on 2026-11-25
  * it turned away 86 builds a minute against 61 attempted.
@@ -112,6 +114,30 @@ public class BuildExecutorPacingTest {
     }
 
     /**
+     * <p>Seed the executor's building map with enough builds on one hop to reach the
+     * per-hop cap - the state that actually gates a build. A hop carrying fewer
+     * builds than {@link BuildExecutor#MAX_BUILDS_PER_FIRST_HOP} is not gated: the
+     * cap is above one on purpose, because 87% of the builds the old gate held were
+     * held against a hop carrying exactly one build, 506 of them in six minutes
+     * while every pool sat in deficit.
+     *
+     * @param ctx the context the configs are built on
+     * @param exec the executor whose building map is seeded
+     * @param hop the first hop to stack builds onto
+     * @param pool the pool the seeded configs belong to
+     * @throws Exception on reflection failure seeding the building map
+     */
+    private static void seedHopToTheCap(RouterContext ctx, BuildExecutor exec, Hash hop,
+                                        TunnelPool pool) throws Exception {
+        for (int i = 0; i < BuildExecutor.MAX_BUILDS_PER_FIRST_HOP; i++) {
+            PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
+            inFlight.setPeer(0, hop);
+            inFlight.setReplyMessageId(1000L + i);
+            seedBuildingMap(exec, inFlight);
+        }
+    }
+
+    /**
      * <p>The removeInProgress() method must remove only the matching config, leaving
      * unrelated in-progress builds untouched.
      *
@@ -166,10 +192,7 @@ public class BuildExecutorPacingTest {
         BuildExecutor exec = new BuildExecutor(_ctx, mock(TunnelPoolManager.class), mock(GhostPeerManager.class));
 
         Hash firstHop = new Hash(new byte[32]);
-        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
-        inFlight.setPeer(0, firstHop);
-        inFlight.setReplyMessageId(1234L);
-        seedBuildingMap(exec, inFlight);
+        seedHopToTheCap(_ctx, exec, firstHop, pool);
 
         PooledTunnelCreatorConfig cfg = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
         cfg.setPeer(0, firstHop);
@@ -197,10 +220,7 @@ public class BuildExecutorPacingTest {
         busy.getData()[0] = 1;
         Hash other = new Hash(new byte[32]);
         other.getData()[0] = 2;
-        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
-        inFlight.setPeer(0, busy);
-        inFlight.setReplyMessageId(1234L);
-        seedBuildingMap(exec, inFlight);
+        seedHopToTheCap(_ctx, exec, busy, pool);
 
         PooledTunnelCreatorConfig cfg = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
         cfg.setPeer(0, other);
@@ -222,10 +242,7 @@ public class BuildExecutorPacingTest {
         BuildExecutor exec = new BuildExecutor(_ctx, mock(TunnelPoolManager.class), mock(GhostPeerManager.class));
 
         Hash firstHop = new Hash(new byte[32]);
-        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
-        inFlight.setPeer(0, firstHop);
-        inFlight.setReplyMessageId(1234L);
-        seedBuildingMap(exec, inFlight);
+        seedHopToTheCap(_ctx, exec, firstHop, pool);
 
         PooledTunnelCreatorConfig cfg = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
         cfg.setPeer(0, firstHop);
@@ -235,6 +252,42 @@ public class BuildExecutorPacingTest {
         assertEquals(true, hasBuildInFlightToFirstHop(exec, cfg));
         assertEquals(true, cfg.isBypassPacing());
         assertEquals(false, !cfg.isBypassPacing() && hasBuildInFlightToFirstHop(exec, cfg));
+    }
+
+    /**
+     * <p>A hop carrying exactly one build is not gated - the second request is what
+     * the cap allows. This is the rule the four walk cases below have to hold the hop
+     * at the cap to exercise: seeded with a single build they read as a passing gate
+     * while nothing was gating at all.
+     *
+     * @throws Exception on reflection failure seeding the building map
+     */
+    @Test
+    public void testHopCarryingOneBuildIsNotGated() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool();
+        BuildExecutor exec = new BuildExecutor(_ctx, mock(TunnelPoolManager.class), mock(GhostPeerManager.class));
+
+        Hash hop = hop((byte) 21);
+        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
+        inFlight.setPeer(0, hop);
+        inFlight.setReplyMessageId(1234L);
+        seedBuildingMap(exec, inFlight);
+
+        PooledTunnelCreatorConfig cfg = new PooledTunnelCreatorConfig(_ctx, 3, true, null, pool);
+        cfg.setPeer(0, hop);
+        assertEquals("one build on the hop leaves room for a second", false,
+                     hasBuildInFlightToFirstHop(exec, cfg));
+
+        // And the build goes on: the next gate it meets is the first-hop session
+        // check, which the test context always fails, so the walk reaches dispatch
+        // rather than being counted as a pacing loss.
+        long before = statEvents(_ctx, "tunnel.buildPacedOut");
+        long beforeSession = statEvents(_ctx, "tunnel.buildNoSession");
+        seedInProgress(pool, cfg);
+        exec.buildTunnel(cfg);
+        assertEquals("not dropped as a pacing loss", 0, statEvents(_ctx, "tunnel.buildPacedOut") - before);
+        assertEquals("reached the session check", 1, statEvents(_ctx, "tunnel.buildNoSession") - beforeSession);
     }
 
     /**
@@ -256,10 +309,7 @@ public class BuildExecutorPacingTest {
 
         Hash busy = hop((byte) 1);
         Hash free = hop((byte) 2);
-        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
-        inFlight.setPeer(0, busy);
-        inFlight.setReplyMessageId(1234L);
-        seedBuildingMap(exec, inFlight);
+        seedHopToTheCap(ctx, exec, busy, pool);
 
         PooledTunnelCreatorConfig gated = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
         gated.setPeer(0, busy);
@@ -299,10 +349,7 @@ public class BuildExecutorPacingTest {
         BuildExecutor exec = new BuildExecutor(ctx, mock(TunnelPoolManager.class), mock(GhostPeerManager.class));
 
         Hash busy = hop((byte) 3);
-        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
-        inFlight.setPeer(0, busy);
-        inFlight.setReplyMessageId(1234L);
-        seedBuildingMap(exec, inFlight);
+        seedHopToTheCap(ctx, exec, busy, pool);
 
         PooledTunnelCreatorConfig gated = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
         gated.setPeer(0, busy);
@@ -340,10 +387,7 @@ public class BuildExecutorPacingTest {
         BuildExecutor exec = new BuildExecutor(ctx, mock(TunnelPoolManager.class), mock(GhostPeerManager.class));
 
         Hash busy = hop((byte) 4);
-        PooledTunnelCreatorConfig inFlight = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
-        inFlight.setPeer(0, busy);
-        inFlight.setReplyMessageId(1234L);
-        seedBuildingMap(exec, inFlight);
+        seedHopToTheCap(ctx, exec, busy, pool);
 
         PooledTunnelCreatorConfig gated = new PooledTunnelCreatorConfig(ctx, 3, true, null, pool);
         gated.setPeer(0, busy);
