@@ -35,7 +35,7 @@ public class TunnelLogFormatTest {
         String entry = TestJob.keepDataCarryingLine("Outbound Client tunnel [skank.i2p / qiii4iqr]",
                                                     12345L, 1, 3, 45000L);
         assertEquals("Tunnel test failed -> Keeping a verified-traffic tunnel" +
-                     "\n* Tunnel: Outbound Client tunnel [skank.i2p / qiii4iqr]" +
+                     "\n* Outbound Client tunnel [skank.i2p / qiii4iqr]" +
                      "\n* Verified: 12345 bytes" +
                      " * Failures: 1/3 * Last transfer: 45s ago", entry);
         assertFalse("no key=value pairs: " + entry, entry.matches("(?s).*\\w+=\\w.*"));

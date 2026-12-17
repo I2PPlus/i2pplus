@@ -4718,7 +4718,7 @@ public class BuildExecutor implements Runnable {
                 _context.statManager().addRateData("tunnel.buildNoSession", 1);
                 if (_log.shouldDebug()) {
                     _log.debug("Build gated (no session) -> First hop [" +
-                               buildPeer.toShortBase64() + "] has no session\n* Tunnel: " + cfg);
+                               buildPeer.toShortBase64() + "] has no session\n* " + cfg);
                 }
                 cfg.getTunnelPool().removeInProgress(cfg);
                 return;
@@ -5057,6 +5057,9 @@ public class BuildExecutor implements Runnable {
      * <p>Report why a build was held back, naming the first hop and what it already
      * carries, so the gate rate can be attributed to a reason instead of counted
      * as one number.
+     * <p>The build is named by its own config, with no label in front of it: that
+     * rendering already says "tunnel", and the label spent a line restating the
+     * value it introduced - 5,997 of those lines in one 6.85-hour ring window.
      *
      * @param gate the reason returned by {@link #firstHopGate}
      * @param cfg the build that was held back
@@ -5071,17 +5074,17 @@ public class BuildExecutor implements Runnable {
         if (gate == FirstHopGate.RECENT_FAILURE) {
             _log.debug("Build gated (first hop failures) -> " + hop + " has " +
                        getFirstHopFailureCount(firstHop) + " recent failures" + tried +
-                       "\n* Tunnel: " + cfg);
+                       "\n* " + cfg);
         } else if (gate == FirstHopGate.STAGGERED) {
             long held = staggerHoldMs(lastDispatchTo(firstHop), System.currentTimeMillis(),
                                       MIN_BUILD_SPACING_MS);
             _log.debug("Build gated (dispatch spacing) -> A request went to " + hop + " " +
                        DataHelper.formatDuration(MIN_BUILD_SPACING_MS - held) + " ago" + tried +
-                       "\n* Tunnel: " + cfg);
+                       "\n* " + cfg);
         } else {
             int shared = countBuildsToFirstHop(_currentlyBuildingMap.values(), firstHop, cfg);
             _log.debug("Build gated (pacing) -> First hop " + hop + " already has a build in flight" +
-                       tried + "\n* Builds to it: " + shared + " * Tunnel: " + cfg);
+                       tried + "\n* Builds to it: " + shared + " * " + cfg);
         }
     }
 
@@ -5186,11 +5189,33 @@ public class BuildExecutor implements Runnable {
         if (!clearFirstHopFailure(contacted)) {return;}
         _context.statManager().addRateData("tunnel.buildLateStrikeCleared", 1);
         if (_log.shouldInfo()) {
-            _log.info("Build answered after its deadline -> Strike cleared on the hop" +
-                      " * RTT: " + DataHelper.formatDuration(buildTimeMs) +
-                      " * Deadline: " + DataHelper.formatDuration(deadline) +
-                      "\n* Tunnel: " + cfg.toShortString());
+            _log.info(lateStrikeRow("[" + contacted.toBase64().substring(0, 6) + "]",
+                                    cfg.toShortString(), buildTimeMs, deadline));
         }
+    }
+
+    /**
+     * <p>The row for one strike undone by the reply that contradicted it.
+     * <p>The hop is named because the strike is per hop, and the row is the only
+     * place the cleared peer appears. The tunnel follows on the continuation line
+     * without a "Tunnel:" label - {@code toShortString()} already ends in the word
+     * Tunnel, so the label restated the value it introduced.
+     * <p>The build's own wait is labelled for what it is. It used to be printed as
+     * {@code RTT}, beside the deadline, and both rendered as the same number: the
+     * formatter rounds to seconds, and a reply that lands just past its deadline is
+     * the common case - 1,604 of them over 611 minutes.
+     *
+     * @param hop the contacted first hop, in its bracketed six-character form
+     * @param tunnel the build that succeeded, from {@code toShortString()}
+     * @param buildTimeMs how long the build waited for its reply, in ms
+     * @param deadlineMs the deadline that reply arrived after, in ms
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String lateStrikeRow(String hop, String tunnel, long buildTimeMs, long deadlineMs) {
+        return "Build answered after its deadline -> Strike cleared on hop " + hop +
+               "\n* " + tunnel + " * Answered after: " + DataHelper.formatDuration(buildTimeMs) +
+               " * Deadline: " + DataHelper.formatDuration(deadlineMs);
     }
 
     /**
@@ -5541,6 +5566,8 @@ public class BuildExecutor implements Runnable {
      * hop list, an unanswered build could be counted but never traced back to the
      * path it died on, and the only per-path record was the once-a-minute expiry
      * report.
+     * <p>The config names the tunnel with no label in front of it - its own
+     * rendering ends in the word Tunnel, so a label restated the value.
      *
      * @param cfg the expired build's config, non-null
      * @param peer the hop that was contacted and stayed silent, null names none
@@ -5552,7 +5579,7 @@ public class BuildExecutor implements Runnable {
         StringBuilder buf = new StringBuilder(160);
         buf.append("Build request unanswered -> No reply from [")
            .append(peer != null ? peer.toShortBase64() : "none").append(']')
-           .append("\n* Tunnel: ").append(cfg.toShortString())
+           .append("\n* ").append(cfg.toShortString())
            .append(" * Reply ID: ").append(cfg.getReplyMessageId());
         buf.append(buildHopList(cfg, us));
         return buf.toString();

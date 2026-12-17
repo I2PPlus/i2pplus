@@ -148,7 +148,7 @@ public class BuildExecutorHopCensusTest {
         PooledTunnelCreatorConfig cfg = cfgForExpiry(91534080L, gateway, middle, us);
         String s = BuildExecutor.unansweredBuildRow(cfg, gateway, us);
         assertEquals("Build request unanswered -> No reply from [" + gateway.toShortBase64() +
-                     "]\n* Tunnel: Inbound Client tunnel [example.i2p / abcdefgh]" +
+                     "]\n* Inbound Client tunnel [example.i2p / abcdefgh]" +
                      " * Reply ID: 91534080 * Hops: [" + gateway.toShortBase64() + "] -> [" +
                      middle.toShortBase64() + "] -> [Us]", s);
     }

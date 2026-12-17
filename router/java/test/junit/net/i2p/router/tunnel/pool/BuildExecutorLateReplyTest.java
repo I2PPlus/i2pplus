@@ -142,6 +142,66 @@ public class BuildExecutorLateReplyTest {
      * @param b the first byte of the hash
      * @return a 32-byte hash starting with {@code b}
      */
+    // ---------- the row ----------
+
+    /** <p>A tunnel name in the longest form the console prints. */
+    private static final String TUNNEL = "Outbound Client tunnel I2PSnark - Pool 1 [3lx2kzin]";
+
+    /** <p>A hop in the bracketed six-character form the log linkifier parses. */
+    private static final String HOP = "[5T2AjP]";
+
+    /**
+     * <p>The row names the hop it cleared. The strike is per hop, and this row is
+     * the only place that peer appears after the charge is gone.
+     */
+    @Test
+    public void rowNamesTheHopItCleared() {
+        String row = BuildExecutor.lateStrikeRow(HOP, TUNNEL, 24_000L, DEADLINE_MS);
+        String first = row.split("\n")[0];
+        assertTrue("the hop follows the finding: " + first, first.contains(HOP));
+        assertTrue("the outcome follows the arrow: " + first,
+                   first.startsWith("Build answered after its deadline -> Strike cleared on hop "));
+    }
+
+    /**
+     * <p>The two numbers say different things. The build's own wait used to be
+     * printed as an RTT beside the deadline, and the formatter rounds both to
+     * seconds, so the common case - a reply a little past its deadline - rendered
+     * as the same value twice.
+     */
+    @Test
+    public void rowLabelsTheWaitAndTheDeadlineApart() {
+        String row = BuildExecutor.lateStrikeRow(HOP, TUNNEL, 24_000L, DEADLINE_MS);
+        assertTrue(row, row.contains("Answered after: 24s"));
+        assertTrue(row, row.contains("Deadline: 20s"));
+        assertFalse("not an RTT - this is the wait for a reply: " + row, row.contains("RTT"));
+    }
+
+    /**
+     * <p>The tunnel is named without a label in front of it. {@code toShortString()}
+     * already ends in the word Tunnel, so a "Tunnel:" prefix restated the value it
+     * introduced, and the row spent a line on it.
+     */
+    @Test
+    public void rowNamesTheTunnelWithoutRestatingIt() {
+        String row = BuildExecutor.lateStrikeRow(HOP, TUNNEL, 24_000L, DEADLINE_MS);
+        assertFalse("no label that repeats the value: " + row, row.contains("Tunnel:"));
+        assertTrue("the tunnel is on the continuation line: " + row,
+                   row.split("\n")[1].contains(TUNNEL));
+    }
+
+    /** <p>No rendered line runs past the log page. */
+    @Test
+    public void rowFitsTheLogPage() {
+        String[] lines = BuildExecutor.lateStrikeRow(HOP, TUNNEL, 3_600_000L,
+                                                     3_600_000L).split("\n");
+        assertEquals(2, lines.length);
+        for (String line : lines)
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= 100);
+    }
+
+    // ---------- helpers ----------
+
     private static Hash hop(byte b) {
         Hash rv = new Hash(new byte[32]);
         rv.getData()[0] = b;

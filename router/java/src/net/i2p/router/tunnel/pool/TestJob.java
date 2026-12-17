@@ -6426,6 +6426,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * <p>The line for a failed test on a tunnel that is still carrying data, kept
      * because failing it would drop live traffic. Split onto continuation lines
      * so an emitted line stays readable.
+     * <p>The tunnel is named by its own rendering, with no label in front of it -
+     * that rendering already says Tunnel.
      *
      * @param tunnel the tunnel as described by its own toString()
      * @param verified bytes verified as transferred on this tunnel
@@ -6438,7 +6440,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     static String keepDataCarryingLine(String tunnel, long verified, int failures,
                                        int maxFailures, long staleMs) {
         return "Tunnel test failed -> Keeping a verified-traffic tunnel" +
-               "\n* Tunnel: " + tunnel +
+               "\n* " + tunnel +
                "\n* Verified: " + verified + " bytes" +
                " * Failures: " + failures + '/' + maxFailures +
                " * Last transfer: " + DataHelper.formatDuration(staleMs) + " ago";
