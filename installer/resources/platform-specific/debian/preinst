@@ -7,40 +7,7 @@ I2P_DATA=@I2P_DATA@
 I2P_LOGS=@I2P_LOGS@
 I2P_USER=@I2P_USER@
 
-# --- existing-install helpers (exercised by tools/scripts/tests/checkdebpackage.sh) ---
-# One host runs one router: it holds the console and peer ports, so a second one
-# cannot bind them. Say so and change nothing rather than unpacking over it.
-find_existing() {
-    # find_existing <root> <probe> - one line per I2P install or service this
-    # package did not install, and one per router already running. <root> is the
-    # filesystem to look at, so a test can point it at a fake root; <probe> is
-    # the process search, empty when the host has none.
-    root=$1
-    probe=$2
-    for unit in i2p.service i2pplus.service i2prouter.service; do
-        for d in "$root/etc/systemd/system" "$root/lib/systemd/system" \
-                 "$root/usr/lib/systemd/system"; do
-            if [ -e "$d/$unit" ]; then
-                printf 'systemd unit %s\n' "$d/$unit"
-            fi
-        done
-    done
-    if [ -e "$root/etc/init.d/i2p" ]; then
-        printf 'init script %s\n' "$root/etc/init.d/i2p"
-    fi
-    # an install tree in this prefix that dpkg has no record of is a tarball or
-    # IzPack install, not a previous copy of this package
-    if [ -e "$root$I2P/i2prouter" ] && [ ! -e "$root/var/lib/dpkg/info/i2p.list" ]; then
-        printf 'install tree %s\n' "$root$I2P"
-    fi
-    if [ -n "$probe" ]; then
-        pid=$("$probe" -f 'i2p.dir.base=' 2>/dev/null | head -n 1)
-        if [ -n "$pid" ]; then
-            printf 'router already running (pid %s)\n' "$pid"
-        fi
-    fi
-}
-# --- end existing-install helpers ---
+# @INCLUDE service-helpers@
 
 # Only a fresh install is checked: on an upgrade dpkg passes the old version as
 # the second argument, and the unit and the tree it finds are this package's own.
@@ -49,47 +16,17 @@ if [ "$1" = "install" ] && [ -z "${2:-}" ] && [ -z "${I2P_ALLOW_EXISTING:-}" ]; 
     if command -v pgrep >/dev/null 2>&1; then
         probe=pgrep
     fi
-    found=$(find_existing / "$probe")
+    own=no
+    if [ -e /var/lib/dpkg/info/i2p.list ]; then
+        own=yes
+    fi
+    found=$(find_existing / "$probe" "$own")
     if [ -n "$found" ]; then
         echo "I2P+ is already set up on this host:" >&2
-        printf '%s\n' "$found" | sed 's/^/  /' >&2
-        echo "" >&2
-        echo "This package installs a system service, and one host runs one router -" >&2
-        echo "a second one cannot bind the console port or the peer ports the first holds." >&2
-        echo "Uninstall the existing install first (its own uninstall-i2p.sh, or stop and" >&2
-        echo "remove its service), then install this package." >&2
-        echo "" >&2
-        echo "To install over it anyway: I2P_ALLOW_EXISTING=1 dpkg -i <this package>" >&2
-        exit 1
+        report_existing "$found" "dpkg -i <this package>"
     fi
 fi
 
-# An upgrade replaces the launcher and the wrapper natives under a running
-# router, so stop first and let postinst start it again.
-case "$1" in
-    upgrade|install)
-        if [ -x "$I2P/i2prouter" ]; then
-            "$I2P/i2prouter" stop >/dev/null 2>&1 || true
-        fi
-        ;;
-esac
-
-if ! getent group "$I2P_USER" >/dev/null 2>&1; then
-    addgroup --system "$I2P_USER" 2>/dev/null || groupadd -r "$I2P_USER" 2>/dev/null || true
-fi
-if ! getent passwd "$I2P_USER" >/dev/null 2>&1; then
-    adduser --system --ingroup "$I2P_USER" --home "$I2P_DATA" --shell /usr/sbin/nologin \
-            --no-create-home "$I2P_USER" 2>/dev/null ||
-        useradd -r -g "$I2P_USER" -d "$I2P_DATA" -s /usr/sbin/nologin "$I2P_USER" 2>/dev/null || true
-fi
-
-# The data directory holds the router's keys, so it is not world-readable. Only
-# the directories themselves are chowned - an upgrade must not rewrite the
-# ownership of a router's whole home.
-mkdir -p "$I2P_DATA" "$I2P_LOGS" "$I2P_DATA/run"
-chown "$I2P_USER:$I2P_USER" "$I2P_DATA" "$I2P_LOGS" "$I2P_DATA/run"
-chmod 700 "$I2P_DATA"
-chmod 750 "$I2P_LOGS"
-chmod 700 "$I2P_DATA/run"
-# One log directory, reached from both roots that write logs.
-ln -sfn "$I2P_LOGS" "$I2P_DATA/logs"
+stop_service
+create_service_account
+make_state_dirs

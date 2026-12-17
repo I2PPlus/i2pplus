@@ -54,6 +54,13 @@ Only needed by the targets listed against each entry.
   path as `root:root` with `--root-owner-group` (dpkg 1.19+); an older `dpkg-deb`
   needs **fakeroot** wrapped around it instead, and the build says so and stops
   when neither is available. See [DEBIAN.md](DEBIAN.md).
+- **rpm** — only for `buildRpm`: `rpmbuild` to write the package and `rpm` to read
+  its metadata back in the checks. On a Debian host that is the `rpm` package; on
+  Fedora/RHEL/openSUSE it is `rpm-build`. See [RPM.md](RPM.md).
+- **tar and zstd** — only for `buildArch`, which writes an Arch package as a tar
+  with the two metadata members. `makepkg` is not needed: the payload is already
+  staged, and a PKGBUILD would download and rebuild it. `gzip` is used if `zstd`
+  is missing. See [ARCH.md](ARCH.md).
 - **launch4j** — bundled; used by `installerexe` (the IzPack 4 Windows wrapper)
   and `buildexe` (the standalone `i2p.exe`).
 - **Python 3** — only for `installer5exe`, which drives IzPack's `izpack2exe.py`.
@@ -151,20 +158,22 @@ and every package built from there ships untranslated. `updater` and
 
 ### Utilities & distribution
 
-| Target                                                                           | Purpose                                         |
-| -------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `test`, `junit.test`                                                             | Unit tests                                      |
-| `distclean`                                                                      | Remove all derived/temporary files              |
-| `buildProperties`, `buildRequirements`                                           | Show build configuration and requirements       |
-| `tarball`                                                                        | Clean-install tar → `dist/i2p.tar.bz2`          |
-| `buildDeb`                                                                       | Self-contained Debian package → `dist/i2p*.deb` |
-| `zip-linux`, `zip-windows`, `zip-macos`, `zip-freebsd`                           | Platform package → `dist/i2p-<platform>.zip`    |
-| `7zip-linux`, `7zip-windows`, `7zip-macos`, `7zip-freebsd`, `7zip-multiplatform` | The same as 7z → `dist/i2p-<platform>.7z`       |
-| `i2pseeds`                                                                       | Reseed bundle → `dist/i2pseeds.su3`             |
-| `buildAppImage`                                                                  | Linux AppImage → `dist/I2P+_<ver>.appimage`     |
-| `git-tag`                                                                        | Create annotated release tag                    |
-| `javadoc`, `javadoc-zip`, `devdocs`, `devdocs-zip`                               | Documentation                                   |
-| `poupdate-source`                                                                | Update translation `.po` files                  |
+| Target                                                                           | Purpose                                                |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `test`, `junit.test`                                                             | Unit tests                                             |
+| `distclean`                                                                      | Remove all derived/temporary files                     |
+| `buildProperties`, `buildRequirements`                                           | Show build configuration and requirements              |
+| `tarball`                                                                        | Clean-install tar → `dist/i2p.tar.bz2`                 |
+| `buildDeb`                                                                       | Self-contained Debian package → `dist/i2p*.deb`        |
+| `buildRpm`                                                                       | Self-contained RPM → `dist/i2p-*.noarch.rpm`           |
+| `buildArch`                                                                      | Self-contained Arch package → `dist/i2p-*.pkg.tar.zst` |
+| `zip-linux`, `zip-windows`, `zip-macos`, `zip-freebsd`                           | Platform package → `dist/i2p-<platform>.zip`           |
+| `7zip-linux`, `7zip-windows`, `7zip-macos`, `7zip-freebsd`, `7zip-multiplatform` | The same as 7z → `dist/i2p-<platform>.7z`              |
+| `i2pseeds`                                                                       | Reseed bundle → `dist/i2pseeds.su3`                    |
+| `buildAppImage`                                                                  | Linux AppImage → `dist/I2P+_<ver>.appimage`            |
+| `git-tag`                                                                        | Create annotated release tag                           |
+| `javadoc`, `javadoc-zip`, `devdocs`, `devdocs-zip`                               | Documentation                                          |
+| `poupdate-source`                                                                | Update translation `.po` files                         |
 
 ## Gradle build
 
@@ -194,7 +203,7 @@ The packaging targets are mirrored too, and each one prints the same
 | Update zips        | `updater`, `updaterSmall`, `updaterRouter`, `updaterCompact`, `updater200`, `updater200Compact`                                            |
 | Installers         | `installer`, `installerexe`, `installer-{nowindows,linux,freebsd,osx,windows}`, `installer2app`, `installer-all`, the `installer5*` family |
 | Platform packages  | `zip-{linux,windows,macos,freebsd}`, `7zip-{linux,windows,macos,freebsd}`, `7zip-multiplatform`                                            |
-| Other deliverables | `tarball`, `buildDeb`, `buildAppImage`, `i2psnark`, `i2psnark7zip`, `i2psnark_nozip`, `i2pseeds`                                           |
+| Other deliverables | `tarball`, `buildDeb`, `buildRpm`, `buildArch`, `buildAppImage`, `i2psnark`, `i2psnark7zip`, `i2psnark_nozip`, `i2pseeds`                  |
 | Sets               | `pkg`, `pkg200`, `distclean`                                                                                                               |
 
 Still Ant-only: the heavy `updater*With*` / `signed-updater*` variant family

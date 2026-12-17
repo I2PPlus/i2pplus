@@ -3036,16 +3036,37 @@
     </antcall>
   </target>
 
-  <target name="buildDeb" depends="preppkg-linux" description="Build self-contained Debian package">
+  <target name="buildDeb" depends="preppkg-linux-only" description="Build self-contained Debian package">
     <echo message="Building I2P+ Debian package..."/>
     <exec executable="bash" dir="${basedir}" failonerror="true">
       <arg value="tools/scripts/build-deb.sh"/>
       <arg value="${full.version}"/>
       <arg value="${pkg.temp.dir}"/>
     </exec>
-    <antcall target="sha256sum">
-      <param name="sha256.file" value="dist/i2p_${full.version}_all.deb"/>
-    </antcall>
+  </target>
+
+  <!-- The three Linux packagers all stage the same payload and all install the
+       router the same way - see docs/DEBIAN.md - so all three depend on the same
+       staging target and call their own script. Each script ends by checking the
+       artifact it wrote against tools/scripts/tests/checkservicepackage.sh and
+       refuses to ship it if it fails, and prints the SHA256 line itself, because
+       it is the only thing that knows the file name. -->
+  <target name="buildRpm" depends="preppkg-linux-only" description="Build self-contained RPM for Fedora, RHEL and openSUSE">
+    <echo message="Building I2P+ RPM..."/>
+    <exec executable="bash" dir="${basedir}" failonerror="true">
+      <arg value="tools/scripts/build-rpm.sh"/>
+      <arg value="${full.version}"/>
+      <arg value="${pkg.temp.dir}"/>
+    </exec>
+  </target>
+
+  <target name="buildArch" depends="preppkg-linux-only" description="Build self-contained package for Arch Linux">
+    <echo message="Building I2P+ Arch package..."/>
+    <exec executable="bash" dir="${basedir}" failonerror="true">
+      <arg value="tools/scripts/build-arch.sh"/>
+      <arg value="${full.version}"/>
+      <arg value="${pkg.temp.dir}"/>
+    </exec>
   </target>
 
   <target name="7zip-windows">

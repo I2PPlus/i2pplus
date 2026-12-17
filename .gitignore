@@ -293,18 +293,22 @@ google-java-format/
 # ---------------------------------------------------------------------------
 !tools/scripts/
 tools/scripts/*
+!tools/scripts/build-arch.sh
+!tools/scripts/build-deb.sh
 !tools/scripts/build-paths.sh
+!tools/scripts/build-rpm.sh
 !tools/scripts/check-build-files.py
 !tools/scripts/checkjsps.py
 !tools/scripts/jsp-audit.py
 !tools/scripts/jsp-security-audit.py
+!tools/scripts/pkg-common.sh
 !tools/scripts/update-tomcat.sh
 !tools/scripts/tests/
 tools/scripts/tests/*
 !tools/scripts/tests/check-runtime-artifacts-test.sh
 !tools/scripts/tests/check-runtime-artifacts.sh
 !tools/scripts/tests/checkappimagetool.sh
-!tools/scripts/tests/checkdebpackage.sh
+!tools/scripts/tests/checkservicepackage.sh
 !tools/scripts/tests/checkdockerconfig.sh
 !tools/scripts/tests/checkpackagelists.sh
 !tools/scripts/tests/checktestdeps.sh

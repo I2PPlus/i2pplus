@@ -1,0 +1,162 @@
+# The I2P+ RPM. tools/scripts/build-rpm.sh fills in the @...@ placeholders and
+# splices the shared service helpers into the scriptlets, then runs rpmbuild -bb.
+# The layout, the launcher, the systemd unit and the mode rules are the same as
+# the .deb's - see docs/DEBIAN.md.
+
+# rpm 6.1's macros source the build directory's env file at the top of every
+# build section, and its built-in mkbuilddir section creates the directory but
+# never that file, so every section dies on the source line before its own body
+# runs. Create the file when it is missing - touch leaves a correct rpm's own
+# env file alone - and put that line ahead of the standard preamble.
+%global ___build_pre_saved %{___build_pre}
+%define ___build_pre touch '%{builddir}/rpmbuild.env' \
+  %{___build_pre_saved}
+
+# The payload is prebuilt, jars and the wrapper's own natives included, so there
+# is nothing to compile, nothing to strip debug info out of, and no reason to ask
+# the target for the glibc the build host happened to have.
+%global debug_package %{nil}
+%global __brp_check_rpaths %{nil}
+%global _unpackaged_files_terminate_build 0
+
+# The package is noarch because the router is Java, and it carries the wrapper's
+# i2psvc launcher and JNI library, which are ELF for each Linux architecture the
+# wrapper ships one for - the install scriptlet picks the right one for the host.
+# rpm reads an ELF file in a noarch package as a mistake and stops the build
+# unless told otherwise.
+%global _binaries_in_noarch_packages_terminate_build 0
+
+Name:           i2p
+Version:        @RPM_VERSION@
+Release:        @RPM_RELEASE@
+Summary:        I2P+ router and suite for the I2P anonymizing network
+License:        Public Domain and BSD-3-Clause and MIT and Apache-2.0 and GPL-2.0-only and LGPL-2.1-only
+URL:            https://i2pplus.github.io/
+Packager:       @PACKAGER@
+BuildArch:      noarch
+AutoReqProv:    no
+Requires:       java-headless
+Requires:       shadow-utils
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
+
+%description
+I2P+ is a maintained soft-fork of the reference Java implementation of I2P, the
+anonymizing overlay network that hides who you talk to and who talks to you.
+Traffic is relayed through a chain of encrypted one-way tunnels held by other
+peers, so no single peer sees both ends of a connection, and a service - a hidden
+site, a torrent, an IRC channel - is addressed by a destination that carries no
+location.
+
+The router is installed as a system service, supervised by the Java Service
+Wrapper, started at install time and restarted when it fails. The router console
+is at http://127.0.0.1:7657/ once the service is up.
+
+The package also carries the I2P suite: I2PSnark, a BitTorrent client that runs
+over I2P; SusiMail, email over I2P; SusiDNS, the address book and hidden-service
+manager; SAM and BOB, the client APIs other applications connect to; and eepget,
+i2ping and hostping on the command line.
+
+%prep
+# Nothing to unpack: %install copies the tree build-rpm.sh already staged.
+
+%install
+rm -rf '%{buildroot}'
+mkdir -p '%{buildroot}'
+cp -a '@STAGE@/'* '%{buildroot}/'
+# The three paths the scriptlets create and own. Built here so rpm can record
+# them, and marked %ghost below so it does not ship or remove them itself.
+mkdir -p '%{buildroot}@I2P_DATA@/run' '%{buildroot}@I2P_LOGS@'
+ln -sfn '@I2P_LOGS@' '%{buildroot}@I2P_DATA@/logs'
+
+%pre
+set -e
+I2P=@I2P_PREFIX@
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+I2P_USER=@I2P_USER@
+
+# @INCLUDE service-helpers@
+
+# rpm runs %pre for an install and an upgrade alike, so the rpm database says
+# which this is: a package already in it means the unit and the tree to be found
+# in @I2P_PREFIX@ are this package's own.
+own=no
+if rpm -q i2p >/dev/null 2>&1; then
+    own=yes
+fi
+if [ "$own" = no ] && [ -z "${I2P_ALLOW_EXISTING:-}" ]; then
+    probe=""
+    if command -v pgrep >/dev/null 2>&1; then
+        probe=pgrep
+    fi
+    found=$(find_existing / "$probe" "$own")
+    if [ -n "$found" ]; then
+        echo "I2P+ is already set up on this host:" >&2
+        report_existing "$found" "rpm -Uvh <this package>"
+    fi
+fi
+
+stop_service
+create_service_account
+make_state_dirs
+
+%post
+set -e
+I2P=@I2P_PREFIX@
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+I2P_USER=@I2P_USER@
+
+# @INCLUDE service-helpers@
+
+if [ -f "$I2P/i2prouter" ]; then
+    chmod 755 "$I2P/i2prouter"
+fi
+
+place_wrapper "$I2P" "$(uname -s)" "$(uname -m)" || warn_no_wrapper
+
+chown "$I2P_USER:$I2P_USER" "$I2P_DATA" "$I2P_LOGS" 2>/dev/null || true
+if command -v ldconfig >/dev/null 2>&1; then
+    ldconfig 2>/dev/null || true
+fi
+
+enable_start_service
+
+%preun
+set -e
+I2P=@I2P_PREFIX@
+
+# @INCLUDE service-helpers@
+
+# rpm passes 0 when the package is being erased and a higher number when it is
+# being upgraded: only an erase takes the unit away.
+if [ "${1:-0}" = 0 ]; then
+    disable_stop_service
+fi
+stop_service
+
+%postun
+set -e
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+I2P_USER=@I2P_USER@
+
+# @INCLUDE service-helpers@
+
+reload_systemd
+# rpm has no purge. Erasing keeps /var/lib/i2p and /var/log/i2p, because the keys
+# and the router identity belong to the operator; take them with
+# "rpm -e i2p && rm -rf @I2P_DATA@ @I2P_LOGS@".
+
+%files
+%defattr(-,root,root,-)
+@I2P_PREFIX@
+/usr/bin/i2prouter
+/usr/lib/systemd/system/i2p.service
+/usr/share/man
+%ghost %attr(0700, -, -) @I2P_DATA@
+%ghost %attr(0700, -, -) @I2P_DATA@/run
+%ghost %attr(0777, -, -) @I2P_DATA@/logs
+%ghost %attr(0750, -, -) @I2P_LOGS@

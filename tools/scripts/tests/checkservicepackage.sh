@@ -43,40 +43,153 @@ fail() {
   FAIL=$((FAIL + 1))
 }
 
-DEB=${1:-}
-if [ -z "$DEB" ]; then
-  DEB=$(ls -t dist/i2p_*_all.deb 2>/dev/null | head -n 1)
+PKG=${1:-}
+if [ -z "$PKG" ]; then
+  PKG=$(ls -t dist/i2p_*_all.deb dist/i2p-*.rpm dist/i2p-*.pkg.tar.* 2>/dev/null | head -n 1)
 fi
-if [ -z "$DEB" ] || [ ! -f "$DEB" ]; then
-  echo "! no package to check - build one with 'ant buildDeb' or pass its path" >&2
+if [ -z "$PKG" ] || [ ! -f "$PKG" ]; then
+  echo "! no package to check - build one with 'ant buildDeb', 'ant buildRpm' or" >&2
+  echo "  'ant buildArch', or pass its path" >&2
   exit 1
 fi
-for tool in dpkg-deb ar tar; do
+
+# The format is decided by the name, because that is also how the packer decided
+# it. Each format then gets one extraction backend, and everything below this is
+# one set of invariants applied to all three.
+case "$PKG" in
+  *.deb)       KIND=deb ;;
+  *.rpm)       KIND=rpm ;;
+  *.pkg.tar.*) KIND=arch ;;
+  *) echo "! $PKG is not a .deb, an .rpm or a .pkg.tar.* - cannot tell what it is" >&2
+     exit 1 ;;
+esac
+
+case "$KIND" in
+  deb)  need="dpkg-deb tar" ;;
+  rpm)  need="rpm rpm2cpio cpio" ;;
+  arch) need="tar $(case "$PKG" in
+                     *.zst) printf zstd ;;
+                     *.gz)  printf gzip ;;
+                     *.xz)  printf xz ;;
+                     *)     printf zstd ;;
+                   esac)" ;;
+esac
+for tool in $need; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "! $tool is needed to inspect $DEB - install dpkg-dev (apt install dpkg-dev)" >&2
+    echo "! $tool is needed to inspect a $KIND package - install the packaging tools for it" >&2
     exit 1
   fi
 done
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/checkdeb.XXXXXX") || exit 1
+work=$(mktemp -d "${TMPDIR:-/tmp}/checkpkg.XXXXXX") || exit 1
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 root="$work/root"
 ctrl="$work/ctrl"
 mkdir -p "$root" "$ctrl"
-dpkg-deb -x "$DEB" "$root" || { echo "! cannot unpack $DEB" >&2; exit 1; }
-dpkg-deb -e "$DEB" "$ctrl" || { echo "! cannot read $DEB's control data" >&2; exit 1; }
 
-# The package listing, reduced to tab-separated "mode owner path". The size
-# field is space-padded and a path may hold spaces, so the path is taken from the
-# first " ./" in the line rather than by field number, and the fields are
+# Every backend produces the same three things: the unpacked payload in $root, the
+# control data and scriptlets in $ctrl as control, preinst, postinst, prerm and
+# postrm, and a normalized control file so the metadata checks below do not have
+# to know which packer wrote them.
+case "$KIND" in
+  deb)
+    dpkg-deb -x "$PKG" "$root" || { echo "! cannot unpack $PKG" >&2; exit 1; }
+    dpkg-deb -e "$PKG" "$ctrl" || { echo "! cannot read $PKG's control data" >&2; exit 1; }
+    ;;
+  rpm)
+    rpm2cpio "$PKG" | (cd "$root" && cpio -idm --quiet) ||
+      { echo "! cannot unpack $PKG" >&2; exit 1; }
+    # rpm keeps the scriptlets in the header, not as files, and rpm 6.1 has no
+    # --scripts option, so each one is read out of its own tag
+    for tag in PREIN:preinst POSTIN:postinst PREUN:prerm POSTUN:postrm; do
+      rpm -qp --qf "%{${tag%%:*}}" "$PKG" >"$ctrl/${tag#*:}"
+    done
+    {
+      printf 'Package: %s\n' "$(rpm -qp --qf '%{NAME}' "$PKG")"
+      printf 'Version: %s\n' "$(rpm -qp --qf '%{VERSION}-%{RELEASE}' "$PKG")"
+      printf 'Architecture: %s\n' "$(rpm -qp --qf '%{ARCH}' "$PKG")"
+      printf 'Maintainer: %s\n' "$(rpm -qp --qf '%{PACKAGER}' "$PKG")"
+      printf 'Homepage: %s\n' "$(rpm -qp --qf '%{URL}' "$PKG")"
+      printf 'Summary: %s\n' "$(rpm -qp --qf '%{SUMMARY}' "$PKG")"
+      printf 'Description: %s\n' "$(rpm -qp --qf '%{SUMMARY}' "$PKG")"
+      # the bracket form is what iterates an array tag: without it rpm 6.1 prints
+      # only the first element, and the first is always the /bin/sh its
+      # scriptlets need
+      printf 'Depends: %s\n' "$(rpm -qp --qf '[%{REQUIRENAME} ]' "$PKG")"
+    } >"$ctrl/control"
+    ;;
+  arch)
+    tar -xf "$PKG" -C "$root" || { echo "! cannot unpack $PKG" >&2; exit 1; }
+    if [ -f "$root/.PKGINFO" ]; then
+      mv "$root/.PKGINFO" "$ctrl/PKGINFO"
+    fi
+    if [ -f "$root/.INSTALL" ]; then
+      # pacman's one install-hook file holds every hook, so the checker reads the
+      # same four names out of it that the other formats ship as four files
+      cp "$root/.INSTALL" "$ctrl/INSTALL"
+      for h in pre_install post_install pre_remove post_remove; do
+        case "$h" in
+          pre_install)  f=preinst ;;
+          post_install) f=postinst ;;
+          pre_remove)   f=prerm ;;
+          post_remove)  f=postrm ;;
+        esac
+        awk -v fn="$h" '
+          $0 ~ "^" fn "\\(\\)" { infn = 1; depth = 0 }
+          infn { print; if (/\{/) depth += gsub(/\{/, "&"); if (/\}/) depth -= gsub(/\}/, "&")
+                 if (depth <= 0 && /^\}/) infn = 0 }
+        ' "$root/.INSTALL" >"$ctrl/$f"
+      done
+    fi
+    {
+      printf 'Package: %s\n' "$(sed -n 's/^pkgname = //p' "$ctrl/PKGINFO")"
+      printf 'Version: %s\n' "$(sed -n 's/^pkgver = //p' "$ctrl/PKGINFO")"
+      printf 'Architecture: %s\n' "$(sed -n 's/^arch = //p' "$ctrl/PKGINFO")"
+      printf 'Maintainer: %s\n' "$(sed -n 's/^packager = //p' "$ctrl/PKGINFO")"
+      printf 'Homepage: %s\n' "$(sed -n 's/^url = //p' "$ctrl/PKGINFO")"
+      printf 'Summary: %s\n' "$(sed -n 's/^pkgdesc = //p' "$ctrl/PKGINFO")"
+      printf 'Description: %s\n' "$(sed -n 's/^pkgdesc = //p' "$ctrl/PKGINFO")"
+      printf 'Depends: %s\n' "$(sed -n 's/^depend = //p' "$ctrl/PKGINFO" | tr '\n' ' ')"
+    } >"$ctrl/control"
+    ;;
+esac
+
+# The package listing, reduced to tab-separated "mode owner path" - the same
+# three columns for every format, so the mode, ownership and payload checks below
+# do not have to know which packer wrote the archive. The size field of a tar
+# listing is space-padded and a path may hold spaces, so the path is taken from
+# the first " ./" in the line rather than by field number, and the columns are
 # separated by tabs so a path with spaces stays one field.
 listing="$work/listing"
-dpkg-deb -c "$DEB" |
-  awk '{ p = index($0, " ./"); if (p == 0) next
-         rest = substr($0, p + 1); sub(/ -> .*/, "", rest); sub(/^\./, "", rest)
-         owner = $2; sub(/\/.*/, "", owner)
-         print $1 "\t" owner "\t" rest }' >"$listing"
+case "$KIND" in
+  deb)
+    dpkg-deb -c "$PKG" |
+      awk '{ p = index($0, " ./"); if (p == 0) next
+             rest = substr($0, p + 1); sub(/ -> .*/, "", rest); sub(/^\./, "", rest)
+             owner = $2; sub(/\/.*/, "", owner)
+             print $1 "\t" owner "\t" rest }' >"$listing"
+    ;;
+  rpm)
+    # rpm records the modes and the owners in the header rather than in an
+    # archive. -qlpv prints them in ls -l form: mode, link count, owner, group,
+    # size, month, day and time, then the path, which may hold spaces and may
+    # end in " -> target" for a symlink.
+    rpm -qlpv "$PKG" |
+      awk '{ if ($1 !~ /^[-dl]/) next
+             path = $9
+             for (i = 10; i <= NF; i++) path = path " " $i
+             sub(/ -> .*/, "", path)
+             print $1 "\t" $3 "\t" path }' >"$listing"
+    ;;
+  arch)
+    tar -tvf "$PKG" |
+      awk '{ p = index($0, " ./"); if (p == 0) next
+             rest = substr($0, p + 1); sub(/ -> .*/, "", rest); sub(/^\./, "", rest)
+             owner = $2; sub(/\/.*/, "", owner)
+             print $1 "\t" owner "\t" rest }' >"$listing"
+    ;;
+esac
 
 # mode_of <path> - the recorded mode, as three octal digits, or empty
 mode_of() {
@@ -115,13 +228,22 @@ for s in preinst postinst prerm postrm; do
     else
       fail "$s is not Bourne-compatible"
     fi
-    if [ -x "$ctrl/$s" ]; then
-      ok "$s is executable in the archive"
+    if [ "$KIND" = deb ]; then
+      # dpkg runs a scriptlet as a file it unpacks, so the mode is part of the
+      # artifact. rpm runs its scriptlets out of the header and pacman out of one
+      # .INSTALL file, so for those two the check is that the hook is not empty.
+      if [ -x "$ctrl/$s" ]; then
+        ok "$s is executable in the archive"
+      else
+        fail "$s is not executable in the archive"
+      fi
+    elif [ -s "$ctrl/$s" ]; then
+      ok "$s is not empty"
     else
-      fail "$s is not executable in the archive"
+      fail "$s is empty - the package manager would run nothing"
     fi
   else
-    fail "$s is not in the package - dpkg never runs it"
+    fail "$s is not in the package - the package manager never runs it"
   fi
 done
 
@@ -152,6 +274,22 @@ else
     ok "control has a Homepage, which gdebi and apt show"
   else
     fail "control has no Homepage"
+  fi
+  # the router is a Java program and the wrapper script needs a java to exec, so
+  # a package that declares no runtime dependency installs something that cannot
+  # start. Each distribution names its JRE differently; every one of them has a
+  # package name holding "java", "jre" or "jdk".
+  if grep '^Depends:' "$control" | grep -qi 'java\|jre\|jdk'; then
+    ok "the package depends on a Java runtime"
+  else
+    fail "the package declares no Java runtime - a fresh host gets a router that cannot start"
+  fi
+  # create_service_account runs adduser or useradd, and a host with neither has
+  # no way to run the unit the package installs
+  if grep '^Depends:' "$control" | grep -qi 'adduser\|shadow'; then
+    ok "the package depends on the tools that create the service account"
+  else
+    fail "the package declares no adduser or shadow - the service user cannot be created"
   fi
   # libjbigi-jni is declared nowhere in this build and produced by nothing, so a
   # dependency on it is an install that cannot be satisfied.
@@ -278,11 +416,15 @@ else
 fi
 
 # 6. the unit names things that exist, and is installable
-unit="$root/lib/systemd/system/i2p.service"
+case "$KIND" in
+  deb) unit_dir=/lib/systemd/system ;;
+  *)   unit_dir=/usr/lib/systemd/system ;;
+esac
+unit="$root$unit_dir/i2p.service"
 if [ ! -f "$unit" ]; then
   fail "no systemd unit in the package"
 else
-  ok "the systemd unit is installed at /lib/systemd/system/i2p.service"
+  ok "the systemd unit is installed at $unit_dir/i2p.service"
   for directive in 'Type=forking' 'ExecStart=' 'ExecStop=' 'PIDFile=' 'User=' 'WantedBy='; do
     if grep -q "^$directive" "$unit"; then
       ok "the unit carries $directive"
@@ -408,47 +550,81 @@ for pair in "$I2P/config:/var/lib/i2p" "$I2P/logs:/var/log/i2p"; do
   fi
 done
 
-# 11. the maintainer scripts do the four things an install needs
-if [ -f "$ctrl/preinst" ] && grep -q 'adduser\|useradd' "$ctrl/preinst" &&
-   grep -q 'getent passwd' "$ctrl/preinst"; then
-  ok "preinst creates the service account when it is missing"
+# The file each scriptlet's own text lives in. pacman has one hook file holding
+# every hook, so for an arch package that one file is all four.
+hook_file() {
+  if [ "$KIND" = arch ]; then
+    printf '%s\n' "$ctrl/INSTALL"
+  else
+    printf '%s\n' "$ctrl/$1"
+  fi
+}
+hooksrc=$(hook_file postinst)
+presrc=$(hook_file preinst)
+
+# 11. the scriptlets do the work an install needs. They do it by calling the
+#     shared helpers, and the helper text is spliced into every scriptlet, so
+#     what is pinned here is the call - a grep for the helper body would pass on
+#     a scriptlet that defines it and never runs it.
+# hook_body <scriptlet> - what that scriptlet runs, with the shared helper block
+# cut out, so a function definition cannot answer for a call. pacman has one hook
+# file holding every hook, so for an arch package that file is every hook's text.
+hook_body() {
+  sed '/^# --- service install helpers /,/^# --- end service install helpers ---/d' \
+      "$(hook_file "$1")"
+}
+if [ -f "$ctrl/preinst" ] && hook_body preinst | grep -Eq '^[[:space:]]*create_service_account$'; then
+  ok "preinst creates the service account the unit runs as"
 else
-  fail "preinst does not create the service account the unit runs as"
+  fail "preinst never calls create_service_account - the unit runs as a user that does not exist"
 fi
-if [ -f "$ctrl/preinst" ] && grep -q 'chown' "$ctrl/preinst" && grep -q 'mkdir -p' "$ctrl/preinst"; then
+if [ -f "$ctrl/preinst" ] && hook_body preinst | grep -Eq '^[[:space:]]*make_state_dirs$'; then
   ok "preinst creates and owns the data and log directories"
 else
-  fail "preinst does not create and own the data and log directories"
+  fail "preinst never calls make_state_dirs - the router cannot write its keys"
 fi
-if [ -f "$ctrl/postinst" ] && grep -q 'systemctl daemon-reload' "$ctrl/postinst" &&
-   grep -q 'systemctl enable' "$ctrl/postinst" && grep -q 'systemctl restart\|systemctl start' "$ctrl/postinst"; then
+if [ -f "$ctrl/postinst" ] && hook_body postinst | grep -Eq '^[[:space:]]*enable_start_service$'; then
   ok "postinst reloads, enables and starts the service"
 else
-  fail "postinst does not enable and start the service - installing leaves it down"
+  fail "postinst never calls enable_start_service - installing leaves the router down"
 fi
-if [ -f "$ctrl/postinst" ] && grep -q '/run/systemd/system' "$ctrl/postinst"; then
+if [ -f "$ctrl/postinst" ] && hook_body postinst | grep -q 'place_wrapper "$I2P"' &&
+   hook_body postinst | grep -q 'warn_no_wrapper'; then
+  ok "postinst places the wrapper, and says so when the payload has none for this host"
+else
+  fail "postinst never places the wrapper - the router runs unsupervised"
+fi
+if [ -f "$ctrl/postinst" ] && grep -q '/run/systemd/system' "$hooksrc"; then
   ok "the systemctl calls are guarded for a chroot or a host without systemd"
 else
   fail "the systemctl calls are unguarded - a chroot install fails"
 fi
-if [ -f "$ctrl/prerm" ] && grep -q 'systemctl stop' "$ctrl/prerm"; then
+if [ -f "$ctrl/prerm" ] && hook_body prerm | grep -q 'disable_stop_service' &&
+   hook_body prerm | grep -Eq '^[[:space:]]*stop_service$'; then
   ok "prerm stops the service before the files go away"
 else
   fail "prerm does not stop the service"
 fi
-if [ -f "$ctrl/postrm" ] && grep -q 'purge' "$ctrl/postrm" && grep -q 'deluser' "$ctrl/postrm"; then
-  ok "postrm removes the data and the account on purge"
+if [ -f "$ctrl/postrm" ] && hook_body postrm | grep -Eq '^[[:space:]]*reload_systemd$'; then
+  ok "postrm reloads systemd after the files are gone"
 else
-  fail "postrm does not clean up on purge"
+  fail "postrm leaves systemd holding a unit that no longer exists"
+fi
+if [ -f "$ctrl/postrm" ] && hook_body postrm | grep -Eq '^[[:space:]]*purge_state$'; then
+  ok "postrm removes the data, the logs and the account on purge"
+elif hook_body postrm | grep -qi 'keeps /var/lib/i2p'; then
+  ok "the package names what takes the state, since $KIND has no purge"
+else
+  fail "postrm neither removes the state on purge nor says what does"
 fi
 
-# 12. the wrapper placement helper, run for real. The markers are in postinst and
-#     name this test, so moving the helper is a deliberate edit that fails loudly
-#     here rather than a silent loss of coverage.
+# 12. the wrapper placement helper, run for real. The markers are in the hook
+#     source and name this test, so moving the helper is a deliberate edit that
+#     fails loudly here rather than a silent loss of coverage.
 if [ -f "$ctrl/postinst" ]; then
-  helpers=$(sed -n '/^# --- wrapper placement helpers /,/^# --- end wrapper placement helpers ---/p' "$ctrl/postinst")
+  helpers=$(sed -n '/^# --- service install helpers /,/^# --- end service install helpers ---/p' "$hooksrc")
   if [ -z "$helpers" ]; then
-    fail "no wrapper placement helper block in postinst"
+    fail "no shared service-install helper block in postinst"
   else
     # shellcheck disable=SC3037
     eval "$helpers"
@@ -498,9 +674,9 @@ fi
 #     refusal itself is tested and not just asserted. The markers are in preinst
 #     and name this test.
 if [ -f "$ctrl/preinst" ]; then
-  prehelp=$(sed -n '/^# --- existing-install helpers /,/^# --- end existing-install helpers ---/p' "$ctrl/preinst")
+  prehelp=$(sed -n '/^# --- service install helpers /,/^# --- end service install helpers ---/p' "$hooksrc")
   if [ -z "$prehelp" ]; then
-    fail "no existing-install helper block in preinst"
+    fail "no shared service-install helper block in preinst"
   else
     # shellcheck disable=SC3037
     eval "$prehelp"
@@ -511,33 +687,33 @@ if [ -f "$ctrl/preinst" ]; then
                "$pre/usr/share/i2p" "$pre/var/lib/dpkg/info"
     }
     mkpre
-    if [ -z "$(find_existing "$pre" "")" ]; then
+    if [ -z "$(find_existing "$pre" "" no)" ]; then
       ok "a host with no I2P service and no install tree is accepted"
     else
-      fail "a clean host was refused: $(find_existing "$pre" "" | tr '\n' ' ')"
+      fail "a clean host was refused: $(find_existing "$pre" "" no | tr '\n' ' ')"
     fi
     mkpre
     : >"$pre/lib/systemd/system/i2p.service"
-    case "$(find_existing "$pre" "")" in
+    case "$(find_existing "$pre" "" no)" in
       *i2p.service*) ok "an existing systemd unit aborts the install" ;;
       *)             fail "an existing systemd unit was not noticed" ;;
     esac
     mkpre
     : >"$pre/etc/init.d/i2p"
-    case "$(find_existing "$pre" "")" in
+    case "$(find_existing "$pre" "" no)" in
       *"init script"*) ok "an existing init script aborts the install" ;;
       *)               fail "an existing init script was not noticed" ;;
     esac
     mkpre
     : >"$pre/usr/share/i2p/i2prouter"
-    case "$(find_existing "$pre" "")" in
+    case "$(find_existing "$pre" "" no)" in
       *"install tree"*) ok "an install tree dpkg has no record of aborts the install" ;;
       *)                fail "a foreign install tree was not noticed" ;;
     esac
     mkpre
     : >"$pre/usr/share/i2p/i2prouter"
     : >"$pre/var/lib/dpkg/info/i2p.list"
-    if [ -z "$(find_existing "$pre" "")" ]; then
+    if [ -z "$(find_existing "$pre" "" yes)" ]; then
       ok "a previous install of this package is not treated as foreign"
     else
       fail "this package's own previous install was reported as foreign"
@@ -548,11 +724,21 @@ if [ -f "$ctrl/preinst" ]; then
 echo 4242
 PROBE
     chmod 755 "$pre/probe"
-    case "$(find_existing "$pre" "$pre/probe")" in
+    case "$(find_existing "$pre" "$pre/probe" no)" in
       *running*) ok "a router already running on the host aborts the install" ;;
       *)         fail "a router already running was not noticed" ;;
     esac
-    if grep -q 'I2P_ALLOW_EXISTING' "$ctrl/preinst" && grep -q 'exit 1' "$ctrl/preinst"; then
+    case "$KIND" in
+      deb) ownprobe='/var/lib/dpkg/info/i2p.list' ;;
+      rpm) ownprobe='rpm -q i2p' ;;
+      arch) ownprobe='var/lib/pacman/local' ;;
+    esac
+    if grep -q "$ownprobe" "$presrc"; then
+      ok "preinst asks the package database whether this package is already installed"
+    else
+      fail "preinst cannot tell this package's own previous install from a tarball install"
+    fi
+    if grep -q 'I2P_ALLOW_EXISTING' "$presrc" && grep -q 'exit 1' "$presrc"; then
       ok "preinst aborts, and names the override that installs anyway"
     else
       fail "preinst does not abort with a documented override"

@@ -19,7 +19,9 @@ SCRIPTFILES="
   ./core/c/*.sh \
   ./core/c/jbigi/*.sh \
   ./docker/rootfs/startapp.sh \
-  ./installer/resources/platform-specific/debian/i2prouter \
+  ./installer/resources/platform-specific/arch/INSTALL.in \
+  ./installer/resources/platform-specific/common/i2prouter \
+  ./installer/resources/platform-specific/common/service-helpers.sh \
   ./installer/resources/platform-specific/debian/postinst \
   ./installer/resources/platform-specific/debian/postrm \
   ./installer/resources/platform-specific/debian/preinst \

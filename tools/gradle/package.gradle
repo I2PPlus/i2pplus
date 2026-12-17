@@ -125,7 +125,7 @@ task distclean(type: Delete) {
 }
 
 // ---------------------------------------------------------------------------
-// pkg / buildDeb / tarball — distribution set (mirrors ant pkg, plus deb)
+// pkg / buildDeb, buildRpm, buildArch / tarball — distribution set (mirrors ant pkg, plus deb)
 // ---------------------------------------------------------------------------
 
 // The payload staging directory, for the package scripts (tools/scripts/build-deb.sh,
@@ -141,15 +141,30 @@ task pkgTempDir {
     doLast { println "pkgTempDir=${pkgTempArg}" }
 }
 
-task buildDeb(type: Exec) {
-    group = rootProject.ext.antSection.packaging
-    description = 'Build the self-contained Debian package (mirrors ant buildDeb).'
-    dependsOn prepUpdate
-    commandLine 'bash', '-c',
-        'tools/scripts/build-deb.sh "${1}" "${2}" && ' +
-        'h=$(sha256sum "dist/i2p_${1}_all.deb"); echo "SHA256: ${h%% *}  i2p_${1}_all.deb"',
-        'build-deb', pkgVersion, pkgTempArg
+// The three Linux system packages. Each one takes the linux installer payload -
+// the same tree ant's buildDeb/buildRpm/buildArch stage through
+// preppkg-linux-only, because a package payload without lib/wrapper.jar has no
+// service wrapper to install - and hands it to its packer script. The script runs
+// the artifact checks and prints the SHA256 line itself, so the task is one exec.
+// A closure inside a factory function cannot see script-level locals, so the two
+// values it needs travel in one config map, as they do for the other factories.
+final def linuxPkgCfg = [ver: pkgVersion, stage: "${pkgStageRoot}/linux"]
+
+def makeLinuxPkgTask(String taskName, String script, String taskDesc, Map cfg) {
+    task(taskName, type: Exec) {
+        group = rootProject.ext.antSection.packaging
+        description = taskDesc
+        dependsOn 'preppkg-linux-only', 'jbigi-linux'
+        commandLine 'bash', script, cfg.ver, cfg.stage
+    }
 }
+
+makeLinuxPkgTask('buildDeb', 'tools/scripts/build-deb.sh',
+    'Build the self-contained Debian package (mirrors ant buildDeb).', linuxPkgCfg)
+makeLinuxPkgTask('buildRpm', 'tools/scripts/build-rpm.sh',
+    'Build the self-contained RPM for Fedora, RHEL and openSUSE (mirrors ant buildRpm).', linuxPkgCfg)
+makeLinuxPkgTask('buildArch', 'tools/scripts/build-arch.sh',
+    'Build the self-contained package for Arch Linux (mirrors ant buildArch).', linuxPkgCfg)
 
 task tarball(type: Tar) {
     group = rootProject.ext.antSection.packaging

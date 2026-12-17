@@ -1,0 +1,17 @@
+pkgname = i2p
+pkgver = @ARCH_PKGVER@-@ARCH_PKGREL@
+pkgdesc = I2P+ router and suite for the I2P anonymizing network
+url = https://i2pplus.github.io/
+builddate = @BUILDDATE@
+packager = @PACKAGER@
+size = @INSTALLED_SIZE@
+license = Public Domain
+license = BSD-3-Clause
+license = MIT
+license = Apache-2.0
+license = GPL-2.0-only
+license = LGPL-2.1-only
+arch = @ARCH_ARCH@
+depend = java-runtime-headless
+depend = shadow
+depend = systemd

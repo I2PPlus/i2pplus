@@ -1,0 +1,81 @@
+# pacman install hooks for the I2P+ package - build-arch.sh fills in the @...@
+# placeholders and splices the shared service helpers in above these functions.
+# pacman sources this file and calls one function per event, so everything here
+# is a function definition. The layout, the launcher and the systemd unit are the
+# same as the .deb's and the .rpm's - see docs/DEBIAN.md.
+
+I2P=@I2P_PREFIX@
+I2P_DATA=@I2P_DATA@
+I2P_LOGS=@I2P_LOGS@
+I2P_USER=@I2P_USER@
+
+# @INCLUDE service-helpers@
+
+i2p_refuse_existing() {
+    # pacman keeps every installed package under /var/lib/pacman/local, so a
+    # directory there means an install tree in $I2P is this package's own and
+    # not a tarball install.
+    if [ -z "${I2P_ALLOW_EXISTING:-}" ]; then
+        probe=""
+        if command -v pgrep >/dev/null 2>&1; then
+            probe=pgrep
+        fi
+        own=no
+        if ls -d /var/lib/pacman/local/i2p-* >/dev/null 2>&1; then
+            own=yes
+        fi
+        found=$(find_existing / "$probe" "$own")
+        if [ -n "$found" ]; then
+            echo "I2P+ is already set up on this host:" >&2
+            report_existing "$found" "pacman -U <this package>"
+        fi
+    fi
+}
+
+pre_install() {
+    i2p_refuse_existing
+    stop_service
+    create_service_account
+    make_state_dirs
+}
+
+pre_upgrade() {
+    stop_service
+    create_service_account
+    make_state_dirs
+}
+
+i2p_place_and_start() {
+    if [ -f "$I2P/i2prouter" ]; then
+        chmod 755 "$I2P/i2prouter"
+    fi
+
+    place_wrapper "$I2P" "$(uname -s)" "$(uname -m)" || warn_no_wrapper
+
+    chown "$I2P_USER:$I2P_USER" "$I2P_DATA" "$I2P_LOGS" 2>/dev/null || true
+    if command -v ldconfig >/dev/null 2>&1; then
+        ldconfig 2>/dev/null || true
+    fi
+
+    enable_start_service
+}
+
+post_install() {
+    i2p_place_and_start
+}
+
+post_upgrade() {
+    i2p_place_and_start
+}
+
+pre_remove() {
+    disable_stop_service
+    stop_service
+}
+
+post_remove() {
+    reload_systemd
+    # pacman has no --purge. Removing the package keeps /var/lib/i2p and
+    # /var/log/i2p, because the keys and the router identity belong to the
+    # operator; take them with "pacman -Rns i2p && rm -rf @I2P_DATA@ @I2P_LOGS@".
+}

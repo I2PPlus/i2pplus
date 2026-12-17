@@ -12,52 +12,69 @@ any other platform. It depends on `default-jre-headless (>= 1.8)` and `adduser`.
 ## Build and check
 
 ```bash
-ant preppkg-linux        # stage the payload at the build root's pkg-temp
-ant buildDeb             # prune, rewire, build, and run the package checks
+ant buildDeb             # stage the linux payload, rewire, build, and check
 ```
 
-`buildDeb` runs `tools/scripts/tests/checkdebpackage.sh` on the artifact it just
+`buildDeb` stages the payload through `preppkg-linux-only` - the tree with
+`lib/wrapper.jar` and `lib/jbigi.jar` in it, which a package payload has to have -
+then runs `tools/scripts/tests/checkservicepackage.sh` on the artifact it just
 built and exits non-zero if any check fails, so a broken package is never shipped.
 Run the checker directly against an existing `.deb` to see the full list:
 
 ```bash
-tools/scripts/tests/checkdebpackage.sh dist/i2p_<version>_all.deb
+tools/scripts/tests/checkservicepackage.sh dist/i2p_<version>_all.deb
 ```
 
 It unpacks the package, checks the control file, the unit, the modes, the
-ownership, and the payload contents, and it extracts the two helper functions the
+ownership, and the payload contents, and it extracts the helper functions the
 maintainer scripts keep between marker comments so the wrapper pick and the
-existing-install check are exercised against a fake root.
+existing-install check are exercised against a fake root. The same 91 checks run
+against the `.rpm` and the Arch package, read out of each format's own metadata.
+
+## The same service in three formats
+
+`ant buildRpm` and `ant buildArch` build the same install for Fedora/RHEL/openSUSE
+and for Arch - see [RPM.md](RPM.md) and [ARCH.md](ARCH.md). All three start from
+one staged payload and all three do the same eight things to it, so the eight live
+in `tools/scripts/pkg-common.sh` and the layout, the launcher, the systemd unit and
+the mode rules are stated once. The install-time work - the existing-install check,
+the service account, the state directories, the wrapper pick, the enable and start -
+is one file of shell functions,
+`installer/resources/platform-specific/common/service-helpers.sh`, spliced into
+every scriptlet and hook at build time, because a package manager runs a scriptlet
+before the payload is on disk and the scriptlet cannot source a file out of it.
 
 ## Where the pieces come from
 
-| Source                                                        | Installed as                                     |
-| ------------------------------------------------------------- | ------------------------------------------------ |
-| `installer/resources/platform-specific/debian/i2prouter`      | `/usr/share/i2p/i2prouter`                       |
-| `installer/resources/platform-specific/debian/control.in`     | `DEBIAN/control`                                 |
-| `installer/resources/platform-specific/debian/{pre,post,pr,po}strm` | `DEBIAN/` maintainer scripts               |
-| `installer/resources/platform-specific/unix/i2prouter.service` | `/lib/systemd/system/i2p.service`               |
-| `installer/resources/platform-specific/unix/man/`             | `/usr/share/man/[<lang>/]man1/`                  |
-| the staged payload (`pkg-temp`)                               | `/usr/share/i2p/`                                |
+| Source                                                              | Installed as                                       |
+| ------------------------------------------------------------------- | -------------------------------------------------- |
+| `installer/resources/platform-specific/common/i2prouter`            | `/usr/share/i2p/i2prouter`                         |
+| `installer/resources/platform-specific/common/service-helpers.sh`   | spliced into the maintainer scripts, not installed |
+| `installer/resources/platform-specific/debian/control.in`           | `DEBIAN/control`                                   |
+| `installer/resources/platform-specific/debian/{pre,post,pr,po}strm` | `DEBIAN/` maintainer scripts                       |
+| `installer/resources/platform-specific/unix/i2prouter.service`      | `/lib/systemd/system/i2p.service`                  |
+| `installer/resources/platform-specific/unix/man/`                   | `/usr/share/man/[<lang>/]man1/`                    |
+| the staged payload (`pkg-temp`)                                     | `/usr/share/i2p/`                                  |
 
 `tools/scripts/build-deb.sh` fills in the `@I2P_PREFIX@`, `@I2P_DATA@`,
-`@I2P_LOGS@`, `@I2P_USER@` and `@VERSION@` placeholders in each of those files.
-The four paths are stated once, near the top of that script, and every generated
-file resolves its own from them, so changing the layout is a one-line change.
+`@I2P_LOGS@`, `@I2P_USER@`, `@VERSION@` and `@PACKAGER@` placeholders in each of
+those files, with `substitute_pkg_paths` in `tools/scripts/pkg-common.sh`. The four
+paths are stated once in that file, and every generated file resolves its own from
+them, so changing the layout is a one-line change.
 
 ## File layout
 
-| Path                          | What it is                                                        |
-| ----------------------------- | ----------------------------------------------------------------- |
-| `/usr/share/i2p`              | the install tree: jars, webapps, `wrapper.config`, geoip, eepsite  |
-| `/usr/share/i2p/config`       | symlink to `/var/lib/i2p`                                         |
-| `/usr/share/i2p/logs`         | symlink to `/var/log/i2p`                                         |
-| `/usr/share/i2p/i2psvc`       | the wrapper launcher, copied here at install time                 |
-| `/usr/share/i2p/lib/libwrapper.so` | the wrapper's native library, copied here at install time    |
-| `/usr/bin/i2prouter`          | `exec /usr/share/i2p/i2prouter "$@"`                              |
-| `/lib/systemd/system/i2p.service` | `Type=forking`, `User=i2psvc`, `PIDFile=/var/lib/i2p/run/i2p.pid` |
-| `/var/lib/i2p`                | the config dir: keys, `router.config`, tunnels, `run/`            |
-| `/var/log/i2p`                | the router's `log-router-*.txt` and `wrapper.log`                 |
+| Path                               | What it is                                                        |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `/usr/share/i2p`                   | the install tree: jars, webapps, `wrapper.config`, geoip, eepsite |
+| `/usr/share/i2p/config`            | symlink to `/var/lib/i2p`                                         |
+| `/usr/share/i2p/logs`              | symlink to `/var/log/i2p`                                         |
+| `/usr/share/i2p/i2psvc`            | the wrapper launcher, copied here at install time                 |
+| `/usr/share/i2p/lib/libwrapper.so` | the wrapper's native library, copied here at install time         |
+| `/usr/bin/i2prouter`               | `exec /usr/share/i2p/i2prouter "$@"`                              |
+| `/lib/systemd/system/i2p.service`  | `Type=forking`, `User=i2psvc`, `PIDFile=/var/lib/i2p/run/i2p.pid` |
+| `/var/lib/i2p`                     | the config dir: keys, `router.config`, tunnels, `run/`            |
+| `/var/log/i2p`                     | the router's `log-router-*.txt` and `wrapper.log`                 |
 
 The install tree is read-only in practice: `wrapper.config` passes
 `-Di2p.dir.base=/usr/share/i2p` and `-Di2p.dir.config=/var/lib/i2p`, because
@@ -80,14 +97,15 @@ world-readable, because the service user is not in group `root`. The launchers
 
 ## The launcher
 
-`/usr/share/i2p/i2prouter` is a Debian-specific script, not the generic 2,100-line
+`/usr/share/i2p/i2prouter` is a service control script, not the generic 2,100-line
 `i2prouter` the tarball and the IzPack installer ship. That script carries the
 macOS, FreeBSD, OpenBSD, Solaris and HP-UX branches, the launchd and upstart
 paths, the portable-install options, and the `%INSTALL_PATH`, `%USER_HOME` and
 `%SYSTEM_java_io_tmpdir` placeholders the IzPack unpacker replaces - none of which
-can run in a `.deb`, and which dpkg never substitutes. The Debian script names the
-three directories directly and implements `start`, `stop`, `restart`, `status`,
-`console` and `graceful`.
+can run in a package, and which no package manager substitutes. The service script
+names the three directories directly and implements `start`, `stop`, `restart`,
+`status`, `console` and `graceful`. The deb, the rpm and the Arch package all
+install this one script.
 
 It treats a stale pid file as stale: the pid only counts as the router when
 `/proc/<pid>/cmdline` names this `wrapper.config`, so a recycled pid is not
