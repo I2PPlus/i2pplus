@@ -57,8 +57,9 @@ class ExpireLeasesJob extends JobImpl {
     /**
      * <p>After this long past expiry, a leaseset is considered stale and purged
      * immediately by {@link #purgeStaleLeasesets} in a client database.
+     * Package-visible so a test can pin it against the refresh window.
      */
-    private static final long STALE_EXPIRED_MS = 5 * 60 * 1000L;
+    static final long STALE_EXPIRED_MS = 5 * 60 * 1000L;
 
     /**
      * <p>Opens the job log and remembers the facade whose leasesets are expired.
@@ -116,7 +117,7 @@ class ExpireLeasesJob extends JobImpl {
             if (!ls.isCurrent(Router.LEASE_FUDGE_FACTOR)) {
                 long expiredAgo = now - ls.getLatestLeaseDate();
                 if (expiredAgo > STALE_EXPIRED_MS) {
-                    if (_log.shouldInfo()) {_log.info("Purging stale LeaseSet [" + h.toShortBase32() + "] expired " + expiredAgo + "ms ago");}
+                    if (_log.shouldInfo()) {_log.info(stalePurgeRow(h.toShortBase32(), expiredAgo));}
                     _facade.fail(h);
                 }
             }
@@ -155,23 +156,29 @@ class ExpireLeasesJob extends JobImpl {
         if (!refreshesExpiringLeaseSets(_facade.isClientDb(), _facade.floodfillEnabled())) {return;}
         long now = ctx.clock().now();
         Set<Map.Entry<Hash, DatabaseEntry>> entries = _facade.getDataStore().getMapEntries();
+        int refreshed = 0;
+        int leaseSets = 0;
         for (Map.Entry<Hash, DatabaseEntry> entry : entries) {
             DatabaseEntry obj = entry.getValue();
             if (obj == null || !obj.isLeaseSet()) {continue;}
             LeaseSet ls = (LeaseSet) obj;
             Hash h = entry.getKey();
+            leaseSets++;
             boolean isLocal = ctx.clientManager().isLocal(h);
             if (isLocal) {continue;}
             long expiry = ls.getLatestLeaseDate();
             if (leaseSetExpiresTooSoon(expiry, now, REFRESH_THRESHOLD_MS)) {
-                if (_log.shouldInfo()) {
-                // Collapsed per destination and carrying the age: 6,658 rows in 53 minutes
-                // at INFO, one per lease set this sweep found about to expire, and "before
-                // expiry" said nothing about how soon.
-                _log.infoThrottled("refresh-ls " + h.toShortBase32(),
-                                   "Refreshing a LeaseSet [" + h.toShortBase32() + "] -> Last lease ends in " +
-                                   DataHelper.formatDuration(expiry - now));
-            }
+                refreshed++;
+                // One row per pass, not per lease set: 42,034 rows over 264 minutes,
+                // 5.37 MB, the largest INFO family in the log, and 78% of them said
+                // the same thing - the age is bounded by the window below, so the
+                // window is the fact and it is printed once. The destination stays
+                // at DEBUG for when one client's copy is the problem.
+                if (_log.shouldDebug()) {
+                    _log.debugThrottled("refresh-ls " + h.toShortBase32(),
+                                        "Refreshing a LeaseSet [" + h.toShortBase32() + "] -> Last lease ends in " +
+                                        DataHelper.formatDuration(expiry - now));
+                }
                 // The fresh copy lands in the store of the facade that runs the
                 // search. A client sub-NetDB search with no local destination is
                 // delegated to the main NetDB, so this used to refresh the main
@@ -183,6 +190,45 @@ class ExpireLeasesJob extends JobImpl {
                 _facade.lookupLeaseSetRemotely(h, fromLocalDest);
             }
         }
+        if (refreshed > 0 && _log.shouldInfo()) {
+            _log.info(refreshPassRow(_facade.toString(), refreshed, leaseSets, REFRESH_THRESHOLD_MS));
+        }
+    }
+
+    /**
+     * <p>The one row a refresh pass writes for the lease sets it re-fetched. The
+     * NetDb is named because every client sub-NetDb runs its own pass, and the
+     * window is printed rather than a per-entry age: the pass runs every
+     * {@link #RERUN_DELAY_MS} and picks up anything inside the window, so the age
+     * it used to print sat between 110s and 130s on 78% of 42,034 rows, with none
+     * past 130s - the threshold, wearing the costume of a measurement.
+     *
+     * @param facade the netdb this pass ran for, from {@link
+     *               KademliaNetworkDatabaseFacade#toString()}
+     * @param refreshed how many lease sets the pass re-fetched, at least one
+     * @param leaseSets how many lease sets that netdb holds
+     * @param thresholdMs the pre-expiry window the pass acts on
+     * @return the row, on one line, no lease set hash
+     * @since 0.9.72+
+     */
+    static String refreshPassRow(String facade, int refreshed, int leaseSets, long thresholdMs) {
+        return "Refreshing expiring LeaseSets -> " + facade + " refreshed " + refreshed +
+               " of " + leaseSets + " * Window: " + DataHelper.formatDuration(thresholdMs);
+    }
+
+    /**
+     * <p>The row for one stale lease set purged from a client netdb. The age is a
+     * duration, not the milliseconds the value is held in - the old row printed
+     * {@code 421000ms ago} and read as an unparseable number.
+     *
+     * @param hash the lease set's destination, 8 base32 characters
+     * @param expiredAgoMs how long since its latest lease ended
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String stalePurgeRow(String hash, long expiredAgoMs) {
+        return "Purging a stale LeaseSet [" + hash + "] -> Expired " +
+               DataHelper.formatDuration(expiredAgoMs) + " ago";
     }
 
     /**
@@ -278,7 +324,11 @@ class ExpireLeasesJob extends JobImpl {
                 Collections.sort(current, new LeaseSetComparator());
                 for (LeaseSet ls : current) {
                     toExpire.add(ls.getHash());
-                    if (_log.shouldInfo()) {_log.info("Aggressively expiring LeaseSet [" + ls.getHash().toShortBase64() + "] for " + _facade);}
+                    if (_log.shouldInfo()) {
+                        // base32, eight characters - a lease set, not a router, and
+                        // the console linkifier resolves only the bracketed forms
+                        _log.info("Aggressively expiring LeaseSet [" + ls.getHash().toShortBase32() + "] for " + _facade);
+                    }
                     if (--sz <= limit) {break;}
                 }
             }
