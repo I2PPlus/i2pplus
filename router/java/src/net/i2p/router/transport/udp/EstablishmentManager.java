@@ -1884,7 +1884,7 @@ public class EstablishmentManager {
             // Throttled: one per Session Request from a source that will keep sending.
             _log.warnThrottled("ssu-sessionreq-invalid-address",
                                "[SSU] Session Request from an invalid address/port -> Dropping it" +
-                               " * From: [" + from + "]");
+                               " * From: " + from);
             if (fromHash != null) {
                 if (!isBanned) {
                    _banLogger.logBan(fromHash, from.toString(), "Invalid address/port in Session Request", 15*60*1000L);

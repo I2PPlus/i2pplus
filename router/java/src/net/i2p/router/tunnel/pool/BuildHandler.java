@@ -2473,7 +2473,8 @@ public class BuildHandler implements Runnable {
                 if (_exec.wasRecentlyBuilding(reqId)) {
                     // we are the IBEP but we already gave up?
                     if (_log.shouldWarn()) {
-                        _log.warn("Dropping reply [RequestID: " + reqId + "] -> Previously abandoned");
+                        _log.warn("Dropping a build reply -> Previously abandoned" +
+                                  " * Request ID: " + reqId);
                     }
                     _context.statManager().addRateData("tunnel.buildReplyTooSlow", 1);
                 } else {
@@ -2497,7 +2498,9 @@ public class BuildHandler implements Runnable {
                         if (fh == null && from != null) {fh = from.calculateHash();}
                         if (fh != null && _requestThrottler.shouldThrottle(fh)) {
                             if (_log.shouldWarn()) {
-                                _log.warn("Dropping Tunnel Request [ID: " + reqId + "] -> Previous hop [" + fh.toShortBase64() + "] is being throttled");
+                                _log.warn("Dropping tunnel request -> Previous hop [" +
+                                          fh.toShortBase64() + "] is being throttled" +
+                                          " * Request ID: " + reqId);
                             }
                             _context.statManager().addRateData("tunnel.dropReqThrottle", 1);
                             _context.throttle().setTunnelStatus("[rejecting/transit]" + _x("Transit request throttle"));

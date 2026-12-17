@@ -740,16 +740,12 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 // Throttled: a confused or spoofed peer sends these at packet rate.
                 // One key for both forms - it is a single condition, and the
                 // suppressor has to see every occurrence to count the burst.
-                if (shouldLogDebug()) {
-                    _log.warnThrottled("ssu-bad-data-packet",
-                                       "[SSU] BAD " + len + " byte data packet from: " + from +
-                                       " [Type " + (header.getType() & 0xff) + "]" +
-                                       " received " + this);
-                } else {
-                    _log.warnThrottled("ssu-bad-data-packet",
-                                       "[SSU] BAD " + len + " byte data packet from: " + from +
-                                       " [Type " + (header.getType() & 0xff) + "]");
-                }
+                // One row for both forms: the state object this method used to append
+                // has no toString() override, so it printed an identity hash.
+                _log.warnThrottled("ssu-bad-data-packet",
+                                   "[SSU] Data packet with a non-data header type -> Dropped" +
+                                   " * From: " + from + " * Type: " + (header.getType() & 0xff) +
+                                   " * Size: " + len + " bytes");
                 // Track bad packets for repeat offender detection (skip if already blocklisted).
                 // Charge the strike to the address the packet arrived on: the hosts in the
                 // peer's own RouterInfo are the peer's to write, and banning one of them lets

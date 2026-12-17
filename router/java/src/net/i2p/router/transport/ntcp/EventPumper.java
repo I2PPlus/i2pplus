@@ -1042,11 +1042,12 @@ class EventPumper implements Runnable {
             int count = _blockedIPs.increment(ba);
             // Throttled: one per connection attempt from a source we already blocked.
             _log.infoThrottled("ntcp-inbound-blocked-attempt",
-                               "Blocking an incoming NTCP connection from [" + ba + "] -> Attempts: " + count);
+                               "Refusing an inbound NTCP connection -> Already blocked" +
+                               " * From: " + ba + " * Attempts: " + count);
             if (count >= 30) {
                 _log.warnThrottled("ntcp-inbound-excessive-attempts",
-                                   "Excessive inbound NTCP connection attempts from [" + ba + "] -> Blocking" +
-                                   " * Attempts: " + count);
+                                   "Excessive inbound NTCP connection attempts -> Blocking the address" +
+                                   " * From: " + ba + " * Attempts: " + count);
             }
             return AcceptVerdict.BLOCKED;
         }

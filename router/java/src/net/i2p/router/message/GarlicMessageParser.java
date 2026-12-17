@@ -106,7 +106,7 @@ public class GarlicMessageParser {
                 } else {
                     if (debug) {
                         StringBuilder buf = new StringBuilder(256);
-                        buf.append("PQ decryption failed [").append(type).append("]");
+                        buf.append("PQ decryption failed for ").append(type);
                         if (skm instanceof MuxedPQSKM) {
                             MuxedPQSKM mpq = (MuxedPQSKM) skm;
                             buf.append(" SKM type: MuxedPQSKM");
@@ -146,7 +146,7 @@ public class GarlicMessageParser {
                         // Throttled - this fires on every failed PQ garlic
                         // message. The tag-count enrichment above is debug-only
                         // detail, skip it here.
-                        _log.warnThrottled("pq-decrypt-fail", "PQ decryption failed [" + type + ']');
+                        _log.warnThrottled("pq-decrypt-fail", "PQ decryption failed for " + type);
                     }
                     return null;
                 }
