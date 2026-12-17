@@ -3784,7 +3784,7 @@ public class WebMail extends HttpServlet {
                 body.append("--" + boundary + "\r\nContent-type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n");
             try {
                 ByteArrayOutputStream baos = new ByteArrayOutputStream(4096);
-                draft.getPart().outputRaw(baos);
+                writeDraftBody(draft, baos);
                 body.append(baos.toString("ISO-8859-1"));
             } catch (IOException ioe) {
                 ok = false;
@@ -3990,6 +3990,48 @@ public class WebMail extends HttpServlet {
     }
 
     /**
+     * <p>Writes the draft's body bytes, doing nothing for a draft that has no
+     * body to write.
+     * <p>A draft read back out of the drafts folder can have no part: the cache
+     * reader says a draft file always has the body suffix but may hold no body at
+     * all, and it parses one anyway so the draft is still listed. Both the send
+     * path and the compose form dereferenced {@link Mail#getPart()} without
+     * asking, so such a draft threw a NullPointerException the surrounding
+     * {@code IOException} handler could not take - the send died on the compose
+     * page and the page failed to draw at all. A draft with no body is sent and
+     * shown with an empty one.
+     *
+     * @param draft the draft to take the body from, not null
+     * @param out where the body bytes are written, not closed
+     * @throws IOException if the body cannot be written out
+     * @since 0.9.72+
+     */
+    static void writeDraftBody(Mail draft, OutputStream out) throws IOException {
+        if (!draft.hasPart()) {return;}
+        draft.getPart().outputRaw(out);
+    }
+
+    /**
+     * <p>Decodes the draft's body into the writer as text, doing nothing for a
+     * draft that has no body to decode.
+     * <p>The same missing-part case as {@link #writeDraftBody(Mail, OutputStream)}:
+     * the compose form reads the draft it is showing out of the drafts cache, and
+     * a draft with no part is shown with an empty box rather than a failed page.
+     * A body that fails partway through decoding is written as far as it got, so
+     * a damaged draft stays readable.
+     *
+     * @param draft the draft to take the body from, not null
+     * @param out where the decoded text is written, not closed
+     * @throws IOException if the body cannot be decoded
+     * @since 0.9.72+
+     */
+    static void decodeDraftBody(Mail draft, Writer out) throws IOException {
+        if (!draft.hasPart()) {return;}
+        Buffer ob = new OutputStreamBuffer(new DecodingOutputStream(out, "UTF-8"));
+        draft.getPart().decode(0, ob);
+    }
+
+    /**
      * <p>Show the compose form.
      *
      * @param out where the form is written
@@ -4038,8 +4080,7 @@ public class WebMail extends HttpServlet {
             bcc = arrayToCSV(draft.getBcc());
             StringBuilderWriter body = new StringBuilderWriter(1024);
             try {
-                Buffer ob = new OutputStreamBuffer(new DecodingOutputStream(body, "UTF-8"));
-                draft.getPart().decode(0, ob);
+                decodeDraftBody(draft, body);
             } catch (IOException ioe) {sessionObject.error += "Draft decode error: " + ioe.getMessage() + '\n';}
             text = body.toString();
             List<Attachment> a = draft.getAttachments();
