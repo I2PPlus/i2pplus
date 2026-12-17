@@ -29,7 +29,7 @@ def documentedTasks = [
     'i2psnark', 'i2psnark7zip', 'i2psnark_nozip',
     'jbigi', 'jbigi-linux', 'jbigi-osx', 'jbigi-windows', 'jbigi-freebsd',
     'jbigi-nowindows',
-    'buildexe', 'buildDeb', 'poStatus',
+    'buildexe', 'buildDeb', 'buildRpm', 'buildArch', 'poStatus',
     'javadoc', 'javadocStandalone', 'javadocConsole', 'javadocWithSource',
     'javadocWithSourceZip', 'javadocWithSourceConsole',
     'javadocWithSourceConsoleZip', 'javadocStock', 'javadocZip',
@@ -45,7 +45,7 @@ def documentedTasks = [
 // module (it taxes all sub-components), so the per-module test suites are
 // not run here; report tasks (poStatus, SonarQube), the heavy packagers
 // (updater*, installer*, pkg) and the tool/network-dependent targets
-// (buildDeb, jbigi) are checked by name only.
+// (buildDeb, buildRpm, buildArch, jbigi) are checked by name only.
 def selftestReal = ['updaterCompact']
 
 // Every task name across every project. Collected from a projectsEvaluated listener

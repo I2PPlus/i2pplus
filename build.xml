@@ -253,7 +253,9 @@
     <echo message=""/>
     <echo message=" === Distribution &amp; Packaging ==="/>
     <echo message="  buildAppImage                                Build AppImage for Linux &#10140; ./dist/I2P+_{version}.appimage"/>
+    <echo message="  buildArch                                    Build self-contained package for Arch Linux &#10140; ./dist/i2p*.pkg.tar.zst"/>
     <echo message="  buildDeb                                     Build self-contained Debian package &#10140; ./dist/i2p*.deb"/>
+    <echo message="  buildRpm                                     Build self-contained RPM for Fedora, RHEL and openSUSE &#10140; ./dist/i2p*.rpm"/>
     <echo message="  bump                                         Increment build (minor version) by 1"/>
     <echo message="  bumpBuildTime                                Update core/java/src/net/i2p/time/BuildTime.java with today's date"/>
     <echo message="  bumpMajorVersion                             Increment release major version and PUBLISHED_VERSION, reset patch and BUILD to 0"/>
