@@ -2395,20 +2395,23 @@ public class EepGet {
     }
 
     /**
-     * <p>The request URL as a log-line label: {@link #redactedUrl}, bracketed,
-     * without the scheme, and with the middle of a base32 host's hash left out.
-     * EepGet is HTTP-only, so the scheme is on every entry and identifies
-     * nothing.
+     * <p>The request URL as a log-line label: {@link #redactedUrl}, without the
+     * scheme, and with the middle of a base32 host's hash left out. EepGet is
+     * HTTP-only, so the scheme is on every entry and identifies nothing.
+     * <p>Unbracketed: brackets are the one form the console log viewer parses, and
+     * it reads them as a destination or router hash. A bracketed URL is dead text
+     * in the log page, and roughly a thousand of these labels appear in one ring
+     * window.
      *
      * @param url the request URL, not null
-     * @return the URL in [host/path] form for a log line
+     * @return the URL as {@code host/path} for a log line, never null
      * @since 0.9.72+
      */
     static String urlLabel(String url) {
         String s = redactedUrl(url);
         int scheme = s.indexOf("://");
         if (scheme >= 0) { s = s.substring(scheme + 3); }
-        return '[' + shortenB32(s) + ']';
+        return shortenB32(s);
     }
 
     /**

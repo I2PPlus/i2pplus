@@ -132,21 +132,22 @@ public class EepGetFailureReasonTest {
     // ---- urlLabel -----------------------------------------------------------
 
     @Test
-    public void schemeDroppedAndBracketed() {
+    public void schemeDroppedAndUnbracketed() {
         // EepGet is HTTP-only, so the scheme is on every entry and identifies
-        // nothing; the brackets mark the value as a destination.
-        assertEquals("[notbob.i2p/graphs/cats.txt]", EepGet.urlLabel("http://notbob.i2p/graphs/cats.txt"));
-        assertEquals("[proxy.example/path]", EepGet.urlLabel("https://proxy.example/path"));
+        // nothing; and brackets are what the console log viewer parses as a hash,
+        // so a bracketed URL is dead text on the log page.
+        assertEquals("notbob.i2p/graphs/cats.txt", EepGet.urlLabel("http://notbob.i2p/graphs/cats.txt"));
+        assertEquals("proxy.example/path", EepGet.urlLabel("https://proxy.example/path"));
     }
 
     @Test
     public void infoHashStillRedacted() {
-        assertEquals("[tracker.example/a?...]", EepGet.urlLabel("http://tracker.example/a?info_hash=%06%fd&x=1"));
+        assertEquals("tracker.example/a?...", EepGet.urlLabel("http://tracker.example/a?info_hash=%06%fd&x=1"));
     }
 
     @Test
     public void urlWithoutASchemePassesThrough() {
-        assertEquals("[plain.example/path]", EepGet.urlLabel("plain.example/path"));
+        assertEquals("plain.example/path", EepGet.urlLabel("plain.example/path"));
     }
 
     /**
@@ -155,7 +156,7 @@ public class EepGetFailureReasonTest {
      */
     @Test
     public void shortB32IsNotCut() {
-        assertEquals("[x.b32.i2p/]", EepGet.urlLabel("http://x.b32.i2p/"));
-        assertEquals("[127.0.0.1:8080/x.b32.i2p]", EepGet.urlLabel("http://127.0.0.1:8080/x.b32.i2p"));
+        assertEquals("x.b32.i2p/", EepGet.urlLabel("http://x.b32.i2p/"));
+        assertEquals("127.0.0.1:8080/x.b32.i2p", EepGet.urlLabel("http://127.0.0.1:8080/x.b32.i2p"));
     }
 }

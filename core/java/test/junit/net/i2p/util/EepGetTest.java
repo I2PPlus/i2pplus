@@ -1634,20 +1634,20 @@ public class EepGetTest extends TestCase {
      */
     public void testUrlLabel() {
         String b32 = "tc73n4kivdroccekirco7rhgxdg5f3cjvbaapabupeyzrqwv5guq.b32.i2p";
-        assertEquals("[tc73n4ki...peyzrqwv5guq.b32.i2p/news.su3]",
+        assertEquals("tc73n4ki...peyzrqwv5guq.b32.i2p/news.su3",
                      EepGet.urlLabel("http://" + b32 + "/news.su3"));
         // no path at all
-        assertEquals("[tc73n4ki...peyzrqwv5guq.b32.i2p]", EepGet.urlLabel("http://" + b32));
+        assertEquals("tc73n4ki...peyzrqwv5guq.b32.i2p", EepGet.urlLabel("http://" + b32));
         // a schemeless URL is shortened the same way
-        assertEquals("[tc73n4ki...peyzrqwv5guq.b32.i2p/news.su3]",
+        assertEquals("tc73n4ki...peyzrqwv5guq.b32.i2p/news.su3",
                      EepGet.urlLabel(b32 + "/news.su3"));
         // too short to be a destination hash, and the same string in the path
-        assertEquals("[x.b32.i2p/]", EepGet.urlLabel("http://x.b32.i2p/"));
-        assertEquals("[foo.i2p/abcdefghijklmnopqrst.b32.i2p]",
+        assertEquals("x.b32.i2p/", EepGet.urlLabel("http://x.b32.i2p/"));
+        assertEquals("foo.i2p/abcdefghijklmnopqrst.b32.i2p",
                      EepGet.urlLabel("http://foo.i2p/abcdefghijklmnopqrst.b32.i2p"));
         // every other host, and a redacted magnet, pass through
-        assertEquals("[notbob.i2p/graphs/cats.txt]", EepGet.urlLabel("http://notbob.i2p/graphs/cats.txt"));
-        assertEquals("[proxy.example/?action=download...]",
+        assertEquals("notbob.i2p/graphs/cats.txt", EepGet.urlLabel("http://notbob.i2p/graphs/cats.txt"));
+        assertEquals("proxy.example/?action=download...",
                      EepGet.urlLabel("http://proxy.example/?action=download&info_hash=%7B%AB"));
     }
 
