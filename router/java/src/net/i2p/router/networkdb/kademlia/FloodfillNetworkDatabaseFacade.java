@@ -1345,10 +1345,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             // independently; complete() is a safe no-op if the key is not
             // in the map or if it removes the floodfill search's entry.
             if (_log.shouldDebug()) {
-                // Collapsed per key: 22,719 rows in 53 minutes, 7.5% of the log, one per
-                // client lookup, and a client that cannot resolve retries every few
-                // seconds. The search itself reports what it did and how it ended.
-                _log.debugThrottled("client-search " + key.toShortBase32(),
+                // Throttled per netdb, not per key: 208,284 rows in a 264-minute ring
+                // over 7,233 distinct keys, so a per-key throttle collapsed 1.2x and
+                // spent a suppressor slot on every key - the map is capped at 4,096, so
+                // it was also evicting its own bookkeeping. One key per netdb bounds the
+                // family at a row a minute and puts the volume in the count. The search
+                // itself reports what it did and how it ended.
+                _log.debugThrottled("client-search " + this,
                                     "Client search for [" + key.toShortBase32() + "] -> " + this);
             }
             IterativeSearchJob job = new IterativeSearchJob(_context, this, key, onFindJob, onFailedLookupJob,

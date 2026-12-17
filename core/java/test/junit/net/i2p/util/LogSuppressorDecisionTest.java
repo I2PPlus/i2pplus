@@ -131,6 +131,41 @@ public class LogSuppressorDecisionTest {
                    s.size() <= LogSuppressor.MAX_KEYS);
     }
 
+    /**
+     * <p>Keying a throttle on something that never repeats inside the window collapses
+     * nothing. Measured on a live floodfill over 264 minutes: 217,544 duplicate-
+     * RouterInfo rows spread over 14,239 routers, an average of 15 refusals per router
+     * but spaced further apart than the 60s window, so a per-router key wrote 1.2 rows
+     * per event and held a table slot for every router - and the table is capped at
+     * {@link LogSuppressor#MAX_KEYS}, so it was evicting its own bookkeeping. One key
+     * for the family turns the same stream into a row a minute.
+     */
+    @Test
+    public void aKeyThatNeverRepeatsInsideTheWindowCollapsesNothing() {
+        LogSuppressor perKey = new LogSuppressor(BURST, WINDOW);
+        int written = 0;
+        for (int i = 0; i < 1000; i++) {
+            for (int j = 0; j < 15; j++) {
+                // 15 occurrences of each key, 16 minutes apart - the measured shape
+                long at = T0 + i * 1000L + j * 950_000L;
+                if (perKey.record("ri-store-dup " + i, at).log) {written++;}
+            }
+        }
+        assertEquals("every router's refusal is its own first occurrence in a window",
+                     15_000, written);
+
+        LogSuppressor family = new LogSuppressor(BURST, WINDOW);
+        written = 0;
+        for (int i = 0; i < 1000; i++) {
+            for (int j = 0; j < 15; j++) {
+                long at = T0 + i * 1000L + j * 950_000L;
+                if (family.record("ri-store-dup", at).log) {written++;}
+            }
+        }
+        assertTrue("one key per family writes a row per window, not per router: " + written,
+                   written <= 300);
+    }
+
     @Test
     public void degenerateParametersAreClamped() {
         // A burst or window of zero would otherwise suppress everything after the first

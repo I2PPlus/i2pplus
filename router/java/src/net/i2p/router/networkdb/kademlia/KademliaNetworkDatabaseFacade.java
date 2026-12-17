@@ -4005,11 +4005,14 @@ return false;
             rv = (RouterInfo)_ds.get(key, persist);
             if (rv != null && rv.getPublished() >= routerInfo.getPublished()) {
                 if (_log.shouldDebug()) {
-                    // Throttled per key, for the same reason as the LeaseSet row: an RI
-                    // is pushed by every floodfill in the key's candidate set, so one
-                    // publish is refused once per edge - 1,795 of these rows in a four
-                    // minute ring on 2026-12-16.
-                    _log.debugThrottled("ri-store-dup " + key.toShortBase64(),
+                    // Throttled for the whole family, not per router: an RI is pushed
+                    // by every floodfill in the key's candidate set, so one publish is
+                    // refused once per edge - 217,544 rows in a 264-minute ring, over
+                    // 14,239 distinct routers, an average of 15 refusals per router
+                    // spread wider than the suppressor's 60s window. A per-key key
+                    // collapsed 1.2x and cost a map entry per router; one key per
+                    // family collapses to a row a minute and the count rides on it.
+                    _log.debugThrottled("ri-store-dup",
                                         duplicateRouterInfoRow(key, rv, routerInfo, _context.clock().now(),
                                                                senderLabel));
                 }
