@@ -661,6 +661,13 @@ public class BuildRequestRecord {
         byte[] decrypted;
         EncType type = ourKey.getType();
         if (type == EncType.ELGAMAL_2048) {
+            // A short build record is 218 bytes and the ElGamal layout below reads a
+            // full 528-byte one, so a short record sent to an ElGamal build key would
+            // throw IndexOutOfBoundsException out of the array copies, past the
+            // DataFormatException this constructor is documented to throw. Refuse it
+            // as the decrypt failure the caller already handles.
+            if (encrypted.length < EncryptedBuildRecord.LENGTH)
+                throw new DataFormatException("Short build record for an ElGamal build key");
             byte[] preDecrypt = new byte[514];
             System.arraycopy(encrypted, PEER_SIZE, preDecrypt, 1, 256);
             System.arraycopy(encrypted, PEER_SIZE + 256, preDecrypt, 258, 256);

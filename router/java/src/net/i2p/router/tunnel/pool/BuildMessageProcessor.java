@@ -48,7 +48,14 @@ class BuildMessageProcessor {
      */
     static final String STAT_REQUEST_BAD_REPLY_KEY = "tunnel.buildRequestBadReplyKey";
 
-    /** <p>Rate stat periods for the two counters this class writes. */
+    /**
+     * <p>Stat name for a short build message that arrived at a router whose build
+     * key is not ECIES, so no record of it can be decrypted here - a peer that
+     * picked the wrong message type for us, or is probing.
+     */
+    static final String STAT_REQUEST_SHORT_RECORD = "tunnel.buildRequestShortRecord";
+
+    /** <p>Rate stat periods for the three counters this class writes. */
     private static final long[] RATES = RateConstants.SHORT_TERM_RATES;
 
     /**
@@ -63,7 +70,7 @@ class BuildMessageProcessor {
      * are constants shared by the write sites and this registration so the two
      * cannot drift apart.
      * <p>
-     * Both are declared required, not plain: {@code createRateStat()} is a no-op
+     * All are declared required, not plain: {@code createRateStat()} is a no-op
      * unless <code>stat.full</code> is set, and its default is false.
      *
      * @param stats the context's stat manager, never null
@@ -75,6 +82,9 @@ class BuildMessageProcessor {
                                      "Tunnels [Participating]", RATES);
         stats.createRequiredRateStat(STAT_REQUEST_BAD_REPLY_KEY,
                                      "Tunnel build request with the invalid reply key",
+                                     "Tunnels [Participating]", RATES);
+        stats.createRequiredRateStat(STAT_REQUEST_SHORT_RECORD,
+                                     "Short tunnel build request for a non-ECIES build key",
                                      "Tunnels [Participating]", RATES);
     }
 
@@ -156,6 +166,25 @@ class BuildMessageProcessor {
     }
 
     /**
+     * <p>Whether a build message cannot be answered by the build key we hold.
+     * <p>A short build message carries short records, and only an ECIES build key
+     * decrypts one: the ElGamal layout reads a 528-byte record out of the 218-byte
+     * short record, so it would walk off the end of the array before the
+     * {@link DataFormatException} the caller handles could be thrown. A peer that
+     * sends a short build to a router with an ElGamal or DSA build key is asking a
+     * question that cannot be answered here, so the message is refused before any
+     * decryption is attempted. Package-visible for testing.
+     *
+     * @param isShort true for a short (proposal 152) build message
+     * @param type the type of the build key we would decrypt with
+     * @return true if the message must be refused rather than decrypted
+     * @since 0.9.72+
+     */
+    static boolean refusedByKeyType(boolean isShort, EncType type) {
+        return isShort && type != EncType.ECIES_X25519;
+    }
+
+    /**
      * <p>Decrypt the record targeting us, encrypting all of the other records with the included
      * reply key and IV.  The original, encrypted record targeting us is removed from the request
      * message (so that the reply can be placed in that position after going through the decrypted
@@ -174,6 +203,13 @@ class BuildMessageProcessor {
         int ourHop = -1;
         byte[] ourHashData = ourHash.getData();
         boolean isShort = msg.getType() == ShortTunnelBuildMessage.MESSAGE_TYPE;
+        if (refusedByKeyType(isShort, privKey.getType())) {
+            if (log.shouldWarn())
+                log.warn("Short build message for a " + privKey.getType() + " build key -> Refusing the request" +
+                         " * MsgID: " + msg.getUniqueId());
+            ctx.statManager().addRateData(STAT_REQUEST_SHORT_RECORD, 1);
+            return null;
+        }
         for (int i = 0; i < msg.getRecordCount(); i++) {
             EncryptedBuildRecord rec = msg.getRecord(i);
             boolean eq = DataHelper.eq(ourHashData, 0, rec.getData(), 0, BuildRequestRecord.PEER_SIZE);
