@@ -147,7 +147,7 @@ class ExpireRoutersJob extends JobImpl {
                     // Profile-weighted drop: evict known-dead first, keep useful
                     int weighted = dropProbability(pdrop, StaleContactTrimmer.lastSeen(getContext(), key), now);
                     if (weighted > 0 && getContext().random().nextInt(128) < weighted) {
-                        _facade.dropAfterLookupFailed(key);
+                        _facade.dropAfterLookupFailed(key, KademliaNetworkDatabaseFacade.DROP_EXPIRED);
                         removed++;
                     }
                 }
@@ -155,11 +155,11 @@ class ExpireRoutersJob extends JobImpl {
                 // normal drop strategy
                 try {
                     if (_facade.validate((RouterInfo) e) != null) {
-                        _facade.dropAfterLookupFailed(key);
+                        _facade.dropAfterLookupFailed(key, KademliaNetworkDatabaseFacade.DROP_EXPIRED);
                         removed++;
                     }
                 } catch (IllegalArgumentException iae) {
-                    _facade.dropAfterLookupFailed(key);
+                    _facade.dropAfterLookupFailed(key, KademliaNetworkDatabaseFacade.DROP_EXPIRED);
                     removed++;
                 }
             }

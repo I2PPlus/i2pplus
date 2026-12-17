@@ -1522,7 +1522,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
     protected void lookupBeforeDropping(Hash peer, RouterInfo info) {
         // Skip lookup for banned routers - no point looking up before dropping
         if (_context.banlist().isBanlisted(peer)) {
-            dropAfterLookupFailed(peer);
+            dropAfterLookupFailed(peer, DROP_BANLISTED);
             return;
         }
 
@@ -1635,7 +1635,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
                           caps.indexOf(Router.CAPABILITY_BW64) >= 0;
         boolean isUnreachable = caps.indexOf(Router.CAPABILITY_UNREACHABLE) >= 0;
         if (isLowTier && isUnreachable) {
-            dropAfterLookupFailed(peer);
+            dropAfterLookupFailed(peer, DROP_UNREACHABLE);
             return;
         }
 
@@ -1719,7 +1719,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         public void runJob() {
             // A banned peer is dropped the same way as any other - the ban list
             // is what keeps it out, not this call.
-            dropAfterLookupFailed(_peer);
+            dropAfterLookupFailed(_peer, DROP_LOOKUP_FAILED);
         }
     }
 
@@ -1748,13 +1748,13 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         public void runJob() {
             // Skip verification for banned peers
             if (_context.banlist().isBanlisted(_peer)) {
-                dropAfterLookupFailed(_peer);
+                dropAfterLookupFailed(_peer, DROP_BANLISTED);
                 return;
             }
             RouterInfo updated = lookupRouterInfoLocally(_peer);
             if (updated == null || updated.getPublished() <= _info.getPublished()) {
                 // they just sent us what we already had
-                dropAfterLookupFailed(_peer);
+                dropAfterLookupFailed(_peer, DROP_LOOKUP_FAILED);
             }
         }
     }
