@@ -5093,7 +5093,9 @@ class Connection {
      * @param lastReceivedMs how long since anything was received from the peer
      * @param resends how many times the head packet has been sent, the depth of the
      *                hole that separates a stall which closes from one that does not
-     * @return the row, with the two ages and the resend count on continuation lines
+     * @return the row, the two ages on one continuation line and the resend count on
+     *         the next, so no rendered line runs past the log page with the
+     *         suppressor's tally appended
      * @since 0.9.72+
      */
     static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends) {
@@ -5101,26 +5103,7 @@ class Connection {
                "\n* Silence under the inactivity window * Last received: " +
                DataHelper.formatDuration(lastReceivedMs) +
                " * Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
-               " * Resends: " + resends;
-    }
-
-    /**
-     * <p>The row for a stream closed because the peer said nothing at all for the
-     * whole inactivity window.
-     * <p>One line, with the window in the subject beside the finding. The silence
-     * itself is not measured in the row: the decision is only that the peer went
-     * quiet for the whole budget, and the two durations used to be printed side by
-     * side on a continuation line of their own - "Silent for: 5m * Window: 5m" -
-     * where they rendered identically on every occurrence, one number spent twice.
-     *
-     * @param peer the remote destination, in its bracketed hash form
-     * @param windowMs the inactivity window the silence outlasted
-     * @return the row, one line, naming the window and the stream it closed
-     * @since 0.9.72+
-     */
-    static String peerSilentRow(String peer, long windowMs) {
-        return "Peer silent for the full inactivity window (" +
-               DataHelper.formatDuration(windowMs) + ") -> Forcing disconnect for " + peer;
+               "\n* Resends: " + resends;
     }
 
     /**
@@ -8072,9 +8055,12 @@ synchronized boolean checkRetransmitStall() {
                                                 now - _lastReceivedOn,
                                                 first.getValue().getNumSends()));
             }
+            // No row of its own. The caller records this cause and disconnects, and the
+            // disconnect row already names the peer and maps this cause to words - a row
+            // here repeated both and added only the window, a configured constant.
+            // Measured on 2026-12-16: 9,034 rows for 68,207 events beside the 527 rows
+            // for 115,710 events the disconnect row itself wrote.
             if (remoteSilentTooLong(_lastReceivedOn, (int) inactivityWindow, now)) {
-                _log.warnThrottled("connPeerSilent-" + tag,
-                                   peerSilentRow(getRemotePeerString(), inactivityWindow));
                 return ERR_PEER_SILENT;
             }
             return null;

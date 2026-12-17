@@ -7,8 +7,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * <p>Tests the four liveness-backstop rows: each one names the destination it is
- * about, and none of them runs past the log page.
+ * <p>Tests the liveness-backstop rows and the disconnect row that reports a peer
+ * that answered nothing: each one names the destination it is about, and none of
+ * them runs past the log page.
  *
  * <p>They did not use to. The throttle key behind them was one string for the whole
  * router, so a single stalled stream owned the throttle and every other stream's
@@ -78,21 +79,22 @@ public class ConnectionStallRowTest {
     }
 
     /**
-     * <p>The silent-peer row is one line, and the duration it names is the window
-     * the silence outlasted. The silence itself is not measured: the decision is
-     * only that the whole budget ran out, and the two durations used to render
-     * identically beside each other on a line of their own. The window is printed
-     * as a duration, never as the milliseconds the setting is held in.
+     * <p>A peer that answered nothing for the whole inactivity window is reported
+     * once, by the disconnect row, which names the peer and maps the cause to words.
+     * The backstop used to write a row of its own beside it, repeating both and
+     * adding only the window - a configured constant, printed as {@code (5m)} on
+     * every occurrence. Measured on 2026-12-16: 9,034 rows standing in for 68,207
+     * events, on top of the 527 rows for 115,710 events the disconnect row itself
+     * wrote for the same closes.
      */
     @Test
-    public void silentRowIsOneLineNamingTheWindow() {
-        String row = Connection.peerSilentRow(PEER, 300_000L);
+    public void aSilentPeerIsReportedByTheDisconnectRowAlone() {
+        String row = silentDisconnectRow(true);
         assertEquals("one rendered line: " + row, 1, row.split("\n").length);
-        assertEquals("Peer silent for the full inactivity window (5m) -> " +
-                     "Forcing disconnect for " + PEER, row);
-        assertFalse("no millisecond dump: " + row, row.contains("300000"));
-        assertTrue("10m renders as 10m: " + Connection.peerSilentRow(PEER, 600_000L),
-                   Connection.peerSilentRow(PEER, 600_000L).contains("(10m)"));
+        assertEquals("Hard disconnect from " + PEER +
+                     " -> Peer silent for the full inactivity window", row);
+        assertTrue("line runs " + (row + TALLY).length() + " chars: " + row + TALLY,
+                   (row + TALLY).length() <= MAX_LINE);
     }
 
     /**
@@ -104,7 +106,7 @@ public class ConnectionStallRowTest {
         String[] rows = {
             Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345),
             Connection.stallForcingRow(PEER, 3_600_000L, 61_000L),
-            Connection.peerSilentRow(PEER, 3_600_000L),
+            silentDisconnectRow(true),
         };
         for (String row : rows) {
             String[] lines = (row + TALLY).split("\n");
@@ -170,5 +172,33 @@ public class ConnectionStallRowTest {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
         }
+    }
+
+    /**
+     * <p>The one row a peer-silent close writes - the disconnect row, with the cause
+     * mapped to words the way the caller maps it.
+     *
+     * @param removeFromConMgr true if the connection manager drops this connection,
+     *                         which every caller except {@code ConnectionManager} does
+     * @return the row {@link Connection#hardDisconnectLine} builds for
+     *         {@link Connection#ERR_PEER_SILENT}
+     */
+    private static String silentDisconnectRow(boolean removeFromConMgr) {
+        String cause = Connection.hardDisconnectCause(null, Connection.ERR_PEER_SILENT);
+        return Connection.hardDisconnectLine(PEER, cause, removeFromConMgr);
+    }
+
+    /**
+     * <p>The rare form - the one caller that keeps the connection - states that it
+     * kept it, and that clause is a phrase that cannot be split or dropped. It is
+     * pinned here at its measured length so a longer cause string is caught, rather
+     * than pretending the row fits the page: 115 characters, 128 with the tally.
+     */
+    @Test
+    public void theManagerClauseStaysOneLineAndItsLengthIsKnown() {
+        String row = silentDisconnectRow(false);
+        assertEquals("one rendered line: " + row, 1, row.split("\n").length);
+        assertTrue(row, row.endsWith(" * Not removed from Connection Manager"));
+        assertEquals(115, row.length());
     }
 }
