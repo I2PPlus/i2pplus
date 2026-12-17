@@ -9,6 +9,7 @@ import net.i2p.client.I2PSessionException;
 import net.i2p.client.I2PSessionMuxedListener;
 import net.i2p.client.streaming.I2PSocketManager;
 import net.i2p.stat.RateConstants;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Log;
 
 /**
@@ -40,9 +41,22 @@ class MessageHandler implements I2PSessionMuxedListener {
         _context = ctx;
         _listeners = new CopyOnWriteArraySet<>();
         _log = ctx.logManager().getLog(MessageHandler.class);
-        _context.statManager().createRateStat("stream.packetReceiveFailure",
-                                              "Number of times we fail to decrypt or otherwise receive a packet sent to us",
-                                              "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
+        registerStats(ctx.statManager());
+    }
+
+    /**
+     * <p>Register the stat this class reports. Out of the constructor so
+     * {@link StreamStats} can register the whole streaming family from the router,
+     * before any client app starts - a stat manager consumer that enumerates the
+     * stats once sees only the families registered by then.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerStats(StatManager sm) {
+        sm.createRateStat("stream.packetReceiveFailure",
+                          "Number of times we fail to decrypt or otherwise receive a packet sent to us",
+                          "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
     }
 
     /** <p>Instruct the client that the given session has received a message with

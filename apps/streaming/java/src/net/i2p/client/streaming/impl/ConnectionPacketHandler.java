@@ -318,12 +318,24 @@ class ConnectionPacketHandler {
     public ConnectionPacketHandler(I2PAppContext context) {
         _context = context;
         _log = context.logManager().getLog(ConnectionPacketHandler.class);
-        _context.statManager().createFrequencyStat("stream.ack.dup.immediate", "How often duplicate packets get ACKed immediately", "Stream", RATES);
-        _context.statManager().createRateStat("stream.ack.dup.sent", "Was the ACK for a duplicate packet sent as scheduled?", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.con.initialRTT.in", "RTT for the first packet of an inbound connection", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.con.initialRTT.out", "RTT for the first packet of an outbound connection", "Stream", RATES);
-        _context.statManager().createRateStat("stream.con.receiveDuplicateSize", "Size of a duplicate message received on a connection", "Stream", RATES);
-        _context.statManager().createRateStat("stream.con.receiveMessageSize", "Size of a message received on a connection", "Stream", RATES);
+        registerStats(_context.statManager());
+    }
+
+    /**
+     * <p>Register the stats this class reports. Out of the constructor so
+     * {@link StreamStats} can register the whole streaming family from the router,
+     * before any client app starts.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerStats(StatManager sm) {
+        sm.createFrequencyStat("stream.ack.dup.immediate", "How often duplicate packets get ACKed immediately", "Stream", RATES);
+        sm.createRateStat("stream.ack.dup.sent", "Was the ACK for a duplicate packet sent as scheduled?", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.initialRTT.in", "RTT for the first packet of an inbound connection", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.initialRTT.out", "RTT for the first packet of an outbound connection", "Stream", RATES);
+        sm.createRateStat("stream.con.receiveDuplicateSize", "Size of a duplicate message received on a connection", "Stream", RATES);
+        sm.createRateStat("stream.con.receiveMessageSize", "Size of a message received on a connection", "Stream", RATES);
         // Live per-connection views of the two quantities the congestion tuner has to
         // steer by, and previously could not see. Both are sampled on the existing
         // receive telemetry gate rather than per packet, so the added cost is two stat
@@ -338,10 +350,10 @@ class ConnectionPacketHandler {
         // stream.sendWindowSize exists because lifetimeSendWindowSize is also a
         // close-time figure, so whether window tuning was working could not be observed
         // while a stream was live.
-        registerLiveStreamStats(_context.statManager());
-        registerAfterCloseStats(_context.statManager());
-        _context.statManager().createRequiredRateStat("stream.resetReceived", "Number of successful sent messages before receiving a RESET", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.sendsBeforeAck", "Number of times a message was sent before it was ACKed", "Stream", RATES);
+        registerLiveStreamStats(sm);
+        registerAfterCloseStats(sm);
+        sm.createRequiredRateStat("stream.resetReceived", "Number of successful sent messages before receiving a RESET", "Stream", RATES);
+        sm.createRequiredRateStat("stream.sendsBeforeAck", "Number of times a message was sent before it was ACKed", "Stream", RATES);
     }
 
     /**

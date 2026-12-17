@@ -129,19 +129,33 @@ class PacketDispatcher {
         _processor = processor;
         _workers = newWorkers(Math.max(1, workerCount));
         if (context != null) {
-            StatManager sm = context.statManager();
-            if (sm.getRate("stream.receiveBacklogged") == null) {
-                sm.createRequiredRateStat("stream.receiveBacklogged",
-                                          "Producers blocked on a full receive shard queue",
-                                          "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
-            }
-            if (sm.getRate("stream.receiveQueueDepth") == null) {
-                sm.createRequiredRateStat("stream.receiveQueueDepth",
-                                          "Inbound receive shard queue depth at dispatch",
-                                          "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
-            }
+            registerStats(context.statManager());
         }
         _live.add(this);
+    }
+
+    /**
+     * <p>Register the two stats this class reports. Out of the constructor so
+     * {@link StreamStats} can register the whole streaming family from the router,
+     * before any client app starts.
+     * <p>The lookup guard is the shape this code has always had. StatManager keeps
+     * the first definition of a name either way, so a second dispatcher cannot
+     * restate the periods; the guard only says so where it is read.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerStats(StatManager sm) {
+        if (sm.getRate("stream.receiveBacklogged") == null) {
+            sm.createRequiredRateStat("stream.receiveBacklogged",
+                                      "Producers blocked on a full receive shard queue",
+                                      "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
+        }
+        if (sm.getRate("stream.receiveQueueDepth") == null) {
+            sm.createRequiredRateStat("stream.receiveQueueDepth",
+                                      "Inbound receive shard queue depth at dispatch",
+                                      "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
+        }
     }
 
     /**

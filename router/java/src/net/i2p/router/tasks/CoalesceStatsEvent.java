@@ -124,6 +124,13 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
         sm.createRequiredRateStat("tunnel.ghostPeers", _x("Peers currently excluded as ghosts"), "Tunnels", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
         sm.createRequiredRateStat("tunnel.ghostFastOrHighCapPeers", _x("Ghost peers in the fast or high-capacity tiers"), "Tunnels", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
         sm.createRequiredRateStat("streaming.duplicateCloseSent", _x("Duplicate CLOSE safety-net messages sent"), "Streaming", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
+        // The streaming module registers its own stats when its first connection
+        // manager is built, which is after every client app has been loaded. A
+        // consumer that enumerates the stat manager once instead of per read never
+        // sees that family: the Prometheus exporter measured 1,260 exported
+        // families on 2026-12-17 with no stream.* name among them, while the one
+        // streaming stat registered here was. Register them from the router.
+        registerStreamingStats(sm);
         // Describe the stat itself; the JVM ceiling is secondary detail. Using the ceiling
         // as the whole description left the stat unexplained on /configstats, and left it
         // blank entirely when the ceiling was unknown.
@@ -132,6 +139,28 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
             memDesc += " (" + _x("maximum") + ' ' + DataHelper.formatSize(_maxMemory) + "B)";
         }
         sm.createRequiredRateStat("router.memoryUsed", memDesc, "Router", new long[] { RateConstants.ONE_MINUTE });
+    }
+
+    /**
+     * <p>Register the streaming module's stats by calling into the module, so the
+     * names, descriptions and periods stay in the classes that report them.
+     * <p>The call is reflective because the router does not link the streaming jar:
+     * an install without it is an ordinary case, and then there is nothing to
+     * register.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    private void registerStreamingStats(StatManager sm) {
+        try {
+            Class<?> c = Class.forName("net.i2p.client.streaming.impl.StreamStats");
+            c.getMethod("register", StatManager.class).invoke(null, sm);
+        } catch (ClassNotFoundException e) {
+            // streaming is not installed - nothing to register, and no reason to
+            // say so on every router that runs without it
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            _log.warn("Registering the streaming stats at router startup failed", e);
+        }
     }
 
     /**

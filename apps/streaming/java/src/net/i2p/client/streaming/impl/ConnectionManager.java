@@ -2333,23 +2333,47 @@ class ConnectionManager {
         // Socket timeout for accept()
         _soTimeout = -1;
 
-        // Stats for this class
-        registerLifetimeStats(_context.statManager());
-        registerRtxRatioStats(_context.statManager());
-        registerNoLeaseSetStats(_context.statManager());
+        registerStats(_context.statManager());
+        // Always schedule the sweeper: it bounds the per-dest burst/strike/ban
+        // maps and refreshes the cached autoban config, even when autoban
+        // enforcement (i2p.streaming.autoban=0) is off.
+        _autobanEnabled = _context.getProperty(PROP_AUTOBAN, DEFAULT_AUTOBAN) != 0;
+        _banExpiry = new BanExpiry();
+    }
+
+    /**
+     * <p>Register the streaming stats this class and the classes it owns report.
+     * <p>Out of the constructor so {@link StreamStats} can register the whole
+     * family from the router, before any client app starts. A consumer that
+     * enumerates the stat manager once - the Prometheus exporter does, at its own
+     * startup - sees only what exists by then, and the first connection manager of
+     * a router run is built long after that, so every stream.* stat was missing
+     * from the export while the one streaming stat the router registers itself was
+     * there.
+     * <p>Idempotent: StatManager keeps the first definition of a name, so the
+     * constructor calling this again after the router has is a no-op.
+     *
+     * @param sm stat manager to register with, non-null
+     * @since 0.9.72+
+     */
+    static void registerStats(StatManager sm) {
+        // Stats for this class and for the classes it owns.
+        registerLifetimeStats(sm);
+        registerRtxRatioStats(sm);
+        registerNoLeaseSetStats(sm);
         // Loss-recovery decisions. The fast-retransmit branch is a debug line on
         // a logger the standard config does not enable, so the decision is
         // counted here too: the pair separates "we acted on a NACK storm" from
         // "we did not trust it yet", which is what S-03 changed.
-        _context.statManager().createRateStat("stream.fastRetransmit",
+        sm.createRateStat("stream.fastRetransmit",
                 "Packets fast-retransmitted on a NACK storm before the retransmit timer fired",
                 "Stream", RATES);
-        _context.statManager().createRateStat("stream.fastRetransmitDeclined",
+        sm.createRateStat("stream.fastRetransmitDeclined",
                 "NACK storms not trusted as loss evidence, the packet had not been in flight one way round",
                 "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.con.lifetimeRTT", "Final RTT when a stream closes", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        _context.statManager().createRequiredRateStat("stream.con.lifetimeSendWindowSize", "Final send window size when a stream closes", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        _context.statManager().createRateStat("stream.receiveActive", "Number of active streams when a new one is received (period being not yet dropped)", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.lifetimeRTT", "Final RTT when a stream closes", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRequiredRateStat("stream.con.lifetimeSendWindowSize", "Final send window size when a stream closes", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRateStat("stream.receiveActive", "Number of active streams when a new one is received (period being not yet dropped)", "Stream", RATES);
         // Counts teardowns, not connections: a stream that never completes
         // disconnectComplete() publishes none of its lifetime stats at all, so
         // comparing this with stream.connectionCreated tells a broken teardown
@@ -2357,21 +2381,21 @@ class ConnectionManager {
         // that a completed teardown of a connection killed before its first
         // RTT sample still publishes no RTT or window size — see
         // publishLifetimeStats().
-        _context.statManager().createRateStat("stream.connectionClosed", "Number of streams whose disconnect completed", "Stream", RATES);
+        sm.createRateStat("stream.connectionClosed", "Number of streams whose disconnect completed", "Stream", RATES);
         // Stats for Connection
-        _context.statManager().createRequiredRateStat("stream.con.windowSizeAtCongestion", "Size of our send window when we send a dup", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        _context.statManager().createRateStat("stream.connectionReceived", "Number of stream connections received", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.windowSizeAtCongestion", "Size of our send window when we send a dup", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRateStat("stream.connectionReceived", "Number of stream connections received", "Stream", RATES);
         // Published by ConnectionHandler when the per-destination inbound SYN rate
         // guard sheds a handshake. Read beside stream.connectionReceived to tell a
         // flood being shed from a flood being answered.
-        _context.statManager().createRateStat("stream.inboundSynShed", "Inbound SYNs reset by the per-destination rate cap", "Stream", RATES);
+        sm.createRateStat("stream.inboundSynShed", "Inbound SYNs reset by the per-destination rate cap", "Stream", RATES);
         // Published by ConnectionHandler on each SYN sample-window rollover; read by the
         // Tuner (stream.con.synExpireRate) to tell latency-bound accept stalls (high
         // expire rate) from genuinely parallelizable load.
-        _context.statManager().createRateStat("stream.con.synExpireRate", "Percent of queued SYNs that expired un-accepted during the sample window", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.connectionCreated", "Number of outbound stream connections created", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        _context.statManager().createRequiredRateStat("stream.connectFailed", "Elapsed time (ms) of a failed outbound connect attempt", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        _context.statManager().createRequiredRateStat("stream.connectBackoffRefused", "Outbound connects refused by the destination's connect cooldown (no SYN sent)", "Stream", RATES);
+        sm.createRateStat("stream.con.synExpireRate", "Percent of queued SYNs that expired un-accepted during the sample window", "Stream", RATES);
+        sm.createRequiredRateStat("stream.connectionCreated", "Number of outbound stream connections created", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRequiredRateStat("stream.connectFailed", "Elapsed time (ms) of a failed outbound connect attempt", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRequiredRateStat("stream.connectBackoffRefused", "Outbound connects refused by the destination's connect cooldown (no SYN sent)", "Stream", RATES);
         // A SYN-phase rotation asks the pool for a fresh outbound tunnel. Room is
         // how much of the handshake's own SYN budget was left when it was spent -
         // enough for a spare tunnel, or not nearly enough for a build; opened is the
@@ -2382,9 +2406,9 @@ class ConnectionManager {
         // packet the fresh tunnel is there to carry is our SYN-ACK, and those are the
         // majority. An earlier gate on the outbound side alone left opened reporting
         // no events at all while the rotation ran 115 times a minute.
-        _context.statManager().createRequiredRateStat("stream.synRotationRoomMs",
+        sm.createRequiredRateStat("stream.synRotationRoomMs",
                 "Milliseconds of SYN-phase budget left when the outbound tunnel was rotated", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.synRotationOpened",
+        sm.createRequiredRateStat("stream.synRotationOpened",
                 "Milliseconds from an outbound tunnel rotation to the handshake it opened", "Stream", RATES);
         // A connect that gives up on an unanswered SYN says nothing about how many
         // SYNs it burned doing so - 18,727 give-ups in one 80-minute log set, none
@@ -2393,63 +2417,63 @@ class ConnectionManager {
         // A connection the peer opened counts its unanswered SYN-ACKs here too: the
         // same budget decides both, and the two are told apart in the log entry, not
         // in the stat.
-        _context.statManager().createRequiredRateStat("stream.synUnackedSends",
+        sm.createRequiredRateStat("stream.synUnackedSends",
                 "SYN or SYN-ACK sends that went unanswered when the handshake gave up",
                 "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.connectCooldownMs",
+        sm.createRequiredRateStat("stream.connectCooldownMs",
                 "Milliseconds parked in a destination's connect cooldown", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.connectSlotWaitMs",
+        sm.createRequiredRateStat("stream.connectSlotWaitMs",
                 "Milliseconds waiting for a free stream slot before connecting", "Stream", RATES);
-        _context.statManager().createRequiredRateStat("stream.connectTime", "Elapsed time (ms) of a successful outbound connect", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-          _context.statManager().createRequiredRateStat("stream.chokeSizeBegin", "Number of outstanding messages when we started to choke", "Stream", RATES);
-          _context.statManager().createRequiredRateStat("stream.chokeSizeEnd", "Number of outstanding messages when we stopped being choked", "Stream", RATES);
+        sm.createRequiredRateStat("stream.connectTime", "Elapsed time (ms) of a successful outbound connect", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+          sm.createRequiredRateStat("stream.chokeSizeBegin", "Number of outstanding messages when we started to choke", "Stream", RATES);
+          sm.createRequiredRateStat("stream.chokeSizeEnd", "Number of outstanding messages when we stopped being choked", "Stream", RATES);
           // Adaptive throughput floor, reported by Connection.noteProgress() on the
           // rising edge of a verdict. STALLED = no bytes acknowledged for the
           // grace period; THROTTLED = bytes arriving but far below this
           // connection's own established baseline (see Connection.stallVerdict).
-          _context.statManager().createRequiredRateStat("stream.con.stallDetected", "Streams that stopped delivering bytes entirely", "Stream", RATES);
-          _context.statManager().createRequiredRateStat("stream.con.throttleDetected", "Streams delivering far below their own established rate", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.stallDetected", "Streams that stopped delivering bytes entirely", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.throttleDetected", "Streams delivering far below their own established rate", "Stream", RATES);
           // The SYN-phase writer of the same rotation signal: a connect that gives
           // up on an unacknowledged SYN marks its destination, so the router
           // prefers another outbound tunnel for the next attempt instead of
           // handing it the path that just timed out.
-          _context.statManager().createRequiredRateStat("stream.con.synEgressMarked", "Connects that reported their outbound path to the router as unusable", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.synEgressMarked", "Connects that reported their outbound path to the router as unusable", "Stream", RATES);
           // The other half of the same measurement: how many SYNs we refuse at the
           // door because this peer never acknowledged our last SYN-ACK. Without it
           // the refusals are invisible and the cooldown looks like a dropped peer.
-          _context.statManager().createRequiredRateStat("stream.synAckCooldownRefused", "Handshakes refused because this peer never acknowledged our last SYN-ACK", "Stream", RATES);
+          sm.createRequiredRateStat("stream.synAckCooldownRefused", "Handshakes refused because this peer never acknowledged our last SYN-ACK", "Stream", RATES);
           // How often that refusal loop was ended outright, one event per peer held
           // out. Read beside the refusals above, it is the share of a peer's
           // refusals that crossed the limit and became a ban.
-          _context.statManager().createRequiredRateStat("stream.synAckAbuseBanned", "Peers banned for repeated handshakes refused at the door", "Stream", RATES);
+          sm.createRequiredRateStat("stream.synAckAbuseBanned", "Peers banned for repeated handshakes refused at the door", "Stream", RATES);
           // A SYN that named no sender cannot be keyed, gated or answered - it is
           // dropped before any SYN-ACK is sent - and until now the only trace was
           // a DEBUG line, so "is anyone still sending us the old handshake form?"
           // had no number to answer it.
-          _context.statManager().createRateStat("stream.con.synNoFromDropped", "Inbound SYNs dropped for naming no sender", "Stream", RATES);
+          sm.createRateStat("stream.con.synNoFromDropped", "Inbound SYNs dropped for naming no sender", "Stream", RATES);
           // The accept queue with no numbers on it: until now the only trace of a
           // backlog was the reset row it forced, which says nothing about how deep
           // the queue was, how long a SYN sat in it, or how many workers were
           // draining it. Those three are what separate "queue too small" from
           // "not enough workers" from "one destination flooding", and the Tuner's
           // accept knobs cannot be judged without them.
-          _context.statManager().createRateStat("stream.con.synQueueDepth", "SYNs waiting in the accept queue, sampled each sweep", "Stream", RATES);
-          _context.statManager().createRateStat("stream.con.synResidenceMs", "How long an accepted SYN waited in the accept queue", "Stream", RATES);
-          _context.statManager().createRateStat("stream.con.acceptWorkers", "Accept worker threads draining the queue, sampled each sweep", "Stream", RATES);
+          sm.createRateStat("stream.con.synQueueDepth", "SYNs waiting in the accept queue, sampled each sweep", "Stream", RATES);
+          sm.createRateStat("stream.con.synResidenceMs", "How long an accepted SYN waited in the accept queue", "Stream", RATES);
+          sm.createRateStat("stream.con.acceptWorkers", "Accept worker threads draining the queue, sampled each sweep", "Stream", RATES);
           // The two door guards, counted apart from the queue cap that answers with
           // a reset: a duplicate SYN for a handshake already answered, and a SYN
           // from a destination already mid-burst. Both drop without a reply, so
           // without a counter they are invisible - and they are the two cases the
           // queue was being filled by.
-          _context.statManager().createRequiredRateStat("stream.synDupDropped", "Inbound SYNs dropped at the door as duplicates", "Stream", RATES);
-          _context.statManager().createRequiredRateStat("stream.synBurstShed", "Inbound SYNs dropped at the door mid-burst", "Stream", RATES);
+          sm.createRequiredRateStat("stream.synDupDropped", "Inbound SYNs dropped at the door as duplicates", "Stream", RATES);
+          sm.createRequiredRateStat("stream.synBurstShed", "Inbound SYNs dropped at the door mid-burst", "Stream", RATES);
           // The answer to a stall, not another way to see it: an established stream
           // with no forward ACK progress for RETRANSMIT_STALL_MS puts its next send -
           // resends go through PacketQueue.enqueue() too - on a different outbound
           // tunnel. Counted once per stall episode, so against stallDetected it says
           // how often a stalled stream changed path instead of only reporting that it
           // was stuck.
-          _context.statManager().createRequiredRateStat("stream.con.stallRotation", "Established streams that changed outbound tunnel on a retransmit stall", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.stallRotation", "Established streams that changed outbound tunnel on a retransmit stall", "Stream", RATES);
           // What the hold branch of the liveness backstop asks for, and whether it
           // worked. A stream held because the peer kept answering used to sit there
           // retransmitting with the pool never told - one measured stream held for
@@ -2457,38 +2481,33 @@ class ConnectionManager {
           // that was waiting for a path change from one that had simply stopped
           // trying. The mark is counted once per stall episode; the second counter
           // is the hold ending because the replacement path spent its budget too.
-          _context.statManager().createRequiredRateStat("stream.con.stallHoldMark", "Held streams that marked their destination for outbound tunnel rotation", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.stallHoldMark", "Held streams that marked their destination for outbound tunnel rotation", "Stream", RATES);
           // Stall signals the registry refused because a mark for that destination is
           // already inside its write window. A browser fetch is a dozen streams to one
           // destination, and every one of them used to re-mark it, which held every
           // pair to that destination rotating off its tunnel; this counts the signals
           // the window dropped, so the damping can be measured against the marks that
           // still got through.
-          _context.statManager().createRequiredRateStat("stream.con.stallHoldMarkSuppressed", "Stall marks a recent mark for the same destination made unnecessary", "Stream", RATES);
-          _context.statManager().createRequiredRateStat("stream.con.stallHoldSpent", "Streams closed after a held stall spent its replacement path", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.stallHoldMarkSuppressed", "Stall marks a recent mark for the same destination made unnecessary", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.stallHoldSpent", "Streams closed after a held stall spent its replacement path", "Stream", RATES);
           // A congestion window that stays at the loss-cut floor for minutes. Neither
           // verdict above can see it: bytes keep being acknowledged, just slowly, and
           // a stream that small is never below the goodput floor. This is the case
           // path rotation was written for, so it is measured before anything acts
           // on it. The value is how long the window had been pinned, in ms.
-          _context.statManager().createRequiredRateStat("stream.con.windowPinned", "Milliseconds a stream's window stayed at the congestion floor", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.windowPinned", "Milliseconds a stream's window stayed at the congestion floor", "Stream", RATES);
         // Stats for PacketQueue
-        _context.statManager().createRequiredRateStat("stream.con.sendMessageSize", "Size of a message sent on a connection", "Stream", EVENT_RATES);
-        _context.statManager().createRequiredRateStat("stream.con.sendDuplicateSize", "Size of a message resent on a connection", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.sendMessageSize", "Size of a message sent on a connection", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.sendDuplicateSize", "Size of a message resent on a connection", "Stream", EVENT_RATES);
         // A send parks while the I2CP write queue is full. The output stream
         // holds its data lock across the send, so the park blocks every writer
         // on that stream, and nothing measured either the park or the hold.
-        _context.statManager().createRequiredRateStat("stream.con.sendMessageTime", "Time to hand a message to the session (ms)", "Stream", EVENT_RATES);
-        _context.statManager().createRequiredRateStat("stream.con.sendUnderLock", "Time a send takes while the stream data lock is held (ms)", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.sendMessageTime", "Time to hand a message to the session (ms)", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.sendUnderLock", "Time a send takes while the stream data lock is held (ms)", "Stream", EVENT_RATES);
         // A message that never reached the session at all. Until now the only
         // record of one was a WARN, and a burst of them against a closed session
         // is exactly what the log throttle suppresses.
-        _context.statManager().createRequiredRateStat("stream.con.sendDropped", "Messages dropped while being sent", "Stream", EVENT_RATES);
-        // Always schedule the sweeper: it bounds the per-dest burst/strike/ban
-        // maps and refreshes the cached autoban config, even when autoban
-        // enforcement (i2p.streaming.autoban=0) is off.
-        _autobanEnabled = _context.getProperty(PROP_AUTOBAN, DEFAULT_AUTOBAN) != 0;
-        _banExpiry = new BanExpiry();
+        sm.createRequiredRateStat("stream.con.sendDropped", "Messages dropped while being sent", "Stream", EVENT_RATES);
     }
 
     /**
