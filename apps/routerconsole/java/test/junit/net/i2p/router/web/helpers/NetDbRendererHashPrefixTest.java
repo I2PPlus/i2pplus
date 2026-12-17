@@ -73,7 +73,6 @@ public class NetDbRendererHashPrefixTest {
         return NetDbRenderer.filterRouters(routers, prefix, null, null, null, null, null,
                                            null, null, null, 0, 0, ri -> null);
     }
-    }
 
     /**
      * <p>The routers whose base64 hash begins with the prefix, computed the way the
