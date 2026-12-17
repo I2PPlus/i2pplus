@@ -5690,7 +5690,7 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>The first part of the row for one removal - what happened to the build -
+     * <p>The event half of the row for one removal - what happened to the build -
      * or null when the removal writes no row at all.
      * <p>A build that leaves the map after the expiry scan gave up on it is the
      * case worth an INFO row, and the words have to say which kind it is: only
@@ -5699,28 +5699,35 @@ public class BuildExecutor implements Runnable {
      * completion path: {@link #buildComplete} has already written that build's own
      * row, and a second one for the same event is the duplication this method's
      * caller used to produce.
+     * <p>These are the event only, with no arrow and no outcome after it. The
+     * tunnel the build was for is the outcome, and {@link #removalRow} puts it
+     * after the arrow: an "X -> X happened" pair - "Late build reply -> Reply
+     * arrived after its deadline" - spends a clause restating the label and pushes
+     * the tunnel onto a continuation line of its own.
      *
      * @param reason which path is removing the entry
      * @param late true when the expiry scan had already given the build up on
-     * @return the words, ending before the measurements, or null for no row
+     * @return the words, ending before the arrow, or null for no row
      * @since 0.9.72+
      */
     static String removalLabel(RemovalReason reason, boolean late) {
         switch (reason) {
             case REPLY:
-                return late ? "Late build reply -> Reply arrived after its deadline"
-                            : "Removing from building map -> Reply received";
+                return late ? "Late build reply" : "Build reply received";
             case ENDPOINT_REQUEST:
-                return late ? "Inbound build reached us -> Request arrived after its deadline"
-                            : "Removing from building map -> Request reached our endpoint";
+                // "us" is this router, the endpoint of the inbound build it
+                // dispatched itself - the one build that answers with its own request.
+                return late ? "Request arrived late" : "Request reached us";
             case CANCELLED:
-                return late ? "Cancelling an in-flight build -> Already past its deadline"
-                            : "Cancelling an in-flight build -> Pool over its build cap";
+                // The pool only cancels builds it no longer needs once it is over
+                // its cap, so "extra" carries the reason and the cap does not
+                // need a segment of its own.
+                return late ? "Cancelled after its deadline" : "Cancelled extra build";
             default:
                 // COMPLETED. On time, buildComplete() wrote the row. Late, the build
                 // finished after being counted as a timeout, which that row does not
                 // say, so this one does.
-                return late ? "Build left the building map -> Finished after its deadline" : null;
+                return late ? "Build finished after its deadline" : null;
         }
     }
 
@@ -5740,7 +5747,12 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>The whole row for one removal, or null when it writes none.
+     * <p>The whole row for one removal, on one line, or null when it writes none.
+     * <p>The tunnel the build was for goes straight after the arrow, in the short
+     * form {@link net.i2p.router.tunnel.TunnelCreatorConfig#toShortString()} gives:
+     * the full {@link Object#toString()} adds a gateway and hop list of its own at
+     * INFO level, and a row that names the tunnel twice is the duplication this
+     * method's caller used to write on a second line.
      * <p>The measurement is the build's age at removal: a round trip for a reply,
      * and how long the build had been in flight for the paths that are not replies,
      * where calling it an RTT would claim a reply that never came. Omitted when the
@@ -5751,7 +5763,7 @@ public class BuildExecutor implements Runnable {
      * @param age ms the build had been in flight, or -1 when it was never dispatched
      * @param inFlight builds still in the building map
      * @param cfg the build being removed
-     * @return the row text, with the build on a continuation line, or null for no row
+     * @return the row text, on one line, or null for no row
      * @since 0.9.72+
      */
     static String removalRow(RemovalReason reason, boolean late, long age, int inFlight,
@@ -5760,15 +5772,15 @@ public class BuildExecutor implements Runnable {
         if (label == null) {
             return null;
         }
-        StringBuilder buf = new StringBuilder(label);
+        StringBuilder buf = new StringBuilder(label.length() + 72);
+        buf.append(label).append(" -> ").append(cfg.toShortString());
         if (age >= 0) {
             buf.append(" * ").append(reason == RemovalReason.REPLY ? "RTT" : "Age")
                .append(": ").append(DataHelper.formatDuration(age));
         }
         if (!late) {
-            buf.append(" * Builds still in flight: ").append(inFlight);
+            buf.append(" * Builds in flight: ").append(inFlight);
         }
-        buf.append("\n* Tunnel: ").append(cfg);
         return buf.toString();
     }
 

@@ -1,10 +1,10 @@
 package net.i2p.router.tunnel.pool;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.Test;
 
@@ -29,11 +29,25 @@ import net.i2p.router.tunnel.pool.BuildExecutor.RemovalReason;
  */
 public class BuildExecutorRemovalRowTest {
 
+    /** <p>Runs the removal rows; it holds no state. */
+    public BuildExecutorRemovalRowTest() {}
+
     /** <p>An age well past the 5-20s deadline builds are expired at. */
     private static final long LATE_AGE_MS = 22 * 1000L;
 
     /** <p>An age inside the deadline. */
     private static final long ON_TIME_AGE_MS = 2 * 1000L;
+
+    /**
+     * <p>What the row names the build as - the short form of the tunnel config,
+     * role and class, nickname and 8-character destination, which is what
+     * {@link net.i2p.router.tunnel.TunnelCreatorConfig#toShortString()} returns for
+     * a client tunnel with a nickname. A nickname at the 32-character cap makes the
+     * two DEBUG rows that also carry the map count run a little over the limit, and
+     * the tunnel name is one indivisible value, so it is the row that goes over, not
+     * the value that gets wrapped.
+     */
+    private static final String TUNNEL = "Outbound Client tunnel I2P IRC [abcdefgh]";
 
     /**
      * <p>A build removed on time by the completion path writes no row at all -
@@ -77,8 +91,8 @@ public class BuildExecutorRemovalRowTest {
         assertFalse(cancel, cancel.toLowerCase().contains("reply"));
         String endpoint = BuildExecutor.removalLabel(RemovalReason.ENDPOINT_REQUEST, false);
         assertFalse(endpoint, endpoint.toLowerCase().contains("reply"));
-        assertTrue(endpoint, endpoint.contains("endpoint"));
-        assertTrue(cancel, cancel.contains("Cancelling"));
+        assertTrue(endpoint, endpoint.contains("reached"));
+        assertTrue(cancel, cancel.contains("Cancelled"));
     }
 
     /**
@@ -88,13 +102,13 @@ public class BuildExecutorRemovalRowTest {
     @Test
     public void testEveryOnTimePathHasItsOwnRow() {
         assertTrue(BuildExecutor.removalLabel(RemovalReason.REPLY, false)
-                   .startsWith("Removing from building map -> Reply received"));
+                   .startsWith("Build reply received"));
         assertTrue(BuildExecutor.removalLabel(RemovalReason.CANCELLED, true)
-                   .contains("past its deadline"));
-        assertTrue(BuildExecutor.removalLabel(RemovalReason.ENDPOINT_REQUEST, true)
                    .contains("after its deadline"));
+        assertTrue(BuildExecutor.removalLabel(RemovalReason.ENDPOINT_REQUEST, true)
+                   .contains("arrived late"));
         assertTrue(BuildExecutor.removalLabel(RemovalReason.COMPLETED, true)
-                   .contains("Finished after its deadline"));
+                   .contains("finished after its deadline"));
     }
 
     /**
@@ -143,7 +157,7 @@ public class BuildExecutorRemovalRowTest {
     public void testAnUndispatchedBuildCarriesNoDuration() {
         String row = BuildExecutor.removalRow(RemovalReason.CANCELLED, true, -1, 4, config());
         assertFalse(row, row.contains("Age"));
-        assertTrue(row, row.contains("Cancelling an in-flight build"));
+        assertTrue(row, row.contains("Cancelled after its deadline"));
     }
 
     /**
@@ -154,35 +168,56 @@ public class BuildExecutorRemovalRowTest {
     @Test
     public void testOnlyRoutineRowsReportTheMap() {
         assertTrue(BuildExecutor.removalRow(RemovalReason.REPLY, false, ON_TIME_AGE_MS, 7, config())
-                   .contains(" * Builds still in flight: 7"));
+                   .contains(" * Builds in flight: 7"));
         String routine = BuildExecutor.removalRow(RemovalReason.CANCELLED, false,
                                                   ON_TIME_AGE_MS, 7, config());
-        assertTrue(routine, routine.contains(" * Builds still in flight: 7"));
+        assertTrue(routine, routine.contains(" * Builds in flight: 7"));
         assertFalse(BuildExecutor.removalRow(RemovalReason.REPLY, true, LATE_AGE_MS, 7, config())
                     .contains("in flight"));
     }
 
     /**
-     * <p>Layout: the build itself goes on a continuation line, the first line stays
-     * inside the house limit, and every value carries its unit.
+     * <p>Layout: one row is one line. The tunnel the build was for is the outcome
+     * the arrow points at, not a second line, and the whole row stays inside the
+     * house limit for a tunnel name of the longest form the log can produce.
      */
     @Test
-    public void testRowsWrapTheBuildAndStayShort() {
+    public void testRowsStayOnOneLineAndInsideTheLimit() {
         for (RemovalReason reason : RemovalReason.values()) {
             for (boolean late : new boolean[] {true, false}) {
                 String row = BuildExecutor.removalRow(reason, late, LATE_AGE_MS, 12, config());
                 if (row == null) {
                     continue;
                 }
-                String first = row.substring(0, row.indexOf('\n'));
-                assertTrue(reason + " / late=" + late + " first line " + first.length(),
-                           first.length() <= 100);
-                assertTrue(reason + " / late=" + late, row.contains("\n* Tunnel: "));
-                assertFalse(reason + " / late=" + late, row.startsWith("\n"));
-                long newlines = row.chars().filter(c -> c == '\n').count();
-                assertEquals(reason + " / late=" + late, 1, newlines);
+                String name = reason + " / late=" + late;
+                assertFalse(name + " wraps: " + row, row.contains("\n"));
+                assertTrue(name + " names no tunnel: " + row, row.contains(TUNNEL));
+                assertTrue(name + " has no arrow: " + row, row.contains(" -> "));
+                // The tunnel name is the only part of the row whose length is not
+                // ours to hold down, so the budget is stated beside it: a nickname
+                // at the 32-character cap may push the line over 100, and the house
+                // allows that for one indivisible value rather than wrapping it.
+                int fixed = row.length() - TUNNEL.length();
+                assertTrue(name + " carries " + fixed + " chars beside the name", fixed <= 60);
+                assertTrue(name + " is " + row.length() + " chars: " + row, row.length() <= 100);
             }
         }
+    }
+
+    /**
+     * <p>The label is the event and the tunnel is the outcome, so the row never
+     * spends a clause restating its own label - "Late build reply -> Reply arrived
+     * after its deadline" named the same event twice and pushed the tunnel onto a
+     * continuation line.
+     */
+    @Test
+    public void testNoRowRestatesItsOwnLabel() {
+        String late = BuildExecutor.removalRow(RemovalReason.REPLY, true, LATE_AGE_MS, 4, config());
+        assertTrue(late, late.startsWith("Late build reply -> " + TUNNEL));
+        String label = BuildExecutor.removalLabel(RemovalReason.REPLY, true);
+        String rest = late.substring(label.length());
+        assertFalse(late, rest.toLowerCase().contains("reply"));
+        assertFalse(late, rest.toLowerCase().contains("deadline"));
     }
 
     /**
@@ -205,11 +240,13 @@ public class BuildExecutorRemovalRowTest {
     }
 
     /**
-     * <p>A config only used for its text, which the row appends.
+     * <p>A config used only for the text the row names it with.
      *
-     * @return a mock config, never null
+     * @return a mock config carrying {@link #TUNNEL}, never null
      */
     private static PooledTunnelCreatorConfig config() {
-        return mock(PooledTunnelCreatorConfig.class);
+        PooledTunnelCreatorConfig cfg = mock(PooledTunnelCreatorConfig.class);
+        when(cfg.toShortString()).thenReturn(TUNNEL);
+        return cfg;
     }
 }
