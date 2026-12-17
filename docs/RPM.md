@@ -18,7 +18,7 @@ ant buildRpm             # stage the linux payload, rewire, build, and check
 
 `buildRpm` stages the payload through `preppkg-linux-only`, runs `rpmbuild -bb`
 against `installer/resources/platform-specific/rpm/i2p.spec.in`, and then runs the
-same 91 checks `buildDeb` runs, reading them out of the rpm header instead of a
+same 93 checks `buildDeb` runs, reading them out of the rpm header instead of a
 deb archive:
 
 ```bash

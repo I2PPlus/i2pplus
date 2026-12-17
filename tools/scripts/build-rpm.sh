@@ -134,7 +134,7 @@ fi
 RPM_FILE="$DISTDIR/$(basename "$built")"
 cp -f "$built" "$RPM_FILE"
 
-# Step 5: the artifact checks its own shape - the same 91 invariants the .deb is
+# Step 5: the artifact checks its own shape - the same 93 invariants the .deb is
 # held to, read out of an rpm instead of a deb. A package that fails them is not
 # shipped.
 pkg_step 5 "Checking the package"

@@ -9,7 +9,6 @@
 | `apps`                                                | 该目录包含i2p附带的应用程序和客户端。                  |
 | `apps/addressbook`                                    | 一些用于地址簿的headless代码。                         |
 | `apps/apparmor`                                       | AppArmor的规则集。                                     |
-| `apps/BOB`                                            | BOB服务的代码。                                        |
 | `apps/desktopgui`                                     | 新系统托盘应用程序。                                   |
 | `apps/i2psnark`                                       | i2psnark的代码，Webconsole中的torrent客户端组件。      |
 | `apps/i2ptunnel`                                      | Web控制台中的“隐身服务管理器”及其GUI的代码。           |

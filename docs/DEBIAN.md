@@ -28,7 +28,7 @@ tools/scripts/tests/checkservicepackage.sh dist/i2p_<version>_all.deb
 It unpacks the package, checks the control file, the unit, the modes, the
 ownership, and the payload contents, and it extracts the helper functions the
 maintainer scripts keep between marker comments so the wrapper pick and the
-existing-install check are exercised against a fake root. The same 91 checks run
+existing-install check are exercised against a fake root. The same 93 checks run
 against the `.rpm` and the Arch package, read out of each format's own metadata.
 
 ## The same service in three formats

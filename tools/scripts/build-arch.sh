@@ -130,7 +130,7 @@ ARCH_FILE="$DISTDIR/i2p-${arch_pkgver}-${arch_pkgrel}-${arch_arch}.pkg.tar.${COM
 tar --format=gnu --owner=root --group=root --mtime="@$builddate" --sort=name \
     -C "$STAGE" -cf - . | $COMP -9 >"$ARCH_FILE"
 
-# Step 5: the artifact checks its own shape - the same 91 invariants the .deb and
+# Step 5: the artifact checks its own shape - the same 93 invariants the .deb and
 # the .rpm are held to, read out of an arch package instead. A package that fails
 # them is not shipped.
 pkg_step 5 "Checking the package"

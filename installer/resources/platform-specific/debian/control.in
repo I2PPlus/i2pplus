@@ -22,5 +22,5 @@ Description: I2P+ router and suite for the I2P anonymizing network
   - I2PSnark, a BitTorrent client that runs over I2P
   - SusiMail, email over I2P
   - SusiDNS, the address book and hidden-service manager
-  - SAM and BOB, the client APIs other applications connect to
+  - SAM, the client API other applications connect to
   - eepget, i2ping and hostping, command line tools

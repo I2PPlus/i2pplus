@@ -20,7 +20,7 @@ ant buildArch            # stage the linux payload, rewire, build, and check
 An Arch package is a tar with two metadata members, so the build needs `tar` and a
 compressor (`zstd`, or `gzip` if it is missing) and nothing else. `makepkg` is not
 used: its `PKGBUILD` would download and rebuild a payload this build has already
-staged. The same 91 checks `buildDeb` and `buildRpm` run are run against the
+staged. The same 93 checks `buildDeb` and `buildRpm` run are run against the
 archive:
 
 ```bash

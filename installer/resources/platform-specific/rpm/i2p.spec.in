@@ -55,8 +55,8 @@ is at http://127.0.0.1:7657/ once the service is up.
 
 The package also carries the I2P suite: I2PSnark, a BitTorrent client that runs
 over I2P; SusiMail, email over I2P; SusiDNS, the address book and hidden-service
-manager; SAM and BOB, the client APIs other applications connect to; and eepget,
-i2ping and hostping on the command line.
+manager; SAM, the client API other applications connect to; and eepget, i2ping
+and hostping on the command line.
 
 %prep
 # Nothing to unpack: %install copies the tree build-rpm.sh already staged.

@@ -812,6 +812,41 @@ else
   ok "nothing in the package references i2prouter-nowrapper"
 fi
 
+# 17. the description only advertises what the package carries. The suite list is
+#     prose in three templates, so it goes stale when an application leaves the
+#     product: BOB was removed from the tree and stayed in the deb and rpm
+#     descriptions. Each advertised name is checked against the artifact that
+#     claim needs, and a name the product no longer ships is a finding on its own.
+desc_body() {
+  case "$KIND" in
+    deb) sed -n 's/^ //p' "$ctrl/control" ;;
+    rpm) rpm -qp --qf '%{DESCRIPTION}\n' "$PKG" ;;
+    arch) sed -n 's/^pkgdesc = //p' "$ctrl/PKGINFO" ;;
+  esac
+}
+description=$(desc_body)
+unshipped=
+for claim in 'I2PSnark:/usr/share/i2p/webapps/i2psnark.war' \
+             'SusiMail:/usr/share/i2p/webapps/susimail.war' \
+             'SusiDNS:/usr/share/i2p/webapps/susidns.war' \
+             'SAM:/usr/share/i2p/lib/sam.jar'; do
+  app=${claim%%:*} artifact=${claim#*:}
+  if printf '%s\n' "$description" | grep -qiwy "$app" &&
+     [ -z "$(type_of "$artifact")" ]; then
+    unshipped="$unshipped $app"
+  fi
+done
+if [ -z "$unshipped" ]; then
+  ok "every application the description advertises is in the package"
+else
+  fail "the description advertises$unshipped and the package carries none of them"
+fi
+if printf '%s\n' "$description" | grep -qiw bob; then
+  fail "the description advertises BOB, which this product no longer ships"
+else
+  ok "the description does not advertise BOB, which this product no longer ships"
+fi
+
 if [ "$FAIL" -ne 0 ]; then
   echo "******** ${FAIL} of ${TOTAL} checks failed ********"
 else
