@@ -1,8 +1,10 @@
 package net.i2p.router.web.helpers;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -163,14 +165,15 @@ public class ConfigSidebarHandler extends FormHandler {
      * requested action.
      * Updates the sidebar sections order and persists the changes.
      *
-     * @param action the resolved fixed action value (additem, deleteitems, or move_N)
+     * @param action the resolved action value: additem, deleteitems, or
+     *               move_N_direction
      */
     public void moveSection(String action) {
         boolean adding = "additem".equals(action);
         boolean deleting = "deleteitems".equals(action);
         boolean moving = action.startsWith(MOVE_PREFIX);
 
-        Map<Integer, String> sections = new TreeMap<>();
+        TreeMap<Integer, String> sections = new TreeMap<>();
 
         for (Object o : _settings.keySet()) {
             if (!(o instanceof String)) {continue;}
@@ -257,38 +260,75 @@ public class ConfigSidebarHandler extends FormHandler {
      *
      * @param sections the current sections, by position
      */
-    private void handleMoveSection(Map<Integer, String> sections) {
+    private void handleMoveSection(TreeMap<Integer, String> sections) {
         String[] parts = DataHelper.split(_action, "_");
+        // The button posts move_<position>_<direction>, so a short action is a
+        // crafted or truncated form, not one the page renders.
+        if (parts.length < 3) {
+            addFormError(_t("No section selected"), true);
+            return;
+        }
+        int from;
         try {
-            int from = Integer.parseInt(parts[1]);
-            int to = 0;
-            switch (parts[2]) {
-                case "top":
-                    to = 0;
-                    break;
-                case "up":
-                    to = from - 1;
-                    break;
-                case "down":
-                    to = from + 1;
-                    break;
-                case "bottom":
-                    to = sections.size() - 1;
-                    break;
-                default:
-                    to = from;
-                    break;
-            }
-            int direction = (parts[2].equals("down") || parts[2].equals("bottom")) ? 1 : -1;
-            for (int i = from; direction * i < direction * to; i += direction) {
-                String temp = sections.get(i + direction);
-                sections.put(i + direction, sections.get(i));
-                sections.put(i, temp);
-            }
-            addFormNotice(_t("Moved") + ": " + sections.get(to), true);
+            from = Integer.parseInt(parts[1]);
         } catch (NumberFormatException e) {
             addFormError(_t("Order must be an integer"), true);
+            return;
         }
+        int to = applySectionMove(sections, from, parts[2]);
+        if (to < 0) {
+            addFormError(_t("Section cannot be moved"), true);
+        } else {
+            addFormNotice(_t("Moved") + ": " + sections.get(to), true);
+        }
+    }
+
+    /**
+     * <p>Applies one section move by re-ordering the values across the positions
+     * already in the map, and returns the position the section moved to.
+     * <p>The positions are never changed, only which section sits at each of
+     * them. The old code swapped <code>from</code> with <code>from + 1</code> by
+     * literal position, so a position that is not in the map was read as a null
+     * section and written straight back: a delete leaves gaps in the positions,
+     * and a posted position outside the map added one, so a form naming a
+     * section the page never rendered stored "null" in
+     * <code>routerconsole.summarybar.default</code>.
+     *
+     * @param sections the current sections, by position, modified in place
+     * @param from the position of the section to move
+     * @param direction one of <code>top</code>, <code>up</code>,
+     *                  <code>down</code> or <code>bottom</code>
+     * @return the position the section moved to, or -1 if there is nothing at
+     *         <code>from</code> or the section cannot move that way
+     * @since 0.9.72+
+     */
+    static int applySectionMove(TreeMap<Integer, String> sections, int from, String direction) {
+        if (!sections.containsKey(from)) {return -1;}
+        Integer to;
+        switch (direction) {
+            case "top":
+                to = sections.firstKey();
+                break;
+            case "up":
+                to = sections.lowerKey(from);
+                break;
+            case "down":
+                to = sections.higherKey(from);
+                break;
+            case "bottom":
+                to = sections.lastKey();
+                break;
+            default:
+                return -1;
+        }
+        if (to == null || to.equals(from)) {return -1;}
+        List<Integer> positions = new ArrayList<>(sections.keySet());
+        List<String> values = new ArrayList<>(sections.values());
+        values.add(positions.indexOf(to), values.remove(positions.indexOf(from)));
+        for (int i = 0; i < positions.size(); i++) {
+            sections.put(positions.get(i), values.get(i));
+        }
+        return to;
     }
 
     /**
