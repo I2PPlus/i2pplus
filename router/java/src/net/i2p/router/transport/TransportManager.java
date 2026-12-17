@@ -303,7 +303,7 @@ public class TransportManager implements TransportEventListener {
                 // This does not actually connect out.
                 ProxySelector ps = ProxySelector.getDefault();
                 List<Proxy> p = ps.select(new URI("socket://192.168.1.1:1234"));
-                if (p.get(0).type() != Proxy.Type.DIRECT) {
+                if (proxiedByFirst(p)) {
                     String msg = "UPnP disabled by system property " + PROP_JAVA_PROXY2 + "=true" +
                                  "\n* I2P connections will not be proxied." +
                                  "\n* Reseeding will be proxied.";
@@ -327,6 +327,25 @@ public class TransportManager implements TransportEventListener {
             _log.logAlways(Log.WARN, msg);
         }
         return rv;
+    }
+
+    /**
+     * <p>Whether the proxies offered for the probe socket route it through
+     * something other than a direct connection.
+     * <p>{@link ProxySelector#select(java.net.URI)} is documented to return a
+     * list that may be empty, and an empty list says the same thing as a
+     * {@link Proxy.Type#DIRECT} entry: nothing proxies the connection. Reading
+     * element zero without checking the size let a selector with no proxy for
+     * the socket scheme throw an IndexOutOfBoundsException out of transport
+     * startup, where nothing catches it.
+     *
+     * @param proxies the proxies the default selector offers, empty for none,
+     *                not null
+     * @return true when the first proxy is not a direct connection
+     * @since 0.9.72+
+     */
+    static boolean proxiedByFirst(List<Proxy> proxies) {
+        return !proxies.isEmpty() && proxies.get(0).type() != Proxy.Type.DIRECT;
     }
 
     /**
