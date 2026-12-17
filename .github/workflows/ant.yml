@@ -49,12 +49,24 @@ jobs:
           # pulls it in anyway, but build-appimage.sh reads that path directly to
           # put a real cacerts file in the image - the JDK's own link into /etc
           # does not survive the move into an AppImage.
+          # rpm: rpmbuild and the rpm query tool, both in this one apt package on
+          # Debian/Ubuntu (Fedora and RHEL call the same thing rpm-build). buildRpm
+          # cannot do without rpmbuild - an RPM carries a binary header of digests,
+          # dependencies and scriptlets, and only the rpm toolchain writes it - and
+          # the package checks that run on the artifact read that header back with
+          # rpm.
+          # zstd: the compressor buildArch uses when it is present, and the one the
+          # ant help menu and docs/ARCH.md name. Arch's toolchain is tar
+          # plus one compressor, nothing else - makepkg is not needed, and its
+          # PKGBUILD would download and rebuild what this build already staged - so
+          # without zstd the artifact is simply i2p*.pkg.tar.gz, a different file name
+          # from the one the page describing the package promises.
           # apt update: the runner image carries an apt index baked when the
           # image was built, and Ubuntu rotates point releases out of pool/
           # underneath it, so installing straight off that index 404s on a .deb
           # that no longer exists on any mirror.
           sudo apt update
-          sudo apt install -y gettext ant ant-optional junit4 ant-contrib parallel uglifyjs python3 libfuse2 squashfs-tools appstream openjdk-17-jdk-headless ca-certificates-java
+          sudo apt install -y gettext ant ant-optional junit4 ant-contrib parallel uglifyjs python3 libfuse2 squashfs-tools appstream openjdk-17-jdk-headless ca-certificates-java rpm zstd
           # terser, esbuild and svgo: the three optional minifiers javadoc-fork.py
           # finds on PATH - JavaScript, stylesheets and the SVG diagrams in the
           # package docs. All optional by design, like every other optional tool
@@ -124,7 +136,7 @@ jobs:
         run: pip install --quiet --break-system-packages markdown-it-py
 
       - name: Build all artifacts
-        run: ant updaterFull installer i2psnark buildDeb
+        run: ant updaterFull installer i2psnark buildDeb buildRpm buildArch
 
       # The packer lookup the AppImage build below depends on, driven against
       # fixtures with no network: the releases API, the releases web page, and the
@@ -326,6 +338,8 @@ jobs:
             dist/i2p-src-*.zip
             dist/test-report.html
             dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.*
             dist/*.appimage
           retention-days: 7
 
@@ -345,6 +359,8 @@ jobs:
             dist/i2p-src-*.zip
             dist/test-report.html
             dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.*
             dist/*.appimage
           generate_release_notes: true
 
