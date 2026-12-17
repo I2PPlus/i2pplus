@@ -1057,13 +1057,16 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
 
     /**
      * <p>The line for moving one destination's sends off the outbound tunnel they
-     * were riding.
+     * were riding. The verb is the one the router already uses for this - the
+     * rotation is what {@code router.tunnel.stallRotation} switches on and what
+     * {@link net.i2p.util.StallRegistry} marks - and "switching off a tunnel" read
+     * as the tunnel being turned off.
      * <p>The destination leads and the arrow points at what was left, because the
      * row used to aim the arrow at the destination itself - {@code Switching away
      * from stalled tunnel -> [dest] * Left: ...} - which is the subject, not the
      * outcome, and the row named no measurement at all. The stall age is the
-     * measurement that matters here: it says whether this switch is the first move
-     * after the stream went quiet or a late one, which is what tells a reader
+     * measurement that matters here: it says whether this rotation is the first
+     * move after the stream went quiet or a late one, which is what tells a reader
      * whether the rotation is keeping up.
      * <p>Throttled per destination and reason by the caller: 787 rows in one
      * 10-minute window on a router whose one client pool kept stalling, all of
@@ -1085,10 +1088,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * @since 0.9.72+
      */
     static String switchAwayMessage(boolean stalled, String dest, TunnelInfo tunnel, long markAgeMs) {
-        return "Switching " + dest + " off a " + (stalled ? "stalled" : "backlogged") +
-               " tunnel -> Left: " + tunnelLabel(tunnel) +
+        return "Rotating " + dest + " off a " + (stalled ? "stalled" : "backlogged") +
+               " tunnel -> Left " + tunnelLabel(tunnel) +
                (stalled && markAgeMs >= 0
-                ? " * Marked stalled: " + DataHelper.formatDuration(markAgeMs) + " ago"
+                ? " * Stalled: " + DataHelper.formatDuration(markAgeMs) + " ago"
                 : "");
     }
 

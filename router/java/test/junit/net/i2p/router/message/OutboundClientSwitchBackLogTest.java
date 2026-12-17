@@ -142,8 +142,8 @@ public class OutboundClientSwitchBackLogTest {
     public void awayLineNamesThePeerTheReasonTheTunnelAndTheStallAge() {
         String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"),
                                                                       45_000L);
-        assertEquals("Switching " + TO + " off a stalled tunnel -> " +
-                     "Left: Outbound tunnel ZzzOT * Marked stalled: 45s ago", msg);
+        assertEquals("Rotating " + TO + " off a stalled tunnel -> " +
+                     "Left Outbound tunnel ZzzOT * Stalled: 45s ago", msg);
     }
 
     /**
@@ -158,11 +158,11 @@ public class OutboundClientSwitchBackLogTest {
         int arrow = msg.indexOf("-> ");
         assertTrue("the peer is named before the arrow: " + msg, msg.indexOf(TO) < arrow);
         assertTrue("the arrow is followed by words: " + msg,
-                   msg.startsWith("Left: ", arrow + 3));
+                   msg.startsWith("Left ", arrow + 3));
     }
 
     /**
-     * <p>A backlog moves the sends for a different reason, and the line says which.
+     * <p>A backlog rotates the sends for a different reason, and the line says which.
      * A backlog gets no age: it is re-checked on every send, so the only age worth
      * printing would be the time since the last check.
      */
@@ -172,8 +172,8 @@ public class OutboundClientSwitchBackLogTest {
                                                                          45_000L);
         String backlogged = OutboundClientMessageOneShotJob.switchAwayMessage(false, TO,
                                                                              tunnel(OURS, "ZzzOT"), -1L);
-        assertEquals("Switching " + TO + " off a backlogged tunnel -> " +
-                     "Left: Outbound tunnel ZzzOT", backlogged);
+        assertEquals("Rotating " + TO + " off a backlogged tunnel -> " +
+                     "Left Outbound tunnel ZzzOT", backlogged);
         assertNotEquals("the two reasons are two conditions", stalled, backlogged);
     }
 
@@ -184,8 +184,8 @@ public class OutboundClientSwitchBackLogTest {
     @Test
     public void awayLineOmitsTheAgeWhenNoMarkIsInEffect() {
         String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"), -1L);
-        assertEquals("Switching " + TO + " off a stalled tunnel -> " +
-                     "Left: Outbound tunnel ZzzOT", msg);
+        assertEquals("Rotating " + TO + " off a stalled tunnel -> " +
+                     "Left Outbound tunnel ZzzOT", msg);
     }
 
     /**
