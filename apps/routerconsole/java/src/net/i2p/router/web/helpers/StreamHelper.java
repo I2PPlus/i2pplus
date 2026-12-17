@@ -531,12 +531,14 @@ public class StreamHelper extends HelperBase {
 
     /**
      * <p>Format bytes/sec as KB/s or MB/s (decimal units, no HTML entities).
+     * <p>Package-visible so the peers page's transport summary reports the
+     * bandwidth it already measures alongside the peer counts.
      *
      * @param bytesPerSec the rate to format, in bytes per second
      * @return the formatted rate with one decimal for KB/s and MB/s, whole
      *         B/s below 1000
      */
-    private static String formatKBps(double bytesPerSec) {
+    static String formatKBps(double bytesPerSec) {
         if (bytesPerSec >= 1000000)
             return String.format("%.1f MB/s", bytesPerSec / 1000000);
         else if (bytesPerSec >= 1000)

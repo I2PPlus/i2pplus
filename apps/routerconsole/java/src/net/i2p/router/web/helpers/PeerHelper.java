@@ -395,13 +395,12 @@ public class PeerHelper extends HelperBase {
                     int cnt = counts[idx + i];
                     int bps = bandwidths[i];
 
-                    buf.append("<td");
-                    if (cnt <= 0 && ((i & 0x01) != 0 || warnInbound)) {buf.append(" class=notice");}
-                    else {
+                    boolean notice = cnt <= 0 && ((i & 0x01) != 0 || warnInbound);
+                    if (!notice) {
                         totals[i + 1] += cnt;
                         totalBw[i] += bps;
                     }
-                    buf.append("><span class=cnt>").append(cnt).append("</span>");
+                    buf.append(summaryCell(cnt, bps, notice));
                 }
 
                 int limit = TransportImpl.getTransportMaxConnections(_context, style);
@@ -430,6 +429,9 @@ public class PeerHelper extends HelperBase {
                 buf.append("</td><td");
                 if (cnt <= 0 && ((i & 0x01) == 0 || warnInbound)) {buf.append(" class=warn");}
                 buf.append("><span class=cnt>").append(cnt).append("</span>");
+                if (cnt > 0) {
+                    buf.append(" <span class=rate>").append(StreamHelper.formatKBps(totalBw[i - 1])).append("</span>");
+                }
             }
 
             int totalConnections = 0;
@@ -442,11 +444,37 @@ public class PeerHelper extends HelperBase {
     }
 
     /**
+     * <p>One tier cell of the transport summary: the peer count, and beside it the
+     * bandwidth those peers are carrying.
+     * <p>The rate is rendered because the page already pays to measure it -
+     * {@link #getTransportBandwidth} summed a rate per tier for every transport on
+     * every refresh, and the value was dropped on the floor: the array it was
+     * accumulated in was never read. A cell that reports 40 IPv4 inbound peers
+     * said nothing about whether those 40 are carrying anything.
+     *
+     * @param cnt peers in this tier of this transport
+     * @param bps bytes per second those peers are carrying
+     * @param notice true to mark the cell with the "no peers" warning style
+     * @return the complete table cell, closed, never null
+     * @since 0.9.72+
+     */
+    static String summaryCell(int cnt, int bps, boolean notice) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("<td");
+        if (notice) {buf.append(" class=notice");}
+        buf.append("><span class=cnt>").append(cnt).append("</span>");
+        if (cnt > 0) {
+            buf.append(" <span class=rate>").append(StreamHelper.formatKBps(bps)).append("</span>");
+        }
+        return buf.append("</td>").toString();
+    }
+
+    /**
      * <p>Sums peer counts and bandwidth for one transport.
      *
      * @param transport the transport to measure
      * @param peerCounts out: peers per bandwidth tier
-     * @param bandwidths out: bandwidth per tier
+     * @param bandwidths out: bandwidth per tier, rendered by {@link #summaryCell}
      */
     private void getTransportBandwidth(Transport transport, int[] peerCounts, int[] bandwidths) {
         if (transport instanceof NTCPTransport) {
