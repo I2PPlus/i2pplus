@@ -45,15 +45,39 @@ public class ProfilePersistenceCapTest {
 
     /**
      * <p>A store sized by the heap is read back whole. This is the regression: the
-     * old cap of 8,000 sat under a 16,000-profile cap, so the restart came up at
-     * half the store and the rest of the files were deleted.
+     * old cap of 8,000 sat under the cap a large-heap router sizes to, so the
+     * restart came up at 8,000 of the 11,188 files measured live on disk and the
+     * rest were deleted on the way in.
+     * <p>Pinned to the sizing function with named heaps, not to the cap this JVM
+     * was given: {@link ProfileOrganizer#getDefaultMaxProfilesValue()} comes from
+     * the runner's own heap, so a comparison against it passed or failed on how the
+     * suite was launched rather than on anything in the code.
      */
     @Test
     public void loadCapHoldsTheHeapSizedCap() {
-        int heapCap = ProfileOrganizer.getDefaultMaxProfilesValue();
-        assertEquals(heapCap, ProfilePersistenceHelper.loadCap(heapCap));
-        assertTrue("a " + heapCap + "-profile cap must outgrow the old fixed " + OLD_FIXED_LOAD_CAP,
-                   ProfilePersistenceHelper.loadCap(heapCap) > OLD_FIXED_LOAD_CAP);
+        int bigHeapCap = ProfileOrganizer.maxProfilesForHeap(4L * 1024 * 1024 * 1024L);
+        assertEquals("a 4GB heap sizes the store at the ceiling",
+                     ProfileOrganizer.ABSOLUTE_MAX_PROFILES, bigHeapCap);
+        assertTrue("the ceiling " + ProfileOrganizer.ABSOLUTE_MAX_PROFILES +
+                   " must outgrow the old fixed " + OLD_FIXED_LOAD_CAP,
+                   bigHeapCap > OLD_FIXED_LOAD_CAP);
+        assertEquals(bigHeapCap, ProfilePersistenceHelper.loadCap(bigHeapCap));
+    }
+
+    /**
+     * <p>A small heap sizes the cap at the practical floor and the load cap follows
+     * it down - the pairing that keeps a small router from reading back a store it
+     * has no room for, and the reason the cap cannot simply be the ceiling.
+     */
+    @Test
+    public void loadCapFollowsASmallHeapDown() {
+        int smallHeapCap = ProfileOrganizer.maxProfilesForHeap(64L * 1024 * 1024L);
+        assertEquals("a 64MB heap is held at the practical floor", 2000, smallHeapCap);
+        assertEquals(smallHeapCap, ProfilePersistenceHelper.loadCap(smallHeapCap));
+        assertEquals("an unknown heap falls back to the configured floor",
+                     ProfileOrganizer.MIN_MAX_PROFILES, ProfileOrganizer.maxProfilesForHeap(0));
+        assertEquals(ProfileOrganizer.MIN_MAX_PROFILES,
+                     ProfilePersistenceHelper.loadCap(ProfileOrganizer.MIN_MAX_PROFILES));
     }
 
     /**
