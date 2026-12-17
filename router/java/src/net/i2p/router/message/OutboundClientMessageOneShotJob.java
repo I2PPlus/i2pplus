@@ -1057,26 +1057,39 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
 
     /**
      * <p>The line for moving one destination's sends off the outbound tunnel they
-     * were riding, naming the reason that moved them.
+     * were riding.
+     * <p>The destination leads and the arrow points at what was left, because the
+     * row used to aim the arrow at the destination itself - {@code Switching away
+     * from stalled tunnel -> [dest] * Left: ...} - which is the subject, not the
+     * outcome, and the row named no measurement at all. The stall age is the
+     * measurement that matters here: it says whether this switch is the first move
+     * after the stream went quiet or a late one, which is what tells a reader
+     * whether the rotation is keeping up.
      * <p>Throttled per destination and reason by the caller: 787 rows in one
      * 10-minute window on a router whose one client pool kept stalling, all of
-     * them the same pair of names. The tunnel is labelled by role and nickname
-     * rather than by its own {@code toString()}, which wrapped a nickname and a
-     * hash in a second pair of brackets the console linkifier reads as one
-     * destination.
+     * them the same pair of names, and 11,361 rows in a 264-minute ring. The tunnel
+     * is labelled by role and nickname rather than by its own {@code toString()},
+     * which wrapped a nickname and a hash in a second pair of brackets the console
+     * linkifier reads as one destination.
      *
      * @param stalled true when a stalled stream moved the sends, false when a
      *                backlog did
      * @param dest the peer the messages are going to, as this job renders it, in
      *             brackets
      * @param tunnel the tunnel being left, never null
+     * @param markAgeMs how long ago the destination was marked stalled, or a
+     *                  negative value when no mark is in effect - a backlog needs
+     *                  no age because a backlog is re-checked on every send
      * @return the message, with no nested brackets and no hash of our own
      *         destination
      * @since 0.9.72+
      */
-    static String switchAwayMessage(boolean stalled, String dest, TunnelInfo tunnel) {
-        return "Switching away from " + (stalled ? "stalled" : "backlogged") +
-               " tunnel -> " + dest + " * Left: " + tunnelLabel(tunnel);
+    static String switchAwayMessage(boolean stalled, String dest, TunnelInfo tunnel, long markAgeMs) {
+        return "Switching " + dest + " off a " + (stalled ? "stalled" : "backlogged") +
+               " tunnel -> Left: " + tunnelLabel(tunnel) +
+               (stalled && markAgeMs >= 0
+                ? " * Marked stalled: " + DataHelper.formatDuration(markAgeMs) + " ago"
+                : "");
     }
 
     /**
@@ -2163,7 +2176,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     }
                     _log.infoThrottled(debugKey(_toString,
                                                 stalled ? "switch-stalled" : "switch-backlogged"),
-                                       switchAwayMessage(stalled, _toString, tunnel));
+                                       switchAwayMessage(stalled, _toString, tunnel,
+                                                         stalled ? stallMarkAge() : -1L));
                     if (stalled) {
                         _cache.stalledTunnelCache.put(_hashPair, tunnel);
                     } else {
@@ -2606,16 +2620,29 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * @since 0.9.72+
      */
     private boolean stallBlamesCachedTunnel() {
-        long cooldown = getContext().getProperty("router.tunnel.stallRotation", STALL_ROTATION_COOLDOWN_MS);
-        if (cooldown <= 0) {return false;}
-        long now = getContext().clock().now();
-        long markAge = StallRegistry.stallAge(_to.calculateHash(), now, cooldown);
-        if (markAge >= cooldown) {return false;}
+        long markAge = stallMarkAge();
+        if (markAge < 0) {return false;}
         Long since = _cache.tunnelStartTime.get(_hashPair);
         // No recorded switch time: the pair has been on this tunnel at least as
         // long as the mark has existed, so treat the mark as blaming it.
-        long usageAge = since == null ? Long.MAX_VALUE : now - since.longValue();
+        long usageAge = since == null ? Long.MAX_VALUE : getContext().clock().now() - since.longValue();
         return stallMarkPostdatesSwitch(markAge, usageAge);
+    }
+
+    /**
+     * <p>How long ago this destination was marked stalled, for the rotation that
+     * sets a tunnel aside and for the row that reports it.
+     *
+     * @return ms since the mark was written, or -1 when no mark is in effect - the
+     *         rotation is disabled, or the mark has aged past its cooldown
+     * @since 0.9.72+
+     */
+    private long stallMarkAge() {
+        long cooldown = getContext().getProperty("router.tunnel.stallRotation", STALL_ROTATION_COOLDOWN_MS);
+        if (cooldown <= 0) {return -1;}
+        long now = getContext().clock().now();
+        long markAge = StallRegistry.stallAge(_to.calculateHash(), now, cooldown);
+        return markAge >= cooldown ? -1 : markAge;
     }
 
     /**

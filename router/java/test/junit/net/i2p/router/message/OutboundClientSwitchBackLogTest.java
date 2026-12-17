@@ -20,7 +20,7 @@ import net.i2p.router.TunnelInfo;
  * {@link OutboundClientMessageOneShotJob#tunnelLabel(TunnelInfo)},
  * {@link OutboundClientMessageOneShotJob#switchBackMessage(TunnelInfo, String)}
  * and
- * {@link OutboundClientMessageOneShotJob#switchAwayMessage(boolean, String, TunnelInfo)}.
+ * {@link OutboundClientMessageOneShotJob#switchAwayMessage(boolean, String, TunnelInfo, long)}.
  * <p>The line used to interpolate the tunnel's own {@code toString()}, which for a
  * reply going back out the tunnel the message arrived on names <em>our own</em>
  * destination: one router printed {@code Switching back to [Tunnel Outbound
@@ -127,25 +127,65 @@ public class OutboundClientSwitchBackLogTest {
 
     /**
      * <p>The line for moving a destination's sends off the tunnel they were riding
-     * names the reason that moved them, the peer, and the tunnel being left.
-     * 787 of these in one 10-minute window named the same pair of names over and
-     * over, so the row is throttled per destination and per reason; the wording
-     * still has to stand on its own when it does appear.
+     * names the peer, the reason that moved them, the tunnel being left, and how
+     * long the destination has been marked stalled.
+     * <p>It used to aim the arrow at the peer - {@code Switching away from stalled
+     * tunnel -> [x] * Left: ...} - which is the subject of the row rather than its
+     * outcome, and it carried no measurement at all: 11,361 rows in a 264-minute
+     * ring said only that a move happened, never whether it was the first move
+     * after the stream went quiet or a late one. 787 of these in one 10-minute
+     * window named the same pair of names over and over, so the row is throttled
+     * per destination and per reason; the wording still has to stand on its own
+     * when it does appear.
      */
     @Test
-    public void awayLineNamesTheReasonThePeerAndTheTunnelLeft() {
-        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
-        assertTrue(msg, msg.startsWith("Switching away from stalled tunnel -> " + TO));
-        assertTrue(msg, msg.endsWith(" * Left: Outbound tunnel ZzzOT"));
+    public void awayLineNamesThePeerTheReasonTheTunnelAndTheStallAge() {
+        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"),
+                                                                      45_000L);
+        assertEquals("Switching " + TO + " off a stalled tunnel -> " +
+                     "Left: Outbound tunnel ZzzOT * Marked stalled: 45s ago", msg);
     }
 
-    /** <p>A backlog moves the sends for a different reason, and the line says which. */
+    /**
+     * <p>The peer leads and the arrow points at words. An arrow aimed at the
+     * destination reports nothing and leaves the {@code * } segments with nothing to
+     * measure.
+     */
+    @Test
+    public void awayLinePointsTheArrowAtTheOutcomeNotThePeer() {
+        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"),
+                                                                      45_000L);
+        int arrow = msg.indexOf("-> ");
+        assertTrue("the peer is named before the arrow: " + msg, msg.indexOf(TO) < arrow);
+        assertTrue("the arrow is followed by words: " + msg,
+                   msg.startsWith("Left: ", arrow + 3));
+    }
+
+    /**
+     * <p>A backlog moves the sends for a different reason, and the line says which.
+     * A backlog gets no age: it is re-checked on every send, so the only age worth
+     * printing would be the time since the last check.
+     */
     @Test
     public void awayLineDistinguishesBacklogFromStall() {
-        String stalled = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
-        String backlogged = OutboundClientMessageOneShotJob.switchAwayMessage(false, TO, tunnel(OURS, "ZzzOT"));
-        assertTrue(backlogged, backlogged.startsWith("Switching away from backlogged tunnel -> "));
+        String stalled = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"),
+                                                                         45_000L);
+        String backlogged = OutboundClientMessageOneShotJob.switchAwayMessage(false, TO,
+                                                                             tunnel(OURS, "ZzzOT"), -1L);
+        assertEquals("Switching " + TO + " off a backlogged tunnel -> " +
+                     "Left: Outbound tunnel ZzzOT", backlogged);
         assertNotEquals("the two reasons are two conditions", stalled, backlogged);
+    }
+
+    /**
+     * <p>A stall whose mark has aged out between the decision and the row says so by
+     * carrying no age, rather than printing the cooldown as if it were a measurement.
+     */
+    @Test
+    public void awayLineOmitsTheAgeWhenNoMarkIsInEffect() {
+        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"), -1L);
+        assertEquals("Switching " + TO + " off a stalled tunnel -> " +
+                     "Left: Outbound tunnel ZzzOT", msg);
     }
 
     /**
@@ -155,7 +195,8 @@ public class OutboundClientSwitchBackLogTest {
      */
     @Test
     public void awayLineCarriesOneBracketPairAndNoOwnDestination() {
-        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"));
+        String msg = OutboundClientMessageOneShotJob.switchAwayMessage(true, TO, tunnel(OURS, "ZzzOT"),
+                                                                     3_600_000L);
         assertEquals(msg, 1, countChar(msg, '['));
         assertEquals(msg, 1, countChar(msg, ']'));
         assertFalse("own destination in a shared log: " + msg, msg.contains(OURS.toShortBase32()));
