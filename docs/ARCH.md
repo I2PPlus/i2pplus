@@ -6,6 +6,7 @@ service**: supervised by the Java Service Wrapper, started at install time, and
 enabled so it comes back after a reboot. The layout, the launcher, the systemd
 unit, the service account and the wrapper pick are the same as the Debian
 package's - read [DEBIAN.md](DEBIAN.md) for those, and this page for what differs.
+[RPM.md](RPM.md) is the same service package for Fedora, RHEL and openSUSE.
 
 The package carries the Linux wrapper natives for amd64 and arm64 and nothing for
 any other platform. It depends on `java-runtime-headless`, `shadow` and `systemd`.

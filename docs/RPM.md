@@ -5,7 +5,7 @@ that installs the router as a **system service**: supervised by the Java Service
 Wrapper, started at install time, and enabled so it comes back after a reboot. The
 layout, the launcher, the systemd unit, the service account and the wrapper pick are
 the same as the Debian package's - read [DEBIAN.md](DEBIAN.md) for those, and this
-page for what differs.
+page for what differs. [ARCH.md](ARCH.md) is the same service package for Arch Linux.
 
 The package carries the Linux wrapper natives for amd64 and arm64 and nothing for
 any other platform. It requires `java-headless`, `shadow-utils` and `systemd`.
