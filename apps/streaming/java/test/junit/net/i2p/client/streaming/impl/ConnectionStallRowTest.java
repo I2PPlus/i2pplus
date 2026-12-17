@@ -44,6 +44,9 @@ public class ConnectionStallRowTest {
      * throttle key it is the only thing that says which stream is being held, so
      * the destination has to be on the first line, where a reader sees it before
      * any of the numbers.
+     * <p>The reason for holding is words after the arrow. It used to be a segment
+     * with no value beside the two ages, which reads as a third measurement and
+     * states nothing.
      */
     @Test
     public void heldRowNamesTheStreamItHolds() {
@@ -51,7 +54,8 @@ public class ConnectionStallRowTest {
         String first = row.split("\n")[0];
         assertTrue("the destination is on the first line: " + first, first.contains(PEER));
         assertTrue("the outcome follows the arrow: " + first,
-                   first.startsWith("Oldest unacked packet stalled -> Holding the stream for "));
+                   first.startsWith("Oldest unacked packet stalled -> Peer still answering, " +
+                                   "holding the stream for "));
     }
 
     /** <p>The forcing row names the stream it closed and carries the path age. */
@@ -118,16 +122,18 @@ public class ConnectionStallRowTest {
     }
 
     /**
-     * <p>The held row keeps its three measurements apart: the silence that made the
-     * decision, the age of the path, and how deep the unacked hole is.
+     * <p>The held row keeps its three measurements apart: the age of the path, the
+     * silence that made holding the right call, and how deep the unacked hole is.
+     * All three are segments of one continuation line - a finding on the first line
+     * earns one line of numbers, not two.
      */
     @Test
     public void heldRowKeepsTheThreeMeasurementsApart() {
         String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30);
-        assertTrue(row.contains("Last received: "));
-        assertTrue(row.contains("Stalled on this path: "));
+        assertTrue(row.contains("Stalled on this path: 92s"));
+        assertTrue(row.contains("Last received: 45s"));
         assertTrue(row.contains("Resends: 30"));
-        assertEquals("one line for the finding, two for the numbers", 3, row.split("\n").length);
+        assertEquals("one line for the finding, one for the numbers", 2, row.split("\n").length);
     }
 
     /**

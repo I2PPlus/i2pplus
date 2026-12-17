@@ -5087,23 +5087,25 @@ class Connection {
      * destination owns the throttle: measured over 115 minutes, 91 of these rows all
      * named nobody and all belonged to a single destination, while the collapsed
      * counts beside them hid every other stalled stream.
+     * <p>The reason for holding is words in the arrow, not a label of its own. It used
+     * to be a segment with no value - "Silence under the inactivity window" - beside
+     * the two ages, and the resend count stood on a third line: 9,719 rows of this one
+     * family were 1.7 MB of the 6.8-hour ring, the largest family at INFO or above.
      *
      * @param peer the remote destination, in its bracketed hash form
      * @param stalledMs how long the path has been stuck, measured from the anchor
      * @param lastReceivedMs how long since anything was received from the peer
      * @param resends how many times the head packet has been sent, the depth of the
      *                hole that separates a stall which closes from one that does not
-     * @return the row, the two ages on one continuation line and the resend count on
-     *         the next, so no rendered line runs past the log page with the
-     *         suppressor's tally appended
+     * @return the row on two lines - the finding, then its three measurements - never
+     *         null
      * @since 0.9.72+
      */
     static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends) {
-        return "Oldest unacked packet stalled -> Holding the stream for " + peer +
-               "\n* Silence under the inactivity window * Last received: " +
-               DataHelper.formatDuration(lastReceivedMs) +
-               " * Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
-               "\n* Resends: " + resends;
+        return "Oldest unacked packet stalled -> Peer still answering, holding the stream for " + peer +
+               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               " * Last received: " + DataHelper.formatDuration(lastReceivedMs) +
+               " * Resends: " + resends;
     }
 
     /**

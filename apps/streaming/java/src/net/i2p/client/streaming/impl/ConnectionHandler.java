@@ -1120,15 +1120,44 @@ class ConnectionHandler {
         }
 
         public void run() {
+            int closed = 0;
+            int failed = 0;
+            String firstError = null;
             for (Connection con : _orphans) {
                 try {
                     con.getOutputStream().close();
+                    closed++;
                 } catch (IOException e) {
-                    if (_log.shouldWarn())
-                        _log.warn("Closing an unaccepted connection failed", e);
+                    failed++;
+                    if (firstError == null) {
+                        firstError = e.getMessage();
+                    }
                 }
             }
+            if (failed > 0 && _log.shouldWarn()) {
+                _log.warn(orphanCloseRow(_orphans.size(), closed, firstError));
+            }
         }
+    }
+
+    /**
+     * <p>The one row for a closer run that could not close everything cleanly.
+     * <p>One row per run, not one per connection: a single stop drained 523 orphans
+     * and wrote 523 WARNs, each with a six-frame trace for an
+     * {@code IOException("disconnected")} - 270 KB, 7 lines each, all of it saying
+     * that a connection nobody took was already gone. The exception is not passed,
+     * so its message is printed here; a failure with something to learn from it
+     * still reaches the reader with its own words.
+     *
+     * @param total connections the closer tried to close
+     * @param closed how many closed without error
+     * @param error the message of the first failure, never the throwable
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String orphanCloseRow(int total, int closed, String error) {
+        return "Closing the connections no caller took -> " + (total - closed) + " of " + total +
+               " failed\n* Error: " + error + " * Closed cleanly: " + closed;
     }
 
     /**
