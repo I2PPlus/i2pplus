@@ -18,6 +18,10 @@ What the rules check:
   * A depends, antcall or ant-contrib loop naming a target this file lacks, an
     <ant dir=...> naming one the other file lacks, and a project default naming one
     this file lacks, which is the first bare `ant` in that directory to fail.
+  * A name the help menu prints that no target defines. Every menu line is a
+    command someone types after reading it, so a listing that outlives the target
+    it described is a command that fails, and the menu is the last place that
+    target's name is still visible.
   * A ${property} no build file, property file, Debian rule or -D switch defines.
   * A path the build reads that is not in the tree, not build output, not created
     by an <mkdir>, and not declared optional by the element that names it.
@@ -930,6 +934,44 @@ def _is_definition(hit, name):
     return len(parts) == 3 and '<target name="%s"' % name in parts[2]
 
 
+# The targets that print the menu a developer reads: `ant` with no target, and the
+# two names the tree uses for it.
+HELP_TARGET_NAMES = ('all', 'help', 'usage')
+
+# One menu line: the two-space indent the menu uses, the name a person types, and
+# the padding that follows it. Section headers (' === Analysis ===') and blank
+# lines carry no name and do not match.
+HELP_ENTRY = re.compile(r'^  ([A-Za-z0-9_.-]+)\s')
+
+
+def rule_help_entry(doc, corpus):
+    """A name the help menu prints is not a target this file defines.
+
+    Every line of the menu is a command: `ant <name>` is what a person types after
+    reading it. A name printed there that no target defines is a command that
+    fails, and the menu is the last place the target's name survived - so the
+    listing outlives the thing it described, and the only way to find out is to
+    type it.
+    """
+    if doc.root is None:
+        return
+    defined = {node.attrs.get('name') for node in doc.targets()}
+    defined.discard(None)
+    for node in doc.root.iter():
+        if node.tag != 'target' or node.attrs.get('name') not in HELP_TARGET_NAMES:
+            continue
+        for child in node.children:
+            if child.tag != 'echo':
+                continue
+            for value in child.attrs.values():
+                m = HELP_ENTRY.match(value)
+                if not m or m.group(1) in defined:
+                    continue
+                yield Finding('help-entry-undefined', doc.path, child.line,
+                              f'the help menu prints "{m.group(1)}" but this file '
+                              f'defines no such target')
+
+
 # What each task's path attributes mean: only the ones naming an input the
 # build has to find are checked, so a zip() destfile or a javadoc sourcepath
 # never reads as a missing file.
@@ -1592,6 +1634,28 @@ def rules():
               'apps/x/build.xml': xml_project('<target name="keep"><echo/></target>\n'),
               # nothing invokes it, but a doc page names it, so it is an entry point
               'mentions': {'byhand': ['docs/x.md:12:run `ant byhand` to build it']}}),
+        Rule('help-entry-undefined', 'the help menu prints a target this file does not define',
+             rule_help_entry,
+             # `gone` is printed by the menu and defined nowhere, and the section
+             # header and the blank line must not read as names - a rule that
+             # matched them would report three findings here instead of one
+             {'build.xml': xml_project('<target name="help" depends="all"/>\n'
+                                       '<target name="all">\n'
+                                       '  <echo message=" === Build ==="/>\n'
+                                       '  <echo message=""/>\n'
+                                       '  <echo message="  build       Build everything"/>\n'
+                                       '  <echo message="  gone        Retired last release"/>\n'
+                                       '</target>\n'
+                                       '<target name="build"><echo/></target>\n')},
+             {'build.xml': xml_project('<target name="help" depends="all"/>\n'
+                                       '<target name="all">\n'
+                                       '  <echo message=" === Build ==="/>\n'
+                                       '  <echo message=""/>\n'
+                                       '  <echo message="  build       Build everything"/>\n'
+                                       '  <echo message="  clean       Clean up"/>\n'
+                                       '</target>\n'
+                                       '<target name="build"><echo/></target>\n'
+                                       '<target name="clean"><echo/></target>\n')}),
         Rule('missing-path', 'a static path that does not exist', rule_missing_path,
              {'build.xml': xml_project('<target name="a"><pathelement location="gone.jar"/></target>\n')},
              {'build.xml': xml_project('<target name="a"><pathelement location="build.xml"/>\n'
