@@ -288,8 +288,8 @@
     <echo message="  translationReport                            Print the in-console translation status report to stdout"/>
     <echo message=""/>
     <echo message=" === Analysis ==="/>
-    <echo message="  checkstyle                                   Run Checkstyle analysis &#10140; dist/checkstyle.html"/>
-    <echo message="  checkstyle-local                             Checkstyle report with clickable file links &#10140; dist/checkstyle-local.html"/>
+    <echo message="  checkjsps                                    Statically check the webapp JSPs"/>
+    <echo message="  checkstyle                                   Run Checkstyle analysis &#10140; dist/checkstyle.html + dist/checkstyle-local.html"/>
     <echo message="  checkstyle-fix-errors                        Run fix-java-issues.py --fix checkstyle indent imports (dry run)"/>
     <echo message="  checkstyle-fix-errors-apply                  Apply fix-java-issues.py --fix checkstyle indent imports"/>
     <echo message="  codeql                                       Run CodeQL security analysis &#10140; dist/codeql-java.html"/>
