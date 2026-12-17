@@ -132,6 +132,73 @@ public class LogSuppressorDecisionTest {
     }
 
     /**
+     * <p>A key the table has no room for is still written - a first occurrence is
+     * never hidden - it is simply not tracked. Measured on a live floodfill: three
+     * NetDb families alone used 4,034 distinct keys in 13 minutes against the cap,
+     * and the old policy cleared an arbitrary half of the table to make room, so
+     * the families that do repeat lost their bookkeeping with it - 2,634 of their
+     * 3,358 rows carried no collapsed count at all.
+     */
+    @Test
+    public void aFullTableStillReportsANewKeyAndTracksNothing() {
+        LogSuppressor s = new LogSuppressor(BURST, WINDOW);
+        for (int i = 0; i < LogSuppressor.MAX_KEYS; i++) {
+            assertTrue("every first occurrence reports", s.record("k" + i, T0).log);
+        }
+        assertTrue("a new key reports when the table is full", s.record("late", T0).log);
+        assertTrue("and is not tracked, table was " + s.size(),
+                   s.size() <= LogSuppressor.MAX_KEYS);
+    }
+
+    /**
+     * <p>A full table keeps tracking what it already holds. Nothing here depends on
+     * which key happens to sit in which hash bucket: once the table is at the cap and
+     * no key's window has expired, the only correct move is to leave the live keys
+     * alone, so every key already in the table must still be suppressed afterwards.
+     * The old policy cleared an arbitrary half of the table instead, and a sampled
+     * half of these keys would report again.
+     */
+    @Test
+    public void aFullTableKeepsSuppressingTheKeysItAlreadyHolds() {
+        LogSuppressor s = new LogSuppressor(BURST, WINDOW);
+        for (int i = 0; i < LogSuppressor.MAX_KEYS; i++) {
+            s.record("held-" + i, T0);
+        }
+        // a tail of one-shot keys, all inside the window, so nothing is old enough to drop
+        for (int i = 0; i < LogSuppressor.MAX_KEYS; i++) {
+            s.record("tail-" + i, T0 + 1);
+        }
+        for (int i = 0; i < LogSuppressor.MAX_KEYS; i += 17) {
+            assertFalse("held-" + i + " lost its bookkeeping",
+                        s.record("held-" + i, T0 + 1_000).log);
+        }
+    }
+
+    /**
+     * <p>The long tail of one-shot keys must not evict a family that repeats. This
+     * is the whole point of the cap: a family keyed once for itself, firing 258
+     * times a minute, is reduced to one row a minute standing in for the rest -
+     * which only holds if the 4,000 single-occurrence keys beside it cannot push
+     * its bookkeeping out.
+     */
+    @Test
+    public void aTrackedFamilySurvivesTheLongTail() {
+        LogSuppressor s = new LogSuppressor(BURST, WINDOW);
+        assertTrue(s.record("ri-store-dup", T0).log);
+        for (int i = 0; i < LogSuppressor.MAX_KEYS * 2; i++) {
+            // one occurrence each, all inside the window - the per-key NetDb shape
+            s.record("search-" + i, T0 + 1);
+        }
+        for (int i = 0; i < 200; i++) {
+            assertFalse("the family stays suppressed",
+                        s.record("ri-store-dup", T0 + 2_000 + i).log);
+        }
+        LogSuppressor.Decision d = s.record("ri-store-dup", T0 + WINDOW);
+        assertTrue("the window report is still due", d.log);
+        assertTrue("and stands in for the whole run, was " + d.suppressed, d.suppressed >= 200);
+    }
+
+    /**
      * <p>Keying a throttle on something that never repeats inside the window collapses
      * nothing. Measured on a live floodfill over 264 minutes: 217,544 duplicate-
      * RouterInfo rows spread over 14,239 routers, an average of 15 refusals per router

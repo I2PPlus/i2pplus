@@ -154,11 +154,24 @@ public class LogSuppressor {
      * @return whether to write, and how many occurrences were collapsed since the last write
      */
     public Decision record(String key, long nowMs) {
-        long occurrences = _counts.computeIfAbsent(key, k -> new AtomicLong()).incrementAndGet();
+        AtomicLong counter = _counts.get(key);
+        if (counter == null) {
+            // A key we are not tracking: either never seen or pruned when its
+            // window expired. Make room first, and if the table is still at the
+            // cap, write this occurrence and track nothing - see prune().
+            prune(nowMs);
+            counter = _counts.get(key);
+            if (counter == null) {
+                if (_counts.size() >= MAX_KEYS) {
+                    return new Decision(true, 0L);
+                }
+                counter = _counts.computeIfAbsent(key, k -> new AtomicLong());
+            }
+        }
+        long occurrences = counter.incrementAndGet();
         State prev = _reported.get(key);
         long lastCount = (prev != null ? prev.lastReportCount : 0L);
         long lastMs = (prev != null ? prev.lastReportMs : 0L);
-        prune(nowMs);
         if (!isDue(occurrences, lastCount, lastMs, _burst, _windowMs, nowMs)) {
             return new Decision(false, 0L);
         }
@@ -169,9 +182,21 @@ public class LogSuppressor {
 
     /**
      * <p>Drop bookkeeping for keys that can no longer report.
-     * <p>Called on every recorded occurrence once the table is over its cap, so a caller
-     * that keys per-occurrence settles at the cap instead of growing forever. Cheap
-     * because it only runs when the table is already large.
+     * <p>Runs when a key arrives that the table is not holding and has no room
+     * for, which is the only moment the bound matters: a caller that keys per
+     * occurrence - a peer hash, a NetDb key - settles at the cap instead of
+     * growing forever.
+     * <p>Nothing here evicts a key that is still live. The first version of this
+     * method, finding nothing old enough to drop, forgot an arbitrary half of the
+     * table - an arbitrary half of a {@code ConcurrentHashMap}, hot keys included.
+     * Measured on a live floodfill over 13 minutes: three NetDb families alone
+     * used 4,034 distinct keys against a cap of {@value #MAX_KEYS}, so the table
+     * sat at the cap and was half-cleared on almost every occurrence, and a
+     * family keyed once for itself lost its bookkeeping too - 2,634 of its
+     * 3,358 rows carried no collapsed count at all, and almost every other row
+     * read {@code (1/2 shown)} where one row a minute standing in for 258 events
+     * was the point. A key that is not tracked is not hidden either: it reports,
+     * and the table keeps the state that makes repetition visible.
      *
      * @param nowMs current wall-clock ms
      */
@@ -183,19 +208,6 @@ public class LogSuppressor {
             if (nowMs - e.getValue().lastReportMs > _windowMs) {
                 _reported.remove(e.getKey());
                 _counts.remove(e.getKey());
-            }
-        }
-        // Nothing was old enough, so every key is live and the cap is genuinely
-        // reachable. Forget the oldest half rather than refusing new work: a suppressed
-        // key that is evicted simply starts reporting again.
-        if (_counts.size() >= MAX_KEYS) {
-            int drop = _counts.size() / 2;
-            for (String k : _counts.keySet()) {
-                if (drop-- <= 0) {
-                    break;
-                }
-                _counts.remove(k);
-                _reported.remove(k);
             }
         }
     }
