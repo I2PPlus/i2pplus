@@ -1103,6 +1103,18 @@ class SSU2Payload {
         }
 
         /**
+         * <p>Drop the message state this block points at, for pooling only.
+         * <p>A pooled block that keeps its state keeps the whole message and its
+         * fragment buffers reachable for the life of the thread that pooled it.
+         * Every acquire re-arms the state, so a cleared block is never read.
+         *
+         * @since 0.9.72+
+         */
+        void clearMessage() {
+            m = null;
+        }
+
+        /**
          * <p>Return the full I2NP message size (9 byte header vs. 16).
          * @return the message size
          */
@@ -1145,6 +1157,18 @@ class SSU2Payload {
          */
         void setMessage(OutboundMessageState msg) {
             m = msg;
+        }
+
+        /**
+         * <p>Drop the message state this block points at, for pooling only.
+         * <p>A pooled block that keeps its state keeps the whole message and its
+         * fragment buffers reachable for the life of the thread that pooled it.
+         * Every acquire re-arms the state, so a cleared block is never read.
+         *
+         * @since 0.9.72+
+         */
+        void clearMessage() {
+            m = null;
         }
 
         /**
@@ -1200,6 +1224,20 @@ class SSU2Payload {
                 throw new IllegalArgumentException();
             m = msg;
             f = frag;
+        }
+
+        /**
+         * <p>Drop the message state this block points at, for pooling only. The
+         * fragment number is left alone - it is a small int, and the next
+         * acquire re-arms it anyway.
+         * <p>A pooled block that keeps its state keeps the whole message and its
+         * fragment buffers reachable for the life of the thread that pooled it.
+         * Every acquire re-arms the state, so a cleared block is never read.
+         *
+         * @since 0.9.72+
+         */
+        void clearMessage() {
+            m = null;
         }
 
         /**

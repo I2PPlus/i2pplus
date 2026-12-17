@@ -1129,14 +1129,22 @@ void noteEstablishmentRtt(int rttMs) {
 
         /**
          * <p>Return the pooled block types to the pool; other types are dropped.
+         * <p>The message is cleared on the way in. A pooled block that kept its
+         * message would keep that {@link I2NPMessage} and the buffer it reads from
+         * reachable for the life of the writer thread; the pool itself holds only
+         * the block, which is a few fields once the message is gone. Every
+         * acquire re-arms the message before the block is handed out, so a
+         * cleared block is never read.
          *
          * @param blocks the blocks written this frame, to be reclaimed for later reuse
          */
         void release(List<Block> blocks) {
             for (Block b : blocks) {
-                if (b instanceof NTCP2Payload.I2NPBlock)
-                    i2npBlocks.add((NTCP2Payload.I2NPBlock) b);
-                else if (b instanceof NTCP2Payload.PaddingBlock)
+                if (b instanceof NTCP2Payload.I2NPBlock) {
+                    NTCP2Payload.I2NPBlock ib = (NTCP2Payload.I2NPBlock) b;
+                    ib.clearMessage();
+                    i2npBlocks.add(ib);
+                } else if (b instanceof NTCP2Payload.PaddingBlock)
                     paddingBlocks.add((NTCP2Payload.PaddingBlock) b);
             }
         }

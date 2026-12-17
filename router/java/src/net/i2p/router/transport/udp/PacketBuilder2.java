@@ -46,13 +46,13 @@ class PacketBuilder2 {
      * Blocks are used only within {@link #buildPacket(List, List, SSU2Sender)}
      * for serialization and are never retained after the packet is built, so
      * each thread can clear and refill its own pool across calls without
-     * synchronization.
+     * synchronization. Package-private for testing.
      *
      * @since 0.9.71+
      */
-    private static final class BlockPool {
-        /** <p>Holds blocks ready for reuse. */
-        private BlockPool() {}
+    static final class BlockPool {
+        /** <p>A pool with nothing pooled yet; the lists grow through {@link #release(List)}.</p> */
+        BlockPool() {}
         /** <p>The list passed to writePayload(); cleared and refilled per call. */
         final List<Block> blocks = new ArrayList<>(8);
         /** <p>Pooled I2NP blocks ready for reuse. */
@@ -107,17 +107,30 @@ class PacketBuilder2 {
 
         /**
          * <p>Returns all the blocks to their type pools for reuse.
+         * <p>The message state is cleared on the way in. A pooled block that kept
+         * its state would keep that {@link OutboundMessageState}, and with it the
+         * message and every fragment buffer it holds, reachable for the life of
+         * the thread the pool belongs to; the pool itself holds only the block,
+         * which is a few fields once the state is gone. Every acquire re-arms the
+         * state before the block is handed out, so a cleared block is never read.
          *
          * @param used the blocks to return
          */
         void release(List<Block> used) {
             for (Block b : used) {
-                if (b instanceof I2NPBlock)
-                    i2npBlocks.add((I2NPBlock) b);
-                else if (b instanceof FirstFragBlock)
-                    firstFragBlocks.add((FirstFragBlock) b);
-                else if (b instanceof FollowFragBlock)
-                    followFragBlocks.add((FollowFragBlock) b);
+                if (b instanceof I2NPBlock) {
+                    I2NPBlock ib = (I2NPBlock) b;
+                    ib.clearMessage();
+                    i2npBlocks.add(ib);
+                } else if (b instanceof FirstFragBlock) {
+                    FirstFragBlock fb = (FirstFragBlock) b;
+                    fb.clearMessage();
+                    firstFragBlocks.add(fb);
+                } else if (b instanceof FollowFragBlock) {
+                    FollowFragBlock fb = (FollowFragBlock) b;
+                    fb.clearMessage();
+                    followFragBlocks.add(fb);
+                }
             }
         }
     }

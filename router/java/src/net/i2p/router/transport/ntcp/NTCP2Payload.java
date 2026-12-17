@@ -484,6 +484,18 @@ class NTCP2Payload {
         }
 
         /**
+         * <p>Drop the message this block points at, for pooling only.
+         * <p>A pooled block that keeps its message keeps the whole message and the
+         * buffer it reads from reachable for the life of the thread that pooled
+         * it. Every acquire re-arms the message, so a cleared block is never read.
+         *
+         * @since 0.9.72+
+         */
+        void clearMessage() {
+            m = null;
+        }
+
+        /**
          * <p>The data length of this block.
          * @return the data length
          */
