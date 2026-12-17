@@ -1093,6 +1093,27 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
+     * <p>The row for a guaranteed send's reply arriving, whether it came before the
+     * timeout or after it.
+     * <p>The elapsed time is an age - the send happened that long ago - so it is
+     * written as one. The old key, {@code Send time: 90s}, read as a budget or a
+     * duration of the send itself, and a reader comparing it against the reply
+     * timeout could not tell which side of the timeout the 90s sat on.
+     *
+     * @param afterTimeout true if the reply came in after the send had already been
+     *                     written off as failed, false for the ordinary success
+     * @param messageId the message the reply acknowledges, as the ID this job sent
+     * @param sendAgeMs how long ago the send went out, in ms
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String replyAckedMessage(boolean afterTimeout, long messageId, long sendAgeMs) {
+        String finding = afterTimeout ? "Reply arrived after the timeout" : "Reply received";
+        return finding + " -> ACKed by DbStoreMsg * Message ID: " + messageId +
+               " * Sent: " + DataHelper.formatDuration(sendAgeMs) + " ago";
+    }
+
+    /**
      * <p>Reply lease set, checking the cache first.
      *
      * @param force to force including a reply lease set
@@ -2929,9 +2950,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             long sendTime = getContext().clock().now() - _start;
             if (old == Result.FAIL) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Reply arrived after the timeout -> ACKed by DbStoreMsg * Message ID: " +
-                              _clientMessageId.getMessageId() + " * Send time: " +
-                              DataHelper.formatDuration(sendTime));
+                    _log.warn(replyAckedMessage(true, _clientMessageId.getMessageId(), sendTime));
                 }
             } else {
                 // The ordinary success of every guaranteed send - 792 rows in one
@@ -2939,9 +2958,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // (client.sendAckTime) and the delivery a history entry, so this
                 // row only matters while tracing one message.
                 _log.debugThrottled(debugKey(_toString, "reply-acked"),
-                                    "Reply received -> ACKed by DbStoreMsg * Message ID: " +
-                                    _clientMessageId.getMessageId() + " * Send time: " +
-                                    DataHelper.formatDuration(sendTime));
+                                    replyAckedMessage(false, _clientMessageId.getMessageId(),
+                                                      sendTime));
             }
 
             getContext().messageHistory().sendPayloadMessage(_clientMessageId.getMessageId(), true, sendTime);
