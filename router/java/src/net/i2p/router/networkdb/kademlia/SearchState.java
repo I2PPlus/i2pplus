@@ -154,16 +154,18 @@ class SearchState {
 
     /**
      * <p>Picks the peers closest to the target.
+     * <p>Package-visible for testing. The set is read, never modified, and the
+     * caller holds whatever lock guards it.
      *
      * @param peers the peers to choose from
      * @param max the number of peers wanted
      * @param target the hash to measure distance to
      * @return the closest peers chosen
      */
-    private Set<Hash> locked_getClosest(Set<Hash> peers, int max, Hash target) {
-        if (_attemptedPeers.size() <= max) {return new HashSet<>(_attemptedPeers);}
+    static Set<Hash> locked_getClosest(Set<Hash> peers, int max, Hash target) {
+        if (peers.size() <= max) {return new HashSet<>(peers);}
         TreeSet<Hash> closest = new TreeSet<>(new XORComparator<>(target));
-        closest.addAll(_attemptedPeers);
+        closest.addAll(peers);
         Set<Hash> rv = new HashSet<>(max);
         int i = 0;
         for (Iterator<Hash> iter = closest.iterator(); iter.hasNext() && i < max; i++) {
