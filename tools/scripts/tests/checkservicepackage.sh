@@ -788,14 +788,19 @@ for keep in "$I2P/lib/wrapper/linux64/i2psvc" "$I2P/lib/wrapper/linux64-armv8/i2
 done
 
 # 16. the man pages are where man looks, and none of them documents a command
-#     this package does not install.
-if [ -n "$(type_of /usr/share/man/man1/i2prouter.1)" ] &&
-   [ -n "$(type_of /usr/share/man/man1/eepget.1)" ]; then
+#     this package does not install. rpm's brp-compress step gzips man pages on
+#     some distros and man reads a .gz page transparently, so either form is
+#     installed correctly and both are accepted here.
+man_page() {
+  awk -F'\t' -v p="$1" '$3 == p || $3 == p ".gz" { found = 1 } END { exit !found }' "$listing"
+}
+if man_page /usr/share/man/man1/i2prouter.1 &&
+   man_page /usr/share/man/man1/eepget.1; then
   ok "the English man pages are installed under /usr/share/man/man1"
 else
   fail "no man pages under /usr/share/man/man1 - man cannot find them"
 fi
-if awk -F'\t' '$3 ~ /^\/usr\/share\/man\/[a-z]{2}(_[A-Z]{2})?\/man1\/i2prouter\.1$/ { found = 1 }
+if awk -F'\t' '$3 ~ /^\/usr\/share\/man\/[a-z]{2}(_[A-Z]{2})?\/man1\/i2prouter\.1(\.gz)?$/ { found = 1 }
                END { exit !found }' "$listing"; then
   ok "a localized man page is installed under its locale directory"
 else

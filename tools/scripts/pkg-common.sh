@@ -224,9 +224,10 @@ prune_payload() {
 
 move_man_out() {
     # move_man_out <payload-dir> <staging-dir> - the man pages go where man
-    # looks, not in the install tree, so they come out of the payload here and
-    # install_man_pages puts them in place. The i2prouter-nowrapper pages
-    # describe a launcher these packages do not install, so they go.
+    # looks, not in the install tree, so the payload's copy comes out of the
+    # staged tree here. install_man_pages puts the pages in place from the
+    # resources directory, so this only keeps a stray /usr/share/i2p/man out of
+    # the package; it is not where the installed pages come from.
     local dir=$1 stage=$2
     if [ -d "$dir/man" ]; then
         mv "$dir/man" "$stage/man"
@@ -239,12 +240,38 @@ install_man_pages() {
     # packer: <cmd>.1 in man1 and <cmd>.<lang>.1 in <lang>/man1. The stem is
     # split at the last dot only when what follows it looks like a locale tag, so
     # i2prouter.1 stays the English page and i2prouter.pt_BR.1 keeps its region.
-    local stage=$1 root=$2 f base stem last rest lang dest
-    if [ ! -d "$stage/man" ]; then
-        return 0
+    #
+    # The pages come from the tracked resources directory, not the payload's copy
+    # of it. The payload can lose that copy mid-invocation: ant runs each target
+    # once per invocation, the updater chains delete the staged payload
+    # (deletepkg-temp, which prepupdateRouter and prepupdateRouterConsole depend
+    # on), and preppkg-unix, the target that stages the pages, does not restage
+    # them once it has run. GitHub CI packed a .deb that way, and it shipped no
+    # man pages. The resources directory is in the checkout and is what
+    # preppkg-unix copies from, so reading it directly is the same content
+    # whatever else ran first in the same invocation.
+    local stage=$1 root=$2 f base stem last rest lang dest src
+    src="$UNIX_RES/man"
+    if [ ! -d "$src" ]; then
+        src="$stage/man"
     fi
-    for f in "$stage"/man/*.1; do
+    if [ ! -d "$src" ]; then
+        echo "Error: no man page directory at $src - none would be installed." >&2
+        return 1
+    fi
+    # Count the installable pages before the loop. An empty directory leaves the
+    # glob unexpanded, and cp then dies on a file literally named "*.1" - a
+    # message that says nothing about the real defect, which is that the package
+    # would ship no man pages at all. The nowrapper pages are not installable
+    # here, so a directory holding only those counts as empty.
+    if [ "$(find "$src" -maxdepth 1 -name '*.1' ! -name 'i2prouter-nowrapper*' | wc -l)" -eq 0 ]; then
+        echo "Error: no man pages to install in $src - the package would ship none." >&2
+        return 1
+    fi
+    for f in "$src"/*.1; do
         base=$(basename "$f")
+        # The nowrapper pages describe a launcher these packages do not install.
+        case $base in i2prouter-nowrapper*) continue ;; esac
         stem=${base%.1}
         last=${stem##*.}
         rest=${stem%.*}
