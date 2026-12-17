@@ -88,7 +88,7 @@ class ExpireLeasesJob extends JobImpl {
         List<Hash> toExpire = selectKeysToExpire();
         if (!toExpire.isEmpty() && uptime >= 90*1000L) {
             for (Hash key : toExpire) {_facade.fail(key);}
-            if (_log.shouldInfo()) {_log.info("Leases expired: " + toExpire.size());}
+            if (_log.shouldInfo()) {_log.info(expiryPassRow(_facade.toString(), toExpire.size()));}
         }
         refreshAboutToExpire();
         if (_facade.isClientDb()) {purgeStaleLeasesets();}
@@ -217,6 +217,23 @@ class ExpireLeasesJob extends JobImpl {
     }
 
     /**
+     * <p>The one row an expiry pass writes for the lease sets it dropped. The old
+     * row was {@code Leases expired: 3} - a bare count with no actor and no netdb
+     * named, so a reader could not tell which of the client sub-NetDbs was
+     * shedding entries, and it read as a stat rather than as something the router
+     * had just done.
+     *
+     * @param facade the netdb the entries were dropped from, from {@link
+     *               KademliaNetworkDatabaseFacade#toString()}
+     * @param expired how many lease sets the pass dropped, at least one
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String expiryPassRow(String facade, int expired) {
+        return "Expiring LeaseSets -> Dropping " + expired + " from " + facade;
+    }
+
+    /**
      * <p>The row for one stale lease set purged from a client netdb. The age is a
      * duration, not the milliseconds the value is held in - the old row printed
      * {@code 421000ms ago} and read as an unparseable number.
@@ -305,6 +322,7 @@ class ExpireLeasesJob extends JobImpl {
         int limit = isFFDB ? LIMIT_LEASES_FF : LIMIT_LEASES_CLIENT;
         if (sz > limit) {
             // aggressive drop strategy
+            int trimmed = 0;
             if (isFFDB) {
                 RouterKeyGenerator gen = ctx.routerKeyGenerator();
                 byte[] ourRKey = ctx.routerHash().getData();
@@ -317,6 +335,7 @@ class ExpireLeasesJob extends JobImpl {
                     // they have to be within 1/256 of the keyspace
                     if (distance >= 256) {
                         toExpire.add(h);
+                        trimmed++;
                         if (--sz <= limit) {break;}
                     }
                 }
@@ -324,16 +343,34 @@ class ExpireLeasesJob extends JobImpl {
                 Collections.sort(current, new LeaseSetComparator());
                 for (LeaseSet ls : current) {
                     toExpire.add(ls.getHash());
-                    if (_log.shouldInfo()) {
-                        // base32, eight characters - a lease set, not a router, and
-                        // the console linkifier resolves only the bracketed forms
-                        _log.info("Aggressively expiring LeaseSet [" + ls.getHash().toShortBase32() + "] for " + _facade);
-                    }
+                    trimmed++;
                     if (--sz <= limit) {break;}
                 }
             }
+            // One row for the trim, not one per lease set: 7,766 rows over 264
+            // minutes named one destination each and said nothing about the pass
+            // that decided to shed them, and the floodfill branch below wrote no
+            // row at all while dropping the same kind of entry.
+            if (trimmed > 0 && _log.shouldInfo()) {
+                _log.info(aggressiveExpiryRow(_facade.toString(), trimmed));
+            }
         }
         return toExpire;
+    }
+
+    /**
+     * <p>The one row a trim writes when a netdb is holding more lease sets than its
+     * limit. The count of what was shed is the measurement; the limit itself is a
+     * constant of the build and is not printed.
+     *
+     * @param facade the netdb trimmed, from {@link
+     *               KademliaNetworkDatabaseFacade#toString()}
+     * @param trimmed how many lease sets the trim dropped, at least one
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String aggressiveExpiryRow(String facade, int trimmed) {
+        return "Expiring LeaseSets over the limit -> Dropping " + trimmed + " from " + facade;
     }
 
     /**

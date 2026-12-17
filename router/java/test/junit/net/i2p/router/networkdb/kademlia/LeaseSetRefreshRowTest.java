@@ -8,7 +8,8 @@ import org.junit.Test;
 
 /**
  * <p>The rows the expire-and-refresh pass writes: one tally per pass for the lease
- * sets it re-fetched, and one per lease set it purges as stale.
+ * sets it re-fetched, one for the lease sets it dropped as expired, one for a trim
+ * that took the database over its limit, and one per lease set it purges as stale.
  *
  * <p>The refresh tally replaced a row per lease set. Over 264 minutes on a live
  * router that family wrote 42,034 rows and 5.37 MB - the largest INFO family in the
@@ -98,6 +99,39 @@ public class LeaseSetRefreshRowTest {
         String row = ExpireLeasesJob.stalePurgeRow("abcdefgh", 421_000L);
         assertEquals("Purging a stale LeaseSet [abcdefgh] -> Expired 7m ago", row);
         assertFalse(row, row.contains("421000"));
+        assertTrue("line runs " + row.length() + " chars: " + row, row.length() <= MAX_LINE);
+    }
+
+    /**
+     * <p>The expiry row says what the pass did and to which database, not just how
+     * many: the old {@code Leases expired: 3} named no netdb, and a router runs one
+     * of these jobs per client sub-NetDb plus the main one, so the count could not
+     * be attributed to anything.
+     */
+    @Test
+    public void theExpiryRowNamesTheNetDbItDroppedFrom() {
+        assertEquals("Expiring LeaseSets -> Dropping 3 from MainNetDb",
+                     ExpireLeasesJob.expiryPassRow("MainNetDb", 3));
+        String row = ExpireLeasesJob.expiryPassRow("ClientNetDb [abcdefgh]", 1);
+        assertTrue(row, row.contains("from ClientNetDb [abcdefgh]"));
+        assertTrue("line runs " + row.length() + " chars: " + row, row.length() <= MAX_LINE);
+    }
+
+    /**
+     * <p>The trim writes one row for the whole pass, not one per lease set: 7,766
+     * rows over 264 minutes each named one destination and none said that a netdb
+     * had gone over its limit and was shedding entries oldest-first. The limit is a
+     * constant of the build, so it is not printed as if it were a measurement - the
+     * count shed is the only number that varies.
+     */
+    @Test
+    public void theTrimWritesOneRowAndPrintsNoConstant() {
+        assertEquals("Expiring LeaseSets over the limit -> " +
+                     "Dropping 18 from ClientNetDb [abcdefgh]",
+                     ExpireLeasesJob.aggressiveExpiryRow("ClientNetDb [abcdefgh]", 18));
+        String row = ExpireLeasesJob.aggressiveExpiryRow("MainNetDb", 7);
+        assertFalse("a build constant is not a measurement: " + row, row.contains("1250"));
+        assertEquals(row, 1, row.split("\n").length);
         assertTrue("line runs " + row.length() + " chars: " + row, row.length() <= MAX_LINE);
     }
 
