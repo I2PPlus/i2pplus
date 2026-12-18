@@ -21,7 +21,9 @@
 #   coverage  every package our sources import from a linked doc family is in
 #             some list, so javadoc can actually link it
 #   pin       junitdocs.url names the same junit as tools/test/junit/junit4.jar
-#   online    with --online, every entry resolves at its configured href
+#   online    with --online, every entry resolves at its configured href;
+#             --skip-online <list> leaves one list's entries unfetched, for a
+#             site that refuses the CI runner outright
 #
 # Jetty is deliberately not covered: no host serves the Jetty 9.3.30 javadoc we
 # compile against, so there is no list for it. See build.properties.
@@ -65,19 +67,31 @@ LINKED_PREFIXES="
 "
 
 ONLINE=0
-for arg in "$@"; do
-  case "$arg" in
+SKIP=""
+while [ $# -gt 0 ]; do
+  case "$1" in
     --online) ONLINE=1 ;;
+    --skip-online)
+      shift
+      if [ $# -eq 0 ]; then
+        echo "! ERROR: --skip-online needs a list name"
+        exit 2
+      fi
+      SKIP="$SKIP
+$1"
+      ;;
     -h|--help)
-      echo "usage: $0 [--online]"
-      echo "  --online  fetch every entry at its href (needs network)"
+      echo "usage: $0 [--online] [--skip-online <list>]..."
+      echo "  --online             fetch every entry at its href (needs network)"
+      echo "  --skip-online <list> leave that list's entries unfetched (repeatable)"
       exit 0
       ;;
     *)
-      echo "! ERROR: unknown argument: $arg"
+      echo "! ERROR: unknown argument: $1"
       exit 2
       ;;
   esac
+  shift
 done
 
 FIND=$(mktemp) || exit 1
@@ -90,6 +104,12 @@ trap 'rm -f "$FIND" "$MAP" "$USED" "$ALLOW" "$COVERED"' EXIT
 warn() {
   echo "! WARN: $*" >> "$FIND"
 }
+
+# A skip that names no list silences the fetch of nothing, which is a typo in the
+# command line - caught whether or not --online was asked for too.
+for s in $SKIP; do
+  [ -d "$LISTDIR/$s" ] || warn "--skip-online $s names no list under $LISTDIR"
+done
 
 # ---------------------------------------------------------------------------
 # 1. wiring: the build files and the list directories name each other
@@ -249,37 +269,88 @@ if [ "$ONLINE" -eq 1 ]; then
   if ! command -v curl >/dev/null 2>&1; then
     warn "--online needs curl"
   else
-    urls=$(mktemp)
+    # A WAF in front of a doc site refuses a bare curl, or answers part of a
+    # burst with 403, and on a shared CI runner it can refuse every request it
+    # gets. That is the site declining to talk to us, not a list that names
+    # packages the site dropped, so it must not read as one. Ask the way a
+    # browser asks, and ask three times before believing the answer.
+    UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+    fetch_page() {
+      for try in 1 2 3; do
+        code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 \
+          -A "$UA" -H 'Accept: text/html,*/*' "$1")
+        [ "$code" = "200" ] && break
+        [ "$try" -lt 3 ] && sleep $((try * 3))
+      done
+      printf '%s' "$code"
+    }
+    TAB=$(printf '\t')
+    urls=$(mktemp) # list name, then the page's url
+    # A site that refuses every request from the CI runner is not a stale list,
+    # and only the caller knows that is what it is doing: --skip-online names the
+    # lists to leave unfetched, so the reason lives in the command line that runs
+    # the check rather than in a suppression here.
+    skipped=0
     for f in $LISTDIR/*/package-list; do
       name=$(basename "$(dirname "$f")")
+      skipit=0
+      for s in $SKIP; do
+        [ "$s" = "$name" ] && skipit=1
+      done
+      if [ "$skipit" -eq 1 ]; then
+        skipped=$((skipped + $(grep -c . "$f")))
+        continue
+      fi
       # The href this list belongs to, from the build files' own link elements.
       url=$(sed -n "s#^$name	##p" "$MAP" | head -1)
       [ -n "$url" ] || continue
       sed 's#\.#/#g' "$f" | while read -r path; do
-        printf '%s%s/package-summary.html\n' "$url" "$path"
+        printf '%s\t%s%s/package-summary.html\n' "$name" "$url" "$path"
       done
     done > "$urls"
     total=$(grep -c . "$urls")
     echo "> Fetching $total package pages ..."
-    bad=$(mktemp)
-    # Four at a time: quick enough to finish in a couple of minutes, few enough
-    # that no site starts refusing us.
+    [ "$skipped" -eq 0 ] ||
+      echo "> skipped $skipped entries for: $(printf '%s\n' $SKIP | tr '\n' ' ')"
+    gone=$(mktemp)
+    refused=$(mktemp)
     n=0
-    while read -r u; do
+    while IFS="$TAB" read -r name u; do
       (
-        code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 "$u")
-        [ "$code" = "200" ] || printf '%s %s\n' "$code" "$u" >> "$bad"
+        code=$(fetch_page "$u")
+        case "$code" in
+          200) ;;
+          404 | 410) printf '%s\t%s %s\n' "$name" "$code" "$u" >> "$gone" ;;
+          *) printf '%s\t%s %s\n' "$name" "$code" "$u" >> "$refused" ;;
+        esac
       ) &
       n=$((n + 1))
       [ $((n % 4)) -eq 0 ] && wait
     done < "$urls"
     wait
-    badcount=$(grep -c . "$bad")
-    if [ "$badcount" -gt 0 ]; then
-      head -20 "$bad"
-      warn "$badcount of $total package pages did not return 200"
+    # 404 and 410 are the whole point of the check: the list names a package the
+    # site no longer serves, so javadoc links to a page that is not there.
+    if [ -s "$gone" ]; then
+      head -20 "$gone"
+      warn "$(grep -c . "$gone") of $total package pages are gone - the list names packages its site no longer serves"
     fi
-    rm -f "$urls" "$bad"
+    # Anything else: ask the site's own root. Up at the root and refusing the
+    # page is the site refusing us; down at the root is a doc site that moved,
+    # which is exactly what this check is meant to catch.
+    if [ -s "$refused" ]; then
+      cut -f1 "$refused" | sort -u | while read -r name; do
+        href=$(sed -n "s#^$name	##p" "$MAP" | head -1)
+        count=$(grep -c "^$name$TAB" "$refused")
+        codes=$(grep "^$name$TAB" "$refused" | cut -f2 | cut -d' ' -f1 | sort -u | tr '\n' ',' | sed 's/,$//')
+        root=$(fetch_page "$href")
+        if [ "$root" = "200" ]; then
+          echo "> note: $name - $count of $total pages answered $codes and the site answers at $href - the site is refusing the check, the list is not stale"
+        else
+          warn "$name - $count pages answered $codes and $href answered $root - its javadoc has moved or is unreachable"
+        fi
+      done
+    fi
+    rm -f "$urls" "$gone" "$refused"
   fi
 fi
 

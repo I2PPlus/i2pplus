@@ -214,10 +214,13 @@ jobs:
 
       # The network half: every entry fetched at its configured href. Reported,
       # not failed - a doc site that is briefly down is not our defect, and the
-      # annotation is what shows a site that moved for good.
+      # annotation is what shows a site that moved for good. The wrapper javadoc
+      # host is left out of the fetch: it answers the runner 403 for every page,
+      # and no published API surface of ours names a wrapper type today, so the
+      # fetch would be checking a link family nothing follows.
       - name: Fetch every javadoc link target
         continue-on-error: true
-        run: bash tools/scripts/tests/checkpackagelists.sh --online
+        run: bash tools/scripts/tests/checkpackagelists.sh --online --skip-online wrapper
 
       # Documentation is a bonus artifact, not a gate. The driver carries its own
       # fallback to the host JDK's javadoc, so this step goes red only when both
