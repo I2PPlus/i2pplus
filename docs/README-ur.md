@@ -88,12 +88,18 @@ x86 سسٹم پر درج ذیل چلایں (یہ IzPack4 کا استعمال ک�
 
 دوسرے بلڈ اختیارات دیکھنے کے لیے 'ant' کو بغیر دلائل کے چلایں۔
 
-Debian/Ubuntu کے لیے بغير externo Jetty/Tomcat انحصار کے ایک آزاد Debian پیکیج بنانے کے لیے:
+Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch کے لیے بغير externo Jetty/Tomcat انحصار کے ایک آزاد پیکیج بنانے کے لیے:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 یہ ایک آزاد `.deb` پیکیج بناتا ہے جو جیٹی اور ٹومکیٹ لائبریریوں کو بغير کسی بیرونی انحصار کے گروپ میں شامل کرتا ہے
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Linux کے لیے AppImage بنانے کے لیے:

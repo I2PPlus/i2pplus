@@ -102,12 +102,18 @@ ant buildAppImage
 
 Se [tools/appimage/README.md](../tools/appimage/README.md) for detaljer.
 
-For at bygge en selvstændig Debian-pakke til Debian/Ubuntu uden eksterne Jetty/Tomcat-afhængigheder:
+For at bygge en selvstændig pakke til Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch uden eksterne Jetty/Tomcat-afhængigheder:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Dette opretter en selvstændig `.deb`-pakke, som indeholder medfølgende Jetty- og Tomcat-biblioteker. Kræver kun en OpenJDK-runtime (installeres automatisk via pakkehåndteringen).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 For at køre i Docker, se [docker/README.md](../docker/README.md)
 

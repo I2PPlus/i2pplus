@@ -90,12 +90,18 @@ bạn có thể build file nén cài đặt đầy đủ có thể giải nén v
 
 Chạy 'ant' không có đối số để xem các tùy chọn build khác.
 
-Để tạo gói Debian độc lập cho Debian/Ubuntu mà không có phụ thuộc bên ngoài vào Jetty/Tomcat:
+Để tạo gói độc lập cho Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch mà không có phụ thuộc bên ngoài vào Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Điều này tạo ra một gói `.deb` độc lập bao gồm các thư viện Jetty và Tomcat được đóng gói mà không có phụ thuộc bên ngoài.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Để xây dựng AppImage cho Linux:

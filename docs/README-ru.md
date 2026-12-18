@@ -91,12 +91,18 @@ ant buildAppImage
 
 См. [tools/appimage/README.md](../tools/appimage/README.md) для подробностей.
 
-Для создания автономного Debian-пакета для Debian/Ubuntu без внешних зависимостей Jetty/Tomcat:
+Для создания автономного пакета для Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch без внешних зависимостей Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Это создает автономный `.deb`-пакет, который включает объединенные библиотеки Jetty и Tomcat без внешних зависимостей.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 ## Контактная информация
 

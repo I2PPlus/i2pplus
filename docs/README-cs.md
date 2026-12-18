@@ -92,12 +92,18 @@ můžete sestavit úplný instalační zip, který lze rozbalit a spustit na mí
 
 Spusťte 'ant' bez argumentů pro zobrazení dalších možností sestavení.
 
-Pro vytvoření samostatného Debian balíčku pro Debian/Ubuntu bez externích závislostí Jetty/Tomcat:
+Pro vytvoření samostatného balíčku pro Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch bez externích závislostí Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Toto vytvoří samostatný `.deb` balíček, který obsahuje sdružené knihovny Jetty a Tomcat bez externích závislostí.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Pro vytvoření AppImage pro Linux:

@@ -93,12 +93,18 @@ können Sie ein vollständiges Installations-zip erstellen, das extrahiert und a
 
 Führen Sie 'ant' ohne Argumente aus, um andere Build-Optionen zu sehen.
 
-Um ein eigenständiges Debian-Paket für Debian/Ubuntu ohne externe Jetty/Tomcat-Abhängigkeiten zu erstellen:
+Um ein eigenständiges Paket für Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch ohne externe Jetty/Tomcat-Abhängigkeiten zu erstellen:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Dies erstellt ein eigenständiges `.deb`-Paket, das die gebündelten Jetty- und Tomcat-Bibliotheken ohne externe Abhängigkeiten enthält.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Um ein AppImage für Linux zu erstellen:

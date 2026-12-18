@@ -140,12 +140,18 @@ ant buildAppImage
 詳細は [tools/appimage/README.md](../tools/appimage/README.md) を参照してください。
 
 
-Debian/Ubuntu 用の自己完結型 Debian パッケージをビルドする場合（外部 Jetty/Tomcat 依存関係なし）：
+Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch 用の自己完結型パッケージをビルドする場合（外部 Jetty/Tomcat 依存関係なし）：
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 これは、バンドルされた Jetty と Tomcat ライブラリを含む自己完結型の `.deb` パッケージを生成し、外部依存関係は不要です。
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 - [docker/README.md](../docker/README.md) - DockerでのI2P+の実行

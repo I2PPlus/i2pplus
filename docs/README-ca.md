@@ -102,12 +102,18 @@ ant buildAppImage
 
 Consulta [tools/appimage/README.md](../tools/appimage/README.md) per als detalls.
 
-Per compilar un paquet Debian autònom per a Debian/Ubuntu sense dependències externes de Jetty/Tomcat:
+Per compilar un paquet autònom per a Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch sense dependències externes de Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Això crea un paquet `.deb` autònom que inclou les biblioteques de Jetty i Tomcat incloses. Només requereix l'entorn d'execució d'OpenJDK (instal·lat automàticament mitjançant el gestor de paquets).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Per executar-ho a Docker, consulta [docker/README.md](../docker/README.md)
 

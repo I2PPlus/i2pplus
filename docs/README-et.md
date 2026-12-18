@@ -102,12 +102,18 @@ ant buildAppImage
 
 Üksikasjad: [tools/appimage/README.md](../tools/appimage/README.md).
 
-Debian/Ubuntu jaoks iseseisva Debiani paketi ehitamiseks ilma väliste Jetty/Tomcat-sõltuvusteta:
+Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch jaoks iseseisva paketi ehitamiseks ilma väliste Jetty/Tomcat-sõltuvusteta:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 See loob iseseisva `.deb`-paki, mis sisaldab kaasas olevaid Jetty ja Tomcat teeke. Nõuab ainult OpenJDK jooksutuskeskkonda (paigaldatakse automaatselt pakihalduri abil).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Dockeris käivitamiseks vt [docker/README.md](../docker/README.md)
 

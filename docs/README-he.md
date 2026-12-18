@@ -92,12 +92,18 @@ API: https://i2pplus.github.io/javadoc/
 
 הרץ 'ant' ללא ארגומנטים כדי לראות אפשרויות בנייה נוספות.
 
-כדי ליצור חבילת Debian עצמאית עבור Debian/Ubuntu ללא תלויות חיצוניות Jetty/Tomcat:
+כדי ליצור חבילה עצמאית עבור Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch ללא תלויות חיצוניות Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 זה יוצר חבילת `.deb` עצמאית הכוללת את ספריות Jetty ו-Tomcat המקובצות ללא תלויות חיצוניות.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 כדי לבנות AppImage עבור Linux:

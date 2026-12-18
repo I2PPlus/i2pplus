@@ -92,12 +92,18 @@ kun je een volledige installatie-zip bouwen die kan worden uitgepakt en ter plaa
 
 Voer 'ant' uit zonder argumenten om andere build-opties te zien.
 
-Om een standalone Debian-pakket te maken voor Debian/Ubuntu zonder externe Jetty/Tomcat-afhankelijkheden:
+Om een standalone pakket te maken voor Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch zonder externe Jetty/Tomcat-afhankelijkheden:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Dit maakt een standalone `.deb`-pakket dat de gebundelde Jetty- en Tomcat-bibliotheken bevat zonder externe afhankelijkheden.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Om een AppImage voor Linux te bouwen:

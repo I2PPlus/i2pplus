@@ -91,12 +91,18 @@ IzPack5로 빌드하려면 다음 명령을 실행하세요. 이 명령들은 �
 
 다른 빌드 옵션을 보려면 인자 없이 'ant'를 실행하세요.
 
-Jetty/Tomcat 외부 종속성 없이 Debian/Ubuntu용 독립 실행형 Debian 패키지를 생성하려면:
+Jetty/Tomcat 외부 종속성 없이 Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch용 독립 실행형 패키지를 생성하려면:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 이렇게 하면 외부 종속성 없이 번들된 Jetty 및 Tomcat 라이브러리가 포함된 독립 실행형 `.deb` 패키지가 생성됩니다.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Linux용 AppImage를 빌드하려면:

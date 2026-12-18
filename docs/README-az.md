@@ -104,12 +104,18 @@ ant buildAppImage
 
 Təfərrüatlar üçün [tools/appimage/README.md](../tools/appimage/README.md) faylına baxın.
 
-Xarici Jetty/Tomcat asılılıqları olmadan Debian/Ubuntu üçün müstəqil Debian paketi qurmaq üçün:
+Xarici Jetty/Tomcat asılılıqları olmadan Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch üçün müstəqil paketi qurmaq üçün:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Bu, daxili Jetty və Tomcat kitabxanalarını ehtiva edən müstəqil `.deb` paketi yaradır. Yalnız OpenJDK icra mühiti tələb olunur (paket menecerinin köməyi ilə avtomatik quraşdırılır).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Docker-da işə salmaq üçün [docker/README.md](../docker/README.md) faylına baxın
 

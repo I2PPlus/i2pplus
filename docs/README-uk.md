@@ -92,12 +92,18 @@ IzPack 5 у `installer/lib/izpack/5/` при першому використан
 
 Запустіть 'ant' без аргументів, щоб побачити інші параметри збірки.
 
-Для створення автономного Debian-пакета для Debian/Ubuntu без зовнішніх залежностей Jetty/Tomcat:
+Для створення автономного пакета для Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch без зовнішніх залежностей Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Це створює автономний `.deb`-пакет, який включає об'єднані бібліотеки Jetty та Tomcat без зовнішніх залежностей.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Для створення AppImage для Linux:

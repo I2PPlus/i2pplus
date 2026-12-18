@@ -92,12 +92,18 @@ Anda dapat membuat zip instalasi lengkap yang dapat diekstrak dan dijalankan di 
 
 Jalankan 'ant' tanpa argumen untuk melihat opsi build lainnya.
 
-Untuk membuat paket Debian mandiri untuk Debian/Ubuntu tanpa dependensi eksternal Jetty/Tomcat:
+Untuk membuat paket mandiri untuk Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch tanpa dependensi eksternal Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Ini membuat paket `.deb` mandiri yang menyertakan pustaka Jetty dan Tomcat yang dibundel tanpa dependensi eksternal.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Untuk membuat AppImage untuk Linux:

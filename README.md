@@ -102,12 +102,22 @@ ant buildAppImage
 
 See [tools/appimage/README.md](tools/appimage/README.md) for details.
 
-To build a self-contained Debian package for Debian/Ubuntu without external Jetty/Tomcat dependencies:
+To build a self-contained package for your distribution, with the Jetty and Tomcat
+libraries bundled and no external Jetty/Tomcat dependencies:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
-This creates a self-contained `.deb` package that includes bundled Jetty and Tomcat libraries. Requires only OpenJDK runtime (installed automatically via package manager).
+Each one installs the router as a systemd service supervised by the Java Service
+Wrapper, and needs only a Java runtime, which the package manager installs. The
+pages below say what each package installs, how it upgrades, and what an upgrade
+or a removal keeps.
+
+- [docs/DEBIAN.md](docs/DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [docs/RPM.md](docs/RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [docs/ARCH.md](docs/ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 To run in Docker, see [docker/README.md](docker/README.md)
 

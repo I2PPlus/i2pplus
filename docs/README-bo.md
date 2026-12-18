@@ -94,12 +94,18 @@ IzPack 5གྱི་འབྲེལ་བསྟེན་ཕབ་ལེན་བ
 
 'ant'ལ་སྒྲུབ་རྟགས་མེད་པར་ལག་བསྟར་བྱས་ན་བཟོ་སྐྲུན་གདམ་ག་གཞན་དག་མཐོང་ཐུབ།
 
-Jetty/Tomcatལ་སྡུད་པ་མེད་པའི་ Debian/Ubuntu བྱེད་པའི་རང་བདག་གི་ Debian པར་ཁུལ་ཞིག་གཏོད་ཆེད།
+Jetty/Tomcatལ་སྡུད་པ་མེད་པའི་ Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch བྱེད་པའི་རང་བདག་གི་པར་ཁུལ་ཞིག་གཏོད་ཆེད།
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 དེས་ཕྲག་དང་པོའི་Jetty དང་ Tomcat ཚང་ཀག་ཏུ་འདྲེས་པའི་ཡིག་ཚོང་ཚང་མ་འདུས་པའི་`.deb` པར་ཁུལ་ཞིག་གཏོད།
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Linux གྱི་AppImage བཟོ་བྱེད་པའི་ཆེད་དུ།

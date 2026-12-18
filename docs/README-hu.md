@@ -91,12 +91,18 @@ fordíthatsz egy teljes telepítő zip-et is, amit ki lehet csomagolni és a hel
 
 Futtasd az 'ant' parancsot argumentumok nélkül a további fordítási opciókért.
 
-Autonóm Debian-csomag létrehozása Debian/Ubuntu-hoz külső Jetty/Tomcat-függőségek nélkül:
+Autonóm csomag létrehozása Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch-hoz külső Jetty/Tomcat-függőségek nélkül:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Ez egy autonóm `.deb` csomagot hoz létre, amely a kötegelt Jetty és Tomcat könyvtárakat tartalmazza külső függőségek nélkül.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Linux AppImage építéséhez:

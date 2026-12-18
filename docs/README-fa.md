@@ -94,12 +94,18 @@ API: https://i2pplus.github.io/javadoc/
 
 'ant' را بدون آرگومان اجرا کنید تا گزینه‌های ساخت دیگر را ببینید.
 
-برای ایجاد بسته Debian مستقل برای Debian/Ubuntu بدون وابستگی‌های خارجی Jetty/Tomcat:
+برای ایجاد بسته مستقل برای Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch بدون وابستگی‌های خارجی Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 این یک بسته `.deb` مستقل ایجاد می‌کند که شامل کتابخانه‌های بسته‌بندی شده Jetty و Tomcat بدون وابستگی‌های خارجی است.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 برای ساخت AppImage برای لینوکس:

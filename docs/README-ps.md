@@ -98,12 +98,18 @@ ant buildAppImage
 
 تفصیلاتو لپاره [tools/appimage/README.md](../tools/appimage/README.md) وګورئ.
 
-د Debian/Ubuntu لپاره پرته له بهیرني Jetty/Tomcat اینابونو، خپور Debian بسته جوړولو لپاره:
+د Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch لپاره پرته له بهیرني Jetty/Tomcat اینابونو، خپور بسته جوړولو لپاره:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 دا خپور `.deb` بسته جوړوي چې لګولې Jetty او Tomcat لایبررۍ منل کوي. یوازې OpenJDK runtime غواړي (له پیکجینډر له لارې پخپله نصبېږي).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Docker کې چلولو لپاره [docker/README.md](../docker/README.md) وګورئ
 

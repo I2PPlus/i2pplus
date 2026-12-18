@@ -86,12 +86,18 @@ ant buildAppImage
 
 详情请参阅 [tools/appimage/README.md](../tools/appimage/README.md)。
 
-构建 Debian/Ubuntu 的自包含 Debian 包，无需外部 Jetty/Tomcat 依赖：
+构建 Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch 的自包含软件包，无需外部 Jetty/Tomcat 依赖：
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 这会创建一个包含捆绑 Jetty 和 Tomcat 库的自包含 `.deb` 包，无需系统依赖。
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 ## 联系信息

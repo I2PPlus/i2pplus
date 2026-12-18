@@ -103,12 +103,18 @@ ant buildAppImage
 
 Angalia [tools/appimage/README.md](../tools/appimage/README.md) kwa maelezo.
 
-Kujenga kifurushi cha Debian kinachojitosheza kwa Debian/Ubuntu bila utegemezi wa nje wa Jetty/Tomcat:
+Kujenga kifurushi kinachojitosheza kwa Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch bila utegemezi wa nje wa Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Hii hufanya kifurushi cha `.deb` kinachojitosheza chenye maktabi za Jetty na Tomcat zilizounganishwa. Kinahitaji tu mzunguko wa OpenJDK (unasakinishwa kiotomatiki kupitia kijidhibiti cha vifurushi).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Kwa kuendesha kwenye Docker, angalia [docker/README.md](../docker/README.md)
 

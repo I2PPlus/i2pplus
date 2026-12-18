@@ -102,12 +102,18 @@ ant buildAppImage
 
 Tingnan ang [tools/appimage/README.md](../tools/appimage/README.md) para sa mga detalye.
 
-Para bumuo ng self-contained na Debian package para sa Debian/Ubuntu nang walang mga external na dependency sa Jetty/Tomcat:
+Para bumuo ng self-contained na package para sa Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch nang walang mga external na dependency sa Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Nagbibigay ito ng self-contained na `.deb` na package na may kasamang nakabundleng Jetty at Tomcat na mga library. Kinakailangan lamang ang OpenJDK runtime (awtomatikong nai-install sa pamamagitan ng package manager).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Para patakbuhin sa Docker, tingnan ang [docker/README.md](../docker/README.md)
 

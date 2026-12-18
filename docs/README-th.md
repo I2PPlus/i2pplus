@@ -93,12 +93,18 @@ API: https://i2pplus.github.io/javadoc/
 
 รัน 'ant' โดยไม่มีอาร์กิวเมนต์เพื่อดูตัวเลือกการ build อื่นๆ
 
-เพื่อสร้างแพ็กเกจ Debian อิสระสำหรับ Debian/Ubuntu โดยไม่มีการพึ่งพา Jetty/Tomcat ภายนอก:
+เพื่อสร้างแพ็กเกจอิสระสำหรับ Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch โดยไม่มีการพึ่งพา Jetty/Tomcat ภายนอก:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 สิ่งนี้สร้างแพ็กเกจ `.deb` อิสระที่รวมไลบรารี Jetty และ Tomcat เข้าด้วยกัน โดยไม่มีการพึ่งพาภายนอก
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 เพื่อสร้าง AppImage สำหรับ Linux:

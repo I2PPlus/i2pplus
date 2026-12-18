@@ -92,12 +92,18 @@ Tam bir yükleyici oluştururken sorun yaşıyorsanız (Java14 ve sonraki sürü
 
 Diğer derleme seçeneklerini görmek için 'ant'ı argümansız çalıştırın.
 
-Jetty/Tomcat harici bağımlılıkları olmadan Debian/Ubuntu için bağımsız bir Debian paketi oluşturmak için:
+Jetty/Tomcat harici bağımlılıkları olmadan Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch için bağımsız bir paket oluşturmak için:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Bu, harici bağımlılıkları olmayan, paketlenmiş Jetty ve Tomcat kitaplıklarını içeren bağımsız bir `.deb` paketi oluşturur.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 Linux için AppImage derlemek için:

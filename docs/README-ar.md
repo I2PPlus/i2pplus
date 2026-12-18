@@ -93,12 +93,18 @@ https://geti2p.net/how
 
 قم بتشغيل 'ant' بدون وسيطات لرؤية خيارات البناء الأخرى.
 
-لإنشاء حزمة Debian مستقلة لـ Debian/Ubuntu بدون تبعيات Jetty/Tomcat الخارجية:
+لإنشاء حزمة مستقلة لـ Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch بدون تبعيات Jetty/Tomcat الخارجية:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 يؤدي هذا إلى إنشاء حزمة `.deb` مستقلة تتضمن مكتبات Jetty و Tomcat المجمعة بدون تبعيات خارجية.
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 
 لإنشاء AppImage لنظام Linux:

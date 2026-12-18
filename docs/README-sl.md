@@ -102,12 +102,18 @@ ant buildAppImage
 
 Podrobnosti pozrite v [tools/appimage/README.md](../tools/appimage/README.md).
 
-Ak chcete zostaviť samostatný balík pre Debian/Ubuntu bez externých závislostí Jetty/Tomcat:
+Ak chcete zostaviť samostatný balík pre Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch bez externých závislostí Jetty/Tomcat:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 Tým sa vytvorí samostatný `.deb` balík, ktorý obsahuje pribalené knižnice Jetty a Tomcat. Vyžaduje iba bežiace prostredie OpenJDK (inštalované automaticky prostredníctvom správcu balíkov).
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 Ak chcete spustiť v Docker, pozrite si [docker/README.md](../docker/README.md)
 

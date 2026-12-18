@@ -99,12 +99,18 @@ ant buildAppImage
 
 詳情請參閱[tools/appimage/README.md](../tools/appimage/README.md)。
 
-若要為Debian/Ubuntu建立不依賴外部Jetty/Tomcat的自含式Debian套件：
+若要為Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch建立不依賴外部Jetty/Tomcat的自含式套件：
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 這會產生自含式的`.deb`套件，其中包含內建的Jetty與Tomcat函式庫。僅需要OpenJDK執行環境（會透過套件管理員自動安裝）。
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 若要在Docker中執行，請參閱[docker/README.md](../docker/README.md)
 

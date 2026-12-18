@@ -78,12 +78,18 @@ x86 सिस्टम पर निम्नलिखित चलाएँ (�
 
 अन्य निर्माण विकल्प देखने के लिए बिना तर्क के 'ant' चलाएँ।
 
-Debian/Ubuntu के लिए बिना Jetty/Tomcat बाहरी निर्भरता के एक स्वतंत्र Debian पैकेज बनाने के लिए:
+Debian/Ubuntu, Fedora, RHEL, openSUSE, Arch के लिए बिना Jetty/Tomcat बाहरी निर्भरता के एक स्वतंत्र पैकेज बनाने के लिए:
 ```bash
-ant buildDeb
+ant buildDeb     # Debian, Ubuntu
+ant buildRpm     # Fedora, RHEL, openSUSE
+ant buildArch    # Arch Linux
 ```
 
 यह एक स्वतंत्र `.deb` पैकेज बनाता है जिसमें किसी बाहरी निर्भरता के बिना बंडल किए गए Jetty और Tomcat लाइब्रेरी शामिल हैं।
+
+- [DEBIAN.md](DEBIAN.md) - Debian, Ubuntu: `.deb`
+- [RPM.md](RPM.md) - Fedora, RHEL, openSUSE: `.rpm`
+- [ARCH.md](ARCH.md) - Arch Linux: `.pkg.tar.zst`
 
 ### डॉकर
 
