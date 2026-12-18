@@ -190,6 +190,7 @@ public class TuningHelper extends HelperBase {
         DISPLAY_NAMES.put("tunnel.peerSelection.activityWindowMultiplier", _x("Peer Activity Window Multiplier"));
         DISPLAY_NAMES.put("tunnel.pool.failureThreshold", _x("Pool Build Failure Threshold"));
         DISPLAY_NAMES.put("tunnel.pool.backoffMs", _x("Pool Build Backoff"));
+        DISPLAY_NAMES.put("tunnel.pool.rotationReserve", _x("Pool Rotation Reserve"));
         DISPLAY_NAMES.put("i2p.tunnel.targetBuffer", _x("Pool Spare Tunnel Buffer"));
         DISPLAY_NAMES.put("i2p.tunnel.participatingThrottle.rejectThreshold", _x("Transit Reject Threshold"));
         DISPLAY_NAMES.put("i2p.tunnel.participatingThrottle.rejectSteepness", _x("Transit Reject Steepness"));
@@ -347,6 +348,7 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("tunnel.peerSelection.activityWindowMultiplier", _x("Widens the peer recency window when fast peers run short."));
         PARAM_DESCRIPTIONS.put("tunnel.pool.failureThreshold", _x("Consecutive failures before pool backoff."));
         PARAM_DESCRIPTIONS.put("tunnel.pool.backoffMs", _x("Cooldown duration after pool failure threshold (ms)."));
+        PARAM_DESCRIPTIONS.put("tunnel.pool.rotationReserve", _x("Spare tunnels per pool to rotate a stalled send onto."));
         PARAM_DESCRIPTIONS.put("i2p.tunnel.targetBuffer", _x("Target spare tunnel count per pool."));
         PARAM_DESCRIPTIONS.put("i2p.tunnel.untestedMultiplier", _x("Widens untested tunnel cap when testing stalls."));
         PARAM_DESCRIPTIONS.put("i2p.tunnel.participatingThrottle.rejectThreshold", _x("Load threshold where probabilistic transit rejection starts (%)."));

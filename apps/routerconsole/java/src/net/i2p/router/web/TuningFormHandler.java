@@ -316,6 +316,8 @@ public class TuningFormHandler extends FormHandler {
         TUNED.add(t);
         t = new Tunable("tunnel.pool.failureThreshold", "tunnelPoolFailurethreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
         TUNED.add(t);
+        t = new Tunable("tunnel.pool.rotationReserve", "tunnelPoolRotationreserve", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        TUNED.add(t);
         // Params that were Tuner-tunable but absent from this whitelist, so the
         // console rendered their rows read-only: getFormPrefix() returned null
         // and no input was emitted. Listed here to make them editable. Prefixes
@@ -3656,6 +3658,36 @@ public class TuningFormHandler extends FormHandler {
      * @param v raw text from the Step input, parsed by saveField()
      */
     public void setTunnelPoolFailurethresholdStep(String v) { _formValues.put("tunnelPoolFailurethresholdStep", v); }
+    /**
+     * <p>Record the Default control for the {@code tunnel.pool.rotationReserve} Tuner
+     * param: the default the auto-tuner starts from and reverts toward.
+     * @param v raw text from the Default input, parsed by saveField()
+     */
+    public void setTunnelPoolRotationreserveDefault(String v) { _formValues.put("tunnelPoolRotationreserveDefault", v); }
+    /**
+     * <p>Record the Max control for the {@code tunnel.pool.rotationReserve} Tuner param:
+     * the ceiling the auto-tuner will not go above.
+     * @param v raw text from the Max input, parsed by saveField()
+     */
+    public void setTunnelPoolRotationreserveMax(String v) { _formValues.put("tunnelPoolRotationreserveMax", v); }
+    /**
+     * <p>Record the Min control for the {@code tunnel.pool.rotationReserve} Tuner param:
+     * the floor the auto-tuner will not go below.
+     * @param v raw text from the Min input, parsed by saveField()
+     */
+    public void setTunnelPoolRotationreserveMin(String v) { _formValues.put("tunnelPoolRotationreserveMin", v); }
+    /**
+     * <p>Record the Override control for the {@code tunnel.pool.rotationReserve} Tuner
+     * param: negative resumes auto-tuning, non-negative locks a value.
+     * @param v form value: "-1" = auto, otherwise a manual lock
+     */
+    public void setTunnelPoolRotationreserveOverride(String v) { _formValues.put("tunnelPoolRotationreserveOverride", v); }
+    /**
+     * <p>Record the Step control for the {@code tunnel.pool.rotationReserve} Tuner param:
+     * the largest change the auto-tuner may apply per update.
+     * @param v raw text from the Step input, parsed by saveField()
+     */
+    public void setTunnelPoolRotationreserveStep(String v) { _formValues.put("tunnelPoolRotationreserveStep", v); }
     /**
      * <p>Record the Default control for the {@code tunnel.pumper.queueCapacity} Tuner
      * param: the default the auto-tuner starts from and reverts toward.
