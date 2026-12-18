@@ -38,6 +38,12 @@ An HTML report is generated at `dist/test-report.html` after each run. Report in
 
 - **`checkxml.sh`** — Validate XML and HTML files using `xmllint`. Note: HTML mode does not return error codes; review output for errors.
 
+## Package checks
+
+- **`checkservicepackage.sh <artifact>`** — Hold one built `.deb`, `.rpm` or `.pkg.tar.zst` to the layout the service package promises: the payload files with their modes and owners, the unit naming only files that exist, the scriptlets and the helpers spliced into them, the wrapper paths with no `$INSTALL_PATH` left in them, the config file each package manager is told to protect, and the archive shape each package manager reads. 102 checks for the deb and the rpm, 107 for the arch package. Static: it unpacks the artifact and runs the hooks against a fake root, so it needs no package manager and installs nothing.
+
+- **`pkginstall-test.sh [deb|rpm|arch] [--keep] [--image fmt=img]`** — Install the built artifacts for real, one container per format: `debian:trixie-slim` for the deb, `fedora:42` for the rpm, `archlinux:latest` for the arch package. What only a package manager can prove: that dpkg, rpm and pacman each accept the package and run their scriptlets with their own arguments, that the dependency names resolve on that distribution, that the wrapper finds `libwrapper.so` and the JVM survives bootstrap, and the acid test — the router comes up as the service account the package created and the console answers on `127.0.0.1:7657` inside the container. Then that a removal leaves nothing of the package and keeps the state, that a fresh install over a foreign I2P tree is refused, and that an earlier version in `dist/` updates in place: the router run on the old package, its `router.config`, its identity and a hand-edited `wrapper.config` carried across the update intact. Needs a docker daemon; everything it writes goes under `/tmp/opencode/pkgtest`. 40 checks per format, and the update checks are skipped when `dist/` holds only one build of a format.
+
 ## Container checks
 
 - **`checkdockerconfig.sh`** — Exercise the config-override helpers in `docker/rootfs/startapp.sh` against a fake install in a temp directory. Pins that `EXTERNAL_PORT` and `IP_ADDR` reach the config directory the router reads, not only the base-directory template the router copies on the first start of an empty volume, that a key the file lacks is appended, that a missing file is reported and not created, and that the script stays Bourne-compatible for busybox ash.

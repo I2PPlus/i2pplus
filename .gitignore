@@ -312,6 +312,7 @@ tools/scripts/tests/*
 !tools/scripts/tests/checkdockerconfig.sh
 !tools/scripts/tests/checkpackagelists.sh
 !tools/scripts/tests/checktestdeps.sh
+!tools/scripts/tests/pkginstall-test.sh
 
 # ---------------------------------------------------------------------------
 # The downloaded analysis and scanning distributions

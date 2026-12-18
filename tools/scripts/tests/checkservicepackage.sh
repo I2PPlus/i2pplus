@@ -183,13 +183,51 @@ case "$KIND" in
              print $1 "\t" $3 "\t" path }' >"$listing"
     ;;
   arch)
+    # tar -tvf prints mode, owner/group, size, date, time, then the path, which
+    # may hold spaces and may end in " -> target" for a symlink
     tar -tvf "$PKG" |
-      awk '{ p = index($0, " ./"); if (p == 0) next
-             rest = substr($0, p + 1); sub(/ -> .*/, "", rest); sub(/^\./, "", rest)
+      awk '{ if ($1 !~ /^[-dl]/) next
+             path = $0
+             for (i = 1; i <= 5; i++) sub(/^[^ ]*[ ]+/, "", path)
+             sub(/ -> .*/, "", path)
+             sub(/^\.\//, "", path)
+             # the archive is rooted at the filesystem root, so a member name is
+             # the path with its leading "/" left off
+             if (path !~ /^\//) path = "/" path
              owner = $2; sub(/\/.*/, "", owner)
-             print $1 "\t" owner "\t" rest }' >"$listing"
+             print $1 "\t" owner "\t" path }' >"$listing"
     ;;
 esac
+
+# An arch archive's member names are paths from the filesystem root and pacman
+# reads them as they are: an archive built from "." names everything under "./",
+# pacman finds no .PKGINFO there, and calls the package corrupted.
+if [ "$KIND" = arch ]; then
+  if tar -tf "$PKG" | grep -q '^\./'; then
+    fail "the archive names its members under ./ - pacman reads them from the filesystem root"
+  else
+    ok "the archive names its members from the filesystem root"
+  fi
+  if tar -tf "$PKG" | grep -qxF '.MTREE'; then
+    ok "the archive carries the .MTREE that pacman -Qkk verifies the install against"
+  else
+    fail "the archive carries no .MTREE - pacman -Qkk reports no mtree file"
+  fi
+  # pacman builds its record of which files the package owns out of the .MTREE, so
+  # the spec's shape is not cosmetic: an entry naming the archive root reads there
+  # as an empty path, pacman records no files at all, the removal leaves every file
+  # on disk, and the next install conflicts with all of them.
+  mtree=$(tar -xOf "$PKG" .MTREE 2>/dev/null | gzip -dc)
+  case $(printf '%s\n' "$mtree" | head -n 1) in
+    '#mtree') ok "the .MTREE opens with the mtree magic line" ;;
+    *)        fail "the .MTREE does not open with the mtree magic line" ;;
+  esac
+  if printf '%s\n' "$mtree" | grep -qE '^\./[[:space:]]'; then
+    fail "the .MTREE names the archive root - pacman reads an empty path there and records no files the package owns"
+  else
+    ok "the .MTREE names no entry for the archive root"
+  fi
+fi
 
 # mode_of <path> - the recorded mode, as three octal digits, or empty
 mode_of() {
@@ -464,21 +502,108 @@ else
       fail "wrapper.config does not set -D$prop - the router writes into the install tree"
     fi
   done
-  # the wrapper reads wrapper.java.additional as a contiguous sequence and stops
-  # at the first gap, so a numbered jump silently drops every key after it
-  seq=$(grep -oE '^wrapper\.java\.additional\.[0-9]+' "$wconf" | sed 's/.*\.//' | sort -n)
-  n=0
-  gap=0
-  for i in $seq; do
-    n=$((n + 1))
-    if [ "$i" -ne "$n" ]; then gap=1; fi
-  done
-  if [ "$gap" -eq 0 ] && [ "$n" -gt 0 ]; then
-    ok "wrapper.java.additional is numbered without a gap ($n keys)"
+  # The wrapper.config in the payload is the IzPack template, which spells the
+  # install directory as $INSTALL_PATH for the installer to substitute. The
+  # wrapper does not expand it: it reads the value as a path relative to itself,
+  # so an unsubstituted template resolves wrapper.java.library.path to
+  # /usr/share/i2p/$INSTALL_PATH/lib, never finds libwrapper.so, kills the JVM at
+  # bootstrap and leaves a package that installed cleanly and answers on no port.
+  # A Devuan container install of the .deb failed exactly that way.
+  if grep -q '[$]INSTALL_PATH' "$wconf"; then
+    fail "wrapper.config holds an unsubstituted \$INSTALL_PATH - the wrapper reads it as a relative path"
   else
-    fail "wrapper.java.additional has a numbering gap - the wrapper stops reading at it"
+    ok "wrapper.config holds no unsubstituted \$INSTALL_PATH"
   fi
+  # every path the wrapper resolves for itself has to be absolute and present in
+  # the payload, or the JVM starts and dies before the router loads. A classpath
+  # entry names a jar or a glob, so the directory is everything before the last
+  # '/'; a library.path entry is the directory itself.
+  unresolved=
+  for key in $(grep -oE '^wrapper\.java\.(classpath|library\.path)\.[0-9]+' "$wconf"); do
+    val=$(sed -n "s/^$key=//p" "$wconf" | head -n 1)
+    case $key in
+      *.classpath.*) dir=${val%/*} ;;
+      *)             dir=$val ;;
+    esac
+    case $dir in
+      /*) [ -d "$root$dir" ] || unresolved="$unresolved $key($dir)" ;;
+      *)  unresolved="$unresolved $key($val)" ;;
+    esac
+  done
+  if [ -z "$unresolved" ]; then
+    ok "the classpath and library paths wrapper.config names are absolute and in the payload"
+  else
+    fail "wrapper.config names a path it cannot resolve:$unresolved"
+  fi
+  # the router runs as i2psvc and the install tree is root-owned, so a log file
+  # under the install root is a log the wrapper cannot write
+  logfile=$(sed -n 's/^wrapper\.logfile=//p' "$wconf" | head -n 1)
+  case $logfile in
+    /var/log/i2p/*)
+      ok "wrapper.logfile is in the log directory the service user can write" ;;
+    *)
+      fail "wrapper.logfile is $logfile - i2psvc cannot write there" ;;
+  esac
+  # the wrapper reads its numbered keys as a contiguous sequence and stops at the
+  # first gap, so a numbered jump silently drops every key after it
+  for family in 'wrapper\.java\.additional' 'wrapper\.java\.library\.path'; do
+    seq=$(grep -oE "^$family\.[0-9]+" "$wconf" | sed 's/.*\.//' | sort -n)
+    n=0
+    gap=0
+    for i in $seq; do
+      n=$((n + 1))
+      if [ "$i" -ne "$n" ]; then gap=1; fi
+    done
+    name=$(printf '%s' "$family" | tr -d '\\')
+    if [ "$gap" -eq 0 ] && [ "$n" -gt 0 ]; then
+      ok "$name is numbered without a gap ($n keys)"
+    else
+      fail "$name has a numbering gap - the wrapper stops reading at it"
+    fi
+  done
 fi
+
+# 7c. wrapper.config is declared as the package's own configuration file. It is
+#     the one packaged file the operator edits - the memory limit is line 10 of
+#     it - and a package that does not declare it replaces a hand edit on every
+#     upgrade and leaves no trace of the edit. Each manager has its own word for
+#     the declaration and its own behaviour: dpkg prompts and keeps the edited
+#     file, rpm and pacman keep it without asking and put the new default beside
+#     it as .rpmnew or .pacnew.
+case "$KIND" in
+  deb)
+    if [ -f "$ctrl/conffiles" ] &&
+       grep -qxF "$I2P/wrapper.config" "$ctrl/conffiles"; then
+      ok "the deb declares wrapper.config a conffile, so an upgrade keeps an edited one"
+    else
+      fail "the deb declares no conffile for wrapper.config - an upgrade overwrites an edited one"
+    fi ;;
+  rpm)
+    if rpm -qpc --configfiles "$PKG" 2>/dev/null |
+       grep -qxF "$I2P/wrapper.config"; then
+      ok "the rpm marks wrapper.config %config(noreplace), so an upgrade keeps an edited one"
+    else
+      fail "the rpm marks no config file - an upgrade overwrites an edited wrapper.config"
+    fi ;;
+  arch)
+    if grep -qxF "backup = ${I2P#/}/wrapper.config" "$ctrl/PKGINFO"; then
+      ok "the arch package backs up wrapper.config, so an upgrade keeps an edited one"
+    else
+      printf '    %s\n' "$(grep '^backup' "$ctrl/PKGINFO" | tr '\n' ' ')"
+      fail "the arch package declares no backup entry for wrapper.config - pacman overwrites an edited one"
+    fi
+    # pacman's entries are paths from the filesystem root with no leading slash,
+    # the way makepkg writes them, and its key is "backup" - a "%config" key is an
+    # unknown key pacman warns about and ignores.
+    if grep -q '^backup = /' "$ctrl/PKGINFO"; then
+      fail "the arch backup entry carries a leading slash - pacman matches it against the filesystem root"
+    else
+      ok "the arch backup entry is rooted at the filesystem root, as pacman reads it"
+    fi
+    if grep -q '^%config' "$ctrl/PKGINFO"; then
+      fail "the arch package uses a %config key - pacman 7 warns that it is unknown and ignores it"
+    fi ;;
+esac
 
 # 8. the wrapper natives are where the launcher looks, and executable. The
 #    package is Architecture: all, so the pick happens in postinst; what has to
@@ -533,20 +658,18 @@ for jar in "$I2P/lib/i2p.jar" "$I2P/lib/router.jar" "$I2P/lib/streaming.jar"; do
   fi
 done
 
-# 10. the install tree points at the two writable directories
-for pair in "$I2P/config:/var/lib/i2p" "$I2P/logs:/var/log/i2p"; do
-  path=${pair%%:*}
-  target=${pair##*:}
-  t=$(type_of "$path")
-  if [ "$t" = "l" ]; then
-    ok "$path is a symlink into the writable layout"
+# 10. the install tree holds no pointer into the two writable directories. The
+# install tree is the read-only tree the FHS puts under /usr/share, and a logs/
+# entry in it is the marker the router's own startup reads to decide the install
+# is a pre-0.9 install that keeps its data beside the program. On that path the
+# router writes router.config, its keys, its cache and its logs into the install
+# tree, where the service user cannot write them, and it ignores the data
+# directory the package set up.
+for path in "$I2P/config" "$I2P/logs"; do
+  if [ -e "$root$path" ] || [ -L "$root$path" ]; then
+    fail "$path is in the package - the install tree must hold no pointer into the state trees"
   else
-    fail "$path is not a symlink in the package (type ${t:-absent})"
-  fi
-  if [ -L "$root$path" ] && [ "$(readlink "$root$path")" = "$target" ]; then
-    ok "$path points at $target"
-  else
-    fail "$path does not point at $target"
+    ok "$path is not in the package - the install tree holds no state pointer"
   fi
 done
 
@@ -617,6 +740,14 @@ elif hook_body postrm | grep -qi 'keeps /var/lib/i2p'; then
 else
   fail "postrm neither removes the state on purge nor says what does"
 fi
+# the launcher and the native library the install hook copies to the install root
+# are not payload files, so the package manager has no record of them and an
+# erase leaves them in an otherwise empty /usr/share/i2p
+if [ -f "$ctrl/postrm" ] && hook_body postrm | grep -q 'remove_placed_wrapper'; then
+  ok "postrm removes the wrapper the install hook placed"
+else
+  fail "postrm leaves the placed launcher and native library in the install tree"
+fi
 
 # 12. the wrapper placement helper, run for real. The markers are in the hook
 #     source and name this test, so moving the helper is a deliberate edit that
@@ -665,6 +796,41 @@ if [ -f "$ctrl/postinst" ]; then
       fail "place_wrapper claimed success for a host the payload has no files for"
     else
       ok "place_wrapper fails for a host the payload has no files for"
+    fi
+    # and the removal half, run for real: the pick goes, the payload's copies stay
+    mkfake
+    place_wrapper "$fake" Linux x86_64
+    remove_placed_wrapper "$fake"
+    if [ ! -e "$fake/i2psvc" ] && [ ! -e "$fake/lib/libwrapper.so" ]; then
+      ok "remove_placed_wrapper takes the launcher and the library the hook placed"
+    else
+      fail "remove_placed_wrapper left a placed file in the install tree"
+    fi
+    if [ -f "$fake/lib/wrapper/linux64/i2psvc" ] &&
+       [ -f "$fake/lib/wrapper/linux64/libwrapper.so" ]; then
+      ok "remove_placed_wrapper leaves the payload's own copies for the package manager"
+    else
+      fail "remove_placed_wrapper removed files the package manager owns"
+    fi
+    # on an erase rpm and pacman have taken the payload off already, so the pick
+    # is the last thing in lib/ and in the install root, and it is what keeps
+    # both directories up behind it
+    rm -rf "$fake/lib/wrapper"
+    remove_placed_wrapper "$fake"
+    if [ ! -e "$fake/lib" ] && [ ! -d "$fake" ]; then
+      ok "remove_placed_wrapper takes the directories the pick was the last thing in"
+    else
+      fail "remove_placed_wrapper left an emptied install tree standing"
+    fi
+    # a tree the operator has left a file in is not ours to remove
+    mkfake
+    place_wrapper "$fake" Linux x86_64
+    printf 'kept\n' >"$fake/local.conf"
+    remove_placed_wrapper "$fake"
+    if [ -f "$fake/local.conf" ] && [ -d "$fake/lib/wrapper/linux64" ]; then
+      ok "remove_placed_wrapper leaves an install tree that is not empty"
+    else
+      fail "remove_placed_wrapper removed a directory it did not place"
     fi
   fi
 fi
@@ -845,6 +1011,28 @@ if printf '%s\n' "$description" | grep -qiw bob; then
   fail "the description advertises BOB, which this product no longer ships"
 else
   ok "the description does not advertise BOB, which this product no longer ships"
+fi
+
+# 18. every packaged directory outside the install tree and the two state
+#     trees stays world-traversable. The archive records the modes it
+#     carries and the package manager applies them to the host, so a /var
+#     recorded 0770 - what a 007 build umask leaves behind when the state
+#     directories are mkdir -p'd after the mode pass - takes the machine's /var
+#     away from every account not in group root, including the service user's
+#     route to its own data directory.
+narrow=
+while IFS="$(printf '\t')" read -r mode owner path; do
+  path=${path%/}
+  case $path in
+    "$I2P"|"$I2P"/*|/var/lib/i2p|/var/lib/i2p/*|/var/log/i2p|/var/log/i2p/*) continue ;;
+  esac
+  case $mode in d*r?x) continue ;; esac
+  case $mode in d*) narrow="$narrow $path($mode)" ;; esac
+done < "$listing"
+if [ -z "$narrow" ]; then
+  ok "every packaged system directory is world-traversable"
+else
+  fail "packaged directories the service user cannot traverse:$narrow"
 fi
 
 if [ "$FAIL" -ne 0 ]; then
