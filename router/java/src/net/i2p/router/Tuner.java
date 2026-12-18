@@ -1658,6 +1658,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Pool backoff
         _params.add(new PoolFailureThresholdParam());
         _params.add(new PoolBackoffMsParam());
+        _params.add(new PoolRotationReserveParam());
         _params.add(new TunnelTargetBufferParam());
         _params.add(new UntestedMultiplierParam());
         _params.add(new FirstHopFailureCooldownParam());
@@ -20926,6 +20927,129 @@ protected int computeTarget(double observed) {
             if (failing && !countIsSensitive) return Math.min(_max, current + 2000);
             return current;
         }
+    }
+
+    /**
+     * <p>Ceiling for {@code PoolRotationReserveParam} - the shipped default, and the
+     * least headroom a client pool may keep for a stalled send to move onto.
+     *
+     * @since 0.9.72+
+     */
+    static final int POOL_ROTATION_RESERVE_FLOOR = 1;
+
+    /**
+     * <p>Mean tunnels with no transport session to their local hop, at which the
+     * rotation reserve ceiling steps up.
+     * <p>The stat is written on every pool health pass, so its average runs across
+     * every client pool on the router, most of which hold none. Measured on a live
+     * router, the one-minute window the parameter reads held 0.29 - one dead tunnel
+     * in roughly every four passes, which is the IRC pool and the torrent pool, not
+     * all of them. A threshold of one would ask every pool to be broken at once
+     * before the headroom grew.
+     *
+     * @since 0.9.72+
+     */
+    static final double POOL_ROTATION_RESERVE_ZOMBIE_RAISE = 0.25;
+
+    /**
+     * <p>Mean dead local-hop tunnels below which the ceiling may step back down.
+     * <p>Not zero: the stat is written on every pass, so a pool crossing the lost
+     * session bar once in a hundred passes is a healthy router, and walking the
+     * ceiling down on that reading takes away the headroom the next failure needs.
+     *
+     * @since 0.9.72+
+     */
+    static final double POOL_ROTATION_RESERVE_CLEAN = 0.05;
+
+    /**
+     * <p>Tunes the ceiling on the rotation reserve every client pool holds above its
+     * target.
+     * <p>A stalled send is moved to another outbound tunnel, and that move needs a
+     * second tunnel to exist - see
+     * {@code OutboundClientMessageOneShotJob.ROTATION_MIN_POOL_TUNNELS}. A pool held
+     * exactly at target has nowhere to move, and a long-lived client stream cannot
+     * survive that: measured on a live router, the pool behind an IRC client proxy
+     * ran at {@code Safe: 2 (2 healthy) * Expiring: 3 * Deficit: 1} against a target
+     * of 3 for most of a 70-minute window, and the server closed the connection on
+     * schedule every time it happened.
+     * <p>The reserve itself is scaled per pool by that pool's own failing tunnels, in
+     * {@code TunnelPool.computeRotationReserve}. This parameter sets the router-wide
+     * ceiling on that scaling, walked by how many tunnels router-wide are occupying a
+     * slot while carrying nothing.
+     */
+    private class PoolRotationReserveParam extends ConditionDrivenParam {
+        /**
+         * <p>Creates the parameter that tunes the rotation-reserve ceiling.
+         * <p>The observed stat is the count of tunnels excluded from a pool's usable
+         * count because their local hop has no session - the exact condition that
+         * leaves a pool with tunnels it cannot send on. The step is one tunnel, the
+         * same size as the ladder in {@link #computeTarget}, and the default the row
+         * reports is the pool's own shipped ceiling, read through
+         * {@link #getRuntimeValue()} the way the pool failure threshold and backoff
+         * report theirs.
+         */
+        PoolRotationReserveParam() {
+            super("tunnel.pool.rotationReserve", "Pool rotation reserve (tunnels)",
+                  SUB_TUNNEL, POOL_ROTATION_RESERVE_FLOOR,
+                  TunnelPool.ROTATION_RESERVE_CEILING_MAX,
+                  1, TunnelPool.ZOMBIE_STAT_USABLE, _context);
+        }
+        protected void applyValue(int value) { TunnelPool.setRotationReserveCeiling(value); }
+        protected int getRuntimeValue() { return TunnelPool.getRotationReserveCeiling(); }
+        protected double getObservedStat(RouterContext ctx) {
+            RateStat rs = _context.statManager().getRate(_statName);
+            if (rs == null) return Double.NaN;
+            Rate rate = rs.getRate(STAT_PERIOD);
+            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
+            return rate.getAverageValue();
+        }
+        protected int computeTarget(double observed) {
+            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
+            boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
+            double buildSuccess = buildSuccessFraction(
+                getAdditionalStat(_context, "tunnel.buildSuccessRate"));
+            return computeRotationReserveTarget(getRuntimeValue(), _min, _max, observed,
+                                                buildSuccess, cpuPressure,
+                                                getMemoryPressure() > 0.85);
+        }
+    }
+
+    /**
+     * <p>Pure decision: where the rotation-reserve ceiling moves on this reading.
+     * <p>Up one step while pools routinely hold a tunnel with no session to their
+     * local hop, down one step when they hold almost none and builds are landing, and
+     * unchanged in between. The band between the two thresholds is where a router with
+     * a few dead tunnels sits, and that router is one failure away from having no path
+     * to rotate a stalled send onto.
+     *
+     * @param current ceiling in force, in tunnels of headroom
+     * @param min the parameter's floor
+     * @param max the parameter's ceiling
+     * @param observed mean tunnels with no session to their local hop over the stat
+     *                 window, NaN when the window holds no events
+     * @param buildSuccess build success as a fraction 0.0-1.0, NaN for no data
+     * @param cpuPressure true when the job queue is running behind
+     * @param memoryTight true when the heap is short enough to give tunnels back
+     * @return the ceiling to apply, always within {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int computeRotationReserveTarget(int current, int min, int max, double observed,
+                                            double buildSuccess, boolean cpuPressure,
+                                            boolean memoryTight) {
+        // Every tunnel the reserve adds is one this router builds, keeps alive and
+        // offers as transit, so a short heap gives the headroom back first.
+        if (memoryTight)
+            return Math.max(min, current - 1);
+        if (Double.isNaN(observed)) return current;
+        if (observed >= POOL_ROTATION_RESERVE_ZOMBIE_RAISE)
+            return cpuPressure ? current : Math.min(max, current + 1);
+        if (observed >= POOL_ROTATION_RESERVE_CLEAN) return current;
+        // Barely any dead slots and builds landing: the extra tunnels are not
+        // earning their cost. Weak builds alone cut nothing - the headroom is what
+        // a router with failing builds needs most.
+        if (buildsStrong(buildSuccess))
+            return Math.max(min, current - 1);
+        return current;
     }
 
     /**

@@ -190,22 +190,22 @@ public class TunnelPoolSendFailureLogRateTest {
      */
     @Test
     public void theFirstReportIsAlwaysAChange() {
-        assertTrue(TunnelPool.stressSpareStateChanged(-1, -1, 65, 32));
-        assertTrue(TunnelPool.stressSpareStateChanged(65, -1, 65, 32));
+        assertTrue(TunnelPool.stressSpareStateChanged(-1, -1, 65, 3));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, -1, 65, 3));
     }
 
     /**
      * <p>Drift inside the bands is not a state change. The build-success figure is a
-     * moving average and the soft-failure count climbs by one per failure, so on
-     * every visit both differ from the last row - and a live router printed a row for
-     * every one of them: 8,741 rows over 5.7 hours for a single pool.
+     * moving average, and a tunnel crossing the soft removal bar and back on
+     * consecutive sweeps moves the kept count by one, so on nearly every sweep both
+     * figures differ from the last row.
      */
     @Test
     public void driftInsideTheBandsIsNotAChange() {
-        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 66, 32));
-        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 65, 33));
-        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 68, 40));
-        assertFalse(TunnelPool.stressSpareStateChanged(65, 32, 61, 23));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 3, 66, 3));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 3, 65, 4));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 3, 65, 2));
+        assertFalse(TunnelPool.stressSpareStateChanged(65, 3, 68, 3));
     }
 
     /**
@@ -214,26 +214,27 @@ public class TunnelPoolSendFailureLogRateTest {
      */
     @Test
     public void aBandMoveIsAChangeInEitherDirection() {
-        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 70, 32));
-        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 60, 32));
-        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 65, 42));
-        assertTrue(TunnelPool.stressSpareStateChanged(65, 32, 65, 22));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 3, 70, 3));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 3, 60, 3));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 3, 65, 5));
+        assertTrue(TunnelPool.stressSpareStateChanged(65, 3, 65, 1));
     }
 
     /**
-     * <p>Over a sustained congestion event the row tracks the state, not the visit
-     * count: 21 minutes of soft failures every 11 seconds, with both figures drifting
-     * as they do live, yields a handful of rows where reporting any difference yields
-     * one per failure.
+     * <p>Over a sustained build-stress event the row tracks the state, not the sweep
+     * count: 21 minutes of sweeps, with both printed figures drifting as they do
+     * live, yields a handful of rows where reporting any difference yields one per
+     * sweep. The floor of that handful is the restate interval, so a quiet log
+     * cannot be read as the condition having ended.
      */
     @Test
-    public void aSustainedEventReportsTheStateNotEveryFailure() {
-        int visits = 21 * 60 * 1000 / 11_000 + 1;
+    public void aSustainedEventReportsTheStateNotEverySweep() {
+        int sweeps = 21 * 60 * 1000 / 15_000 + 1;
         int bandRule = countStressSpareRows(true);
         int exactRule = countStressSpareRows(false);
-        assertEquals(115, visits);
+        assertEquals(85, sweeps);
         assertTrue("expected a handful of rows from the band rule, got " + bandRule,
-                   bandRule <= 20);
+                   bandRule <= 12);
         assertTrue("the standing state must still be restated, got " + bandRule,
                    bandRule >= 4);
         assertTrue("the band rule must report less often than an exact-difference rule: " +
@@ -241,9 +242,9 @@ public class TunnelPoolSendFailureLogRateTest {
     }
 
     /**
-     * <p>Runs 21 minutes of soft failures, one every 11 seconds, with the two printed
+     * <p>Runs 21 minutes of ensure sweeps, one every 15 seconds, with the two printed
      * figures drifting as they do live - success wandering by a point or two, the
-     * failure count climbing by one - and returns how many rows the gate writes.
+     * kept-tunnel count jittering by one - and returns how many rows the gate writes.
      *
      * @param useBands true to treat only a band move as a state change, false to
      *                 treat any difference as one
@@ -251,22 +252,22 @@ public class TunnelPoolSendFailureLogRateTest {
      */
     private static int countStressSpareRows(boolean useBands) {
         int lastPct = 65;
-        int lastFailures = 8;
+        int lastKept = 2;
         long last = BASE;
         int rows = 0;
-        int visit = 0;
-        for (long t = BASE; t < BASE + 21L * 60 * 1000; t += 11_000L) {
-            visit++;
-            int pct = 65 + (visit % 3) - 1;
-            int failures = 8 + visit;
+        int sweep = 0;
+        for (long t = BASE; t < BASE + 21L * 60 * 1000; t += 15_000L) {
+            sweep++;
+            int pct = 65 + (sweep % 3) - 1;
+            int kept = 3 + (sweep % 2);
             boolean changed = useBands
-                ? TunnelPool.stressSpareStateChanged(lastPct, lastFailures, pct, failures)
-                : pct != lastPct || failures != lastFailures;
+                ? TunnelPool.stressSpareStateChanged(lastPct, lastKept, pct, kept)
+                : pct != lastPct || kept != lastKept;
             if (TunnelPool.shouldWarnStressSpare(changed, t, last)) {
                 rows++;
                 last = t;
                 lastPct = pct;
-                lastFailures = failures;
+                lastKept = kept;
             }
         }
         return rows;

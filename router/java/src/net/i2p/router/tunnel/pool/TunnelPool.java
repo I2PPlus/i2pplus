@@ -143,11 +143,12 @@ public class TunnelPool {
      * <p>Rate stat recording how many tunnels {@link #getUsableTunnelCount} dropped
      * for the same reason. Kept separate from {@link #ZOMBIE_STAT_HEALTHY} because
      * the two counts apply different filters, so their excluded figures are not
-     * derivable from one another.
+     * derivable from one another. Public because the Tuner's rotation-reserve
+     * parameter reads this stat as its signal.
      *
      * @since 0.9.71+
      */
-    static final String ZOMBIE_STAT_USABLE = "tunnel.poolZombieLocalHopUnusable";
+    public static final String ZOMBIE_STAT_USABLE = "tunnel.poolZombieLocalHopUnusable";
     /**
      * <p>Rate stat recording how many tunnels the health counts kept despite a local
      * transport session seen gone, because the loss is inside the reconnect grace of
@@ -320,10 +321,16 @@ public class TunnelPool {
      */
     private int _lastStressSpareSuccessPct = -1;
     /**
-     * <p>The soft-failure count the last "tunnel kept because builds are failing"
+     * <p>How many tunnels the last "tunnel kept because builds are failing"
      * warning reported, -1 before the first one.
+     * <p>The count of tunnels, not one tunnel's failure counter: the row is written
+     * once per sweep for the whole pool, so the state it prints is how many
+     * tunnels are being kept. Keying it on a single tunnel's counter made the
+     * state change on every visit, because the visits alternate between tunnels
+     * whose counters sit at different values - one pool wrote 11 rows in the same
+     * millisecond carrying 8, 9, 10, 13, 21, 22, 23, 24, 26 and 32.
      */
-    private int _lastStressSpareFailures = -1;
+    private int _lastStressSpareKept = -1;
     /** <p>Recent soft send failures per destination, so one dead peer cannot retire the pool. */
     private final SoftFailureAttribution _softAttribution = new SoftFailureAttribution();
     /** <p>When the last condemn warning was logged. */
@@ -634,6 +641,39 @@ public class TunnelPool {
      * @since 0.9.71+
      */
     static final int SPARE_HIGH_THRESHOLD = 6;
+    /**
+     * <p>Default ceiling on the rotation reserve.
+     * <p>A send whose path has stalled is moved to another outbound tunnel, and
+     * that move needs a second tunnel to move to - see
+     * {@code OutboundClientMessageOneShotJob.ROTATION_MIN_POOL_TUNNELS}. A pool
+     * held exactly at target has nowhere to go the moment one of its tunnels
+     * loses its session, which is the state a long-lived client stream cannot
+     * survive. The reserve is the headroom kept for that move, and it is scaled
+     * by how many of the pool's tunnels are failing, not only by whether builds
+     * time out.
+     *
+     * @since 0.9.72+
+     */
+    public static final int ROTATION_RESERVE_CEILING_DEFAULT = 2;
+    /**
+     * <p>Highest reserve ceiling the Tuner may ask for.
+     * <p>Three tunnels of headroom on a target of 3 doubles the pool's footprint
+     * and every one of them is a transit slot this router offers the network, so
+     * the ladder is bounded one step past the default rather than open-ended.
+     *
+     * @since 0.9.72+
+     */
+    public static final int ROTATION_RESERVE_CEILING_MAX = 3;
+    /**
+     * <p>Reserve ceiling in force, written by the Tuner and read by every pool.
+     * <p>Static because the Tuner tunes one router-wide value and applies it to
+     * every pool at once, the same way the pool failure threshold and backoff
+     * are applied; a per-pool ceiling would be a different parameter per pool
+     * with nothing measuring each one.
+     *
+     * @since 0.9.72+
+     */
+    private static volatile int _rotationReserveCeiling = ROTATION_RESERVE_CEILING_DEFAULT;
     /**
      * <p>A tunnel counts as in use when it has carried verified traffic within
      * this window.  Generous on purpose: streaming retransmit chains can
@@ -6519,26 +6559,15 @@ public class TunnelPool {
             // has no replacement coming. Say so: an operator looking at a short
             // pool needs to know the tunnels in it were not left there by
             // accident.
-            // Report the state, not the visit. This branch is entered on every soft
-            // failure while builds are stressed, so a row per visit is a row per
-            // failure: one pool wrote 111 byte-identical rows in 21 minutes, all of
-            // them "Build success: 65% * Soft failures: 32". Holding back an exact
-            // repeat is not enough either - the build-success figure is a moving
-            // average, so it differs from the last row almost every time, and the
-            // same pool wrote 8,741 rows over 5.7 hours. A row is written when the
-            // state moves materially, or often enough that a quiet log cannot be
-            // mistaken for the condition having ended.
-            int successPct = (int) Math.round(buildSuccess * 100);
-            boolean changed = stressSpareStateChanged(_lastStressSpareSuccessPct,
-                                                      _lastStressSpareFailures,
-                                                      successPct, failures);
-            if (_log.shouldWarn() && shouldWarnStressSpare(changed, now, _lastStressSpareWarnTime)) {
-                _lastStressSpareWarnTime = now;
-                _lastStressSpareSuccessPct = successPct;
-                _lastStressSpareFailures = failures;
-                _log.warn(toString() + " -> Kept a soft-failing tunnel in service"
-                          + " * Build success: " + successPct +
-                          "% * Soft failures: " + failures);
+            // The WARN is the pool's, not this tunnel's, and it is written once per
+            // ensure pass from logStressSpare() with the count of tunnels being
+            // kept. This branch is entered once per soft failure per tunnel, so a
+            // row here is a row per failure: one pool wrote 11 rows inside the same
+            // millisecond, differing only in the failure count of whichever tunnel
+            // was being visited. The per-tunnel detail stays at DEBUG.
+            if (_log.shouldDebug()) {
+                _log.debug(toString() + " -> Kept a soft-failing tunnel in service" +
+                           " * Soft failures: " + failures);
             }
         }
         // Data-phase failure is a liveness signal, but only the signals that
@@ -8473,6 +8502,22 @@ public class TunnelPool {
         private int failingCount;     // tunnels that have failed tests — likely to die soon
         /** <p>Live tunnels whose soft failures reach the ensure threshold. */
         private int softDegraded;     // live tunnels with soft failures >= SOFT_DEGRADED_FOR_ENSURE
+        /**
+         * <p>Live tunnels with no transport session to their local hop.
+         * <p>They still occupy a slot and still count as safe until the lost-session
+         * drop takes them out, but they cannot carry a rotated send, so they are
+         * not cover for the rotation reserve.
+         *
+         * @since 0.9.72+
+         */
+        private int lostSession;
+        /**
+         * <p>Live tunnels held past the ordinary soft removal bar because builds
+         * are failing, counted for one summary row per sweep.
+         *
+         * @since 0.9.72+
+         */
+        private int stressKept;
                         /** <p>Lazily created: stale UNTESTED tunnels kept for one last-chance test. */
         private List<PooledTunnelCreatorConfig> lastChanceTests;
                         /** <p>Lazily created: stranded UNTESTED tunnels whose first test was never scheduled. */
@@ -8480,17 +8525,22 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Safe tunnels that are not soft-degraded.  Soft-degraded tunnels are
-     * excluded from the healthy count used for deficit throttle collapse
-     * detection so a pool of test-passing but data-phase-failing tunnels
-     * uses the short cooldown instead of the 30s healthy gate.
+     * <p>Safe tunnels that can actually be used: not soft-degraded and with a
+     * transport session to their local hop.  Soft-degraded tunnels are excluded
+     * from the healthy count used for deficit throttle collapse detection so a
+     * pool of test-passing but data-phase-failing tunnels uses the short
+     * cooldown instead of the 30s healthy gate.  Lost-session tunnels are
+     * excluded for the same reason seen from the other side: a tunnel whose
+     * local hop is gone passes every test and carries nothing, and a pool that
+     * counts it as cover stops building the replacement a stalled send would
+     * rotate onto.
      *
      * @param stats sweep counters for one ensure pass
-     * @return healthy (non soft-degraded) safe-active tunnel count
-     * @since 0.9.71+
+     * @return healthy (non soft-degraded, session-live) safe-active tunnel count
+     * @since 0.9.71+, the lost-session exclusion added in 0.9.72+
      */
     private static int countHealthySafe(TunnelStats stats) {
-        return stats.safeActive - stats.softDegraded;
+        return stats.safeActive - stats.softDegraded - stats.lostSession;
     }
 
     /**
@@ -8525,6 +8575,60 @@ public class TunnelPool {
      */
     int getDifficultySpare() {
         return computeDifficultySpare(_consecutiveBuildTimeouts.get());
+    }
+
+    /**
+     * <p>How many tunnels above target this pool holds as rotation headroom.
+     * <p>The build-timeout signal alone is not enough for a long-lived client
+     * stream. A pool can be building cleanly and still be losing tunnels: the
+     * local hop of one of them drops its transport session, and the tunnel sits
+     * in the pool, passing its tests, carrying nothing, until the lost-session
+     * drop retires it. Measured on a live router, the pool behind an IRC client
+     * proxy ran at {@code Safe: 2 (2 healthy) * Expiring: 3 * Deficit: 1} against
+     * a target of 3 for most of a 70-minute window, so the outbound send that
+     * stalled had no second tunnel to move to, and the server's next keepalive
+     * arrived on a lease nobody could reach.
+     * <p>One tunnel of headroom per failing tunnel, up to the ceiling in force. The
+     * spare from sustained build timeouts is the floor of that, not an addition to
+     * it - both signals describe the same "keep headroom" need, and stacking them
+     * would double the pool every time both fire at once.
+     *
+     * @param difficultySpare spare demanded by sustained build timeouts, 0-2
+     * @param lostSessionTunnels live tunnels with no session to their local hop
+     * @param softDegradedTunnels live tunnels at or above the soft-degraded bar
+     * @param ceiling the reserve ceiling in force, from
+     *                {@link #getRotationReserveCeiling()}
+     * @return tunnels to hold above target, 0 to {@code ceiling}
+     * @since 0.9.72+
+     */
+    static int computeRotationReserve(int difficultySpare, int lostSessionTunnels,
+                                      int softDegradedTunnels, int ceiling) {
+        int need = Math.max(0, difficultySpare);
+        int failing = Math.max(0, lostSessionTunnels) + Math.max(0, softDegradedTunnels);
+        need = Math.max(need, Math.min(failing, Math.max(0, ceiling)));
+        return Math.min(Math.max(0, ceiling), need);
+    }
+
+    /**
+     * <p>Reserve ceiling the Tuner has in force for every pool.
+     * @return the ceiling in tunnels, at least 0
+     * @since 0.9.72+
+     */
+    public static int getRotationReserveCeiling() {
+        return _rotationReserveCeiling;
+    }
+
+    /**
+     * <p>Sets the reserve ceiling for every pool on this router.
+     * <p>Clamped to {@code [0, ROTATION_RESERVE_CEILING_MAX]}: a ceiling below 0
+     * would ask a pool to hold fewer tunnels than it is configured for, and one
+     * above the maximum is a footprint no measurement on this router supports.
+     *
+     * @param ceiling the ceiling in tunnels
+     * @since 0.9.72+
+     */
+    public static void setRotationReserveCeiling(int ceiling) {
+        _rotationReserveCeiling = Math.min(ROTATION_RESERVE_CEILING_MAX, Math.max(0, ceiling));
     }
 
     /**
@@ -8713,22 +8817,69 @@ public class TunnelPool {
     }
 
     /**
+     * <p>Write the pool's one "kept soft-failing tunnels in service" row for this
+     * sweep.
+     * <p>The condition is a standing one on a build-stressed router, and it belongs
+     * to the pool, not to a tunnel: the tunnels are held past the soft removal bar
+     * because no replacement is coming, and that is a property of how many tunnels
+     * the pool can build. Written per soft failure it became the loudest WARN on the
+     * router - one pool wrote 11 rows inside a millisecond and 8,741 over 5.7 hours,
+     * each naming whichever tunnel was being visited. One row per sweep, restated
+     * when the state moves or often enough that a quiet log cannot be read as the
+     * condition having ended.
+     *
+     * @param stats sweep counters for this pass
+     * @param now router time of this pass
+     * @since 0.9.72+
+     */
+    private void logStressSpare(TunnelStats stats, long now) {
+        if (stats.stressKept <= 0) {
+            return;
+        }
+        double buildSuccess = _context.profileOrganizer().getTunnelBuildSuccess();
+        if (!isBuildStressed(buildSuccess)) {
+            return;
+        }
+        int successPct = (int) Math.round(buildSuccess * 100);
+        boolean changed = stressSpareStateChanged(_lastStressSpareSuccessPct,
+                                                  _lastStressSpareKept,
+                                                  successPct, stats.stressKept);
+        if (!shouldWarnStressSpare(changed, now, _lastStressSpareWarnTime)) {
+            return;
+        }
+        _lastStressSpareWarnTime = now;
+        _lastStressSpareSuccessPct = successPct;
+        _lastStressSpareKept = stats.stressKept;
+        if (_log.shouldWarn()) {
+            _log.warn(toString() + " -> Kept soft-failing tunnels in service" +
+                      " * Tunnels: " + stats.stressKept +
+                      " * Build success: " + successPct + '%');
+        }
+    }
+
+    /**
      * <p>Effective build target: base target plus the dynamic emergency boost,
      * the Tuner's failure buffer, and a reserve.  The reserve is the larger
      * of the struggle reserve (pool below target or thin LeaseSet) and the
-     * difficulty spare (sustained build timeouts) — the two signals describe
-     * the same "keep headroom" need, so they never stack.
+     * failure-scaled rotation reserve - the two signals describe the same
+     * "keep headroom" need, so they never stack.
      *
      * @param target the base tunnel count from the pool's configuration
+     * @param stats sweep counters from this pass, for the failure evidence
      * @return how many tunnels the pool should try to hold: base target plus the
      *         emergency boost, the Tuner's failure buffer and a reserve
      */
-    private int computeEffectiveTarget(int target) {
+    private int computeEffectiveTarget(int target, TunnelStats stats) {
         int failureBuffer = Tuner.getBuildFailureBuffer();
         int effectiveTarget = Math.min(target + _consecutiveEmergencies + failureBuffer,
                                        target + MAX_EMERGENCY_BOOST + failureBuffer);
-        int reserve = isStruggling() ? STRUGGLE_RESERVE : 0;
-        return effectiveTarget + Math.max(reserve, getDifficultySpare());
+        int ceiling = getRotationReserveCeiling();
+        int reserve = computeRotationReserve(getDifficultySpare(), stats.lostSession,
+                                             stats.softDegraded, ceiling);
+        if (isStruggling()) {
+            reserve = Math.max(reserve, Math.min(STRUGGLE_RESERVE, ceiling));
+        }
+        return effectiveTarget + reserve;
     }
 
     /**
@@ -8794,6 +8945,19 @@ public class TunnelPool {
                 // Count FAILING/FAILED tunnels separately — they can't route traffic
                 // but their slots need replacement builds.
                 if (t.getTunnelFailed() || t.getTestStatus() == TunnelTestStatus.FAILING) {stats.failingCount++; continue;}
+                // A tunnel with no session to its local hop is a slot the network
+                // is still being told to use and that we cannot use for a rotated
+                // send. It stays in the pool until the lost-session drop retires it
+                // (45s when a published lease names it), but it is not healthy
+                // cover, so a pool of them builds its replacements now rather than
+                // after the drop.
+                if (t.getLocalHopMissingSince() > 0) {
+                    countLiveTunnel(t, stats, preBuildThreshold);
+                    if (t.getExpiration() > preBuildThreshold) {
+                        stats.lostSession++;
+                    }
+                    continue;
+                }
                 // Soft-degraded tunnels may still pass tests but fail data-phase
                 // sends; they occupy a safe slot until the soft removal bar
                 // rotates them out.  Track separately so healthy-safe excludes
@@ -8803,6 +8967,9 @@ public class TunnelPool {
                     countLiveTunnel(t, stats, preBuildThreshold);
                     if (t.getExpiration() > preBuildThreshold) {
                         stats.softDegraded++;
+                        if (t.getSoftFailures() > SOFT_REMOVAL_THRESHOLD) {
+                            stats.stressKept++;
+                        }
                     }
                     continue;
                 }
@@ -10060,7 +10227,6 @@ public class TunnelPool {
             pruneNonGoodTunnels();
             dropLostSessionTunnels();
             int target = getEffectiveTarget();
-            int effectiveTarget = computeEffectiveTarget(target);
             long now = _context.clock().now();
             // A lease nobody can arrive through is a reachability lie, and the
             // pool has already started its replacement - say so before the
@@ -10088,6 +10254,11 @@ public class TunnelPool {
             long preBuildThreshold = now + preBuildWindow;
 
             TunnelStats stats = sweepExpiredAndCountTunnels(now, preBuildThreshold);
+            // Sized after the sweep on purpose: the reserve is scaled by what this
+            // pass found - tunnels with no session to their local hop, tunnels
+            // failing data-phase sends - not by a counter left over from the last one.
+            int effectiveTarget = computeEffectiveTarget(target, stats);
+            logStressSpare(stats, now);
             logCleanupSummary(stats);
             // Queue last-chance tests and stranded-UNTESTED re-offers outside
             // the pool lock; both feed the batched first-test pump, which
@@ -10803,7 +10974,7 @@ public class TunnelPool {
     private static final long SEND_FAILURE_LOG_INTERVAL_MS = 10_000L;
 
     /**
-     * <p>How long an unchanged "kept a soft-failing tunnel in service" state goes
+     * <p>How long an unchanged "kept soft-failing tunnels in service" state goes
      * before it is restated, even though nothing about it has moved. The condition is
      * a standing one on a build-stressed router, and a log that stops mentioning it
      * cannot be told from one where it ended, so the state is repeated on this gap.
@@ -10841,35 +11012,37 @@ public class TunnelPool {
     private static final int STRESS_SPARE_SUCCESS_BAND_PCT = 5;
 
     /**
-     * <p>Soft-failure movement that counts as a state change for the kept-tunnel
-     * row. The count climbs by one per soft failure, so an exact-difference test
-     * reports on every failure; a pool under a sustained congestion event moves this
-     * figure tens of times a minute.
+     * <p>Change in the number of kept tunnels that counts as a state change for the
+     * kept-tunnel row. The figure is a count of tunnels, not a counter that climbs:
+     * one tunnel appearing or leaving the kept set is a real change, while the
+     * ±1 jitter of a tunnel crossing the bar and back on consecutive sweeps is not
+     * worth another WARN.
      *
      * @since 0.9.72+
      */
-    private static final int STRESS_SPARE_FAILURE_BAND = 10;
+    private static final int STRESS_SPARE_KEPT_BAND = 2;
 
     /**
      * <p>Whether the kept-tunnel state has moved enough to earn another row.
-     * <p>Both figures are counters that drift continuously while the condition holds,
-     * so "differs from the last row" is not a state change - it is the same state
-     * reprinted. Only a move across a band counts; the restate interval covers the
-     * case where the state stands still and the log must not go silent on it.
+     * <p>The build-success figure is a moving average that drifts continuously while
+     * the condition holds, so "differs from the last row" is not a state change - it
+     * is the same state reprinted. Only a move across a band counts; the restate
+     * interval covers the case where the state stands still and the log must not go
+     * silent on it.
      *
      * @param lastSuccessPct build-success percentage of the last row, -1 before the first
-     * @param lastFailures soft-failure count of the last row, -1 before the first
+     * @param lastKept number of kept tunnels of the last row, -1 before the first
      * @param successPct current build-success percentage, 0-100
-     * @param failures current soft-failure count
+     * @param kept number of tunnels currently kept past the soft removal bar
      * @return true if the values have moved enough to report again
      * @since 0.9.72+
      */
-    static boolean stressSpareStateChanged(int lastSuccessPct, int lastFailures,
-                                           int successPct, int failures) {
-        if (lastSuccessPct < 0 || lastFailures < 0)
+    static boolean stressSpareStateChanged(int lastSuccessPct, int lastKept,
+                                           int successPct, int kept) {
+        if (lastSuccessPct < 0 || lastKept < 0)
             return true;
         return Math.abs(successPct - lastSuccessPct) >= STRESS_SPARE_SUCCESS_BAND_PCT ||
-               Math.abs(failures - lastFailures) >= STRESS_SPARE_FAILURE_BAND;
+               Math.abs(kept - lastKept) >= STRESS_SPARE_KEPT_BAND;
     }
 
             /** <p>Silent in the first 3 minutes of uptime: peers are still being discovered. */
