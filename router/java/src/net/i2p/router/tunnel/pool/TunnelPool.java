@@ -316,7 +316,7 @@ public class TunnelPool {
     /**
      * <p>The build-success percentage the last "tunnel kept because builds are
      * failing" warning reported, -1 before the first one. Together with
-     * {@link #_lastStressSpareFailures} this is the state that row prints, so it is
+     * {@link #_lastStressSpareKept} this is the state that row prints, so it is
      * what decides whether the next one would say anything new.
      */
     private int _lastStressSpareSuccessPct = -1;
