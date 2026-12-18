@@ -380,8 +380,8 @@ CSS = """<style>
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
 blockquote{border-left:4px solid var(--hl);margin:8px 0;padding:2px 14px;color:#aab4c0}
-body{margin:0;font:15px/1.6 Open Sans,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
-code{background:var(--code);border:1px solid #343d4a;border-radius:3px;padding:1px 4px;font-size:13px;font-weight:500}
+body{margin:0;font:16px/1.6 Open Sans,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+code{background:var(--code);border:1px solid #343d4a;border-radius:3px;padding:1px 4px;font-size:14px;font-weight:600}
 color:var(--fg);background:var(--bg)}
 footer{margin-top:18px;font-size:12px;color:#7a8490}
 html{scrollbar-color:#6cb4e8 #0000}
@@ -391,7 +391,7 @@ hr{margin:30px 0 20px;border:0;border-bottom:1px solid #343d4a}
 img{max-width:100%}
 mark{background:#e4c981;color:#161b22;border-radius:2px;padding:0 2px}
 pre code{color:#3b3;background:none;border:none;padding:0}
-pre{background:var(--code);border:1px solid var(--hl);border-radius:6px;padding:10px 12px;overflow-x:auto;font-family:Fira Sans,ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre{background:var(--code);border:1px solid var(--hl);border-radius:6px;padding:10px 12px;overflow-x:auto;font-family:Fira Sans,ui-monospace,Menlo,Consolas,monospace;font-size:14px}
 table{border-collapse:collapse;margin:12px 0;width:100%}
 tbody tr:nth-child(even){background:#0002}
 tbody tr:nth-child(odd){background:#0004}
@@ -403,13 +403,14 @@ th{background:#2a3340}
 .crumbs{font-size:13px;color:#9aa4b0;margin-bottom:16px}
 .hide{display:none}
 .mod a{margin:0 2px;padding:1px 6px;white-space:nowrap;background:#55f1;border-radius:4px;font-size:90%;font-weight:600}
+.related a{font-weight:600}
 .related h3{margin:0 0 6px;font-size:14px}
 .related ul{margin:0;padding-left:18px}
 .related{background:#232c38;border:1px solid var(--hl);border-radius:6px;padding:10px 16px;margin-top:24px;font-size:14px}
 .sidebar{width:320px;min-width:320px;background:var(--navbg);color:var(--navfg);padding:14px 10px;overflow-y:auto;max-height:100vh;position:sticky;top:0;font-size:14px;border-right:4px solid #0004}
 .sidebar .ident:hover{color:#7cc0ff;text-decoration:none}
 .sidebar .ident{color:#fff;font-weight:700;font-size:20px;padding:0 0 12px}
-.sidebar a{color:var(--navfg);display:block;line-height:1.35;margin:1px 0}
+.sidebar a{color:var(--navfg);display:block;line-height:1.35;margin:1px 0;font-weight:600}
 .sidebar details{margin-left:2px}
 .sidebar form{padding:0 0 8px}
 .sidebar h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#7c8ea4;margin:12px 0 2px;padding-left:4px}
