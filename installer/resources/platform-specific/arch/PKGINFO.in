@@ -15,3 +15,11 @@ arch = @ARCH_ARCH@
 depend = java-runtime-headless
 depend = shadow
 depend = systemd
+# The one packaged file the operator edits: wrapper.config holds the memory limit
+# and the wrapper options. A backup entry is what keeps a hand edit through an
+# upgrade: pacman keeps the file as the operator left it, installs the new one
+# beside it as wrapper.config.pacnew, and on removal saves the edited one as
+# wrapper.config.pacsave rather than deleting it. pacman's own key is "backup" -
+# a "%config" key is an unknown key it warns about and ignores - and its entries
+# are paths from the filesystem root with no leading slash, as makepkg writes them.
+backup = @I2P_PREFIX_REL@/wrapper.config

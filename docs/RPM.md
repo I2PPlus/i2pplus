@@ -18,7 +18,7 @@ ant buildRpm             # stage the linux payload, rewire, build, and check
 
 `buildRpm` stages the payload through `preppkg-linux-only`, runs `rpmbuild -bb`
 against `installer/resources/platform-specific/rpm/i2p.spec.in`, and then runs the
-same 93 checks `buildDeb` runs, reading them out of the rpm header instead of a
+same checks `buildDeb` runs, reading them out of the rpm header instead of a
 deb archive:
 
 ```bash
@@ -27,17 +27,22 @@ tools/scripts/tests/checkservicepackage.sh dist/i2p-<version>.noarch.rpm
 
 The scriptlets are not files in an rpm, so the checker reads them back out of the
 header (`%{PREIN}`, `%{POSTIN}`, `%{PREUN}`, `%{POSTUN}`) before it parses and
-exercises them.
+exercises them. The runtime half - installing the rpm in a Fedora container, running
+the router there, removing it and updating an earlier version in place - is
+`tools/scripts/tests/pkginstall-test.sh rpm`, described in
+[DEBIAN.md](DEBIAN.md#build-and-check).
 
 ## What differs from the .deb
 
-|                           | Debian                            | RPM                                         |
-| ------------------------- | --------------------------------- | ------------------------------------------- |
-| unit path                 | `/lib/systemd/system/i2p.service` | `/usr/lib/systemd/system/i2p.service`       |
-| scriptlets                | four files in `DEBIAN/`           | one spec section each, stored in the header |
-| "already installed" probe | `/var/lib/dpkg/info/i2p.list`     | `rpm -q i2p`                                |
-| removing the state        | `dpkg --purge` removes it         | `rpm -e` keeps it; there is no purge        |
-| version                   | `2.14.1-17+`                      | `Version: 2.14.1`, `Release: 17_`           |
+|                           | Debian                               | RPM                                         |
+| ------------------------- | ------------------------------------ | ------------------------------------------- |
+| unit path                 | `/lib/systemd/system/i2p.service`    | `/usr/lib/systemd/system/i2p.service`       |
+| scriptlets                | four files in `DEBIAN/`              | one spec section each, stored in the header |
+| "already installed" probe | `/var/lib/dpkg/info/i2p.list`        | `rpm -q i2p`                                |
+| removing the state        | `dpkg --purge` removes it            | `rpm -e` keeps it; there is no purge        |
+| config file               | one conffile, dpkg prompts           | one `%config(noreplace)`, rpm never asks    |
+| wrapper the hook placed   | `postrm` removes it, remove or purge | `%postun` removes it on erase               |
+| version                   | `2.14.1-17+`                         | `Version: 2.14.1`, `Release: 17_`           |
 
 rpm's `Version` and `Release` are separate fields and neither may hold a `-`, so
 the tree's `full.version` splits at its first `-` and anything rpm will not accept
@@ -46,7 +51,24 @@ in either field becomes `_`.
 `%pre` runs for an install and an upgrade alike, so it asks rpm which one this is
 before refusing a host that already has an I2P service or install tree. `%preun`
 gets `0` on an erase and a higher number on an upgrade, so only an erase takes the
-unit away.
+unit away. `rpm -Uvh` of a newer version updates in place and leaves `/var/lib/i2p`
+alone; `rpm -ivh` would keep both versions owning one tree, which is not what the
+pages tell anyone to type.
+
+`wrapper.config` is the one packaged file the operator edits, so the spec marks it
+`%config(noreplace)`. rpm does not prompt: an upgrade that ships a different
+default keeps the edited file where it is and writes the new default beside it as
+`wrapper.config.rpmnew`, and erasing a package whose copy was edited saves it as
+`wrapper.config.rpmsave` rather than deleting it. Everything else in the install
+tree is replaced outright, which is the right treatment - the router's config, keys
+and identity are in `/var/lib/i2p`, not in the tree.
+
+The first upgrade to this release goes through without a word, whatever the local
+copy holds: the release before it declared no config file, so rpm has no recorded
+digest to compare against, keeps the file on disk, and writes the incoming copy
+beside it as `wrapper.config.rpmnew` only when that copy differs from the one it
+already shipped. The .deb asks a question at exactly this point - see
+[DEBIAN.md](DEBIAN.md#upgrading).
 
 rpm has no purge. Erasing keeps `/var/lib/i2p` and `/var/log/i2p` - the keys and
 the router identity belong to the operator - and the state directories are

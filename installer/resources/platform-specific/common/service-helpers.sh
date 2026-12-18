@@ -145,6 +145,26 @@ warn_no_wrapper() {
     echo "         the router starts without a supervisor" >&2
 }
 
+remove_placed_wrapper() {
+    # remove_placed_wrapper <install-root> - delete the launcher and the native
+    # library place_wrapper copied out of lib/wrapper/<arch>/ into the install
+    # root. The package owns the per-architecture copies under lib/wrapper/; the
+    # pick it made at install time belongs to no package, so a purge or an erase
+    # leaves a root-owned 580 KB binary and a shared library behind in a tree the
+    # package manager has just emptied, and dpkg warns that /usr/share/i2p/lib is
+    # not empty. Only the placed names are removed - the payload's own copies are
+    # the package manager's to remove.
+    #
+    # rpm and pacman take the payload off before the removal hook runs, so by the
+    # time this is called the pick is the last thing in lib/ and in the install
+    # root, and those two directories stay up behind it because the manager
+    # already tried and failed to remove them. rmdir takes them only when they
+    # are empty, so a tree the operator has left a file in is left alone.
+    root=$1
+    rm -f "$root"/i2psvc* "$root"/lib/libwrapper* 2>/dev/null || true
+    rmdir "$root/lib" "$root" 2>/dev/null || true
+}
+
 systemd_is_running() {
     # systemd_is_running - true only on a host systemd actually owns. A chroot, a
     # container or a build root has systemctl but no systemd, and there the

@@ -67,6 +67,7 @@ move_man_out "$BUILD_DIR/I2P" "$BUILD_DIR"
 
 pkg_step 3 "Creating ${PKG_NAME} files"
 install_service_launcher "$BUILD_DIR/I2P" || exit 1
+rewrite_wrapper_config "$BUILD_DIR/I2P/wrapper.config" || exit 1
 add_wrapper_config_dirs "$BUILD_DIR/I2P/wrapper.config"
 make_bin_shim "$BUILD_DIR/i2prouter-bin"
 if [ ! -f "$UNIX_RES/i2prouter.service" ]; then
@@ -81,8 +82,9 @@ make_service_unit "$UNIX_RES/i2prouter.service" "$BUILD_DIR/i2p.service"
 STAGE="$BUILD_DIR/root"
 mkdir -p "$STAGE/usr/share/i2p" "$STAGE/usr/bin" "$STAGE/usr/lib/systemd/system"
 cp -a "$BUILD_DIR/I2P/"* "$STAGE/usr/share/i2p/"
-ln -sf "$I2P_DATA" "$STAGE/usr/share/i2p/config"
-ln -sf "$I2P_LOGS" "$STAGE/usr/share/i2p/logs"
+# No config/ or logs/ pointer in the install tree - see build-deb.sh. The router
+# reads a logs/ entry there as a legacy install and keeps its state in the
+# read-only tree, where the service user cannot write it.
 cp "$BUILD_DIR/i2prouter-bin" "$STAGE/usr/bin/i2prouter"
 cp "$BUILD_DIR/i2p.service" "$STAGE/usr/lib/systemd/system/i2p.service"
 install_man_pages "$BUILD_DIR" "$STAGE"
@@ -134,7 +136,7 @@ fi
 RPM_FILE="$DISTDIR/$(basename "$built")"
 cp -f "$built" "$RPM_FILE"
 
-# Step 5: the artifact checks its own shape - the same 93 invariants the .deb is
+# Step 5: the artifact checks its own shape - the same invariants the .deb is
 # held to, read out of an rpm instead of a deb. A package that fails them is not
 # shipped.
 pkg_step 5 "Checking the package"

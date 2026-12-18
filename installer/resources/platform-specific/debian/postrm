@@ -1,8 +1,10 @@
 #!/bin/sh
-# postrm - reload systemd, and on purge take the data, the logs and the account
-# with the package. A remove keeps them: the keys and the router identity belong
-# to the operator, not to the package.
+# postrm - reload systemd, take the wrapper pick postinst made with the package,
+# and on purge take the data, the logs and the account too. A remove keeps the
+# data: the keys and the router identity belong to the operator, not to the
+# package.
 set -e
+I2P=@I2P_PREFIX@
 I2P_DATA=@I2P_DATA@
 I2P_LOGS=@I2P_LOGS@
 I2P_USER=@I2P_USER@
@@ -10,6 +12,9 @@ I2P_USER=@I2P_USER@
 # @INCLUDE service-helpers@
 
 reload_systemd
+# the wrapper pick postinst made is not a packaged file, so dpkg leaves it behind
+# on a remove as much as on a purge
+remove_placed_wrapper "$I2P"
 if [ "$1" = "purge" ]; then
     purge_state
 fi

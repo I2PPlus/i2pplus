@@ -78,4 +78,7 @@ post_remove() {
     # pacman has no --purge. Removing the package keeps /var/lib/i2p and
     # /var/log/i2p, because the keys and the router identity belong to the
     # operator; take them with "pacman -Rns i2p && rm -rf @I2P_DATA@ @I2P_LOGS@".
+    # The launcher and the native library post_install placed are not in the
+    # archive, so pacman has no record of them either.
+    remove_placed_wrapper "$I2P"
 }

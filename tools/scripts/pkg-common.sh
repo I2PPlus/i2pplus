@@ -319,6 +319,31 @@ normalize_payload_modes() {
     fi
 }
 
+normalize_state_parent_dirs() {
+    # normalize_state_parent_dirs <package-root> - keep every directory above the
+    # two state directories world-traversable.
+    #
+    # The state directories are created after the mode pass, and mkdir -p builds
+    # their parents under the build umask: on a 007 umask that leaves /var,
+    # /var/lib and /var/log recorded 0770 in the archive. pacman applies recorded
+    # modes to the host, so an Arch install set the machine's /var to 0770
+    # root:root - and the service user, not in group root, could no longer walk
+    # to its own data directory. i2prouter then failed with "Cannot create
+    # /var/lib/i2p/run" on a package that had installed cleanly.
+    #
+    # Only the two state directories themselves are private (0700 and 0750);
+    # everything above them is a system directory the package does not own.
+    local root=$1 dir
+    for dir in "$I2P_DATA" "$I2P_LOGS"; do
+        while [ "$dir" != "/" ]; do
+            dir=$(dirname "$dir")
+            if [ -d "$root$dir" ]; then
+                chmod 755 "$root$dir"
+            fi
+        done
+    done
+}
+
 add_wrapper_config_dirs() {
     # add_wrapper_config_dirs <wrapper.config> - the router resolves i2p.dir.base
     # to the JVM's working directory and i2p.dir.config to the base when neither
@@ -337,6 +362,55 @@ add_wrapper_config_dirs() {
     last=${last:-0}
     printf 'wrapper.java.additional.%d=-Di2p.dir.base=%s\n' "$((last + 1))" "$I2P_PREFIX" >>"$file"
     printf 'wrapper.java.additional.%d=-Di2p.dir.config=%s\n' "$((last + 2))" "$I2P_DATA" >>"$file"
+}
+
+rewrite_wrapper_config() {
+    # rewrite_wrapper_config <wrapper.config> - name the install directory in the
+    # wrapper's own configuration, not only in the JVM properties.
+    #
+    # The wrapper.config in the payload is the IzPack template: it spells the
+    # install directory as $INSTALL_PATH, and the IzPack installer substitutes
+    # that as it lays the files down. The wrapper does not expand it - it reads
+    # the value as a path relative to itself - so a package that ships the
+    # template as-is resolves wrapper.java.library.path to
+    # /usr/share/i2p/$INSTALL_PATH/lib, never finds libwrapper.so, kills the JVM
+    # at bootstrap and leaves the router unable to answer on the console port.
+    # A Devuan container install of the .deb failed exactly that way: dpkg
+    # reported success, the unit was enabled, and 127.0.0.1:7657 never answered.
+    #
+    # The log file goes to the log directory rather than to $INSTALL_PATH/logs:
+    # the install tree is root-owned and the router runs as i2psvc, so it cannot
+    # write there.
+    local file=$1
+    if [ ! -f "$file" ]; then
+        echo "Error: $file is missing - the wrapper configuration is gone." >&2
+        return 1
+    fi
+    sed -e 's|^\(wrapper\.logfile=\)[$]INSTALL_PATH/logs/|\1'"$I2P_LOGS"'/|' \
+        -e 's|[$]INSTALL_PATH|'"$I2P_PREFIX"'|g' "$file" >"$file.pkg" &&
+        mv "$file.pkg" "$file"
+    if grep -q '[$]INSTALL_PATH' "$file"; then
+        echo "Error: $file still holds an unsubstituted \$INSTALL_PATH." >&2
+        return 1
+    fi
+    # prune_payload takes the wrapper natives for the hosts these packages are
+    # not for, and the template still names them: a library.path entry the
+    # payload does not carry is a directory the wrapper searches and never finds.
+    # Drop those and renumber what is left in the same pass - the wrapper reads
+    # the numbered keys as a contiguous sequence and stops at the first gap.
+    payload=$(dirname "$file")
+    awk -v payload="$payload" -v prefix="$I2P_PREFIX" '
+        /^wrapper\.java\.library\.path\./ {
+            val = substr($0, index($0, "=") + 1)
+            rel = val
+            sub("^" prefix, "", rel)
+            if (system("test -d \"" payload rel "\"") != 0) next
+            n++
+            print "wrapper.java.library.path." n "=" val
+            next
+        }
+        { print }
+    ' "$file" >"$file.pkg" && mv "$file.pkg" "$file"
 }
 
 make_service_unit() {

@@ -118,6 +118,7 @@ pkg_step 3 "Creating ${PKG_NAME} files"
 # The Debian-specific launcher, in place of the generic one prune_payload removed.
 install_service_launcher "$BUILD_DIR/I2P" || exit 1
 
+rewrite_wrapper_config "$BUILD_DIR/I2P/wrapper.config" || exit 1
 add_wrapper_config_dirs "$BUILD_DIR/I2P/wrapper.config"
 
 # Patch code for bundled libs (remove system Tomcat dependencies).
@@ -162,10 +163,13 @@ mkdir -p "$TMP_DEB/lib/systemd/system"
 # Copy I2P files
 cp -a "$BUILD_DIR/I2P/"* "$TMP_DEB/usr/share/i2p/"
 
-# The install tree's own pointers to the two writable directories, so a user
-# browsing the install finds the data and the logs beside the program.
-ln -sf "$I2P_DATA" "$TMP_DEB/usr/share/i2p/config"
-ln -sf "$I2P_LOGS" "$TMP_DEB/usr/share/i2p/logs"
+# Nothing in the install tree points into the two writable directories. The
+# install tree is the read-only tree Debian policy puts under /usr/share, and a
+# logs/ entry in it is also the marker the router's own startup reads to decide
+# the install is a pre-0.9 install that keeps its data beside the program: on
+# that path it writes router.config, the keys, the cache and the logs into
+# /usr/share/i2p, where the service user cannot write them. The two writable
+# directories are named to the router by wrapper.config instead.
 
 # The PATH entry, and the unit.
 cp "$BUILD_DIR/i2prouter-bin" "$TMP_DEB/usr/bin/i2prouter"
@@ -180,6 +184,7 @@ normalize_payload_modes "$TMP_DEB"
 # scripts do the chown, since the user is created at install time.
 chmod 700 "$TMP_DEB/var/lib/i2p"
 chmod 750 "$TMP_DEB/var/log/i2p"
+normalize_state_parent_dirs "$TMP_DEB"
 
 # ---------------------------------------------------------------------------
 # The control file and the four maintainer scripts.
@@ -211,6 +216,15 @@ for res in control.in preinst postinst prerm postrm; do
         chmod 755 "$dest"
     fi
 done
+
+# The one packaged file the operator edits: wrapper.config holds the memory limit
+# and the wrapper options. Declaring it a conffile is what carries a hand edit
+# through an upgrade - dpkg keeps the edited file on disk, writes the packaged one
+# beside it, and takes the edited file away only on --purge. The path is built from
+# the layout constants rather than a resource file, so it cannot drift from where
+# the payload actually puts the file.
+printf '%s\n' "$I2P_PREFIX/wrapper.config" >"$TMP_DEB/DEBIAN/conffiles"
+chmod 644 "$TMP_DEB/DEBIAN/conffiles"
 
 # Build package
 DEB_FILE="$BASEDIR/$DISTDIR/i2p_${VERSION}_all.deb"

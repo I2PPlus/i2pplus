@@ -26,16 +26,25 @@ tools/scripts/tests/checkservicepackage.sh dist/i2p_<version>_all.deb
 ```
 
 It unpacks the package, checks the control file, the unit, the modes, the
-ownership, and the payload contents, and it extracts the helper functions the
-maintainer scripts keep between marker comments so the wrapper pick and the
-existing-install check are exercised against a fake root. The same 93 checks run
-against the `.rpm` and the Arch package, read out of each format's own metadata.
+ownership, the payload contents and the paths the wrapper resolves for itself, and
+it extracts the helper functions the maintainer scripts keep between marker
+comments so the wrapper pick and the existing-install check are exercised against a
+fake root. The same checks run against the `.rpm` and the Arch package, read
+out of each format's own metadata.
+
+What only a package manager can prove is not in that checker.
+`tools/scripts/tests/pkginstall-test.sh` installs each built artifact in a
+container of its own distribution - Debian for the deb, Fedora for the rpm, Arch for
+the Arch package - and runs the router there: the console answering on
+`127.0.0.1:7657`, the removal leaving no launcher and no empty directory, the state
+surviving, and an earlier version updating in place with the operator's
+`wrapper.config` edit intact.
 
 ## The same service in three formats
 
 `ant buildRpm` and `ant buildArch` build the same install for Fedora/RHEL/openSUSE
 and for Arch - see [RPM.md](RPM.md) and [ARCH.md](ARCH.md). All three start from
-one staged payload and all three do the same eight things to it, so the eight live
+one staged payload and all three shape it the same way, so that shaping lives
 in `tools/scripts/pkg-common.sh` and the layout, the launcher, the systemd unit and
 the mode rules are stated once. The install-time work - the existing-install check,
 the service account, the state directories, the wrapper pick, the enable and start -
@@ -60,27 +69,47 @@ before the payload is on disk and the scriptlet cannot source a file out of it.
 `@I2P_LOGS@`, `@I2P_USER@`, `@VERSION@` and `@PACKAGER@` placeholders in each of
 those files, with `substitute_pkg_paths` in `tools/scripts/pkg-common.sh`. The four
 paths are stated once in that file, and every generated file resolves its own from
-them, so changing the layout is a one-line change.
+them, so changing the layout is a one-line change. It also writes
+`DEBIAN/conffiles`, the one-line list of packaged files dpkg is to treat as
+configuration - see [Upgrading](#upgrading).
 
 ## File layout
 
 | Path                               | What it is                                                        |
 | ---------------------------------- | ----------------------------------------------------------------- |
 | `/usr/share/i2p`                   | the install tree: jars, webapps, `wrapper.config`, geoip, eepsite |
-| `/usr/share/i2p/config`            | symlink to `/var/lib/i2p`                                         |
-| `/usr/share/i2p/logs`              | symlink to `/var/log/i2p`                                         |
 | `/usr/share/i2p/i2psvc`            | the wrapper launcher, copied here at install time                 |
 | `/usr/share/i2p/lib/libwrapper.so` | the wrapper's native library, copied here at install time         |
 | `/usr/bin/i2prouter`               | `exec /usr/share/i2p/i2prouter "$@"`                              |
 | `/lib/systemd/system/i2p.service`  | `Type=forking`, `User=i2psvc`, `PIDFile=/var/lib/i2p/run/i2p.pid` |
 | `/var/lib/i2p`                     | the config dir: keys, `router.config`, tunnels, `run/`            |
+| `/var/lib/i2p/logs`                | symlink to `/var/log/i2p`, made by the install hook               |
 | `/var/log/i2p`                     | the router's `log-router-*.txt` and `wrapper.log`                 |
 
-The install tree is read-only in practice: `wrapper.config` passes
-`-Di2p.dir.base=/usr/share/i2p` and `-Di2p.dir.config=/var/lib/i2p`, because
-`I2PAppContext` otherwise resolves the base to the JVM's working directory and the
-config to the base, and a router started from `/usr/share/i2p` would try to write
-its keys and logs into the install tree.
+The install tree is read-only in practice and holds no pointer into the two
+writable directories. `wrapper.config` passes `-Di2p.dir.base=/usr/share/i2p` and
+`-Di2p.dir.config=/var/lib/i2p`, because `I2PAppContext` otherwise resolves the
+base to the JVM's working directory and the config to the base. A `logs` entry in
+the install tree answers that question for the router itself as well:
+`WorkingDir` reads one as the mark of a pre-0.9 install that keeps its data
+beside the program, and on that path the router writes `router.config`, its keys,
+its identity and its cache into `/usr/share/i2p`, where the service user cannot
+write them. It comes up, answers on the console port, and builds a fresh router
+identity on every start.
+
+The wrapper reads paths of its own out of that file, so the packager rewrites them
+as well. The `wrapper.config` in the payload is the IzPack template: it spells the
+install directory as `$INSTALL_PATH`, which the IzPack installer substitutes and
+the wrapper never does - it reads the value as a path relative to itself, so the
+library path resolves to `/usr/share/i2p/$INSTALL_PATH/lib`, `libwrapper.so` is
+never found, and the JVM dies at bootstrap on a package that installed cleanly and
+answers on no port.
+
+All three packagers substitute `/usr/share/i2p` into `wrapper.java.classpath`,
+`wrapper.java.library.path` and `wrapper.logfile`, and send the log to
+`/var/log/i2p`, where the service user can write it. The library paths naming the
+wrapper natives the payload does not carry are dropped, and what is left is
+renumbered: the wrapper reads its numbered keys as one sequence and stops at a gap.
 
 ## Service account and permissions
 
@@ -94,6 +123,11 @@ Everything in the install tree is normalized to `755` directories and `644` file
 world-readable, because the service user is not in group `root`. The launchers
 `eepget`, `eephead`, `graceful_update`, `hostping`, `i2ping` and `i2prouter` stay
 `755`.
+
+The two state directories are created after that pass, so every directory above
+them is set `755` as well: the archive records the modes it carries and pacman
+applies them to the host, so a `007` build umask would record the machine's `/var`
+as `0770 root:root` and leave the service user no walk to its own data directory.
 
 ## The launcher
 
@@ -119,7 +153,17 @@ amd64, `linux64-armv8` for arm64) and copies `i2psvc*` to the install root and
 `libwrapper*` to `lib/`, the two places the wrapper looks. This is the same pick
 `postinstall.sh` makes for the tarball and the IzPack installer. A host with no
 matching build gets a warning and an unsupervised start rather than a failed
-install.
+install. The two copies the hook makes are not in the payload, so the removal hook
+takes them with it: `postrm` on `remove` and on `purge`, `%postun` when the rpm is
+erased, and `post_remove` for pacman. Without that, a removal leaves a root-owned
+580 KB launcher and a shared library in an install tree the package manager has
+just emptied. All three take the payload off before the removal hook runs, so the
+pick is also the last thing holding `lib/` and the install root up: dpkg removes
+those directories after the hook, rpm and pacman have tried and left them, so the
+hook takes them once they are empty - and a tree the operator has left a file in
+stays. For the .deb that is the ordinary case rather than the exception, because
+`dpkg -r` leaves the `wrapper.config` conffile behind and `dpkg --purge` is what
+empties the tree.
 
 ## What the payload leaves out
 
@@ -146,6 +190,55 @@ over a foreign install deliberately:
 I2P_ALLOW_EXISTING=1 dpkg -i dist/i2p_<version>_all.deb
 ```
 
+## Upgrading
+
+`dpkg -i` of a newer version updates in place: `prerm` runs with `upgrade`, the new
+files go in over the old, and `postinst` re-places the wrapper pick and brings the
+service back up. Nothing in `/var/lib/i2p` is touched - `router.config`, the keys,
+the router identity, the address book and the tunnel definitions all live there,
+and only `--purge` takes them.
+
+`wrapper.config` is the one packaged file the operator edits, so the package
+declares it a conffile and dpkg treats it the way it treats any conffile. An
+upgrade that ships the same bytes leaves a local edit where it is and says
+nothing. An upgrade that ships a different default replaces an untouched copy
+silently, printing `Installing new version of config file`, and asks when the
+copy on disk was edited as well:
+
+```
+Configuration file '/usr/share/i2p/wrapper.config'
+ ==> File on system created by you or by a script.
+ ==> File also in package provided by package maintainer.
+   What would you like to do about it ?  Your options are:
+    Y or I  : install the package maintainer's version
+    N or O  : keep your currently-installed version
+      D     : show the differences between the versions
+      Z     : start a shell to examine the situation
+ The default action is to keep your current version.
+*** wrapper.config (Y/I/N/O/D/Z) [default=N] ?
+```
+
+`N`, the default, keeps the edited file and leaves the packaged copy beside it;
+`Y` installs the packaged copy and saves the edited one as
+`wrapper.config.dpkg-old`. `DEBIAN_FRONTEND=noninteractive` does not silence the
+question: with no terminal to ask on, dpkg stops at it with `end of file on stdin
+at conffile prompt` and leaves the package unpacked but unconfigured - `dpkg -l
+i2p` reads `iU`, and the router is not running until the configure finishes. A
+scripted upgrade says what to answer instead:
+
+```bash
+dpkg -i --force-confdef dist/i2p_<version>_all.deb   # the default: keep the local file
+dpkg -i --force-confold dist/i2p_<version>_all.deb   # keep the local file
+dpkg -i --force-confnew dist/i2p_<version>_all.deb   # take the packaged one
+```
+
+The first upgrade to this release asks that question only of a host that has
+edited the file. The release before it declared no conffile, so dpkg has no
+older digest to compare against and decides from the file on disk alone: an
+untouched copy configures cleanly, an edited one is "created by you or by a
+script" and is asked about. The rpm and the Arch package ask nothing at that
+point - see [RPM.md](RPM.md) and [ARCH.md](ARCH.md).
+
 ## After installing
 
 ```bash
@@ -158,4 +251,6 @@ i2prouter status
 The router console is at `http://127.0.0.1:7657/`. `prerm` stops and disables the
 service before the files go away; `postrm` reloads systemd, and on `purge` removes
 `/var/lib/i2p`, `/var/log/i2p` and the account. A plain `remove` keeps them - the
-keys and the router identity belong to the operator, not to the package.
+keys and the router identity belong to the operator, not to the package. The same
+rule covers `wrapper.config`: `dpkg -r` leaves it in `/usr/share/i2p` because it is
+a conffile, and `dpkg --purge` is what takes it.

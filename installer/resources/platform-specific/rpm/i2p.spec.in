@@ -139,6 +139,7 @@ stop_service
 
 %postun
 set -e
+I2P=@I2P_PREFIX@
 I2P_DATA=@I2P_DATA@
 I2P_LOGS=@I2P_LOGS@
 I2P_USER=@I2P_USER@
@@ -149,9 +150,19 @@ reload_systemd
 # rpm has no purge. Erasing keeps /var/lib/i2p and /var/log/i2p, because the keys
 # and the router identity belong to the operator; take them with
 # "rpm -e i2p && rm -rf @I2P_DATA@ @I2P_LOGS@".
+if [ "$1" = "0" ]; then
+    # the launcher and the native library %post placed are not in %files, so rpm
+    # has no record of them and leaves them in an emptied /usr/share/i2p
+    remove_placed_wrapper "$I2P"
+fi
 
 %files
 %defattr(-,root,root,-)
+# The one packaged file the operator edits: wrapper.config holds the memory limit
+# and the wrapper options. (noreplace) keeps the edited file on upgrade and writes
+# the incoming copy beside it as wrapper.config.rpmnew; an erase of a modified
+# one saves it as wrapper.config.rpmsave rather than deleting it.
+%config(noreplace) @I2P_PREFIX@/wrapper.config
 @I2P_PREFIX@
 /usr/bin/i2prouter
 /usr/lib/systemd/system/i2p.service
