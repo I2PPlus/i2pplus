@@ -412,9 +412,13 @@ class TunnelRenderer {
                     sb.setLength(0);
                 }
                 int rowsSinceFlush = 0;
-                long processed = 0;
-                RateStat rs = _context.statManager().getRate("tunnel.participatingMessageCount");
-                if (rs != null) {processed = (long)rs.getRate(RateConstants.TEN_MINUTES).getLifetimeTotalValue();}
+                // Measured transit bytes. The figure used to be the lifetime transit
+                // message count times a nominal 1 KB, which charged a 63-byte build
+                // reply the same as a full 1 KB payload. The two byte stats are
+                // coalesced once a minute, so this trails the live tunnels by up to
+                // one interval - less wrong than a size that was never measured.
+                long lifetimeBytes = lifetimeBytes("tunnel.participatingBytesIn") +
+                                     lifetimeBytes("tunnel.participatingBytesOut");
                 int inactive = 0;
                 displayed = 0;
                 if (bySpeed) {DataHelper.sort(participating, new TunnelComparatorBySpeed());}
@@ -434,8 +438,6 @@ class TunnelRenderer {
                     }
                     Hash to = cfg.getSendTo();
                     Hash from = cfg.getReceiveFrom();
-                    // everything that isn't 'recent' is already in the tunnel.participatingMessageCount stat
-                    processed += cfg.getRecentMessagesCount();
                     if (++displayed > DISPLAY_LIMIT) {continue;}
                     if (doRows) {
                         sb.append("<tr>");
@@ -458,7 +460,12 @@ class TunnelRenderer {
                         }
                         sb.append("</td>");
 
-                        double sizeInKB = count * 1024.0 / 1000.0;
+                        // The row's size is the nominal estimate, not a measurement: a
+                        // message priced at the 1 KB block the limiter assumes. A count
+                        // of those blocks is already a count of KB, so no further
+                        // division is due - the /1000 here printed a decimal KB beside a
+                        // binary one.
+                        double sizeInKB = count;
                         double sizeInMB = sizeInKB / 1024.0;
                         sb.append("<td class=data data-sort=")
                           .append(count).append("><span class=right>");
@@ -519,7 +526,7 @@ class TunnelRenderer {
                     }
                     sb.append("</td></tr>\n<tr class=bwUsage><td colspan=8>")
                       .append("<b>").append(_t("Lifetime bandwidth usage")).append(":</b>&nbsp;")
-                      .append(DataHelper.formatSize2(processed*1024, true).replace("i", "")).append("B")
+                      .append(DataHelper.formatSize2(lifetimeBytes, true).replace("i", "")).append("B")
                       .append("</td></tr></tfoot>\n");
                 }
                 if (doChrome) {sb.append("</table>\n</div>\n");}
@@ -1116,15 +1123,15 @@ class TunnelRenderer {
            .append("</h3>\n<table id=tunnel_defs>\n<tbody><tr><td>&nbsp;</td><td><span class=tunnel_cap><b>L</b></span></td><td>")
            .append(_t("{0} shared bandwidth", range(Router.MIN_BW_L, Router.MIN_BW_M)))
            .append("</td><td><span class=tunnel_cap><b>M</b></span></td><td>")
-           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_M, Router.MIN_BW_N)))
+           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_M + 1, Router.MIN_BW_N)))
            .append("</td><td>&nbsp;</td></tr>\n<tr><td>&nbsp;</td><td><span class=tunnel_cap><b>N</b></span></td><td>")
-           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_N, Router.MIN_BW_O)))
+           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_N + 1, Router.MIN_BW_O)))
            .append("</td><td><span class=tunnel_cap><b>O</b></span></td><td>")
-           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_O, Router.MIN_BW_P)))
+           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_O + 1, Router.MIN_BW_P)))
            .append("</td><td>&nbsp;</td></tr>\n<tr><td>&nbsp;</td><td><span class=tunnel_cap><b>P</b></span></td><td>")
-           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_P, Router.MIN_BW_X)))
+           .append(_t("{0} shared bandwidth", range(Router.MIN_BW_P + 1, Router.MIN_BW_X)))
            .append("</td><td><span class=tunnel_cap><b>X</b></span></td><td>")
-           .append(_t("Over {0} shared bandwidth", Math.round(Router.MIN_BW_X * 1.024f) + "KB/s"))
+           .append(_t("Over {0} shared bandwidth", Router.MIN_BW_X + "KB/s"))
            .append("</td><td></td></tr></tbody>\n</table>\n</div>\n");
         out.append(buf);
         out.flush();
@@ -1132,18 +1139,23 @@ class TunnelRenderer {
     }
 
     /**
-     * <p>Format one tunnel capacity band for display. The bounds are given in
-     * binary (1024) kilobytes per second, as the Router.MIN_BW_* constants are,
-     * and are rescaled to decimal KB/s. The upper bound is printed one short of
-     * its exact value so adjacent bands do not overlap on the page.
+     * <p>Format one tunnel capacity band for display. The bounds are the
+     * {@code Router.MIN_BW_*} constants, in the same 1024-byte blocks per second the
+     * bandwidth configuration is written in, so they are printed as they are: the
+     * number on the page is the number the operator types into the config field, and
+     * rescaling them to decimal KB/s made a router configured for 64 read as 66.
+     * <p>
+     * Both bounds are inclusive, matching the class thresholds, which are
+     * {@code bwLim <= MIN_BW_*}: a router at exactly the upper bound is in this band,
+     * and the next band starts one above it.
      *
-     * @param f start of the band in binary KB/s, inclusive
-     * @param t end of the band in binary KB/s, exclusive
+     * @param f start of the band in KB/s of 1024-byte blocks, inclusive
+     * @param t end of the band in KB/s, inclusive
      * @return the band as a "first - last KB/s" string
      * @since 0.9.33
      */
     static String range(int f, int t) {
-        return Math.round(f * 1.024f) + " - " + (Math.round(t * 1.024f) - 1) + " KB/s";
+        return f + " - " + t + " KB/s";
     }
 
     /** <p>Sorts tunnels by hop configuration. */
@@ -1303,8 +1315,10 @@ class TunnelRenderer {
             tunnels.addAll(otunnels);
         }
 
-        long processedIn = (in != null ? in.getLifetimeProcessed() : 0);
-        long processedOut = (outPool != null ? outPool.getLifetimeProcessed() : 0);
+        // Measured bytes over every tunnel the pool has used, not the message
+        // count times a nominal 1 KB.
+        long bytesIn = (in != null ? in.getLifetimeBytesIn() : 0);
+        long bytesOut = (outPool != null ? outPool.getLifetimeBytesOut() : 0);
 
         int live = 0;
         int maxLength = 1;
@@ -1334,9 +1348,7 @@ class TunnelRenderer {
             long timeLeft = info.getExpiration()-now;
             if (timeLeft <= 0) {continue;} // don't display tunnels in their grace period
             live++;
-            int count = renderTunnelRow(buf, info, timeLeft, maxLength, tib, tob, localHopTip, localLabel, tunnelIdTip);
-            if (info.isInbound()) {processedIn += count;}
-            else {processedOut += count;}
+            renderTunnelRow(buf, info, timeLeft, maxLength, tib, tob, localHopTip, localLabel, tunnelIdTip);
             if (stream && ++rowsSinceFlush >= STREAM_BATCH) {
                 flushBuf(out, buf);
                 rowsSinceFlush = 0;
@@ -1350,9 +1362,9 @@ class TunnelRenderer {
               buf.append("</tbody>\n<tfoot class=statusnotes>")
                  .append("<tr class=bwUsage><td colspan=").append(colCount)
                  .append(" class=center><b>").append(_t("Lifetime bandwidth usage")).append(":&nbsp;&nbsp;")
-                 .append(DataHelper.formatSize2(processedIn*1024, true).replace("i", ""))
+                 .append(DataHelper.formatSize2(bytesIn, true).replace("i", ""))
                  .append("B ").append(_t("in")).append(", ")
-                 .append(DataHelper.formatSize2(processedOut*1024, true).replace("i", ""))
+                 .append(DataHelper.formatSize2(bytesOut, true).replace("i", ""))
                  .append("B ").append(_t("out")).append("</b></td></tr></tfoot>\n");
               buf.append("</table>\n");
           }
@@ -1405,6 +1417,22 @@ class TunnelRenderer {
 
 
     /**
+     * <p>The lifetime total a byte-valued stat has collected since the router
+     * started, for a bandwidth footer.
+     *
+     * @param name the stat name
+     * @return the lifetime bytes, 0 when nothing has registered that name
+     */
+    private long lifetimeBytes(String name) {
+        RateStat stat = _context.statManager().getRate(name);
+        if (stat == null) {
+            return 0;
+        }
+        Rate rate = stat.getRate(RateConstants.TEN_MINUTES);
+        return rate != null ? (long) rate.getLifetimeTotalValue() : 0;
+    }
+
+    /**
      * <p>Append one tunnel row: direction badge, test status, expiry bar,
      * latency, data transferred, and the peer cells.
      * <p>Terminates the row only - the caller closes {@code </tbody>} once,
@@ -1419,10 +1447,9 @@ class TunnelRenderer {
      * @param localHopTip pre-translated tooltip for the local hop badge
      * @param localLabel pre-translated label for the local hop badge
      * @param tunnelIdTip pre-translated tooltip for the hop's tunnel id
-     * @return the processed message count, for the bandwidth footer
      * @since 0.9.70+
      */
-    private int renderTunnelRow(StringBuilder buf, TunnelInfo info, long timeLeft, int maxLength,
+    private void renderTunnelRow(StringBuilder buf, TunnelInfo info, long timeLeft, int maxLength,
                                 String tib, String tob, String localHopTip, String localLabel, String tunnelIdTip) {
         TunnelTestStatus testStatus = info.getTestStatus();
         boolean isInbound = info.isInbound();
@@ -1462,23 +1489,20 @@ class TunnelRenderer {
         }
         buf.append("</td>");
 
-        int count = info.getProcessedMessagesCount() * 1024 / 1000;
-        double sizeInKB = count * 1024.0 / 1000.0;
-        double sizeInMB = sizeInKB / 1024.0;
-        buf.append("<td class=data data-sort=").append(count).append(">");
-        if (count > 0) {
-            buf.append("<span class=right>");
-            if (sizeInKB >= 1024) {fmt(buf, sizeInMB);} else {fmt0(buf, sizeInKB);}
-            buf.append("</span><span class=left>&#8239;")
-               .append(sizeInKB >= 1024 ? "MB" : "KB")
-               .append("</span>");
+        // Measured bytes, not a message count dressed up as bytes. The cell used to
+        // be getProcessedMessagesCount() * 1024 / 1000, then multiplied by 1024/1000
+        // again for display, so it reported a number that was neither messages nor
+        // bytes, and it charged every tunnel as if each message were exactly 1 KB.
+        long bytes = info.getVerifiedBytesTransferred();
+        buf.append("<td class=data data-sort=").append(bytes).append(">");
+        if (bytes > 0) {
+            buf.append(DataHelper.formatSize2(bytes, true)).append('B');
         }
         buf.append("</td>");
         int length = info.getLength();
         boolean isAdvanced = _context.getBooleanProperty(HelperBase.PROP_ADVANCED);
           appendPeerCells(buf, info, length, maxLength, isAdvanced, localHopTip, localLabel, tunnelIdTip);
           buf.append("</tr>\n");
-          return count;
       }
 
 
@@ -1622,14 +1646,27 @@ class TunnelRenderer {
         long lifetimeOut = 0;
         for (int i = 0; i < tunnels.size(); i++) {
             TunnelInfo info = tunnels.get(i);
-            int count = info.getProcessedMessagesCount() * 1024;
-            if (info.isInbound()) {lifetimeIn += count;}
-            else {lifetimeOut += count;}
+            // Measured bytes, per tunnel, from the counter every hop role feeds.
+            // The row used to print the running total rather than the tunnel's own
+            // figure, so every row included the other rows, and the figure itself was
+            // a message count times 1024. Only one column is non-zero per row: we hold
+            // one hop role per tunnel, so an outbound tunnel is one we put bytes onto
+            // and an inbound tunnel one we take bytes off.
+            long bytesIn = info.getProcessedBytesIn();
+            long bytesOut = info.getProcessedBytesOut();
+            lifetimeIn += bytesIn;
+            lifetimeOut += bytesOut;
             String nickname = in != null ? getTunnelName(in) : null;
             String tunnelName = nickname != null ? nickname : _t("Unknown");
-            buf.append("<tr><td>").append(tunnelName).append("</td><td>")
-               .append(DataHelper.formatSize2(lifetimeIn, true)).append("</td><td>")
-               .append(DataHelper.formatSize2(lifetimeOut, true)).append("</td></tr>\n");
+            buf.append("<tr><td>").append(tunnelName).append("</td><td data-sort=").append(bytesIn).append('>')
+               .append(DataHelper.formatSize2(bytesIn, true)).append("B</td><td data-sort=").append(bytesOut).append('>')
+               .append(DataHelper.formatSize2(bytesOut, true)).append("B</td></tr>\n");
+        }
+        if (!tunnels.isEmpty()) {
+            buf.append("<tfoot class=statusnotes><tr class=bwUsage><td>")
+               .append(_t("Total")).append("</td><td>")
+               .append(DataHelper.formatSize2(lifetimeIn, true)).append("B</td><td>")
+               .append(DataHelper.formatSize2(lifetimeOut, true)).append("B</td></tr></tfoot>\n");
         }
         buf.append("</table>\n");
         out.append(buf);

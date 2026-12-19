@@ -1604,10 +1604,15 @@ class NetDbRenderer {
     private static final String[] BW_LABELS = {
         "K", "L", "M", "N", "O", "P", "X"
     };
-    /** <p>Descriptions of the bandwidth tiers. */
+    /**
+     * <p>Descriptions of the bandwidth tiers, in the same 1024-byte blocks per second
+     * the bandwidth configuration and the {@code Router.MIN_BW_*} class thresholds are
+     * written in. The bounds are inclusive, as the thresholds are: a router at exactly
+     * 64 is in the N tier, not the one above it.
+     */
     private static final String[] BW_DESCRIPTIONS = {
-        _x("Under 12 KB/s"), "12 - 48 KB/s", "49 - 65 KB/s",
-        "66 - 130 KB/s", "131 - 261 KB/s", "262 - 2047 KB/s", _x("Over 2048 KB/s")
+        _x("Under 12 KB/s"), "12 - 48 KB/s", "49 - 64 KB/s",
+        "65 - 128 KB/s", "129 - 256 KB/s", "257 - 2000 KB/s", _x("Over 2000 KB/s")
     };
 
     /**
