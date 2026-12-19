@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
+import net.i2p.router.transport.TransportImpl;
 import net.i2p.router.util.EventLog;
 import net.i2p.stat.Rate;
 import net.i2p.util.Log;
@@ -336,7 +337,7 @@ class GraphRenderer {
         configureTimeZone(def, cfg.useUtc);
         applyTheme(def, cfg);
         configureFonts(def, cfg);
-        configureBaseAndDecimals(cfg);
+        configureBaseAndDecimals(def, cfg);
         // The only range setting that depends on the data; rrd4j derives the
         // ceiling and rounds the ticks itself.
         resolveAxisRange(cfg);
@@ -436,7 +437,7 @@ class GraphRenderer {
         configureTimeZone(def, cfg.useUtc);
         applyTheme(def, cfg);
         configureFonts(def, cfg);
-        configureBaseAndDecimals(cfg);
+        configureBaseAndDecimals(def, cfg);
         resolveAxisRange(cfg);
         def.setMinValue(axisFloor(cfg.dataMin, cfg.dataMax, cfg.forceZero));
         configureTitle(def, cfg);
@@ -511,7 +512,7 @@ class GraphRenderer {
         configureTimeZone(def, cfg.useUtc);
         applyTheme(def, cfg);
         configureFonts(def, cfg);
-        configureBaseAndDecimals(cfg);
+        configureBaseAndDecimals(def, cfg);
         resolveAxisRange(cfg);
         def.setMinValue(axisFloor(cfg.dataMin, cfg.dataMax, cfg.forceZero));
         configureTitle(def, cfg);
@@ -673,49 +674,74 @@ class GraphRenderer {
     }
 
     /**
-     * <p>Derives the unit base and decimal places for the stat.
+     * <p>Derives the unit base and decimal places for the stat, and hands the base to
+     * rrd4j.
+     * <p>
+     * The base only takes effect if it is handed over: {@link RrdGraphDef} scales the
+     * axis labels and the legend's unit suffix by its own base, which stays at its
+     * default 1000 until something sets it. Deciding the base and leaving it on the
+     * render configuration changed only the decimal places, so a graph of bytes printed
+     * "K" for a thousand bytes while every table on the page divided the same counter
+     * by 1024 - two figures a few pixels apart, naming the same traffic, meaning
+     * different quantities.
      *
+     * @param def the graph definition to scale by the stat's base
      * @param cfg the render configuration to update
      */
-    private void configureBaseAndDecimals(GraphRenderConfig cfg) {
+    private void configureBaseAndDecimals(RrdGraphDef def, GraphRenderConfig cfg) {
         String name = cfg.rate.getRateStat().getName();
         cfg.derivedTitle = deriveTitle(name);
+        StatMeta meta = metaFor(name, cfg.showEvents);
+        cfg.base = meta.base;
+        cfg.noDecimalPlace = meta.noDecimalPlace;
+        cfg.singleDecimalPlace = meta.singleDecimalPlace;
+        def.setBase(cfg.base);
+        cfg.numberFormat = cfg.noDecimalPlace ? "%.0f" : cfg.singleDecimalPlace ? "%.1f%s" : "%.2f%s";
+    }
 
-        // Look up explicit metadata for this stat; fall back to heuristics if unknown
+    /**
+     * <p>How one stat is scaled and printed: the base its axis and legend scale by, and
+     * the decimal places.
+     * <p>
+     * A stat whose values are bytes is scaled by 1024, because 1024 is the scale the
+     * counters, the bandwidth limiter's configuration and the console's tables all use,
+     * and a "K" that meant 1000 would be a different quantity wearing the same letter.
+     * Counts, times and percentages keep 1000, where the SI step is what the number
+     * means. A queue's "size" is a count of what is queued, not a number of bytes. A
+     * graph of events scales by 1000 whatever the stat measures, because its axis counts
+     * events rather than the stat's own values.
+     * <p>
+     * Explicit metadata wins; the name matching is the fallback for a stat nobody has
+     * described yet. The name is folded once and as ASCII, and every test below reads
+     * that fold: the keywords are ASCII, so a fold that followed the machine's locale
+     * would turn an upper-case I in a stat name into a dotless ı and pick the wrong
+     * units for the axis.
+     * <p>
+     * Pure, so the units a stat gets can be tested without a router, an RRD or a clock.
+     *
+     * @param name the stat's name, as it is registered with the StatManager
+     * @param showEvents whether the graph draws event columns instead of the values
+     * @return the metadata to render the stat with, never null
+     * @since 0.9.72+
+     */
+    static StatMeta metaFor(String name, boolean showEvents) {
         StatMeta meta = STAT_META.get(name);
         if (meta != null) {
-            cfg.base = meta.base;
-            cfg.noDecimalPlace = meta.noDecimalPlace;
-            cfg.singleDecimalPlace = meta.singleDecimalPlace;
-        } else {
-            // Legacy heuristic fallback (should rarely trigger). The name is
-            // folded once and as ASCII, and every test below reads that fold:
-            // the keywords are ASCII, so a fold that followed the machine's
-            // locale would turn an upper-case I in a stat name into a dotless ı
-            // and pick the wrong units for the axis.
-            String lc = name.toLowerCase(Locale.US);
-            cfg.singleDecimalPlace = true;
-            cfg.noDecimalPlace = false;
-            boolean isByteOrRate = lc.contains("b/s") || lc.contains("bps") ||
-                                   lc.contains("bandwidth") || lc.contains("byte") || lc.contains("memory");
-            boolean isSize = lc.contains("size") || lc.contains("memory") || lc.contains("bytecache");
-            if (isSize && !cfg.showEvents) {
-                cfg.base = 1024;
-                cfg.singleDecimalPlace = false;
-            } else {
-                cfg.base = 1000;
-            }
-            if (lc.contains("percent") || name.contains("%")) {
-                cfg.noDecimalPlace = true;
-            } else if (!isByteOrRate || lc.contains("keyset") || lc.contains("keysize")) {
-                // Count-like metrics
-                if (!lc.endsWith("rate")) {
-                    cfg.noDecimalPlace = true;
-                }
-            }
+            return meta;
         }
-
-        cfg.numberFormat = cfg.noDecimalPlace ? "%.0f" : cfg.singleDecimalPlace ? "%.1f%s" : "%.2f%s";
+        String lc = name.toLowerCase(Locale.US);
+        boolean isByteOrRate = lc.contains("b/s") || lc.contains("bps") ||
+                               lc.contains("bandwidth") || lc.contains("byte") || lc.contains("memory");
+        boolean isSize = lc.contains("size") || lc.contains("memory") || lc.contains("bytecache");
+        boolean isQueueSize = isSize && lc.contains("queue");
+        boolean isBytes = (isByteOrRate || (isSize && !isQueueSize)) && !showEvents;
+        boolean isCount = !isByteOrRate || lc.contains("keyset") || lc.contains("keysize") || isQueueSize;
+        boolean noDecimalPlace = lc.contains("percent") || name.contains("%") ||
+                                 (isCount && !lc.endsWith("rate"));
+        // A byte figure carries two decimals, named or not, so the fallback cannot put
+        // one stat's bytes on a different scale from the next.
+        boolean singleDecimalPlace = !noDecimalPlace && !isBytes;
+        return new StatMeta(isBytes ? 1024 : 1000, noDecimalPlace, singleDecimalPlace);
     }
 
     /**
@@ -991,8 +1017,11 @@ class GraphRenderer {
     /**
      * <p>Explicit metadata for stat rendering behavior.
      * Replaces fragile string-index heuristics with typed lookups.
+     * <p>
+     * Package-visible so {@link #metaFor} can hand one of these to a test and a test can
+     * read the base back off it.
      */
-    private static final class StatMeta {
+    static final class StatMeta {
         /** <p>Unit base for the stat, 1000 or 1024. */
         final int base;              // 1000 or 1024
         /** <p>True when the stat shows no decimal places. */
@@ -1026,6 +1055,36 @@ class GraphRenderer {
         m.put("router.byteCacheSize", new StatMeta(1024, false, false));
         m.put("tunnel.participatingBytesIn", new StatMeta(1024, false, false));
         m.put("tunnel.participatingBytesOut", new StatMeta(1024, false, false));
+        // The per-kind and per-transport byte breakdowns the bandwidth page reads.
+        // Named from the transport's own constants so a renamed kind cannot leave a
+        // graph plotting bytes on a count scale.
+        for (String kind : TransportImpl.MESSAGE_KINDS) {
+            m.put(TransportImpl.SENT_BYTES_PREFIX + kind, new StatMeta(1024, false, false));
+            m.put(TransportImpl.RECEIVED_BYTES_PREFIX + kind, new StatMeta(1024, false, false));
+            m.put(TransportImpl.EXPIRED_BYTES_PREFIX + TransportImpl.capitalizedKind(kind),
+                  new StatMeta(1024, false, false));
+        }
+        m.put("ntcp.sentBytes", new StatMeta(1024, false, false));
+        m.put("ntcp.receivedBytes", new StatMeta(1024, false, false));
+        // Named from the transport style, which is what TransportImpl builds the
+        // per-transport stat names from: the SSU transport writes ssu.sentBytes, and
+        // there is no udp.sentBytes for metadata to describe.
+        m.put(TransportImpl.STYLE_SSU.toLowerCase(Locale.US) + ".sentBytes", new StatMeta(1024, false, false));
+        m.put(TransportImpl.STYLE_SSU.toLowerCase(Locale.US) + ".receivedBytes", new StatMeta(1024, false, false));
+        m.put("udp.receivePacketSize", new StatMeta(1024, false, false));
+        m.put("tunnel.participatingBytesDropped", new StatMeta(1024, false, false));
+        m.put("tunnel.participatingInboundBytesDropped", new StatMeta(1024, false, false));
+        m.put("stream.con.sendDroppedBytes", new StatMeta(1024, false, false));
+        // The rate pairs the bandwidth page and the bandwidth graphs plot: the limiter's
+        // own accounting of what moved, in bytes per second, and the per-destination
+        // pool rates named after the destination ("[skank.i2p] InBps"), which the
+        // fallback below picks up by their Bps suffix.
+        m.put("bw.sendBps", new StatMeta(1024, false, false));
+        m.put("bw.receiveBps", new StatMeta(1024, false, false));
+        m.put("tunnel.participating InBps", new StatMeta(1024, false, false));
+        m.put("tunnel.participating OutBps", new StatMeta(1024, false, false));
+        m.put("stream.con.lifetimeBytesSent", new StatMeta(1024, false, false));
+        m.put("stream.con.lifetimeDupBytesSent", new StatMeta(1024, false, false));
 
         // Count/integer metrics (base 1000, no decimals)
         m.put("router.activePeers", new StatMeta(1000, true, false));
@@ -1043,6 +1102,10 @@ class GraphRenderer {
         m.put("jobQueue.jobLag", new StatMeta(1000, false, true));
         m.put("jobQueue.jobs", new StatMeta(1000, true, false));
         m.put("netDb.knownRouters", new StatMeta(1000, true, false));
+        // A queue's size is a count of what is queued, not a number of bytes: the
+        // fallback reads "size" and would otherwise put these on the byte scale.
+        m.put("ntcp.sendFinisher.queueSize", new StatMeta(1000, true, false));
+        m.put("rdns.executor.queueSize", new StatMeta(1000, true, false));
         m.put("netDb.knownLeaseSets", new StatMeta(1000, true, false));
         m.put("ntcp.pumperLoopsPerSecond", new StatMeta(1000, true, false));
         m.put("ntcp.pumperIdleLoops", new StatMeta(1000, true, false));
