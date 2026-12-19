@@ -209,7 +209,7 @@ p:empty+.sb_notice{margin-top:9px}
 #sidebar td:first-child{overflow:hidden;text-transform:capitalize}
 #sidebar td:first-child,#sb_localtunnels td:nth-child(2){text-align:left}
 #sidebar td:last-child{text-align:right}
-#sidebar td{padding:1px 8px;word-spacing:-0.1em;text-shadow:var(--textshadow);border:0}
+#sidebar td{padding:1px 8px;text-shadow:var(--textshadow);border:0}
 #sidebar tr{contain:paint}
 #sidebar tr:first-child td.digits span{margin:2px 0 1px}
 #sidebar tr:last-child td.digits span{margin:0 0 1px}
@@ -858,7 +858,7 @@ td.ipv6{width:1%;max-width:24px}
 #peers .idle,#peers .inout{width:18%}
 #peers .wrap{margin-bottom:16px;box-shadow:var(--border_table)}
 #peers .wrap:last-child{margin-bottom:10px}
-#peerstats{margin-bottom:13px !important}
+#peerstats,.ring-box{margin-bottom:13px !important}
 #topCount{display:inline-block;position:absolute;right:3px;top:3px}
 #topCount table{display:table;width:auto;margin:0!important;border-collapse:separate;border-spacing:2px;border:0}
 #topCount table,#topCount td{line-height:1}
@@ -2847,8 +2847,8 @@ h2#jsonrpc{padding-left:38px;background:url(../images/i2cp.svg) no-repeat 10px c
 .ring .ring-bg{stroke:#111}
 svg.spark{position:relative;border:var(--border);background:linear-gradient(180deg,#001800,#010,#001800)}
 .spark.init{font-size:90%}
-#peerstats,#streamstats,#tuningstats{margin:13px auto;padding:16px 4px;box-shadow:var(--border_table),0 0 0 2px #141 inset,0 0 0 3px #000 inset;background:var(--msg);background-size:0}
-#peerstats,#tuningstats{width:calc(100% - 10px)}
+#peerstats,#streamstats,#tuningstats,.ring-box{margin:13px auto;padding:16px 4px;box-shadow:var(--border_table),0 0 0 2px #141 inset,0 0 0 3px #000 inset;background:var(--msg);background-size:0}
+#peerstats,#tuningstats,.ring-box{width:calc(100% - 10px)}
 #tuning .infohelp{margin-top:10px;box-shadow:var(--border_table)}
 #tuning .section tr{background:var(--th)}
 #tuning .section td{border:var(--border_soft);border-width:2px;border-left:0;border-right:0}
@@ -3422,3 +3422,8 @@ body.isDown::after{width:80px;height:80px;top:calc(50% - 40px);left:calc(50% - 4
 /* eeptest */
 #eeptest .main{padding-bottom:14px}
 #eeptest .main h3{margin-bottom:-1px}
+
+/* bandwidth */
+#bandwidthWrap .ring-box{margin:10px 0 13px!important}
+#bandwidthWrap table:not(.rid){margin-bottom:13px}
+#bandwidthWrap #bandwidthpeers{margin-bottom:9px}

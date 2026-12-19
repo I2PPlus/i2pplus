@@ -60,6 +60,8 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 .ring .ring-pct.red{fill:#e74c3c}
 .ring .ring-pct.yellow{fill:#f39c12}
 .ring .ring-pct{font-size:14px;font-weight:bold;text-anchor:middle;dominant-baseline:central;fill:#888}
+.ring .ring-pct.tight{font-size:12px}
+.ring .ring-pct.tighter{font-size:10px}
 .ring-cell:hover .ring-tip{display:block}
 .ring-cell{display:flex;justify-content:center;align-items:center;position:relative}
 .ring-grid .ring{margin:8px}
@@ -226,6 +228,17 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #ssuadv{margin:0 0 0 4px;padding:1px 10px;display:inline-block;vertical-align:text-top;line-height:1.4;font-size:85%;border-radius:12px;box-shadow:var(--bevel);background:var(--badge)}
 #streamstats .truncB32{width:48px;float:none;font-weight:600}
 #streamstats,#samstats{margin:8px auto;padding:16px 4px;width:100%;;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.ring-box{margin:12px 0;padding:16px 8px;width:calc(100% - 18px);display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border:var(--border);text-align:center}
+.ring-box .ring{margin:8px}
+#bandwidthWrap table:not(.rid){margin-bottom:12px;table-layout:fixed;box-shadow:var(--border_table)}
+#bandwidthWrap col.bw-label{width:30%}
+#bandwidthWrap th,#bandwidthWrap td:not(.rif):not(.rih):not(.rbw){padding:5px 10px}
+#bandwidthWrap th.bw-title{padding:7px 8px;text-align:left;letter-spacing:.08em;font-size:122%;font-weight:700;text-transform:uppercase;background:var(--th)}
+#bandwidthWrap th{text-align:right;font-size:85%}
+#bandwidthWrap td:not(.rif):not(.rih):not(.rbw){text-align:right}
+#bandwidthWrap td:not(.rif):not(.rih):not(.rbw):first-child,#bandwidthWrap th:first-child{text-align:left}
+#bandwidthWrap td:empty::before{content:"\2014";opacity:.5}
+#bandwidthWrap tfoot td[colspan]{text-align:left}
 #javadoc.main{padding:0}
 #totaljobstats a{float:right}
 #tuning .delta{font-style:italic;opacity:.6}
@@ -336,7 +349,6 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #tunnelconfig th:not([colspan="4"]):first-child,#tunnelconfig th:not([colspan="4"]):last-child{width:30%}
 #transportSummary th.in span,#transportSummary th.out span{width:16px;height:12px;display:inline-block;vertical-align:text-top;font-size:0;background:var(--in) no-repeat center center/12px}
 #transportSummary th.out span{background:var(--out) no-repeat center center/12px}
-#transportSummary td span.rate{font-size:85%;opacity:.7}
 #transports:hover .script,#ntcpcon:hover .script,#udpcon:hover .script{display:inline-block;opacity:1;transition:ease .2s}
 #transports:hover span,#ntcpcon:hover .reachability,#udpcon:hover .reachability{display:none}
 #peers #autorefresh{margin-right:4px}
@@ -354,6 +366,7 @@ iframe{height:0}
 @media (max-width:1499px){
   #peerstats {grid-template-columns: repeat(5,1fr)}
   #peerstats .ring-cell{margin:4px}
+  .ring-box .ring-cell{margin:4px}
 }
 @media (max-width:1199px){
   #banconfig label::before{margin:0 0 0 -4px;height:32px}
@@ -361,6 +374,7 @@ iframe{height:0}
 }
 @media (max-width:1000px){
 #reseedconfig tr:nth-child(3) td label{padding:5px 4px 5px 0;width:calc(100% - 4px)}
+.ring-box{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:900px){
 #ntcpconnections th:last-child{font-size:0}

@@ -136,22 +136,44 @@ function appendContentOnly(url, ids) {
 }
 
 /**
+ * The SVG namespace.
+ *
+ * An element created by document.createElement with an SVG tag name is an HTML
+ * element that merely shares the name: it draws nothing, its text renders in the
+ * inherited colour instead of the one the theme sets with fill, and setAttribute
+ * lowercases camelCase names on the way in, so viewBox becomes viewbox and the
+ * graphic loses its coordinate system. Realizing a ring's <svg> that way leaves
+ * the page with a black label where a ring was, which is what a live refresh of a
+ * ring box did when morphdom replaced a subtree rather than patching it.
+ * @constant
+ * @type {string}
+ */
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
  * Realizes a serializable VDOM node (from diffWorker.js) as a live DOM node.
  * Script elements are dropped: refresh fragments are server-rendered rows and
  * never carry executable scripts, and the DOMParser-based flow they replace
  * kept parsed scripts inert anyway. Dropping keeps the same visible DOM at
  * lower cost.
+ *
+ * Everything inside an <svg> is created in the SVG namespace, so a refreshed
+ * graphic is still a graphic; see SVG_NS.
  * @function realizeVdom
  * @param {Object} vnode - The VDOM node ({tagName, attributes, children} or
  * {nodeName:"#text"|"#comment", nodeValue})
+ * @param {boolean} [inSvg] - Whether this node is inside an <svg> element; set
+ * by the recursion, absent for a caller realizing a fragment root
  * @returns {Node|null} The realized node, or null for skipped script elements
  */
-function realizeVdom(vnode) {
+function realizeVdom(vnode, inSvg) {
   if (!vnode) { return null; }
   if (vnode.nodeName === "#text") { return document.createTextNode(vnode.nodeValue); }
   if (vnode.nodeName === "#comment") { return document.createComment(vnode.nodeValue); }
   if (vnode.tagName === "script") { return null; }
-  const el = document.createElement(vnode.tagName);
+  const isSvg = inSvg === true || vnode.tagName === "svg";
+  const el = isSvg ? document.createElementNS(SVG_NS, vnode.tagName)
+                   : document.createElement(vnode.tagName);
   const attrs = vnode.attributes;
   if (attrs) {
     for (const name of Object.keys(attrs)) { el.setAttribute(name, attrs[name]); }
@@ -159,7 +181,7 @@ function realizeVdom(vnode) {
   const kids = vnode.children;
   if (Array.isArray(kids)) {
     for (let i = 0; i < kids.length; i++) {
-      const child = realizeVdom(kids[i]);
+      const child = realizeVdom(kids[i], isSvg);
       if (child) { el.appendChild(child); }
     }
   }

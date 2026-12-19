@@ -26,7 +26,7 @@ tr.failed td>*:not(.failed .status span){opacity:.5}
 tr.failed .testFailed{animation:none}
 .poolsummary th{user-select:none}
 .poolsummary th:not(:first-child){white-space:nowrap;text-align:left}
-.statusnotes td{padding:10px;line-height:1;font-style:italic;font-size:105%;text-align:center}
+.statusnotes td{padding:10px;line-height:1;font-size:105%;font-weight:700;text-align:center}
 h3.toggle.nojobs,h3.toggle.nojobs .dropdown,h3.toggle.nojobs .dropdown::after{pointer-events:none!important;cursor:default}
 #tunnels th:first-child{white-space:nowrap}
 #tunnels .poolsummary .inCount,#tunnels .poolsummary .outCount,#tunnels .poolsummary .inBuild,#tunnels .poolsummary .outBuild{padding:8px 8px 8px 22px;font-size:105%;background:url(/themes/console/images/inbound.svg) no-repeat left center/18px,var(--th)}
