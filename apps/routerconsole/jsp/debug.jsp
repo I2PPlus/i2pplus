@@ -21,6 +21,7 @@
         {"Router DHT", "/debug?d=5"},
         {"Translation Status", "/debug?d=6"},
         {"SAM", "/debug?d=7"},
+        {"Bandwidth", "/bandwidth"},
         {"Streams", "/streams"}
     };
     String currentD = request.getParameter("d");
