@@ -28,7 +28,7 @@ public class RouterVersion {
     /** <p>For example: "beta", "alpha", "rc". */
     public static final String STATUS = "";
     /** <p>The router build number. */
-    public static final long BUILD = 17;
+    public static final long BUILD = 18;
 
     /** <p>For example "-test". */
     public static final String EXTRA = "+";

@@ -1,41 +1,199 @@
+2026-12-19 dr|z3d
+  * Router:
+    - An inbound gateway counts the gateway message it took off the wire as
+      its inbound bytes and the block it put onto the tunnel as its outbound
+      ones - the two were reversed, and priced at the limiter's estimate
+    - A transit block is counted once, where the dispatcher hands it over, for
+      every role that receives one; a block that fails validation still
+      counts, because the bandwidth was spent getting it here
+    - Stop charging a deferred NetDb lookup's retry pass for bytes its first
+      pass already counted, and stop crediting bytes to a tunnel that refused
+      the message rather than carrying it
+  * Console:
+    - One formatter writes every byte count and rate the console shows, in
+      short K/M/G units on the counters' 1024 scale, Kps on a row and K/s in
+      a ring; a pair names its unit once, keeps a decimal only below ten of
+      a unit, and never prints a trailing .0
+    - The bandwidth page reads rates over a sliding ten-minute window, the
+      closed one and the one filling over the time both cover: the closed
+      window alone is ten minutes stale - 269 KBps against a live 940 KBps
+    - A client pool samples its byte counters on the 50s coalesce pass, so a
+      destination's speed divides by a measured window instead of none
+    - Graphs, capacity tiers and a transit row's size printed decimal K where
+      the counters are binary: a byte graph said 300.00K, its table 292.97K
+    - Tables and rings refresh in place, body and footer only, so a sort
+      survives; the selectors are child-scoped, as a descendant tbody also
+      matches a peer cell's implied body and drains it, and the fragment is
+      realized in the SVG namespace, so a refreshed ring keeps its arcs
+    - Every bandwidth table writes the same five columns and opens its totals
+      row once; the transit share limit's two gates are separate rows
+    - A rate figure names the stretch it averages, the router's uptime until
+      ten minutes; ring centre text scales down before a long value escapes
+    - A peer cell with nothing to read prints "Unknown"; the graph metadata
+      names `ssu.sentBytes`; a dual-transport peer is listed once
+
+2026-12-18 dr|z3d
+  * Router:
+    - A client pool keeps headroom above its target for a stalled send to rotate
+      onto, one tunnel per failing tunnel up to a tuned ceiling: the pool behind
+      an IRC proxy held 2 healthy of a target 3 for 70 minutes, so a stalled
+      send re-picked the dead path and the server closed the stream on schedule
+    - The kept-tunnel WARN is one row per sweep for the pool, not one per soft
+      failure: one pool wrote 11 rows inside a millisecond and 8,741 in 5.7h
+    - Every transport send and receive is filed under one of five message kinds,
+      and the five sum to the totals the router already reported; the expired
+      queue rows carry bytes beside the counts, so an expired build request and
+      an expired 16 KB payload are no longer one event each
+    - Transit hops and our own tunnels count bytes each way at the hop that
+      handled them, and a pool rolls up the bytes of tunnels it replaced, so a
+      destination's total survives rotation instead of resetting every 10 min
+    - Peer profiles keep the byte totals messageSent() and messageReceived()
+      were handed and discarded, and the SSU2 receive size is recorded at last
+  * Streaming:
+    - A packet dropped mid-send records its payload bytes beside the event, so a
+      16 KB drop and a 63-byte drop are no longer the same size
+  * Console:
+    - The new tunnel.pool.rotationReserve is editable on the tuning page like
+      its pool pair, with label, description and the five form controls
+    - The new /bandwidth page breaks those totals into message kind, destination
+      and traffic dropped in flight, with rings against the configured cap;
+      the debug tabs and overview tile link to it
+    - The tunnels page Data column and lifetime footer report measured bytes:
+      the cell was a message count times 1024, scaled by 1024/1000 twice over
+
+2026-12-17 dr|z3d
+  * NetDb:
+    - One tally row a minute for RouterInfo drops, not one per item: 42,034
+      rows and 5.37 MB; throttle keys that never repeat stop being per router
+  * Router:
+    - A short build message for a non-ECIES build key is refused before it is
+      decrypted, where the ElGamal path read past the record's end; the
+      stall-switch row names the peer and the age the stall has reached
+  * Streaming:
+    - One row for a peer silent the whole inactivity window (9,034 rows for
+      68,207 events), and the stream.* family reaches the Prometheus export
+  * Transport:
+    - A pooled SSU2 or NTCP2 payload block drops the message it sent instead of
+      holding it for the writer thread's life; the proxy probe takes empty lists
+  * Console:
+    - The peers page reports the bandwidth per transport tier it already summed
+      and threw away, and a sidebar move re-orders the given sections
+  * SusiMail:
+    - A draft with no body is sent and shown with an empty one, and a file
+      buffer re-read at an offset closes the stream it replaced
+  * SAM:
+    - A connection's three statistics go with the connection: the names carry
+      the connection id, so a client held a set per peer for its whole life
+  * Addressbook:
+    - Closing a subscription iterator ends the iteration: it kept the stream it
+      had closed, so a later read failed and logged an error reading host file
+  * Build:
+    - buildRpm and buildArch run in CI with the rpm and zstd they need and ship
+      their artifacts; the ant help menu lists all three and no dead name, and
+      the packagers print one output shape under ant and gradle
+    - Man pages install from the tracked resources, not the staged payload, and
+      the check reads a gzipped page too, as rpm's brp-compress writes them - CI
+      failed 2 of 91 on the rpm
+    - The deb and rpm descriptions stop advertising BOB, which left the tree; a
+      description naming an application the package no longer ships now fails
+    - Packaged wrapper.config spells the install directory in full and sends the
+      wrapper log to the log directory: the IzPack placeholder shipped as-is,
+      the wrapper read it as a relative path, libwrapper.so was never found and
+      a clean .deb install answered on no console port
+    - Every packaged directory above the two state trees is recorded 755: the
+      state directories are made after the mode pass, so a 007 build umask left
+      /var recorded 0770 and pacman applied that to the host
+    - checkpackagelists.sh --online asks three times with a browser's user agent
+      and reads 404 as a stale list but every other refusal as the site refusing
+      us; CI skips the wrapper javadoc host, 403 for every page from the runner
+  * Installer:
+    - The .deb installs a started, enabled system service; buildRpm and
+      buildArch do the same for Fedora, RHEL, openSUSE and Arch - 102 checks,
+      107 for the arch package
+    - The install tree keeps no pointer into the two state trees: a logs/
+      symlink in /usr/share/i2p is the mark of a pre-0.9 install to the router's
+      own startup, which wrote config, keys, identity and cache into that tree -
+      the console answered, and the router had no identity to keep on restart
+    - wrapper.config is declared the config file of all three packages: an
+      upgrade replaced the operator's edited copy and left no trace of it - dpkg
+      prompts, rpm and pacman keep the edit and write the new default beside it
+      as .rpmnew or .pacnew
+    - The arch archive is the shape pacman reads: members named from the
+      filesystem root and a .MTREE naming no entry for that root - a ./ prefix
+      made the package corrupted, a root entry left pacman owning no file, so a
+      removal removed nothing and the next install conflicted with every file
+    - pkginstall-test.sh installs each artifact in its own distribution's
+      container and updates an earlier version over a running router: 40 checks
+      a format, config, identity and edited wrapper.config carried across intact
+    - A purge, an erase and a pacman -R take the launcher and native library the
+      install hook placed: no package manager recorded them, so each left them
+      in an emptied install tree, holding its last directories open
+    - README.md and its 37 translations build the rpm and the Arch package
+      beside the .deb, and link the three pages that document them
+
+2026-12-16 dr|z3d
+  * Console:
+    - Match a NetDb hash prefix as text at any length: the filter decoded it
+      first, and Base64.decode() returns null below four characters, so the
+      six-character hash every log row prints found no router - one we held and
+      published 13 minutes ago read as absent
+  * NetDb:
+    - One row for a store, the receipt paired with the refusal on the verb: the
+      job and the facade each wrote a row for the same refusal - 59,118 rows in
+      64 minutes - the equal-dated echo printed one date twice, and 30,774
+      RouterInfo receipts were 8.4% of the log, so they are DEBUG now
+    - A search pass is a receipt, not a finding: start, widen, skip, succeeded
+      and already-known rows were 92,788 of 367,276 lines in 64 minutes at INFO,
+      now DEBUG, collapsed per key or peer - failures and timeouts stay at INFO
+    - Copy a refused store's delivery flags onto the entry we hold only when the
+      payload is that destination's: the refusal runs before validation, so a
+      store for another key marked our entry published for somebody else
+    - Collapse what a storm repeats: client lookups, exploratory searches,
+      flood sends, proactive refreshes, slow-tier drops, stale-peer probes and
+      the destinations a client LeaseSet pass dropped wrote 82,211 lines in 64
+      minutes - now one row per key or peer, or named on the pass's own row
+    - One grammar for the store rows, delivery facts before the arrow and only
+      when they are the exception: 143,926 rows named "From [unknown]" and 97.9%
+      said "Flooded to us", while a LeaseSet row now names which of the 16
+      client sub-NetDbs it went into - 16.5% of the family's bytes
+  * Peermanager:
+    - Load a peer's NetDb history when its file carries any key of the block: a
+      peer known only through the stores it pushed left no timestamp, and 26 of
+      the 573 fresh profiles lost their counters, both rates, the introduction
+      times and the response times at startup
+
 2026-12-15 dr|z3d
-  * Router / Tuner:
+  * Tuner:
     - Hold every tuning band to the shipped values, land a rollback in the cycle
-      it was decided in, report a run of moves once, and hold a parameter that
-      asks one step at a time: a 1,000ms band parked the resend and RTO ceilings
-      under one round trip, a 250-thread reclaim walked 2 per 15s for 31 minutes
-    - Bound that rollback at a quarter of the running value per cycle, full
-      distance only toward the shipped default: dropping the old cap let a UDP
-      send window jump 32,768 to 2,129,920 bytes in one 15s pass and back
-    - Stop a quiet handler queue reclaiming the caps it drove up, bounded now by
-      the capacity the live pools already hold, name the branch that fired, and
-      let a stale autotune.config value end on the pass that restored it
-  * Router / Streaming:
-    - Write one stall mark per destination per 30s: a page fetch is a dozen
-      streams, and 332 marks a minute kept every pair to it rotating off its
-      tunnel - 122 rotations a minute, each re-blaming the one it moved to
-  * Router / Tunnel builds:
-    - Let one gateway carry two of our builds and draw candidates with the busy
-      gateways excluded: 506 of the 638 builds the pacing gate held back were
-      held against a hop carrying exactly one
-    - Count the builds one pass queued by why - collapsed, zero-hop, below
-      target, expiry - and graph that against the slots: 27.8 cannot-wait builds
-      a pass against 8.4 slots, and nothing said which was which
-  * Router / I2PTunnel:
+      it was decided in, and bound a move to a quarter of the running value
+    - Take a ceiling from the live state that bounds it - a UDP send window from
+      the rate the link carries, 12,877,824 bytes over 114,661 in flight at
+      610,448 B/s - and re-derive a stored band the code range left behind
+  * Streaming:
+    - Write one stall mark per destination per 30s: 332 marks a minute caused
+      122 tunnel rotations a minute, each re-blaming its new tunnel
+  * Tunnel:
+    - Let one gateway carry two of our builds and count the builds one pass
+      queued by why: 506 of the 638 held back were held against one hop
+  * I2PTunnel:
     - Report the kept-tunnel state when it moves, an unresolvable destination
-      once per 15 minutes as the bracketed hash, and each tunnel's read budgets
-      once - 8,741 rows in 5.7 hours, 36,521 of them carrying "on port 0"
-    - Let a stalled body outlive the read timeout, patience taken from
-      streaming's own 90s give-up plus a margin, and name why a resume was
-      refused: the 11 kills were live transfers cut at 60s with 30s unspent
-    - Contract the resend rows to one line where they fit, report a killed batch
-      once per connection not per packet, and name the stalled side of a body
-      transfer by where the copy loop is parked
-  * Router Console / Graphs:
+      once per 15 minutes as the bracketed hash, and 11 transfers cut at 60s
+  * NetDb:
+    - Name which copy is newer and who sent it on every refused store, stop
+      flooding a store back to its sender, and push our longer-lived lease set
+      to a floodfill holding a shorter one: 247,012 refusals in 20 minutes
+    - Keep an expired remote LeaseSet in the set the refresh pass walks, and
+      hold a second search off once the last fetched no live lease
+    - Persist the per-peer NetDb counters the loader reads back, and acquit the
+      key a mismatched store arrived under: 14,297 profiles lost their rate
+      blocks, 8,582 copies of one lease set charged the wrong key
+  * Logging:
+    - Stop the blank bullet a report gets when a continuation opener leads it,
+      bullet every line of a logged peer sub-list, and make the store job's rows
+      affordable at DEBUG - a full-message dump rotated a 30 MB log in 75s
+  * Graphs:
     - Track every stat a graph frame declares, ratcheted by a test over the
-      group table - a frame naming untracked stats rendered as a page with no
-      title and no series - and add the frames the open questions need: bytes
-      resent against bytes sent (81% on a stalled stream), demand against slots
+      group table, and add the frames the open questions need
 
 2026-12-14 dr|z3d
   * Build / Test:
