@@ -3194,7 +3194,7 @@ msgstr "횟수"
 msgid "Under 12 KB/s"
 msgstr "12 KB/s 미만"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "2048 KB/s 이상"
 
 msgid "Bandwidth Tier"

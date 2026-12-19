@@ -3209,7 +3209,7 @@ msgstr "شمار"
 msgid "Under 12 KB/s"
 msgstr "له 12 KB/s څخه ټیټ"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "له 2048 KB/s څخه زیات"
 
 msgid "Bandwidth Tier"

@@ -3212,7 +3212,7 @@ msgstr "Število"
 msgid "Under 12 KB/s"
 msgstr "Pod 12 KB/s"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "Nad 2048 KB/s"
 
 msgid "Bandwidth Tier"

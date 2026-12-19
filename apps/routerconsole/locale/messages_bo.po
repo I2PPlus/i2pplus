@@ -3194,7 +3194,7 @@ msgstr "གྲངས་ཀ།"
 msgid "Under 12 KB/s"
 msgstr "12 KB/s མན་པ"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "2048 KB/s མཐར"
 
 msgid "Bandwidth Tier"

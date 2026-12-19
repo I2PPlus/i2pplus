@@ -3209,7 +3209,7 @@ msgstr "כמות"
 msgid "Under 12 KB/s"
 msgstr "מתחת ל-12 KB/s"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "מעל 2048 KB/s"
 
 msgid "Bandwidth Tier"

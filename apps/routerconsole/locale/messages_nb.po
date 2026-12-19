@@ -3250,7 +3250,7 @@ msgstr "Antall"
 msgid "Under 12 KB/s"
 msgstr "Under 12 kB/s"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "Over 2048 kB/s"
 
 msgid "Bandwidth Tier"

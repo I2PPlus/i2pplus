@@ -3206,7 +3206,7 @@ msgstr "Количество"
 msgid "Under 12 KB/s"
 msgstr "Менее 12 КБ/с"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "Более 2048 КБ/с"
 
 msgid "Bandwidth Tier"

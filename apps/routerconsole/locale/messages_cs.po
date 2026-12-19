@@ -3206,7 +3206,7 @@ msgstr "Počítejte"
 msgid "Under 12 KB/s"
 msgstr "Méně než 12 KB/s"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "Více než 2048 KB/s"
 
 msgid "Bandwidth Tier"

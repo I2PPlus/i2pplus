@@ -3224,7 +3224,7 @@ msgstr "عدد"
 msgid "Under 12 KB/s"
 msgstr "أقل من 12 كيلو بايت/ثانية"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "أكثر من 2048 كيلو بايت/ثانية"
 
 msgid "Bandwidth Tier"

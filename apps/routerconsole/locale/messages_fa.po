@@ -3200,7 +3200,7 @@ msgstr "شمارش"
 msgid "Under 12 KB/s"
 msgstr "کمتر از 12 کیلوبایت/ثانیه"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "بیشتر از 2048 کیلوبایت/ثانیه"
 
 msgid "Bandwidth Tier"

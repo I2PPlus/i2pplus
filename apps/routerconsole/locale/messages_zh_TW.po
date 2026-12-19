@@ -3192,7 +3192,7 @@ msgstr "計數"
 msgid "Under 12 KB/s"
 msgstr "低於12KB/s"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "超過2048KB/s"
 
 msgid "Bandwidth Tier"

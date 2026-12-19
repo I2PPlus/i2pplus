@@ -3200,7 +3200,7 @@ msgstr "Υπολογισμός"
 msgid "Under 12 KB/s"
 msgstr "Λίγοτερο από 12 KB/s"
 
-msgid "Over 2048 KB/s"
+msgid "Over 2000 KB/s"
 msgstr "Πάνω από 2048 KB/s"
 
 msgid "Bandwidth Tier"
