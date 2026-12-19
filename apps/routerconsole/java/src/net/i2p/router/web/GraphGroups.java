@@ -172,6 +172,23 @@ public final class GraphGroups {
         g.put("bwMessageRate", Arrays.asList(
                 "bw.sendBps", "bw.receiveBps"));
 
+        // The same message bytes split by what the message was for. Payload against
+        // builds is the difference between a router carrying traffic and a router
+        // spending its bandwidth holding itself together; the two share the unit and
+        // the window, and every kind stat is recorded by default, so the remaining
+        // kinds (build reply, NetDB, other) are one click away as individual graphs.
+        g.put("bwSentPayloadVsBuild", Arrays.asList(
+                "transport.sentBytes.data", "transport.sentBytes.build"));
+        g.put("bwReceivedPayloadVsBuild", Arrays.asList(
+                "transport.receivedBytes.data", "transport.receivedBytes.build"));
+
+        // Transit bytes in and out, measured at the hop that handled them. The pair
+        // is the honest version of the old participating-message estimate: a
+        // floodfill's own traffic and the traffic it carries are the same unit here,
+        // so the two can be compared without a nominal message size in between.
+        g.put("bwTransitBytes", Arrays.asList(
+                "tunnel.participatingBytesIn", "tunnel.participatingBytesOut"));
+
         // Executor depth against the threads draining it. The pair says whether a
         // backlog is capacity or saturation, which neither figure carries alone: a
         // deep queue with free threads is a stall, a deep queue with threads maxed
@@ -386,6 +403,9 @@ public final class GraphGroups {
         t.put("buildSuccessByDirection", "Build Success by Direction");
         t.put("buildSuccessByPool", "Build Success by Tunnel Type");
         t.put("bwMessageRate", "Message Bandwidth");
+        t.put("bwSentPayloadVsBuild", "Sent Payload vs Tunnel Builds");
+        t.put("bwReceivedPayloadVsBuild", "Received Payload vs Tunnel Builds");
+        t.put("bwTransitBytes", "Transit Bytes");
         t.put("rdnsExecutor", "rDNS Executor");
         t.put("ntcpSendFinisher", "Send Finisher");
         t.put("buildRejectBanned", "Builds Refused as Banned");
@@ -442,6 +462,9 @@ public final class GraphGroups {
         subsystems.put("buildSuccessByPool", "Tunnel");
         subsystems.put("buildOutcomeRate", "Tunnel");
         subsystems.put("bwMessageRate", "Router");
+        subsystems.put("bwSentPayloadVsBuild", "Bandwidth");
+        subsystems.put("bwReceivedPayloadVsBuild", "Bandwidth");
+        subsystems.put("bwTransitBytes", "Tunnel");
         subsystems.put("rdnsExecutor", "Router");
         subsystems.put("ntcpSendFinisher", "NTCP");
         subsystems.put("buildRejectBanned", "Tunnel");

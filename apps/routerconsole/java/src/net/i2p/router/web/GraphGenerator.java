@@ -1692,7 +1692,22 @@ public class GraphGenerator implements Runnable, ClientApp {
                                                    ",i2ptunnel.serverHandler.socketConnectTime.60000" +
                                                    ",i2ptunnel.serverHandler.blockingHandleTime.60000" +
                                                    ",i2ptunnel.clientRunner.threads.60000" +
-                                                   ",i2ptunnel.clientRunner.activeThreads.60000";
+                                                   ",i2ptunnel.clientRunner.activeThreads.60000" +
+                                                   // The bandwidth page's breakdown, recorded by default so its
+                                                   // frames draw on a stock router: the message bytes split by
+                                                   // kind, and the measured transit pair.
+                                                   ",transport.sentBytes.data.60000" +
+                                                   ",transport.sentBytes.build.60000" +
+                                                   ",transport.sentBytes.buildReply.60000" +
+                                                   ",transport.sentBytes.netDb.60000" +
+                                                   ",transport.sentBytes.other.60000" +
+                                                   ",transport.receivedBytes.data.60000" +
+                                                   ",transport.receivedBytes.build.60000" +
+                                                   ",transport.receivedBytes.buildReply.60000" +
+                                                   ",transport.receivedBytes.netDb.60000" +
+                                                   ",transport.receivedBytes.other.60000" +
+                                                   ",tunnel.participatingBytesIn.60000" +
+                                                   ",tunnel.participatingBytesOut.60000";
 
     /**
      * <p>How many stats are being recorded right now.
