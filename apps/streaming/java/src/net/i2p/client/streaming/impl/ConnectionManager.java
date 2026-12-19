@@ -2508,6 +2508,9 @@ class ConnectionManager {
         // record of one was a WARN, and a burst of them against a closed session
         // is exactly what the log throttle suppresses.
         sm.createRequiredRateStat("stream.con.sendDropped", "Messages dropped while being sent", "Stream", EVENT_RATES);
+        // The same drops in payload bytes, so the bandwidth page can price what a
+        // dying stream threw away instead of only counting it.
+        sm.createRequiredRateStat("stream.con.sendDroppedBytes", "Payload bytes dropped while being sent", "Stream", EVENT_RATES);
     }
 
     /**

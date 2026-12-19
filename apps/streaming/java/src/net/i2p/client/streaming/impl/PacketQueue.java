@@ -330,6 +330,10 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             // the throttle collapses the repeats into one line naming how many it
             // swallowed.
             _context.statManager().addRateData("stream.con.sendDropped", 1);
+            // The bytes as well as the event. The count says a stream lost a
+            // packet; the size says how much of the transfer was thrown away, and
+            // a dropped 16 KB packet and a dropped 63-byte one are one event each.
+            _context.statManager().addRateData("stream.con.sendDroppedBytes", packet.getPayloadSize());
             _log.warnThrottled("streaming-send-dropped",
                                "Unable to send a packet to [" +
                                packet.getTo().calculateHash().toShortBase32() +
