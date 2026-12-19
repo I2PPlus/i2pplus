@@ -9,7 +9,6 @@ import java.util.Set;
 
 import net.i2p.client.streaming.I2PSocket;
 import net.i2p.client.streaming.I2PSocketManager;
-import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.i2ptunnel.I2PTunnel;
 import net.i2p.i2ptunnel.I2PTunnelServer;
@@ -279,7 +278,7 @@ public class StreamHelper extends HelperBase {
                 getStatAvg("stream.con.lifetimeBytesReceived", RateConstants.ONE_MINUTE),
                 getStatAvgDuration("stream.con.lifetimeBytesReceived", RateConstants.ONE_MINUTE));
         double totalBps = sendBps + recvBps;
-        String tpStr = totalBps > 0 ? formatKBps(totalBps) : "\u2014";
+        String tpStr = totalBps > 0 ? BandwidthFormatter.formatRatePerSecond(totalBps) : "\u2014";
         double tpScore = totalBps > 0 ? Math.min(totalBps / 100000.0, 1.0) : -1;
 
         double activeScore = Math.min((double) totalSockets / 100.0, 1.0);
@@ -346,8 +345,8 @@ public class StreamHelper extends HelperBase {
                                     boolean inbound, String peerHeader, int count,
                                     long totalSent, long totalReceived) throws IOException {
         String label = inbound ? "Inbound" : "Outbound";
-        String totals = "<span class=streams_out>" + formatSize(totalSent) + " " + esc(_t("sent")) +
-                        "</span> / <span class=streams_in>" + formatSize(totalReceived) +
+        String totals = "<span class=streams_out>" + BandwidthFormatter.formatBytes(totalSent) + " " + esc(_t("sent")) +
+                        "</span> / <span class=streams_in>" + BandwidthFormatter.formatBytes(totalReceived) +
                         " " + esc(_t("received")) + "</span>";
         out.write("<thead>\n");
         out.write("<tr><th class=sectionhead colspan=6>" + label + " (" + count + ")" +
@@ -424,10 +423,10 @@ public class StreamHelper extends HelperBase {
                         out.write(TD_OPEN + String.valueOf(sock.getPort()) + TD_CLOSE);
                     }
                     out.write(TD_OPEN);
-                    out.write(formatSize(sock.getLifetimeBytesSent()));
+                    out.write(BandwidthFormatter.formatBytes(sock.getLifetimeBytesSent()));
                     out.write(TD_CLOSE);
                     out.write(TD_OPEN);
-                    out.write(formatSize(sock.getLifetimeBytesReceived()));
+                    out.write(BandwidthFormatter.formatBytes(sock.getLifetimeBytesReceived()));
                     out.write(TD_CLOSE);
                     out.write(ROW_CLOSE);
                 }
@@ -453,8 +452,8 @@ public class StreamHelper extends HelperBase {
                              int count, long totalSent, long totalReceived) throws IOException {
         out.write("<div class=streamsContainer>\n");
         String label = inbound ? "Inbound" : "Outbound";
-        String totals = "<span class=streams_out>" + formatSize(totalSent) + " " + esc(_t("sent"))
-                      + "</span> <span class=streams_in>" + formatSize(totalReceived) + " " + esc(_t("received")) + "</span>";
+        String totals = "<span class=streams_out>" + BandwidthFormatter.formatBytes(totalSent) + " " + esc(_t("sent"))
+                      + "</span> <span class=streams_in>" + BandwidthFormatter.formatBytes(totalReceived) + " " + esc(_t("received")) + "</span>";
         out.write("<table class=streams><thead>\n" +
                   "<tr><th class=sectionhead colspan=6>" + label + " (" + count + ")" + "<span class=totalBandwidth>" + totals + "</span></th></tr>\n" +
                    "<tr class=tunnelhead>\n" +
@@ -512,10 +511,10 @@ public class StreamHelper extends HelperBase {
                         out.write(TD_OPEN + String.valueOf(sock.getPort()) + TD_CLOSE);
                     }
                     out.write(TD_OPEN);
-                    out.write(formatSize(sock.getLifetimeBytesSent()));
+                    out.write(BandwidthFormatter.formatBytes(sock.getLifetimeBytesSent()));
                     out.write(TD_CLOSE);
                     out.write(TD_OPEN);
-                    out.write(formatSize(sock.getLifetimeBytesReceived()));
+                    out.write(BandwidthFormatter.formatBytes(sock.getLifetimeBytesReceived()));
                     out.write(TD_CLOSE);
                     out.write(ROW_CLOSE);
                 }
@@ -527,34 +526,6 @@ public class StreamHelper extends HelperBase {
         }
         out.write("</tbody>\n</table>\n");
         out.write("</div>\n");
-    }
-
-    /**
-     * <p>Format bytes/sec as KB/s or MB/s (decimal units, no HTML entities).
-     * <p>Package-visible so the peers page's transport summary reports the
-     * bandwidth it already measures alongside the peer counts.
-     *
-     * @param bytesPerSec the rate to format, in bytes per second
-     * @return the formatted rate with one decimal for KB/s and MB/s, whole
-     *         B/s below 1000
-     */
-    static String formatKBps(double bytesPerSec) {
-        if (bytesPerSec >= 1000000)
-            return String.format("%.1f MB/s", bytesPerSec / 1000000);
-        else if (bytesPerSec >= 1000)
-            return String.format("%.1f KB/s", bytesPerSec / 1000);
-        else
-            return (int) bytesPerSec + " B/s";
-    }
-
-    /**
-     * <p>Format bytes without space before unit: "0B", "1.23KiB".
-     *
-     * @param bytes the byte count to format
-     * @return the size with a binary unit suffix and no space, e.g. "1.23KiB"
-     */
-    private static String formatSize(long bytes) {
-        return DataHelper.formatSize2(bytes, false).replace(" ", "") + "B";
     }
 
     /**

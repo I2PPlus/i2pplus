@@ -33,11 +33,11 @@ public class PeerSummaryBandwidthCellTest {
         assertTrue(cell, cell.startsWith("<td>"));
         assertTrue(cell, cell.contains("<span class=cnt>40</span>"));
         assertTrue("the rate rides in the same cell: " + cell,
-                   cell.contains("<span class=rate>640 B/s</span>"));
+                   cell.contains("<span class=rate>640Bps</span>"));
     }
 
     /**
-     * <p>A tier with no peers has no rate to report. Printing "0 B/s" beside "0"
+     * <p>A tier with no peers has no rate to report. Printing "0Bps" beside "0"
      * would be two renderings of the same nothing.
      */
     @Test
@@ -54,15 +54,16 @@ public class PeerSummaryBandwidthCellTest {
     }
 
     /**
-     * <p>The rate is scaled to its unit: bytes below a kilobyte a second, KB/s
-     * above it. The unit words are matched rather than the digits, because the
-     * shared formatter takes the page locale for its decimal separator.
+     * <p>The rate is scaled to its unit on the binary scale the counters use:
+     * bytes below a kibibyte a second, Kps above it, Mps above that. The unit
+     * words are matched rather than the digits, because the shared formatter
+     * takes the page locale for its decimal separator.
      */
     @Test
     public void theRateCarriesItsUnit() {
-        assertTrue(PeerHelper.summaryCell(1, 999, false).contains("999 B/s"));
-        assertTrue(PeerHelper.summaryCell(1, 64_000, false).contains("KB/s"));
-        assertTrue(PeerHelper.summaryCell(1, 6_400_000, false).contains("MB/s"));
+        assertTrue(PeerHelper.summaryCell(1, 999, false).contains("999Bps"));
+        assertTrue(PeerHelper.summaryCell(1, 64_000, false).contains("Kps"));
+        assertTrue(PeerHelper.summaryCell(1, 6_400_000, false).contains("Mps"));
         assertFalse("no unit-less number: " + PeerHelper.summaryCell(1, 64_000, false),
                     PeerHelper.summaryCell(1, 64_000, false).matches(".*<span class=rate>\\d+</span>.*"));
     }

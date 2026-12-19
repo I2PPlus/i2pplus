@@ -338,8 +338,10 @@ public class HealthHelper extends HelperBase {
         double bwUtil = bwUtilization(sendBps, recvBps, inLimit, outLimit);
         String bwPct = bwUtil > 0 ? (int) (bwUtil * 100) + "%" : "0%";
         String[] bwTip = new String[] {
-            _t("Out: {0} / {1}", formatBW(sendBps), formatBW(outLimit)),
-            _t("In: {0} / {1}", formatBW(recvBps), formatBW(inLimit))};
+            _t("Out: {0} / {1}", BandwidthFormatter.formatRatePerSecond(sendBps),
+               BandwidthFormatter.formatRatePerSecond(outLimit)),
+            _t("In: {0} / {1}", BandwidthFormatter.formatRatePerSecond(recvBps),
+               BandwidthFormatter.formatRatePerSecond(inLimit))};
         double bwScore = (inLimit > 0 || outLimit > 0) ? Math.max(0, 1.0 - bwUtil) : -1;
         double[] sendHist = getStatHistory("bw.sendBps");
         double[] recvHist = getStatHistory("bw.receiveBps");
@@ -790,23 +792,5 @@ public class HealthHelper extends HelperBase {
         long day = hr / 24;
         if (day < 30) return day + "d " + (hr % 24) + "h";
         return (day / 30) + "mo " + (day % 30) + "d";
-    }
-
-    /**
-     * <p>Format bytes as B/s, KB/s or MB/s.
-     *
-     * @param bytes the rate in bytes per second
-     * @return the rate with a unit chosen by magnitude: B/s under 1000, KB/s up
-     *         to 999999, MB/s from 1000000
-     */
-    private static String formatBW(double bytes) {
-        if (bytes >= 1000000)
-            return String.format("%.0f MB/s", bytes / 1000000);
-        else if (bytes >= 10000)
-            return String.format("%.0f KB/s", bytes / 1000);
-        else if (bytes >= 1000)
-            return String.format("%.1f KB/s", bytes / 1000);
-        else
-            return (int) bytes + " B/s";
     }
 }

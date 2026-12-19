@@ -32,6 +32,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 import net.i2p.router.networkdb.reseed.ReseedChecker;
+import net.i2p.router.transport.FIFOBandwidthLimiter;
 import net.i2p.router.transport.TransportUtil;
 import net.i2p.router.web.CSSHelper;
 import net.i2p.router.web.ConfigUpdateHandler;
@@ -130,10 +131,6 @@ public class SidebarHelper extends HelperBase {
      * @return the formatted digits with grouping separators
      */
     private static String fmtInt(long val) { synchronized (INTEGER_FORMAT) { return INTEGER_FORMAT.format(val); } }
-    /** <p>One-decimal-place formatter. */
-    private static final DecimalFormat ONE_DECIMAL = new DecimalFormat("#0.0");
-    /** <p>Two-decimal-place formatter. */
-    private static final DecimalFormat TWO_DECIMALS = new DecimalFormat("#0.00");
     /** <p>Zero-decimal-place formatter. */
     private static final DecimalFormat ZERO_DECIMAL = new DecimalFormat("##0");
     /** <p>Zero-decimal one-digit formatter. */
@@ -821,109 +818,102 @@ public class SidebarHelper extends HelperBase {
     }
 
     /**
-     * <p>Format the current bandwidth rates for display.
+     * <p>The bandwidth the limiter reports right now, inbound and outbound.
+     * <p>
+     * This is the limiter's own smoothed figure - an exponential average of the
+     * bytes it allocated, updated once a second - so it leads the traffic it
+     * describes on a ramp and trails it on a drop. The /bandwidth page reports
+     * the same traffic as a window average of the message-byte counters, and the
+     * two differ by more than the units: the limiter also charges framing,
+     * fragment headers and retransmits.
      *
-     * @return "x.xx / y.yy {K|M}"
+     * @return the two rates on one binary unit, e.g. "525 / 601 Kps"
      */
     public String getSecondKBps() {
-        if (_context == null) {return "0 / 0";}
-        else if (_context.bandwidthLimiter().getReceiveBps() < 1024 * 1024 || _context.bandwidthLimiter().getSendBps() < 1024 * 1024) {
-            return formatPair(Math.round(_context.bandwidthLimiter().getReceiveBps() * 10.0 / 10.0),
-                              Math.round(_context.bandwidthLimiter().getSendBps() * 10.0 / 10.0));
-        }
-        return formatPair(_context.bandwidthLimiter().getReceiveBps(), _context.bandwidthLimiter().getSendBps());
+        if (_context == null) {return "0 / 0Bps";}
+        return BandwidthFormatter.formatRatePair(_context.bandwidthLimiter().getReceiveBps(),
+                                                 _context.bandwidthLimiter().getSendBps());
     }
 
     /**
-     * <p>Format the 5-minute average bandwidth rates for display.
+     * <p>The five-minute average of the limiter's reported rates, inbound and
+     * outbound.
+     * <p>
+     * The window holds one sample per coalesce, each sample the smoothed figure
+     * {@link #getSecondKBps()} reports, so this is an average of five samples
+     * rather than a count of bytes over 300 seconds.
      *
-     * @return "x.xx / y.yy {K|M}"
+     * @return the two rates on one binary unit, e.g. "550 / 453 Kps"
      */
     public String getFiveMinuteKBps() {
-        if (_context == null) {return "0 / 0";}
-
-        RateStat receiveRate = _context.statManager().getRate("bw.recvRate");
-        double in = 0;
-        if (receiveRate != null) {
-            Rate r = receiveRate.getRate(RateConstants.FIVE_MINUTES);
-            if (r != null) {in = r.getAverageValue();}
-        }
-        RateStat sendRate = _context.statManager().getRate("bw.sendRate");
-        double out = 0;
-        if (sendRate != null) {
-            Rate r = sendRate.getRate(RateConstants.FIVE_MINUTES);
-            if (r != null) {out = r.getAverageValue();}
-        }
-        if (in < 1024 * 1024 || out < 1024 * 1024) {
-            return formatPair(Math.round(in) * 10.0 / 10.0, Math.round(out) * 10.0 / 10.0);
-        }
-        return formatPair(in, out);
+        if (_context == null) {return "0 / 0Bps";}
+        return BandwidthFormatter.formatRatePair(rateAverage("bw.recvRate", RateConstants.FIVE_MINUTES),
+                                                 rateAverage("bw.sendRate", RateConstants.FIVE_MINUTES));
     }
 
     /**
-     * <p>Format the lifetime average bandwidth rates for display.
+     * <p>The lifetime average of the limiter's reported rates, inbound and
+     * outbound, over every coalesce since the router started.
      *
-     * @return "x.xx / y.yy {K|M}"
+     * @return the two rates on one binary unit, e.g. "530 / 385 Kps"
      */
     public String getLifetimeKBps() {
-        if (_context == null) {return "0 / 0";}
-
+        if (_context == null) {return "0 / 0Bps";}
         RateStat receiveRate = _context.statManager().getRate("bw.recvRate");
-        double in;
-        if (receiveRate == null) {in = 0;}
-        else {in = receiveRate.getLifetimeAverageValue();}
         RateStat sendRate = _context.statManager().getRate("bw.sendRate");
-        double out;
-        if (sendRate == null) {out = 0;}
-        else {out = sendRate.getLifetimeAverageValue();}
-        return formatPair(in, out);
+        double in = receiveRate == null ? 0 : receiveRate.getLifetimeAverageValue();
+        double out = sendRate == null ? 0 : sendRate.getLifetimeAverageValue();
+        return BandwidthFormatter.formatRatePair(in, out);
     }
 
     /**
-     * <p>Output is decimal, not binary.
-     * @param in the receive rate in bytes per second
-     * @param out the send rate in bytes per second
-     * @return "x.xx / y.yy {K|M}"
-     */
-    private static String formatPair(double in, double out) {
-        boolean mega = in >= 1000*1000 || out >= 1000*1000;
-        // scale both the same
-        if (mega) {
-            in /= 1000*1000;
-            out /= 1000*1000;
-        } else {
-            in /= 1000;
-            out /= 1000;
-        }
-        // control total width
-        DecimalFormat fmt;
-        if ((in >= 1000 || out >= 1000) && mega) {fmt = TWO_DECIMALS;}
-        else {fmt = ONE_DECIMAL;}
-        return fmt.format(in) + THINSP + fmt.format(out) + "&nbsp;" + (mega ? 'M' : 'K');
-    }
-
-    /**
-     * <p>How much data have we received since the router started (pretty printed
-     * string with 2 decimal places and the appropriate units - GB/MB/KB/bytes).
+     * <p>The average value one rate stat carried over one of its windows.
      *
-     * @return the inbound transferred
+     * @param name the stat's name
+     * @param period the window in ms
+     * @return the average, 0 when the stat or that window has no data
+     */
+    private double rateAverage(String name, long period) {
+        RateStat stat = _context.statManager().getRate(name);
+        if (stat == null) {return 0;}
+        Rate rate = stat.getRate(period);
+        return rate != null ? rate.getAverageValue() : 0;
+    }
+
+    /**
+     * <p>How much data each direction has moved since the router started, as the
+     * limiter counted it, on the unit the larger of the two needs and with that
+     * unit written once.
+     *
+     * @return the two totals, e.g. "1.3 / 1.4 G"
+     */
+    public String getTransferredPair() {
+        if (_context == null) {return "0 / 0B";}
+        net.i2p.router.transport.FIFOBandwidthLimiter lim = _context.bandwidthLimiter();
+        return BandwidthFormatter.formatBytesPair(lim.getTotalAllocatedInboundBytes(),
+                                                  lim.getTotalAllocatedOutboundBytes());
+    }
+
+    /**
+     * <p>How much data we have received since the router started, as the limiter
+     * counted it, in the console's short binary form.
+     *
+     * @return the inbound total, e.g. "5.1G"
      */
     public String getInboundTransferred() {
         if (_context == null) {return "0";}
-        long received = _context.bandwidthLimiter().getTotalAllocatedInboundBytes();
-        return DataHelper.formatSize2(received) + 'B';
+        return BandwidthFormatter.formatBytes(_context.bandwidthLimiter().getTotalAllocatedInboundBytes());
     }
 
     /**
-     * <p>How much data have we sent since the router started (pretty printed
-     * string with 2 decimal places and the appropriate units - GB/MB/KB/bytes).
+     * <p>How much data we have sent since the router started, as the limiter
+     * counted it, in the console's short binary form.
      *
-     * @return the outbound transferred
+     * @return the outbound total, e.g. "3.6G"
      */
     public String getOutboundTransferred() {
         if (_context == null) {return "0";}
-        long sent = _context.bandwidthLimiter().getTotalAllocatedOutboundBytes();
-        return DataHelper.formatSize2(sent) + 'B';
+        return BandwidthFormatter.formatBytes(_context.bandwidthLimiter().getTotalAllocatedOutboundBytes());
     }
 
     /**

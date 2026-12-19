@@ -7,7 +7,6 @@ import java.io.Serializable;
 import java.io.Writer;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -430,7 +429,7 @@ public class PeerHelper extends HelperBase {
                 if (cnt <= 0 && ((i & 0x01) == 0 || warnInbound)) {buf.append(" class=warn");}
                 buf.append("><span class=cnt>").append(cnt).append("</span>");
                 if (cnt > 0) {
-                    buf.append(" <span class=rate>").append(StreamHelper.formatKBps(totalBw[i - 1])).append("</span>");
+                    buf.append(" / <span class=rate>").append(BandwidthFormatter.formatRate(totalBw[i - 1])).append("</span>");
                 }
             }
 
@@ -464,7 +463,7 @@ public class PeerHelper extends HelperBase {
         if (notice) {buf.append(" class=notice");}
         buf.append("><span class=cnt>").append(cnt).append("</span>");
         if (cnt > 0) {
-            buf.append(" <span class=rate>").append(StreamHelper.formatKBps(bps)).append("</span>");
+            buf.append(" / <span class=rate>").append(BandwidthFormatter.formatRate(bps)).append("</span>");
         }
         return buf.append("</td>").toString();
     }
@@ -929,10 +928,10 @@ public class PeerHelper extends HelperBase {
            .append("</span></td>");
 
         buf.append("<td class=inout data-sort=")
-           .append((con.getRecvRate() + con.getSendRate()) / 1024 > 0.01 ? (con.getRecvRate() + con.getSendRate()) / 1024 : 0)
+           .append(con.getRecvRate() + con.getSendRate() > 10 ? con.getRecvRate() + con.getSendRate() : 0)
            .append(">");
-        String rx = formatRate(con.getRecvRate() / 1024).replace(".00", "");
-        String tx = formatRate(con.getSendRate() / 1024).replace(".00", "");
+        String rx = BandwidthFormatter.formatRate(con.getRecvRate());
+        String tx = BandwidthFormatter.formatRate(con.getSendRate());
         if (con.getRecvRate() >= 0.01 || con.getSendRate() >= 0.01) {
             buf.append("<span class=right>");
             if ((peerCount >= 300 && con.getTimeSinceReceive(now) <= 60*1000) ||
@@ -1009,8 +1008,8 @@ public class PeerHelper extends HelperBase {
      */
     private void renderNTCPFooter(StringBuilder buf, boolean ipv6Enabled, int activePeers,
                                   int peerCount, NTCPTotals totals) {
-        String rx = formatRate(totals.bpsRecv/1024).replace(".00", "");
-        String tx = formatRate(totals.bpsSend/1024).replace(".00", "");
+        String rx = BandwidthFormatter.formatRate(totals.bpsRecv);
+        String tx = BandwidthFormatter.formatRate(totals.bpsSend);
         buf.append("<tfoot><tr class=tablefooter><td class=peer colspan=")
            .append(ipv6Enabled ? "5" : "4")
            .append("><b>")
@@ -1052,21 +1051,6 @@ public class PeerHelper extends HelperBase {
         long totalSend;
         /** <p>Total bytes received from peers. */
         long totalRecv;
-    }
-
-    /** <p>Formatter for the rate display. */
-    private static final NumberFormat _rateFmt = new DecimalFormat("#,##0.00");
-    static {_rateFmt.setRoundingMode(RoundingMode.HALF_UP);}
-
-    /**
-     * <p>Formats a rate for the peer list.
-     *
-     * @param rate the rate, in bytes per second
-     * @return the formatted text
-     */
-    private static String formatRate(float rate) {
-        if (rate < 0.005f) {return "0";}
-        synchronized (_rateFmt) {return _rateFmt.format(rate);}
     }
 
     /**

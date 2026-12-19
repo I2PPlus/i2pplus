@@ -1147,18 +1147,18 @@ class SidebarRenderer {
            .append(DataHelper.formatDuration2((long) 3 * 1000).replace("3&nbsp;sec", _t("Current")))
            .append("</b></td><td class=digits><span class=volatile>")
            .append(_helper.getSecondKBps())
-           .append("Bps</span></td></tr>\n");
+           .append("</span></td></tr>\n");
 
         if (_context.router().getUptime() > 6*60*1000) {
             buf.append("<tr><td><b>")
                .append(DataHelper.formatDuration2(5 * (long) 60 * 1000).replace("5&nbsp;min", _t("5 Min Average")))
                .append("</b></td><td class=digits><span class=volatile>")
                .append(_helper.getFiveMinuteKBps())
-               .append("Bps</span></td></tr>\n");
+               .append("</span></td></tr>\n");
         } else {
             buf.append("<tr hidden><td><b>")
                .append(DataHelper.formatDuration2(5 * (long) 60 * 1000).replace("5&nbsp;min", _t("5 Min Average")))
-               .append("</b></td><td class=digits><span class=volatile>---Bps</span></td></tr>\n");
+               .append("</b></td><td class=digits><span class=volatile>---</span></td></tr>\n");
         }
 
         if (_context.router().getUptime() > 2*60*1000) {
@@ -1166,19 +1166,17 @@ class SidebarRenderer {
                .append(_t("Total").replace("Total", _t("Lifetime")))
                .append("</b></td><td class=digits><span class=volatile>")
                .append(_helper.getLifetimeKBps())
-               .append("Bps</span></td></tr>\n");
+               .append("</span></td></tr>\n");
         } else {
             buf.append("<tr hidden><td><b>")
                .append(_t("Total").replace("Total", _t("Lifetime")))
-               .append("</b></td><td class=digits><span class=volatile>---Bps</span></td></tr>\n");
+               .append("</b></td><td class=digits><span class=volatile>---</span></td></tr>\n");
         }
 
         buf.append("<tr><td><b>")
            .append(_t("Used").replace("Used", "Transferred"))
            .append("</b></td><td class=digits><span class=volatile>")
-           .append(_helper.getInboundTransferred().replace("iB", ""))
-           .append(" / ")
-           .append(_helper.getOutboundTransferred().replace("iB", ""))
+           .append(_helper.getTransferredPair())
            .append("</span></table>\n");
         return buf.toString();
     }
@@ -1208,7 +1206,7 @@ class SidebarRenderer {
             + _t("Our inbound &amp; outbound traffic for the last 20 minutes")
             + "\">\n<span id=sb_graphstats class=volatile>"
             + _helper.getSecondKBps()
-            + "Bps</span>\n<a href=/graphs>\n<canvas id=minigraph width=245 height=50"
+            + "</span>\n<a href=/graphs>\n<canvas id=minigraph width=245 height=50"
             + dataAttrs
             + ">\n<div id=minigraphcontainer "
             + g

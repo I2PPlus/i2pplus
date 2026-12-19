@@ -160,6 +160,56 @@ public class DebugOverviewHelper extends HelperBase {
     }
 
     /**
+     * <p>One bandwidth cell: the outbound rate against the configured cap, with the
+     * inbound rate and the message-byte totals in the tooltip. Links to the
+     * bandwidth page, where the same bytes are broken down by subsystem.
+     *
+     * @param stats {inbound Bps, outbound Bps, inbound cap Bps, outbound cap Bps},
+     *              or null when the rates have not been written yet
+     * @return the cell html, never null
+     */
+    static String bwCell(long[] stats) {
+        if (stats == null) {
+            return RingRenderer.renderRingCell(-1, "Bandwidth", "\u2014",
+                    new String[]{"No rate data yet"}, RingRenderer.MODE_NEUTRAL, null);
+        }
+        double score = stats[3] > 0 ? Math.min(stats[1] / (double) stats[3], 1.0) : -1;
+        return RingRenderer.renderRingCell(score, "Bandwidth",
+                BandwidthFormatter.formatRatePerSecond(stats[1]),
+                new String[]{"Outbound of " + BandwidthFormatter.formatRatePerSecond(stats[3]),
+                             "Inbound: " + BandwidthFormatter.formatRatePerSecond(stats[0]) +
+                             " of " + BandwidthFormatter.formatRatePerSecond(stats[2])},
+                RingRenderer.MODE_NEUTRAL, null);
+    }
+
+    /**
+     * <p>The current message-byte rates and the configured caps, for the bandwidth
+     * tile. The rates are read from the same stats, over the same sliding ten-minute
+     * window, as the bandwidth page's rings and speed columns, so the tile and that
+     * page cannot report different traffic.
+     *
+     * @return {inbound Bps, outbound Bps, inbound cap Bps, outbound cap Bps}, or
+     *         null while the window has carried nothing in either direction
+     */
+    private long[] _bwCounts() {
+        long now = BandwidthHelper.now();
+        long in = (long) BandwidthHelper.bytesPerSecond(
+                _context.statManager().getRate("transport.receiveMessageSize"), BandwidthHelper.RATE_PERIOD, now);
+        long out = (long) BandwidthHelper.bytesPerSecond(
+                _context.statManager().getRate("transport.sendMessageSize"), BandwidthHelper.RATE_PERIOD, now);
+        if (in == 0 && out == 0) {
+            return null;
+        }
+        net.i2p.router.transport.FIFOBandwidthLimiter lim = _context.bandwidthLimiter();
+        if (lim == null) {
+            return null;
+        }
+        return new long[] {in, out,
+                           lim.getInboundKBytesPerSecond() * 1024L,
+                           lim.getOutboundKBytesPerSecond() * 1024L};
+    }
+
+    /**
      * <p>Build the overview: tile grid then up to four recorded mini-graphs.
      *
      * @return the page html, never null
@@ -171,6 +221,7 @@ public class DebugOverviewHelper extends HelperBase {
                                       _clientSKMSum(), _streamCounts(), _dhtStats())) {
             buf.append(cell).append('\n');
         }
+        buf.append(tile("/bandwidth", bwCell(_bwCounts()))).append('\n');
         buf.append("</div>\n");
         net.i2p.router.web.GraphGenerator gen = net.i2p.router.web.GraphGenerator.instance(_context);
         if (gen != null) {
