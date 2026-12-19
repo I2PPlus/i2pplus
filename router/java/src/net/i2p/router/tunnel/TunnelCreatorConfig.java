@@ -53,6 +53,26 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     private final LongAdder _verifiedBytesTransferred = new LongAdder();
     /**
+     * <p>Bytes taken off this tunnel by us, and bytes we put onto it. These are the
+     * traffic counters the tunnels and bandwidth pages read, and they are fed at the
+     * hop objects that actually move the blocks: {@code InboundEndpointProcessor}
+     * for bytes arriving at an endpoint we hold, {@code OutboundReceiver} for the
+     * blocks we push onto a tunnel we gateway, and {@code TunnelGatewayZeroHop} for
+     * a tunnel with no other hop. They are separate from
+     * {@link #_verifiedBytesTransferred} because that total also drives the
+     * throughput profiles and the test-trust decision, and crediting it per block
+     * would double the credit the sending jobs already give.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _bytesIn = new LongAdder();
+    /**
+     * <p>The outbound half of the pair above.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _bytesOut = new LongAdder();
+    /**
      * <p>Wall clock (ms) of the last production byte, volatile for the same
      * reason as {@link #_verifiedBytesTransferred}.
      * @since 0.9.71+
@@ -578,6 +598,44 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
             coalescePeakThroughput(now);
         }
     }
+
+    /**
+     * <p>Take note of bytes crossing this tunnel, in one direction.
+     * <p>Every caller already holds the size: the endpoint that recovered a block has
+     * its length, the gateway that queued one has the message size. This is the
+     * traffic figure the pages report; it is not the verified total, which is a
+     * test-trust signal and is credited at the sending jobs instead.
+     *
+     * @param bytes the bytes that crossed, 0 or less is ignored
+     * @param inbound true for bytes taken off this tunnel by us, false for bytes we
+     *                put onto it
+     * @since 0.9.72+
+     */
+    public void incrementProcessedBytes(int bytes, boolean inbound) {
+        if (bytes > 0) {
+            if (inbound) {
+                _bytesIn.add(bytes);
+            } else {
+                _bytesOut.add(bytes);
+            }
+        }
+    }
+
+    /**
+     * <p>The bytes taken off this tunnel by us since it was built.
+     *
+     * @return the received bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getProcessedBytesIn() { return _bytesIn.sum(); }
+
+    /**
+     * <p>The bytes we put onto this tunnel since it was built.
+     *
+     * @return the sent bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getProcessedBytesOut() { return _bytesOut.sum(); }
 
     /**
      * <p>Periodically push this tunnel's throughput into the per-peer profiles.

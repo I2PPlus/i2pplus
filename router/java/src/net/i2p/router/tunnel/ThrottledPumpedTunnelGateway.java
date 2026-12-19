@@ -3,6 +3,7 @@ package net.i2p.router.tunnel;
 import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 import net.i2p.data.i2np.I2NPMessage;
+import net.i2p.data.i2np.TunnelGatewayMessage;
 import net.i2p.router.RouterContext;
 import net.i2p.util.SyntheticREDQueue;
 
@@ -98,6 +99,32 @@ class ThrottledPumpedTunnelGateway extends PumpedTunnelGateway {
         }
 
         return add(new PendingGatewayMessage(msg, toRouter, toTunnel));
+    }
+
+    /**
+     * <p>Credit the gateway message this gateway took off the wire to the hop's
+     * inbound bytes, once the queue has taken it.
+     * <p>This is the inbound half of the hop: the {@link TunnelGatewayMessage}
+     * arrives from the previous hop and is unwrapped by
+     * {@link #add(I2NPMessage, Hash, TunnelId)}, which only sees the I2NP message
+     * inside it, so the wrapper's size - the bytes the transport accounted for - is
+     * only available here. The larger {@code add()} method's size estimate exists to
+     * price a drop, not to measure a transfer, and is deliberately not reused.
+     *
+     * @param msg the gateway message received from the previous hop
+     * @return true if the gateway queued it, false if it was dropped for bandwidth
+     *         or a full queue
+     * @since 0.9.72+
+     */
+    @Override
+    public boolean add(TunnelGatewayMessage msg) {
+        boolean accepted = super.add(msg);
+        // A message refused here never went onto the tunnel, so charging its bytes
+        // to the tunnel would overstate what we carried for a stranger.
+        if (accepted) {
+            _config.incrementProcessedBytes(msg.getMessageSize(), true);
+        }
+        return accepted;
     }
 
     /**

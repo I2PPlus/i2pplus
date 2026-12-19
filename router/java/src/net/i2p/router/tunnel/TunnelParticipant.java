@@ -204,6 +204,18 @@ class TunnelParticipant {
         byte[] data = msg.getData();
         boolean ok;
 
+        // The block we took off the tunnel, counted once, here - the one site every
+        // role this class holds arrives through, an intermediate hop of someone
+        // else's tunnel and the endpoint of a tunnel we created alike. The message
+        // size is what the transport charged for the block, so the tunnel figures
+        // and the transport figures are made of the same bytes. A block that fails
+        // validation still arrived and still cost us the bandwidth, so it counts.
+        if (_config != null) {
+            _config.incrementProcessedBytes(msg.getMessageSize(), true);
+        } else if (_inboundEndpointProcessor != null) {
+            _inboundEndpointProcessor.getConfig().incrementProcessedBytes(msg.getMessageSize(), true);
+        }
+
         if (_processor != null) {
             ok = _processor.process(data, 0, data.length, recvFrom);
         } else if (_inboundEndpointProcessor != null) {
@@ -393,6 +405,11 @@ class TunnelParticipant {
 
         OutNetMessage m = new OutNetMessage(_context, msg, expiration, PRIORITY, ri);
         _context.outNetMessagePool().add(m);
+        // The other half of the hop's traffic: the message it took off the tunnel is
+        // counted inbound in dispatch(), this is the same message leaving on the next
+        // one. Counted here, at the hand-off to the send queue, because that is the
+        // point the hop has committed to carrying it.
+        config.incrementProcessedBytes(msg.getMessageSize(), false);
     }
 
     /**

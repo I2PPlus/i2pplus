@@ -82,6 +82,14 @@ class InboundGatewayReceiver implements TunnelGateway.Receiver {
 
         OutNetMessage out = new OutNetMessage(_context, msg, msg.getMessageExpiration(), PRIORITY, _target);
         _context.outNetMessagePool().add(out);
+        // The block leaving us for the next hop is this hop's outbound traffic -
+        // the inbound half is counted where the gateway message arrives, in
+        // ThrottledPumpedTunnelGateway. Counted at the hand-off to the send queue
+        // rather than at the entry of this method because a deferred message comes
+        // back through ReceiveJob with the same bytes, and the message size is the
+        // figure the transport charges for the send, so the two totals are made of
+        // the same bytes.
+        _config.incrementProcessedBytes(msg.getMessageSize(), false);
         return msg.getUniqueId();
     }
 

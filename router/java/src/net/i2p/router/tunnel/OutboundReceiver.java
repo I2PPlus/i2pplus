@@ -101,6 +101,10 @@ class OutboundReceiver implements TunnelGateway.Receiver {
         m.setOnFailedSendJob(_sendFailJob);
         _context.outNetMessagePool().add(m);
         _config.incrementProcessedMessages();
+        // The block leaving us for the next hop is the outbound traffic of a tunnel
+        // we created: nothing else on this path counts it, which is why the tunnels
+        // page reported 0 bytes out for tunnels that had carried payload.
+        _config.incrementProcessedBytes(msg.getMessageSize(), false);
     }
 
     /** <p>Job sending one message to the next hop. */

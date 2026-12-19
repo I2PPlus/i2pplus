@@ -86,6 +86,9 @@ class TunnelGatewayZeroHop extends TunnelGateway {
             _outDistributor.distribute(msg, toRouter, toTunnel);
         }
         _config.incrementProcessedMessages();
+        // A zero-hop tunnel carries the message without a wire, but it is still the
+        // tunnel's own traffic: the direction is the tunnel's, inbound or outbound.
+        _config.incrementProcessedBytes(msg.getMessageSize(), _config.isInbound());
         return true;
     }
 }

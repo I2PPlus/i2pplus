@@ -555,6 +555,19 @@ public class TunnelDispatcher implements Service {
         _context.statManager().createRequiredRateStat("tunnel.participating OutBps", "Out (B/s) for Participating tunnels", "Tunnels [Participating]", RATES);
         _context.statManager().createRequiredRateStat("tunnel.participatingMessageDropped", "Dropped participating messages (share limit exceeded)", "Tunnels [Participating]", RATES);
         _context.statManager().createRateStat("tunnel.participatingInboundMessageDropped", "Dropped inbound participating messages (share limit exceeded)", "Tunnels [Participating]", RATES);
+        // The same two drops in bytes. The counts cannot price a drop: the share
+        // limiter decides on the message's length, so what it gives up is a number
+        // of bytes, and the bandwidth page reports that as transit traffic we were
+        // asked to carry and declined.
+        _context.statManager().createRequiredRateStat("tunnel.participatingBytesDropped", "Bytes of dropped participating messages (share limit exceeded)", "Tunnels [Participating]", RATES);
+        _context.statManager().createRequiredRateStat("tunnel.participatingInboundBytesDropped", "Bytes of dropped inbound participating messages (share limit exceeded)", "Tunnels [Participating]", RATES);
+        // Measured transit bytes, in and out, counted at the hop that handled them.
+        // The two "InBps"/"OutBps" stats above are synthesised from message counts
+        // times 1024 and have been since 0.9.12; these are the real sizes, and the
+        // console has offered graph metadata for these two names for longer than
+        // they have had a producer.
+        _context.statManager().createRequiredRateStat("tunnel.participatingBytesIn", "Bytes received on participating tunnels (bytes)", "Tunnels [Participating]", RATES);
+        _context.statManager().createRequiredRateStat("tunnel.participatingBytesOut", "Bytes sent on participating tunnels (bytes)", "Tunnels [Participating]", RATES);
         // emitted by InboundMessageDistributor when a peer nests garlic past MAX_CLOVE_DEPTH
         _context.statManager().createRateStat("tunnel.dropDeepGarlicClove", "Garlic cloves dropped for nesting depth", "Tunnels", RATES);
         _context.statManager().createRequiredRateStat("tunnel.participatingMessageCount", "Total 1KB participating messages", "Tunnels [Participating]", RATES);
@@ -1349,6 +1362,8 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         long count = 0;
         long bw = 0;
         long tcount = 0;
+        long bytesIn = 0;
+        long bytesOut = 0;
         long now = _context.clock().now();
         long tooYoung = now - 60 * 1000L;
         long tooOld = tooYoung - 9 * 60 * 1000L;
@@ -1356,6 +1371,9 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         for (HopConfig cfg : _participatingConfig.values()) {
             long c = cfg.getAndResetRecentMessagesCount();
             bw += c;
+            long[] bytes = cfg.getAndResetRecentBytesCount();
+            bytesIn += bytes[0];
+            bytesOut += bytes[1];
             long created = cfg.getCreation();
             if (created > tooYoung || created < tooOld)
                 continue;
@@ -1369,6 +1387,12 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
         _context.statManager().addRateData("tunnel.participatingMessageCountAvgPerTunnel", count, ms);
         _context.statManager().addRateData("tunnel.participatingMessageCount", bw, ms);
         _context.statManager().addRateData("tunnel.participating InBps", bw * 1024 / (ms / 1000), ms);
+        // The measured bytes, next to the estimate the router has always published,
+        // so a reader can see how far off messages-times-1024 is. Both are per
+        // coalesce window, and the rate machinery turns the value into B/s the same
+        // way for both.
+        _context.statManager().addRateData("tunnel.participatingBytesIn", bytesIn, ms);
+        _context.statManager().addRateData("tunnel.participatingBytesOut", bytesOut, ms);
         _context.statManager().addRateData("tunnel.participatingTunnels", partCount);
         // Cache sizes per role — the actual memory footprint of transit tunnels.
         // Recorded each coalesce (50s); rates aggregate over 1m/10m/1h windows.
@@ -1426,6 +1450,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
                           dropSegments(loc, type, length, factor));
             }
             _context.statManager().addRateData("tunnel.participatingMessageDropped", 1);
+            _context.statManager().addRateData("tunnel.participatingBytesDropped", length);
         }
         return reject;
     }
@@ -1510,6 +1535,7 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
                           dropSegments(loc, type, length, factor));
             }
             _context.statManager().addRateData("tunnel.participatingInboundMessageDropped", 1);
+            _context.statManager().addRateData("tunnel.participatingInboundBytesDropped", length);
         }
         return reject;
     }

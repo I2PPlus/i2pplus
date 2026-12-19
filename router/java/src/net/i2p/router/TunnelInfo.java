@@ -143,6 +143,26 @@ public interface TunnelInfo {
     public void incrementVerifiedBytesTransferred(int numBytes);
 
     /**
+     * <p>The bytes taken off this tunnel by us in its lifetime.
+     * <p>This is the traffic counter, recorded by whichever hop of the tunnel we
+     * hold. The verified total above is a different figure: it is credited only at
+     * the sites that prove a tunnel has carried real traffic, so it is not a
+     * measure of what the tunnel carried.
+     *
+     * @return the received bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getProcessedBytesIn();
+
+    /**
+     * <p>The bytes we put onto this tunnel in its lifetime.
+     *
+     * @return the sent bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getProcessedBytesOut();
+
+    /**
      * <p>Record that the tunnel carried real (non-test) traffic.  Updated only
      * at the real traffic delivery sites. Inbound data arrival
      * (InboundEndpointProcessor) and outbound message dispatch

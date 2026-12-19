@@ -81,6 +81,7 @@ class OutboundTunnelEndpoint {
      */
     public void dispatch(TunnelDataMessage msg, Hash recvFrom) {
         _config.incrementProcessedMessages();
+        _config.incrementProcessedBytes(msg.getMessageSize(), true);
         byte[] data = msg.getData();
         boolean ok = _processor.process(data, 0, data.length, recvFrom);
         if (!ok) {

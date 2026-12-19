@@ -1,6 +1,7 @@
 package net.i2p.router.tunnel;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.LongAdder;
 
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
@@ -41,6 +42,26 @@ public class HopConfig {
     private final AtomicInteger _messagesProcessed = new AtomicInteger();
     /** <p>Old messages processed so far. */
     private volatile int _oldMessagesProcessed;
+    /**
+     * <p>Bytes taken off this tunnel by us, counted where the hop received the
+     * message. Kept apart from the message count because a hop is paid in bandwidth,
+     * not in messages: the transit rate stat has always been synthesised as messages
+     * times 1024, which is wrong for every message that is not exactly one kilobyte.
+     * A LongAdder because this is the pumped-message path.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _bytesIn = new LongAdder();
+    /**
+     * <p>Bytes we put onto this tunnel, counted where the hop queued the message.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _bytesOut = new LongAdder();
+    /** <p>Baseline of {@link #_bytesIn} at the previous stats sample. */
+    private volatile long _oldBytesIn;
+    /** <p>Baseline of {@link #_bytesOut} at the previous stats sample. */
+    private volatile long _oldBytesOut;
     /** <p>Allocated bandwidth, in KBps. */
     private volatile int _allocatedBW;
 
@@ -259,6 +280,63 @@ public class HopConfig {
         int cur = _messagesProcessed.get();
         int rv = cur - _oldMessagesProcessed;
         _oldMessagesProcessed = cur;
+        return rv;
+    }
+
+    /**
+     * <p>Take note of bytes crossing this tunnel, in one direction.
+     * <p>Every caller already holds the size: the hop that received the message has
+     * the fragment length, the hop that queued it has the message size. Recording it
+     * is what lets the transit rate stats report bytes instead of multiplying a
+     * message count by 1024.
+     *
+     * @param bytes the bytes that crossed, 0 or less is ignored
+     * @param inbound true for bytes taken off this tunnel by us, false for bytes we
+     *                put onto it
+     * @since 0.9.72+
+     */
+    public void incrementProcessedBytes(int bytes, boolean inbound) {
+        if (bytes > 0) {
+            if (inbound) {
+                _bytesIn.add(bytes);
+            } else {
+                _bytesOut.add(bytes);
+            }
+        }
+    }
+
+    /**
+     * <p>The bytes taken off this tunnel by us since it was built.
+     *
+     * @return the received bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getProcessedBytesIn() { return _bytesIn.sum(); }
+
+    /**
+     * <p>The bytes we put onto this tunnel since it was built.
+     *
+     * @return the sent bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getProcessedBytesOut() { return _bytesOut.sum(); }
+
+    /**
+     * <p>The bytes in and out since the previous call, and moves the baseline
+     * forward, the same sampling rule as
+     * {@link #getAndResetRecentMessagesCount()}. Each counter is read once so the
+     * returned delta and the stored baseline refer to the same read; a concurrent
+     * increment lands in the next window.
+     *
+     * @return a two-element array, {received bytes, sent bytes}
+     * @since 0.9.72+
+     */
+    long[] getAndResetRecentBytesCount() {
+        long in = _bytesIn.sum();
+        long out = _bytesOut.sum();
+        long[] rv = {in - _oldBytesIn, out - _oldBytesOut};
+        _oldBytesIn = in;
+        _oldBytesOut = out;
         return rv;
     }
 
