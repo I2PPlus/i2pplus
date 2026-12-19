@@ -9,13 +9,18 @@ package net.i2p.router.tasks;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
+import net.i2p.data.Hash;
 import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
+import net.i2p.router.TunnelManagerFacade;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.peermanager.ProfileOrganizer;
+import net.i2p.router.tunnel.pool.TunnelPool;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
@@ -291,6 +296,12 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
 
         _ctx.tunnelDispatcher().updateParticipatingStats(Router.COALESCE_TIME);
 
+        // Sample each client pool's byte counters on this interval. A pool keeps a
+        // lifetime roll-up and nothing else, so the bandwidth page's per-destination
+        // rate had no window to divide by; the gap between two of these samples is
+        // the window, and it exists whether or not anyone has the page open.
+        sampleClientPools();
+
         sm.coalesceStats();
 
         RateStat receiveRate = sm.getRate("transport.receiveMessageSize");
@@ -310,6 +321,29 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
                 double bytes = rate.getLastTotalValue();
                 double bps = (bytes*1000.0d)/rate.getPeriod();
                 sm.addRateData("bw.sendBps", (long)bps, RateConstants.ONE_MINUTE);
+            }
+        }
+    }
+
+    /**
+     * <p>Sample every client pool's byte counters, inbound and outbound pools both.
+     * A pool appears in exactly one of the two maps, so no pool is sampled twice;
+     * the sampler drops a sample stamped at the instant of the last one anyway.
+     */
+    private void sampleClientPools() {
+        TunnelManagerFacade tm = _ctx.tunnelManager();
+        if (tm == null) {
+            return;
+        }
+        for (Map<Hash, TunnelPool> pools : Arrays.asList(tm.getInboundClientPools(),
+                                                        tm.getOutboundClientPools())) {
+            if (pools == null) {
+                continue;
+            }
+            for (TunnelPool pool : pools.values()) {
+                if (pool != null) {
+                    pool.sampleByteRates();
+                }
             }
         }
     }

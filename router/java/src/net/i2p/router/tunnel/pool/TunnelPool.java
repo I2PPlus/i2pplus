@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.LongAdder;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Predicate;
 import net.i2p.data.DataHelper;
@@ -106,6 +107,32 @@ public class TunnelPool {
     protected volatile boolean _alive;
     /** <p>Total lifetime of tunnels this pool has used. */
     private long _lifetimeProcessed;
+    /**
+     * <p>Bytes received over the tunnels this pool has already replaced or rotated
+     * out. A tunnel's own counters die with it, so without this roll-up a
+     * destination's byte total is only what its current tunnels carried, and a pool
+     * that replaces tunnels every ten minutes reports a fraction of its traffic.
+     * Counted at every site that drops a tunnel from the pool, not only the one that
+     * already rolls up the message count.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _lifetimeBytesIn = new LongAdder();
+    /**
+     * <p>Bytes we sent over the tunnels this pool has already replaced or rotated
+     * out.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _lifetimeBytesOut = new LongAdder();
+    /**
+     * <p>Those two byte counters, sampled on the router's coalesce interval, so a
+     * recent window of this pool's traffic can be measured instead of inferred
+     * from a lifetime roll-up over an unrecorded span.
+     *
+     * @since 0.9.72+
+     */
+    private final ByteRateSampler _byteRates = new ByteRateSampler();
     /** <p>When the pool was started. */
     private long _started;
     /** <p>When the pool's rates were last recomputed. */
@@ -4811,9 +4838,96 @@ public class TunnelPool {
      */
     private void swapInReplacement(TunnelInfo replacee, TunnelInfo info, TunnelId gatewayId, long now) {
         _tunnels.remove(replacee);
+        // The replacement path does not go through processRemovalStats(), so the
+        // byte roll-up has to happen here or the replaced tunnel's traffic vanishes
+        // from the pool's lifetime total.
+        rollUpBytes(replacee);
         removeFromDispatcherAndExpiration(replacee);
         _tunnels.add(info);
         _recentlyAddedTunnels.put(gatewayId, now);
+    }
+
+    /**
+     * <p>Credit a tunnel leaving the pool to the pool's lifetime byte totals.
+     * <p>Call this exactly once per tunnel, after it has been taken out of
+     * {@link #_tunnels}, so the live-tunnel sum in {@link #getLifetimeBytesIn()}
+     * cannot count it a second time.
+     *
+     * @param info the tunnel leaving the pool
+     */
+    private void rollUpBytes(TunnelInfo info) {
+        _lifetimeBytesIn.add(info.getProcessedBytesIn());
+        _lifetimeBytesOut.add(info.getProcessedBytesOut());
+    }
+
+    /**
+     * <p>Bytes received over this pool's tunnels since it started, including the
+     * tunnels it has already replaced.
+     *
+     * @return the received bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getLifetimeBytesIn() {
+        return _lifetimeBytesIn.sum() + liveBytes(true);
+    }
+
+    /**
+     * <p>Bytes we sent over this pool's tunnels since it started, including the
+     * tunnels it has already replaced.
+     *
+     * @return the sent bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getLifetimeBytesOut() {
+        return _lifetimeBytesOut.sum() + liveBytes(false);
+    }
+
+    /**
+     * <p>Record this pool's byte counters now, so the window between two of these
+     * samples is a measured period rather than an assumed one. Called on the
+     * router's coalesce interval by {@code CoalesceStatsEvent}, which is what makes
+     * a rate available to a page that nobody had open beforehand.
+     *
+     * @since 0.9.72+
+     */
+    public void sampleByteRates() {
+        _byteRates.sample(_context.clock().now(), getLifetimeBytesIn(), getLifetimeBytesOut());
+    }
+
+    /**
+     * <p>What this pool moved per second over a recent window, measured between the
+     * samples {@link #sampleByteRates()} left behind. The window is the requested
+     * period where the samples cover it, and the span they do cover where they do
+     * not, so a pool that just started reports its own short history rather than a
+     * figure divided by time it did not exist for.
+     *
+     * @param inbound true for the bytes taken off the pool's tunnels, false for the
+     *                bytes put onto them
+     * @param period the window to measure over, in ms
+     * @return the bytes per second, 0 while the pool has too few samples to measure
+     *         or moved nothing inside the window
+     * @since 0.9.72+
+     */
+    public long getBytesPerSecond(boolean inbound, long period) {
+        return _byteRates.bytesPerSecond(inbound, period);
+    }
+
+    /**
+     * <p>Sum one direction of the byte counters of the tunnels in the pool right
+     * now.
+     *
+     * @param inbound true to sum received bytes, false to sum sent bytes
+     * @return the bytes carried by the current tunnels
+     */
+    private long liveBytes(boolean inbound) {
+        _tunnelsLock.lock();
+        try {
+            long rv = 0;
+            for (TunnelInfo info : _tunnels) {
+                rv += inbound ? info.getProcessedBytesIn() : info.getProcessedBytesOut();
+            }
+            return rv;
+        } finally {_tunnelsLock.unlock();}
     }
 
     /**
@@ -6354,6 +6468,7 @@ public class TunnelPool {
     private void processRemovalStats(List<TunnelInfo> removed) {
         for (TunnelInfo info : removed) {
             _lifetimeProcessed += info.getProcessedMessagesCount();
+            rollUpBytes(info);
             long lifetimeConfirmed = info.getVerifiedBytesTransferred();
             long lifetime = getTunnelLifetime(_context);
             for (int i = 0; i < info.getLength(); i++) {
@@ -7909,6 +8024,10 @@ public class TunnelPool {
             if (inId != null && gw != null &&
                 inId.equals(rotatedTunnelId) && gw.equals(rotatedGateway)) {
                 _tunnels.remove(i);
+                // The rotated tunnel leaves the pool without going through
+                // processRemovalStats(), so its bytes have to be credited here or
+                // they vanish from the pool's lifetime total.
+                rollUpBytes(t);
                 if (_log.shouldInfo())
                     _log.info(toString() + " -> Removed rotated-out tunnel from pool");
                 break;
