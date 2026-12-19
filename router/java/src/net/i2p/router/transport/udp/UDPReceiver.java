@@ -76,6 +76,12 @@ class UDPReceiver {
         _runner = new Runner();
         _context.statManager().createRateStat("udp.ignorePacketFromDroplist", "Packet lifetime for those dropped on the drop list", "Transport [UDP]", UDPTransport.RATES);
         _context.statManager().createRateStat("udp.receiveFailsafe", "How often we failed to receive a UDP packet", "Transport [UDP]", UDPTransport.RATES);
+        // Required, not plain: createRateStat() only registers when stat.full is
+        // set, so a plain declaration would leave the bandwidth page reading a
+        // missing stat on a stock router. The send side has had its packet size
+        // since 0.9.38; the receive side was written and commented out, which is
+        // why inbound SSU2 volume has never been measurable at packet level.
+        _context.statManager().createRequiredRateStat("udp.receivePacketSize", "Size of received packets (bytes)", "Transport [UDP]", UDPTransport.RATES);
     }
 
     /** <p>Cannot be restarted (socket is final). */
@@ -203,7 +209,7 @@ class UDPReceiver {
                             _context.statManager().addRateData("udp.receiveFailsafe", 1);
                         }
                         receive(packet);
-                        //_context.statManager().addRateData("udp.receivePacketSize", size);
+                        _context.statManager().addRateData("udp.receivePacketSize", size);
                     } else {
                         // an SSU2 hole punch always carries a header, so a packet
                         // this short is junk

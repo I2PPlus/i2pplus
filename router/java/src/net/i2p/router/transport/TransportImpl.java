@@ -54,12 +54,14 @@ import net.i2p.data.i2np.DataMessage;
 import net.i2p.data.i2np.DatabaseLookupMessage;
 import net.i2p.data.i2np.DatabaseSearchReplyMessage;
 import net.i2p.data.i2np.DatabaseStoreMessage;
+import net.i2p.data.i2np.DeliveryStatusMessage;
 import net.i2p.data.i2np.GarlicMessage;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.i2np.OutboundTunnelBuildReplyMessage;
 import net.i2p.data.i2np.ShortTunnelBuildMessage;
 import net.i2p.data.i2np.TunnelBuildMessage;
 import net.i2p.data.i2np.TunnelBuildReplyMessage;
+import net.i2p.data.i2np.TunnelDataMessage;
 import net.i2p.data.i2np.TunnelGatewayMessage;
 import net.i2p.data.i2np.VariableTunnelBuildMessage;
 import net.i2p.data.i2np.VariableTunnelBuildReplyMessage;
@@ -92,6 +94,45 @@ public abstract class TransportImpl implements Transport {
     /** <p>Name of the failed send callback. */
     private static final String AFTER_SEND_FAILED = "afterSend(failed)";
 
+    /**
+     * <p>Stat-name prefix for the per-kind expired-message counts, kept as a
+     * constant so {@link #expiredQueueStatName(int)} cannot drift the five names
+     * that have been in the stats file for years.
+     */
+    public static final String EXPIRED_STAT_PREFIX = "transport.expiredOnQueue";
+    /**
+     * <p>Stat-name prefix for the per-kind bytes the transport sent. The kind token
+     * follows, so the family is {@code transport.sentBytes.build} and friends.
+     * Public, along with the kind list, so the console reads the same names the
+     * transport writes instead of keeping a second copy of them.
+     */
+    public static final String SENT_BYTES_PREFIX = "transport.sentBytes.";
+    /**
+     * <p>Stat-name prefix for the per-kind bytes the transport received.
+     */
+    public static final String RECEIVED_BYTES_PREFIX = "transport.receivedBytes.";
+    /**
+     * <p>Stat-name prefix for the per-kind bytes expired in the outbound queue.
+     * The capitalised kind follows, matching {@link #expiredQueueStatName(int)}.
+     */
+    public static final String EXPIRED_BYTES_PREFIX = "transport.expiredBytesOnQueue";
+
+    /** <p>Message kind token: a request to build a tunnel. */
+    public static final String KIND_BUILD = "build";
+    /** <p>Message kind token: the answer to a tunnel build request. */
+    public static final String KIND_BUILD_REPLY = "buildReply";
+    /** <p>Message kind token: payload, our own or someone else's traffic. */
+    public static final String KIND_DATA = "data";
+    /** <p>Message kind token: NetDb lookup, store or search reply. */
+    public static final String KIND_NETDB = "netDb";
+    /** <p>Message kind token: anything the classifier does not place. */
+    public static final String KIND_OTHER = "other";
+    /**
+     * <p>Every kind token, in the order the bandwidth page lists them. The five
+     * kinds are exhaustive by construction: {@link #messageKind(int)} returns one of
+     * these for any type id, so the per-kind byte stats sum to the totals.
+     */
+    public static final String[] MESSAGE_KINDS = {KIND_DATA, KIND_BUILD, KIND_BUILD_REPLY, KIND_NETDB, KIND_OTHER};
     /** <p>Logger for the transport. */
     private final Log _log;
     /** <p>Listener notified of the transport events. */
@@ -129,6 +170,17 @@ public abstract class TransportImpl implements Transport {
     private volatile int _sendPoolDroppedLast;
     /** <p>When the pool statistics were last logged. */
     private long _lastSendPoolStatTime;
+    /**
+     * <p>Stat name this transport's own sent-byte sizes feed, e.g.
+     * {@code ntcp.sentBytes}. Built once from {@link #getStyle()} because every
+     * message the transport accounts goes through it.
+     */
+    private final String _sentBytesStat;
+    /**
+     * <p>Stat name this transport's own received-byte sizes feed, e.g.
+     * {@code udp.receivedBytes}.
+     */
+    private final String _receivedBytesStat;
 
             /** <p>Global router ident -&gt; IP map. */
     private static final Map<Hash, byte[]> _IPMap;
@@ -263,6 +315,28 @@ public abstract class TransportImpl implements Transport {
         _context.statManager().createRequiredRateStat("transport.sendPool.full", "Send pool full events", "Transport", RATES);
         _context.statManager().createRequiredRateStat("transport.sendPool.evicted", "Send pool priority evictions", "Transport", RATES);
         _context.statManager().createRequiredRateStat("transport.sendPool.dropped", "Send pool drops (lower priority)", "Transport", RATES);
+
+        // Where the bytes went, not just that they went. The two message-size stats
+        // above are the totals; these are the same sizes filed by what the message
+        // was for, and by which transport carried it, so the bandwidth page can say
+        // how much of the total built tunnels, how much was payload, and how much
+        // was NetDb work. Declared required so the page has a stat to read even on
+        // a router that has not yet sent that kind of message.
+        for (String kind : MESSAGE_KINDS) {
+            _context.statManager().createRequiredRateStat(SENT_BYTES_PREFIX + kind,
+                                                          "Size of sent messages of this kind (bytes)", "Transport", RATES);
+            _context.statManager().createRequiredRateStat(RECEIVED_BYTES_PREFIX + kind,
+                                                          "Size of received messages of this kind (bytes)", "Transport", RATES);
+            _context.statManager().createRequiredRateStat(EXPIRED_BYTES_PREFIX + capitalizedKind(kind),
+                                                          "Bytes of this kind expired while queued (bytes)", "Transport", RATES);
+        }
+        String stylePrefix = getStyle().toLowerCase(Locale.US);
+        _sentBytesStat = stylePrefix + ".sentBytes";
+        _receivedBytesStat = stylePrefix + ".receivedBytes";
+        _context.statManager().createRequiredRateStat(_sentBytesStat,
+                                                      "Size of messages this transport sent (bytes)", "Transport", RATES);
+        _context.statManager().createRequiredRateStat(_receivedBytesStat,
+                                                      "Size of messages this transport received (bytes)", "Transport", RATES);
 
         _currentAddresses = new ArrayList<>(3);
         if (getStyle().equals(Transport.STYLE_NTCP)) {_sendPool = new PrioritySendPool(SEND_POOL_CAPACITY);}
@@ -648,8 +722,10 @@ public abstract class TransportImpl implements Transport {
             // and drops out of every rate window, so the stat reads empty instead of
             // wrong only to whoever opens the graph.
             long knownSendTime = sendTime >= 0 ? sendTime : 0;
-            _context.profileManager().messageSent(msg.getTarget().getIdentity().getHash(), style, knownSendTime, msg.getMessageSize());
-            _context.statManager().addRateData("transport.sendMessageSize", msg.getMessageSize(), knownSendTime);
+            int msgSize = msg.getMessageSize();
+            _context.profileManager().messageSent(msg.getTarget().getIdentity().getHash(), style, knownSendTime, msgSize);
+            _context.statManager().addRateData("transport.sendMessageSize", msgSize, knownSendTime);
+            addKindBytes(true, msg.getMessageTypeId(), msgSize, knownSendTime);
         } else {
             _context.profileManager().messageFailed(msg.getTarget().getIdentity().getHash(), style);
             _context.statManager().addRateData("transport.sendMessageFailureLifetime", lifetime);
@@ -671,35 +747,115 @@ public abstract class TransportImpl implements Transport {
      * @since 0.9.72+
      */
     static String expiredQueueStatName(int typeId) {
+        return EXPIRED_STAT_PREFIX + capitalizedKind(messageKind(typeId));
+    }
+
+    /**
+     * <p>The per-kind statistic holding the <b>bytes</b> of a message that expired
+     * in the outbound queue, the same classifier as {@link #expiredQueueStatName(int)}
+     * under a name carrying "Bytes".
+     * <p>The counts alone cannot answer what an expired message cost: a 1 KB build
+     * request and a 16 KB fragmented payload are one event each. The bytes are what
+     * the bandwidth page reports as spent on traffic that never reached a peer.
+     *
+     * @param typeId the I2NP message type id, 0 to 31
+     * @return the stat name the message's size feeds, never null
+     * @since 0.9.72+
+     */
+    static String expiredBytesStatName(int typeId) {
+        return EXPIRED_BYTES_PREFIX + capitalizedKind(messageKind(typeId));
+    }
+
+    /**
+     * <p>What a message was for, as one of the five {@link #MESSAGE_KINDS} tokens.
+     * <p>The transport carries the bytes; it does not know who asked for them. What
+     * it does know is the message type, and the type is enough to say whether the
+     * bytes built a tunnel, answered a build, carried a payload, did NetDb work, or
+     * were something else. That is the split the bandwidth page needs, and it is the
+     * same split the expired-queue stats already use, so both read one classifier.
+     * <p>All fourteen wire types this router speaks are placed, so
+     * {@link #KIND_OTHER} holds only a type from a newer build. The tunnel data
+     * block is the bulk of what a transit hop carries and counts as payload; the
+     * delivery status message is the acknowledgement and test-reply path of that
+     * same carriage, so it counts with it rather than as its own kind.
+     *
+     * @param typeId the I2NP message type id, 0 to 31
+     * @return the kind token, never null; an unrecognised type is
+     *         {@link #KIND_OTHER}
+     * @since 0.9.72+
+     */
+    static String messageKind(int typeId) {
         switch (typeId) {
             case TunnelBuildMessage.MESSAGE_TYPE:
             case VariableTunnelBuildMessage.MESSAGE_TYPE:
             case ShortTunnelBuildMessage.MESSAGE_TYPE:
-                return "transport.expiredOnQueueBuild";
+                return KIND_BUILD;
             case TunnelBuildReplyMessage.MESSAGE_TYPE:
             case VariableTunnelBuildReplyMessage.MESSAGE_TYPE:
             case OutboundTunnelBuildReplyMessage.MESSAGE_TYPE:
-                return "transport.expiredOnQueueBuildReply";
+                return KIND_BUILD_REPLY;
             case DataMessage.MESSAGE_TYPE:
             case GarlicMessage.MESSAGE_TYPE:
             case TunnelGatewayMessage.MESSAGE_TYPE:
-                return "transport.expiredOnQueueData";
+            case TunnelDataMessage.MESSAGE_TYPE:
+            case DeliveryStatusMessage.MESSAGE_TYPE:
+                return KIND_DATA;
             case DatabaseLookupMessage.MESSAGE_TYPE:
             case DatabaseStoreMessage.MESSAGE_TYPE:
             case DatabaseSearchReplyMessage.MESSAGE_TYPE:
-                return "transport.expiredOnQueueNetDb";
+                return KIND_NETDB;
             default:
-                return "transport.expiredOnQueueOther";
+                return KIND_OTHER;
         }
     }
 
     /**
-     * <p>Count an expired message under its kind as well as in the totals.
+     * <p>The kind token with its first letter raised, for the stat names that have
+     * always carried the kind that way ({@code transport.expiredOnQueueBuildReply}).
+     *
+     * @param kind one of the {@link #MESSAGE_KINDS} tokens
+     * @return the same token with a capital first letter
+     * @since 0.9.72+
+     */
+    public static String capitalizedKind(String kind) {
+        return Character.toUpperCase(kind.charAt(0)) + kind.substring(1);
+    }
+
+    /**
+     * <p>Record the size of one message under its kind, and under its transport.
+     * <p>Called from the same two places that record {@code transport.sendMessageSize}
+     * and {@code transport.receiveMessageSize}, with the same size and the same event
+     * duration, so the five kinds of each direction sum to the total the router has
+     * always reported. Nothing here is an estimate: it is the same byte count the
+     * total stat carries, filed under one more label.
+     *
+     * @param sent true for a message the transport handed to a peer, false for one
+     *             it took from a peer
+     * @param typeId the I2NP message type id
+     * @param size the message size in bytes
+     * @param eventTime the send or receive duration in ms, the same value the total
+     *                  stat is given, so both stats' windows line up
+     */
+    private void addKindBytes(boolean sent, int typeId, int size, long eventTime) {
+        String kind = messageKind(typeId);
+        _context.statManager().addRateData((sent ? SENT_BYTES_PREFIX : RECEIVED_BYTES_PREFIX) + kind,
+                                          size, eventTime);
+        _context.statManager().addRateData(sent ? _sentBytesStat : _receivedBytesStat, size, eventTime);
+    }
+
+    /**
+     * <p>Count an expired message under its kind as well as in the totals, and
+     * record its size beside the count. The count says a build request died in the
+     * queue; the size says how much of the send budget was spent on messages that
+     * never reached a peer, which is what the bandwidth page reports as wasted
+     * bandwidth.
      *
      * @param msg the message that ran out of time in the outbound queue
      */
     private void addExpiredQueueData(OutNetMessage msg) {
-        _context.statManager().addRateData(expiredQueueStatName(msg.getMessageTypeId()), 1);
+        int typeId = msg.getMessageTypeId();
+        _context.statManager().addRateData(expiredQueueStatName(typeId), 1);
+        _context.statManager().addRateData(expiredBytesStatName(typeId), msg.getMessageSize());
     }
 
     /**
@@ -1029,6 +1185,7 @@ public abstract class TransportImpl implements Transport {
         if (remoteIdentHash != null) {
             _context.profileManager().messageReceived(remoteIdentHash, getStyle(), msToReceive, bytesReceived);
             _context.statManager().addRateData("transport.receiveMessageSize", bytesReceived, msToReceive);
+            addKindBytes(false, inMsg.getType(), bytesReceived, msToReceive);
         }
 
         if (_listener != null) {_listener.messageReceived(inMsg, remoteIdent, remoteIdentHash);}

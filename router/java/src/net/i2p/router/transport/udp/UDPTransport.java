@@ -2441,9 +2441,9 @@ public class UDPTransport extends TransportImpl {
                             if (count == 0 || sinceSelected > 2*60*1000) {
                                 // Rate limit to prevent rapid churn after transition to firewalled or at startup
                                 if (_log.shouldWarn())
-                                    _log.warn("Rebuilding the external address -> Selecting new introducers"
-                                              + " * Introducers: " + count
-                                              + " * Peer: " + peer.toShortString());
+                                    _log.warn("Rebuilding the external address -> Selecting new introducer"
+                                              + (count <= 1 ? "" : "s (" + count + ")")
+                                              + "\n* Peer: " + peer.toShortString());
                                 rebuildExternalAddress(ipv6);
                             }
                         }

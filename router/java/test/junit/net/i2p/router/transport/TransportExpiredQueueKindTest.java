@@ -16,6 +16,7 @@ import net.i2p.data.i2np.OutboundTunnelBuildReplyMessage;
 import net.i2p.data.i2np.ShortTunnelBuildMessage;
 import net.i2p.data.i2np.TunnelBuildMessage;
 import net.i2p.data.i2np.TunnelBuildReplyMessage;
+import net.i2p.data.i2np.TunnelDataMessage;
 import net.i2p.data.i2np.TunnelGatewayMessage;
 import net.i2p.data.i2np.VariableTunnelBuildMessage;
 import net.i2p.data.i2np.VariableTunnelBuildReplyMessage;
@@ -66,12 +67,15 @@ public class TransportExpiredQueueKindTest {
 
     /**
      * <p>Payload kinds together: what a client or transit stream is carrying, which
-     * is what a transport that cannot drain its queue is really dropping.
+     * is what a transport that cannot drain its queue is really dropping. The tunnel
+     * data block is most of what a transit router has queued, and a Delivery status
+     * message is the acknowledgement path of the same carriage.
      */
     @Test
     public void testPayloadSharesABucket() {
         assertBucket("transport.expiredOnQueueData", DataMessage.MESSAGE_TYPE,
-                     GarlicMessage.MESSAGE_TYPE, TunnelGatewayMessage.MESSAGE_TYPE);
+                     GarlicMessage.MESSAGE_TYPE, TunnelGatewayMessage.MESSAGE_TYPE,
+                     TunnelDataMessage.MESSAGE_TYPE, DeliveryStatusMessage.MESSAGE_TYPE);
     }
 
     /**
@@ -85,13 +89,13 @@ public class TransportExpiredQueueKindTest {
     }
 
     /**
-     * <p>Anything else - a DeliveryStatus, a Blame, a PeerTest, a type this router
-     * does not know - is counted rather than dropped, so the buckets add up to
+     * <p>Anything the classifier does not place - a type from a newer build, a stale
+     * or corrupt type id - is counted rather than dropped, so the buckets add up to
      * the total the count stat reports.
      */
     @Test
     public void testUnknownTypesFallIntoTheCatchAll() {
-        assertBucket("transport.expiredOnQueueOther", DeliveryStatusMessage.MESSAGE_TYPE, 0, 17, 31, 999);
+        assertBucket("transport.expiredOnQueueOther", 0, 17, 31, 999);
     }
 
     /**
