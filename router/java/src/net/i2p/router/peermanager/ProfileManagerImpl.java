@@ -48,6 +48,10 @@ public class ProfileManagerImpl implements ProfileManager {
         PeerProfile data = getProfileNonblocking(peer);
         if (data == null) return;
         data.setLastSendSuccessful(_context.clock().now());
+        // The size has been in the signature since it was written and thrown away
+        // until now: nothing in the tree could say how many bytes a peer had
+        // carried. One LongAdder add on a path that already holds the profile.
+        data.addBytesSent(bytesSent);
     }
 
     /**
@@ -494,6 +498,7 @@ public class ProfileManagerImpl implements ProfileManager {
         PeerProfile data = getProfileNonblocking(peer);
         if (data == null) return;
         data.setLastHeardFrom(_context.clock().now());
+        data.addBytesReceived(bytesRead);
     }
 
     /**

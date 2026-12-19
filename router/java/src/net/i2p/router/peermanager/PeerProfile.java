@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.LongAdder;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.router.CommSystemFacade;
@@ -151,6 +152,22 @@ public class PeerProfile {
     private final float[] _peakTunnelThroughput = new float[THROUGHPUT_COUNT];
     /** <p>Total number of bytes pushed through a single tunnel in a 1 minute period. */
     private final float[] _peakTunnel1mThroughput = new float[THROUGHPUT_COUNT];
+    /**
+     * <p>Bytes we handed to this peer that the transport confirmed as sent, since
+     * the profile was created. The throughput rings above keep only the fastest
+     * periods, so they cannot say how much traffic a peer actually carried; these
+     * counters can. Not persisted - a restart starts the tally at zero, which is
+     * the same rule the transports' own byte counters follow.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _bytesSent = new LongAdder();
+    /**
+     * <p>Bytes taken from this peer, since the profile was created.
+     *
+     * @since 0.9.72+
+     */
+    private final LongAdder _bytesReceived = new LongAdder();
     /**
      * <p>When the 1-minute peak ring was last raised, in ms since the epoch.
      * Persisted with the ring: the ring is never decayed, so without this date
@@ -1313,6 +1330,51 @@ void recalculateLowLatency() {
      *             a long and a per-period sum can exceed Integer.MAX_VALUE
      */
     void dataPushed(long size) {_peakThroughputCurrentTotal.addAndGet(size);}
+
+    /**
+     * <p>Record that the transport sent {@code bytes} to this peer.
+     * <p>The transport already knew the size when it reported the send - the value
+     * was being passed to {@code ProfileManager.messageSent()} and discarded there.
+     * Counting it is what makes a per-peer bandwidth figure possible at all: the
+     * rings keep maxima, not totals.
+     *
+     * @param bytes the bytes sent; zero or less is ignored
+     * @since 0.9.72+
+     */
+    void addBytesSent(long bytes) {
+        if (bytes > 0) {
+            _bytesSent.add(bytes);
+        }
+    }
+
+    /**
+     * <p>Record that the transport took {@code bytes} from this peer.
+     *
+     * @param bytes the bytes received; zero or less is ignored
+     * @since 0.9.72+
+     */
+    void addBytesReceived(long bytes) {
+        if (bytes > 0) {
+            _bytesReceived.add(bytes);
+        }
+    }
+
+    /**
+     * <p>The bytes sent to this peer since its profile was created, not across
+     * restarts.
+     *
+     * @return the sent bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getBytesSent() { return _bytesSent.sum(); }
+
+    /**
+     * <p>The bytes received from this peer since its profile was created.
+     *
+     * @return the received bytes, never negative
+     * @since 0.9.72+
+     */
+    public long getBytesReceived() { return _bytesReceived.sum(); }
 
     /**
      * <p>The tunnel pushed that much data in its lifetime.
