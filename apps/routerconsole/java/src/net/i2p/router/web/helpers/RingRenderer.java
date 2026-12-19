@@ -175,7 +175,8 @@ public class RingRenderer {
                .append("\" transform=\"rotate(-90 ").append(RING_SIZE / 2).append(' ').append(RING_SIZE / 2)
                .append(")\"/>");
         }
-        buf.append("<text class=\"ring-pct ").append(cls).append("\" x=\"").append(RING_SIZE / 2)
+        buf.append("<text class=\"ring-pct ").append(cls).append(sizeClass(value)).append("\" x=\"")
+           .append(RING_SIZE / 2)
            .append("\" y=\"").append(RING_SIZE / 2 - 2).append("\">")
            .append(esc(value)).append("</text>")
            .append("<text class=ring-label x=\"").append(RING_SIZE / 2)
@@ -185,6 +186,31 @@ public class RingRenderer {
             appendBarPlot(buf, history, cls);
         buf.append("</svg>");
         return buf.toString();
+    }
+
+    /**
+     * <p>The class that scales the centre text down when the value is too wide for
+     * the ring. The text is drawn 14 units tall in a 90-unit ring whose arc begins
+     * 39 units out from the centre, so a value longer than about eight characters -
+     * "119.9M/s" - runs into the arc and reads as clipped rather than as a
+     * number with a unit on it. Two steps down cover every value the console
+     * renders; the label under the value is sized from the svg, not from this text,
+     * so it is unaffected.
+     *
+     * @param value the value string drawn in the centre, null for none
+     * @return a class suffix to append to the value's classes, empty when the
+     *         default size fits
+     * @since 0.9.72+
+     */
+    private static String sizeClass(String value) {
+        int len = value == null ? 0 : value.length();
+        if (len >= 11) {
+            return " tighter";
+        }
+        if (len >= 9) {
+            return " tight";
+        }
+        return "";
     }
 
     /**
