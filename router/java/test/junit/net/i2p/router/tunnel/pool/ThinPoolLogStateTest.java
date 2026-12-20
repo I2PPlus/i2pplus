@@ -122,4 +122,30 @@ public class ThinPoolLogStateTest {
         assertTrue(msg, msg.contains("thin"));
         assertTrue(msg, msg.contains("Building"));
     }
+
+    /**
+     * <p>A client pool's two pools share one name, so a thin-pool row has to say
+     * which side it is about - the two go short for unrelated reasons, and a count
+     * with no direction cannot be acted on.
+     */
+    @Test
+    public void aClientPoolRowNamesItsDirection() {
+        String name = "Client pool machinarium";
+        assertEquals(name + " inbound",
+                     ThinPoolLogState.withDirection(name, true, true));
+        assertEquals(name + " outbound",
+                     ThinPoolLogState.withDirection(name, true, false));
+    }
+
+    /**
+     * <p>An exploratory pool's name already carries its direction, so its rows are
+     * left alone rather than saying it twice.
+     */
+    @Test
+    public void anExploratoryPoolSaysItOnce() {
+        String inbound = "Inbound exploratory pool";
+        String outbound = "Outbound exploratory pool";
+        assertEquals(inbound, ThinPoolLogState.withDirection(inbound, false, true));
+        assertEquals(outbound, ThinPoolLogState.withDirection(outbound, false, false));
+    }
 }

@@ -10230,7 +10230,7 @@ public class TunnelPool {
               if (ThinPoolLogState.shouldLog(lastWarned, healthy) &&
                   _log.shouldInfo()) {
                   _lastThinPoolWarned = healthy;
-                  _log.info(ThinPoolLogState.formatThinPool(toString(), healthy, target));
+                  _log.info(ThinPoolLogState.formatThinPool(thinPoolSubject(), healthy, target));
               }
               // Pace the burst with the same collapsed-pool floor the deferred path
               // uses below. This branch used to run on every event that reached it,
@@ -10286,7 +10286,7 @@ public class TunnelPool {
                        _log.debug(toString() + " -> No healthy tunnel yet, starting " +
                                   PRE_EMERGENCY_BURST + " builds");
               } else if (_log.shouldInfo()) {
-                  _log.info(toString() + " -> Below half the target, starting " +
+                  _log.info(thinPoolSubject() + " -> Below half the target, starting " +
                             PRE_EMERGENCY_BURST + " builds * Healthy tunnels: " + healthy +
                             " / " + target);
               }
@@ -11608,7 +11608,9 @@ public class TunnelPool {
      * A client pool is named by its type and its destination: the direction of
      * a client pool is the direction of its tunnels, so the messages that act
      * on a tunnel say it there ({@link #tunnelDirection()}) and the prefix does not
-     * repeat it. An exploratory pool has no destination to name, so its
+     * repeat it. A message about the pool itself being short of tunnels names the
+     * direction in its subject ({@link #thinPoolSubject()}) - there is no tunnel to
+     * say it on. An exploratory pool has no destination to name, so its
      * direction is the only thing that tells its two pools apart, and it stays
      * in the prefix.
      *
@@ -11667,6 +11669,25 @@ public class TunnelPool {
      */
     String tunnelDirection() {
         return _settings.isExploratory() ? "" : (_settings.isInbound() ? "inbound " : "outbound ");
+    }
+
+    /**
+     * <p>This pool named for the rows that report the pool itself short of tunnels,
+     * with its direction when {@link #toString()} does not carry one.
+     * <p>{@link #toString()} leaves the direction out of a client pool's name because
+     * the messages that act on one of its tunnels name it there. That is the wrong
+     * place for these rows: the shortfall belongs to one of the tunnel's two pools,
+     * not to a tunnel, and the two pools go short for unrelated reasons - a LeaseSet
+     * that will not publish empties the inbound pool while the outbound one stays
+     * full. See {@link ThinPoolLogState#withDirection}.
+     *
+     * @return the pool name with {@code " inbound"} or {@code " outbound"} appended
+     *         for a client pool, unchanged for an exploratory pool
+     * @since 0.9.72+
+     */
+    private String thinPoolSubject() {
+        return ThinPoolLogState.withDirection(toString(), !_settings.isExploratory(),
+                                              _settings.isInbound());
     }
 
     /**
