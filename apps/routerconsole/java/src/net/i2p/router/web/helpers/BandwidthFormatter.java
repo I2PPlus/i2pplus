@@ -10,8 +10,12 @@ import net.i2p.data.DataHelper;
  * graphs are drawn on base 1024, so a decimal figure beside any of them is a
  * different quantity wearing the same letters. The unit is short (K, M, G) and
  * attached with no space, because these figures sit in narrow table cells and
- * ring centres; a rate carries the per-second suffix the console has always
- * used (Kps, Mps) rather than a slash form. No figure ends in a trailing
+ * ring centres; a rate names the bytes it counts and carries the per-second
+ * suffix the bandwidth configuration page has always used for the same quantity
+ * (Bps, KBps, MBps), so the figure a row reports and the figure the operator
+ * typed into the limit box are spelled alike. Inside a ring the unit is a slash
+ * instead (B/s, K/s, M/s), because the centre text is set inside the arc and the
+ * shorter form is what keeps a wide value off it. No figure ends in a trailing
  * {@code .0}: a value that lands on a whole number of its unit carries no decimal
  * place, because the digit would claim a precision the rounding discarded.
  * <p>
@@ -54,13 +58,13 @@ class BandwidthFormatter {
 
     /**
      * <p>A byte rate, on the same short binary scale as {@link #formatBytes}, with
-     * the console's own per-second suffix attached and no space: "512Bps",
-     * "368Kps", "1.0Mps". The suffix is the one the sidebar rows, the peer table's
-     * rate columns and the bandwidth configuration page have always spelled, so a
-     * rate on this page is written the way a rate is written anywhere else in the
-     * console.
+     * the per-second suffix attached and no space: "512Bps", "368KBps", "1.2MBps".
+     * Naming the bytes is what makes a rate and the cap beside it one quantity: the
+     * bandwidth configuration page labels its limit boxes "KBps In" and "KBps Out",
+     * and a row that wrote the same quantity as "Kps" asked the reader to work out
+     * whether the two spellings meant the same thing.
      * <p>
-     * A Kps figure carries no decimal place. A rate shown by the console is an
+     * A KBps figure carries no decimal place. A rate shown by the console is an
      * average over a completed window, so a decimal place would be precision the
      * measurement does not have; a sub-kibibyte rate is a whole number of bytes.
      * A megabyte figure carries one decimal place, and drops it when the value is a
@@ -70,52 +74,55 @@ class BandwidthFormatter {
      * @return the formatted rate, never null
      */
     static String formatRate(double bytesPerSecond) {
-        return rate(bytesPerSecond, "ps");
+        return rate(bytesPerSecond, "KB", "MB", "ps");
     }
 
     /**
      * <p>A byte rate in the form drawn inside a ring: the same binary scale as
-     * {@link #formatRate}, the unit written as a slash instead of a suffix —
-     * "512B/s", "368K/s", "1.0M/s". The centre text of a ring is set inside the
-     * arc, so the shorter unit is what keeps a wide value off it, and a ring's own
-     * tooltip already writes its cap as "{0}/s".
+     * {@link #formatRate}, the unit written as a slash instead of a suffix, and the
+     * letters shortened to match - "512B/s", "368K/s", "1.2M/s". The centre text of
+     * a ring is set inside the arc, so the shorter unit is what keeps a wide value
+     * off it, and a ring's own tooltip already writes its cap as "{0}/s".
      *
      * @param bytesPerSecond the rate to format
      * @return the formatted rate, never null
      */
     static String formatRatePerSecond(double bytesPerSecond) {
-        return rate(bytesPerSecond, "/s");
+        return rate(bytesPerSecond, "K", "M", "/s");
     }
 
     /**
      * <p>The one scaling of a byte rate; the two public forms differ only in how
-     * they spell per second, so neither can drift from the other on the scale or
-     * on the decimal places.
+     * they spell the unit, so neither can drift from the other on the scale or on
+     * the decimal places.
      *
      * @param bytesPerSecond the rate to format
+     * @param kilo the unit letters at the kibibyte step, "KB" or "K"
+     * @param mega the unit letters at the mebibyte step, "MB" or "M"
      * @param perSecond the unit's per-second part, "ps" or "/s"
      * @return the formatted rate, never null
      */
-    private static String rate(double bytesPerSecond, String perSecond) {
+    private static String rate(double bytesPerSecond, String kilo, String mega,
+                               String perSecond) {
         if (bytesPerSecond < KIB) {
             return (int) bytesPerSecond + "B" + perSecond;
         }
         long kib = Math.round(bytesPerSecond / KIB);
         if (kib < 1024) {
-            return kib + "K" + perSecond;
+            return kib + kilo + perSecond;
         }
-        return scaled(bytesPerSecond / MIB, 1) + "M" + perSecond;
+        return scaled(bytesPerSecond / MIB, 1) + mega + perSecond;
     }
 
     /**
      * <p>An inbound and an outbound rate side by side, both on the unit the larger
-     * of the two needs, so a reader can compare them: "306 / 182Kps",
-     * "0.7 / 1Mps". The unit is written once, after the pair, attached to the
+     * of the two needs, so a reader can compare them: "306 / 182KBps",
+     * "0.7 / 1MBps". The unit is written once, after the pair, attached to the
      * second figure - both figures say the same thing and a row that named it
      * twice made the reader pass it twice for one fact.
      * <p>
      * When the smaller direction is too small to hold a digit at that unit it keeps
-     * its own instead: "90Bps / 12Kps". A shared unit would print
+     * its own instead: "90Bps / 12KBps". A shared unit would print
      * it as a bare 0.0, which reads as an idle direction rather than a small one.
      * <p>
      * A direction keeps its decimal place only below ten of the unit. Above ten the
@@ -190,13 +197,15 @@ class BandwidthFormatter {
     }
 
     /**
-     * <p>The unit letters for one of the two rate units this class scales to.
+     * <p>The unit letters for one of the two rate units this class scales to, in the
+     * suffixed form {@link #formatRatePair} writes - the pair form is only used for
+     * rows and tooltips, never inside a ring.
      *
      * @param unit the divisor used, {@link #KIB} or {@link #MIB}
-     * @return the unit's letters, without the leading space
+     * @return the unit's letters with the per-second suffix on the end
      */
     private static String rateUnit(double unit) {
-        return unit == KIB ? "Kps" : "Mps";
+        return unit == KIB ? "KBps" : "MBps";
     }
 
     /**

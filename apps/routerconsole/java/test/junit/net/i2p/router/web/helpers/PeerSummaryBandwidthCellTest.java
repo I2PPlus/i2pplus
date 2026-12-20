@@ -55,15 +55,15 @@ public class PeerSummaryBandwidthCellTest {
 
     /**
      * <p>The rate is scaled to its unit on the binary scale the counters use:
-     * bytes below a kibibyte a second, Kps above it, Mps above that. The unit
+     * bytes below a kibibyte a second, KBps above it, MBps above that. The unit
      * words are matched rather than the digits, because the shared formatter
      * takes the page locale for its decimal separator.
      */
     @Test
     public void theRateCarriesItsUnit() {
         assertTrue(PeerHelper.summaryCell(1, 999, false).contains("999Bps"));
-        assertTrue(PeerHelper.summaryCell(1, 64_000, false).contains("Kps"));
-        assertTrue(PeerHelper.summaryCell(1, 6_400_000, false).contains("Mps"));
+        assertTrue(PeerHelper.summaryCell(1, 64_000, false).contains("KBps"));
+        assertTrue(PeerHelper.summaryCell(1, 6_400_000, false).contains("MBps"));
         assertFalse("no unit-less number: " + PeerHelper.summaryCell(1, 64_000, false),
                     PeerHelper.summaryCell(1, 64_000, false).matches(".*<span class=rate>\\d+</span>.*"));
     }

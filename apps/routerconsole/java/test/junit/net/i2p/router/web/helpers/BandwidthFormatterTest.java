@@ -36,28 +36,29 @@ public class BandwidthFormatterTest {
     }
 
     /**
-     * <p>A rate carries the same short binary unit as the byte totals beside it,
-     * with the console's per-second suffix and no space, and a Kps figure carries
-     * no decimal place: every rate the console shows is an average over a completed
-     * window, so a decimal place is not information.
+     * <p>A rate names the bytes it counts and carries the per-second suffix with no
+     * space, the same letters the bandwidth configuration page puts on its limit
+     * boxes, and a KBps figure carries no decimal place: every rate the console
+     * shows is an average over a completed window, so a decimal place is not
+     * information.
      */
     @Test
     public void ratesCarryTheirUnit() {
         assertEquals("0Bps", BandwidthFormatter.formatRate(0));
         assertEquals("1023Bps", BandwidthFormatter.formatRate(1023));
-        assertEquals("1Kps", BandwidthFormatter.formatRate(1024));
-        assertEquals("495Kps", BandwidthFormatter.formatRate(506900));
-        assertEquals("1Mps", BandwidthFormatter.formatRate(1048575));
-        assertEquals("a configured 1024 Kps cap is one mebibyte a second",
-                     "1Mps", BandwidthFormatter.formatRate(1024 * 1024));
-        assertEquals("1.2Mps", BandwidthFormatter.formatRate(1_258_291));
+        assertEquals("1KBps", BandwidthFormatter.formatRate(1024));
+        assertEquals("495KBps", BandwidthFormatter.formatRate(506900));
+        assertEquals("1MBps", BandwidthFormatter.formatRate(1048575));
+        assertEquals("a configured 1024 KBps cap is one mebibyte a second",
+                     "1MBps", BandwidthFormatter.formatRate(1024 * 1024));
+        assertEquals("1.2MBps", BandwidthFormatter.formatRate(1_258_291));
     }
 
     /**
-     * <p>A ring's centre writes the same rate with the slash unit, so the two forms
-     * cannot drift apart on scale or precision: only the per-second spelling
-     * differs, and it is one shorter, which is what keeps a wide value inside the
-     * arc.
+     * <p>A ring's centre writes the same rate with the slash unit and the shorter
+     * letters, so the two forms cannot drift apart on scale or precision: the figure
+     * is identical, and only the unit's spelling differs, one character shorter,
+     * which is what keeps a wide value inside the arc.
      */
     @Test
     public void aRingWritesTheSameRateWithTheSlashUnit() {
@@ -69,23 +70,21 @@ public class BandwidthFormatterTest {
         for (double bps : new double[] {0, 512, 1024, 506_900, 1_048_575, 1024 * 1024}) {
             String suffixed = BandwidthFormatter.formatRate(bps);
             String slashed = BandwidthFormatter.formatRatePerSecond(bps);
-            assertEquals(suffixed + " vs " + slashed,
-                         suffixed.substring(0, suffixed.length() - "ps".length()),
-                         slashed.substring(0, slashed.length() - "/s".length()));
+            assertEquals(suffixed + " vs " + slashed, number(suffixed), number(slashed));
         }
     }
 
     /**
      * <p>Both directions of one row are scaled to the unit the larger of the two
      * needs, so the two figures can be compared at a glance and one row cannot
-     * read as "755Kps / 1Mps". That unit is then written once, after the pair,
-     * with the narrow space the console puts between a figure and its unit.
+     * read as "755KBps / 1MBps". That unit is then written once, after the pair,
+     * attached to the second figure with no space.
      */
     @Test
     public void aPairSharesOneUnit() {
-        assertEquals("525 / 601Kps", BandwidthFormatter.formatRatePair(537_414, 615_863));
-        assertEquals("0.7 / 1Mps", BandwidthFormatter.formatRatePair(772_723, 1_057_435));
-        assertEquals("755 / 684Kps", BandwidthFormatter.formatRatePair(772_723, 700_000));
+        assertEquals("525 / 601KBps", BandwidthFormatter.formatRatePair(537_414, 615_863));
+        assertEquals("0.7 / 1MBps", BandwidthFormatter.formatRatePair(772_723, 1_057_435));
+        assertEquals("755 / 684KBps", BandwidthFormatter.formatRatePair(772_723, 700_000));
         assertEquals("512 / 900Bps", BandwidthFormatter.formatRatePair(512, 900));
         assertEquals("0 / 0Bps", BandwidthFormatter.formatRatePair(0, 0));
     }
@@ -98,10 +97,10 @@ public class BandwidthFormatterTest {
      */
     @Test
     public void onlySmallValuesKeepADecimal() {
-        assertEquals("9.5 / 3Kps", BandwidthFormatter.formatRatePair(9728, 3072));
-        assertEquals("10 / 3Kps", BandwidthFormatter.formatRatePair(10_240, 3072));
-        assertEquals("10 / 9.6Kps", BandwidthFormatter.formatRatePair(10_342, 9_830));
-        assertEquals("306 / 182Kps", BandwidthFormatter.formatRatePair(313_344, 186_368));
+        assertEquals("9.5 / 3KBps", BandwidthFormatter.formatRatePair(9728, 3072));
+        assertEquals("10 / 3KBps", BandwidthFormatter.formatRatePair(10_240, 3072));
+        assertEquals("10 / 9.6KBps", BandwidthFormatter.formatRatePair(10_342, 9_830));
+        assertEquals("306 / 182KBps", BandwidthFormatter.formatRatePair(313_344, 186_368));
     }
 
     /**
@@ -112,10 +111,10 @@ public class BandwidthFormatterTest {
      */
     @Test
     public void anUnevenPairNamesBothUnits() {
-        assertEquals("90Bps / 12Kps", BandwidthFormatter.formatRatePair(90, 12_000));
-        assertEquals("0Bps / 1.5Kps", BandwidthFormatter.formatRatePair(0, 1_500));
-        assertEquals("900Bps / 1.2Mps", BandwidthFormatter.formatRatePair(900, 1_258_291));
-        assertEquals("11 / 0.7Kps", BandwidthFormatter.formatRatePair(11_264, 700));
+        assertEquals("90Bps / 12KBps", BandwidthFormatter.formatRatePair(90, 12_000));
+        assertEquals("0Bps / 1.5KBps", BandwidthFormatter.formatRatePair(0, 1_500));
+        assertEquals("900Bps / 1.2MBps", BandwidthFormatter.formatRatePair(900, 1_258_291));
+        assertEquals("11 / 0.7KBps", BandwidthFormatter.formatRatePair(11_264, 700));
     }
 
     /**
@@ -129,5 +128,21 @@ public class BandwidthFormatterTest {
         assertEquals("900B / 1.3G",
                      BandwidthFormatter.formatBytesPair(900, 1_395_861_248L));
         assertEquals("0 / 0B", BandwidthFormatter.formatBytesPair(0, 0));
+    }
+
+    /**
+     * <p>The figure a formatted rate ends with: everything up to the first letter of
+     * its unit. The two rate forms spell the unit differently on purpose, so the
+     * comparison that matters between them is that the figure is the same.
+     *
+     * @param formatted the rate, as one of the two forms writes it
+     * @return the leading number, with no unit on it
+     */
+    private static String number(String formatted) {
+        int i = 0;
+        while (i < formatted.length() && !Character.isLetter(formatted.charAt(i))) {
+            i++;
+        }
+        return formatted.substring(0, i);
     }
 }

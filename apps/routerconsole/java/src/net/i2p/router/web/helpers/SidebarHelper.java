@@ -827,7 +827,7 @@ public class SidebarHelper extends HelperBase {
      * two differ by more than the units: the limiter also charges framing,
      * fragment headers and retransmits.
      *
-     * @return the two rates on one binary unit, e.g. "525 / 601 Kps"
+     * @return the two rates on one binary unit, e.g. "525 / 601KBps"
      */
     public String getSecondKBps() {
         if (_context == null) {return "0 / 0Bps";}
@@ -843,7 +843,7 @@ public class SidebarHelper extends HelperBase {
      * {@link #getSecondKBps()} reports, so this is an average of five samples
      * rather than a count of bytes over 300 seconds.
      *
-     * @return the two rates on one binary unit, e.g. "550 / 453 Kps"
+     * @return the two rates on one binary unit, e.g. "550 / 453KBps"
      */
     public String getFiveMinuteKBps() {
         if (_context == null) {return "0 / 0Bps";}
@@ -855,7 +855,7 @@ public class SidebarHelper extends HelperBase {
      * <p>The lifetime average of the limiter's reported rates, inbound and
      * outbound, over every coalesce since the router started.
      *
-     * @return the two rates on one binary unit, e.g. "530 / 385 Kps"
+     * @return the two rates on one binary unit, e.g. "530 / 385KBps"
      */
     public String getLifetimeKBps() {
         if (_context == null) {return "0 / 0Bps";}
