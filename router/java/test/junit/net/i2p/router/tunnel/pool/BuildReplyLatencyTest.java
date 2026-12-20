@@ -20,6 +20,13 @@ import org.junit.Test;
  * the 109 replies that arrived too late read 28.4s - and each of those late
  * replies was counted as a failed build and then adopted anyway.
  *
+ * <p>The sample has to be wide enough for a percentile to mean anything. A rate is
+ * stable on a handful of builds; a 95th percentile is the 5th-slowest sample of the
+ * direction, so on a 100-entry ring it is decided by a 16-second slice of replies and
+ * moves on individual late ones. These cases pin that the reply ring is wider than
+ * the outcome window, that a burst of late replies cannot flip the budget, and that a
+ * sustained tail still can.
+ *
  * @since 0.9.72+
  */
 public class BuildReplyLatencyTest {
@@ -31,8 +38,8 @@ public class BuildReplyLatencyTest {
     public BuildReplyLatencyTest() {
     }
 
-    /** <p>Ring size used here, matching the production ring. */
-    private static final int SIZE = BuildExecutor.WINDOW_SIZE;
+    /** <p>Ring size used here, matching the production reply ring. */
+    private static final int SIZE = BuildExecutor.REPLY_RING_SIZE;
 
     /** <p>Fills one direction's ring with {@code n} replies at {@code ms} each. */
     private static void fill(long[] latencies, byte[] dirs, int n, long ms) {
@@ -162,5 +169,88 @@ public class BuildReplyLatencyTest {
     public void noMeasurementKeepsTheFallback() {
         assertEquals(15_000L, BuildExecutor.buildDeadlineFromLatency(15_000L, 0L,
                                                                      BuildExecutor.MIN_BUILD_DEADLINE_MS, 45_000L));
+    }
+
+    /** <p>Outbound replies in the sample used by the two ring-size cases below. */
+    private static final int SAMPLE = 600;
+
+    /** <p>A late outbound reply, as the measured tail answers: 22s.</p> */
+    private static final long LATE_MS = 22_000L;
+
+    /** <p>A fast outbound reply, as the answered cluster measures: 2s.</p> */
+    private static final long FAST_MS = 2_000L;
+
+    /**
+     * <p>Fills one direction of {@code lat} with {@code fast} replies at {@code FAST_MS}
+     * and the next {@code late} of them at {@code LATE_MS}; the remaining slots stay 0,
+     * which the percentile skips as an unmeasurable reply.
+     */
+    private static void ring(long[] lat, byte[] dirs, int fast, int late) {
+        for (int i = 0; i < fast; i++) {
+            lat[i] = FAST_MS;
+            dirs[i] = BuildExecutor.REPLY_OUTBOUND;
+        }
+        for (int i = fast; i < fast + late; i++) {
+            lat[i] = LATE_MS;
+            dirs[i] = BuildExecutor.REPLY_OUTBOUND;
+        }
+    }
+
+    /** <p>The 95th percentile of the outbound replies in a ring. */
+    private static long outboundPct(long[] lat, byte[] dirs) {
+        return BuildExecutor.replyLatencyPercentile(lat, dirs, lat.length,
+                                                    BuildExecutor.BUILD_LATENCY_PERCENTILE, false);
+    }
+
+    /**
+     * <p>A burst of late replies must not decide the budget when the sample behind it is a
+     * slice too thin to tell a burst from a change. On the 100-entry outcome window the
+     * 95th percentile of a direction is its 5th-slowest reply, so five late answers out of
+     * 58 move the outbound budget from the fast cluster to the tail in one recalculation -
+     * the flapping measured live over 62 minutes, the outbound budget between its 5,000ms
+     * floor and 18,000ms inside a single run, with 103 of 204 late-answered outbound builds
+     * sitting on that floor. On the reply ring the same five are under 1% of the sample and
+     * the budget holds.
+     */
+    @Test
+    public void aBurstOfLateRepliesDoesNotDecideTheBudget() {
+        byte[] narrowDirs = new byte[BuildExecutor.WINDOW_SIZE];
+        long[] narrow = new long[BuildExecutor.WINDOW_SIZE];
+        ring(narrow, narrowDirs, 58, 0);
+        assertEquals(FAST_MS, outboundPct(narrow, narrowDirs));
+        ring(narrow, narrowDirs, 58, 5);
+        assertEquals("a 58-reply sample jumps to the tail on five late replies",
+                     LATE_MS, outboundPct(narrow, narrowDirs));
+
+        byte[] wideDirs = new byte[SIZE];
+        long[] wide = new long[SIZE];
+        ring(wide, wideDirs, SAMPLE, 5);
+        assertEquals(FAST_MS, outboundPct(wide, wideDirs));
+    }
+
+    /**
+     * <p>A sustained tail still moves it. Widening the ring must not hide the tail: once
+     * the late share passes the percentile the budget is taken at, the 95th percentile is
+     * itself a late reply and the budget grows. Below that share the budget stays with the
+     * answered cluster, and that is the deliberate trade - holding every unanswered build's
+     * slot longer to catch the last few percent is a cost every build pays, for a gain only
+     * the tail gets.
+     */
+    @Test
+    public void aSustainedTailStillMovesTheBudget() {
+        byte[] dirs = new byte[SIZE];
+        long[] lat = new long[SIZE];
+        ring(lat, dirs, SAMPLE, 40);
+        assertEquals(LATE_MS, outboundPct(lat, dirs));
+    }
+
+    /**
+     * <p>The reply ring has to be the wider of the two rings, or the percentile is read
+     * from the same 100-build slice as the rates and the flapping above is structural.
+     */
+    @Test
+    public void theReplyRingIsWiderThanTheOutcomeWindow() {
+        assertTrue("reply ring " + SIZE + " must exceed the outcome window " +
+                   BuildExecutor.WINDOW_SIZE, SIZE > BuildExecutor.WINDOW_SIZE * 4);
     }
 }

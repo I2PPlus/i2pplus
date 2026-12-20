@@ -451,6 +451,26 @@ public class BuildExecutor implements Runnable {
     /** <p>Write index into the result and latency rings. */
     private final AtomicInteger _windowWriteIndex = new AtomicInteger();
     /**
+     * <p>Entries in the reply-latency rings, deliberately larger than {@link #WINDOW_SIZE}.
+     * <p>A rate needs only a handful of builds to be stable; a percentile has to reach a
+     * fixed rank into its own sample, and at the 95th percentile that rank is the
+     * 5th-slowest sample of the direction. On a 100-entry ring shared by both directions
+     * that is the 5th-slowest of roughly 58 outbound replies - a slice about 16s wide on a
+     * router resolving 368 builds a minute - so a single late reply moves the budget by a
+     * seventeenth of its rank, and the budget answers individual replies rather than the
+     * distribution. Measured live over 62 minutes: the outbound budget swung between its
+     * 5,000ms floor and 18,000ms inside one run, and 103 of the 204 outbound builds that
+     * were answered after their deadline were answered after a budget sitting on that
+     * floor.
+     * <p>1,024 entries is about three minutes of replies at that rate, so the percentile
+     * is decided by ~600 samples of the fast direction and ~400 of the slow one, and a
+     * burst of a few late replies cannot flip it while a sustained tail still can. Cost is
+     * 9 KB and one allocation per recalculation; the write path is unchanged.
+     *
+     * @since 0.9.72+
+     */
+    static final int REPLY_RING_SIZE = 1024;
+    /**
      * <p>Ring of how long every build reply we have ever seen took to arrive, in ms,
      * whether or not the build was still waiting for it. {@link #_replyDirections}
      * records which direction each sample belongs to.
@@ -464,16 +484,17 @@ public class BuildExecutor implements Runnable {
      * was 28.4s. Those late replies are counted as failures and then adopted, so
      * the same tunnel was rebuilt and kept at once.
      *
+     * @see #REPLY_RING_SIZE
      * @see #recordReplyLatency
      * @since 0.9.72+
      */
-    private final long[] _replyLatencies = new long[WINDOW_SIZE];
+    private final long[] _replyLatencies = new long[REPLY_RING_SIZE];
     /** <p>{@link #_replyDirections} entry for a reply to an inbound build. */
     static final byte REPLY_INBOUND = 1;
     /** <p>{@link #_replyDirections} entry for a reply to an outbound build. */
     static final byte REPLY_OUTBOUND = 0;
     /** <p>Direction of each {@link #_replyLatencies} sample. */
-    private final byte[] _replyDirections = new byte[WINDOW_SIZE];
+    private final byte[] _replyDirections = new byte[REPLY_RING_SIZE];
     /** <p>Write index into the reply-latency rings. */
     private final AtomicInteger _replyWriteIndex = new AtomicInteger();
     /**
@@ -2452,7 +2473,9 @@ public class BuildExecutor implements Runnable {
         // 109 replies that arrived too late read 28.4s. A budget that cannot see a
         // late reply keeps cutting the tail that produced it, and the tunnel is
         // counted as failed and then adopted anyway.
-        int replyCount = Math.min(_replyWriteIndex.get(), WINDOW_SIZE);
+        // Read over the whole reply ring, not the outcome window: see
+        // REPLY_RING_SIZE for why a percentile and a rate need different sample sizes.
+        int replyCount = Math.min(_replyWriteIndex.get(), REPLY_RING_SIZE);
         long inboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
                                                  BUILD_LATENCY_PERCENTILE, true);
         long outboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
