@@ -1060,8 +1060,8 @@ public class BuildExecutor implements Runnable {
     /**
      * <p>Stat name for how many of a pass's queued build requests belonged to a pool
      * that cannot wait - one collapsed, or one holding leases about to lapse.
-     * <p>The per-iteration cap already spends its allowance on these first
-     * ({@link #MAX_URGENT_PASS_BUILDS} per pass) and the other two pass counters
+     * <p>The per-iteration cap already spends its allowance on these first, never below
+     * {@link #MAX_URGENT_PASS_BUILDS} per pass, and the other two pass counters
      * cannot show whether that allowance was the binding constraint: 8 slots against
      * 260 queued builds reads the same whether 8 of them were urgent or none were.
      * Measured live over 8h45m the cap sat at 8.0 with 248.7 builds starved per pass,
@@ -2137,6 +2137,13 @@ public class BuildExecutor implements Runnable {
      * its first replacement, and a pool whose leases lapse loses its service in
      * minutes. {@link #refreshUrgentCeiling} lifts the concurrency ceiling for
      * exactly those pools and this cap then threw the lift away.
+     * <p>This is the floor of the urgent allowance, not its ceiling: a pass may
+     * spend up to the concurrency the ceiling leaves free, and {@link
+     * #setUrgentPassBuilds(int)} can raise the floor. Held flat at 8, it cost the
+     * router that lift twice - measured live over 74 min on 2026-12-20 the pass
+     * started 10.3 builds against 41.1 urgent wants, leaving 31.3 starved and 17.5
+     * pools throttled, while the concurrency ceiling sat elevated to 63-96 with only
+     * 35.2 of it in flight.
      *
      * @since 0.9.72+
      */
@@ -2153,14 +2160,74 @@ public class BuildExecutor implements Runnable {
     static final int DEMAND_DRAIN_PASSES = 4;
 
     /**
-     * <p>Hard ceiling on one pass, however large the demand.
+     * <p>Default hard ceiling on one pass, however large the demand.
      * <p>Bound by the concurrency ceiling in practice - {@link #allowed()} has
      * already subtracted what is in flight, so this only stops a demand spike
-     * from turning one pass into a flood.
+     * from turning one pass into a flood. It is the value a router runs at with no
+     * Tuner; {@link #setPerIterationCap(int)} moves it.
      *
      * @since 0.9.72+
      */
     static final int MAX_PER_ITERATION_CAP = 16;
+
+    /**
+     * <p>Urgent builds one dispatch pass is allowed to start, never below {@link
+     * #MAX_URGENT_PASS_BUILDS}. Tuner-managed through {@link #setUrgentPassBuilds(int)};
+     * the constant is what a router with no Tuner runs at.
+     */
+    private static volatile int _urgentPassBuilds = MAX_URGENT_PASS_BUILDS;
+
+    /**
+     * <p>Hard ceiling on builds one dispatch pass may start. Tuner-managed through
+     * {@link #setPerIterationCap(int)}; the constant is what a router with no Tuner runs at.
+     */
+    private static volatile int _perIterationCap = MAX_PER_ITERATION_CAP;
+
+    /**
+     * <p>How many urgent builds one pass may start.
+     *
+     * @return the urgent allowance floor, at least {@link #MAX_URGENT_PASS_BUILDS}
+     * @since 0.9.72+
+     */
+    public static int getUrgentPassBuilds() {
+        return Math.max(MAX_URGENT_PASS_BUILDS, _urgentPassBuilds);
+    }
+
+    /**
+     * <p>Set how many urgent builds one pass may start.
+     * <p>Clamped to 1-64. The floor of the result is {@link #MAX_URGENT_PASS_BUILDS}: a
+     * value below it would ration a collapsed pool below what the constant was measured for,
+     * and the ceiling is raised to meet it rather than the allowance cut to fit the ceiling.
+     *
+     * @param builds urgent builds per pass, clamped
+     * @since 0.9.72+
+     */
+    public static void setUrgentPassBuilds(int builds) {
+        _urgentPassBuilds = Math.max(1, Math.min(64, builds));
+    }
+
+    /**
+     * <p>Hard ceiling on builds one pass may start.
+     *
+     * @return the per-pass ceiling, never below the urgent allowance
+     * @since 0.9.72+
+     */
+    public static int getPerIterationCap() {
+        return Math.max(_perIterationCap, getUrgentPassBuilds());
+    }
+
+    /**
+     * <p>Set the hard ceiling on builds one pass may start.
+     * <p>Clamped to 4-128. The concurrency ceiling, not this, is the real bound on how many
+     * builds are in flight: {@link #allowed()} has already subtracted them, so widening this
+     * only lets a pass spend the headroom that ceiling leaves.
+     *
+     * @param cap builds per pass, clamped
+     * @since 0.9.72+
+     */
+    public static void setPerIterationCap(int cap) {
+        _perIterationCap = Math.max(4, Math.min(128, cap));
+    }
 
     /**
      * <p>Credits per peer at or below which the unanswered builds are not a flooding
@@ -2216,7 +2283,7 @@ public class BuildExecutor implements Runnable {
      * @param wanted build requests queued by this pass, one per build wanted
      * @param urgentWanted how many of those belong to a collapsed pool or one
      *                     holding leases about to expire
-     * @return the cap, at least 1 and at most {@link #MAX_PER_ITERATION_CAP}
+     * @return the cap, at least 1 and at most {@link #getPerIterationCap()}
      * @since 0.9.72+
      */
     static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted) {
@@ -2225,19 +2292,21 @@ public class BuildExecutor implements Runnable {
 
     /**
      * <p>Size one pass's build budget from the congestion the network shows and the
-     * demand sitting in front of it.
+     * demand sitting in front of it. The concurrency the ceiling leaves free is taken as
+     * unlimited here; {@link #calculatePerIterationCap(double, int, int, double, int)} is
+     * the form the dispatch pass calls, and it prices the urgent half against that headroom.
      * <p>The congestion ladder is kept as the floor of the decision: a pass runs
      * at 1-4 builds when a third of recent builds go unanswered, because those
      * unanswered builds hold their slots for the whole reply budget and a pass
      * that starts more of them holds more slots. On top of it:
      * <ul>
      * <li>demand that belongs to a pool which cannot wait - collapsed, or holding
-     * leases about to lapse - is served in this pass, up to
-     * {@link #MAX_URGENT_PASS_BUILDS};</li>
+     * leases about to lapse - is served in this pass, up to {@link
+     * #getUrgentPassBuilds()};</li>
      * <li>when the timeout rate is below the restore threshold, <b>or</b> the
      * timeouts are spread across the peer set rather than concentrated on a few
      * first hops, the cap scales to drain the queue in
-     * {@link #DEMAND_DRAIN_PASSES} passes, up to {@link #MAX_PER_ITERATION_CAP}.</li>
+     * {@link #DEMAND_DRAIN_PASSES} passes, up to {@link #getPerIterationCap()}.</li>
      * </ul>
      * <p>The spread half is what the rate alone cannot see. A 31-41% timeout rate
      * pinned this cap at 8.0 against 248.7 starved builds per pass for 8h45m while
@@ -2253,20 +2322,52 @@ public class BuildExecutor implements Runnable {
      *                     holding leases about to expire
      * @param creditsPerPeer how thinly the unanswered builds are spread, from
      *                       {@link #silentHopSpread()}, NaN for no data
-     * @return the cap, at least 1 and at most {@link #MAX_PER_ITERATION_CAP}
+     * @return the cap, at least 1 and at most {@link #getPerIterationCap()}
      * @since 0.9.72+
      */
     static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted,
                                         double creditsPerPeer) {
+        return calculatePerIterationCap(timeoutRate, wanted, urgentWanted, creditsPerPeer, 0);
+    }
+
+    /**
+     * <p>Size one pass's build budget knowing how much of the concurrency ceiling the pass is
+     * free to spend.
+     * <p>The urgent allowance is the part that needs the headroom. {@link
+     * #refreshUrgentCeiling} raises the concurrency ceiling precisely because pools are
+     * collapsed or their leases are lapsing, and a flat 8-build urgent allowance then throws
+     * that raise away: measured live over 74 min on 2026-12-20 the ceiling sat elevated to
+     * 63-96 with 35.2 builds in flight, while the pass spent 10.3 of its slots against 41.1
+     * urgent wants and left 31.3 builds starved and 17.5 pools throttled. Serving urgent
+     * demand up to the free concurrency costs nothing that the ceiling was not already
+     * charging - the ceiling is the congestion control, and it is applied before this method
+     * is called.
+     *
+     * @param timeoutRate the current timeout rate (0.0-1.0)
+     * @param wanted build requests queued by this pass, one per build wanted
+     * @param urgentWanted how many of those belong to a collapsed pool or one
+     *                     holding leases about to expire
+     * @param creditsPerPeer how thinly the unanswered builds are spread, from
+     *                       {@link #silentHopSpread()}, NaN for no data
+     * @param concurrencyHeadroom builds this pass may start before the concurrency ceiling is
+     *                            reached, from {@link #allowed()}, 0 or more
+     * @return the cap, at least 1 and at most {@link #getPerIterationCap()}
+     * @since 0.9.72+
+     */
+    static int calculatePerIterationCap(double timeoutRate, int wanted, int urgentWanted,
+                                        double creditsPerPeer, int concurrencyHeadroom) {
+        int ceiling = getPerIterationCap();
         int cap = calculatePerIterationCap(timeoutRate);
         if (urgentWanted > 0) {
-            cap = Math.max(cap, Math.min(urgentWanted, MAX_URGENT_PASS_BUILDS));
+            int allowance = Math.max(getUrgentPassBuilds(),
+                                     Math.min(urgentWanted, Math.max(0, concurrencyHeadroom)));
+            cap = Math.max(cap, Math.min(urgentWanted, allowance));
         }
         if (wanted > cap && (timeoutRate < _concurrencyRestoreThreshold ||
                              timeoutsAreSpread(creditsPerPeer))) {
-            cap = Math.max(cap, Math.min(wanted / DEMAND_DRAIN_PASSES, MAX_PER_ITERATION_CAP));
+            cap = Math.max(cap, Math.min(wanted / DEMAND_DRAIN_PASSES, ceiling));
         }
-        return Math.min(cap, MAX_PER_ITERATION_CAP);
+        return Math.min(cap, ceiling);
     }
 
     /**
@@ -4320,7 +4421,8 @@ public class BuildExecutor implements Runnable {
                 // waiting nine passes for its first replacement.
                 int urgentWanted = countUrgentWanted(wanted);
                 int perIterationCap = calculatePerIterationCap(_timeoutRate, wanted.size(),
-                                                               urgentWanted, silentHopSpread());
+                                                               urgentWanted, silentHopSpread(),
+                                                               allowed);
                 if (allowed > perIterationCap) allowed = perIterationCap;
 
                 // Transport congestion backpressure: when the send pipeline is

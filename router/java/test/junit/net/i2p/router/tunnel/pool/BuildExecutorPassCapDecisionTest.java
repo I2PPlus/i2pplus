@@ -14,8 +14,9 @@ import org.junit.Test;
 /**
  * <p>How many builds one dispatch pass is allowed to start.
  *
- * <p>Pins {@link BuildExecutor#calculatePerIterationCap(double, int, int, double)}
- * and {@link BuildExecutor#countUrgentWanted(List)}. The congestion ladder alone
+ * <p>Pins {@link BuildExecutor#calculatePerIterationCap(double, int, int, double)},
+ * {@link BuildExecutor#calculatePerIterationCap(double, int, int, double, int)} and
+ * {@link BuildExecutor#countUrgentWanted(List)}. The congestion ladder alone
  * rationed the measured 272 queued builds down to 3 a pass, every 2.05s, while
  * 20 pools sat at 2-3 tunnels of their 8 - and a pool holding no usable tunnel
  * waited nine passes, 18s, for its first replacement even though
@@ -226,5 +227,120 @@ public class BuildExecutorPassCapDecisionTest {
     @Test
     public void emptyListIsZero() {
         assertEquals(0, BuildExecutor.countUrgentWanted(Arrays.<TunnelPool>asList()));
+    }
+
+    /** <p>Urgent wants in the live window measured on 2026-12-20. */
+    private static final int LIVE_URGENT_WANTS = 41;
+
+    /** <p>Builds the elevated concurrency ceiling left free in that window. */
+    private static final int LIVE_HEADROOM = 60;
+
+    /**
+     * <p>The live window, priced against the concurrency it actually had: 41.1 urgent wants,
+     * the ceiling elevated to 63-96 with 35.2 builds in flight, and a pass that spent 10.3
+     * starts and left 31.3 builds starved. Given the headroom the same pass spends the whole
+     * per-pass ceiling instead of the flat 8.
+     */
+    @Test
+    public void idleConcurrencyWidensTheUrgentAllowance() {
+        int cap = BuildExecutor.calculatePerIterationCap(CONGESTED, MEASURED_QUEUE,
+                                                        LIVE_URGENT_WANTS, Double.NaN,
+                                                        LIVE_HEADROOM);
+        assertEquals(BuildExecutor.MAX_PER_ITERATION_CAP, cap);
+        assertTrue("headroom case " + cap, cap > BuildExecutor.MAX_URGENT_PASS_BUILDS);
+    }
+
+    /**
+     * <p>No headroom is the old case exactly: the ceiling is already spent, so the urgent
+     * allowance stays at its floor and the pass starts no more than it did before.
+     */
+    @Test
+    public void noHeadroomKeepsTheFlatAllowance() {
+        assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS,
+                     BuildExecutor.calculatePerIterationCap(CONGESTED, MEASURED_QUEUE,
+                                                            LIVE_URGENT_WANTS, Double.NaN, 0));
+    }
+
+    /**
+     * <p>Headroom smaller than the floor still pays the floor - a collapsed pool does not
+     * wait for concurrency that is not there, and the concurrency ceiling is applied before
+     * this method is called anyway.
+     */
+    @Test
+    public void headroomSmallerThanTheFloorStillPaysTheFloor() {
+        assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS,
+                     BuildExecutor.calculatePerIterationCap(CONGESTED, MEASURED_QUEUE,
+                                                            LIVE_URGENT_WANTS, Double.NaN, 3));
+    }
+
+    /**
+     * <p>Demand below the allowance is not inflated by it: three urgent builds is three
+     * starts, whatever headroom and ceiling are available.
+     */
+    @Test
+    public void urgentDemandBelowTheAllowanceIsNotInflated() {
+        assertEquals(3, BuildExecutor.calculatePerIterationCap(CONGESTED, MEASURED_QUEUE, 3,
+                                                              Double.NaN, LIVE_HEADROOM));
+    }
+
+    /**
+     * <p>The per-pass ceiling cannot be tuned under the urgent allowance it is supposed to
+     * ration - raising the ceiling to meet the allowance is what keeps a raised allowance
+     * from being silently clamped back to the old number.
+     */
+    @Test
+    public void theCeilingNeverFallsBelowTheUrgentAllowance() {
+        try {
+            BuildExecutor.setPerIterationCap(4);
+            assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS, BuildExecutor.getPerIterationCap());
+            assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS,
+                         BuildExecutor.calculatePerIterationCap(CONGESTED, MEASURED_QUEUE,
+                                                                LIVE_URGENT_WANTS, Double.NaN,
+                                                                LIVE_HEADROOM));
+        } finally {
+            BuildExecutor.setPerIterationCap(BuildExecutor.MAX_PER_ITERATION_CAP);
+        }
+    }
+
+    /**
+     * <p>A ceiling tuned up reaches the demand the ceiling of concurrency was raised for: the
+     * 41 urgent wants are all started in one pass instead of four.
+     */
+    @Test
+    public void aRaisedCeilingReachesTheUrgentDemand() {
+        try {
+            BuildExecutor.setPerIterationCap(64);
+            assertEquals(LIVE_URGENT_WANTS,
+                         BuildExecutor.calculatePerIterationCap(CONGESTED, MEASURED_QUEUE,
+                                                                LIVE_URGENT_WANTS, Double.NaN,
+                                                                LIVE_HEADROOM));
+        } finally {
+            BuildExecutor.setPerIterationCap(BuildExecutor.MAX_PER_ITERATION_CAP);
+        }
+    }
+
+    /**
+     * <p>Both tunables clamp: nothing a Tuner or an operator writes can take the urgent
+     * allowance under its measured floor or push either number past a band the concurrency
+     * ceiling can still bound.
+     */
+    @Test
+    public void theTunablesClampToTheirBands() {
+        try {
+            BuildExecutor.setUrgentPassBuilds(0);
+            assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS, BuildExecutor.getUrgentPassBuilds());
+            BuildExecutor.setUrgentPassBuilds(1000);
+            assertEquals(64, BuildExecutor.getUrgentPassBuilds());
+            BuildExecutor.setUrgentPassBuilds(BuildExecutor.MAX_URGENT_PASS_BUILDS);
+            BuildExecutor.setPerIterationCap(1);
+            assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS, BuildExecutor.getPerIterationCap());
+            BuildExecutor.setPerIterationCap(1000);
+            assertEquals(128, BuildExecutor.getPerIterationCap());
+        } finally {
+            BuildExecutor.setUrgentPassBuilds(BuildExecutor.MAX_URGENT_PASS_BUILDS);
+            BuildExecutor.setPerIterationCap(BuildExecutor.MAX_PER_ITERATION_CAP);
+        }
+        assertEquals(BuildExecutor.MAX_URGENT_PASS_BUILDS, BuildExecutor.getUrgentPassBuilds());
+        assertEquals(BuildExecutor.MAX_PER_ITERATION_CAP, BuildExecutor.getPerIterationCap());
     }
 }
