@@ -1089,6 +1089,13 @@ public class BuildExecutor implements Runnable {
      * number, printed beside it in the DEBUG row.
      * <p>Named {@code buildPassStarvedPools} until this measurement; the name was
      * the error, not the count.
+     * <p>A starved entry is not a build that failed. The pool re-queues it and the
+     * next pass runs about two seconds later, so this is queue depth, not tunnels
+     * that went unbuilt: measured live over 27 min it read 18.5 to 22.7 entries a
+     * pass on a router that built 59-72% of its client tunnels, and the pass
+     * dispatched 9.5 to 12.6 of the 16 slots it was given. Reading it as starvation
+     * is what walked the urgent allowance to the 32 ceiling of its band on an
+     * allowance no pass ever spent.
      *
      * @since 0.9.72+
      */
