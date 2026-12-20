@@ -244,6 +244,77 @@ public class BuildReplyLatencyTest {
         assertEquals(LATE_MS, outboundPct(lat, dirs));
     }
 
+    /** <p>The outbound percentile at the rank the reply budget is sized from. */
+    private static long outboundReplyPct(long[] lat, byte[] dirs) {
+        return BuildExecutor.replyLatencyPercentile(lat, dirs, lat.length,
+                                                    BuildExecutor.REPLY_LATENCY_PERCENTILE, false);
+    }
+
+    /**
+     * <p>A tail of 1.3% of a direction's replies - the measured outbound share, 17 replies
+     * in 9.5 min against roughly 143 outbound builds a minute - is below the 95th percentile
+     * of a thousand-reply ring and inside the 99th. Eight late replies among 608 leaves the
+     * 95th at the fast cluster, the 31st-slowest, and puts the 99th in the tail.
+     */
+    @Test
+    public void aThinTailReachesTheReplyRankButNotTheFallbackRank() {
+        byte[] dirs = new byte[SIZE];
+        long[] lat = new long[SIZE];
+        ring(lat, dirs, SAMPLE, 8);
+        assertEquals("the 95th of 608 replies sits past a tail of eight",
+                     FAST_MS, outboundPct(lat, dirs));
+        assertEquals(LATE_MS, outboundReplyPct(lat, dirs));
+    }
+
+    /**
+     * <p>A thinner tail still holds. At half the measured share the 99th percentile is back
+     * inside the answered cluster, so the deeper rank is not a licence for a handful of late
+     * replies to widen the budget for every build.
+     */
+    @Test
+    public void aThinnerTailStillHoldsAtTheReplyRank() {
+        byte[] dirs = new byte[SIZE];
+        long[] lat = new long[SIZE];
+        ring(lat, dirs, SAMPLE, 3);
+        assertEquals(FAST_MS, outboundReplyPct(lat, dirs));
+    }
+
+    /**
+     * <p>The reply rank sits deeper than the fallback rank, because the fallback is taken
+     * from the answered-build window - a few dozen samples of a direction, where a rank past
+     * the 95th is one or two replies and not a distribution.
+     */
+    @Test
+    public void theReplyRankIsDeeperThanTheFallbackRank() {
+        assertTrue("reply rank " + BuildExecutor.REPLY_LATENCY_PERCENTILE + " must sit past the fallback " +
+                   BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                   BuildExecutor.REPLY_LATENCY_PERCENTILE > BuildExecutor.BUILD_LATENCY_PERCENTILE);
+    }
+
+    /**
+     * <p>What the deeper rank buys, in ms. On the measured tail the 95th percentile holds
+     * the outbound budget on its 5,000ms floor - the same floor 2,306 of 6,752 outbound
+     * expiries were sitting on over 106 minutes - while the 99th takes it to 25,000ms, which
+     * is where those replies actually answered. The Tuner's measured base of 26,000ms leaves
+     * room for that under the ceiling, so the ceiling, not the rank, is what binds here.
+     */
+    @Test
+    public void theTailRankMovesTheBudgetItWasShort() {
+        byte[] dirs = new byte[SIZE];
+        long[] lat = new long[SIZE];
+        ring(lat, dirs, SAMPLE, 8);
+        long base = 26_000L;
+        long ceiling = BuildExecutor.deadlineCeilingMs(base, outboundReplyPct(lat, dirs));
+        long atFallback = BuildExecutor.buildDeadlineFromLatency(0L, outboundPct(lat, dirs),
+                                                                 BuildExecutor.MIN_BUILD_DEADLINE_MS, ceiling);
+        long atReplyRank = BuildExecutor.buildDeadlineFromLatency(0L, outboundReplyPct(lat, dirs),
+                                                                  BuildExecutor.MIN_BUILD_DEADLINE_MS, ceiling);
+        assertEquals(BuildExecutor.MIN_BUILD_DEADLINE_MS, atFallback);
+        assertEquals(LATE_MS + BuildExecutor.LATENCY_MARGIN_MS, atReplyRank);
+        assertTrue("the ceiling " + ceiling + " must leave room for the tail",
+                   atReplyRank < ceiling);
+    }
+
     /**
      * <p>The reply ring has to be the wider of the two rings, or the percentile is read
      * from the same 100-build slice as the rates and the flapping above is structural.

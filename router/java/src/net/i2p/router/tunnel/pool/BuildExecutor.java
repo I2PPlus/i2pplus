@@ -2510,11 +2510,13 @@ public class BuildExecutor implements Runnable {
         // counted as failed and then adopted anyway.
         // Read over the whole reply ring, not the outcome window: see
         // REPLY_RING_SIZE for why a percentile and a rate need different sample sizes.
+        // Read at the tail rank too: see REPLY_LATENCY_PERCENTILE for why the 95th
+        // cannot see a tail of 1.3% of replies no matter how wide the ring is.
         int replyCount = Math.min(_replyWriteIndex.get(), REPLY_RING_SIZE);
         long inboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
-                                                 BUILD_LATENCY_PERCENTILE, true);
+                                                 REPLY_LATENCY_PERCENTILE, true);
         long outboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
-                                                  BUILD_LATENCY_PERCENTILE, false);
+                                                  REPLY_LATENCY_PERCENTILE, false);
         // A direction with too few replies recorded falls back to the answered-build
         // window - a truncated estimate beats no estimate, and the ring fills within
         // a few dozen builds.
@@ -2778,14 +2780,42 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>Percentile of the successful-build latency ring used to size the reply
+     * <p>Percentile of the successful-build latency ring used as the fallback reply
      * budget. 95 rather than the mean: build latency is right-skewed, and the
      * budget has to cover the builds that nearly missed it, which are exactly the
      * ones a mean hides.
+     * <p>This is the fallback rank only. The answered-build ring holds a few dozen
+     * samples per direction, and a rank past the 95th of a sample that small is one
+     * or two replies, which is noise rather than a distribution - so the fallback
+     * stays here while the reply ring, which holds a thousand, is read at {@link
+     * #REPLY_LATENCY_PERCENTILE}.
      *
      * @since 0.9.72+
      */
     static final int BUILD_LATENCY_PERCENTILE = 95;
+
+    /**
+     * <p>Percentile of the reply-latency ring that sizes the reply budget.
+     * <p>The rank has to sit above the share of replies that arrive after their own
+     * deadline, or the budget is blind to them by construction: it is taken from a
+     * sample whose tail it then throws away. Measured live over 9.5 min on a
+     * floodfill with the ring already widened to {@link #REPLY_RING_SIZE}: 17
+     * outbound replies landed after their deadline against roughly 143 outbound
+     * builds a minute - 1.3% of that direction's replies - and 35 inbound, 2.6%. At
+     * the 95th percentile of the ~500 replies a direction holds in the ring the
+     * sizing value is the 25th-slowest, so a tail of five replies in the ring cannot
+     * reach it no matter how late it is: the outbound budget held at a median 11s
+     * while those replies answered at a median 25s, and 33 outbound builds a minute
+     * were thrown away and rebuilt.
+     * <p>99 puts the sizing value at the 5th-slowest reply of the direction, which is
+     * where that tail actually sits. What it may cost is bounded twice over: {@link
+     * #deadlineCeilingMs(long, long)} keeps it near the Tuner's base, and {@link
+     * #MAX_ADAPTIVE_TIMEOUT_MS} is the absolute cap, whose shortfall {@link
+     * #deadlineClampMs(long, long)} still reports.
+     *
+     * @since 0.9.72+
+     */
+    static final int REPLY_LATENCY_PERCENTILE = 99;
 
     /**
      * <p>Successful builds the latency ring must hold before its percentile is used.
