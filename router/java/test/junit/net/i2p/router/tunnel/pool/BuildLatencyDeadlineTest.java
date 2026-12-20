@@ -339,21 +339,66 @@ public class BuildLatencyDeadlineTest {
     }
 
     /**
-     * <p>The live window, pinned. A floodfill running the base at 8s held its
-     * inbound budget at the 23s ceiling while the 95th percentile of inbound replies
-     * measured 29s, and 918 replies arrived after their deadline at a median 27s in
-     * 115 minutes. The bound is deliberate - see {@link
-     * BuildExecutor#deadlineCeilingMs(long)} - so what this pins is that the budget
-     * lands on the bound and the shortfall is counted, not that either is changed.
+     * <p>The live window, pinned. A floodfill running the base at 8s held its inbound
+     * budget at the 23s base-derived bound while the 95th percentile of inbound replies
+     * measured 29s, and 918 replies arrived after their deadline at a median 27s in 115
+     * minutes. With that percentile in hand the bound now reaches the latency it was
+     * cutting off, so the budget lands on the measurement and nothing is clamped.
      */
     @Test
-    public void testLiveWindowShowsTheBoundBinding() {
+    public void testLiveWindowIsCoveredByTheMeasuredPercentile() {
         long base = 8000L;
-        long ceiling = BuildExecutor.deadlineCeilingMs(base);
+        long ceiling = BuildExecutor.deadlineCeilingMs(base, 29_000L);
+        assertEquals(32_000L, ceiling);
         long budget = BuildExecutor.buildDeadlineFromLatency(base, 29_000L,
                                                              BuildExecutor.MIN_BUILD_DEADLINE_MS,
                                                              ceiling);
-        assertEquals(ceiling, budget);
-        assertEquals(9_000L, BuildExecutor.deadlineClampMs(29_000L, ceiling));
+        assertEquals(32_000L, budget);
+        assertEquals(0L, BuildExecutor.deadlineClampMs(29_000L, ceiling));
+    }
+
+    /**
+     * <p>The router this was measured on had its base pinned at the 5,000ms floor, so the
+     * base-derived bound was 20s while the inbound replies that succeeded answered at a
+     * median 25s. The percentile lifts the bound to 31s and the budget reaches it.
+     */
+    @Test
+    public void testAPinnedBaseNoLongerCapsAMeasuredInboundTail() {
+        long ceiling = BuildExecutor.deadlineCeilingMs(5000L, 28_000L);
+        assertEquals(31_000L, ceiling);
+        assertEquals(0L, BuildExecutor.deadlineClampMs(28_000L, ceiling));
+    }
+
+    /**
+     * <p>With nothing measured the bound is still base plus headroom - the percentile term
+     * asks for nothing when the ring is empty, so a startup window cannot raise the budget.
+     */
+    @Test
+    public void testNothingMeasuredKeepsTheBaseDerivedBound() {
+        assertEquals(20_000L, BuildExecutor.deadlineCeilingMs(5000L, 0L));
+        assertEquals(20_000L, BuildExecutor.deadlineCeilingMs(5000L, -1L));
+    }
+
+    /**
+     * <p>The bound is per direction, so a fast outbound tail is never priced at the slow
+     * inbound one: the same base gives outbound its base-derived 20s while inbound reaches
+     * 31s.
+     */
+    @Test
+    public void testTheBoundStaysPerDirection() {
+        assertEquals(20_000L, BuildExecutor.deadlineCeilingMs(5000L, 1500L));
+        assertEquals(31_000L, BuildExecutor.deadlineCeilingMs(5000L, 28_000L));
+    }
+
+    /**
+     * <p>The absolute cap still binds, and the clamp counter still reports what it cut off:
+     * a network answering at a 95th percentile of 60s is a peer-selection problem, and the
+     * 18s the cap refused is recorded rather than hidden.
+     */
+    @Test
+    public void testTheAbsoluteCapStillBindsAndIsCounted() {
+        long ceiling = BuildExecutor.deadlineCeilingMs(5000L, 60_000L);
+        assertEquals(45_000L, ceiling);
+        assertEquals(18_000L, BuildExecutor.deadlineClampMs(60_000L, ceiling));
     }
 }
