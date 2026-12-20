@@ -81,13 +81,17 @@ configuration - see [Upgrading](#upgrading).
 | `/usr/share/i2p/i2psvc`            | the wrapper launcher, copied here at install time                 |
 | `/usr/share/i2p/lib/libwrapper.so` | the wrapper's native library, copied here at install time         |
 | `/usr/bin/i2prouter`               | `exec /usr/share/i2p/i2prouter "$@"`                              |
-| `/lib/systemd/system/i2p.service`  | `Type=forking`, `User=i2psvc`, `PIDFile=/var/lib/i2p/run/i2p.pid` |
+| `/lib/systemd/system/i2p.service`  | `Type=forking`, `User=i2psvc`, `Restart=always`, `PIDFile=/var/lib/i2p/run/i2p.pid` |
 | `/var/lib/i2p`                     | the config dir: keys, `router.config`, tunnels, `run/`            |
 | `/var/lib/i2p/logs`                | symlink to `/var/log/i2p`, made by the install hook               |
 | `/var/log/i2p`                     | the router's `log-router-*.txt` and `wrapper.log`                 |
 
-The install tree is read-only in practice and holds no pointer into the two
-writable directories. `wrapper.config` passes `-Di2p.dir.base=/usr/share/i2p` and
+The install tree belongs to root and holds no pointer into the two writable
+directories. `i2psvc` has write access to it, through an access entry the install
+hook puts there, so a console update *can* extract over the router's own jars -
+whether it does is a separate switch, see [Service account and
+permissions](#service-account-and-permissions).
+`wrapper.config` passes `-Di2p.dir.base=/usr/share/i2p` and
 `-Di2p.dir.config=/var/lib/i2p`, because `I2PAppContext` otherwise resolves the
 base to the JVM's working directory and the config to the base. A `logs` entry in
 the install tree answers that question for the router itself as well:
@@ -119,10 +123,63 @@ router's keys), `/var/log/i2p` (`750`, so an operator can read the logs without
 being root) and `/var/lib/i2p/run` (`700`), and owns only those three directories -
 an upgrade never rewrites the ownership of a router's whole home.
 
-Everything in the install tree is normalized to `755` directories and `644` files,
-world-readable, because the service user is not in group `root`. The launchers
-`eepget`, `eephead`, `graceful_update`, `hostping`, `i2ping` and `i2prouter` stay
-`755`.
+Everything in the payload is normalized before it is recorded, because the umask
+of whoever ran the build is not the target's. Outside the install tree that means
+`755` directories and `644` files, world-readable. Inside `/usr/share/i2p` the
+group bits are open one step further - `2775` directories, `664` files, and `775`
+for the launchers `eepget`, `eephead`, `graceful_update`, `hostping`, `i2ping` and
+`i2prouter` - because an access entry's mask is stored in the mode's group bits,
+so opening them here is what keeps a recorded mode from moving later.
+
+On top of those modes, `postinst` gives `i2psvc` an access entry on the whole tree,
+and a default entry on every directory in it, so the router *can* write its own
+install directory. An entry, not a `chgrp`: all three package managers record and
+verify the owner, group and mode of every path (`dpkg -V`, `rpm -V`, `pacman -Qkk`),
+and none of them can record a group whose id is only chosen when the account is
+created, so a group change would have every verify report the whole tree as
+modified for as long as the router is installed. An entry is not part of that
+record, and with the group bits already `rwx` it cannot change the mode either. The
+default entry is what covers a jar an update replaces - a new file in a directory
+holding one inherits it. `acl` is a package dependency in all three formats for
+that reason. The entry is re-applied on every install and upgrade, since an upgrade
+replaces the directories' entries along with the files.
+
+rpm goes one step further than the other two: it reports a mode difference for any
+packaged path that merely *carries* an ACL, even when the mode bits are exactly what
+the header records. Measured with rpm 6.1 on Fedora 42, adding `u:i2psvc:rw-` to a
+`0664` jar, mask and mode unchanged, verifies as `.M.......`. So the spec marks the
+install tree `%verify(not mode)`: rpm still compares size, digest, link target, owner
+and group there, and still compares modes everywhere else. `dpkg -V` and
+`pacman -Qkk` need nothing of the kind.
+
+One thing is written into that tree in the normal course of running: `libjbigi.so`
+and `libjcpuid.so`. The router extracts them from `jbigi.jar` to a temporary file,
+loads them from there, and then copies them beside the program, so the next start
+finds them on `wrapper.java.library.path.1` and never extracts again. Neither name is
+in the archive, so the removal hook takes them back along with the launcher and the
+wrapper library the install hook placed, and the install tree is gone when the
+package is.
+
+Being able to write the tree is not the same as being told to. The payload also
+leaves `/usr/share/i2p/package-install` there, and the router reads that marker and
+leaves updating to the package manager: a package upgrade replaces the same jars a
+console update writes and has no way to know an update got there first. So the
+console on a package install shows "Updates will be dispatched via your package
+manager" and fetches nothing, exactly as before. An operator who wants the console
+to update the router itself sets, in `/var/lib/i2p/router.config`:
+
+```
+router.updateFromConsole=true
+```
+
+That is the router's own file, so it survives every upgrade (the line is `key=value`
+with no spaces, as every other line in that file is written), and the console then
+offers the update policy selector and the update check again - download, verify,
+restart, extract - the same sequence a tarball install runs, with no root involved.
+The marker is a file rather than a setting because the config directory is created
+on first run, so a package cannot pre-set anything in it, and a system property on
+the wrapper command line would outrank whatever the operator later writes in
+`router.config`.
 
 The two state directories are created after that pass, so every directory above
 them is set `755` as well: the archive records the modes it carries and pacman
