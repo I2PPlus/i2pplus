@@ -7173,6 +7173,9 @@ msgstr "Надійні ключі"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Оновлення надсилатимуться через менеджер пакетів."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Щоб консоль встановлювала оновлення тут, встановіть router.updateFromConsole значення true у router.config і перезапустіть маршрутизатор."
+
 msgid "config webapps"
 msgstr "конфігурація веб-додатків"
 

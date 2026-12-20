@@ -7171,6 +7171,9 @@ msgstr "Mga pinagkakatiwalaang key"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Ipadala ang mga update sa pamamagitan ng iyong package manager."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Upang ma-install ng console ang mga update dito, itakda ang router.updateFromConsole sa true sa router.config at i-restart ang router."
+
 msgid "config webapps"
 msgstr "config webapps"
 

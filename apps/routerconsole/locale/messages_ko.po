@@ -7151,6 +7151,9 @@ msgstr "신뢰되는 키"
 msgid "Updates will be dispatched via your package manager."
 msgstr "업데이트들은 패키지 매니저를 통해 처리됩니다."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "콘솔이 이곳에 업데이트를 설치하려면 router.config에서 router.updateFromConsole을 true로 설정하고 라우터를 다시 시작하십시오."
+
 msgid "config webapps"
 msgstr "웹앱 설정"
 

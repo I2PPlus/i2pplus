@@ -7173,6 +7173,9 @@ msgstr "Доверенные ключи"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Обновления будут выполняться с помощью вашего пакетного менеджера."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Чтобы консоль устанавливала обновления здесь, установите router.updateFromConsole в true в router.config и перезапустите маршрутизатор."
+
 msgid "config webapps"
 msgstr "конфигурация веб-приложений"
 

@@ -7151,6 +7151,9 @@ msgstr "信頼できる鍵"
 msgid "Updates will be dispatched via your package manager."
 msgstr "アップデートはパッケージ マネージャーを通じて送信されます。"
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "コンソールがここで更新をインストールするには、router.config で router.updateFromConsole を true に設定し、ルーターを再起動してください。"
+
 msgid "config webapps"
 msgstr "Webアプリの設定"
 

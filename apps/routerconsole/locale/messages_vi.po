@@ -7151,6 +7151,9 @@ msgstr "Khóa đáng tin cậy"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Các bản cập nhật sẽ được gửi qua trình quản lý gói của bạn."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Để bảng điều khiển cài đặt bản cập nhật ở đây, đặt router.updateFromConsole thành true trong router.config và khởi động lại định tuyến."
+
 msgid "config webapps"
 msgstr "cấu hình ứng dụng web"
 

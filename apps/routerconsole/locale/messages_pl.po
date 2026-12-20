@@ -7173,6 +7173,9 @@ msgstr "Zaufane klucze"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Uaktualnienia będą dostarczane poprzez Twojego menadżera paczek."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Aby konsola mogła tutaj instalować aktualizacje, ustaw router.updateFromConsole na true w router.config i zrestartuj router."
+
 msgid "config webapps"
 msgstr "konfiguruj apl. webowe"
 

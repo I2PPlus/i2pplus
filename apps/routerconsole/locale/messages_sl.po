@@ -7184,6 +7184,9 @@ msgstr "Pouzdani ključi"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Posodobitve bodo pošiljane prek vašega upravitelja paketov."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Če želite, da konzola tu namešča posodobitve, v router.config nastavite router.updateFromConsole na true in znova zaženite usmerjevalnik."
+
 msgid "config webapps"
 msgstr "konfig webapps"
 

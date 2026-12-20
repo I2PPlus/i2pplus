@@ -7173,6 +7173,9 @@ msgstr "Chei de încredere"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Actualizările vor fi expediate prin managerul sistemului dvs de pachete."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Pentru a permite consolei să instaleze actualizări aici, stabiliți router.updateFromConsole la true în router.config și reporniți routerul."
+
 msgid "config webapps"
 msgstr "configurare webapps"
 

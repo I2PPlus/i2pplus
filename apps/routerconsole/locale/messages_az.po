@@ -7162,6 +7162,9 @@ msgstr "Etibarlı açarlar"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Yeniləmələr paket meneceriniz vasitəsilə göndəriləcək."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Konsolun burada yeniləmələri quraşdırmasına icazə vermək üçün router.config faylında router.updateFromConsole dəyərini true edin və routeri yenidən başladın."
+
 msgid "config webapps"
 msgstr "web proqramlarını konfiqurasiya edin"
 

@@ -7233,6 +7233,9 @@ msgstr "Chaves confiáveis"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Atualizações vão ser entregues pelo seu gerenciador de pacotes."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Para permitir que a consola instale atualizações aqui, defina router.updateFromConsole como true em router.config e reinicie o roteador."
+
 msgid "config webapps"
 msgstr "configurar aplicativos da web"
 

@@ -7149,6 +7149,9 @@ msgstr "受信任的金鑰"
 msgid "Updates will be dispatched via your package manager."
 msgstr "更新將透過您的套件管理器發送。"
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "要讓主控台在此安裝更新，請在 router.config 中將 router.updateFromConsole 設為 true 並重新啟動路由器。"
+
 msgid "config webapps"
 msgstr "WebApp設定"
 

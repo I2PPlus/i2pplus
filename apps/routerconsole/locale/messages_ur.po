@@ -7171,6 +7171,9 @@ msgstr "قابلِ اعتماد کلیدیں"
 msgid "Updates will be dispatched via your package manager."
 msgstr "اپ ڈیٹس آپ کے پیکیج مینیجر کے ذریعے بھیجے جائیں گے۔"
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "اگر کنسول یہاں اپ ڈیٹس انسٹال کرے تو router.config میں router.updateFromConsole کو true پر سیٹ کریں اور راؤٹر دوبارہ شروع کریں۔"
+
 msgid "config webapps"
 msgstr "ویب ایپس کی ترتیب"
 

@@ -7162,6 +7162,9 @@ msgstr ""
 msgid "Updates will be dispatched via your package manager."
 msgstr ""
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr ""
+
 msgid "config webapps"
 msgstr ""
 

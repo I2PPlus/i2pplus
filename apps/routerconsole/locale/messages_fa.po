@@ -7162,6 +7162,9 @@ msgstr "کلیدهای مورد اعتماد"
 msgid "Updates will be dispatched via your package manager."
 msgstr "به روز رسانی ها از طریق مدیر بسته شما ارسال می شود."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "برای آنکه کنسول اینجا به‌روزرسانی‌ها را نصب کند، router.updateFromConsole را در router.config روی true بگذارید و روتر را دوباره راه‌اندازی کنید."
+
 msgid "config webapps"
 msgstr "پیکربندی برنامه های وب"
 

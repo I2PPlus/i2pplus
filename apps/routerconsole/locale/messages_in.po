@@ -7151,6 +7151,9 @@ msgstr "Key tepercaya"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Update akan dikirim melalui package manager anda."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Agar konsol ingin memasang pembaruan di sini, atur router.updateFromConsole menjadi true di router.config lalu mulai ulang router."
+
 msgid "config webapps"
 msgstr "konfigurasi webapps"
 

@@ -7171,6 +7171,9 @@ msgstr "بیاورې شوې کلیمې"
 msgid "Updates will be dispatched via your package manager."
 msgstr "نوې کول به د کڅۍ له مدیر له لارې ولېږل شی۔"
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "د دې لپاره چې کونسول دلته تازه‌کولې نصب کړي، په router.config کې router.updateFromConsole په true کې وساتئ او روټر بیا پیل کړئ."
+
 msgid "config webapps"
 msgstr "config webapps"
 

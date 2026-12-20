@@ -7162,6 +7162,9 @@ msgstr "Vertrouwde sleutels"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Updates zullen worden ontvangen via je pakketbeheerder."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Als de console hier updates moet installeren, zet router.updateFromConsole op true in router.config en start de router opnieuw op."
+
 msgid "config webapps"
 msgstr "Webapps Configureren"
 

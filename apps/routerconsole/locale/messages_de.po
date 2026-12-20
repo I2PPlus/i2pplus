@@ -7162,6 +7162,9 @@ msgstr "Vertraute Schlüssel"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Aktualisierungen erfolgen durch Ihren Paketmanager."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Damit die Konsole hier Aktualisierungen installiert, setzen Sie router.updateFromConsole in router.config auf true und starten Sie den Router neu."
+
 msgid "config webapps"
 msgstr "Webprogramme einrichten"
 

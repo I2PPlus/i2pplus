@@ -7162,6 +7162,9 @@ msgstr "Luotetut avaimet"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Päivitykset lähetetään paketinhallinnan kautta."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Jotta konsoli asentaa päivityksiä tässä, aseta router.updateFromConsole arvoon true tiedostossa router.config ja käynnistä reititin uudelleen."
+
 msgid "config webapps"
 msgstr "määritä WebApps"
 

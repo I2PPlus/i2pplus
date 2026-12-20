@@ -7171,6 +7171,9 @@ msgstr "กุญแจที่เชื่อถือได้"
 msgid "Updates will be dispatched via your package manager."
 msgstr "การอัปเดตจะถูกส่งผ่านตัวจัดการแพ็กเกจของคุณ"
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "หากต้องการให้คอนโซลติดตั้งการปรับปรุงที่นี่ ให้ตั้ง router.updateFromConsole เป็น true ใน router.config แล้วเริ่มเราเตอร์ใหม่"
+
 msgid "config webapps"
 msgstr "ตั้งค่าเว็บแอป"
 

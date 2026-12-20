@@ -7173,6 +7173,9 @@ msgstr "Důvěryhodné klíče"
 msgid "Updates will be dispatched via your package manager."
 msgstr "Aktualizace budou odeslány prostřednictvím správce balíků."
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "Pokud chcete, aby konzola zde instalovala aktualizace, nastavte router.updateFromConsole na true v router.config a router restartujte."
+
 msgid "config webapps"
 msgstr "config webových aplikací"
 

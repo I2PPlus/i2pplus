@@ -7162,6 +7162,9 @@ msgstr "विश्वसनीय कीज़"
 msgid "Updates will be dispatched via your package manager."
 msgstr "अपडेट आपके पैकेज मैनेजर के माध्यम से भेजे जाएंगे।"
 
+msgid "To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router."
+msgstr "यदि कंसोल यहाँ अद्यतन स्थापित करे, तो router.config में router.updateFromConsole को true पर सेट करें और राउटर पुनः आरंभ करें।"
+
 msgid "config webapps"
 msgstr "वेबएप्लिकेशन की सेटिंग करें"
 
