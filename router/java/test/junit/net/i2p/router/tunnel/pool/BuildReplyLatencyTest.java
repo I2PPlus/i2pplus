@@ -292,6 +292,51 @@ public class BuildReplyLatencyTest {
     }
 
     /**
+     * <p>A printed percentile has to name the sample it came from. The ring and the
+     * fallback are ranked differently on purpose, and the row labelled both "95th
+     * percentile", so a ring measurement at the 99th read like a fallback measurement.
+     */
+    @Test
+    public void aMeasuredLatencyNamesTheSampleItCameFrom() {
+        assertEquals("reply-ring rank " + BuildExecutor.REPLY_LATENCY_PERCENTILE,
+                     BuildExecutor.latencySampleSource(true));
+        assertEquals("answered-build rank " + BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                     BuildExecutor.latencySampleSource(false));
+        assertTrue("the two samples must not share a label",
+                   !BuildExecutor.latencySampleSource(true).equals(
+                       BuildExecutor.latencySampleSource(false)));
+    }
+
+    /**
+     * <p>A direction with no measurement gets the words, not a label for a sample it did
+     * not read - the row used to print "too few to measure inbound ... (95th percentile)",
+     * attributing a percentile to nothing.
+     */
+    @Test
+    public void anUnmeasuredDirectionIsNotLabelledWithASample() {
+        assertEquals("Inbound 25s at reply-ring rank " + BuildExecutor.REPLY_LATENCY_PERCENTILE,
+                     BuildExecutor.latencySampleValue(25_000L, true, true));
+        assertEquals("Outbound 12s at answered-build rank " + BuildExecutor.BUILD_LATENCY_PERCENTILE,
+                     BuildExecutor.latencySampleValue(12_000L, false, false));
+        assertEquals("Inbound too few replies to measure",
+                     BuildExecutor.latencySampleValue(0L, true, true));
+        assertEquals("Outbound too few replies to measure",
+                     BuildExecutor.latencySampleValue(0L, false, false));
+    }
+
+    /**
+     * <p>The row the two helpers build stays inside the log line's width. Both directions
+     * measured from the ring is the common case, and it is the longest form.
+     */
+    @Test
+    public void theLatencyRowFitsOneLogLine() {
+        String row = "Slowest builds: " +
+                     BuildExecutor.latencySampleValue(25_000L, true, true) + " * " +
+                     BuildExecutor.latencySampleValue(11_000L, true, false);
+        assertTrue(row + " is " + row.length() + " characters", row.length() <= 90);
+    }
+
+    /**
      * <p>What the deeper rank buys, in ms. On the measured tail the 95th percentile holds
      * the outbound budget on its 5,000ms floor - the same floor 2,306 of 6,752 outbound
      * expiries were sitting on over 106 minutes - while the 99th takes it to 25,000ms, which

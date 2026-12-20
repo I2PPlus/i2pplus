@@ -2524,16 +2524,22 @@ public class BuildExecutor implements Runnable {
                                                  REPLY_LATENCY_PERCENTILE, true);
         long outboundPct = replyLatencyPercentile(_replyLatencies, _replyDirections, replyCount,
                                                   REPLY_LATENCY_PERCENTILE, false);
+        // Which sample each direction's number came from, so the DEBUG row can say what
+        // its percentile is a percentile of.
+        boolean inboundFromRing = inboundPct > 0;
+        boolean outboundFromRing = outboundPct > 0;
         // A direction with too few replies recorded falls back to the answered-build
         // window - a truncated estimate beats no estimate, and the ring fills within
         // a few dozen builds.
         if (inboundPct <= 0) {
             inboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
                                            BUILD_LATENCY_PERCENTILE, Boolean.TRUE);
+            inboundFromRing = false;
         }
         if (outboundPct <= 0) {
             outboundPct = latencyPercentile(_buildLatencies, _buildResults, count,
                                             BUILD_LATENCY_PERCENTILE, Boolean.FALSE);
+            outboundFromRing = false;
         }
         // The ceiling is per direction too. The bound exists to stop one direction's slow
         // tail dragging the other's budget, and one shared ceiling re-couples them at
@@ -2616,11 +2622,9 @@ public class BuildExecutor implements Runnable {
                        "\n* Success: " + (int)(successRate * 100) + "%" +
                        " * Timed out: " + (int)(timeoutRate * 100) + "%" +
                        " * Concurrency: " + _adaptiveMaxConcurrentBuilds + " of " + baseMax + " builds" +
-                       "\n* Slowest builds: " +
-                       (inboundPct > 0 ? DataHelper.formatDuration(inboundPct) : "too few to measure") +
-                       " inbound * " +
-                       (outboundPct > 0 ? DataHelper.formatDuration(outboundPct) : "too few to measure") +
-                       " outbound (95th percentile) * Base: " + DataHelper.formatDuration(baseTimeout) +
+                       "\n* Slowest builds: " + latencySampleValue(inboundPct, inboundFromRing, true) +
+                       " * " + latencySampleValue(outboundPct, outboundFromRing, false) +
+                       " * Base: " + DataHelper.formatDuration(baseTimeout) +
                        "\n* Budget ceiling: " + DataHelper.formatDuration(maxInbound) +
                        " inbound * " + DataHelper.formatDuration(maxOutbound) + " outbound" +
                        (clampIn + clampOut > 0
@@ -2823,6 +2827,50 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     static final int REPLY_LATENCY_PERCENTILE = 99;
+
+    /**
+     * <p>Name the sample a measured build latency was taken from, for the row that
+     * prints it.
+     * <p>A percentile means nothing without the sample behind it, and the two samples
+     * read here are sized and ranked differently on purpose: the reply ring is read at
+     * {@link #REPLY_LATENCY_PERCENTILE} because it holds a thousand replies and has to
+     * reach a tail of about one in a hundred, the answered-build window at {@link
+     * #BUILD_LATENCY_PERCENTILE} because it holds a few dozen and a deeper rank there
+     * is one or two replies. The row labelled both of them "95th percentile", which
+     * made the ring's number read like the fallback's.
+     *
+     * @param fromReplyRing true if the value came from the reply ring, false if the
+     *                      answered-build window produced it because the ring held too
+     *                      few measurable replies of that direction
+     * @return the sample and the rank read from it, as {@code "reply-ring rank 99"} or
+     *         {@code "answered-build rank 95"}
+     * @since 0.9.72+
+     */
+    static String latencySampleSource(boolean fromReplyRing) {
+        return fromReplyRing ? "reply-ring rank " + REPLY_LATENCY_PERCENTILE
+                             : "answered-build rank " + BUILD_LATENCY_PERCENTILE;
+    }
+
+    /**
+     * <p>One direction's measured latency for that row, labelled with the sample it came
+     * from, or the words saying there was no measurement to label.
+     *
+     * @param pctMs the measured percentile in ms, or 0 when too few replies of that
+     *              direction were measurable
+     * @param fromRing true if the value came from the reply ring, false if the
+     *                 answered-build window produced it
+     * @param inbound true to label the inbound direction, false for the outbound one
+     * @return the value beside its sample, as {@code "Inbound 25s at reply-ring rank
+     *         99"}, or the words saying so when nothing was measured
+     * @since 0.9.72+
+     */
+    static String latencySampleValue(long pctMs, boolean fromRing, boolean inbound) {
+        String dir = inbound ? "Inbound" : "Outbound";
+        if (pctMs <= 0) {
+            return dir + " too few replies to measure";
+        }
+        return dir + ' ' + DataHelper.formatDuration(pctMs) + " at " + latencySampleSource(fromRing);
+    }
 
     /**
      * <p>Successful builds the latency ring must hold before its percentile is used.
