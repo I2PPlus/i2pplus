@@ -62,7 +62,15 @@ stop_service() {
     # or removed. The wrapper's own process is i2psvc and the JVM holds
     # libwrapper.so open, so replacing them under a running router leaves the old
     # process mapped against deleted files.
-    if [ -x "$I2P/i2prouter" ]; then
+    #
+    # Ask systemd when it owns the unit. The unit restarts the service on its own
+    # - Restart=always is what lets a router that updated itself take the whole
+    # service down and be brought back up - so a stop the wrapper was asked for
+    # looks to systemd like the main process dying, and the router is back up
+    # before the package has replaced a file.
+    if systemd_is_running; then
+        systemctl stop i2p.service >/dev/null 2>&1 || true
+    elif [ -x "$I2P/i2prouter" ]; then
         "$I2P/i2prouter" stop >/dev/null 2>&1 || true
     fi
 }
@@ -96,6 +104,49 @@ make_state_dirs() {
     chmod 700 "$I2P_DATA/run"
     # One log directory, reached from both roots that write logs.
     ln -sfn "$I2P_LOGS" "$I2P_DATA/logs"
+}
+
+own_install_tree() {
+    # own_install_tree - give the service account write access to the install
+    # tree, which is what makes a console update possible at all. The tree belongs
+    # to whoever owns the package and the router runs as i2psvc, so a router that
+    # downloaded an update could stage it in the data directory but never extract
+    # it over its own jars: the write test in InstallUpdate failed, the staged
+    # file sat in the data directory, and the console kept offering an update that
+    # could never install. Such an install still leaves updating to its package
+    # manager until the operator opts in - see add_package_marker in pkg-common.sh -
+    # but with the entry already there, opting in is one line in router.config and
+    # no reinstall.
+    #
+    # An access entry, not a chgrp. Every package manager records the owner, the
+    # group and the mode of each path it installs and verifies them afterwards -
+    # dpkg -V, rpm -V, pacman -Qkk - and none of them can record a group whose id
+    # is only chosen when create_service_account makes the account at install
+    # time. A group change would leave every file this package installs reported
+    # as modified for as long as the router is installed; an entry is not part of
+    # that record, so the verification stays clean and the router still gets its
+    # write access. The entry's mask is stored in the mode's group bits, and
+    # normalize_payload_modes in pkg-common.sh leaves those bits rwx through the
+    # tree for exactly that reason - adding the entry cannot move the mode. The
+    # default entry (-d) is what covers the files a later update makes: an update
+    # replaces a jar with a new file, and a new file in a directory holding a
+    # default entry inherits it.
+    #
+    # Put on at every install and upgrade, since an upgrade replaces the
+    # directories' entries along with the files. The acl tools are a package
+    # dependency in all three formats; without them the tree stays as the package
+    # manager left it and the router simply cannot update itself, which is said
+    # out loud rather than discovered at the first update.
+    if [ ! -d "$I2P" ]; then
+        return 0
+    fi
+    if ! command -v setfacl >/dev/null 2>&1; then
+        echo "warning: no setfacl here, so $I2P stays unwritable by $I2P_USER" >&2
+        echo "         the router cannot install an update from the console" >&2
+        return 0
+    fi
+    setfacl -R -m u:"$I2P_USER":rwX "$I2P" 2>/dev/null || true
+    setfacl -R -d -m u:"$I2P_USER":rwX "$I2P" 2>/dev/null || true
 }
 
 wrapper_dir_for() {
@@ -162,6 +213,15 @@ remove_placed_wrapper() {
     # are empty, so a tree the operator has left a file in is left alone.
     root=$1
     rm -f "$root"/i2psvc* "$root"/lib/libwrapper* 2>/dev/null || true
+    # The two natives the router extracts for itself. wrapper.java.library.path.1
+    # is the install root, so when NativeBigInteger pulls libjbigi out of jbigi.jar
+    # it loads it from a temporary file and then copies it beside the program, where
+    # the next start finds it with System.loadLibrary and never extracts again -
+    # which only happens now that the install hook has handed the tree to the
+    # service account. Neither name is in the archive, so no package manager takes
+    # it back, and a purge would leave them in an emptied /usr/share/i2p the same
+    # way it would leave the wrapper pick above.
+    rm -f "$root"/libjbigi.so "$root"/libjcpuid.so 2>/dev/null || true
     rmdir "$root/lib" "$root" 2>/dev/null || true
 }
 

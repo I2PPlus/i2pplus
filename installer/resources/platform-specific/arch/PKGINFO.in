@@ -15,6 +15,7 @@ arch = @ARCH_ARCH@
 depend = java-runtime-headless
 depend = shadow
 depend = systemd
+depend = acl
 # The one packaged file the operator edits: wrapper.config holds the memory limit
 # and the wrapper options. A backup entry is what keeps a hand edit through an
 # upgrade: pacman keeps the file as the operator left it, installs the new one

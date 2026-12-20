@@ -37,6 +37,7 @@ BuildArch:      noarch
 AutoReqProv:    no
 Requires:       java-headless
 Requires:       shadow-utils
+Requires:       acl
 Requires(post): systemd
 Requires(preun): systemd
 Requires(postun): systemd
@@ -117,6 +118,11 @@ fi
 
 place_wrapper "$I2P" "$(uname -s)" "$(uname -m)" || warn_no_wrapper
 
+# Once every file is down, give the account the router runs as write access to
+# the tree - it is what lets the console update the router over itself. Last, so
+# it covers what place_wrapper just copied in as well.
+own_install_tree
+
 chown "$I2P_USER:$I2P_USER" "$I2P_DATA" "$I2P_LOGS" 2>/dev/null || true
 if command -v ldconfig >/dev/null 2>&1; then
     ldconfig 2>/dev/null || true
@@ -162,8 +168,15 @@ fi
 # and the wrapper options. (noreplace) keeps the edited file on upgrade and writes
 # the incoming copy beside it as wrapper.config.rpmnew; an erase of a modified
 # one saves it as wrapper.config.rpmsave rather than deleting it.
-%config(noreplace) @I2P_PREFIX@/wrapper.config
-@I2P_PREFIX@
+%verify(not mode) %config(noreplace) @I2P_PREFIX@/wrapper.config
+# The install hook puts an access entry on every path in the install tree, and rpm
+# reports a mode difference for any packaged path that carries an ACL, even when the
+# mode bits are exactly what the header records: measured with rpm 6.1 on Fedora 42,
+# adding u:i2psvc:rw- to a 0664 jar, mask and mode unchanged, verifies as .M.......
+# So rpm is told not to compare modes under the install tree. Size, digest, link
+# target, owner and group are still compared there, and mode is still compared
+# everywhere else in the package.
+%verify(not mode) @I2P_PREFIX@
 /usr/bin/i2prouter
 /usr/lib/systemd/system/i2p.service
 /usr/share/man

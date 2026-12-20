@@ -7,6 +7,11 @@ Description=I2P+ Anonymous Network Router
 Documentation=https://i2pplus.github.io/
 After=network-online.target
 Wants=network-online.target
+# Restart=always below means a build that will not come up would otherwise be
+# started again forever, so bound the attempts: ten starts in five minutes and
+# the unit is left failed, where "systemctl status" says why.
+StartLimitIntervalSec=300
+StartLimitBurst=10
 
 [Service]
 Type=forking
@@ -16,6 +21,12 @@ ExecReload=@INSTALL_PATH@/i2prouter restart
 PIDFile=@I2P_CONFIG_DIR@/run/i2p.pid
 TimeoutStartSec=300
 TimeoutStopSec=300
+# The router can take its own supervisor down: an update that stages a new
+# wrapper exits with the code wrapper.config maps to SHUTDOWN, and the wrapper is
+# this unit's main process, so only systemd can bring it back. A stop asked for
+# with "systemctl stop" is not restarted.
+Restart=always
+RestartSec=5
 #USER_LINE@
 
 [Install]

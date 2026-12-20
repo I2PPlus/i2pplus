@@ -3,7 +3,7 @@ Version: @VERSION@
 Section: net
 Priority: optional
 Architecture: all
-Depends: default-jre-headless (>= 1.8), adduser
+Depends: default-jre-headless (>= 1.8), adduser, acl
 Maintainer: z3d@i2pmail.org
 Homepage: https://i2pplus.github.io/
 Description: I2P+ router and suite for the I2P anonymizing network

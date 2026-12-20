@@ -15,6 +15,11 @@ fi
 
 place_wrapper "$I2P" "$(uname -s)" "$(uname -m)" || warn_no_wrapper
 
+# Once every file is down, give the account the router runs as write access to
+# the tree - it is what lets the console update the router over itself. Last, so
+# it covers what place_wrapper just copied in as well.
+own_install_tree
+
 chown "$I2P_USER:$I2P_USER" "$I2P_DATA" "$I2P_LOGS" 2>/dev/null || true
 if command -v ldconfig >/dev/null 2>&1; then
     ldconfig 2>/dev/null || true
