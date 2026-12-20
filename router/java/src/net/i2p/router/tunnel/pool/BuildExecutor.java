@@ -1062,6 +1062,22 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_SLOTS = "tunnel.buildPassSlots";
 
     /**
+     * <p>Stat name for the build requests one dispatch pass actually dispatched.
+     * <p>{@link #STAT_PASS_SLOTS} is what the pass was <i>allowed</i> to spend, and a
+     * budget cannot be judged against it: the Tuner's per-pass build budgets are tuned
+     * from starvation, and a pass that starves builds while dispatching far less than it
+     * was allowed is bounded by the concurrency ceiling, by the configure throttle or by
+     * plain lack of demand - not by the budget. Measured live over 62 minutes: 30.4 slots
+     * a pass against 12.6 builds actually dispatched, with the Tuner still walking its
+     * urgent allowance up to the 32 ceiling of its band because builds were going unserved.
+     * Without this counter, an allowance that is not the constraint and an allowance that
+     * is read identically.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PASS_STARTED = "tunnel.buildPassStarted";
+
+    /**
      * <p>Stat name for the build requests a dispatch pass queued and then left with
      * no slot.
      * <p>Requests, not pools: {@link #calculatePairedBuilds} adds a pool to the
@@ -1341,6 +1357,7 @@ public class BuildExecutor implements Runnable {
         // throughput ceiling for the whole tunnel subsystem, and nothing recorded
         // the demand beside it: the row carrying both is DEBUG-only here.
         stats.createRequiredRateStat(STAT_PASS_SLOTS, "Build slots one dispatch pass could spend", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_STARTED, "Build requests one dispatch pass actually dispatched", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_STARVED, "Build requests queued by a dispatch pass that got no slot", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_URGENT, "Queued builds that cannot wait, per dispatch pass", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_THROTTLED, "Queued builds set aside (pool configure-throttled)", "Tunnels", RATES);
@@ -1391,6 +1408,24 @@ public class BuildExecutor implements Runnable {
         ctx.statManager().addRateData(STAT_PASS_SLOTS, spend);
         ctx.statManager().addRateData(STAT_PASS_STARVED, Math.max(0, demand - spend));
         ctx.statManager().addRateData(STAT_PASS_URGENT, Math.max(0, urgentWanted));
+    }
+
+    /**
+     * <p>Record how many build requests one dispatch pass actually dispatched.
+     * <p>Written after the dispatch loop because it is a count of what happened, not a
+     * budget decided before it. A pass is rationed by several ceilings at once - the
+     * concurrency ceiling, the per-iteration cap, the configure throttle and, most often,
+     * simply having nothing queued - and only this counter says which of them the pass
+     * actually reached. {@link #STAT_PASS_SLOTS} on its own reads the same whether the
+     * pass spent its allowance or never needed it.
+     *
+     * @param ctx the router context
+     * @param dispatched build requests handed to {@link #buildTunnel} by this pass, 0 or
+     *                   more; a negative count is recorded as 0
+     * @since 0.9.72+
+     */
+    static void notePassDispatched(RouterContext ctx, int dispatched) {
+        ctx.statManager().addRateData(STAT_PASS_STARTED, Math.max(0, dispatched));
     }
 
     /**
@@ -4575,6 +4610,10 @@ public class BuildExecutor implements Runnable {
                         // not throttled when the pass started and became
                         // throttled by this pass's own configure.
                         int deferred = 0;
+                        // Build requests this pass actually handed to buildTunnel(), as
+                        // opposed to the slots it was allowed to spend - see
+                        // notePassDispatched().
+                        int dispatched = 0;
 
                         // Seed the batch exclusions with the hops the dispatch guard
                         // would hold back anyway, so the first selection for each
@@ -4627,11 +4666,15 @@ public class BuildExecutor implements Runnable {
                                     _log.debug("Configuring new tunnel [" + i + "] for " + pool);
                                 }
                                 buildTunnel(cfg);
+                                dispatched++;
                             }
                             // When cfg is null (fastFailTbrTarget pre-connecting),
                             // don't decrement i — the pool was removed from wanted
                             // and will be retried on the next 15s cycle.
                         }
+                        // What the pass spent, as opposed to what it was allowed to
+                        // spend - see notePassDispatched().
+                        notePassDispatched(_context, dispatched);
                         // One row for the pass, naming both kinds of entry that
                         // went unserved and what the pass had to spend them on.
                         if (_log.shouldDebug() && (throttled > 0 || deferred > 0)) {

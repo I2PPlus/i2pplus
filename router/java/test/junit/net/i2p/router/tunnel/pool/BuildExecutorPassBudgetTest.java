@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,7 +33,9 @@ import net.i2p.stat.StatManager;
  * separate number, pinned here too. The third counter is the urgency behind the
  * cap: the pass spends up to {@link BuildExecutor#MAX_URGENT_PASS_BUILDS} on pools
  * that cannot wait, and until it was recorded neither of the other two could show
- * whether that allowance was what bound the pass.
+ * whether that allowance was what bound the pass. The fourth is what the pass
+ * actually dispatched, which is the only one of the four that says which ceiling
+ * the pass reached.
  *
  * @since 0.9.72+
  */
@@ -65,6 +69,36 @@ public class BuildExecutorPassBudgetTest {
                                              anyString(), any(long[].class));
         verify(stats).createRequiredRateStat(eq(BuildExecutor.STAT_PASS_URGENT), anyString(),
                                              anyString(), any(long[].class));
+        verify(stats).createRequiredRateStat(eq(BuildExecutor.STAT_PASS_STARTED), anyString(),
+                                             anyString(), any(long[].class));
+    }
+
+    /**
+     * <p>The pass's own dispatch count is the only number that says which ceiling it
+     * reached. Measured live over 62 minutes: 30.4 slots a pass against 12.6 builds
+     * actually dispatched, with the Tuner still raising its urgent allowance to the top of
+     * its band because builds were going unserved.
+     */
+    @Test
+    public void whatThePassDispatchedIsRecordedApartFromWhatItWasAllowed() {
+        StatManager stats = mock(StatManager.class);
+        BuildExecutor.notePassBudget(ctxWithStats(stats), 30, 34, 31);
+        BuildExecutor.notePassDispatched(ctxWithStats(stats), 13);
+        verify(stats).addRateData(BuildExecutor.STAT_PASS_SLOTS, 30);
+        verify(stats).addRateData(BuildExecutor.STAT_PASS_STARTED, 13);
+    }
+
+    /**
+     * <p>A pass that dispatched nothing records 0, and a negative count cannot go below it.
+     */
+    @Test
+    public void nothingDispatchedIsZeroNotNegative() {
+        StatManager stats = mock(StatManager.class);
+        RouterContext ctx = ctxWithStats(stats);
+        BuildExecutor.notePassDispatched(ctx, 0);
+        BuildExecutor.notePassDispatched(ctx, -4);
+        verify(stats, times(2)).addRateData(BuildExecutor.STAT_PASS_STARTED, 0);
+        verify(stats, never()).addRateData(BuildExecutor.STAT_PASS_STARTED, -4);
     }
 
     /**
