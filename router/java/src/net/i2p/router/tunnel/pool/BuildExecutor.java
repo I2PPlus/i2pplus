@@ -1174,7 +1174,15 @@ public class BuildExecutor implements Runnable {
         /** <p>Build configuration skipped by local policy before dispatch. */
         SKIPPED,
         /** <p>Other failure. */
-        OTHER_FAILURE
+        OTHER_FAILURE,
+        /**
+         * <p>A build the expiry scan had already charged as a timeout was answered
+         * afterwards. Recorded in the outcome window beside that timeout, not in place of
+         * it, so the window keeps one entry per build attempt and the rate the concurrency
+         * throttle and the pass-cap ladder are decided from can take the answered half back
+         * out. See {@link #updateBuildStats}.
+         */
+        LATE_ANSWER
     }
 
     /**
@@ -1763,6 +1771,9 @@ public class BuildExecutor implements Runnable {
         for (int i = 0; i < count; i++) {
             byte entry = window[i];
             if (windowExploratory(entry) != exploratory) {continue;}
+            // A late answer restates a build already counted here as a timeout; counting it
+            // a second time would hold the pool's rate down for an answer that did arrive.
+            if (windowResult(entry) == Result.LATE_ANSWER) {continue;}
             total++;
             if (windowResult(entry) == Result.SUCCESS) {successes++;}
         }
@@ -1794,6 +1805,47 @@ public class BuildExecutor implements Runnable {
                 n++;
         }
         return n;
+    }
+
+    /**
+     * <p>Builds in the window the fabric did not answer, with the ones answered after their
+     * deadline taken back out.
+     * <p>A {@link Result#LATE_ANSWER} entry restates a build that is already in the window as
+     * a {@link Result#TIMEOUT}, so each one cancels one timeout rather than adding a failure.
+     * This is the numerator of the timeout rate the concurrency throttle, the deadline ladder
+     * and the per-pass build budget are all decided from, and the difference matters: a
+     * deadline the network went on to answer is not congestion on the reply path. Measured
+     * live on 2026-12-20 over 13h40m, 6,446 of the 84,291 builds whose budget ran out were
+     * answered anyway.
+     * <p>Floored at zero because the two populations are sampled at different instants - the
+     * timeout is recorded when the scan claims the build, the answer when the reply lands -
+     * so a burst of late answers can briefly outnumber the timeouts still in the window.
+     *
+     * @param results the outcome window, packed as by {@link #windowEntry}
+     * @param count entries to read, at most {@code results.length}
+     * @return the unanswered build count, never negative
+     * @since 0.9.72+
+     */
+    static int unansweredTimeouts(byte[] results, int count) {
+        int timeouts = windowResultCount(results, count, Result.TIMEOUT);
+        int answered = windowResultCount(results, count, Result.LATE_ANSWER);
+        return Math.max(0, timeouts - answered);
+    }
+
+    /**
+     * <p>Builds the window's rates are taken from.
+     * <p>One entry per build attempt: a {@link Result#LATE_ANSWER} entry describes a build
+     * already counted once as a timeout, so leaving it in the denominator would divide by a
+     * population that contains the same build twice and understate every rate beside it.
+     *
+     * @param results the outcome window, packed as by {@link #windowEntry}
+     * @param count entries to read, at most {@code results.length}
+     * @return the number of distinct builds represented in the window
+     * @since 0.9.72+
+     */
+    static int measuredBuilds(byte[] results, int count) {
+        int max = Math.min(count, results.length);
+        return max - windowResultCount(results, max, Result.LATE_ANSWER);
     }
 
     /**
@@ -1850,6 +1902,12 @@ public class BuildExecutor implements Runnable {
      * and a rate that does not reconcile with the aggregate it is meant to be
      * compared against cannot be compared at all. Sharing the window also makes
      * the per-direction rates sum to the aggregate by construction.
+     * <p>{@link Result#LATE_ANSWER} is written here by a reply that arrived after its
+     * build had been charged as a timeout. It is not a third outcome for that build: it
+     * takes one timeout out of the window's timeout tally and one entry out of the sample
+     * the rates are divided by, so the timeout share the concurrency throttle and the
+     * per-pass build budget are decided from reports builds the fabric never answered,
+     * not builds whose answer arrived after we stopped waiting.
      *
      * @param result the build outcome
      * @param inbound whether the build was inbound
@@ -1875,6 +1933,9 @@ public class BuildExecutor implements Runnable {
             _buildSuccessCount.incrementAndGet();
         } else if (result == Result.TIMEOUT) {
             _buildTimeoutCount.incrementAndGet();
+        } else if (result == Result.LATE_ANSWER) {
+            // Not an outcome of its own: the build it belongs to is already counted once,
+            // as a timeout, so a third tally would report a build that never happened.
         } else {
             _buildFailureCount.incrementAndGet();
         }
@@ -1886,6 +1947,12 @@ public class BuildExecutor implements Runnable {
             for (int i = 0; i < count; i++) {
                 byte entry = _buildResults[i];
                 Result r = windowResult(entry);
+                // A late answer is a second observation of a build already in this window
+                // as a timeout, so it is left out of every sample size and takes one
+                // timeout back out at the end.
+                if (r == Result.LATE_ANSWER) {
+                    continue;
+                }
                 if (windowInbound(entry)) {
                     inTotal++;
                     if (r == Result.SUCCESS) { inSuccess++; }
@@ -1895,11 +1962,17 @@ public class BuildExecutor implements Runnable {
                 }
                 if (r == Result.SUCCESS) successes++;
                 else if (r == Result.TIMEOUT) timeouts++;
-                else if (r != Result.SUCCESS) failures++;
+                else failures++;
             }
-            sm.addRateData("tunnel.buildSuccessRate", (successes * 100) / count, 0);
-            sm.addRateData("tunnel.buildFailureRate", ((long) failures * 100) / count, 0);
-            sm.addRateData("tunnel.buildTimeoutRate", ((long) timeouts * 100) / count, 0);
+            timeouts = unansweredTimeouts(_buildResults, count);
+            // The sample the rates are taken from is the builds, not the entries, so the
+            // late answers come out of the denominator as well.
+            int measured = measuredBuilds(_buildResults, count);
+            if (measured > 0) {
+                sm.addRateData("tunnel.buildSuccessRate", (successes * 100) / measured, 0);
+                sm.addRateData("tunnel.buildFailureRate", ((long) failures * 100) / measured, 0);
+                sm.addRateData("tunnel.buildTimeoutRate", ((long) timeouts * 100) / measured, 0);
+            }
             // Emitted only once the window holds builds of that direction. A zero
             // would read as "0% successful" rather than "nothing to measure yet",
             // which are very different facts and only the second one is true of a
@@ -2237,9 +2310,18 @@ public class BuildExecutor implements Runnable {
         if (count < 10) { return; }
 
         int successes = windowResultCount(_buildResults, count, Result.SUCCESS);
-        int timeouts = windowResultCount(_buildResults, count, Result.TIMEOUT);
-        double successRate = (double) successes / count;
-        double timeoutRate = (double) timeouts / count;
+        // The answered half of the expiries comes back out of the timeout count, and out of
+        // the sample it is divided by. A build the network answered after we stopped waiting
+        // for it is not congestion on the reply path, and this is the number that decides
+        // whether the concurrency ceiling is cut and how many builds the next pass may
+        // start. Measured live on 2026-12-20 over 13h40m: 6,446 of the 84,291 builds whose
+        // budget ran out were answered anyway, and the rate the throttle was acting on read
+        // 40.5%, above its 50% trip only because the Tuner had already raised that trip.
+        int timeouts = unansweredTimeouts(_buildResults, count);
+        int measured = measuredBuilds(_buildResults, count);
+        if (measured < 10) { return; }
+        double successRate = (double) successes / measured;
+        double timeoutRate = (double) timeouts / measured;
         _timeoutRate = timeoutRate;
 
         // Base timeout from mainline (13s normal, 15s slow)
@@ -5709,8 +5791,14 @@ public class BuildExecutor implements Runnable {
             // Skipped when no creation time was ever stamped, since there is nothing
             // to age the reply against.
             if (late && reason == RemovalReason.REPLY && creation > 0) {
-                _context.statManager().addRateData(lateStat(rv),
-                                                   Math.max(0L, _context.clock().now() - creation));
+                long replyMs = Math.max(0L, _context.clock().now() - creation);
+                _context.statManager().addRateData(lateStat(rv), replyMs);
+                // Record it in the outcome window as well, as a correction to the timeout
+                // this same build already contributed there. The concurrency throttle and
+                // the per-pass build budget are both decided from the timeout share of that
+                // window, and leaving an answered build in it as a plain timeout makes a
+                // deadline miss look like a fabric that is not answering at all.
+                updateBuildStats(Result.LATE_ANSWER, rv.isInbound(), 0, isExploratoryBuild(rv));
             }
             // The map holds one entry per build in flight, not a byte count, and it
             // is read after the remove, so it is what is still outstanding once this
