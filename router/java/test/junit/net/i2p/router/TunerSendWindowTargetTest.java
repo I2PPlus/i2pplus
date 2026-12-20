@@ -178,7 +178,7 @@ public class TunerSendWindowTargetTest {
 
     @Test
     public void collapsedCwinDoesNotIdleShrink() {
-        double observed = 10000.0; // collapsed window
+        double observed = 4000.0; // at the window a collapsed peer is left with
         assertEquals(BASE,
                      Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                             (int) (BASE * 0.1), 0.0, 0.2,
