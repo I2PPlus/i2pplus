@@ -98,8 +98,8 @@ public class TunerTransportCongestionTest {
     }
 
     /**
-     * <p>The peer-set collapse test, and the defect it replaces. Four Tuner branches
-     * read {@code udp.avgSendWindow < 20000}, a bare literal written out four times.
+     * <p>The peer-set collapse test, and the defect it replaces. Five Tuner branches
+     * read {@code udp.avgSendWindow < 20000}, a bare literal written out five times.
      * That stat is the mean of every live peer's current window, and a peer starts at
      * three MTUs and is returned there by every congestion event, so the mean sits in
      * the single-digit kilobytes on a router whose peers are not each pushing bulk.
@@ -133,5 +133,19 @@ public class TunerTransportCongestionTest {
     @Test
     public void unmeasuredIsNotACollapse() {
         assertFalse(Tuner.peerWindowCollapsed(Double.NaN));
+    }
+
+    /**
+     * <p>{@code udp.retransmitEvents} is recorded as one event per retransmit with no
+     * value, so its 60-second average is always exactly 1.0: one retransmit and nine
+     * hundred report the same number. The count is the measurement, and the flag reads
+     * the count.
+     */
+    @Test
+    public void retransmitPressureIsACountNotAnAverage() {
+        assertFalse(Tuner.hasRetransmits(Double.NaN));
+        assertFalse(Tuner.hasRetransmits(0));
+        assertTrue(Tuner.hasRetransmits(1));
+        assertTrue(Tuner.hasRetransmits(740));
     }
 }

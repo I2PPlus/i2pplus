@@ -16756,8 +16756,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            double retransmits = getAdditionalStat(_context, "udp.retransmitEvents");
-            boolean hasRetransmits = !Double.isNaN(retransmits) && retransmits > 0;
+            double retransmitEvents = getAdditionalEventCount(_context, "udp.retransmitEvents");
+            boolean retransmitting = hasRetransmits(retransmitEvents);
             double sendWindow = getAdditionalStat(_context, "udp.avgSendWindow");
             boolean cwinCollapsed = peerWindowCollapsed(sendWindow);
             double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
@@ -16779,10 +16779,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (deathSpiral) {
                 return _min;
             }
-            // Normal retransmits without CWIN collapse = raise to avoid storms
-            if (hasRetransmits) { return Math.min(_max, current + _step); }
+            // Normal retransmits without a collapsed window = raise to avoid storms
+            if (retransmitting) { return Math.min(_max, current + _step); }
             // No retransmits + low RTT = can safely lower
-            if (!Double.isNaN(observed) && observed < 300 && !hasRetransmits) {
+            if (!Double.isNaN(observed) && observed < 300 && !retransmitting) {
                 return Math.max(_min, current - _step);
             }
             return current;
@@ -16975,7 +16975,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double retransmits = getAdditionalStat(_context, "udp.retransmitEvents");
+            double retransmits = getAdditionalEventCount(_context, "udp.retransmitEvents");
             double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
             double sendWindow = getAdditionalStat(_context, "udp.avgSendWindow");
             double streamLoss = getStreamingLossRate(_context);
@@ -17034,17 +17034,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * <p>Has the send window collapsed across the whole peer set, as opposed to no
      * peer having anything to send?
-     * <p>Four branches used to answer this by testing {@code udp.avgSendWindow <
-     * 20000}, the same bare literal written out four times. That stat is the arithmetic
+     * <p>Five branches used to answer this by testing {@code udp.avgSendWindow <
+     * 20000}, the same bare literal written out five times. That stat is the arithmetic
      * mean of every live peer's current window ({@code PeerState.getAggregateStats}),
      * and a peer starts at three MTUs and is put back to three MTUs by every congestion
      * event, so the mean sits in the single-digit kilobytes whenever peers are not each
      * pushing bulk at once: measured live over 10 min it read 8,007 to 13,612 bytes on
      * a router holding 44 builds in flight at 70% build success, and the predicate was
-     * true on every one of those passes. It is the first branch in all four parameters,
-     * so it outranked every signal below it - {@code tunnel.build.maxConcurrent} walked
-     * 96 down to its 64 floor in four cycles and stayed there with 16 to 46 builds in
-     * flight against that cap.
+     * true on every one of those passes. It gates the hard-decrease branch of four
+     * parameters and is the first branch of {@code tunnel.build.maxConcurrent} and
+     * {@code udp.peer.minRTO}, so it outranked every signal below those - {@code
+     * tunnel.build.maxConcurrent} walked 96 down to its 64 floor in four cycles and
+     * stayed there with 16 to 46 builds in flight against that cap.
      * <p>A collapsed peer set is a mean sitting at the window a collapsed peer is left
      * with, the same anchor {@link #transportCongested} reads for one peer at the
      * moment of an event. Above it some peer holds a window, and the congestion these
@@ -17058,6 +17059,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static boolean peerWindowCollapsed(double avgSendWindow) {
         return !Double.isNaN(avgSendWindow) && avgSendWindow <= CONGESTED_CWIN_BYTES;
+    }
+
+    /**
+     * <p>Did the transport retransmit anything this minute?
+     * <p>{@code udp.retransmitEvents} is recorded as one event per retransmit with no
+     * value attached ({@code PeerState.messageRetransmitted}), so its 60-second average
+     * is always exactly 1.0 and carries no information - a router with one retransmit
+     * and a router with nine hundred report the same number. Two call sites read that
+     * average as though it were a measurement; they read the event count now, so the
+     * number behind the flag is at least the quantity the branches talk about, and a
+     * threshold on it becomes possible.
+     *
+     * @param retransmitEvents 60-second event count of {@code udp.retransmitEvents},
+     *                         NaN while no event has fired
+     * @return true when at least one retransmit was recorded
+     * @since 0.9.72+
+     */
+    static boolean hasRetransmits(double retransmitEvents) {
+        return !Double.isNaN(retransmitEvents) && retransmitEvents > 0;
     }
 
     /**
@@ -17137,7 +17157,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param observed   {@code udp.avgSendWindow} usage (NaN = no data)
      * @param jobLag     {@code jobQueue.jobLag} (NaN = unknown)
      * @param memPressure heap pressure ratio 0.0-1.0
-     * @param retransmits     {@code udp.retransmitEvents} recent count
+     * @param retransmits     60-second event count of {@code udp.retransmitEvents}
+     *                        (NaN = none), not its average, which is always 1.0 - see
+     *                        {@link #hasRetransmits}
      * @param congCWIN        {@code udp.congestionOccurred} average send window in
      *                        bytes at the moment of a congestion event
      * @param sendWindow      {@code udp.avgSendWindow} for collapse detection
@@ -17155,7 +17177,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean cpuFree = jobLag < 10 || Double.isNaN(jobLag);
             boolean memOk = memPressure < 0.75;
             boolean highUsage = !Double.isNaN(observed) && observed > current * 0.7;
-            boolean congested = !Double.isNaN(retransmits) && retransmits > 0;
+            boolean congested = hasRetransmits(retransmits);
             boolean congestionActive = transportCongested(congCWIN);
             boolean cwinCollapsed = peerWindowCollapsed(sendWindow);
             boolean deathSpiral = streamDeathSpiral(streamLoss);
@@ -17324,23 +17346,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
             boolean congestionActive = transportCongested(congCWIN);
             double retransmits = getAdditionalEventCount(_context, "udp.retransmitEvents");
-            boolean hasRetransmits = !Double.isNaN(retransmits) && retransmits > 0;
+            boolean retransmitting = hasRetransmits(retransmits);
             double expired = getAdditionalEventCount(_context, "udp.sendExpired");
             boolean dropsRising = !Double.isNaN(expired) && expired > 0;
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             boolean cpuFree = jobLag < 10 || Double.isNaN(jobLag);
-            boolean cwinCollapsed = !Double.isNaN(observed) && observed < 20000;
+            boolean cwinCollapsed = peerWindowCollapsed(observed);
 
             // Sends expiring = too much in flight after loss; pull back toward the
             // conservative RFC loss window to minimise drops.
             if (dropsRising) { return Math.max(_min, current - _step); }
             // Windows collapsing under repeated congestion while CPU is free and
             // nothing is expiring: widen the restart to speed bulk recovery.
-            if (congestionActive && hasRetransmits && cwinCollapsed && cpuFree) {
+            if (congestionActive && retransmitting && cwinCollapsed && cpuFree) {
                 return Math.min(_max, current + _step);
             }
             // No congestion pressure: relax back toward the conservative default.
-            if (!congestionActive && !hasRetransmits && current > _min) {
+            if (!congestionActive && !retransmitting && current > _min) {
                 return Math.max(_min, current - _step);
             }
             return current;
