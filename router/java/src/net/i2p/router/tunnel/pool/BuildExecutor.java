@@ -2147,7 +2147,7 @@ public class BuildExecutor implements Runnable {
      *
      * @since 0.9.72+
      */
-    static final int MAX_URGENT_PASS_BUILDS = 8;
+    public static final int MAX_URGENT_PASS_BUILDS = 8;
 
     /**
      * <p>How many passes a healthy network should drain its queued builds in.
@@ -2168,7 +2168,7 @@ public class BuildExecutor implements Runnable {
      *
      * @since 0.9.72+
      */
-    static final int MAX_PER_ITERATION_CAP = 16;
+    public static final int MAX_PER_ITERATION_CAP = 16;
 
     /**
      * <p>Urgent builds one dispatch pass is allowed to start, never below {@link

@@ -1598,6 +1598,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _params.add(new BuildRequestTimeoutParam());
         _params.add(new IbMsgsPerPumpParam());
         _params.add(new MaxConcurrentBuildsParam());
+        _params.add(new UrgentPassBuildsParam());
+        _params.add(new PerIterationCapParam());
         _params.add(new ActivityWindowParam());
         _params.add(new LookupLimitParam());
         _params.add(new PercentLookupLimitParam());
@@ -15505,6 +15507,159 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return Math.max(target, min + step);
         }
         return target;
+    }
+
+    /**
+     * <p>Which way one dispatch pass's build budget should move.
+     *
+     * @since 0.9.72+
+     */
+    enum PassBudgetMove {
+        /** <p>This budget is the limit; let the pass start more builds. */
+        RAISE,
+        /** <p>Nothing is starved and the pass is not spending the budget; let it have less. */
+        LOWER,
+        /** <p>Something other than this budget binds the pass; leave it where it is. */
+        HOLD
+    }
+
+    /**
+     * <p>Decide which way a per-pass build budget should move, from what the pass wanted,
+     * what it was allowed to spend, and what it left unserved.
+     * <p>All three are needed to tell a binding budget from a binding constraint somewhere
+     * else. Measured live over 74 min on 2026-12-20 a pass wanted 41.1 urgent builds, spent
+     * 10.3 slots and left 31.3 starved - the budget was the limit. A pass that leaves builds
+     * starved while spending less than it was allowed is bounded by the concurrency ceiling
+     * or by the 2s per-hop dispatch spacing, and raising this budget buys nothing but a
+     * number on the tuning page.
+     * <p>Lowering needs both halves of its case: nothing starved <b>and</b> demand under the
+     * budget. Starvation alone is not a reason to cut, and a budget that is never spent may
+     * be the only headroom a collapsed pool has when its leases lapse together.
+     *
+     * @param starvedPerPass builds a pass queued and then left with no slot, from {@code
+     *                       tunnel.buildPassStarvedBuilds}, NaN for no data
+     * @param wantedPerPass builds this budget is the allowance for, from {@code
+     *                      tunnel.buildPassUrgentWanted}, NaN for no data
+     * @param spentPerPass slots a pass was allowed to spend, from {@code
+     *                     tunnel.buildPassSlots}, NaN for no data
+     * @param current the budget being tuned, builds per pass
+     * @return RAISE while builds go unserved and this budget is the limit, LOWER when
+     *         nothing is starved and the demand fits inside the budget, HOLD otherwise
+     * @since 0.9.72+
+     */
+    static PassBudgetMove passBudgetMove(double starvedPerPass, double wantedPerPass,
+                                         double spentPerPass, int current) {
+        if (Double.isNaN(starvedPerPass) ||
+            (Double.isNaN(wantedPerPass) && Double.isNaN(spentPerPass))) {
+            return PassBudgetMove.HOLD;
+        }
+        double wanted = Double.isNaN(wantedPerPass) ? 0d : wantedPerPass;
+        double spent = Double.isNaN(spentPerPass) ? 0d : spentPerPass;
+        if (starvedPerPass > 0 && (wanted > current || spent >= current)) {
+            return PassBudgetMove.RAISE;
+        }
+        if (starvedPerPass <= 0 && wanted < current && spent < current) {
+            return PassBudgetMove.LOWER;
+        }
+        return PassBudgetMove.HOLD;
+    }
+
+    /**
+     * <p>Tunes how many urgent builds one dispatch pass may start.
+     * <p>Primary signal: {@code tunnel.buildPassStarvedBuilds}, the builds a pass queued and
+     * then left with no slot. Cross-refs: {@code tunnel.buildPassUrgentWanted} and {@code
+     * tunnel.buildPassSlots}, which together say whether this allowance was the thing that
+     * left them unserved.
+     * <p>The floor is {@link net.i2p.router.tunnel.pool.BuildExecutor#MAX_URGENT_PASS_BUILDS},
+     * the allowance that constant was measured for; the ceiling is 32 because that is past any
+     * pool count whose leases can lapse in one window, and beyond it the concurrency ceiling,
+     * not this allowance, is what bounds a pass.
+     *
+     * @since 0.9.72+
+     */
+    private class UrgentPassBuildsParam extends ConditionDrivenParam {
+
+        /** <p>Creates the parameter that sizes a pass's urgent build allowance. */
+        UrgentPassBuildsParam() {
+            super("tunnel.build.urgentPerPass", "Tunnel urgent builds per pass", SUB_TUNNEL,
+                  BuildExecutor.MAX_URGENT_PASS_BUILDS, 32, 1,
+                  "tunnel.buildPassStarvedBuilds", _context);
+        }
+
+        protected void applyValue(int value) {
+            BuildExecutor.setUrgentPassBuilds(value);
+        }
+
+        protected int getRuntimeValue() {
+            return BuildExecutor.getUrgentPassBuilds();
+        }
+
+        protected double getObservedStat(RouterContext ctx) {
+            return getAdditionalStat(ctx, _statName);
+        }
+
+        protected int computeTarget(double observed) {
+            int current = getRuntimeValue();
+            // observed = tunnel.buildPassStarvedBuilds. The other two pass counters say
+            // whether this allowance was the limit or merely the smallest number in sight.
+            PassBudgetMove move = passBudgetMove(observed,
+                                                 getAdditionalStat(_context, "tunnel.buildPassUrgentWanted"),
+                                                 getAdditionalStat(_context, "tunnel.buildPassSlots"),
+                                                 current);
+            if (move == PassBudgetMove.RAISE) {return Math.min(_max, current + _step);}
+            if (move == PassBudgetMove.LOWER) {return Math.max(_min, current - _step);}
+            return current;
+        }
+    }
+
+    /**
+     * <p>Tunes the hard ceiling on how many builds one dispatch pass may start.
+     * <p>Primary signal: {@code tunnel.buildPassStarvedBuilds}. Cross-refs: {@code
+     * tunnel.buildPassUrgentWanted} and {@code tunnel.buildPassSlots}.
+     * <p>This is the ceiling the urgent allowance is clamped to, so tuning it is what lets a
+     * pass spend the concurrency that {@link net.i2p.router.tunnel.pool.BuildExecutor} raises
+     * for expiry-urgent pools: measured live over 74 min the ceiling stood elevated to 63-96
+     * with 35.2 builds in flight while each pass spent 10.3 of a 16-build budget and left
+     * 31.3 starved. The concurrency ceiling is applied before this one, so widening it cannot
+     * put more builds in flight than that ceiling allows.
+     *
+     * @since 0.9.72+
+     */
+    private class PerIterationCapParam extends ConditionDrivenParam {
+
+        /** <p>Creates the parameter that caps builds one dispatch pass may start. */
+        PerIterationCapParam() {
+            super("tunnel.build.perPassCap", "Tunnel builds per pass cap", SUB_TUNNEL,
+                  BuildExecutor.MAX_PER_ITERATION_CAP, 64, 4,
+                  "tunnel.buildPassStarvedBuilds", _context);
+        }
+
+        protected void applyValue(int value) {
+            BuildExecutor.setPerIterationCap(value);
+        }
+
+        protected int getRuntimeValue() {
+            return BuildExecutor.getPerIterationCap();
+        }
+
+        protected double getObservedStat(RouterContext ctx) {
+            return getAdditionalStat(ctx, _statName);
+        }
+
+        protected int computeTarget(double observed) {
+            int current = getRuntimeValue();
+            // observed = tunnel.buildPassStarvedBuilds. A pass that starved builds while
+            // spending its whole ceiling is ceiling-bound; one that starved them without
+            // spending it is bounded by concurrency or dispatch spacing, and this is not
+            // the lever for that.
+            PassBudgetMove move = passBudgetMove(observed,
+                                                 getAdditionalStat(_context, "tunnel.buildPassUrgentWanted"),
+                                                 getAdditionalStat(_context, "tunnel.buildPassSlots"),
+                                                 current);
+            if (move == PassBudgetMove.RAISE) {return Math.min(_max, current + _step);}
+            if (move == PassBudgetMove.LOWER) {return Math.max(_min, current - _step);}
+            return current;
+        }
     }
 
     /**
