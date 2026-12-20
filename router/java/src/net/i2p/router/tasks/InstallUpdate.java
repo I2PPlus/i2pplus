@@ -38,7 +38,9 @@ import net.i2p.util.SystemVersion;
  * </ul>
  * <p><strong>Error Handling:</strong></p>
  * <ul>
- * <li>Renames failed updates to "BAD-i2pupdate.zip"</li>
+ * <li>Renames a failed update, and an update this install cannot write, to
+ *     "BAD-i2pupdate.zip", so a file nothing can apply never blocks the next
+ *     one</li>
  * <li>Summarizes file deletions at end of process</li>
  * <li>Handles permission issues gracefully</li>
  * <li>Performs cleanup even on partial failures</li>
@@ -61,6 +63,22 @@ public class InstallUpdate {
 
     /** <p>File listing what the previous update installed. */
     private static final String DELETE_FILE = "deletelist.txt";
+
+    /**
+     * <p>Name an update file is given once it is known not to be installable, so
+     * it stops being the staged update and an operator can still read what was
+     * left behind.
+     */
+    private static final String BAD_PREFIX = "BAD-";
+
+    /**
+     * <p>File a package leaves in its install tree to say that a package manager
+     * owns that tree. It is the only signal that survives an upgrade and needs no
+     * new configuration key: the data directory is the router's and is written on
+     * first run, so a package cannot pre-set anything there, and a system property
+     * would outrank whatever the operator later puts in router.config.
+     */
+    private static final String PACKAGE_MARKER = "package-install";
 
     /**
      * <p>The version of the wrapper that started this JVM. The wrapper passes it on
@@ -113,11 +131,14 @@ public class InstallUpdate {
             exists = updateFile.exists();
         }
         if (exists) {
-            // do a simple permissions test, if it fails leave the file in place and don't restart
-            File test = new File(context.getBaseDir(), "history.txt");
-            if ((test.exists() && !test.canWrite()) || (!context.getBaseDir().canWrite())) {
+            // A simple permissions test - if it fails, take the file out of the way
+            // and don't restart.
+            if (!canWriteInstallDir(new File(context.getBaseDir(), "history.txt"),
+                                    context.getBaseDir())) {
+                String what = discardUnwritableUpdate(updateFile, badUpdateFile(context));
                 System.out.println("No write permissions on " + context.getBaseDir() +
-                                   " -> Not extracting the update"); // NOSONAR post-update
+                                   " -> Not extracting the update, " +
+                                   what); // NOSONAR post-update
                 return;
             }
             System.out.println("Update file exists: " + updateFile +
@@ -159,7 +180,7 @@ public class InstallUpdate {
                 } else {
                     System.out.println("Update failed"); // NOSONAR post-update
                     // we can't leave the file in place or we'll continually restart, so rename it
-                    File bad = new File(context.getRouterDir(), "BAD-" + Router.UPDATE_FILE);
+                    File bad = badUpdateFile(context);
                     if (updateFile.renameTo(bad)) {
                         System.out.println("Moved the update file to " +
                                            bad); // NOSONAR post-update
@@ -188,6 +209,72 @@ public class InstallUpdate {
             deleteListedFiles(context);
             reportWrapperUpdate(context);
         }
+    }
+
+    /**
+     * <p>Where an update file goes once it is known not to be installable.
+     *
+     * @param context provides the config directory the staged file sits in
+     * @return the file to rename the staged update to, never null
+     * @since 0.9.72+
+     */
+    private static File badUpdateFile(RouterContext context) {
+        return new File(context.getRouterDir(), BAD_PREFIX + Router.UPDATE_FILE);
+    }
+
+    /**
+     * <p>Whether this install can take an update at all. The install directory
+     * holds the jars the router runs on, so it is the one place an update has to
+     * be able to write: a package install keeps that tree owned by the account
+     * that owns the package, and a service running as an unprivileged user
+     * cannot write it unless the package hands the group, or an access entry,
+     * over. Testing a file that is already there, and not the directory alone, is
+     * what catches an install whose directory is writable but whose files are not.
+     * <p>
+     * The console asks the same question before it offers to fetch an update, so
+     * it calls this - see NewsHelper.isBaseReadonly.
+     *
+     * @param testFile a file expected in the install directory, here history.txt
+     * @param baseDir the install directory an update would be extracted into
+     * @return true when an update can be extracted into the install directory
+     * @since 0.9.72+ split out of installUpdates, public for the console
+     */
+    public static boolean canWriteInstallDir(File testFile, File baseDir) {
+        return !(testFile.exists() && !testFile.canWrite()) && baseDir.canWrite();
+    }
+
+    /**
+     * <p>Whether a package manager owns this install tree, read from the marker the
+     * package leaves in it. A package install is the one case where something other
+     * than this router is in charge of the install directory - a package upgrade
+     * replaces the same jars an update would, and does not know an update put them
+     * there - so the console leaves those installs to the package manager unless the
+     * operator says otherwise.
+     *
+     * @param baseDir the install directory this router runs from
+     * @return true when the install tree carries the package marker
+     * @since 0.9.72+
+     */
+    public static boolean isPackageManagerInstall(File baseDir) {
+        return new File(baseDir, PACKAGE_MARKER).isFile();
+    }
+
+    /**
+     * <p>Take a staged update file out of the way when this install cannot write
+     * it. Nothing here can ever apply it, and the gate for fetching another one
+     * is "no update file is staged", so leaving it in place blocks every later
+     * update as well - silently, until someone finds the file by hand. Renaming
+     * is what the failed-extract path does for the same reason.
+     *
+     * @param updateFile the staged update file, in the config or install directory
+     * @param badFile where to put it, under the name an operator recognises
+     * @return what happened, as a clause for the startup line reporting it
+     * @since 0.9.72+
+     */
+    static String discardUnwritableUpdate(File updateFile, File badFile) {
+        return updateFile.renameTo(badFile) ?
+               "moved the pending file to " + badFile :
+               "the pending file is still at " + updateFile;
     }
 
     /**
