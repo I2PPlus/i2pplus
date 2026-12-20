@@ -305,17 +305,49 @@ normalize_payload_modes() {
     chmod -R a+rX "$root"
     find "$root" -type d -exec chmod 755 {} +
     find "$root" -type f -exec chmod 644 {} +
+    # The install tree is the one part of the payload the router has to be able
+    # to rewrite for itself: an update from the console extracts i2pupdate.zip
+    # over its own jars. The write access itself is an access entry the install
+    # hook puts there (own_install_tree in service-helpers), and the entry's
+    # mask is stored in the group bits of the mode - so the group bits here are
+    # already rwx, and adding that entry cannot move the recorded mode. A 644
+    # file would become 664 the moment the entry went on, and rpm -V and
+    # pacman -Qkk both compare the mode, so the whole tree would verify as
+    # modified for as long as the router is installed.
+    if [ -d "$root$I2P_PREFIX" ]; then
+        find "$root$I2P_PREFIX" -type d -exec chmod 2775 {} +
+        find "$root$I2P_PREFIX" -type f -exec chmod 664 {} +
+    fi
     for f in eepget eephead graceful_update hostping i2ping i2prouter; do
         if [ -f "$root$I2P_PREFIX/$f" ]; then
-            chmod 755 "$root$I2P_PREFIX/$f"
+            chmod 775 "$root$I2P_PREFIX/$f"
         fi
     done
     if [ -d "$root$I2P_PREFIX/lib/wrapper" ]; then
-        find "$root$I2P_PREFIX/lib/wrapper" -type f -name 'i2psvc*' -exec chmod 755 {} +
-        find "$root$I2P_PREFIX/lib/wrapper" -type f -name 'libwrapper*' -exec chmod 644 {} +
+        find "$root$I2P_PREFIX/lib/wrapper" -type f -name 'i2psvc*' -exec chmod 775 {} +
+        find "$root$I2P_PREFIX/lib/wrapper" -type f -name 'libwrapper*' -exec chmod 664 {} +
     fi
     if [ -f "$root/usr/bin/i2prouter" ]; then
         chmod 755 "$root/usr/bin/i2prouter"
+    fi
+}
+
+add_package_marker() {
+    # add_package_marker <package-root> - leave a file in the install tree saying
+    # a package manager owns it. The router reads it (InstallUpdate
+    # .isPackageManagerInstall) and leaves updating to the package manager: a
+    # package upgrade replaces the same jars a console update writes and cannot
+    # tell afterwards that an update got there first. An operator who wants the
+    # console to update anyway sets router.updateFromConsole in the config
+    # directory, which is the router's own file and survives every upgrade.
+    #
+    # A file, not a setting: the config directory is created on first run, so a
+    # package cannot pre-set anything in it, and a system property on the wrapper
+    # command line would outrank whatever the operator later writes in
+    # router.config. Call before normalize_payload_modes so the marker carries
+    # the same mode as every other file in the tree.
+    if [ -d "$1$I2P_PREFIX" ]; then
+        : > "$1$I2P_PREFIX/package-install"
     fi
 }
 

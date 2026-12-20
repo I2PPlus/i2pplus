@@ -88,6 +88,7 @@ cp -a "$BUILD_DIR/I2P/"* "$STAGE/usr/share/i2p/"
 cp "$BUILD_DIR/i2prouter-bin" "$STAGE/usr/bin/i2prouter"
 cp "$BUILD_DIR/i2p.service" "$STAGE/usr/lib/systemd/system/i2p.service"
 install_man_pages "$BUILD_DIR" "$STAGE"
+add_package_marker "$STAGE"
 normalize_payload_modes "$STAGE"
 
 # rpm's Version and Release are separate fields and neither may hold a "-": the

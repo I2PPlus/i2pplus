@@ -178,6 +178,8 @@ cp "$BUILD_DIR/i2p.service" "$TMP_DEB/lib/systemd/system/i2p.service"
 install_man_pages "$BUILD_DIR" "$TMP_DEB"
 
 # Everything is in place, so the modes are set once, here, over the whole tree.
+# The marker goes in first, so it carries the same mode as the rest of the tree.
+add_package_marker "$TMP_DEB"
 normalize_payload_modes "$TMP_DEB"
 
 # The two directories the service user owns. They ship empty; the maintainer
