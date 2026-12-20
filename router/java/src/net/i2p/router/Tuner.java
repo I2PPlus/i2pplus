@@ -9420,10 +9420,40 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * cycle — before this split, {@code sendDuplicateSize > 1000} put every
      * cycle on the aggressive tier because the threshold was a size, not a
      * rate.
+     * <p>Package-visible, and shared with {@link #streamDeathSpiral}: the RTO
+     * parameters ask the same question about the same measurement, so the tier
+     * is one number rather than two that can drift apart.
      *
      * @since 0.9.71+
      */
-    private static final double STREAM_SEVERE_LOSS_RATE = 0.60d;
+    static final double STREAM_SEVERE_LOSS_RATE = 0.60d;
+
+    /**
+     * <p>Is streaming loss severe enough that the retransmit timers are themselves
+     * the thing to change?
+     * <p>The three branches that used to answer this read {@code stream.rtxRatio >
+     * 1000}, and that stat is resends per 1000 <em>messages</em> per closed stream, so
+     * a stream that sends a handful of control messages and resends each one a few
+     * times reports thousands. Measured live over 2 min it read 2,205 and 6,814 per
+     * mille — 220% and 680% of messages — while the byte-weighted {@code
+     * stream.rtxRatioBytes} read 1.86 and 0.98 per mille, 0.1% of bytes. The test was
+     * true on every pass, and on {@code udp.peer.minRTO} and {@code udp.peer.maxRTO}
+     * the branch returns the band minimum outright, so neither could rise at all: the
+     * pinned-params row reported both as {@code signal unmoved}.
+     * <p>Asked as a rate instead of a per-mille count, the question is the severe tier
+     * the send-window code already uses — at least {@link #STREAM_SEVERE_LOSS_RATE} of
+     * what the streams sent was resent — and {@link #streamingLossRate} answers it from
+     * the volume-weighted event counts, falling back to the byte-weighted ratio before
+     * the message-count one.
+     *
+     * @param lossRate streaming retransmission rate in [0.0, 1.0], or NaN when
+     *                 nothing was measured
+     * @return true when the loss sits on the severe tier
+     * @since 0.9.72+
+     */
+    static boolean streamDeathSpiral(double lossRate) {
+        return !Double.isNaN(lossRate) && lossRate >= STREAM_SEVERE_LOSS_RATE;
+    }
 
     /**
      * <p>Compute the recent streaming retransmission rate.
@@ -16734,9 +16764,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean congestionActive = transportCongested(congCWIN);
             double congestedRTO = getAdditionalStat(_context, "udp.congestedRTO");
             boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 2;
-            // Emergency: rtxRatio > 1000 = stream death spiral
-            double rtxRatio = getAdditionalStat(_context, "stream.rtxRatio");
-            boolean deathSpiral = !Double.isNaN(rtxRatio) && rtxRatio > 1000;
+            // Emergency: streams resending most of what they send
+            boolean deathSpiral = streamDeathSpiral(getStreamingLossRate(_context));
 
             // CWIN collapse = lower minRTO for faster loss detection (aggressive)
             if (cwinCollapsed) {
@@ -16746,7 +16775,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (congestionActive && rtoInflated) {
                 return Math.max(_min, current - _step * 2);
             }
-            // Death spiral (rtxRatio > 1000) = crush minRTO to floor
+            // Death spiral (severe streaming loss) = crush minRTO to floor
             if (deathSpiral) {
                 return _min;
             }
@@ -16868,10 +16897,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean congestionActive = transportCongested(congCWIN);
             double congestedRTO = getAdditionalStat(_context, "udp.congestedRTO");
             boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 1.5;
-            double rtxRatio = getAdditionalStat(_context, "stream.rtxRatio");
-            boolean deathSpiral = !Double.isNaN(rtxRatio) && rtxRatio > 1000;
+            boolean deathSpiral = streamDeathSpiral(getStreamingLossRate(_context));
 
-            // Death spiral: rtxRatio > 1000 = cut maxRTO to minimum
+            // Death spiral: streams resending most of what they send = cut maxRTO to minimum
             if (deathSpiral) {
                 return _min;
             }
@@ -16950,7 +16978,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double retransmits = getAdditionalStat(_context, "udp.retransmitEvents");
             double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
             double sendWindow = getAdditionalStat(_context, "udp.avgSendWindow");
-            double rtxRatio = getAdditionalStatHourly(_context, "stream.rtxRatio");
+            double streamLoss = getStreamingLossRate(_context);
             double failsafeCloses = getAdditionalEventCount(_context, "ntcp.failsafeCloses");
             double mtuDecrease = getAdditionalEventCount(_context, "udp.mtuDecrease");
             double sendBps = getAdditionalStat(_context, "bw.sendBps");
@@ -16963,7 +16991,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return sendWindowTarget(getRuntimeValue(), _min, growCeiling, _step, idleFloor,
                                     observed, jobLag, getMemoryPressure(),
                                     retransmits, congCWIN, sendWindow,
-                                    rtxRatio, failsafeCloses, mtuDecrease);
+                                    streamLoss, failsafeCloses, mtuDecrease);
         }
     }
 
@@ -17084,7 +17112,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param congCWIN        {@code udp.congestionOccurred} average send window in
      *                        bytes at the moment of a congestion event
      * @param sendWindow      {@code udp.avgSendWindow} for collapse detection
-     * @param rtxRatio        {@code stream.rtxRatio} hourly ratio
+     * @param streamLoss      streaming retransmission rate in [0.0, 1.0], from {@link
+     *                        BaseParam#getStreamingLossRate} (NaN = no signal)
      * @param failsafeCloses  {@code ntcp.failsafeCloses} recent count
      * @param mtuDecrease     {@code udp.mtuDecrease} recent count
      * @return the new CWIN target, already clamped to [min, max]
@@ -17093,20 +17122,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static int sendWindowTarget(int current, int min, int growCeiling, int step, int idleFloor,
                                 double observed, double jobLag, double memPressure,
                                 double retransmits, double congCWIN, double sendWindow,
-                                double rtxRatio, double failsafeCloses, double mtuDecrease) {
+                                double streamLoss, double failsafeCloses, double mtuDecrease) {
             boolean cpuFree = jobLag < 10 || Double.isNaN(jobLag);
             boolean memOk = memPressure < 0.75;
             boolean highUsage = !Double.isNaN(observed) && observed > current * 0.7;
             boolean congested = !Double.isNaN(retransmits) && retransmits > 0;
             boolean congestionActive = transportCongested(congCWIN);
             boolean cwinCollapsed = !Double.isNaN(sendWindow) && sendWindow < 20000;
-            boolean deathSpiral = !Double.isNaN(rtxRatio) && rtxRatio > 1000;
+            boolean deathSpiral = streamDeathSpiral(streamLoss);
             boolean failsafeActive = !Double.isNaN(failsafeCloses) && failsafeCloses > 0;
             boolean mtuShrinking = !Double.isNaN(mtuDecrease) && mtuDecrease > 0;
 
             // Memory critical: shrink fast
             if (memPressure > 0.85) { return Math.max(min, current - step * 4); }
-            // Death spiral: rtxRatio > 1000 = grow window to break logjam
+            // Death spiral: severe streaming loss = grow window to break logjam
             if (deathSpiral && cpuFree && memOk) {
                 return Math.min(growCeiling, current + step * 4);
             }

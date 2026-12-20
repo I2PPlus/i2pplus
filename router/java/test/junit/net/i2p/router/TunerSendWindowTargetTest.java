@@ -59,7 +59,7 @@ public class TunerSendWindowTargetTest {
                      Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                             0.0, 0.0, 0.2,
                                             0.0, 0.0, 0.0,
-                                            1500.0, 0.0, 0.0));
+                                            0.75, 0.0, 0.0));
     }
 
     @Test
@@ -67,7 +67,7 @@ public class TunerSendWindowTargetTest {
         assertEquals(BASE, Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                                   0.0, 15.0, 0.2,
                                                   0.0, 0.0, 0.0,
-                                                  1500.0, 0.0, 0.0));
+                                                  0.75, 0.0, 0.0));
     }
 
     @Test
@@ -75,7 +75,26 @@ public class TunerSendWindowTargetTest {
         assertEquals(BASE, Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                                   0.0, 0.0, 0.8,
                                                   0.0, 0.0, 0.0,
-                                                  1500.0, 0.0, 0.0));
+                                                  0.75, 0.0, 0.0));
+    }
+
+    /**
+     * <p>The loss rate, not a per-mille message count, decides this. Measured live the
+     * message-count ratio read 6,814 resends per 1000 messages while the byte-weighted
+     * ratio read 0.98 per 1000 bytes, and the rate the Tuner now reads from those
+     * numbers is 0.001 - ordinary traffic, with a handful of control messages resent
+     * over and over. The old test saw 6,814 > 1000 and grew the window for it.
+     */
+    @Test
+    public void aMessageHeavyStreamWithLightByteLossDoesNotGrowTheWindow() {
+        double loss = Tuner.streamingLossRate(Double.NaN, Double.NaN, Double.NaN, Double.NaN,
+                                              6814.0d, 0.98d);
+        assertTrue("loss " + loss, loss < Tuner.STREAM_SEVERE_LOSS_RATE);
+        int target = Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
+                                            0.0, 0.0, 0.2,
+                                            0.0, 0.0, 0.0,
+                                            loss, 0.0, 0.0);
+        assertTrue("target " + target + " must not grow past " + BASE, target <= BASE);
     }
 
     // ----- failsafe / MTU shrink -----
