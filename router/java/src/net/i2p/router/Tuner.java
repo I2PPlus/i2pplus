@@ -3153,14 +3153,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>Share of the builds this router gave up on that the network answered anyway.
-     * <p>A late answer is also an expired build - {@code tunnel.buildClientLate} is
-     * written when a reply arrives after the build it belongs to has already expired -
-     * so the denominator is the expired count, not the two added together.
+     * <p>Share of the builds whose reply budget ran out that the network answered anyway.
+     * <p>The denominator is every build whose deadline passed, which is two populations
+     * split by a race, not one. When the expiry sweep claims the build first, the reply is
+     * a late answer from {@code tunnel.buildClientLate} or {@code
+     * tunnel.buildExploratoryLate} and the build counts as expired; when the reply wins the
+     * race, the build is a success and only the hop's strike is cleared, from {@code
+     * tunnel.buildLateStrikeCleared}. Both are answers that arrived after the deadline, so
+     * the adopted half belongs on both sides of the share, and the two late stats alone
+     * understate the tail by the number of replies that were merely early enough to be
+     * used.
      *
-     * @param lateAnswers late answers in the window, 0 or more
-     * @param expiredBuilds builds that expired in the window, 0 or more
-     * @return the share 0.0-1.0, NaN when nothing expired
+     * @param lateAnswers answers that arrived after their deadline, 0 or more
+     * @param expiredBuilds builds whose deadline ran out in the window, 0 or more
+     * @return the share 0.0-1.0, NaN when no build's deadline ran out
      * @since 0.9.72+
      */
     static double lateAnswerShare(long lateAnswers, long expiredBuilds) {
@@ -3168,13 +3174,46 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>Share of expired builds that came back answered, at which the late-answer term
-     * of {@link #buildBudgetFloorMs} starts being worth holding slots for.
-     * <p>An order of magnitude above the 0.74% measured over 8h45m. At 5% one expired
-     * build in twenty is answered, which is a deadline cutting answers off; at
-     * 0.74% the builds are not being answered at all and a longer deadline only holds
-     * the slot. The gate is a feedback loop either way - a shorter budget moves more
+     * <p>Build the share from the five build counters that describe one deadline passing,
+     * so the accounting rule cannot be written differently at each call site.
+     * <p>{@code lateAdopted} is added to both sides: a build whose reply arrived after its
+     * deadline but before the expiry sweep claimed it is an answer the network gave and a
+     * budget the network exceeded, and leaving it out of the denominator would divide the
+     * late answers by a population that has already forgotten them.
+     *
+     * @param lateClient client replies that arrived after the build expired, from {@code
+     *                   tunnel.buildClientLate}, 0 or more
+     * @param lateExploratory exploratory replies that arrived after the build expired,
+     *                        from {@code tunnel.buildExploratoryLate}, 0 or more
+     * @param lateAdopted replies that arrived after their deadline and were adopted
+     *                    anyway, from {@code tunnel.buildLateStrikeCleared}, 0 or more
+     * @param expiredClient client builds that expired, from {@code
+     *                      tunnel.buildClientExpire}, 0 or more
+     * @param expiredExploratory exploratory builds that expired, from {@code
+     *                           tunnel.buildExploratoryExpire}, 0 or more
+     * @return the share 0.0-1.0, NaN when no build's deadline ran out
+     * @since 0.9.72+
+     */
+    static double lateAnswerShare(long lateClient, long lateExploratory, long lateAdopted,
+                                  long expiredClient, long expiredExploratory) {
+        long answers = lateClient + lateExploratory + lateAdopted;
+        long deadlinePassed = expiredClient + expiredExploratory + lateAdopted;
+        return lateAnswerShare(answers, deadlinePassed);
+    }
+
+    /**
+     * <p>Share of the builds whose deadline ran out that came back answered, at which
+     * the late-answer term of {@link #buildBudgetFloorMs} starts being worth holding
+     * slots for.
+     * <p>An order of magnitude above the 0.74% measured over 8h45m. At 5% one build in
+     * twenty whose budget expired is answered anyway, which is a deadline cutting answers
+     * off; at 0.74% the builds are not being answered at all and a longer deadline only
+     * holds the slot. The gate is a feedback loop either way - a shorter budget moves more
      * answers past their deadline and raises the share back over the threshold.
+     * <p>The 0.74% and the 7.65% measured on 2026-12-20 are the same router counted two
+     * different ways: the lower figure omits the answers that arrived after their deadline
+     * but in time to be adopted, which is the majority of them. See {@link
+     * #lateAnswerShare(long, long)} for why both halves of that race belong in the share.
      *
      * @since 0.9.72+
      */
@@ -3183,10 +3222,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * <p>May the timeout-rate ramps raise the build reply budget at all?
      * <p>A timeout rate on its own is not evidence that a longer deadline would have
-     * produced a tunnel. It says builds are being given up on; only
-     * {@code tunnel.buildClientLate} says any of them were answered afterwards, which
-     * is the one thing a longer deadline buys. Where that tail is measured and thin,
-     * the ramp is spending slot-time on builds the fabric was never going to answer.
+     * produced a tunnel. It says builds are being given up on; only the late-answer
+     * counters - {@code tunnel.buildClientLate}, {@code
+     * tunnel.buildExploratoryLate}, and the late answers that won the race with the
+     * expiry sweep and were adopted ({@code tunnel.buildLateStrikeCleared}) - say any of
+     * them were answered afterwards, which is the one thing a longer deadline buys. Where
+     * that tail is measured and thin, the ramp is spending slot-time on builds the fabric
+     * was never going to answer.
      * <p>Measured live on 2026-12-15: the timeout rate sat at 33% for a whole window,
      * and the budget walked 5,000 -&gt; 7,000 -&gt; 6,000 -&gt; 5,000 ms inside fifteen
      * minutes while {@code tunnel.buildClientLate} recorded no events at all and the
@@ -15032,16 +15074,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // 19 late client answers in two hours, so a one-minute window is a coin flip
             // and its average would be a single build's accident.
             double lateAnswerMs = getAdditionalStatHourly(_context, "tunnel.buildClientLate");
-            // How much of the expired population that tail accounts for, over the same
-            // hour as its average. The average alone cannot carry the decision: 117
-            // late answers beside 15,818 expirations is a deadline that gave up on
-            // builds nobody answered, and holding every expired build's slot longer to
-            // catch them costs the throughput the pools are short of.
-            long lateEvents = getAdditionalStatEvents(_context, "tunnel.buildClientLate",
-                                                      RateConstants.ONE_HOUR);
-            long expiredEvents = getAdditionalStatEvents(_context, "tunnel.buildClientExpire",
-                                                         RateConstants.ONE_HOUR);
-            double lateShare = lateAnswerShare(lateEvents, expiredEvents);
+            // How much of the population whose budget ran out that tail accounts for,
+            // over the same hour as its average. The average alone cannot carry the
+            // decision: 117 late answers beside 15,818 expirations is a deadline that
+            // gave up on builds nobody answered, and holding every expired build's slot
+            // longer to catch them costs the throughput the pools are short of.
+            //
+            // Counted over both directions and over both halves of one race. A reply that
+            // lands after its deadline but before the expiry sweep claims the build is
+            // recorded as a SUCCESS and clears the hop's strike (tunnel
+            // .buildLateStrikeCleared) instead of as a late answer, so the two late stats
+            // alone only ever see the half of that race the sweep won. Measured live on
+            // 2026-12-20 over 13h40m: 1,097 late client and 315 late exploratory answers
+            // beside 5,034 answers that arrived late and were adopted anyway, against
+            // 70,934 client and 8,323 exploratory expirations. Counting only the sweep's
+            // half, the share read 1.55% and both this gate and the floor's late-answer
+            // term stayed shut, pinning the budget at its hard 5,000ms floor while the
+            // answers it was gating on averaged 27,823ms. Counting both halves of the
+            // same race the share reads 7.65%.
+            double lateShare = lateAnswerShare(
+                    getAdditionalStatEvents(_context, "tunnel.buildClientLate",
+                                            RateConstants.ONE_HOUR),
+                    getAdditionalStatEvents(_context, "tunnel.buildExploratoryLate",
+                                            RateConstants.ONE_HOUR),
+                    getAdditionalStatEvents(_context, "tunnel.buildLateStrikeCleared",
+                                            RateConstants.ONE_HOUR),
+                    getAdditionalStatEvents(_context, "tunnel.buildClientExpire",
+                                            RateConstants.ONE_HOUR),
+                    getAdditionalStatEvents(_context, "tunnel.buildExploratoryExpire",
+                                            RateConstants.ONE_HOUR));
             // The floor the measurements support, in place of the parameter's own
             // minimum, so the walk below cannot park the budget at the p50 of a
             // successful build - see buildBudgetFloorMs(). Put on the parameter's own
