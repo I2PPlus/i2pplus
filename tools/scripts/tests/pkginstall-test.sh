@@ -203,10 +203,11 @@ stop_container() {
 install_prereqs() {
   # install_prereqs <format> - the dependencies the package names, asked for by
   # the same name it names them under, so this doubles as the proof that they
-  # resolve on that distribution: a JRE, and systemd for the unit file the
-  # package ships. Installing the systemd package does not start it - a container
-  # has no /run/systemd/system - so the install hooks still take the path where
-  # systemd is not running. curl is for the console probe.
+  # resolve on that distribution: a JRE, systemd for the unit file the package
+  # ships, and acl, because the install hook puts an access entry on the install
+  # tree with setfacl. Installing the systemd package does not start it - a
+  # container has no /run/systemd/system - so the install hooks still take the
+  # path where systemd is not running. curl is for the console probe.
   #
   # The slim Debian image tells dpkg to skip /usr/share/man and /usr/share/doc
   # outright, and the Arch image's pacman.conf carries the same idea as NoExtract
@@ -215,10 +216,10 @@ install_prereqs() {
   case $1 in
     deb)  run_in "$CNAME" 'rm -f /etc/dpkg/dpkg.cfg.d/docker &&
              apt-get update -qq &&
-             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o Dpkg::Options::=--force-confnew default-jre-headless curl' ;;
-    rpm)  run_in "$CNAME" 'dnf -q -y install java-headless systemd util-linux curl' ;;
+             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o Dpkg::Options::=--force-confnew default-jre-headless acl curl' ;;
+    rpm)  run_in "$CNAME" 'dnf -q -y install java-headless systemd util-linux acl curl' ;;
     arch) run_in "$CNAME" 'sed -i "/^NoExtract/d" /etc/pacman.conf &&
-             pacman -Sy --noconfirm --needed java-runtime-headless systemd curl' ;;
+             pacman -Sy --noconfirm --needed java-runtime-headless systemd acl curl' ;;
   esac
 }
 
@@ -413,6 +414,28 @@ check_installed_shape() {
     fail "the install left no pid directory or no /var/lib/i2p/logs link"
   fi
 
+  # The console offers an update only when the router can write its own install
+  # tree, and InstallUpdate re-tests that at startup; a staged update the account
+  # cannot write sits in the data directory and blocks every later one. These are
+  # the questions those two ask: a jar to replace, a directory to create one in,
+  # the config file an update replaces, and a brand new file in lib - what an
+  # update actually does, replacing a jar with a new one, which only works if the
+  # directory's default entry hands the new file over too. The access entry is
+  # what makes this pass without a group change, and check_manifest above is what
+  # keeps it an entry - a chgrp here would have every manager verify report the
+  # whole tree as modified.
+  if run_in_svc "$CNAME" 'f=$(ls '"$I2P"'/lib/*.jar 2>/dev/null | head -n 1)
+       t='"$I2P"'/lib/update-probe.jar
+       : >"$t" 2>/dev/null
+       w=$( [ -w "$t" ] && echo yes )
+       rm -f "$t"
+       [ -n "$f" ] && [ -w "$f" ] && [ -w '"$I2P"' ] &&
+       [ -w '"$I2P"'/wrapper.config ] && [ "$w" = yes ]'; then
+    ok "the service account can write the install tree and leave a new jar in it, so a console update can install"
+  else
+    fail "$I2P is not writable by $I2P_USER - an update staged in the data directory can never install"
+  fi
+
   # the wrapper resolves these itself; an unresolved one means the JVM dies at
   # bootstrap on a package that installed cleanly and answers on no port
   if run_in "$CNAME" "! grep -q '[$]INSTALL_PATH' $I2P/wrapper.config"; then
@@ -579,6 +602,93 @@ stop_router() {
     esac
   else
     fail "i2prouter stop failed"
+  fi
+}
+
+check_update_gate() {
+  # check_update_gate - the console's update gate, end to end on a running router.
+  # The marker the package installed is what makes the page say the package manager
+  # dispatches updates, and the key in the config directory is what hands updating
+  # back to the console. Both are read by the router process, so this covers the
+  # whole chain - the payload marker, the gate in NewsHelper, the page - where
+  # check_manifest only covers the archive. The page is read without the advanced
+  # flag, because that is the state an operator sees first.
+  update_page() {
+    run_in "$CNAME" 'curl -s -m 20 -L http://127.0.0.1:7657/configupdate 2>/dev/null'
+  }
+  page_markers() {
+    # page_markers <page> - the three strings that say which way the gate went. The
+    # package-manager line is printed by the else-branch of canInstall and proves
+    # nothing on its own, since a read-only tarball install prints it too; the note
+    # naming the key is printed only on a package install that has not opted in, and
+    # the policy control only where an update may be installed. Read all three
+    # together, they say which clause of the gate fired.
+    printf '%s\n' "$1" |
+      grep -o 'dispatched via your package manager\|To let the console install updates here\|name="updatePolicy"' |
+      sort -u
+  }
+  gate_open() {
+    printf '%s' "$1" | grep -q 'name="updatePolicy"'
+  }
+  page=$(update_page)
+  if printf '%s' "$page" | grep -q 'dispatched via your package manager' &&
+     printf '%s' "$page" | grep -q 'To let the console install updates here' &&
+     ! gate_open "$page"; then
+    ok "a package install defaults to its package manager and names the key to opt out"
+  else
+    page_markers "$page" | show
+    fail "a package install does not default to the package manager - the marker or the gate is not read"
+  fi
+
+  # The opt-in is one line in the router's own config file, written by the service
+  # account that owns it, and then the package's own stop and start.
+  pid=$(run_in "$CNAME" 'cat /var/lib/i2p/run/i2p.pid 2>/dev/null')
+  stop_router
+  # The console port closes before the JVM is finished: the router writes
+  # router.config as part of shutting down, so a key appended while the process is
+  # still going down is a line that shutdown then throws away. Wait for the process
+  # the pid file named to be gone, then write, then read the line back - a config
+  # the router never sees would fail below as a gate that does not work. The line is
+  # key=value with no spaces: router.config is not a java.util.Properties file, and
+  # its parser rejects a key holding a space ("Invalid character (one of "#; =\r\n")
+  # in key"), so "key = value" is a line the router reads as nothing at all.
+  waited=0
+  while [ -n "$pid" ] && [ "$waited" -lt 60 ]; do
+    run_in "$CNAME" "kill -0 $pid 2>/dev/null" || break
+    waited=$((waited + 2))
+    sleep 2
+  done
+  if ! run_in_svc "$CNAME" \
+       'printf "router.updateFromConsole=true\n" >> /var/lib/i2p/router.config'; then
+    fail "the service account could not write router.updateFromConsole to router.config"
+    return 0
+  fi
+  if ! run_in "$CNAME" 'grep -q "^router.updateFromConsole=true$" /var/lib/i2p/router.config'; then
+    fail "router.updateFromConsole is not in router.config - the shutdown rewrote the file"
+    return 0
+  fi
+  if ! start_router; then
+    return 0
+  fi
+  # The console answers before this page has been compiled by Jasper, and the first
+  # request of a fresh router is a redirect, so wait for the page to render at all
+  # rather than reading one that is not there yet - and stop waiting as soon as it
+  # has, so a gate that went the wrong way is reported, not timed out.
+  waited=0
+  page=$(update_page)
+  while [ "$waited" -lt 60 ]; do
+    case $page in *'package manager'*|*'name="updatePolicy"'*) break ;; esac
+    waited=$((waited + 5))
+    sleep 5
+    page=$(update_page)
+  done
+  if gate_open "$page" &&
+     ! printf '%s' "$page" | grep -q 'dispatched via your package manager' &&
+     ! printf '%s' "$page" | grep -q 'To let the console install updates here'; then
+    ok "router.updateFromConsole hands updating back to the console, note and all"
+  else
+    page_markers "$page" | show
+    fail "router.updateFromConsole did not hand updating back to the console (${waited}s)"
   fi
 }
 
@@ -835,6 +945,7 @@ for fmt in deb rpm arch; do
     check_reinstall "$fmt"
     if start_router; then
       check_running
+      check_update_gate
       stop_router
     fi
     if do_remove "$fmt" >"$work/remove.log" 2>&1; then

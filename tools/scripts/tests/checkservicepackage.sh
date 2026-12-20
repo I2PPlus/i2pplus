@@ -329,6 +329,15 @@ else
   else
     fail "the package declares no adduser or shadow - the service user cannot be created"
   fi
+  # own_install_tree hands the install tree to the service account with setfacl,
+  # which is what lets the router install an update it downloaded from the
+  # console. Without the acl tools the tree stays as this package left it and the
+  # console can only ever offer an update it cannot apply.
+  if grep '^Depends:' "$control" | grep -qi 'acl'; then
+    ok "the package depends on the acl tools that hand the install tree to the router"
+  else
+    fail "the package declares no acl - the router cannot write its own install tree"
+  fi
   # libjbigi-jni is declared nowhere in this build and produced by nothing, so a
   # dependency on it is an install that cannot be satisfied.
   if grep -q 'libjbigi-jni' "$control"; then
@@ -463,7 +472,7 @@ if [ ! -f "$unit" ]; then
   fail "no systemd unit in the package"
 else
   ok "the systemd unit is installed at $unit_dir/i2p.service"
-  for directive in 'Type=forking' 'ExecStart=' 'ExecStop=' 'PIDFile=' 'User=' 'WantedBy='; do
+  for directive in 'Type=forking' 'ExecStart=' 'ExecStop=' 'PIDFile=' 'User=' 'Restart=' 'WantedBy='; do
     if grep -q "^$directive" "$unit"; then
       ok "the unit carries $directive"
     else
@@ -716,6 +725,11 @@ if [ -f "$ctrl/postinst" ] && hook_body postinst | grep -q 'place_wrapper "$I2P"
   ok "postinst places the wrapper, and says so when the payload has none for this host"
 else
   fail "postinst never places the wrapper - the router runs unsupervised"
+fi
+if [ -f "$ctrl/postinst" ] && hook_body postinst | grep -Eq '^[[:space:]]*own_install_tree$'; then
+  ok "postinst hands the install tree to the account the router runs as"
+else
+  fail "postinst never calls own_install_tree - an update staged in the data directory can never install"
 fi
 if [ -f "$ctrl/postinst" ] && grep -q '/run/systemd/system' "$hooksrc"; then
   ok "the systemctl calls are guarded for a chroot or a host without systemd"
@@ -1033,6 +1047,75 @@ if [ -z "$narrow" ]; then
   ok "every packaged system directory is world-traversable"
 else
   fail "packaged directories the service user cannot traverse:$narrow"
+fi
+
+# 19. every path in the install tree is group-writable as recorded. The install
+#     hook hands the tree to the service account with an access entry, and an
+#     entry's mask is stored in the mode's group bits: put the entry on a 0644
+#     file and the file becomes 0664 on disk, which is a mode difference rpm -V
+#     and pacman -Qkk both report against the mode this archive records. Opening
+#     the group bits here is what keeps that entry from moving the mode at all.
+unwrit=
+while IFS="$(printf '\t')" read -r mode owner path; do
+  path=${path%/}
+  case $path in
+    "$I2P"|"$I2P"/*) ;;
+    *) continue ;;
+  esac
+  case $mode in
+    ?????w*) continue ;;
+  esac
+  unwrit="$unwrit $path($mode)"
+done < "$listing"
+if [ -z "$unwrit" ]; then
+  ok "every path in the install tree is group-writable, so an access entry cannot move its mode"
+else
+  fail "install tree paths recorded without the group write bit:$unwrit"
+fi
+
+# 20. the install tree carries the marker that tells the router a package manager
+#     owns it. Without it the console cannot tell a package install from a tarball
+#     one, and offers to update a router whose jars its package manager is going to
+#     replace underneath it. Read from the listing, not the unpacked tree: the
+#     wrapper-placement test above runs the shared install helpers, and they assign
+#     to the same variable name this script uses for the unpacked payload.
+case $(type_of "$I2P/package-install") in
+  -) if is_readable "$I2P/package-install"; then
+       ok "the package leaves $I2P/package-install for the router to read"
+     else
+       fail "$I2P/package-install is not world-readable - the service user cannot read it"
+     fi ;;
+  "") fail "no $I2P/package-install - the router cannot tell this from a tarball install" ;;
+  *) fail "$I2P/package-install is not a regular file" ;;
+esac
+
+# 21. rpm only: the install tree is exempt from the mode comparison. The install hook
+#     puts an access entry on every path there, and rpm reports a mode difference for
+#     any packaged path that carries an ACL at all, even when the mode bits are
+#     exactly what the header records - measured with rpm 6.1 on Fedora 42, adding
+#     u:i2psvc:rw- to a 0664 jar, mask and mode unchanged, verifies as .M....... So
+#     without this exemption rpm -V reads the whole install tree as modified for as
+#     long as the router is installed. rpm keeps the per-file comparison mask in
+#     FILEVERIFYFLAGS, all bits set meaning compare everything, and the bit for the
+#     mode is 64: the tree must have it clear, everything else must have it set.
+if [ "$KIND" = rpm ]; then
+  vmask=$(rpm -qp --qf '[%{FILEVERIFYFLAGS} %{FILENAMES}\n]' "$PKG")
+  notskip=$(printf '%s\n' "$vmask" |
+            awk -v i2p="$I2P" '($2 == i2p || index($2, i2p "/") == 1) &&
+                                int($1 / 64) % 2 == 1 { print $2 }')
+  outside=$(printf '%s\n' "$vmask" |
+            awk -v i2p="$I2P" '$2 != i2p && index($2, i2p "/") != 1 &&
+                                int($1 / 64) % 2 == 0 { print $2 }')
+  intree=$(printf '%s\n' "$vmask" |
+           awk -v i2p="$I2P" '$2 == i2p || index($2, i2p "/") == 1 { n++ } END { print n + 0 }')
+  if [ "$intree" -gt 0 ] && [ -z "$notskip" ] && [ -z "$outside" ]; then
+    ok "rpm skips the mode comparison for all $intree install-tree paths and nothing else"
+  else
+    printf '%s\n' "$notskip" "$outside" | grep . | head -n 6 | show
+    printf 'tree paths: %s, still compared: %s, exempt outside: %s\n' "$intree" \
+      "$(printf '%s\n' "$notskip" | grep -c .)" "$(printf '%s\n' "$outside" | grep -c .)" | show
+    fail "rpm does not exempt exactly the install tree from the mode comparison"
+  fi
 fi
 
 if [ "$FAIL" -ne 0 ]; then
