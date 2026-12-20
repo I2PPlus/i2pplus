@@ -2563,7 +2563,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                                                                     bp.getEvidenceCycles()),
                                                       bp._factoryDefault !=
                                                       BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max),
-                                                      bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES));
+                                                      bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES,
+                                                      bp.getPushedPastCycles(bp.getPinnedBound() < 0)));
         }
         return pinnedParamsHeader(shown, pinned) + buf;
     }
@@ -2596,11 +2597,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param noSignal true when the parameter's stat has never produced a number
      * @param defaultOutsideRange true when the factory default falls outside the band
      * @param signalUnmoved true when its own moves never moved the signal it reads
+     * @param pushedCycles how many cycles a branch asked for a value past this bound,
+     *                     0 when the parameter is content where it sits
      * @return the entry, with no line break in it
      * @since 0.9.72+
      */
     static String pinnedParamEntry(String name, boolean atMinimum, boolean fastCycle, boolean noSignal,
-                                   boolean defaultOutsideRange, boolean signalUnmoved) {
+                                   boolean defaultOutsideRange, boolean signalUnmoved,
+                                   int pushedCycles) {
         StringBuilder buf = new StringBuilder(96);
         buf.append(name).append(atMinimum ? " at minimum" : " at maximum");
         if (fastCycle)
@@ -2611,8 +2615,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             buf.append(", default out of range");
         if (signalUnmoved)
             buf.append(", signal unmoved");
+        if (pushedCycles > 0) {
+            // The row is one line per parameter and the house limit is 100 columns
+            // including the continuation prefix, so the count is carried when the
+            // entry still fits and dropped when a long name with every other reason
+            // at once would push it over - the count is the least of those.
+            String pushed = ", pushed " + pushedCycles + " cycles";
+            if (buf.length() + pushed.length() <= PINNED_ENTRY_MAX_CHARS)
+                buf.append(pushed);
+        }
         return buf.toString();
     }
+
+    /**
+     * <p>How long a pinned-parameter entry may be: one emitted log line less the
+     * {@code "\n* "} continuation prefix the row writes it behind.
+     *
+     * @since 0.9.72+
+     */
+    static final int PINNED_ENTRY_MAX_CHARS = 96;
 
     /** <p>How many pinned parameters the DEBUG row names before tallying the rest. */
     private static final int PINNED_LIST_LIMIT = 12;
@@ -5987,6 +6008,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // unclamped current or dampening pushes target outside range
             int unclamped = target;
             target = Math.max(_min, Math.min(_max, target));
+            // A request that lands outside the band is a branch asking for more than
+            // the range allows. Counted per direction so the pinned-parameter row can
+            // tell a band that is genuinely binding from a branch driving past it
+            // every cycle - the shape several UDP and build parameters showed while a
+            // congestion predicate that was true on every pass held them at a bound.
+            if (unclamped < _min) {
+                _pushedBelow++;
+            } else if (unclamped > _max) {
+                _pushedAbove++;
+            }
             // Only warn on a clamp that actually moved the value. The target often
             // lands inside [min, max] but within a step of the current value, where
             // computeTarget returns current unchanged; warning there reported a
@@ -6019,6 +6050,32 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // The pair ordering is the last word, so a target can never be the one
             // that inverts a pair.
             return clampPairs(target);
+        }
+
+        /** <p>Cycles on which a branch asked for a value below this parameter's band.</p> */
+        private int _pushedBelow;
+
+        /** <p>Cycles on which a branch asked for a value above this parameter's band.</p> */
+        private int _pushedAbove;
+
+        /**
+         * <p>How many cycles a branch has been asking for a value past the bound this
+         * parameter sits on.
+         * <p>A parameter pinned at a bound is either sitting on a band that genuinely
+         * binds or being driven there every cycle by a condition that never turns off,
+         * and the two need different fixes - widen the band, or correct the condition.
+         * The count is the difference between the two: content at the bound is 0,
+         * driven past it every cycle is the cycle count. Measured live, four parameters
+         * sat at a bound reporting {@code signal unmoved} while a predicate that was
+         * true on every pass asked past their band 64 times in an hour.
+         *
+         * @param atMinimum true to count the cycles that asked below the floor, false
+         *                  for those that asked above the ceiling
+         * @return how many cycles asked past that bound
+         * @since 0.9.72+
+         */
+        int getPushedPastCycles(boolean atMinimum) {
+            return atMinimum ? _pushedBelow : _pushedAbove;
         }
 
         /** <p>Params this one may not exceed, from {@link #ORDER_INVARIANTS}. */

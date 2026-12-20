@@ -61,9 +61,25 @@ public class TunerPinnedParamRowTest {
     @Test
     public void entryCarriesTheBoundAndEveryReason() {
         assertEquals("udp.peer.maxSendWindow at minimum, fast cycle, signal unmoved",
-                     Tuner.pinnedParamEntry("udp.peer.maxSendWindow", true, true, false, false, true));
+                     Tuner.pinnedParamEntry("udp.peer.maxSendWindow", true, true, false, false, true, 0));
         assertEquals("i2p.router.handlerThreadPriority at maximum",
-                     Tuner.pinnedParamEntry("i2p.router.handlerThreadPriority", false, false, false, false, false));
+                     Tuner.pinnedParamEntry("i2p.router.handlerThreadPriority", false, false, false, false, false, 0));
+    }
+
+    /**
+     * <p>A parameter sitting on a band that genuinely binds and a parameter a branch is
+     * driving past its bound every cycle look the same in every other segment of the
+     * row, and they need different fixes - widen the band, or correct the condition.
+     * The count is what tells them apart: measured live, four parameters reported
+     * {@code signal unmoved} at a bound while a congestion predicate that was true on
+     * every pass asked past their band 64 times an hour.
+     */
+    @Test
+    public void entrySaysWhetherABranchIsDrivingItPastTheBound() {
+        assertEquals("tunnel.build.maxConcurrent at minimum",
+                     Tuner.pinnedParamEntry("tunnel.build.maxConcurrent", true, false, false, false, false, 0));
+        assertEquals("udp.peer.minRTO at minimum, pushed 64 cycles",
+                     Tuner.pinnedParamEntry("udp.peer.minRTO", true, false, false, false, false, 64));
     }
 
     /**
@@ -75,7 +91,23 @@ public class TunerPinnedParamRowTest {
     @Test
     public void noSignalOutranksTheDefault() {
         assertEquals("udp.peer.initRTO at minimum, no signal",
-                     Tuner.pinnedParamEntry("udp.peer.initRTO", true, false, true, true, false));
+                     Tuner.pinnedParamEntry("udp.peer.initRTO", true, false, true, true, false, 0));
+    }
+
+    /**
+     * <p>The count is carried when the entry still fits one log line, and dropped when
+     * a long name carrying every other reason at once would push it past the house
+     * limit - a wrapped entry hides the bound the entry exists to name, and the count
+     * is the least of the reasons on it.
+     */
+    @Test
+    public void thePushedCountIsDroppedRatherThanBreakTheLine() {
+        assertEquals("udp.peer.minRTO at minimum, pushed 64 cycles",
+                     Tuner.pinnedParamEntry("udp.peer.minRTO", true, false, false, false, false, 64));
+        String longest = "ntcp.sendFinisher.queueCapacity";
+        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, 123456);
+        assertEquals(longest + " at minimum, fast cycle, default out of range, signal unmoved", entry);
+        assertTrue(entry, entry.length() <= Tuner.PINNED_ENTRY_MAX_CHARS);
     }
 
     /**
@@ -86,12 +118,12 @@ public class TunerPinnedParamRowTest {
     @Test
     public void everyEntryFitsOneLogLine() {
         String longest = "ntcp.sendFinisher.queueCapacity";
-        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true);
+        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, 123456);
         assertFalse(entry, entry.contains("\n"));
         assertTrue(entry, (CONTINUATION + entry).length() <= MAX_LINE);
         for (String name : new String[] {"i2p.router.handlerThreadPriority", "udp.peer.concurrentMaxMessages",
                                          "ntcp.sendFinisher.queueCapacity", "udp.peer.initConcurrentMsgs"}) {
-            String line = CONTINUATION + Tuner.pinnedParamEntry(name, true, true, false, true, true);
+            String line = CONTINUATION + Tuner.pinnedParamEntry(name, true, true, false, true, true, 123456);
             assertTrue(line, line.length() <= MAX_LINE);
         }
     }
