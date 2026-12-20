@@ -148,6 +148,7 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #config_advanced #advconfwrapper:hover{overflow-y:auto}
 #config_advanced #advconfwrapper{overflow:hidden}
 #config_summarybar input[type=text]{width:64px;min-width:0}
+#debugstats.ring-grid{grid-template-columns:repeat(9,1fr)!important}
 #debug .appdot.blue{background:#3498db}
 #debug .appdot.green{background:#2ecc71}
 #debug .appdot.red{background:#e74c3c}
