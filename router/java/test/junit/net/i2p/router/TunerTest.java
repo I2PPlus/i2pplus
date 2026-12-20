@@ -1458,7 +1458,7 @@ public class TunerTest {
     /** <p>Lossy path does not veto growth — the backlog is the bottleneck signal. */
     @Test
     public void testReceiveWorkersGrowDespiteLoss() {
-        assertEquals(4, Tuner.computeReceiveWorkers(3, RX_MIN, RX_MAX, 1.0, 0.0, 75.0, Double.NaN));
+        assertEquals(4, Tuner.computeReceiveWorkers(3, RX_MIN, RX_MAX, 1.0, 0.0, 0.075, Double.NaN));
     }
 
     /** <p>Growth is clamped to the ceiling. */
@@ -1510,10 +1510,25 @@ public class TunerTest {
         assertEquals(RX_MIN, Tuner.computeReceiveWorkers(RX_MIN, RX_MIN, RX_MAX, Double.NaN, 0.0, Double.NaN, Double.NaN));
     }
 
-    /** <p>A lossy path (rtxRatio &gt; 50 = &gt;5% resends) holds the pool: retransmit work still needs capacity (reliability). */
+    /** <p>A lossy path (loss rate &ge; 5%) holds the pool: retransmit work still needs capacity (reliability). */
     @Test
     public void testReceiveWorkersLossyHoldsDecay() {
-        assertEquals(5, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, 75.0, Double.NaN));
+        assertEquals(5, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, 0.075, Double.NaN));
+    }
+
+    /**
+     * <p>The measured case. Over 10 min the message-count ratio read 6,814 resends per
+     * 1000 messages while the byte-weighted ratio read 0.98 per 1000 bytes, and the
+     * chain this parameter used resolved to whichever had data: on the message form the
+     * loss flag was true on every pass, so a shard was never handed back. The rate the
+     * tree derives from those two numbers is 0.001, well under the 5% tier.
+     */
+    @Test
+    public void testReceiveWorkersReclaimOnMessageHeavyByteLightTraffic() {
+        double loss = Tuner.streamingLossRate(Double.NaN, Double.NaN, Double.NaN, Double.NaN,
+                                              6814.0d, 0.98d);
+        assertTrue("loss " + loss, loss < Tuner.RECEIVE_RECLAIM_LOSS_RATE);
+        assertEquals(4, Tuner.computeReceiveWorkers(5, RX_MIN, RX_MAX, Double.NaN, 0.0, loss, Double.NaN));
     }
 
     /** <p>CPU pressure also holds decay — a swap/pegged box keeps its current sizing. */

@@ -8347,7 +8347,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             //             lifetimeSendWindowSize (final window size at stream close),
             //             chokeSizeBegin (choke pressure),
             //             windowSizeAtCongestion (window size when a dup/congestion hit),
-            //             rtxRatio (resends per 1000 sends — size-independent loss signal)
+            //             streamingLossRate (volume-weighted loss rate — size-independent)
             double failLifetime = getAdditionalStat(_context, "transport.sendMessageFailureLifetime");
             double buildSuccess = getBuildSuccessRate(_context);
             double lossRate = getStreamingLossRate(_context);
@@ -8471,20 +8471,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double lossRate = getStreamingLossRate(_context);
             double connectFailed = getAdditionalEventCount(_context, "stream.connectFailed");
 
-            // Retransmit ratio (per-mille) from closed streams: a lossy-path
-            // signal complementary to the absolute dup-size above.
-            // Fall back through hourly → 10-minute periods so retransmit
-            // detection is available within ~10 min of router start (instead
-            // of waiting a full hour for the hourly stat to populate).
-            double rtxRatio = getAdditionalStatHourly(_context, "stream.rtxRatioBytes");
-            if (Double.isNaN(rtxRatio))
-                rtxRatio = getAdditionalStatHourly(_context, "stream.rtxRatio");
-            if (Double.isNaN(rtxRatio))
-                rtxRatio = getAdditionalStatLong(_context, "stream.rtxRatioBytes");
-            if (Double.isNaN(rtxRatio))
-                rtxRatio = getAdditionalStatLong(_context, "stream.rtxRatio");
-            boolean retransmitting = !Double.isNaN(rtxRatio) && rtxRatio > 200;
-
+            // Retransmission pressure is the loss rate above: getStreamingLossRate
+            // prefers the volume-weighted 60s send/duplicate event counts and falls
+            // back through the byte-weighted per-mille ratio to the message-count
+            // one. The ad-hoc chain this replaces resolved to whichever per-mille
+            // stat had data and then compared it to one threshold of 200, so the
+            // same flag meant 20% of bytes or 20% of messages depending on the
+            // period - and the message-count stat here ran 2,071 to 6,814 per mille,
+            // making it true on every pass.
             boolean congested = !Double.isNaN(failLifetime) && failLifetime > 8000;
             boolean networkHealthy = networkHealthy(buildSuccess);
             boolean spuriousRetransmits = isStreamLossy(lossRate);
@@ -8515,13 +8509,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (highRTT && target > current)
                 return Math.min(_max, current + _step);
 
-            // Spurious retransmits = raise RTO (stop wasting bandwidth)
+            // Spurious retransmits = raise RTO to stop wasting bandwidth, and give a
+            // lossy path patience so new connections neither give up nor hammer too early.
             if (spuriousRetransmits && target > current)
-                return Math.min(_max, current + _step);
-
-            // High retransmit ratio = lossy path; raise initial RTO for patience
-            // so new connections don't give up (and don't hammer) too early.
-            if (retransmitting && target > current)
                 return Math.min(_max, current + _step);
 
             // Congested or network unhealthy = don't lower RTO
@@ -8551,7 +8541,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * dispatchers are resized immediately via
      * {@code I2PSocketManagerFull.resizeReceiveWorkers}.
      * Primary signal: {@code stream.receiveBacklogged}. Cross-refs: {@code stream.receiveQueueDepth},
-     * {@code stream.rtxRatio}, {@code jobQueue.jobLag}.
+     * the loss rate from {@code stream.con.sendDuplicateSize} and
+     * {@code sendMessageSize}, {@code jobQueue.jobLag}.
      */
     private class StreamingReceiveWorkersParam extends BaseParam {
 
@@ -8601,15 +8592,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             double queueDepth = getAdditionalStat(_context, "stream.receiveQueueDepth");
-            double rtxRatio = getAdditionalStatHourly(_context, "stream.rtxRatioBytes");
-            if (Double.isNaN(rtxRatio))
-                rtxRatio = getAdditionalStatHourly(_context, "stream.rtxRatio");
-            if (Double.isNaN(rtxRatio))
-                rtxRatio = getAdditionalStat(_context, "stream.rtxRatioBytes");
-            if (Double.isNaN(rtxRatio))
-                rtxRatio = getAdditionalStat(_context, "stream.rtxRatio");
+            double streamLoss = getStreamingLossRate(_context);
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            return computeReceiveWorkers(current, _min, _max, observed, queueDepth, rtxRatio, jobLag);
+            return computeReceiveWorkers(current, _min, _max, observed, queueDepth, streamLoss, jobLag);
         }
     }
 
@@ -18586,6 +18571,21 @@ protected int computeTarget(double observed) {
     static final double RECEIVE_QUEUE_BUILD_DEPTH = 2;
 
     /**
+     * <p>Streaming loss rate below which the receive-worker pool may hand a shard back.
+     * <p>This is the tier the branch used to test as {@code rtxRatio > 50} - fifty
+     * resends per thousand - but the value it read came from whichever of the two
+     * per-mille stats had data first, and they are not the same measurement: over 10
+     * min here the byte-weighted {@code stream.rtxRatioBytes} ran 0.98 to 49.5 per
+     * mille while the message-count {@code stream.rtxRatio} ran 2,071 to 6,814. On the
+     * message form the flag was true on every pass, so a shard was never handed back.
+     * Read as a rate from {@link BaseParam#getStreamingLossRate}, 5% is the same tier
+     * in one unit.
+     *
+     * @since 0.9.72+
+     */
+    static final double RECEIVE_RECLAIM_LOSS_RATE = 0.05d;
+
+    /**
      * <p>Pure decision logic for the Tuner-managed inbound receive-worker default
      * {@code i2p.streaming.receiveWorkerThreads}. Extracted as package-visible
      * static methods so unit tests can exercise the policy without a live
@@ -18595,8 +18595,9 @@ protected int computeTarget(double observed) {
      * <li>{@code backlogged} — 60s avg of {@code stream.receiveBacklogged}
      * (producer-blind events on a full receive shard queue), NaN when none.
      * <li>{@code queueDepth} — 60s avg of {@code stream.receiveQueueDepth}.
-     * <li>{@code rtxRatio} — resends per 1000 sends (loss signal), NaN when
-     * unknown. Threshold 50 = 5% resends, matching InitialWindowSizeParam.
+     * <li>{@code streamLoss} — streaming retransmission rate in [0.0, 1.0] from
+     * {@link BaseParam#getStreamingLossRate}, NaN when unknown. Threshold 5% is
+     * {@link #RECEIVE_RECLAIM_LOSS_RATE}.
      * <li>{@code jobLag} — 60s avg of {@code jobQueue.jobLag} (CPU pressure),
      * NaN when unknown.
      * </ul>
@@ -18610,7 +18611,7 @@ protected int computeTarget(double observed) {
      * queue, and a queue that never drains to empty is already waiting on the
      * pool. Between the quiet {@code 0.25} and this threshold the pool holds —
      * a deadband so the two branches cannot trade places every cycle.
-     * <li>Never shrink while the path is lossy ({@code rtxRatio > 50}): the
+     * <li>Never shrink while the path is lossy ({@code streamLoss >= 5%}): the
      * retransmission burst still needs its dispatch capacity, and shrinking
      * under loss risks re-backlogging a just-relieved queue.
      * <li>Slowly reclaim a shard when the queue holds near-empty,
@@ -18624,16 +18625,16 @@ protected int computeTarget(double observed) {
      * @param max         upper bound (8)
      * @param backlogged  60s avg of {@code stream.receiveBacklogged}, or NaN
      * @param queueDepth  60s avg of {@code stream.receiveQueueDepth}, or NaN
-     * @param rtxRatio    resends per 1000 sends, or NaN
+     * @param streamLoss  streaming retransmission rate in [0.0, 1.0], or NaN
      * @param jobLag      60s avg of {@code jobQueue.jobLag} (CPU pressure), or NaN
      * @return the new worker count, clamped to [min, max]
      * @since 0.9.71+
      */
     static int computeReceiveWorkers(int current, int min, int max,
                                      double backlogged, double queueDepth,
-                                     double rtxRatio, double jobLag) {
+                                     double streamLoss, double jobLag) {
         boolean backlog = !Double.isNaN(backlogged) && backlogged > 0;
-        boolean lossy = !Double.isNaN(rtxRatio) && rtxRatio > 50;
+        boolean lossy = !Double.isNaN(streamLoss) && streamLoss >= RECEIVE_RECLAIM_LOSS_RATE;
         boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
         boolean queueQuiet = !Double.isNaN(queueDepth) && queueDepth <= 0.25;
         boolean queueBuilding = !Double.isNaN(queueDepth) && queueDepth >= RECEIVE_QUEUE_BUILD_DEPTH;
