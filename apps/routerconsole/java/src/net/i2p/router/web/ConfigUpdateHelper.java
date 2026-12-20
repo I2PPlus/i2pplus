@@ -18,6 +18,16 @@ public class ConfigUpdateHelper extends HelperBase {
     /** <p>Set when the user asks not to install the update. */
     private boolean _dontInstall;
     /**
+     * <p>Set when a package manager owns the install tree, so the page can say
+     * which config key hands updating back to the console.
+     */
+    private boolean _packageInstall;
+    /**
+     * <p>Set when that package install has already opted in to console updates, so
+     * the hint is not shown to someone who has set the key.
+     */
+    private boolean _consoleUpdates;
+    /**
      * <p>The web session this helper renders for.
      */
     protected HttpSession _session;
@@ -41,6 +51,8 @@ public class ConfigUpdateHelper extends HelperBase {
     public void setContextId(String contextId) {
         super.setContextId(contextId);
         _dontInstall = NewsHelper.dontInstall(_context);
+        _packageInstall = NewsHelper.isPackageManagerInstall(_context);
+        _consoleUpdates = NewsHelper.consoleUpdatesEnabled(_context);
     }
 
     /**
@@ -49,6 +61,24 @@ public class ConfigUpdateHelper extends HelperBase {
      * @return false when the current configuration forbids installing an update
      */
     public boolean canInstall() {return !_dontInstall;}
+
+    /**
+     * <p>Whether a package manager owns this install tree, and so whether the page
+     * should name the key that hands updating back to the console.
+     *
+     * @return true when the install tree carries the package marker
+     * @since 0.9.72+
+     */
+    public boolean isPackageManagerInstall() {return _packageInstall;}
+
+    /**
+     * <p>Whether this package install has already opted in to updating from the
+     * console, in which case there is no key left to name.
+     *
+     * @return true when router.updateFromConsole is set
+     * @since 0.9.72+
+     */
+    public boolean consoleUpdatesEnabled() {return _consoleUpdates;}
 
     /**
      * <p>Whether the update check is offered on this page.

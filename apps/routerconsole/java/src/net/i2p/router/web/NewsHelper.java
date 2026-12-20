@@ -9,6 +9,7 @@ import javax.servlet.http.HttpSession;
 import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
+import net.i2p.router.tasks.InstallUpdate;
 import net.i2p.router.update.ConsoleUpdateManager;
 
 /**
@@ -431,13 +432,60 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * <p>Whether installing an update is blocked outright.
+     * <p>Whether installing an update is blocked outright: updates switched off, an
+     * install directory this router cannot write, or a package-managed install that
+     * has not opted in to updating from the console.
      * @param ctx the router context supplying the update and base dir settings
      * @return true if updates are disabled or the base dir is not writable
      * @since 0.9.4 moved from NewsFetcher
      */
     public static boolean dontInstall(RouterContext ctx) {
-        return isUpdateDisabled(ctx) || isBaseReadonly(ctx);
+        return blockedByConfig(isUpdateDisabled(ctx), isBaseReadonly(ctx),
+                               isPackageManagerInstall(ctx), consoleUpdatesEnabled(ctx));
+    }
+
+    /**
+     * <p>The whole of dontInstall() as four booleans, so every combination can be
+     * tested without a router, a config file or an install directory. A package
+     * install is blocked unless the console has been opted in, because a package
+     * upgrade replaces the same jars a console update writes and has no way to know
+     * an update got there first; every other install is the router's own business.
+     *
+     * @param updateDisabled whether updating is switched off in the config
+     * @param baseReadonly whether the install directory cannot be written
+     * @param packageInstall whether a package manager owns the install directory
+     * @param consoleUpdates whether that package install has opted in anyway
+     * @return true when no update may be installed here
+     * @since 0.9.72+ split out of dontInstall
+     */
+    static boolean blockedByConfig(boolean updateDisabled, boolean baseReadonly,
+                                   boolean packageInstall, boolean consoleUpdates) {
+        return updateDisabled || baseReadonly || (packageInstall && !consoleUpdates);
+    }
+
+    /**
+     * <p>Whether a package manager owns the install tree this router runs from,
+     * read from the marker the package leaves there.
+     *
+     * @param ctx the router context supplying the base dir to look in
+     * @return true when the install tree carries the package marker
+     * @since 0.9.72+
+     */
+    public static boolean isPackageManagerInstall(RouterContext ctx) {
+        return InstallUpdate.isPackageManagerInstall(ctx.getBaseDir());
+    }
+
+    /**
+     * <p>Whether the operator has opted a package-managed install in to fetching and
+     * installing updates from the console. Off by default, so such an install leaves
+     * updating to its package manager.
+     *
+     * @param ctx the router context consulted for {@code router.updateFromConsole}
+     * @return true when a package install may update itself from the console
+     * @since 0.9.72+
+     */
+    public static boolean consoleUpdatesEnabled(RouterContext ctx) {
+        return ctx.getBooleanProperty(ConfigUpdateHandler.PROP_UPDATE_FROM_CONSOLE);
     }
 
     /**
@@ -451,15 +499,16 @@ public class NewsHelper extends ContentHelper {
     }
 
     /**
-     * <p>Whether an update could not be written even if it were allowed.
+     * <p>Whether an update could not be written even if it were allowed. This is
+     * the same test the router makes before it extracts a staged update, so the
+     * console never offers what the install cannot take.
      * @param ctx the router context supplying the base dir to test
      * @return whether base readonly
      * @since 0.9.9
      */
     public static boolean isBaseReadonly(RouterContext ctx) {
-        File test = new File(ctx.getBaseDir(), "history.txt");
-        boolean readonly = ((test.exists() && !test.canWrite()) || (!ctx.getBaseDir().canWrite()));
-        return readonly;
+        return !InstallUpdate.canWriteInstallDir(new File(ctx.getBaseDir(), "history.txt"),
+                                                 ctx.getBaseDir());
     }
 
     /**

@@ -67,6 +67,15 @@ public class ConfigUpdateHandler extends FormHandler {
     public static final String PROP_UPDATE_POLICY = "router.updatePolicy";
     /** <p>Default update policy. */
     public static final String DEFAULT_UPDATE_POLICY = "notify";
+    /**
+     * <p>Property allowing a package-managed install to fetch and install updates
+     * from the console anyway. Off by default, so a router installed by a package
+     * manager leaves updating to that package manager until the operator opts it
+     * in. Ignored on any other install, where the console has always been in charge.
+     *
+     * @since 0.9.72+
+     */
+    public static final String PROP_UPDATE_FROM_CONSOLE = "router.updateFromConsole";
     /** <p>Property for update through proxy. */
     public static final String PROP_SHOULD_PROXY = "router.updateThroughProxy";
     /** <p>Default for update through proxy. */

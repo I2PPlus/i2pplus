@@ -15,6 +15,8 @@
 <jsp:setProperty name="updatehelper" property="contextId" value="<%=i2pcontextId%>"/>
 <%  boolean canInstall = updatehelper.canInstall();
     boolean isAdvanced = updatehelper.isAdvanced();
+    boolean packageInstall = updatehelper.isPackageManagerInstall();
+    boolean consoleUpdates = updatehelper.consoleUpdatesEnabled();
 %>
 <div class=messages id=statusNews>
 <jsp:getProperty name="updatehelper" property="newsStatus"/>
@@ -91,6 +93,9 @@
 </span></div></td></tr>
 <%  } else { %>
 <tr><td class=infohelp><b><%=intl._t("Updates will be dispatched via your package manager.")%></b></td></tr>
+<%      if (packageInstall && !consoleUpdates) { %>
+<tr><td class=infohelp><%=intl._t("To let the console install updates here, set router.updateFromConsole to true in router.config and restart the router.")%></td></tr>
+<%      } %>
 <%  } %>
 <tr><td class=optionsave><input type=submit name=action class=accept value="<%=intl._t("Save")%>"></td></tr>
 </table>
