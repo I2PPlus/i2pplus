@@ -122,6 +122,8 @@ public class TuningHelper extends HelperBase {
         DISPLAY_NAMES.put("i2p.tunnel.build.requestTimeout", _x("Tunnel Build Request Timeout"));
         DISPLAY_NAMES.put("i2p.tunnel.build.firstHopTimeout", _x("Tunnel Build First Hop Timeout"));
         DISPLAY_NAMES.put("tunnel.build.maxConcurrent", _x("Max Concurrent Tunnel Builds"));
+        DISPLAY_NAMES.put("tunnel.build.urgentPerPass", _x("Urgent Builds Per Pass"));
+        DISPLAY_NAMES.put("tunnel.build.perPassCap", _x("Builds Per Pass Cap"));
         DISPLAY_NAMES.put("i2p.tunnel.build.maxLookupLimit", _x("Max Concurrent RI Lookups"));
         DISPLAY_NAMES.put("i2p.tunnel.build.percentLookupLimit", _x("Next-Hop Lookup %"));
         DISPLAY_NAMES.put("tunnel.testJob.maxQueued", _x("Max Concurrent Test Jobs"));
@@ -282,6 +284,8 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("i2p.tunnel.build.requestTimeout", _x("Build reply timeout (ms)."));
         PARAM_DESCRIPTIONS.put("i2p.tunnel.build.firstHopTimeout", _x("First-hop build forward timeout (ms)."));
         PARAM_DESCRIPTIONS.put("tunnel.build.maxConcurrent", _x("Max concurrent tunnel builds."));
+        PARAM_DESCRIPTIONS.put("tunnel.build.urgentPerPass", _x("Urgent builds one pass may start; higher recovers pools sooner."));
+        PARAM_DESCRIPTIONS.put("tunnel.build.perPassCap", _x("Most builds one pass may start; higher drains demand sooner."));
         PARAM_DESCRIPTIONS.put("i2p.tunnel.build.maxLookupLimit", _x("Max concurrent RI lookups during builds."));
         PARAM_DESCRIPTIONS.put("i2p.tunnel.build.percentLookupLimit", _x("Concurrent next-hop lookup limit as % of transit tunnels."));
         PARAM_DESCRIPTIONS.put("tunnel.testJob.maxQueued", _x("Max concurrent tunnel test jobs."));
