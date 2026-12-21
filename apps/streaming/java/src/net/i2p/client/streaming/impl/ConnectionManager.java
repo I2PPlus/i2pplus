@@ -2499,6 +2499,16 @@ class ConnectionManager {
         // Stats for PacketQueue
         sm.createRequiredRateStat("stream.con.sendMessageSize", "Size of a message sent on a connection", "Stream", EVENT_RATES);
         sm.createRequiredRateStat("stream.con.sendDuplicateSize", "Size of a message resent on a connection", "Stream", EVENT_RATES);
+        // The pair above is the Tuner's streaming loss input, and on a router
+        // closing 1,484 connections a minute at 2.4 messages each it is mostly
+        // handshakes: 0.222 against a 0.20 threshold, while the streams actually
+        // transferring data retransmitted 4.8 % of their sends. These two are the
+        // same samples, gated on a stream that has sent a full initial window, and
+        // the third is the half that gate excludes - so the split can be checked
+        // against the old pair rather than trusted.
+        sm.createRequiredRateStat("stream.con.dataSendMessageSize", "Bytes of a message sent by a stream past its first window", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.dataSendDuplicateSize", "Bytes of a message resent by a stream past its first window", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.smallDuplicateSize", "Bytes of a message resent by a stream under 32 messages", "Stream", EVENT_RATES);
         // A send parks while the I2CP write queue is full. The output stream
         // holds its data lock across the send, so the park blocks every writer
         // on that stream, and nothing measured either the park or the hold.

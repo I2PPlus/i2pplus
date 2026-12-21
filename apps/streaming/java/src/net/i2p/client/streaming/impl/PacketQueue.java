@@ -75,11 +75,48 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
 
     /**
      * <p>Record every Nth send-size stat sample. Per-packet RateStat updates lock
-     * each period's Rate; these size stats are display-only telemetry, so
-     * sampling the aggregate (scaling the recorded value by the period)
-     * preserves the graph with a fraction of the monitor traffic.
+     * each period's Rate; these size stats are display-only telemetry, so only
+     * every Nth send is recorded, and the value is recorded unscaled. A uniform
+     * sample has the same mean as the full series; scaling the value by the period
+     * multiplied {@code getAverageValue()} by 16 while the event count stayed at
+     * 1/16 of the sends, and the Tuner compares that mean against byte thresholds.
+     * A ratio built from two of these counters is unaffected by the period, since
+     * both sides are sampled the same way.
      */
     private static final int TELEMETRY_SAMPLE_PERIOD = 16;
+
+    /**
+     * <p>Messages a stream must have sent before its sends count toward the
+     * data-phase loss stats.
+     * <p>{@code stream.con.sendDuplicateSize / sendMessageSize} is the Tuner's
+     * streaming loss input, and it gates 16 parameters. Measured on a live router
+     * 2026-12-21 it read 134 / 604 = 0.222 against a {@code STREAM_LOSSY_RATE} of
+     * 0.20, so every one of those decisions was on continuously - while the streams
+     * producing it were not transfers. The router closed 1,484 connections a minute
+     * having sent 2.412 messages each, 1.377 of them third-or-later transmissions:
+     * handshakes and 2 KB fetches, retransmitting at 57 %. The long-lived streams
+     * that were actually carrying data retransmitted 312 of 6,561 sends, 4.8 %.
+     * <p>32 messages is two full initial windows at the shipped 16, so a stream that
+     * has sent that many has had a round trip acknowledged and is transferring
+     * something. It excludes the measured population of 2.4-message closes by a
+     * factor of thirteen while keeping every fetch large enough for a
+     * retransmission ratio to describe.
+     */
+    static final int DATA_PHASE_MIN_MESSAGES = 32;
+
+    /**
+     * <p>Pure decision: has this stream sent enough messages for its retransmission
+     * rate to describe a transfer rather than a handshake?
+     *
+     * @param messagesSent distinct messages the stream has sent, so a stream that
+     *                     has sent nothing is 0
+     * @return true once the stream is past {@link #DATA_PHASE_MIN_MESSAGES}
+     * @since 0.9.72+
+     */
+    static boolean isDataPhase(long messagesSent) {
+        return messagesSent >= DATA_PHASE_MIN_MESSAGES;
+    }
+
     /** <p>Sample counters for the per-packet size stats (one per call site). */
     private int _sendMsgSizeCnt;
     /** <p>Times a duplicate message size was seen. */
@@ -297,9 +334,20 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             if ((++_sendTimeCnt & (TELEMETRY_SAMPLE_PERIOD - 1)) == 0)
                 _context.statManager().addRateData("stream.con.sendMessageTime", end - begin);
 
-            if ((++_sendMsgSizeCnt & (TELEMETRY_SAMPLE_PERIOD - 1)) == 0)
+            // Phase gate for the loss pair the Tuner steers its streaming
+            // parameters from - see DATA_PHASE_MIN_MESSAGES. Both halves of the
+            // data-phase pair are gated and sampled identically, so their ratio is
+            // the retransmission rate of streams that are transferring something.
+            boolean dataPhase = con != null && isDataPhase(1 + con.getLastSendId());
+
+            if ((++_sendMsgSizeCnt & (TELEMETRY_SAMPLE_PERIOD - 1)) == 0) {
                 _context.statManager().addRateData("stream.con.sendMessageSize", size,
                                                    packet.getLifetime());
+                if (dataPhase) {
+                    _context.statManager().addRateData("stream.con.dataSendMessageSize", size,
+                                                       packet.getLifetime());
+                }
+            }
             long lifetime = packet.getLifetime();
             // Deliberate, and the Tuner is calibrated to it: incrementSends()
             // runs after a successful send, so numSends is the count of
@@ -311,9 +359,24 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             // Loosening this gate to >= 1 retunes every streaming parameter
             // that reads the loss rate.
             if (packet.getNumSends() > 1) {
-                if ((++_sendDupMsgSizeCnt & (TELEMETRY_SAMPLE_PERIOD - 1)) == 0)
+                if ((++_sendDupMsgSizeCnt & (TELEMETRY_SAMPLE_PERIOD - 1)) == 0) {
                     _context.statManager().addRateData("stream.con.sendDuplicateSize", size,
                                                        lifetime);
+                    // The same sample split by phase, so the two event counts add
+                    // up to the all-traffic count and the split can be checked
+                    // against the old stat rather than trusted. A packet whose
+                    // connection is already gone has no phase to read, and is left
+                    // to the all-traffic stat rather than guessed into one half.
+                    if (con != null) {
+                        if (dataPhase) {
+                            _context.statManager().addRateData(
+                                "stream.con.dataSendDuplicateSize", size, lifetime);
+                        } else {
+                            _context.statManager().addRateData(
+                                "stream.con.smallDuplicateSize", size, lifetime);
+                        }
+                    }
+                }
             }
 
             if (con != null) {

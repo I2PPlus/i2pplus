@@ -59,6 +59,19 @@ public class StreamStatsRegistrationTest {
     };
 
     /**
+     * <p>Both halves of the retransmission split the Tuner's loss input is now
+     * built from. The data-phase pair is the pair it prefers, and the small-stream
+     * pair is the population that gate excludes - a split is only checkable if both
+     * halves are published, and a stat recorded without being registered is
+     * invisible to every consumer that enumerates the stat manager.
+     */
+    private static final String[] LOSS_PAIR_POPULATIONS = {
+        "stream.con.dataSendMessageSize",
+        "stream.con.dataSendDuplicateSize",
+        "stream.con.smallDuplicateSize",
+    };
+
+    /**
      * <p>A stat manager holding the family as the single call leaves it. Not a
      * router context, so the plain {@code createRateStat()} declarations are
      * honoured as they are on a client; a router without {@code stat.full} leaves
@@ -91,6 +104,20 @@ public class StreamStatsRegistrationTest {
     public void theBacklogNamesAreRegistered() {
         StatManager stats = registeredStats();
         for (String name : MEASURED_BY_THE_BACKLOG) {
+            assertNotNull(name, stats.getRate(name));
+            assertNotNull(name + " must carry the one-minute rate",
+                          stats.getRate(name).getRate(RateConstants.ONE_MINUTE));
+        }
+    }
+
+    /**
+     * <p>The two halves of the retransmission split are published, with the
+     * one-minute period the Tuner's 60-second event counts read.
+     */
+    @Test
+    public void bothHalvesOfTheLossSplitAreRegistered() {
+        StatManager stats = registeredStats();
+        for (String name : LOSS_PAIR_POPULATIONS) {
             assertNotNull(name, stats.getRate(name));
             assertNotNull(name + " must carry the one-minute rate",
                           stats.getRate(name).getRate(RateConstants.ONE_MINUTE));

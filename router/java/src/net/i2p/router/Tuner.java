@@ -5203,13 +5203,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.71+
          */
         protected double getStreamingLossRate(RouterContext ctx) {
-            double dupEvents = getAdditionalEventCount(ctx, "stream.con.sendDuplicateSize");
-            double sendEvents = getAdditionalEventCount(ctx, "stream.con.sendMessageSize");
+            // Data-phase pair first. The all-traffic pair counts every send by
+            // every connection that was open in the window, and on a router closing
+            // 1,484 connections a minute at 2.4 messages each those handshakes are
+            // the whole signal: 134 of 604 sampled sends were retransmissions
+            // (0.222, over the 0.20 threshold) while the streams that were actually
+            // transferring data retransmitted 312 of 6,561 sends (4.8 %). The
+            // parameters this rate drives are set for transfers, so ask the
+            // transfers. See PacketQueue#DATA_PHASE_MIN_MESSAGES.
+            double dataDup = getAdditionalEventCount(ctx, "stream.con.dataSendDuplicateSize");
+            double dataSend = getAdditionalEventCount(ctx, "stream.con.dataSendMessageSize");
+            double allDup = getAdditionalEventCount(ctx, "stream.con.sendDuplicateSize");
+            double allSend = getAdditionalEventCount(ctx, "stream.con.sendMessageSize");
+            double[] pair = chooseLossPair(dataDup, dataSend, allDup, allSend);
             double rtxPerMille = getAdditionalStat5Min(ctx, "stream.rtxRatio");
             double rtxBytesPerMille = getAdditionalStat5Min(ctx, "stream.rtxRatioBytes");
             double dupMessages = getAdditionalStat5Min(ctx, "stream.con.lifetimeDupMessagesSent");
             double messagesSent = getAdditionalStat5Min(ctx, "stream.con.lifetimeMessagesSent");
-            return streamingLossRate(dupEvents, sendEvents, dupMessages, messagesSent,
+            return streamingLossRate(pair[0], pair[1], dupMessages, messagesSent,
                                      rtxPerMille, rtxBytesPerMille);
         }
 
@@ -9539,11 +9550,66 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Pure decision: does a loss-rate pair carry a signal at all?
+     * <p>A pair with no send events says nothing about the path - nothing was sent,
+     * or the sampler did not fire in the window - and a pair whose duplicate count
+     * is missing cannot be divided. Both must fall through to the next source
+     * rather than read as zero loss, which is the difference between "no evidence"
+     * and "the path is clean".
+     *
+     * @param dupEvents duplicate-send events observed, or NaN
+     * @param sendEvents send events observed, or NaN
+     * @return true when the pair can produce a rate
+     * @since 0.9.72+
+     */
+    static boolean hasLossEvents(double dupEvents, double sendEvents) {
+        return !Double.isNaN(sendEvents) && sendEvents > 0 && !Double.isNaN(dupEvents);
+    }
+
+    /**
+     * <p>Pure decision: which of the two send/duplicate pairs feeds the loss rate.
+     * <p>The data-phase pair counts only streams past the data-phase floor - two
+     * initial windows of messages, see
+     * {@code PacketQueue#DATA_PHASE_MIN_MESSAGES}; the all-traffic pair counts every
+     * send by every connection that was open, including the handshakes and 2 KB
+     * fetches. On a busy router those
+     * dominate: measured 2026-12-21 it closed 1,484 connections a minute having
+     * sent 2.412 messages each, retransmitting 57 % of them, which put the
+     * all-traffic ratio at 0.222 - over the 0.20 lossy threshold - while the
+     * streams carrying data retransmitted 4.8 %. The window, resend-delay and RTO
+     * parameters this rate gates are set for transfers, so ask the transfers.
+     * <p>Fall back to the all-traffic pair when the data-phase pair has no events,
+     * so a router carrying only small streams keeps the signal it has always had
+     * instead of losing it, and the fallback tiers behind it stay reachable.
+     * <p>Every consumer of the rate this feeds is a transfer parameter - initial and
+     * max window, slow-start growth and cap, RTO and its multiplier and ceiling, the
+     * resend delays, the ack delays, the send window - and no handshake parameter
+     * reads it: {@code MaxSynResendsParam} and {@code SynQueueSizeParam} do not.
+     * That is what makes narrowing the population safe rather than a second
+     * threshold to tune.
+     *
+     * @param dataDup data-phase duplicate events, or NaN
+     * @param dataSend data-phase send events, or NaN
+     * @param allDup all-traffic duplicate events, or NaN
+     * @param allSend all-traffic send events, or NaN
+     * @return the pair to divide, as duplicate events then send events
+     * @since 0.9.72+
+     */
+    static double[] chooseLossPair(double dataDup, double dataSend,
+                                   double allDup, double allSend) {
+        if (hasLossEvents(dataDup, dataSend)) {return new double[] {dataDup, dataSend};}
+        return new double[] {allDup, allSend};
+    }
+
+    /**
      * <p>Compute the recent streaming retransmission rate.
      * <p>The 60-second send/duplicate event counts are the freshest signal
      * and are always available while traffic flows: {@code PacketQueue}
      * samples both counters once per 16 events, so the ratio of their event
-     * counts is the ratio of the populations they sample. Note that
+     * counts is the ratio of the populations they sample. The pair passed in
+     * comes from {@link #chooseLossPair}, which prefers the data-phase pair, so
+     * these are the {@code dataSend*} event counts when a transfer was sampled
+     * and the {@code send*} counts otherwise. Note that
      * {@code PacketQueue} only counts a transmission as a duplicate once
      * {@code numSends > 1}, i.e. from the third transmission onward, so a
      * packet resent exactly once contributes no duplicate events — the
@@ -9554,8 +9620,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * signal once available but say nothing during startup or on a long-lived
      * connection.
      *
-     * @param dupEvents      60s event count of {@code stream.con.sendDuplicateSize}, or NaN
-     * @param sendEvents     60s event count of {@code stream.con.sendMessageSize}, or NaN
+     * @param dupEvents      60s event count of {@code stream.con.dataSendDuplicateSize},
+     *                       falling back to {@code stream.con.sendDuplicateSize}, or NaN
+     * @param sendEvents     60s event count of {@code stream.con.dataSendMessageSize},
+     *                       falling back to {@code stream.con.sendMessageSize}, or NaN
      * @param rtxPerMille    {@code stream.rtxRatio} (resends per 1000 messages), or NaN
      * @param rtxBytesPerMille {@code stream.rtxRatioBytes} (resend bytes per 1000 bytes), or NaN
      * @return the retransmission rate clamped to [0.0, 1.0], or NaN when no
@@ -9600,14 +9668,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static double streamingLossRate(double dupEvents, double sendEvents,
                                     double dupMessages, double messagesSent,
                                     double rtxPerMille, double rtxBytesPerMille) {
-        if (!Double.isNaN(sendEvents) && sendEvents > 0 && !Double.isNaN(dupEvents)) {
+        if (hasLossEvents(dupEvents, sendEvents)) {
             double rate = dupEvents / sendEvents;
             if (rate < 0.0d) return 0.0d;
             if (rate > 1.0d) return 1.0d;
             return rate;
         }
         // Volume-weighted aggregates, ahead of the per-mille ratios.
-        if (!Double.isNaN(messagesSent) && messagesSent > 0 && !Double.isNaN(dupMessages)) {
+        if (hasLossEvents(dupMessages, messagesSent)) {
             double rate = dupMessages / messagesSent;
             if (rate < 0.0d) return 0.0d;
             if (rate > 1.0d) return 1.0d;
