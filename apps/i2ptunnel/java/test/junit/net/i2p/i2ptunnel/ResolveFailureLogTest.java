@@ -17,7 +17,9 @@ import org.junit.Test;
  * bracketed base32 the console linkifier parses, so the one identifier a reader
  * would act on was dead text.
  * <p>
- * The lookup itself is never throttled here; only the row is.
+ * The lookup itself is never throttled here; only the row is. The counters beside
+ * the row split the failure by cause, and the last two tests pin that split: a
+ * base32 address failed is a missing LeaseSet, a nickname failed is a naming fault.
  *
  * @since 0.9.72+
  */
@@ -143,5 +145,30 @@ public class ResolveFailureLogTest {
         // One restatement interval on, it is news again.
         assertTrue(I2PTunnelHTTPClient.shouldWarnResolveFailure(
                 last + I2PTunnelHTTPClient.RESOLVE_WARN_INTERVAL_MS, last));
+    }
+
+    /**
+     * <p>A base32 address needs no naming-service translation - the hash is the
+     * address - so failing on one is counted as a missing LeaseSet, not as a naming
+     * fault.
+     */
+    @Test
+    public void aBase32FailureIsALeaseSetFailure() {
+        assertTrue(I2PTunnelHTTPClient.isLeaseSetAddress(B32_HOST));
+        assertTrue(I2PTunnelHTTPClient.isLeaseSetAddress(B33_HOST));
+        assertTrue(I2PTunnelHTTPClient.isLeaseSetAddress(B32_HOST + ".alt"));
+    }
+
+    /**
+     * <p>A nickname is a name the naming service is asked about, so it counts on the
+     * other counter - a slow naming service must not read as dead eepsites.
+     */
+    @Test
+    public void aNameFailureIsNotALeaseSetFailure() {
+        assertFalse(I2PTunnelHTTPClient.isLeaseSetAddress("skank.i2p"));
+        assertFalse(I2PTunnelHTTPClient.isLeaseSetAddress("postgres.i2p"));
+        // A truncated base32 string is a name as far as the naming service is concerned.
+        assertFalse(I2PTunnelHTTPClient.isLeaseSetAddress("bnn3nfwwm3f5.b32"));
+        assertFalse(I2PTunnelHTTPClient.isLeaseSetAddress(null));
     }
 }

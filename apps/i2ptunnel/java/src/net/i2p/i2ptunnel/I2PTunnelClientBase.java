@@ -1951,6 +1951,19 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             _context.statManager().createRequiredRateStat("i2ptunnel.clientConnectionFailed",
                         "Client tunnel connections lost to uncaught error", "I2PTunnel",
                         TunnelControllerGroup.RATES);
+            // A request that never reached a destination at all. The resolve failure
+            // was only ever a warn row, rate-limited per destination, and a measured
+            // router logged 16 of them in one ring window with nothing on /stats to
+            // say whether a site was down or merely slow. Split by cause, because the
+            // two are different faults: a base32 or blinded address means the network
+            // has no LeaseSet for the destination, a nickname means the naming service
+            // did not answer in time.
+            _context.statManager().createRequiredRateStat("i2ptunnel.resolveFailedLeaseSet",
+                        "Requests for a destination whose LeaseSet the network does not have (count)", "I2PTunnel",
+                        TunnelControllerGroup.RATES);
+            _context.statManager().createRequiredRateStat("i2ptunnel.resolveFailedName",
+                        "Requests for a destination name the naming service could not resolve (count)", "I2PTunnel",
+                        TunnelControllerGroup.RATES);
             // Tuner I2PTunnelClientRunnerMaxParam primary — ensure present even
             // if the group never registered per-pool stats (fallback executor).
             _context.statManager().createRequiredRateStat("i2ptunnel.clientRunner.activeThreads",

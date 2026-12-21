@@ -233,6 +233,26 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
+     * <p>Pure decision: is this address one that is resolved by finding a LeaseSet in
+     * the network, rather than by asking the naming service to translate a name?
+     * <p>The two resolve failures are different faults and need separate counters. A
+     * base32 or blinded address needs no translation at all - the hash is the address -
+     * so failing on one means the network holds no LeaseSet for it: the destination is
+     * down, unpublished, or published with leases nobody can reach. A nickname failing
+     * is a naming-service fault, a lookup that returned nothing or ran past its
+     * deadline. Counting them together would make a dead eepsite and a slow naming
+     * service the same number.
+     *
+     * @param destination the address that could not be resolved, may be null
+     * @return true when the lookup was a LeaseSet lookup
+     * @since 0.9.72+
+     */
+    static boolean isLeaseSetAddress(String destination) {
+        return destination != null &&
+               (NamingService.isB32Host(destination) || NamingService.isBlindedHost(destination));
+    }
+
+    /**
      * <p>How a resolve-failure row names the destination it could not resolve.
      * <p>A base32 or blinded address is 60 to 77 characters, and the row printed the
      * first 15 of them followed by an ellipsis. That is not the form the console
@@ -247,7 +267,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      */
     static String resolveFailureTarget(String destination) {
         if (destination == null) {return "an unknown destination";}
-        if (NamingService.isB32Host(destination) || NamingService.isBlindedHost(destination)) {
+        if (isLeaseSetAddress(destination)) {
             return '[' + destination.substring(0, 8) + ']';
         }
         return destination;
@@ -1782,6 +1802,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                 if (clientDest == null) {
                     // remove bad entries
                     addressHelpers.remove(destination.toLowerCase(Locale.US));
+                    // A cached address helper is a name lookup, so it counts on the
+                    // naming side - see the registrations in I2PTunnelClientBase.
+                    _context.statManager().addRateData("i2ptunnel.resolveFailedName", 1);
                     if (_log.shouldWarn()) {
                         _log.warn(getPrefix(requestId) + "Could not find destination for " + addressHelper);
                     }
@@ -1917,6 +1940,12 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             }
 
             if (clientDest == null) {
+                // Counted on every failure, not on the row: the row is throttled per
+                // destination, so the log understates how often a site could not be
+                // reached at all - 16 rows in one ring window was a floor, not a count.
+                _context.statManager().addRateData(
+                        isLeaseSetAddress(destination) ? "i2ptunnel.resolveFailedLeaseSet"
+                                                       : "i2ptunnel.resolveFailedName", 1);
                 if (_log.shouldWarn() &&
                     shouldReportResolveFailure(destination, _context.clock().now())) {
                     _log.warn("[HTTPClient] Unable to resolve " + resolveFailureTarget(destination) +
