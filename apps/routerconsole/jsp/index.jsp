@@ -7,7 +7,10 @@
  * Do not tag this file for translation.
  */
     response.setStatus(307);
-    response.setHeader("Cache-Control","private, max-age=2628000, immutable");
+    // A temporary redirect advertised immutable for thirty days is a
+    // contradiction: the browser stops asking, and this console decides
+    // where / lands. The response is empty, so asking again is free.
+    response.setHeader("Cache-Control", "private, no-cache");
     response.setHeader("Location", "/home");
     // force commitment
     response.getOutputStream().close();
