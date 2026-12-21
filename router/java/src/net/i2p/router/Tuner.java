@@ -15400,10 +15400,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return rate.getAverageValue();
         }
 
+        /**
+         * <p>Consecutive windows in which the cap refused nothing.
+         * <p>Counted here rather than derived from a stat window because the decay
+         * needs the run of quiet windows, not the count in one of them - see
+         * {@link #ESTABLISH_UNREACHED_CONFIRM_WINDOWS}.
+         */
+        private int _establishUnreached;
+
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             // observed = udp.outboundEstablishTime (avg ms per outbound handshake)
-            // Cross-refs: udp.establishRejected (hitting limit), udp.establishOverflow (queue overflow),
+            // Cross-refs: udp.establishRejected (refused at the cap),
+            //             udp.establishOverflow (messages queued behind a handshake),
             //             udp.sendFailed (hard failures), jobLag (CPU)
             double rejected = getAdditionalStat(_context, "udp.establishRejected");
             double overflow = getAdditionalStat(_context, "udp.establishOverflow");
@@ -15412,40 +15421,90 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
 
             boolean slowEstablish = !Double.isNaN(observed) && observed > 5000;
-            boolean hittingLimit = !Double.isNaN(rejected) && rejected > 0;
-            boolean overflowing = !Double.isNaN(overflow) && overflow > 0;
+            boolean binds = establishCapBinds(rejected, overflow);
             boolean failing = !Double.isNaN(sendFailed) && sendFailed > 0;
 
-            // Hitting the limit + fast establishes + no CPU pressure = raise limit
-            if (hittingLimit && !slowEstablish && !cpuPressure)
+            // Refused a handshake, or queued bytes behind one: the cap is the
+            // constraint, so it goes up.
+            if (binds && !slowEstablish && !cpuPressure)
                 return Math.min(_max, current + _step * 2);
 
-            // Overflow + fast establishes = raise limit
-            if (overflowing && !slowEstablish && !cpuPressure)
-                return Math.min(_max, current + _step);
-
-            // Failures + fast establishes + no CPU = raise limit
-            if (failing && !slowEstablish && !cpuPressure)
-                return Math.min(_max, current + _step);
-
-            // Slow establishes + hitting limit = hold (latency problem, not concurrency)
-            if (slowEstablish && hittingLimit)
+            // Slow establishes + the cap binding = hold (latency problem, not
+            // concurrency)
+            if (slowEstablish && binds)
                 return current;
 
             // Slow establishes = decrease (overloaded, reduce concurrency)
             if (slowEstablish && cpuPressure)
                 return Math.max(_min, current - _step);
 
-            // No pressure + low establish time + headroom = grow for spikes
-            if (!slowEstablish && !hittingLimit && !overflowing && !failing && !cpuPressure && observed < 1000)
-                return Math.min(_max, current + Math.max(1, _step / 2));
+            // Nothing refused. This rule used to grow the cap here "for spikes",
+            // and to raise it whenever a send failed; both are true on
+            // essentially every router, and a measured router sat at the band
+            // ceiling of 1,024 with udp.establishRejected and
+            // udp.establishOverflow both at zero events since boot. A cap that
+            // has never refused anything is not a reserve, it is a number, so
+            // after enough windows of that it steps back toward the shipped
+            // default - which climbs straight back if a refusal does appear.
+            if (binds) {
+                _establishUnreached = 0;
+            } else if (++_establishUnreached >= ESTABLISH_UNREACHED_CONFIRM_WINDOWS) {
+                return establishCapDecay(current, _defaultValue, _step);
+            }
 
-            // High load + no establishment activity = shrink
-            if (cpuPressure && !hittingLimit && !overflowing && !failing)
+            // High load + nothing refused = shrink
+            if (cpuPressure && !binds && !failing)
                 return Math.max(_min, current - _step);
 
             return current;
         }
+    }
+
+    /**
+     * <p>Windows with the concurrency cap never reached before it steps back down.
+     * <p>The same confirmation the window-ceiling decay waits for: one quiet minute
+     * is a quiet minute, six of them in a row is a cap that is not the constraint.
+     *
+     * @since 0.9.72+
+     */
+    static final int ESTABLISH_UNREACHED_CONFIRM_WINDOWS = 6;
+
+    /**
+     * <p>Pure decision: does the concurrent-handshake cap bind - did this router
+     * want a session and get refused, or queue bytes behind a pending handshake?
+     * <p>These are the only two signals that say the cap is the constraint. Send
+     * failures are not one of them: a router puts a hundred thousand bytes a minute
+     * on the wire and some of them always fail, and raising the handshake cap on
+     * that evidence is what parked it at the band ceiling while both refusal
+     * counters sat at zero. An unmeasured side is no evidence either.
+     *
+     * @param rejected handshakes refused at the cap, or NaN when unmeasured
+     * @param overflow messages queued behind a pending handshake, or NaN
+     * @return true when this window shows the cap stopping something
+     * @since 0.9.72+
+     */
+    static boolean establishCapBinds(double rejected, double overflow) {
+        return (!Double.isNaN(rejected) && rejected > 0) ||
+               (!Double.isNaN(overflow) && overflow > 0);
+    }
+
+    /**
+     * <p>Pure decision: step a cap that has never been reached back toward the
+     * shipped default, never below it.
+     * <p>The default is the floor rather than the minimum: below it the router has
+     * fewer concurrent handshakes than the operator asked for by configuration, and
+     * nothing in this rule has earned the right to go there - only a refusal does,
+     * and a refusal walks the cap back up.
+     *
+     * @param current the cap as it stands, handshakes
+     * @param defaultValue the shipped default, handshakes
+     * @param step one tuning step, handshakes
+     * @return the cap to apply, at most one step closer to the default
+     * @since 0.9.72+
+     */
+    static int establishCapDecay(int current, int defaultValue, int step) {
+        if (current <= defaultValue || step <= 0) return current;
+        return Math.max(defaultValue, current - step);
     }
 
     // =====================================================================
