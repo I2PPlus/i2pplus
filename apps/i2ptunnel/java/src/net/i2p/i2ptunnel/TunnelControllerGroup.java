@@ -3045,6 +3045,16 @@ public class TunnelControllerGroup implements ClientApp {
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.threads", "Server handler thread count", "I2PTunnel", RATES);
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.blockingHandleTime", "Handler socket connect time (ms)", "I2PTunnel", RATES);
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.socketConnectTime", "Socket connect time (ms)", "I2PTunnel", RATES);
+            // The three ways the admission gate refuses a connection, counted apart.
+            // The row that reports them is rate-limited to one per 30s per tunnel, so
+            // a flood logs a floor, and one boolean could not tell a queue that is too
+            // small from handlers that are too slow - the two need different knobs.
+            ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.rejectQueueFull",
+                        "Server connections refused at queue capacity (count)", "I2PTunnel", RATES);
+            ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.rejectQueueDrain",
+                        "Server connections refused on a too-slow drain estimate (count)", "I2PTunnel", RATES);
+            ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.rejectConnectionCap",
+                        "Server connections refused at the connection-slot cap (count)", "I2PTunnel", RATES);
             _serverHandlerStatsRegistered = true;
         }
     }

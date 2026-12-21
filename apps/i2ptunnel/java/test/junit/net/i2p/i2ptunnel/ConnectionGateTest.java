@@ -215,4 +215,58 @@ public class ConnectionGateTest {
         assertEquals(64, I2PTunnelServer.parseServerThreadOverride(" 64 "));
         assertEquals(16384, I2PTunnelServer.parseServerThreadOverride("16384"));
     }
+
+    /**
+     * <p>The two refusals name themselves. A queue at capacity and a backlog that
+     * would drain too slowly both used to be "true", so the one number could not say
+     * whether to size the queue or look at why the handlers are slow.
+     */
+    @Test
+    public void testRejectReasonSeparatesTheTwoRefusals() {
+        // Nine tenths of capacity, handlers free - the queue, not the handlers.
+        assertEquals(I2PTunnelServer.REJECT_QUEUE_FULL,
+                     I2PTunnelServer.rejectReason(90, 100, 1, 8, 1000));
+        // Well inside capacity, every thread busy, and the backlog cannot drain.
+        assertEquals(I2PTunnelServer.REJECT_QUEUE_DRAIN,
+                     I2PTunnelServer.rejectReason(60, 2048, 9, 9, 4600));
+        // Same depth, one handler free - admitted, the backlog drains on its own.
+        assertEquals(I2PTunnelServer.REJECT_NONE,
+                     I2PTunnelServer.rejectReason(60, 2048, 8, 9, 4600));
+        // Gate disabled by an unbounded queue or an unknown pool size.
+        assertEquals(I2PTunnelServer.REJECT_NONE,
+                     I2PTunnelServer.rejectReason(90, 0, 9, 9, 4600));
+        assertEquals(I2PTunnelServer.REJECT_NONE,
+                     I2PTunnelServer.rejectReason(90, 100, 9, 0, 4600));
+    }
+
+    /** <p>The drain estimate the reject row prints, and the fallback handler time. */
+    @Test
+    public void testQueueDrainEstimate() {
+        // 120 tasks, 4 busy workers, 2s each -> 60s across the pool.
+        assertEquals(60_000L, I2PTunnelServer.queueDrainMs(120, 4, 2000));
+        // No sample: the default handler time is used, not zero.
+        assertEquals(120 * I2PTunnelServer.DEFAULT_HANDLE_MS / 4,
+                     I2PTunnelServer.queueDrainMs(120, 4, 0));
+        assertEquals(0L, I2PTunnelServer.queueDrainMs(120, 0, 2000));
+        // The budget is what separates the two outcomes, on both sides.
+        assertEquals(I2PTunnelServer.REJECT_NONE,
+                     I2PTunnelServer.rejectReason(50, 2048, 8, 8, 2000));
+        assertEquals(I2PTunnelServer.REJECT_QUEUE_DRAIN,
+                     I2PTunnelServer.rejectReason(130, 2048, 8, 8, 2000));
+    }
+
+    /** <p>The boolean the older callers use agrees with the reason, on every path. */
+    @Test
+    public void testBooleanAgreesWithReason() {
+        int[][] cases = {{90, 100, 1, 8}, {60, 2048, 9, 9}, {60, 2048, 8, 9}, {0, 384, 0, 8},
+                         {345, 384, 183, 183}, {10, 384, 183, 183}};
+        for (int[] c : cases) {
+            for (long handle : new long[] {0, 500, 5000}) {
+                boolean rej = I2PTunnelServer.shouldRejectOnQueue(c[0], c[1], c[2], c[3], handle);
+                assertEquals(rej,
+                             I2PTunnelServer.rejectReason(c[0], c[1], c[2], c[3], handle) !=
+                             I2PTunnelServer.REJECT_NONE);
+            }
+        }
+    }
 }

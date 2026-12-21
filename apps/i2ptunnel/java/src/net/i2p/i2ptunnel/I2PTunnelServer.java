@@ -774,14 +774,75 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
      */
     static boolean shouldRejectOnQueue(int queueDepth, int capacity, int active, int threads,
                                        long avgHandleMs) {
-        if (capacity <= 0 || threads <= 0) {return false;}
-        if (queueDepth >= capacity * 9 / 10) {return true;}
+        return rejectReason(queueDepth, capacity, active, threads, avgHandleMs) != REJECT_NONE;
+    }
+
+    /** <p>The connection is admitted. @since 0.9.72+ */
+    static final int REJECT_NONE = 0;
+
+    /**
+     * <p>Rejected because the backlog has reached nine tenths of the queue's
+     * capacity - the pool would throw it off the queue anyway.
+     * @since 0.9.72+
+     */
+    static final int REJECT_QUEUE_FULL = 1;
+
+    /**
+     * <p>Rejected because every handler thread is busy and the backlog would take
+     * longer than {@link #MAX_QUEUE_DRAIN_MS} to work off.
+     * @since 0.9.72+
+     */
+    static final int REJECT_QUEUE_DRAIN = 2;
+
+    /**
+     * <p>Rejected by the per-tunnel connection-slot cap rather than by the handler
+     * queue - a different gate, on a different resource, counted separately so a
+     * saturated queue is never read as a cap that needs raising.
+     * @since 0.9.72+
+     */
+    static final int REJECT_CONNECTION_CAP = 3;
+
+    /**
+     * <p>Why the admission gate refused a connection, or {@link #REJECT_NONE} when it
+     * admits it. The two refusals are different faults and the old boolean could not
+     * tell them apart: a queue at capacity says the queue is too small or the pool
+     * stopped growing, a drain estimate over the budget says the handlers themselves
+     * are slow. Counting them together would let a round tune whichever threshold the
+     * wrong number pointed at.
+     *
+     * @param queueDepth current queued task count
+     * @param capacity total queue capacity; &lt;= 0 disables this gate
+     * @param active currently busy handler threads
+     * @param threads pool max threads; &lt;= 0 disables this gate
+     * @param avgHandleMs average handler time in ms; &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
+     * @return {@link #REJECT_NONE}, {@link #REJECT_QUEUE_FULL} or {@link #REJECT_QUEUE_DRAIN}
+     * @since 0.9.72+
+     */
+    static int rejectReason(int queueDepth, int capacity, int active, int threads, long avgHandleMs) {
+        if (capacity <= 0 || threads <= 0) {return REJECT_NONE;}
+        if (queueDepth >= capacity * 9 / 10) {return REJECT_QUEUE_FULL;}
         // Free handlers: admit so the pool absorbs the connection immediately.
-        if (active < threads) {return false;}
-        long handle = avgHandleMs > 0 ? avgHandleMs : DEFAULT_HANDLE_MS;
+        if (active < threads) {return REJECT_NONE;}
         // Fully busy pool: estimate time to drain the backlog across `threads` workers.
-        long drainMs = (queueDepth * handle) / threads;
-        return drainMs > MAX_QUEUE_DRAIN_MS;
+        return queueDrainMs(queueDepth, threads, avgHandleMs) > MAX_QUEUE_DRAIN_MS ?
+               REJECT_QUEUE_DRAIN : REJECT_NONE;
+    }
+
+    /**
+     * <p>Milliseconds a fully busy pool would need to work off its backlog, at
+     * {@code queueDepth * avgHandleMs / threads}. Split out so the row that reports a
+     * drain reject can print the estimate that caused it rather than only the depth.
+     *
+     * @param queueDepth current queued task count
+     * @param threads pool max threads; &lt;= 0 reports 0
+     * @param avgHandleMs average handler time in ms; &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
+     * @return the drain estimate in ms
+     * @since 0.9.72+
+     */
+    static long queueDrainMs(int queueDepth, int threads, long avgHandleMs) {
+        if (threads <= 0) {return 0;}
+        long handle = avgHandleMs > 0 ? avgHandleMs : DEFAULT_HANDLE_MS;
+        return (queueDepth * handle) / threads;
     }
 
     /**
@@ -841,6 +902,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     protected void rejectConnection(I2PSocket socket, boolean queueFull) {
         closeSilently(socket);
         if (queueFull) {return;}
+        // The queue gate counted its own reasons above; this one is the slot cap.
+        addRejectStat(REJECT_CONNECTION_CAP);
         long now = System.currentTimeMillis();
         long last = _lastRejectWarn.get();
         if (now - last < REJECT_WARN_MS) {return;}
@@ -854,25 +917,62 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
 
     /**
      * <p>Rate-limited queue-full warning with the real pool metrics that drove
-     * the gate (not the connection-slot counter, which is often 0 here).
+     * the gate (not the connection-slot counter, which is often 0 here), naming
+     * which half of the gate fired.
      *
      * @param ex the saturated handler pool
      * @param queueDepth queued task count at reject time
      * @param active busy handler threads at reject time
      * @param threads pool maximum at reject time
+     * @param reason {@link #REJECT_QUEUE_FULL} or {@link #REJECT_QUEUE_DRAIN}
+     * @param avgHandleMs handler time sample behind the drain estimate, 0 for the default
      * @since 0.9.71+
      */
-    private void warnQueueFull(ThreadPoolExecutor ex, int queueDepth, int active, int threads) {
+    private void warnQueueFull(ThreadPoolExecutor ex, int queueDepth, int active, int threads,
+                               int reason, long avgHandleMs) {
         long now = System.currentTimeMillis();
         long last = _lastRejectWarn.get();
         if (now - last < REJECT_WARN_MS) {return;}
         if (!_lastRejectWarn.compareAndSet(last, now)) {return;}
         int cap = queueDepth + ex.getQueue().remainingCapacity();
-        _log.warn("Handler queue full for " + remoteHost + ':' + remotePort +
-                  " -> Rejecting the new connection"
-                  + "\n* Queued connections: " + queueDepth + " of " + cap
-                  + " * Threads: " + active + " of " + threads
-                  + " * Connection slots: " + _activeConnections.get());
+        // Which half of the gate fired, in words, with the value that drove it: the
+        // depth alone reads the same for a queue that is too small and for handlers
+        // that are too slow, and those need different thresholds moved.
+        String why;
+        String measure;
+        if (reason == REJECT_QUEUE_DRAIN) {
+            why = "Backlog will not drain in time";
+            measure = " * Drain estimate: " +
+                      DataHelper.formatDuration(queueDrainMs(queueDepth, threads, avgHandleMs));
+        } else {
+            why = "Backlog at nine tenths of queue capacity";
+            measure = "";
+        }
+        _log.warn("Handler queue full for " + remoteHost + ':' + remotePort + " -> " + why +
+                  "\n* Queued connections: " + queueDepth + " of " + cap +
+                  " * Threads: " + active + " of " + threads +
+                  " * Connection slots: " + _activeConnections.get() + measure);
+    }
+
+    /**
+     * <p>Count one admission-gate rejection under the stat for its reason. The three
+     * counters are what a later round reads instead of the row: the row is
+     * rate-limited to one per 30s per tunnel, so a flood of rejections logs a floor.
+     *
+     * @param reason one of {@link #REJECT_QUEUE_FULL}, {@link #REJECT_QUEUE_DRAIN} or
+     *               {@link #REJECT_CONNECTION_CAP}
+     * @since 0.9.72+
+     */
+    private void addRejectStat(int reason) {
+        I2PAppContext ctx = getTunnel() != null ? getTunnel().getContext() : null;
+        if (ctx == null) {return;}
+        String name;
+        switch (reason) {
+            case REJECT_QUEUE_DRAIN: name = "i2ptunnel.serverHandler.rejectQueueDrain"; break;
+            case REJECT_CONNECTION_CAP: name = "i2ptunnel.serverHandler.rejectConnectionCap"; break;
+            default: name = "i2ptunnel.serverHandler.rejectQueueFull"; break;
+        }
+        ctx.statManager().addRateData(name, 1);
     }
 
     /**
@@ -1168,8 +1268,11 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                     int qCap = qDepth + serverExec.getQueue().remainingCapacity();
                     int active = serverExec.getActiveCount();
                     int maxTh = serverExec.getMaximumPoolSize();
-                    if (shouldRejectOnQueue(qDepth, qCap, active, maxTh, avgHandleMs())) {
-                        warnQueueFull(serverExec, qDepth, active, maxTh);
+                    long handleMs = avgHandleMs();
+                    int reason = rejectReason(qDepth, qCap, active, maxTh, handleMs);
+                    if (reason != REJECT_NONE) {
+                        addRejectStat(reason);
+                        warnQueueFull(serverExec, qDepth, active, maxTh, reason, handleMs);
                         rejectConnection(socketToHandle, true);
                         continue;
                     }
