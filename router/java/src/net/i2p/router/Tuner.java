@@ -2564,7 +2564,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                                       bp._factoryDefault !=
                                                       BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max),
                                                       bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES,
-                                                      bp.getPushedPastCycles(bp.getPinnedBound() < 0)));
+                                                      bp.getPushedCycles(bp.getPinnedBound() < 0)));
         }
         return pinnedParamsHeader(shown, pinned) + buf;
     }
@@ -2597,8 +2597,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param noSignal true when the parameter's stat has never produced a number
      * @param defaultOutsideRange true when the factory default falls outside the band
      * @param signalUnmoved true when its own moves never moved the signal it reads
-     * @param pushedCycles how many cycles a branch asked for a value past this bound,
-     *                     0 when the parameter is content where it sits
+     * @param pushedCycles how many cycles asked to move away from this bound and were
+     *                     held there, 0 when the parameter is content where it sits
      * @return the entry, with no line break in it
      * @since 0.9.72+
      */
@@ -5614,12 +5614,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (autoRevertToDefault())
                 return;
             _reverted = false;
-            int target = computeTarget(observed);
+            int asked = computeTarget(observed);
             // Health-based dampening: reduce step size when degraded
             if (_health != null && _health.getScore() < 0.6)
-                target = dampenTarget(target);
-            target = clampTarget(target);
-            applyTarget(target);
+                asked = dampenTarget(asked);
+            int before = getRuntimeValue();
+            boolean applied = applyTarget(clampTarget(asked));
+            noteHeldAsk(asked, before, applied);
         }
 
         /**
@@ -6008,16 +6009,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // unclamped current or dampening pushes target outside range
             int unclamped = target;
             target = Math.max(_min, Math.min(_max, target));
-            // A request that lands outside the band is a branch asking for more than
-            // the range allows. Counted per direction so the pinned-parameter row can
-            // tell a band that is genuinely binding from a branch driving past it
-            // every cycle - the shape several UDP and build parameters showed while a
-            // congestion predicate that was true on every pass held them at a bound.
-            if (unclamped < _min) {
-                _pushedBelow++;
-            } else if (unclamped > _max) {
-                _pushedAbove++;
-            }
             // Only warn on a clamp that actually moved the value. The target often
             // lands inside [min, max] but within a step of the current value, where
             // computeTarget returns current unchanged; warning there reported a
@@ -6052,29 +6043,76 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return clampPairs(target);
         }
 
-        /** <p>Cycles on which a branch asked for a value below this parameter's band.</p> */
+        /** <p>Cycles on which this parameter asked for a lower value and was held.</p> */
         private int _pushedBelow;
 
-        /** <p>Cycles on which a branch asked for a value above this parameter's band.</p> */
+        /** <p>Cycles on which this parameter asked for a higher value and was held.</p> */
         private int _pushedAbove;
 
         /**
-         * <p>How many cycles a branch has been asking for a value past the bound this
-         * parameter sits on.
+         * <p>Records a cycle in which the rule asked for a different value and the
+         * parameter ended the cycle where it started.
+         * <p>This is the intent signal the pinned-parameter row reports, and it has
+         * to be read at the end of the cycle rather than at the range clamp. Counting
+         * a target that landed outside {@code [min, max]} measured almost nothing:
+         * most rules clamp their own arithmetic with {@code Math.max(min, ...)} before
+         * returning, so the band never saw a request past it, and the two brakes that
+         * actually held the values here - a paired parameter and the dead band - sit
+         * after that clamp entirely. Measured over 20 min, one parameter reported the
+         * band clamp once while the same rule was held by its pair 172 times and by
+         * the dead band on other passes.
+         * <p>A rule that parks its own target on the current value stays invisible
+         * here, which is correct: asking for the value you already have is not
+         * pressure against a bound.
+         *
+         * @param asked   the target the rule asked for, after dampening, before clamping
+         * @param current the runtime value at the start of the cycle
+         * @param applied true when the cycle moved the value
+         */
+        private void noteHeldAsk(int asked, int current, boolean applied) {
+            int dir = heldAskDirection(asked, current, applied);
+            if (dir < 0) {
+                _pushedBelow++;
+            } else if (dir > 0) {
+                _pushedAbove++;
+            }
+        }
+
+        /**
+         * <p>Pure decision: did this cycle want the value to move, and did it fail to?
+         *
+         * @param asked   the target the rule asked for
+         * @param current the runtime value the cycle started from
+         * @param applied true when the cycle moved the value
+         * @return -1 when a lower value was asked for and held, 1 when a higher one
+         *         was, 0 when the cycle asked for what it already had or got it
+         * @since 0.9.72+
+         */
+        static int heldAskDirection(int asked, int current, boolean applied) {
+            if (applied || asked == current) {
+                return 0;
+            }
+            return asked < current ? -1 : 1;
+        }
+
+        /**
+         * <p>How many cycles this parameter has asked to move away from the bound it
+         * sits on and been held there.
          * <p>A parameter pinned at a bound is either sitting on a band that genuinely
          * binds or being driven there every cycle by a condition that never turns off,
          * and the two need different fixes - widen the band, or correct the condition.
          * The count is the difference between the two: content at the bound is 0,
          * driven past it every cycle is the cycle count. Measured live, four parameters
-         * sat at a bound reporting {@code signal unmoved} while a predicate that was
-         * true on every pass asked past their band 64 times in an hour.
+         * sat at a bound reporting {@code signal unmoved} while their rules asked to
+         * move on nearly every pass and were held by a paired parameter or the dead
+         * band.
          *
          * @param atMinimum true to count the cycles that asked below the floor, false
          *                  for those that asked above the ceiling
-         * @return how many cycles asked past that bound
+         * @return how many cycles asked to move that way and were held
          * @since 0.9.72+
          */
-        int getPushedPastCycles(boolean atMinimum) {
+        int getPushedCycles(boolean atMinimum) {
             return atMinimum ? _pushedBelow : _pushedAbove;
         }
 
@@ -6151,8 +6189,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * <p>Apply the target value, accelerating rollback when diverged from default.
          *
          * @param target the value to move the param to, already clamped to its range
+         * @return true when a value was applied, false when a brake - the dead band or
+         *         the reversal gate - held the parameter where it already was
          */
-        private void applyTarget(int target) {
+        private boolean applyTarget(int target) {
             // Fast rollback: when current has diverged from _defaultValue and the stat
             // has moved against the divergence, snap back faster (2x step)
             int current = getRuntimeValue();
@@ -6165,7 +6205,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _reversalCycles = 0;
                 _reportDir = 0;
                 _lastReported = NO_PREVIOUS_MOVE;
-                return;
+                return false;
             }
             boolean divergedUp = current > _defaultValue;
             boolean divergedDown = current < _defaultValue;
@@ -6178,7 +6218,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     _log.debug("Held " + _name + " at " + current +
                                " -> Asked for " + target + " inside the deadband");
                 }
-                return;
+                return false;
             }
             boolean statMovedAgainst = (divergedUp && target < current) ||
                                        (divergedDown && target > current);
@@ -6206,7 +6246,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                " again, pass " + (_reversalCycles + 1) + " of " + needed +
                                (undoes ? "\n* Retraces the last move" : ""));
                 }
-                return;
+                return false;
             }
             // Remember what this move walked away from, so the next pass can tell a
             // move that walks it back from one that goes somewhere new.
@@ -6255,6 +6295,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _lastAppliedTarget = 0;
                 _noEffectReported = false;
             }
+            return true;
         }
 
         /**
