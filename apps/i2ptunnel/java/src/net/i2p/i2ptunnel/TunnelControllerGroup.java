@@ -3043,7 +3043,8 @@ public class TunnelControllerGroup implements ClientApp {
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.queueDepth", "Server handler tasks waiting", "I2PTunnel", RATES);
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.active", "Server handler active threads", "I2PTunnel", RATES);
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.threads", "Server handler thread count", "I2PTunnel", RATES);
-            ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.blockingHandleTime", "Handler socket connect time (ms)", "I2PTunnel", RATES);
+            ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.blockingHandleTime",
+                        "Milliseconds a handler thread serves one connection (ms)", "I2PTunnel", RATES);
             ctx.statManager().createRequiredRateStat("i2ptunnel.serverHandler.socketConnectTime", "Socket connect time (ms)", "I2PTunnel", RATES);
             // The three ways the admission gate refuses a connection, counted apart.
             // The row that reports them is rate-limited to one per 30s per tunnel, so
