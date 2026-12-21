@@ -10146,6 +10146,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int CEILING_HOLD = 0;
 
     /**
+     * <p>Whether a loss reading counts as a climb signal for a ceiling sitting at
+     * {@code currentMsgs}.
+     * <p>Two ways to earn a climb. Well under the lossy threshold is the one the
+     * dead-band was built for. Below the factory default the dead-band does not
+     * apply: the target is the value the router ships with, so climbing to it cannot
+     * overshoot anything the Tuner chose, and a signal that is merely not-shrinking
+     * is enough evidence to stop holding the parameter at half that value. Measured
+     * on a live router the byte-weighted loss sat at 16.1 % - between the 10 % climb
+     * threshold and the 20 % shrink threshold - and the ceiling stayed at its 512
+     * message recovery floor for as long as it took someone to look.
+     *
+     * @param lossRate retransmission share 0.0-1.0, or NaN
+     * @param currentMsgs the ceiling as it stands, messages
+     * @param defaultMsgs the factory default for the same parameter, messages
+     * @return true when this window counts in the climb direction
+     * @since 0.9.72+
+     */
+    static boolean isClimbSignal(double lossRate, int currentMsgs, int defaultMsgs) {
+        if (Double.isNaN(lossRate)) {return false;}
+        return lossRate <= STREAM_LOSSY_RATE * CEILING_CLIMB_FRACTION ||
+               currentMsgs < defaultMsgs;
+    }
+
+    /**
      * <p>Which way the ceiling wants to move, with a dead-band between the two
      * directions. Pure, so the band and the confirm count can be pinned without a
      * router.
@@ -10169,12 +10193,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.71+
      */
     static int ceilingDirection(double lossRate, int riseShrink, int riseClimb) {
+        // No position given: read it as "at the default", which is where the
+        // dead-band applies in full.
+        return ceilingDirection(lossRate, riseShrink, riseClimb, 0, 0);
+    }
+
+    /**
+     * <p>The same decision with the ceiling's position in it, so the dead-band can
+     * be one-sided.
+     * <p>Below {@code defaultMsgs} the climb half of the band is switched off - see
+     * {@link #isClimbSignal(double, int, int)}. Above it, both halves hold and the
+     * band is exactly what it was: the Tuner raised the ceiling on its own, and
+     * taking it back down needs the same evidence that put it up.
+     *
+     * @param lossRate event-count retransmission rate 0.0-1.0, or NaN
+     * @param riseShrink consecutive windows already held in the shrink direction
+     * @param riseClimb consecutive windows already held in the climb direction
+     * @param currentMsgs the ceiling as it stands, messages
+     * @param defaultMsgs the factory default for the same parameter, messages
+     * @return the direction to move, or {@link #CEILING_HOLD}
+     * @since 0.9.72+
+     */
+    static int ceilingDirection(double lossRate, int riseShrink, int riseClimb,
+                                int currentMsgs, int defaultMsgs) {
         if (Double.isNaN(lossRate)) return CEILING_HOLD;
-        double climbAt = STREAM_LOSSY_RATE * CEILING_CLIMB_FRACTION;
         if (lossRate >= STREAM_LOSSY_RATE) {
             return riseShrink + 1 >= CEILING_CONFIRM_WINDOWS ? CEILING_SHRINK : CEILING_HOLD;
         }
-        if (lossRate <= climbAt) {
+        if (isClimbSignal(lossRate, currentMsgs, defaultMsgs)) {
             return riseClimb + 1 >= CEILING_CONFIRM_WINDOWS ? CEILING_CLIMB : CEILING_HOLD;
         }
         return CEILING_HOLD;
@@ -10378,17 +10424,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // return. Gating the count on the return deadlocks at zero:
             // ceilingDirection returns HOLD until the count is reached, so the
             // count never reaches it and the ceiling freezes permanently.
-            double climbAt = STREAM_LOSSY_RATE * CEILING_CLIMB_FRACTION;
+            // The climb half of the band is one-sided - see isClimbSignal() - and
+            // the same predicate decides both halves, so the counting and the
+            // direction cannot drift apart.
             if (Double.isNaN(lossRate)) {
                 _riseShrink = 0; _riseClimb = 0;
             } else if (lossRate >= STREAM_LOSSY_RATE) {
                 _riseShrink++; _riseClimb = 0;
-            } else if (lossRate <= climbAt) {
+            } else if (isClimbSignal(lossRate, current, _defaultValue)) {
                 _riseClimb++; _riseShrink = 0;
             }
             // dead-band: leave both unchanged — a brief dip during an episode
             // should not reset the confirm count
-            int want = ceilingDirection(lossRate, _riseShrink, _riseClimb);
+            int want = ceilingDirection(lossRate, _riseShrink, _riseClimb,
+                                        current, _defaultValue);
             if (want == CEILING_HOLD) {
                 return current;
             }

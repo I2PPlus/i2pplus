@@ -1,6 +1,7 @@
 package net.i2p.router;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -17,9 +18,18 @@ import org.junit.Test;
  * <p>The dead-band is what lets it rest: shrink at the full lossy threshold,
  * climb at half of it, hold in between.
  *
+ * <p>The band is one-sided below the factory default. A ceiling parked under the
+ * value the router ships with has nothing to overshoot, so a signal that is merely
+ * not-shrinking is enough to climb back to the default - which is what a measured
+ * 16.1 % loss reading was supposed to do and did not: the ceiling sat at its 512
+ * message recovery floor for as long as anyone watched it.
+ *
  * @since 0.9.71+
  */
 public class TunerCeilingDirectionTest {
+
+    /** <p>Runs the direction cases; it holds no state. */
+    public TunerCeilingDirectionTest() {}
 
     private static final double LOSSY = 0.20;
 
@@ -49,6 +59,49 @@ public class TunerCeilingDirectionTest {
         assertEquals(Tuner.CEILING_HOLD, Tuner.ceilingDirection(0.15, 1, 1));
         assertEquals(Tuner.CEILING_HOLD, Tuner.ceilingDirection(0.11, 5, 5));
         assertEquals(Tuner.CEILING_HOLD, Tuner.ceilingDirection(0.1999, 3, 3));
+    }
+
+    /**
+     * <p>The band is one-sided below the factory default. A ceiling parked under the
+     * shipped value has nothing to overshoot by reaching the default, so a signal
+     * that is merely not-shrinking is enough to climb back to it. The first line is
+     * the measured case - 16.1 % byte-weighted loss, a 512 message ceiling against a
+     * 1024 default - which held for as long as it was watched and now climbs once
+     * confirmed.
+     */
+    @Test
+    public void belowTheDefaultTheDeadBandDoesNotApply() {
+        assertEquals(Tuner.CEILING_CLIMB,
+                     Tuner.ceilingDirection(0.161, 0, 1, 512, 1024));
+        // one window in the zone is still not a direction
+        assertEquals(Tuner.CEILING_HOLD,
+                     Tuner.ceilingDirection(0.161, 0, 0, 512, 1024));
+        // at or above the default the band is intact, however long the climb count
+        assertEquals(Tuner.CEILING_HOLD,
+                     Tuner.ceilingDirection(0.161, 0, 5, 1024, 1024));
+        assertEquals(Tuner.CEILING_HOLD,
+                     Tuner.ceilingDirection(0.161, 0, 5, 2048, 1024));
+        // the shrink threshold outranks the position: under the default and over
+        // the lossy rate still shrinks
+        assertEquals(Tuner.CEILING_SHRINK,
+                     Tuner.ceilingDirection(LOSSY, 1, 9, 512, 1024));
+        // no signal is never a climb, whatever the position
+        assertEquals(Tuner.CEILING_HOLD,
+                     Tuner.ceilingDirection(Double.NaN, 0, 9, 512, 1024));
+    }
+
+    /**
+     * <p>The predicate the confirm counting and the direction both read, so the two
+     * cannot disagree about which zone a reading sits in - the shape that let a
+     * ceiling freeze while its own decision log claimed otherwise.
+     */
+    @Test
+    public void theClimbPredicateIsTheOneBothHalvesRead() {
+        assertTrue(Tuner.isClimbSignal(0.161, 512, 1024));
+        assertTrue(Tuner.isClimbSignal(0.05, 4096, 1024));
+        assertFalse(Tuner.isClimbSignal(0.161, 1024, 1024));
+        assertFalse(Tuner.isClimbSignal(0.199, 8192, 1024));
+        assertFalse(Tuner.isClimbSignal(Double.NaN, 512, 1024));
     }
 
     /**
