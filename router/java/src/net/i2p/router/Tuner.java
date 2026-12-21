@@ -9919,8 +9919,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static int computeStreamingMaxWindowTarget(int current, int min, int max, int step, int defaultValue,
                                                double failLifetime, double lossRate, double memPct) {
-        boolean congested = !Double.isNaN(failLifetime) && failLifetime > 8000;
+        boolean congested = isCongestionSignal(failLifetime);
         boolean dropping = isStreamLossy(lossRate);
+        boolean memoryTight = isMemoryPressureSignal(memPct);
         double memPressure = !Double.isNaN(memPct) ? memPct : 0.0;
 
         // Recovery floor: never shrink below half the default; below it and
@@ -9932,7 +9933,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Hard negative signals: drops, congestion, or memory > 60% — shrink by a
         // quarter of the distance to the recovery floor, never less than half a
         // step, floored at recovery.
-        if (dropping || congested || memPressure > SHRINK_MEM_PCT)
+        if (dropping || congested || memoryTight)
             return Math.max(recoveryFloor,
                             current - streamingWindowShrink(current, recoveryFloor, step));
 
@@ -10170,6 +10171,66 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Percent of the largest window streams actually ran at which the ceiling
+     * still counts as the thing constraining them.
+     *
+     * <p>A ceiling is a throttle, not a reservation: nothing is allocated at it and
+     * nothing is saved by lowering it until a stream reaches it. Measured on a live
+     * router the ceiling sat at 512 messages while the largest window average in any
+     * one-minute bucket - the window at congestion, the widest window the router
+     * samples - was 76, and the live window averaged 19.8. Lowering that ceiling on a
+     * loss signal moves a number no stream touches, and the Tuner keeps moving it.
+     *
+     * @since 0.9.72+
+     */
+    static final int CEILING_BINDING_PCT = 25;
+
+    /**
+     * <p>Pure decision: is this ceiling close enough to the widest window the router
+     * measured that changing it could change anything?
+     * <p>The ceiling binds when the peak window reaches {@link #CEILING_BINDING_PCT}
+     * percent of it. Below that the streams are nowhere near the throttle, and a
+     * shrink is a decision about a number nothing is reading.
+     * <p>An unmeasured peak binds: no evidence is not evidence to stop shrinking, so
+     * a router that has not closed a stream in this window keeps the shipped
+     * behaviour rather than freezing the ceiling on a NaN.
+     *
+     * @param ceilingMsgs the ceiling as it stands, messages
+     * @param peakWindowMsgs largest window observed over the signal window, messages,
+     *                       or NaN when nothing was sampled
+     * @return true when a change to the ceiling can affect a stream
+     * @since 0.9.72+
+     */
+    static boolean ceilingBinds(int ceilingMsgs, double peakWindowMsgs) {
+        if (Double.isNaN(peakWindowMsgs) || peakWindowMsgs <= 0.0d) {return true;}
+        return peakWindowMsgs * 100.0d >= ceilingMsgs * (double) CEILING_BINDING_PCT;
+    }
+
+    /**
+     * <p>Pure decision: whether a shrink the direction asked for is allowed to reach
+     * the value.
+     * <p>Only the loss-driven shrink is gated. A ceiling pulled down by gateway
+     * congestion or heap pressure is answering a condition of the router itself, and
+     * that reasoning does not depend on a stream having reached the ceiling; a
+     * ceiling pulled down because 16 % of bytes were resent does - at a window of 76
+     * messages the resent bytes were never in flight because of the ceiling.
+     *
+     * @param direction the direction the dead-band returned
+     * @param congested gateway send failures over the congestion gate
+     * @param memory heap use over the shrink threshold
+     * @param ceilingMsgs the ceiling as it stands, messages
+     * @param peakWindowMsgs largest window observed, messages, or NaN
+     * @return true when the shrink may be applied
+     * @since 0.9.72+
+     */
+    static boolean shrinkMayApply(int direction, boolean congested, boolean memory,
+                                  int ceilingMsgs, double peakWindowMsgs) {
+        if (direction != CEILING_SHRINK) {return true;}
+        if (congested || memory) {return true;}
+        return ceilingBinds(ceilingMsgs, peakWindowMsgs);
+    }
+
+    /**
      * <p>Which way the ceiling wants to move, with a dead-band between the two
      * directions. Pure, so the band and the confirm count can be pinned without a
      * router.
@@ -10279,6 +10340,46 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
 
     private static final double SHRINK_MEM_PCT = 60.0;
+
+    /**
+     * <p>Seconds a send has been sitting unacknowledged at which the transport
+     * counts as congested, in ms. A send still in flight after this long is not
+     * waiting on a normal round trip - the measured streaming RTT on this router
+     * runs under 1s, so 8s is several round trips of nothing coming back.
+     *
+     * @since 0.9.72+
+     */
+    static final long STREAM_CONGESTION_FAIL_MS = 8_000;
+
+    /**
+     * <p>Pure decision: does a send-failure lifetime say the transport is congested?
+     * <p>Read from {@code transport.sendMessageFailureLifetime}, the age of the oldest
+     * unacknowledged send. NaN means the stat holds no events, which is never read as
+     * congestion - a router that has not tried to send is not a congested one.
+     *
+     * @param failLifetime oldest unacknowledged send, ms, or NaN
+     * @return true when the transport is congested
+     * @since 0.9.72+
+     */
+    static boolean isCongestionSignal(double failLifetime) {
+        return !Double.isNaN(failLifetime) && failLifetime > STREAM_CONGESTION_FAIL_MS;
+    }
+
+    /**
+     * <p>Pure decision: is the job-queue heap high enough to justify cutting a
+     * window ceiling?
+     * <p>Read from {@code jobQueue.memoryUsedPercent}. NaN is not pressure: reading
+     * an unmeasured heap as 0 % would let a ceiling climb on a headroom signal that
+     * does not exist, which is the failure mode this file has been bitten by
+     * repeatedly.
+     *
+     * @param memPct heap use as a percentage of the maximum, or NaN
+     * @return true when the heap is tight enough to shrink for
+     * @since 0.9.72+
+     */
+    static boolean isMemoryPressureSignal(double memPct) {
+        return !Double.isNaN(memPct) && memPct > SHRINK_MEM_PCT;
+    }
 
     /**
      * <p>Tunes the global max window size ceiling for all streaming connections.
@@ -10441,8 +10542,41 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (want == CEILING_HOLD) {
                 return current;
             }
+            // A loss-driven shrink only earns its cost if a stream is actually at the
+            // ceiling. Measured on a live router the ceiling sat at 512 messages while
+            // the widest window any stream ran was 76, so every shrink in that log was
+            // a decision about a number no stream had reached.
+            if (!shrinkMayApply(want, isCongestionSignal(failLifetime),
+                                isMemoryPressureSignal(memPct), current, peakWindowMsgs())) {
+                return current;
+            }
             return computeStreamingMaxWindowTarget(current, _min, _max, _step, _defaultValue,
                                                    failLifetime, lossRate, memPct);
+        }
+
+        /**
+         * <p>Widest send window any stream ran over the signal window, in messages.
+         * <p>Two stats report a stream's widest window and they answer different
+         * questions: {@code stream.con.windowSizeAtCongestion} is the window at the
+         * moment loss was seen, which is the window the loss signal is about, and
+         * {@code stream.con.lifetimePeakWindowMsgs} is the high water mark a stream
+         * held at any point. Either one reaching the ceiling means the ceiling is the
+         * constraint, so the larger of the two is used and a shrink is only withheld
+         * when both say the streams are nowhere near it.
+         * <p>NaN when neither has events - no stream closed and no stream congested in
+         * this window - which {@link #ceilingBinds(int, double)} reads as binding, so
+         * an unmeasured router keeps the shipped behaviour.
+         *
+         * @return the peak window in messages, or NaN when unmeasured
+         * @since 0.9.72+
+         */
+        private double peakWindowMsgs() {
+            double congested = getAdditionalStat(_context, "stream.con.windowSizeAtCongestion");
+            double peak = getAdditionalStat(_context, "stream.con.lifetimePeakWindowMsgs");
+            if (Double.isNaN(congested)) {
+                return peak;
+            }
+            return Double.isNaN(peak) ? congested : Math.max(congested, peak);
         }
 
         /**
