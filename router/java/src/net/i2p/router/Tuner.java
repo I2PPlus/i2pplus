@@ -17021,7 +17021,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
             double sendWindow = getAdditionalStat(_context, "udp.avgSendWindow");
             double streamLoss = getStreamingLossRate(_context);
-            double failsafeCloses = getAdditionalEventCount(_context, "ntcp.failsafeCloses");
+            double mtuIncrease = getAdditionalEventCount(_context, "udp.mtuIncrease");
             double mtuDecrease = getAdditionalEventCount(_context, "udp.mtuDecrease");
             double sendBps = getAdditionalStat(_context, "bw.sendBps");
             double rttMs = getAdditionalStat(_context, "udp.avgRTO");
@@ -17033,7 +17033,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return sendWindowTarget(getRuntimeValue(), _min, growCeiling, _step, idleFloor,
                                     observed, jobLag, getMemoryPressure(),
                                     retransmits, congCWIN, sendWindow,
-                                    streamLoss, failsafeCloses, mtuDecrease);
+                                    streamLoss, mtuIncrease, mtuDecrease);
         }
     }
 
@@ -17173,15 +17173,45 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Is the peer set's path MTU net shrinking, as opposed to oscillating?
+     * <p>The branch this feeds used to test {@code udp.mtuDecrease > 0} - any MTU
+     * lowering in the last minute - and that was true on nearly every pass: over 52
+     * min here the transport lowered a peer's MTU 362 times and raised it 2,442 times,
+     * so the presence test fired while the peer set was net <em>widening</em>, and the
+     * branch behind it (1 MB per cycle against a 512 KB step) drove
+     * {@code udp.peer.maxSendWindow} from 6.4 MB down to its 32,768-byte floor and
+     * held it there for 14 of the next 20 minutes. A 32 KB per-peer window at the
+     * 743 ms mean RTO is a 44 KB/s per-peer ceiling, which is the difference between
+     * a bulk fetch running and stalling.
+     * <p>Comparing the two counters needs no invented threshold: the transport raises
+     * an MTU it believes has headroom and lowers one that overflowed, so decreases
+     * outnumbering increases is the path closing, and anything else is the ordinary
+     * up-and-down of PMTU discovery.
+     *
+     * @param mtuDecrease 60-second event count of {@code udp.mtuDecrease}, NaN when
+     *                    no lowering was recorded
+     * @param mtuIncrease 60-second event count of {@code udp.mtuIncrease}, NaN when
+     *                    no raising was recorded
+     * @return true when MTU was lowered and was lowered more often than it was raised
+     * @since 0.9.72+
+     */
+    static boolean pathMtuNetShrinking(double mtuDecrease, double mtuIncrease) {
+        return !Double.isNaN(mtuDecrease) && mtuDecrease > 0 &&
+               (Double.isNaN(mtuIncrease) || mtuDecrease > mtuIncrease);
+    }
+
+    /**
      * <p>Pure CWIN growth/shrink decision for the max send window, extracted from
      * {@code MaxSendWindowParam#computeTarget} so the branches are unit-testable
      * without a Tuner context.
-     * <p>Priority: memory-critical shrink, death-spiral growth, failsafe/MTU
-     * shrink, congestion-growth, high-usage growth, stale-ratchet recovery,
-     * clean-path pre-ramp, low-usage shrink. The shrink branch never drives the
-     * window below the anti-ratchet idle floor (the stable default) — the 64KB
-     * floor that previously froze CWIN is only reachable via memory pressure,
-     * and growth always wins under congestion. The stale-ratchet recovery
+     * <p>Priority: memory-critical shrink, death-spiral growth, net-MTU-shrink,
+     * congestion-growth, high-usage growth, stale-ratchet recovery,
+     * clean-path pre-ramp, low-usage shrink. The two hard-shrink branches
+     * (memory pressure and a net-shrinking path MTU) may reach the hard
+     * {@code min}; the low-usage shrink never drives the window below the
+     * anti-ratchet idle floor (the stable default) — the 64KB floor that
+     * previously froze CWIN is only reachable via the hard shrinks, and growth
+     * always wins under congestion. The stale-ratchet recovery
      * climbs any value parked below the idle floor back up, so a leftover low
      * ratchet cannot permanently cap the CWIN, and the clean-path pre-ramp
      * climbs a healthy, non-idle window toward the ceiling so a fast pipe is
@@ -17207,15 +17237,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @param sendWindow      {@code udp.avgSendWindow} for collapse detection
      * @param streamLoss      streaming retransmission rate in [0.0, 1.0], from {@link
      *                        BaseParam#getStreamingLossRate} (NaN = no signal)
-     * @param failsafeCloses  {@code ntcp.failsafeCloses} recent count
-     * @param mtuDecrease     {@code udp.mtuDecrease} recent count
+     * @param mtuIncrease     60-second event count of {@code udp.mtuIncrease}, the
+     *                        times the transport raised a peer's path MTU (NaN = none)
+     * @param mtuDecrease     60-second event count of {@code udp.mtuDecrease}, the
+     *                        times it lowered one (NaN = none)
      * @return the new CWIN target, already clamped to [min, max]
      * @since 0.9.71+
      */
     static int sendWindowTarget(int current, int min, int growCeiling, int step, int idleFloor,
                                 double observed, double jobLag, double memPressure,
                                 double retransmits, double congCWIN, double sendWindow,
-                                double streamLoss, double failsafeCloses, double mtuDecrease) {
+                                double streamLoss, double mtuIncrease, double mtuDecrease) {
             boolean cpuFree = jobLag < 10 || Double.isNaN(jobLag);
             boolean memOk = memPressure < 0.75;
             boolean highUsage = !Double.isNaN(observed) && observed > current * 0.7;
@@ -17223,8 +17255,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean congestionActive = transportCongested(congCWIN);
             boolean cwinCollapsed = peerWindowCollapsed(sendWindow);
             boolean deathSpiral = streamDeathSpiral(streamLoss);
-            boolean failsafeActive = !Double.isNaN(failsafeCloses) && failsafeCloses > 0;
-            boolean mtuShrinking = !Double.isNaN(mtuDecrease) && mtuDecrease > 0;
+            boolean mtuNetShrinking = pathMtuNetShrinking(mtuDecrease, mtuIncrease);
 
             // Memory critical: shrink fast
             if (memPressure > 0.85) { return Math.max(min, current - step * 4); }
@@ -17232,8 +17263,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (deathSpiral && cpuFree && memOk) {
                 return Math.min(growCeiling, current + step * 4);
             }
-            // Failsafe closes or MTU shrinking = extreme congestion — shrink window
-            if (failsafeActive || mtuShrinking) {
+            // The path's MTU is being lowered more often than the transport raises it
+            // = the path is net shrinking, so pull the window back.
+            if (mtuNetShrinking) {
                 return Math.max(min, current - step * 2);
             }
             // CWIN collapse during congestion: grow aggressively to provide headroom

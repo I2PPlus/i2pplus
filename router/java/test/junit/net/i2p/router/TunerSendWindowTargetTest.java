@@ -9,7 +9,7 @@ import org.junit.Test;
  * extracted from {@code MaxSendWindowParam#computeTarget}.
  *
  * <p>Covers priority ordering (memory-critical shrink beats growth; death
- * spiral beats idle shrink; failsafe/MTU shrink donors), the congestion-growth
+ * spiral beats idle shrink; the net-MTU-shrink donors), the congestion-growth
  * branch that replaced the old collapse-shrink death spiral, the
  * stale-ratchet recovery that climbs a parked-below-floor window back up, the
  * clean-path pre-ramp that climbs a healthy, non-idle window toward the
@@ -97,24 +97,63 @@ public class TunerSendWindowTargetTest {
         assertTrue("target " + target + " must not grow past " + BASE, target <= BASE);
     }
 
-    // ----- failsafe / MTU shrink -----
+    // ----- net path-MTU shrink -----
 
+    /**
+     * <p>MTU lowered more often than it was raised = the path is closing, so the
+     * window pulls back by the 2x step.
+     */
     @Test
-    public void failsafeActiveShrinks() {
+    public void mtuNetShrinkShrinks() {
         assertEquals(Math.max(MIN, BASE - STEP * 2),
                      Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                             0.0, 0.0, 0.2,
                                             0.0, 0.0, 0.0,
-                                            0.0, 1.0, 0.0));
+                                            0.0, 3.0, 7.0));
     }
 
+    /**
+     * <p>The measured case. Over 52 min the transport lowered a peer's MTU 362
+     * times and raised it 2,442 times, so the peer set was net widening while the
+     * old {@code mtuDecrease > 0} test called that extreme congestion on nearly
+     * every pass and walked the window to its floor. A pass with that shape must
+     * decide exactly as a pass with no MTU signal at all decides.
+     */
     @Test
-    public void mtuShrinkingShrinks() {
+    public void mtuOscillationDoesNotShrinkTheWindow() {
+        int oscillating = Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
+                                                 0.0, 0.0, 0.2,
+                                                 0.0, 0.0, 0.0,
+                                                 0.0, 47.0, 7.0);
+        int noSignal = Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
+                                              0.0, 0.0, 0.2,
+                                              0.0, 0.0, 0.0,
+                                              0.0, Double.NaN, Double.NaN);
+        assertEquals(noSignal, oscillating);
+    }
+
+    /** <p>Lowerings with no raisings in the window are a one-way path closing.</p> */
+    @Test
+    public void mtuLoweringWithNoRaisingShrinks() {
         assertEquals(Math.max(MIN, BASE - STEP * 2),
                      Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                             0.0, 0.0, 0.2,
                                             0.0, 0.0, 0.0,
-                                            0.0, 0.0, 1.0));
+                                            0.0, Double.NaN, 7.0));
+    }
+
+    /**
+     * <p>The predicate on its own: equal counts are the ordinary up-and-down of
+     * PMTU discovery, and no lowering is not a closing path.
+     */
+    @Test
+    public void onlyANetDecreaseCountsAsShrinking() {
+        assertTrue(Tuner.pathMtuNetShrinking(7.0, 3.0));
+        assertTrue(Tuner.pathMtuNetShrinking(1.0, Double.NaN));
+        assertFalse(Tuner.pathMtuNetShrinking(7.0, 47.0));
+        assertFalse(Tuner.pathMtuNetShrinking(5.0, 5.0));
+        assertFalse(Tuner.pathMtuNetShrinking(0.0, 47.0));
+        assertFalse(Tuner.pathMtuNetShrinking(Double.NaN, 47.0));
     }
 
     // ----- congestion growth -----
