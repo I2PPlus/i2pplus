@@ -6619,8 +6619,16 @@ class Connection {
           }
           while (true) {
               if (_connected.get() && (_receiveStreamId.get() > 0) && (_sendStreamId.get() > 0)) {
-                  if (_log.shouldInfo()) {
-                      _log.info(connectDoneLine(peerName, _context.clock().now() - start, false));
+                  // DEBUG, not INFO: waitForConnect() is only ever called from
+                  // ConnectionManager.connect(), and that call reports the same opened
+                  // connect, to the same destination, with the same elapsed time, at
+                  // INFO. A successful connect was therefore written twice - 253 pairs
+                  // in one 15-minute window - and the second row added no fact the
+                  // first did not carry. The wait entry above and the give-up entry
+                  // below stay at INFO: one names the budget being waited on, the other
+                  // is this waiter's own verdict, which the caller does not report.
+                  if (_log.shouldDebug()) {
+                      _log.debug(connectDoneLine(peerName, _context.clock().now() - start, false));
                   }
                   return;
               }
