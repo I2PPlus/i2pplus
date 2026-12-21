@@ -259,6 +259,13 @@ class Packet {
     public static final int SEND_DELAY_CHOKE = 61000;
 
     /**
+     * <p>Smallest possible streaming packet - the fixed header, with no NACKs, no
+     * options and no payload. A receive shorter than this cannot carry the fields
+     * {@code readPacket()} reads, so it is a malformed packet, not a small one.
+     */
+    static final int MIN_HEADER_BYTES = 22;
+
+    /**
      * <p>Does no initialization.
      * See {@link #readPacket} for inbound packets, and the setters for outbound packets.
      *
@@ -790,9 +797,11 @@ class Packet {
      */
     public void readPacket(byte[] buffer, int offset, int length) throws IllegalArgumentException {
         if (buffer.length - offset < length)
-            throw new IllegalArgumentException("len=" + buffer.length + " off=" + offset + " length=" + length);
-        if (length < 22) // min header size
-            throw new IllegalArgumentException("Too small: len=" + buffer.length);
+            throw new IllegalArgumentException("Buffer too short * Buffer: " + buffer.length +
+                                               "B * Offset: " + offset + " * Packet: " + length + "B");
+        if (length < MIN_HEADER_BYTES)
+            throw new IllegalArgumentException("Too small for its header * Size: " + length +
+                                               "B * Minimum: " + MIN_HEADER_BYTES + "B");
         // Remember where the packet came from, so verifySignature() can hash these
         // same bytes instead of rebuilding the packet in a scratch buffer.
         _signedBuffer = buffer;
@@ -809,8 +818,10 @@ class Packet {
         cur += 4;
         int numNacks = buffer[cur] & 0xff;
         cur++;
-        if (length < 22 + numNacks*4)
-            throw new IllegalArgumentException("Too small with " + numNacks + " NACKS: " + length);
+        if (length < MIN_HEADER_BYTES + numNacks * 4)
+            throw new IllegalArgumentException("Too small for " + numNacks + " NACKs * Size: " +
+                                               length + "B * Minimum: " +
+                                               (MIN_HEADER_BYTES + numNacks * 4) + "B");
         if (numNacks > 0) {
             long[] nacks = new long[numNacks];
             for (int i = 0; i < numNacks; i++) {
@@ -827,9 +838,11 @@ class Packet {
         int optionSize = (int)DataHelper.fromLong(buffer, cur, 2);
         cur += 2;
 
-        if (length < 22 + numNacks*4 + optionSize) {
-            throw new IllegalArgumentException("Too small with " + numNacks + " NACKS and " +
-                                               optionSize + " options: " + length);
+        if (length < MIN_HEADER_BYTES + numNacks * 4 + optionSize) {
+            int minimum = MIN_HEADER_BYTES + numNacks * 4 + optionSize;
+            throw new IllegalArgumentException("Too small for " + numNacks + " NACKs and " +
+                                               optionSize + "B of options * Size: " + length +
+                                               "B * Minimum: " + minimum + "B");
         }
 
         int payloadBegin = cur + optionSize;
