@@ -639,17 +639,40 @@ class Connection {
 
     /**
      * <p>Congestion window, in messages, at or below which a connection counts as
-     * pinned at the floor rather than merely slow.
+     * pinned at the floor rather than merely slow, when there is no peak to
+     * compare against.
      * <p>The graduated loss cut floors the window at 4 messages so repeated RTO
      * events cannot collapse it below a usable minimum, so a window that stays
      * under this ceiling is a connection that keeps losing and never recovers -
      * the case path rotation was written for, and the one neither verdict can
      * see: bytes are still being acknowledged, just slowly, and a stream that
      * small is never below the goodput floor.
+     * <p>On its own this ceiling cannot see the failure mode it is named for.
+     * Measured on a live router 2026-12-21, a bulk stream held a window of 25-45
+     * messages for minutes while its own peak was 937 and the Tuner allowed
+     * 5,632 - a window that had lost 98 % of what it was achieving and never
+     * recovered, and {@code stream.con.windowPinned} recorded nothing. The
+     * relative ceiling below is what makes that visible; this one stays as the
+     * fallback for a connection that has never had a bigger window to lose.
      *
      * @since 0.9.72+
      */
     static final int PINNED_WINDOW_CEILING_MSGS = 8;
+
+    /**
+     * <p>Percent of this connection's own peak window below which it counts as
+     * pinned, once it has had a peak to lose.
+     * <p>Half. The graduated loss cut already removes that much of a window in a
+     * few strikes, so a window that has lost half of what this connection was
+     * holding, and has not recovered it for {@link #PINNED_WINDOW_MS}, is a
+     * connection stuck in the loss-cut tiers rather than one in slow start.
+     * Relative to the connection's own peak, not to the Tuner's ceiling: at the
+     * measured ceiling of 5,632 messages, 25 % is 1,408, and a stream with 1,000
+     * messages in flight is not pinned at anything.
+     *
+     * @since 0.9.72+
+     */
+    static final int PINNED_WINDOW_PEAK_PCT = 50;
 
     /**
      * <p>How long the window must stay at or below {@link #PINNED_WINDOW_CEILING_MSGS}
@@ -724,6 +747,17 @@ class Connection {
      * @since 0.9.72+
      */
     private volatile long _windowPinnedSince;
+
+    /**
+     * <p>Largest congestion window, in messages, this connection has held at a
+     * pin sample. The reference the relative pin ceiling is taken from: a window
+     * is pinned when it has fallen away from what this connection was itself
+     * achieving, not from a router-wide number it was never expected to reach.
+     * Volatile: written on the ACK path, read by the floor-check timer.
+     *
+     * @since 0.9.72+
+     */
+    private volatile int _windowPeakMsgs;
 
     /**
      * <p>Whether the current pin has been reported, so a connection pinned for an
@@ -3086,7 +3120,11 @@ class Connection {
      */
     private void noteWindowPin(long now) {
         int window = _options.getWindowSize();
-        long since = noteWindowPinned(now, _windowPinnedSince, window, PINNED_WINDOW_CEILING_MSGS);
+        int peak = noteWindowPeak(_windowPeakMsgs, window);
+        _windowPeakMsgs = peak;
+        int ceiling = windowPinCeiling(peak, PINNED_WINDOW_CEILING_MSGS,
+                                       PINNED_WINDOW_PEAK_PCT);
+        long since = noteWindowPinned(now, _windowPinnedSince, window, ceiling);
         if (since == 0) {
             _windowPinnedSince = 0;
             _windowPinnedReported = false;
@@ -3099,9 +3137,46 @@ class Connection {
         long age = now - since;
         _context.statManager().addRateData("stream.con.windowPinned", age);
         if (_log.shouldWarn()) {
-            _log.warn(shortLabel() + " -> Congestion window pinned at the floor * Window: " +
-                      window + " messages * Age: " + DataHelper.formatDuration(age));
+            _log.warn(shortLabel() + " -> Congestion window pinned at the floor" +
+                      "\n* Window: " + window + " messages * Peak: " + peak +
+                      " messages * Ceiling: " + ceiling + " messages" +
+                      " * Age: " + DataHelper.formatDuration(age));
         }
+    }
+
+    /**
+     * <p>Pure decision: the largest congestion window seen so far, with this
+     * sample included.
+     *
+     * @param peakMsgs the peak as it stands, 0 before the first sample
+     * @param windowSize window at this sample, in messages
+     * @return the peak to carry forward, in messages
+     * @since 0.9.72+
+     */
+    static int noteWindowPeak(int peakMsgs, int windowSize) {
+        return windowSize > peakMsgs ? windowSize : peakMsgs;
+    }
+
+    /**
+     * <p>Pure decision: the window size at or below which this connection counts as
+     * pinned at the floor.
+     * <p>Half of the connection's own peak window, and never below the absolute
+     * fallback ceiling, so a connection that has had a bigger window and lost it is
+     * caught at the point it lost it, while one that never grew is still only
+     * caught at the floor the loss cut enforces. The peak is the connection's own
+     * achievement rather than the Tuner's ceiling on purpose: at the measured
+     * ceiling of 5,632 messages, a quarter of it is 1,408, and a stream holding
+     * 1,000 messages in flight is pinned at nothing.
+     *
+     * @param peakMsgs largest window this connection has held, 0 when unmeasured
+     * @param absoluteCeilingMsgs fallback ceiling, in messages
+     * @param peakPct percent of the peak that still counts as pinned, 1-100
+     * @return the ceiling in messages, at least absoluteCeilingMsgs
+     * @since 0.9.72+
+     */
+    static int windowPinCeiling(int peakMsgs, int absoluteCeilingMsgs, int peakPct) {
+        if (peakMsgs <= 0) {return absoluteCeilingMsgs;}
+        return Math.max(absoluteCeilingMsgs, peakMsgs * peakPct / 100);
     }
 
     /**
