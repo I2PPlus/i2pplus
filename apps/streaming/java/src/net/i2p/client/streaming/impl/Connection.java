@@ -3835,6 +3835,50 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: does this retransmit cut the send window only because the
+     * last cut has already been acknowledged?
+     * <p>A retransmit that proves nothing new should not cut twice. The guard is an
+     * ACK since the last cut plus a sequence number past the highest unacked at that
+     * cut, which is what "once per window" means in the caller.
+     *
+     * @param ackSinceCongestion an ACK has arrived since the last window cut
+     * @param seqNum sequence number of the packet being resent
+     * @param lastHighestUnacked highest unacked sequence number at the last cut
+     * @return true when this retransmit is entitled to cut the window
+     * @since 0.9.72+
+     */
+    static boolean cutsWindowOncePerWindow(boolean ackSinceCongestion, long seqNum,
+                                           long lastHighestUnacked) {
+        return ackSinceCongestion && seqNum > lastHighestUnacked;
+    }
+
+    /**
+     * <p>Pure decision: is this retransmit about to cut the send window, so that the
+     * window it cuts from is worth recording?
+     * <p>{@code stream.con.windowSizeAtCongestion} is the Tuner's answer to "is any
+     * stream anywhere near the ceiling you are about to lower", and a retransmit is
+     * the only moment that is known. Both cut paths in
+     * {@code ResendPacketEvent.retransmit()} should have written it and only one did,
+     * so a congestion episode that arrived as a choke - the peer asked for a delay and
+     * the window went to 1 - left no sample at all. Measured live the stat carried 7
+     * events in a minute, and a minute with none reads NaN, which the gate falls back
+     * on as "no evidence".
+     * <p>The choke path is unconditional: it cuts the window every time it runs, so
+     * there is no once-per-window guard for it to respect.
+     *
+     * @param choked the peer has us choked and the window is going to 1
+     * @param ackSinceCongestion an ACK has arrived since the last window cut
+     * @param seqNum sequence number of the packet being resent
+     * @param lastHighestUnacked highest unacked sequence number at the last cut
+     * @return true when the window in force right now is about to be cut
+     * @since 0.9.72+
+     */
+    static boolean recordsWindowCut(boolean choked, boolean ackSinceCongestion, long seqNum,
+                                    long lastHighestUnacked) {
+        return choked || cutsWindowOncePerWindow(ackSinceCongestion, seqNum, lastHighestUnacked);
+    }
+
+    /**
      * <p>The bandwidth-derived slow-start threshold anchor: the packets the pipe
      * can hold, estimated as measured bandwidth times the effective RTT times
      * the growth factor, floored at the given minimum.
@@ -8665,14 +8709,25 @@ synchronized boolean checkRetransmitStall() {
             final int ceiling = getWindowCeiling();
             synchronized(_outboundPacketsLock) {
                 int newWindowSize = _options.getWindowSize();
+                // The window in force, recorded before either branch cuts it. Both
+                // branches cut - the choke path takes it to 1, the dup path halves it
+                // into ssthresh - and only the second one wrote the stat, so the
+                // Tuner's binding gate never saw a congestion episode that arrived as
+                // a choke. See recordsWindowCut().
+                if (recordsWindowCut(_isChoked, _ackSinceCongestion.get(),
+                                     _packet.getSequenceNum(), _lastCongestionHighestUnacked)) {
+                    _context.statManager().addRateData("stream.con.windowSizeAtCongestion",
+                                                       newWindowSize, _packet.getLifetime());
+                }
                 if (_isChoked) {
                     congestionOccurred();
                     _options.setWindowSize(1);
                     _caWindowAccumulator = ConnectionPacketHandler.caCreditAfterCut(_caWindowAccumulator);
-                } else if (_ackSinceCongestion.get() && _packet.getSequenceNum() > _lastCongestionHighestUnacked) {
+                } else if (cutsWindowOncePerWindow(_ackSinceCongestion.get(),
+                                                   _packet.getSequenceNum(),
+                                                   _lastCongestionHighestUnacked)) {
                     // only shrink the window once per window
                     congestionOccurred();
-                    _context.statManager().addRateData("stream.con.windowSizeAtCongestion", newWindowSize, _packet.getLifetime());
                     /*
                      * RTO doubling enabled - TCP-style backoff for better congestion control.
                      * Tunnel failover still provides redundancy, but we now also use RTO
