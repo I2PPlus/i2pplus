@@ -1250,6 +1250,17 @@ public class TunnelPool {
     static final String STAT_LEASESET_ZOMBIE_LEASE = "tunnel.poolLeaseSetZombieLease";
 
     /**
+     * <p>Stat name for the state of an advertised LeaseSet on every dead-lease check;
+     * the value written is how many of the advertised leases can deliver right now.
+     * The zombie counter above only fires when at least one lease is dead, so its
+     * average is taken over the bad checks and a pool advertising nothing usable read
+     * healthy in between them.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LEASESET_LIVE_LEASES = "tunnel.poolLeaseSetLiveLeases";
+
+    /**
      * <p>Stat name for a lease withheld from a new LeaseSet for want of a transport
      * session to its local hop.
      */
@@ -1366,6 +1377,9 @@ public class TunnelPool {
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_ZOMBIE_LEASE,
                                      "Advertised leases with no session to their local hop",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LEASESET_LIVE_LEASES,
+                                     "Advertised leases that can deliver right now (count)",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_LEASESET_NO_SESSION,
                                      "Leases withheld from a LeaseSet, no session to the local hop",
@@ -3187,11 +3201,18 @@ public class TunnelPool {
             return;
         }
         LeaseSet published = _cachedLeaseSet;
-        if (published == null || now < _nextDeadLeaseRepublish) {
+        if (published == null) {
             return;
         }
         int dead = advertisedDeadLeases(published, now);
-        if (dead == 0) {
+        int live = advertisedLiveLeases(published, now);
+        // Reported on every check, not only on the ones that found a fault. What a
+        // visitor to a hosted site meets is the advertised set, and the only number
+        // ever published about it was the zombie count below - which stays silent
+        // while every advertised lease is dead, so its average was taken over the
+        // good checks and read 1.0 on a pool advertising nothing usable.
+        _context.statManager().addRateData(STAT_LEASESET_LIVE_LEASES, live);
+        if (dead == 0 || now < _nextDeadLeaseRepublish) {
             return;
         }
         _nextDeadLeaseRepublish = now + DEAD_LEASE_REPUBLISH_GAP_MS;
@@ -3204,7 +3225,6 @@ public class TunnelPool {
         // until a replacement build lands. On a measured router 26 rows over 22
         // minutes across 6 pools read as 26 corrections; the pools were short of
         // tunnels, not short of publishing.
-        int live = advertisedLiveLeases(published, now);
         if (_log.shouldInfo()) {
             if (republishHasReplacement(live)) {
                 _log.info(toString() + " -> Republishing the LeaseSet, a lease has no session" +

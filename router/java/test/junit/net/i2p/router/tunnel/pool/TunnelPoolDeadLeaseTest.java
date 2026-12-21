@@ -617,4 +617,33 @@ public class TunnelPoolDeadLeaseTest {
         assertEquals(0, pool.countUndeliverableLeases(null, now));
         assertEquals(0, pool.countUndeliverableLeases(new LeaseSet(), now));
     }
+
+    /**
+     * <p>The count published on every dead-lease check is the live half of the dead
+     * count, so the two must split the advertised set exactly. A pool advertising four
+     * leases with two deliverable reads 2, not 2 out of an unknown total, and the
+     * zombie counter beside it reads 2 - the two numbers only say something about a
+     * hosted site if they agree about which leases they looked at.
+     *
+     * @throws Exception if the published LeaseSet cannot be installed
+     */
+    @Test
+    public void liveAndDeadSplitTheAdvertisedSet() throws Exception {
+        TunnelPool pool = pool(4);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig one = good(tunnel(pool, 1000, 1));
+        PooledTunnelCreatorConfig two = good(tunnel(pool, 1001, 2));
+        PooledTunnelCreatorConfig gone = sessionGoneSince(good(tunnel(pool, 1002, 3)),
+                                                          now - 3 * MINUTE);
+        pool.addTunnel(one);
+        pool.addTunnel(two);
+        pool.addTunnel(gone);
+        LeaseSet published = leaseSetOf(Arrays.asList((TunnelInfo) one, two, gone));
+        assertEquals(3, published.getLeaseCount());
+        int live = pool.advertisedLiveLeases(published, now);
+        int dead = pool.advertisedDeadLeases(published, now);
+        assertEquals(2, live);
+        assertEquals(1, dead);
+        assertEquals(published.getLeaseCount(), live + dead);
+    }
 }
