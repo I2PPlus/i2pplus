@@ -2698,7 +2698,50 @@ class ConnectionManager {
         }
 
         _context.statManager().addRateData("stream.connectionReceived", 1);
+        // One row per destination per window. This router accepted 1,479 inbound
+        // streams a minute and could not say who sent them: the stat above is one
+        // global counter, and the only per-destination rows are for the streams it
+        // refused. The throttle key is the peer, so the row names the destination
+        // that kept opening streams, and the throttle's own tally says how many
+        // repeats the row stands in for.
+        if (_log.shouldInfo()) {
+            Destination from = con.getRemotePeer();
+            if (from != null) {
+                String peer = from.calculateHash().toShortBase32();
+                _log.infoThrottled(acceptThrottleKey(peer), acceptLine(peer, con.getLocalPort()));
+            }
+        }
         return con;
+    }
+
+    /**
+     * <p>Pure formatting: the row for an inbound stream that was accepted.
+     * <p>The peer is bracketed as an 8-character base32 hash, the form the console
+     * linkifier parses for a destination. Our own side is named by the port the
+     * stream opened on, not by our hash - a log line carrying this router's own
+     * hash is an anonymity leak, and the port is the actionable half anyway: it
+     * says which service the peer is opening streams at.
+     *
+     * @param peer the peer's 8-character base32 hash, without brackets
+     * @param port the local port the stream was accepted on
+     * @return the log entry, never null
+     * @since 0.9.72+
+     */
+    static String acceptLine(String peer, int port) {
+        return "Accepted an inbound stream from [" + peer + "] -> Port: " + port;
+    }
+
+    /**
+     * <p>Pure formatting: the throttle key for the accept row, one per destination,
+     * so a peer that opens 40 streams a minute writes one row and the tally shows
+     * the rate.
+     *
+     * @param peer the peer's 8-character base32 hash
+     * @return the throttle key, never null
+     * @since 0.9.72+
+     */
+    static String acceptThrottleKey(String peer) {
+        return "streaming-accept-" + peer;
     }
 
     /**
