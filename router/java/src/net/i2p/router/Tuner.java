@@ -18132,17 +18132,22 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * {@code MaxSendWindowParam#computeTarget} so the branches are unit-testable
      * without a Tuner context.
      * <p>Priority: memory-critical shrink, death-spiral growth, net-MTU-shrink,
-     * congestion-growth, high-usage growth, stale-ratchet recovery,
+     * collapse-growth, high-usage growth, stale-ratchet recovery,
      * clean-path pre-ramp, low-usage shrink. The two hard-shrink branches
      * (memory pressure and a net-shrinking path MTU) may reach the hard
      * {@code min}; the low-usage shrink never drives the window below the
      * anti-ratchet idle floor (the stable default) — the 64KB floor that
      * previously froze CWIN is only reachable via the hard shrinks, and growth
-     * always wins under congestion. The stale-ratchet recovery
+     * always wins under a collapsing path. The stale-ratchet recovery
      * climbs any value parked below the idle floor back up, so a leftover low
      * ratchet cannot permanently cap the CWIN, and the clean-path pre-ramp
      * climbs a healthy, non-idle window toward the ceiling so a fast pipe is
      * never capped by the transport window.
+     * <p>Ordinary packet loss neither grows nor blocks the shrink. Both of those
+     * used to test "did the transport retransmit anything", and a transit-heavy
+     * router retransmits constantly - 8,260 events in 46 minutes at an average
+     * peer window of 71-85 KB - so the window grew 4x step every pass and could
+     * only ever come back down on memory pressure. See the branch comments.
      *
      * @param current    the current runtime CWIN in bytes
      * @param min        hard lower clamp in bytes
@@ -18196,8 +18201,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 return Math.max(min, current - step * 2);
             }
             // CWIN collapse during congestion: grow aggressively to provide headroom
-            // (the old "low usage" logic incorrectly shrunk during collapse)
-            if ((congested || congestionActive) && cpuFree && memOk) {
+            // (the old "low usage" logic incorrectly shrunk during collapse).
+            // Loss alone is not collapse. {@code udp.retransmitEvents} is one event per
+            // retransmit, and this router recorded 8,260 of them in 46 minutes, so the
+            // bare "did the transport retransmit anything" test was true on every pass
+            // and this branch added 4x step (2 MB at the live step) every pass while the
+            // mean peer window sat at a healthy 71-85 KB - the parameter was rewritten 42
+            // times in that window and swung between its 131,072-byte default and
+            // 2,228,224, 17x, with nothing in the traffic to ask for either. Collapse is
+            // what this branch is for: a congestion event at a window of a few packets,
+            // or a peer set whose mean window has fallen to the collapsed size.
+            if ((congestionActive || (cwinCollapsed && congested)) && cpuFree && memOk) {
                 return Math.min(growCeiling, current + step * 4);
             }
             // High usage + CPU free + memory OK = grow fast (4x step so a
@@ -18224,13 +18238,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // walks down at 1x step: fast up, slow down. Gated on !lowUsage so
             // an idle router with live stats doesn't jitter between the floor
             // and floor + step (the shrink below pulls it back).
-            if (!lowUsage && cpuFree && memOk && current < growCeiling) {
+            // Gated on a clean path as well: this is the only branch that grows
+            // with no evidence of need, and on a router that retransmits at all
+            // (8,260 events in 46 min here) it ran every pass on top of the
+            // congestion branch above. Evidence-driven growth is the high-usage
+            // and collapse branches; speculation waits for a window that is not
+            // already losing packets.
+            if (!lowUsage && !congested && cpuFree && memOk && current < growCeiling) {
                 return Math.min(growCeiling, current + step * 3);
             }
-            // Low usage + no congestion + healthy = shrink to reduce buffering,
+            // Low usage + the path is not shutting down = shrink to reduce buffering,
             // but never below the stable default (anti-ratchet floor).
             // Don't shrink when CWIN is collapsed — that's a death spiral!
-            if (lowUsage && !congested && !congestionActive && !cwinCollapsed && current > idleFloor) {
+            // Ordinary loss does not block the shrink: with {@code !congested} in this
+            // guard, the branch was unreachable on any router that retransmits, and the
+            // only thing that ever pulled the window back was memory pressure crossing
+            // 0.85 - which is what produced the 2,228,224 -> 131,072 jump, a 4x-step cut
+            // in one pass against a window whose real usage was 85 KB.
+            if (lowUsage && !congestionActive && !cwinCollapsed && current > idleFloor) {
                 return Math.max(idleFloor, current - step);
             }
             return current;

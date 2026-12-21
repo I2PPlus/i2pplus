@@ -9,12 +9,13 @@ import org.junit.Test;
  * extracted from {@code MaxSendWindowParam#computeTarget}.
  *
  * <p>Covers priority ordering (memory-critical shrink beats growth; death
- * spiral beats idle shrink; the net-MTU-shrink donors), the congestion-growth
- * branch that replaced the old collapse-shrink death spiral, the
+ * spiral beats idle shrink; the net-MTU-shrink donors), the collapse-growth
+ * branch that replaced the old collapse-shrink death spiral, that ordinary
+ * packet loss neither grows the window nor blocks the idle shrink, the
  * stale-ratchet recovery that climbs a parked-below-floor window back up, the
  * clean-path pre-ramp that climbs a healthy, non-idle window toward the
- * ceiling, and the anti-ratchet idle floor that keeps idle shrink at the
- * stable default rather than the 64KB min.
+ * ceiling only on a path that is not losing packets, and the anti-ratchet idle
+ * floor that keeps idle shrink at the stable default rather than the 64KB min.
  *
  * @since 0.9.71+
  */
@@ -170,11 +171,83 @@ public class TunerSendWindowTargetTest {
     @Test
     public void collapsedCwinDuringCongestionStillGrows() {
         // the old logic shrank on low usage even during collapse; that is a
-        // death spiral — the window must grow to provide headroom
+        // death spiral — the window must grow to provide headroom.
+        // The window fed to the collapse check has to actually be collapsed:
+        // the anchor is the three-MTU window a congestion event leaves a peer
+        // with, so 10,000 bytes (the value this fixture used to pass) is a
+        // healthy window and the branch is not the one under test.
         assertEquals(Math.min(MAX, BASE + STEP * 4),
                      Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
                                             10000.0, 0.0, 0.2,
-                                            1.0, 0.0, 10000.0,
+                                            1.0, 0.0, 4000.0,
+                                            0.0, 0.0, 0.0));
+    }
+
+    /**
+     * <p>Ordinary loss on a healthy path neither grows the window nor blocks the
+     * idle shrink. Measured live over 46 minutes: 8,260 retransmit events, 180 a
+     * minute, so the bare "did the transport retransmit anything" test was true
+     * on every pass; congestion events at an average window of 5,638-6,350
+     * bytes, above the collapsed-window anchor; and a mean peer window of
+     * 71-85 KB. The window grew 4x step every pass and was rewritten 42 times,
+     * swinging between its 131,072-byte default and 2,228,224 bytes, 17x,
+     * against 85 KB of usage.
+     */
+    @Test
+    public void ordinaryLossAtAHealthyWindowShrinksInsteadOfGrowing() {
+        int current = 1439538; // the live value at the widest point of the swing
+        double usage = 84522;  // udp.avgSendWindow, the mean peer window
+        assertEquals(current - STEP,
+                     Tuner.sendWindowTarget(current, MIN, MAX, STEP, IDLE_FLOOR,
+                                            usage, 0.0, 0.2,
+                                            180.0, 5638.0, usage,
+                                            0.0, 0.0, 0.0));
+    }
+
+    /**
+     * <p>A congestion event at a window of a few packets is a path shutting down,
+     * and that is still headroom material even with the mean window healthy -
+     * the pair of the test above, so the fix cannot simply ignore the stat.
+     */
+    @Test
+    public void lossAtACollapsedPeerWindowStillGrows() {
+        double usage = 84522.0;
+        assertEquals(Math.min(MAX, 1439538 + STEP * 4),
+                     Tuner.sendWindowTarget(1439538, MIN, MAX, STEP, IDLE_FLOOR,
+                                            usage, 0.0, 0.2,
+                                            180.0, 4000.0, usage,
+                                            0.0, 0.0, 0.0));
+    }
+
+    /**
+     * <p>A collapsed mean window with nothing being lost is peers with nothing to
+     * send, not a shut-down path, so it must not buy the 4x-step grow. The
+     * moderate usage in this fixture still earns the 3x-step clean-path climb,
+     * which is the point: collapse alone changes the step, not the direction.
+     */
+    @Test
+    public void collapseWithoutLossDoesNotBuyTheAggressiveGrow() {
+        double usage = BASE * 0.5;
+        assertEquals(BASE + STEP * 3,
+                     Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
+                                            usage, 0.0, 0.2,
+                                            0.0, 0.0, 4000.0,
+                                            0.0, 0.0, 0.0));
+    }
+
+    /**
+     * <p>The pre-ramp is the only branch that grows with no evidence of need, so
+     * it waits for a path that is not already losing packets. Moderate usage with
+     * loss running holds the window rather than climbing 3x step toward the
+     * ceiling on top of the congestion branch.
+     */
+    @Test
+    public void preRampHoldsWhileTheTransportRetransmits() {
+        double usage = BASE * 0.5;
+        assertEquals(BASE,
+                     Tuner.sendWindowTarget(BASE, MIN, MAX, STEP, IDLE_FLOOR,
+                                            usage, 0.0, 0.2,
+                                            180.0, 0.0, usage,
                                             0.0, 0.0, 0.0));
     }
 
