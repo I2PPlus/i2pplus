@@ -2901,9 +2901,9 @@ public class PeerState {
      * @since 0.9.71+
      */
     String toShortString() {
-        return "Router [" + _shortHash + "] * Transport: SSU" + getVersion() +
-               " * Direction: " + (_isInbound ? "inbound" : "outbound") +
-               " * Address: " + _remoteHostId;
+        return "Router [" + _shortHash + "] * Address: " + _remoteHostId +
+               "\n* Transport: SSU" + getVersion() +
+               " * Direction: " + (_isInbound ? "inbound" : "outbound");
     }
 
     @Override

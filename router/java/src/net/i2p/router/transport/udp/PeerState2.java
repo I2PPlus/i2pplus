@@ -1535,9 +1535,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                             if (_log.shouldInfo()) {
                                 _log.info("[SSU] Path response verified -> Updating the peer port"
                                           + (superseded ? " (answers the challenge we replaced)" : "")
-                                          + "\n* Peer: " + toShortString()
-                                          + " * From: " + _pendingRemoteHostId.getPort()
-                                          + " * To: " + from.getPort());
+                                          + "\n* From: " + _pendingRemoteHostId.getPort()
+                                          + " * To: " + from.getPort()
+                                          + "\n* Peer: " + toShortString());
                             }
                             _transport.changePeerAddress(this, from);
                         } else {
