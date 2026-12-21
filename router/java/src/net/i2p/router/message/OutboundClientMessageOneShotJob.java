@@ -661,6 +661,21 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final String STAT_REPLY_LEASESET_RESEND = "client.replyLeaseSetResend";
 
     /**
+     * <p>Counts the stall marks this job ignored because our own advertised LeaseSet
+     * was materially short: a destination is marked stalled, and moving its sends to
+     * another outbound tunnel would reorder a stream whose reply path back to us is
+     * the part that is broken.
+     * <p>Named here so the write site and {@link #registerRateStats(StatManager)}
+     * cannot drift apart, and required rather than plain because the plain form
+     * registers nothing unless {@code stat.full} is set. The gate logs nothing and
+     * returns a no-mark, so this is the only record that it fired at all - without
+     * it the gate's cost, and any change to it, is unmeasurable.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_SEND_STALL_ROTATE_HELD = "client.sendStallRotateHeld";
+
+    /**
      * <p>Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
@@ -699,8 +714,18 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 "Reply LeaseSet re-sent, the peer never acknowledged the last one",
                 "ClientMessages", RATES);
         sm.createRequiredRateStat("client.sendAckTime", "Message round trip time (ms)", "ClientMessages", RATES);
-        sm.createRateStat("client.sendStallRotate", "Send moved to another outbound tunnel after a stream stalled", "ClientMessages", RATES);
-        sm.createRateStat("client.sendStallRotateNone", "Stall rotation found no alternative outbound tunnel", "ClientMessages", RATES);
+        // Required, not createRateStat(): the plain form registers nothing unless
+        // stat.full is set, so on a stock router the two rotation counters were
+        // absent and the family below could not be read as one measurement.
+        sm.createRequiredRateStat("client.sendStallRotate", "Send moved to another outbound tunnel after a stream stalled (count)", "ClientMessages", RATES);
+        sm.createRequiredRateStat("client.sendStallRotateNone", "Stall rotation found no alternative outbound tunnel (count)", "ClientMessages", RATES);
+        // Required, not createRateStat(): the plain form is a no-op unless
+        // stat.full is set, and this is the only record of the rotations the
+        // short-LeaseSet gate withholds - the gate logs nothing and returns a
+        // no-mark, so without a counter its cost cannot be measured at all.
+        sm.createRequiredRateStat(STAT_SEND_STALL_ROTATE_HELD,
+                "Stall mark ignored because our own advertised LeaseSet was short (count)",
+                "ClientMessages", RATES);
     }
 
     public String getName() {return "Outbound client message";}
@@ -2614,7 +2639,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * cooldown has to keep using one of them, or the send fails outright and
      * a slow path becomes a dead one.
      * <p>Suppressed while our own advertised LeaseSet is materially short - see
-     * {@link #ourReplyPathShort()}.
+     * {@link #ourReplyPathShort()}. That suppression is counted, because the gate
+     * logs nothing and every other signal of a stall keeps firing: without the
+     * counter a reader cannot tell a path the router refused to rotate on from one
+     * it never considered.
      *
      * @return true if a different tunnel should be preferred
      * @since 0.9.71+
@@ -2627,7 +2655,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                                            getContext().clock().now(), cooldown)) {
             return false;
         }
-        return !ourReplyPathShort();
+        // A mark is in effect, so the lookup below is the one case that can cost a
+        // rotation, and the only place that can report the cost.
+        boolean shortReplyPath = ourReplyPathShort();
+        if (shortReplyPath) {
+            getContext().statManager().addRateData(STAT_SEND_STALL_ROTATE_HELD, 1);
+        }
+        return !shortReplyPath;
     }
 
     /**
