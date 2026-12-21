@@ -768,7 +768,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
      * @param capacity total queue capacity; &lt;= 0 disables this gate
      * @param active currently busy handler threads
      * @param threads pool max threads; &lt;= 0 disables this gate
-     * @param avgHandleMs average handler time in ms; &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
+     * @param avgHandleMs average ms a handler thread serves one connection;
+     *                    &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
      * @return true if the connection should be rejected with a 503
      * @since 0.9.71+
      */
@@ -814,7 +815,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
      * @param capacity total queue capacity; &lt;= 0 disables this gate
      * @param active currently busy handler threads
      * @param threads pool max threads; &lt;= 0 disables this gate
-     * @param avgHandleMs average handler time in ms; &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
+     * @param avgHandleMs average ms a handler thread serves one connection;
+     *                    &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
      * @return {@link #REJECT_NONE}, {@link #REJECT_QUEUE_FULL} or {@link #REJECT_QUEUE_DRAIN}
      * @since 0.9.72+
      */
@@ -835,7 +837,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
      *
      * @param queueDepth current queued task count
      * @param threads pool max threads; &lt;= 0 reports 0
-     * @param avgHandleMs average handler time in ms; &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
+     * @param avgHandleMs average ms a handler thread serves one connection;
+     *                    &lt;= 0 uses {@link #DEFAULT_HANDLE_MS}
      * @return the drain estimate in ms
      * @since 0.9.72+
      */
@@ -976,10 +979,16 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
     }
 
     /**
-     * <p>60s average handler time in ms for the queue drain estimate, or 0 when
-     * no recent sample exists (caller falls back to the default).
+     * <p>60s average of {@code i2ptunnel.serverHandler.blockingHandleTime} in ms - how
+     * long a handler thread spends serving one connection, sampled when that
+     * connection ends - for the queue drain estimate, or 0 when no recent sample
+     * exists (caller falls back to the default). This is the right quantity for the
+     * drain estimate because the handler task <em>is</em> the connection: a thread is
+     * held for the whole exchange, not for the local connect. It is the wrong
+     * quantity for a "handler is stuck" signal, which is what the Tuner used it for
+     * before it read {@code socketConnectTime} instead.
      *
-     * @return average blockingHandleTime, or 0 if unavailable
+     * @return average connection service time, or 0 if unavailable
      * @since 0.9.71+
      */
     private long avgHandleMs() {
