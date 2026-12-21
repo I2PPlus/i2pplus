@@ -228,7 +228,7 @@ class Connection {
      * <p>How many outbound-tunnel rotations the current run of retransmit firings
      * without forward ACK progress has asked for. Cleared when forward ACK
      * progress resumes, so a recovered stream gets the whole allowance again.
-     * See {@link #stallRotationDue(int, int, int, int, int)}.
+     * See {@link #stallRotationDue(int, int, int, int, int, long, long, long)}.
      */
     private int _stallRotations;
     /**
@@ -237,6 +237,15 @@ class Connection {
      * firings instead of landing on the pass that follows it.
      */
     private int _stallRotationAtPass;
+
+    /**
+     * <p>Clock value at which this stall episode last asked for a new outbound
+     * tunnel, or 0 when it has not asked yet. The firing-count spacing is evidence
+     * that the path is not answering; this is the rate limit beside it, so a
+     * connection on a short RTO cannot spend its whole rotation allowance inside a
+     * few seconds. See {@link #stallRotationDue(int, int, int, int, int, long, long, long)}.
+     */
+    private long _stallRotationAtMs;
 
     /**
      * <p>Clock value at which a stalled connection was handed a different outbound
@@ -289,6 +298,23 @@ class Connection {
      * @since 0.9.72+
      */
     static final int STALL_ROTATION_MAX = 6;
+    /**
+     * <p>Minimum wall-clock spacing between two outbound-tunnel rotations of one
+     * stalled stream, beside the {@link #STALL_ROTATION_PASSES} firing spacing.
+     * <p>The firing count is the right evidence gate because it tracks the path's
+     * own round trip, but it is not a rate. A connection whose RTO comes from its
+     * own RTT sample spends the whole {@link #STALL_ROTATION_MAX} allowance in
+     * under three seconds on a fast path: four firings at a 100ms floor is 400ms,
+     * so six tunnels are tried and the stream has learned nothing new six times.
+     * Measured on a live router running this build: 6,891 rotations in 38 minutes,
+     * at least 1,148 streams behind them at the cap, against 10 byte-level stall
+     * detections. Four firings measured 5.4s at the 1.1s round trip those paths
+     * run, so this floor binds only below a 500ms RTO - it guards the fast path
+     * P-1 made possible and leaves the measured ordinary cadence alone.
+     *
+     * @since 0.9.72+
+     */
+    static final long STALL_ROTATION_MIN_SPACING_MS = 2000;
     /**
      * <p>Outbound paths one send-stalled stream is tried on before the liveness
      * backstop closes it: the path it stalled on, plus the replacement its stall
@@ -1276,6 +1302,14 @@ class Connection {
      * and changed path once, while a handshake in this same file changes path up
      * to three times; measured over 100 minutes, 74 stall episodes produced 23
      * tunnel moves.
+     * <p>The two gates do different jobs and both are needed. The firing count is
+     * the evidence: it says the path has not produced forward ACK progress for a
+     * span measured in its own round trips. The clock is the rate: a firing count
+     * is not a duration, and once the RTO comes from the connection's own RTT
+     * sample a fast path fires four times in a fraction of a second and burns the
+     * whole allowance on six tunnels that have not had a chance to answer. The
+     * floor never delays the first ask of an episode, which the firing count has
+     * already earned after {@link #RETRANSMIT_STALL_MS} without progress.
      *
      * @param passesWithoutAck retransmit firings in the current run without forward
      *                         ACK progress
@@ -1284,13 +1318,20 @@ class Connection {
      * @param rotationsDone rotations this episode has already asked for
      * @param spacingPasses firings between two rotations, {@link #STALL_ROTATION_PASSES}
      * @param maxRotations rotations one episode may ask for, {@link #STALL_ROTATION_MAX}
+     * @param nowMs clock value at this firing, in ms
+     * @param lastRotationAtMs clock value this episode last rotated at, 0 when it
+     *                         has not asked yet
+     * @param minSpacingMs minimum ms between two rotations of one episode,
+     *                     {@link #STALL_ROTATION_MIN_SPACING_MS}
      * @return true to arm a fresh outbound tunnel for this firing
      * @since 0.9.72+
      */
     static boolean stallRotationDue(int passesWithoutAck, int passesAtLastRotation,
-                                    int rotationsDone, int spacingPasses, int maxRotations) {
+                                    int rotationsDone, int spacingPasses, int maxRotations,
+                                    long nowMs, long lastRotationAtMs, long minSpacingMs) {
         if (rotationsDone >= maxRotations) {return false;}
-        return passesWithoutAck - passesAtLastRotation >= spacingPasses;
+        if (passesWithoutAck - passesAtLastRotation < spacingPasses) {return false;}
+        return lastRotationAtMs <= 0 || nowMs - lastRotationAtMs >= minSpacingMs;
     }
 
     /**
@@ -7613,11 +7654,20 @@ class Connection {
                 // 60 times over 76s and moved tunnel once, at 31s, then sat on the
                 // replacement for the remaining 45s. Arming on a spacing keeps one
                 // warning line per episode and lets the stream keep trying tunnels.
+                // The spacing is a firing count AND a clock: the count is the
+                // evidence about the path, the clock is the rate, because a firing
+                // count on a connection whose RTO comes from its own RTT sample is
+                // a fraction of a second, not the 5.4s it measured on the paths
+                // this was tuned against.
                 int passes = _retransmitCount;
+                long rotationNow = _context.clock().now();
                 if (stallRotationDue(passes, _stallRotationAtPass, _stallRotations,
-                                     STALL_ROTATION_PASSES, STALL_ROTATION_MAX)) {
+                                     STALL_ROTATION_PASSES, STALL_ROTATION_MAX,
+                                     rotationNow, _stallRotationAtMs,
+                                     STALL_ROTATION_MIN_SPACING_MS)) {
                     _stallRotations++;
                     _stallRotationAtPass = passes;
+                    _stallRotationAtMs = rotationNow;
                     // Arm the fresh-tunnel flag the send path honours in
                     // PacketQueue.enqueue(), so the next packet of this pass -
                     // resends go through enqueue() too - leaves on a different tunnel.
@@ -7642,6 +7692,7 @@ class Connection {
                 _retransmitStallLogged = false;
                 _stallRotations = 0;
                 _stallRotationAtPass = 0;
+                _stallRotationAtMs = 0;
                 if (_log.shouldInfo()) {
                     _log.info(shortLabel() + " -> Forward ACK progress resumed");
                 }
