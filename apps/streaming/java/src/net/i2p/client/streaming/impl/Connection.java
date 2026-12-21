@@ -274,6 +274,24 @@ class Connection {
      */
     private static final long RETRANSMIT_STALL_MS = 30000;
     /**
+     * <p>Counts stall episodes: one event the first time a run of retransmit
+     * firings goes without forward ACK progress, and none for the firings that
+     * follow inside the same run.
+     * <p>The counter exists for the one beside it. {@code stream.con.stallRotation}
+     * counts decisions and is capped per episode at {@link #STALL_ROTATION_MAX}, so
+     * its total cannot be read as streams affected: a live router logged 6,891
+     * rotations in 38 minutes, which the cap says is at least 1,148 streams, while
+     * {@code stream.con.stallDetected} reported 10 events - and that is a different
+     * rule, the byte-level one in {@code evaluateFloor()}, which never sees a stream
+     * that is acknowledged but not advancing. Without the episode count there is no
+     * denominator for the rotations, and no way to tell a cadence change from a
+     * traffic change.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_NO_ACK_PROGRESS = "stream.con.noAckProgress";
+
+    /**
      * <p>Retransmit firings without forward ACK progress between two outbound-tunnel
      * rotations for one stalled stream.
      * <p>The stall verdict is measured in time because RTO doubling makes a firing
@@ -7676,6 +7694,11 @@ class Connection {
                 }
                 if (shouldLogStallEdge(true, _retransmitStallLogged)) {
                     _retransmitStallLogged = true;
+                    // One event per episode, on the same edge as the warning. The
+                    // rotations this episode goes on to ask for are capped, so
+                    // without this there is no denominator for them - see the
+                    // constant's javadoc for the measurement that found that.
+                    _context.statManager().addRateData(STAT_NO_ACK_PROGRESS, 1);
                     // The stall edge is the only signal an established connection
                     // gets that its outbound tunnel is the problem, and until now it
                     // was only ever logged: a measured IRC path carried 16 retransmit

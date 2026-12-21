@@ -2439,6 +2439,11 @@ class ConnectionManager {
           // connection's own established baseline (see Connection.stallVerdict).
           sm.createRequiredRateStat("stream.con.stallDetected", "Streams that stopped delivering bytes entirely (count)", "Stream", RATES);
           sm.createRequiredRateStat("stream.con.throttleDetected", "Streams delivering far below their own established rate (count)", "Stream", RATES);
+          // The denominator for stream.con.stallRotation below: rotations are capped
+          // per episode, so their total cannot be read as streams affected until the
+          // episodes are counted. One event per episode, at the same edge as the
+          // warning - see Connection.STAT_NO_ACK_PROGRESS.
+          sm.createRequiredRateStat(Connection.STAT_NO_ACK_PROGRESS, "Runs of retransmit firings that made no forward ACK progress (count)", "Stream", RATES);
           // The SYN-phase writer of the same rotation signal: a connect that gives
           // up on an unacknowledged SYN marks its destination, so the router
           // prefers another outbound tunnel for the next attempt instead of
