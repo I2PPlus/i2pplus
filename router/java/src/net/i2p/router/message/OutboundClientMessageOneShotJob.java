@@ -2622,7 +2622,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private boolean isStalledForRotation() {
         long cooldown = getContext().getProperty("router.tunnel.stallRotation", STALL_ROTATION_COOLDOWN_MS);
         if (cooldown <= 0) {return false;}
-        if (!StallRegistry.recentlyStalled(_to.calculateHash(),
+        Hash local = _from != null ? _from.calculateHash() : null;
+        if (!StallRegistry.recentlyStalled(local, _to.calculateHash(),
                                            getContext().clock().now(), cooldown)) {
             return false;
         }
@@ -2674,7 +2675,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         long cooldown = getContext().getProperty("router.tunnel.stallRotation", STALL_ROTATION_COOLDOWN_MS);
         if (cooldown <= 0) {return -1;}
         long now = getContext().clock().now();
-        long markAge = StallRegistry.stallAge(_to.calculateHash(), now, cooldown);
+        Hash local = _from != null ? _from.calculateHash() : null;
+        long markAge = StallRegistry.stallAge(local, _to.calculateHash(), now, cooldown);
         if (markAge >= cooldown) {return -1;}
         // The pool lookup only runs when a mark is in effect - that is the rare
         // case, and every other send keeps its old cost.

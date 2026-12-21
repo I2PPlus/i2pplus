@@ -10,13 +10,19 @@ import net.i2p.data.Hash;
 
 /**
  * <p>Tests the stall registry that lets the router prefer a different outbound
- * tunnel for a destination whose stream stopped delivering.
+ * tunnel for a path whose stream stopped delivering.
  *
  * <p>The load-bearing property is that this is a <b>hint, not a veto</b>: a
  * destination whose every tunnel is inside its cooldown must still be sent to,
  * or a slow path becomes a dead one. That is a property of the caller, but the
  * registry must at least never report a mark as permanent, or a single stall
  * would sideline a destination for the life of the process.
+ *
+ * <p>The other load-bearing property is the <b>key</b>: a mark belongs to one
+ * (local, remote) path, not to a remote destination. Keying by peer alone made one
+ * client's bad path every client's - measured on a live router, one destination was
+ * marked 304 times a minute by connects giving up on an unacknowledged SYN while
+ * nine server tunnels and the HTTP proxy all sent to it.
  *
  * @since 0.9.71+
  */
@@ -26,6 +32,8 @@ public class StallRegistryTest {
 
     private Hash _a;
     private Hash _b;
+    private Hash _local;
+    private Hash _otherLocal;
 
     /** <p>Runs the cases; the registry is static and holds no per-test state.</p> */
     public StallRegistryTest() {}
@@ -55,37 +63,81 @@ public class StallRegistryTest {
         StallRegistry.clear();
         _a = hashOf(0xA0A0);
         _b = hashOf(0xB0B0);
+        _local = hashOf(0xC0C0);
+        _otherLocal = hashOf(0xD0D0);
     }
 
     /** <p>Empties the registry again so a case cannot leak its marks forward.</p> */
     @After
     public void tearDown() {StallRegistry.clear();}
 
-    /** <p>An unmarked destination is never in cooldown. */
+    /** <p>An unmarked path is never in cooldown. */
     @Test
     public void testUnmarkedIsNotStalled() {
-        assertFalse(StallRegistry.recentlyStalled(_a, 1000, COOLDOWN));
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, 1000, COOLDOWN));
     }
 
     /** <p>A mark takes effect immediately. */
     @Test
     public void testMarkIsImmediate() {
-        StallRegistry.markStalled(_a, 1000);
-        assertTrue(StallRegistry.recentlyStalled(_a, 1000, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 1000);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, 1000, COOLDOWN));
     }
 
-    /** <p>A different destination is unaffected: the key is per-destination. */
+    /** <p>A different peer is unaffected: the key is per-path. */
     @Test
     public void testOtherDestinationUnaffected() {
-        StallRegistry.markStalled(_a, 1000);
-        assertFalse(StallRegistry.recentlyStalled(_b, 1000, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 1000);
+        assertFalse(StallRegistry.recentlyStalled(_local, _b, 1000, COOLDOWN));
+    }
+
+    /**
+     * <p>The regression this key exists for: a stall seen by one local destination
+     * must not rotate another local destination's sends to the same peer. Measured
+     * on a live router, the proxy's failed connects to an eepsite moved nine server
+     * tunnels off healthy established paths to that same peer.
+     */
+    @Test
+    public void testAnotherLocalDestinationIsNotMarked() {
+        StallRegistry.markStalled(_local, _a, 1000);
+        assertFalse("a different local destination to the same peer is not stalled",
+                    StallRegistry.recentlyStalled(_otherLocal, _a, 1000, COOLDOWN));
+        assertEquals(COOLDOWN, StallRegistry.stallAge(_otherLocal, _a, 1000, COOLDOWN));
+    }
+
+    /**
+     * <p>The two halves are equally load-bearing: a mark written without a local
+     * destination is a different key from one written with it, so a caller that can
+     * name its own destination must, and a mark it cannot name does not silently
+     * stand in for every local destination.
+     */
+    @Test
+    public void testUnknownLocalDoesNotMatchAKnownOne() {
+        StallRegistry.markStalled(null, _a, 1000);
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, 1000, COOLDOWN));
+        StallRegistry.clear();
+        StallRegistry.markStalled(_local, _a, 1000);
+        assertFalse(StallRegistry.recentlyStalled(null, _a, 1000, COOLDOWN));
+    }
+
+    /**
+     * <p>The same peer reached from two local destinations is two paths: each gets
+     * its own mark and its own write window, so one client's stall cannot damp the
+     * other's.
+     */
+    @Test
+    public void testSamePeerFromTwoLocalsIsTwoPaths() {
+        assertTrue(StallRegistry.markStalled(_local, _a, 1000));
+        assertTrue("the other local destination is not inside the first one's window",
+                   StallRegistry.markStalled(_otherLocal, _a, 1001));
+        assertEquals(2, StallRegistry.size());
     }
 
     /** <p>Just inside the cooldown, the mark still holds. */
     @Test
     public void testStillStalledJustBeforeCooldown() {
-        StallRegistry.markStalled(_a, 0);
-        assertTrue(StallRegistry.recentlyStalled(_a, COOLDOWN - 1, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 0);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
     }
 
     /**
@@ -94,9 +146,9 @@ public class StallRegistryTest {
      */
     @Test
     public void testExpiredExactlyAtCooldown() {
-        StallRegistry.markStalled(_a, 0);
-        assertFalse(StallRegistry.recentlyStalled(_a, COOLDOWN, COOLDOWN));
-        assertFalse(StallRegistry.recentlyStalled(_a, COOLDOWN + 1, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 0);
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, COOLDOWN, COOLDOWN));
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, COOLDOWN + 1, COOLDOWN));
     }
 
     /**
@@ -105,44 +157,44 @@ public class StallRegistryTest {
      */
     @Test
     public void testMarkExpiresRatherThanPersisting() {
-        StallRegistry.markStalled(_a, 0);
-        assertTrue(StallRegistry.recentlyStalled(_a, 1, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 0);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, 1, COOLDOWN));
         assertFalse("mark must expire, not persist forever",
-                    StallRegistry.recentlyStalled(_a, COOLDOWN * 100, COOLDOWN));
+                    StallRegistry.recentlyStalled(_local, _a, COOLDOWN * 100, COOLDOWN));
     }
 
     /** <p>Re-marking restarts the cooldown rather than being ignored. */
     @Test
     public void testRemarkRestartsCooldown() {
-        StallRegistry.markStalled(_a, 0);
-        assertFalse(StallRegistry.recentlyStalled(_a, COOLDOWN + 1, COOLDOWN));
-        StallRegistry.markStalled(_a, COOLDOWN + 1);
+        StallRegistry.markStalled(_local, _a, 0);
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, COOLDOWN + 1, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, COOLDOWN + 1);
         assertTrue("a fresh mark must hold again",
-                   StallRegistry.recentlyStalled(_a, COOLDOWN + 2, COOLDOWN));
+                   StallRegistry.recentlyStalled(_local, _a, COOLDOWN + 2, COOLDOWN));
     }
 
     /** <p>A non-positive cooldown disables the hint entirely. */
     @Test
     public void testNonPositiveCooldownDisables() {
-        StallRegistry.markStalled(_a, 0);
-        assertFalse(StallRegistry.recentlyStalled(_a, 0, 0));
-        assertFalse(StallRegistry.recentlyStalled(_a, 0, -1));
+        StallRegistry.markStalled(_local, _a, 0);
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, 0, 0));
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, 0, -1));
     }
 
-    /** <p>A null destination is ignored rather than throwing on the send path. */
+    /** <p>A null peer is ignored rather than throwing on the send path. */
     @Test
     public void testNullDestinationIsSafe() {
-        StallRegistry.markStalled(null, 0);
-        assertFalse(StallRegistry.recentlyStalled(null, 0, COOLDOWN));
+        StallRegistry.markStalled(_local, null, 0);
+        assertFalse(StallRegistry.recentlyStalled(_local, null, 0, COOLDOWN));
         assertEquals(0, StallRegistry.size());
     }
 
     /** <p>A clock that steps backwards must not produce a negative age. */
     @Test
     public void testBackwardsClockIsTreatedAsNotStalled() {
-        StallRegistry.markStalled(_a, 10000);
+        StallRegistry.markStalled(_local, _a, 10000);
         assertFalse("a backwards clock must not read as in-cooldown",
-                    StallRegistry.recentlyStalled(_a, 5000, COOLDOWN));
+                    StallRegistry.recentlyStalled(_local, _a, 5000, COOLDOWN));
     }
 
     /**
@@ -153,32 +205,32 @@ public class StallRegistryTest {
      */
     @Test
     public void testExpiredAgeClampsToCooldown() {
-        StallRegistry.markStalled(_a, 0);
+        StallRegistry.markStalled(_local, _a, 0);
         assertEquals("an expired mark must clamp to the cooldown",
-                     COOLDOWN, StallRegistry.stallAge(_a, COOLDOWN * 100, COOLDOWN));
+                     COOLDOWN, StallRegistry.stallAge(_local, _a, COOLDOWN * 100, COOLDOWN));
     }
 
     /** <p>A mark still in effect reports its true age, not the clamp. */
     @Test
     public void testLiveAgeIsExact() {
-        StallRegistry.markStalled(_a, 1000);
-        assertEquals(500, StallRegistry.stallAge(_a, 1500, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 1000);
+        assertEquals(500, StallRegistry.stallAge(_local, _a, 1500, COOLDOWN));
     }
 
     /** <p>StallAge is clamped to the cooldown and never negative. */
     @Test
     public void testStallAgeIsClamped() {
-        assertEquals(COOLDOWN, StallRegistry.stallAge(_a, 0, COOLDOWN));
-        StallRegistry.markStalled(_a, 1000);
-        assertTrue(StallRegistry.stallAge(_a, 1500, COOLDOWN) >= 0);
-        assertTrue(StallRegistry.stallAge(_a, 1500, COOLDOWN) <= COOLDOWN);
+        assertEquals(COOLDOWN, StallRegistry.stallAge(_local, _a, 0, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 1000);
+        assertTrue(StallRegistry.stallAge(_local, _a, 1500, COOLDOWN) >= 0);
+        assertTrue(StallRegistry.stallAge(_local, _a, 1500, COOLDOWN) <= COOLDOWN);
     }
 
-    /** <p>The registry must stay bounded under many destinations. */
+    /** <p>The registry must stay bounded under many paths. */
     @Test
     public void testBoundedUnderManyDestinations() {
         for (int i = 0; i < 9000; i++) {
-            StallRegistry.markStalled(hashOf(i), i * 10L);
+            StallRegistry.markStalled(hashOf(i / 2), hashOf(i), i * 10L);
         }
         assertTrue("registry must stay bounded, was " + StallRegistry.size(),
                    StallRegistry.size() <= 8192);
@@ -187,17 +239,34 @@ public class StallRegistryTest {
     /** <p>Pruning must not discard a mark that is still in effect. */
     @Test
     public void testPruneKeepsLiveMarks() {
-        StallRegistry.markStalled(_a, 1000);
+        StallRegistry.markStalled(_local, _a, 10_000);
         for (int i = 0; i < 9000; i++) {
-            StallRegistry.markStalled(hashOf(i + 1), 1000);
+            StallRegistry.markStalled(hashOf(i + 1), hashOf(i + 9001), 1000);
         }
         assertTrue("a fresh mark must survive pruning",
-                   StallRegistry.recentlyStalled(_a, 1001, COOLDOWN));
+                   StallRegistry.recentlyStalled(_local, _a, 10_001, COOLDOWN));
+    }
+
+    /**
+     * <p>When every mark is still young enough to be in effect, the excess that gets
+     * dropped is the <b>oldest</b> one. An arbitrary drop can sideline the mark a
+     * caller is acting on while keeping a stale one, which is the opposite of what
+     * the cooldown is for.
+     */
+    @Test
+    public void testOverflowDropsTheOldestMarkFirst() {
+        for (int i = 0; i < 9000; i++) {
+            StallRegistry.markStalled(hashOf(i / 2), hashOf(i), i);
+        }
+        assertTrue("the newest mark survives",
+                   StallRegistry.recentlyStalled(hashOf(4499), hashOf(8999), 8999, COOLDOWN));
+        assertFalse("the oldest mark is the one dropped",
+                    StallRegistry.recentlyStalled(hashOf(0), hashOf(0), 8999, COOLDOWN));
     }
 
     /**
      * <p>A mark written inside the write window does not move the timestamp, so the
-     * mark ages out on the schedule the first stall set. A destination that a
+     * mark ages out on the schedule the first stall set. A path that a
      * dozen streams keep marking used to stay marked for as long as any stream was
      * stalling, which held every pair to it rotating off its tunnel.
      */
@@ -205,49 +274,49 @@ public class StallRegistryTest {
     public void testRemarkInsideTheWindowKeepsTheOriginalAge() {
         long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
         long half = win / 2;
-        assertTrue(StallRegistry.markStalled(_a, 1000));
+        assertTrue(StallRegistry.markStalled(_local, _a, 1000));
         assertFalse("inside the window the mark is not rewritten",
-                    StallRegistry.markStalled(_a, 1000 + half));
+                    StallRegistry.markStalled(_local, _a, 1000 + half));
         assertEquals("age still runs from the first mark",
-                     half, StallRegistry.stallAge(_a, 1000 + half, COOLDOWN));
+                     half, StallRegistry.stallAge(_local, _a, 1000 + half, COOLDOWN));
     }
 
     /**
-     * <p>A suppressed mark is still a mark: the destination reads as stalled for
+     * <p>A suppressed mark is still a mark: the path reads as stalled for
      * the whole cooldown, so damping the write rate never loses the hint.
      */
     @Test
     public void testSuppressedMarkStillHoldsTheHint() {
         long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
-        StallRegistry.markStalled(_a, 0);
-        StallRegistry.markStalled(_a, win - 1);
-        assertTrue(StallRegistry.recentlyStalled(_a, win - 1, COOLDOWN));
-        assertTrue(StallRegistry.recentlyStalled(_a, COOLDOWN - 1, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 0);
+        StallRegistry.markStalled(_local, _a, win - 1);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, win - 1, COOLDOWN));
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
     }
 
     /**
-     * <p>Past the window a fresh stall takes effect again, so a destination that is
+     * <p>Past the window a fresh stall takes effect again, so a path that is
      * still bad keeps a mark in place instead of going unmarked for the rest of the
      * session.
      */
     @Test
     public void testRemarkAfterTheWindowTakesEffect() {
         long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
-        StallRegistry.markStalled(_a, 0);
+        StallRegistry.markStalled(_local, _a, 0);
         assertTrue("at the window boundary the mark is rewritten",
-                   StallRegistry.markStalled(_a, win));
-        assertEquals(0, StallRegistry.stallAge(_a, win, COOLDOWN));
+                   StallRegistry.markStalled(_local, _a, win));
+        assertEquals(0, StallRegistry.stallAge(_local, _a, win, COOLDOWN));
     }
 
     /**
-     * <p>The window is per destination: streams to different peers each get their
-     * own mark, which is the whole point of keying the registry by destination.
+     * <p>The window is per path: streams to different peers each get their
+     * own mark, which is the whole point of keying the registry by path.
      */
     @Test
     public void testWindowIsPerDestination() {
-        StallRegistry.markStalled(_a, 0);
+        StallRegistry.markStalled(_local, _a, 0);
         assertTrue("a different destination is not inside a's window",
-                   StallRegistry.markStalled(_b, 1));
+                   StallRegistry.markStalled(_local, _b, 1));
     }
 
     /**
@@ -256,9 +325,9 @@ public class StallRegistryTest {
      */
     @Test
     public void testZeroWindowTakesEveryMark() {
-        StallRegistry.markStalled(_a, 1000, 0);
-        assertTrue(StallRegistry.markStalled(_a, 1001, 0));
-        assertEquals(0, StallRegistry.stallAge(_a, 1001, COOLDOWN));
+        StallRegistry.markStalled(_local, _a, 1000, 0);
+        assertTrue(StallRegistry.markStalled(_local, _a, 1001, 0));
+        assertEquals(0, StallRegistry.stallAge(_local, _a, 1001, COOLDOWN));
     }
 
     /**

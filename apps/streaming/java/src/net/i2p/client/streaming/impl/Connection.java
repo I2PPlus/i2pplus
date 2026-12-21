@@ -3323,7 +3323,8 @@ class Connection {
         try {
             Destination remote = getRemotePeer();
             if (remote == null) {return false;}
-            boolean written = StallRegistry.markStalled(remote.getHash(), _context.clock().now(),
+            boolean written = StallRegistry.markStalled(localHash(), remote.getHash(),
+                                                       _context.clock().now(),
                                                        STALL_MARK_WINDOW_MS);
             _context.statManager().addRateData(written ? STAT_STALL_HOLD_MARK
                                                        : STAT_STALL_HOLD_MARK_SUPPRESSED, 1);
@@ -3348,8 +3349,8 @@ class Connection {
      * {@code Switching from stalled tunnel} row anywhere in the window - the
      * router handed every attempt the same egress because nothing had told it the
      * first one had failed.
-     * <p>Destination-level, as the registry is: streaming can name its peer but
-     * not the tunnel its own message rode, and the router blames the tunnel it has
+     * <p>Path-level, as the registry is: streaming can name both of its own ends but
+     * not the tunnel its message rode, and the router blames the tunnel it has
      * cached for this pair.
      *
      * @since 0.9.72+
@@ -3357,24 +3358,45 @@ class Connection {
     void markEgressUnusable() {
         Destination peer = _remotePeer;
         Hash hash = peer != null ? peer.calculateHash() : null;
-        markEgressUnusable(hash, _context.clock().now());
+        markEgressUnusable(localHash(), hash, _context.clock().now());
         if (hash != null) {
             _context.statManager().addRateData("stream.con.synEgressMarked", 1);
         }
     }
 
     /**
-     * <p>Writes the mark the router reads. Split out, and taking the hash directly,
+     * <p>Writes the mark the router reads. Split out, and taking the hashes directly,
      * so the writer-to-consumer contract is testable without a live connection.
      *
+     * @param local this side of the connection, ignored when null - a session torn
+     *              down before its destination was known marks a path no send can
+     *              match, which is better than marking every local destination
      * @param remote the destination whose path failed, ignored when null - a
      *               connect torn down before its peer was known marks nothing
      * @param now current time in ms
      * @since 0.9.72+
      */
-    static void markEgressUnusable(Hash remote, long now) {
+    static void markEgressUnusable(Hash local, Hash remote, long now) {
         if (remote == null) {return;}
-        StallRegistry.markStalled(remote, now);
+        StallRegistry.markStalled(local, remote, now);
+    }
+
+    /**
+     * <p>This connection's own destination hash, or null when the session is gone or
+     * has no destination.
+     * <p>The other half of the registry key. {@code I2PSession.getMyDestination()}
+     * does expose it, contrary to the note that used to justify keying the registry
+     * by peer alone; the router reads the same key with the source destination of the
+     * message it is selecting a tunnel for, so both halves line up.
+     *
+     * @return the local destination hash, null when unknown
+     * @since 0.9.72+
+     */
+    private Hash localHash() {
+        I2PSession session = _session;
+        if (session == null) {return null;}
+        Destination local = session.getMyDestination();
+        return local != null ? local.calculateHash() : null;
     }
 
     /**

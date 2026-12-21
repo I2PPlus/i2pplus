@@ -34,6 +34,9 @@ public class ConnectionEgressMarkTest {
 
     private static final Hash DEST = hashOf(1);
 
+    /** <p>The local end of the connection, the other half of the registry key. */
+    private static final Hash LOCAL = hashOf(9);
+
     /**
      * <p>A distinct destination hash, built the way the other tests in this tree do
      * it - {@code Hash} has no random factory.
@@ -56,9 +59,9 @@ public class ConnectionEgressMarkTest {
     @Test
     public void testAGiveUpMarksTheDestination() {
         long now = 1_764_000_000_000L;
-        Connection.markEgressUnusable(DEST, now);
-        assertTrue(StallRegistry.recentlyStalled(DEST, now, ROTATION_COOLDOWN_MS));
-        assertEquals(0, StallRegistry.stallAge(DEST, now, ROTATION_COOLDOWN_MS));
+        Connection.markEgressUnusable(LOCAL, DEST, now);
+        assertTrue(StallRegistry.recentlyStalled(LOCAL, DEST, now, ROTATION_COOLDOWN_MS));
+        assertEquals(0, StallRegistry.stallAge(LOCAL, DEST, now, ROTATION_COOLDOWN_MS));
     }
 
     /**
@@ -69,12 +72,12 @@ public class ConnectionEgressMarkTest {
     @Test
     public void testTheMarkOutlastsTheRotationCooldown() {
         long now = 1_764_000_000_000L;
-        Connection.markEgressUnusable(DEST, now);
+        Connection.markEgressUnusable(LOCAL, DEST, now);
         assertTrue("still in effect one ms before the cooldown ends",
-                   StallRegistry.recentlyStalled(DEST, now + ROTATION_COOLDOWN_MS - 1,
+                   StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS - 1,
                                                  ROTATION_COOLDOWN_MS));
         assertFalse("and no longer in effect past it",
-                    StallRegistry.recentlyStalled(DEST, now + ROTATION_COOLDOWN_MS,
+                    StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS,
                                                   ROTATION_COOLDOWN_MS));
     }
 
@@ -85,21 +88,21 @@ public class ConnectionEgressMarkTest {
     @Test
     public void testAnUnknownPeerMarksNothing() {
         long now = 1_764_000_000_000L;
-        Connection.markEgressUnusable(null, now);
+        Connection.markEgressUnusable(LOCAL, null, now);
         assertEquals(0, StallRegistry.size());
-        assertFalse(StallRegistry.recentlyStalled(null, now, ROTATION_COOLDOWN_MS));
+        assertFalse(StallRegistry.recentlyStalled(LOCAL, null, now, ROTATION_COOLDOWN_MS));
     }
 
     /** <p>The newest failure wins, so a retry that stalls again refreshes the mark. */
     @Test
     public void testTheNewestMarkWins() {
         long now = 1_764_000_000_000L;
-        Connection.markEgressUnusable(DEST, now);
-        Connection.markEgressUnusable(DEST, now + 60_000L);
+        Connection.markEgressUnusable(LOCAL, DEST, now);
+        Connection.markEgressUnusable(LOCAL, DEST, now + 60_000L);
         assertEquals("the age runs from the later failure", 30_000L,
-                     StallRegistry.stallAge(DEST, now + 90_000L, ROTATION_COOLDOWN_MS));
+                     StallRegistry.stallAge(LOCAL, DEST, now + 90_000L, ROTATION_COOLDOWN_MS));
         assertTrue("and the cooldown runs from the later failure",
-                   StallRegistry.recentlyStalled(DEST, now + ROTATION_COOLDOWN_MS + 30_000L,
+                   StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS + 30_000L,
                                                  ROTATION_COOLDOWN_MS));
     }
 
@@ -118,8 +121,21 @@ public class ConnectionEgressMarkTest {
     @Test
     public void testAnotherDestinationIsNotMarked() {
         long now = 1_764_000_000_000L;
-        Connection.markEgressUnusable(DEST, now);
-        assertFalse(StallRegistry.recentlyStalled(hashOf(2), now, ROTATION_COOLDOWN_MS));
+        Connection.markEgressUnusable(LOCAL, DEST, now);
+        assertFalse(StallRegistry.recentlyStalled(LOCAL, hashOf(2), now, ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * <p>And per local destination: a give-up by one client must not set the egress
+     * aside for another client sending to the same peer. Measured on a live router,
+     * 304 marks a minute from one client's failed connects held every other local
+     * destination rotating off healthy paths to that peer.
+     */
+    @Test
+    public void testAnotherLocalDestinationIsNotMarked() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(LOCAL, DEST, now);
+        assertFalse(StallRegistry.recentlyStalled(hashOf(10), DEST, now, ROTATION_COOLDOWN_MS));
     }
 
     /**
