@@ -42,10 +42,7 @@
   response.setHeader("X-XSS-Protection", "1; mode=block");
   response.setHeader("X-Content-Type-Options", "nosniff");
   response.setHeader("Referrer-Policy", "same-origin");
-  if (uri.contains("override.css")) {response.setHeader("Cache-Control", "private, no-cache, max-age=2628000");}
-  else if (uri.endsWith("xhr1.jsp")) {response.setHeader("Cache-Control", "private, no-cache, max-age=180");}
-  else if (uri.contains("themes") || uri.contains("js") || uri.contains("flags")) {response.setHeader("Cache-Control", "private, max-age=2628000, immutable");}
-  else {response.setHeader("Cache-Control", "private, no-cache, max-age=2628000");}
+  response.setHeader("Cache-Control", net.i2p.router.web.helpers.CacheHeaderHelper.forUri(uri));
   String conNonceParam = request.getParameter("consoleNonce");
   // Read-only early check, so preserve the nonce for the handler that acts on it.
   if (net.i2p.router.web.CSSHelper.validateNonce(session, conNonceParam, true)) {
