@@ -10300,6 +10300,124 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Signal windows the ceiling must go unreached before it is stepped back
+     * toward what streams actually run.
+     *
+     * <p>The same debounce the two directions use, for the same reason: the peak is
+     * read from a small-sample stat - {@code stream.con.windowSizeAtCongestion}
+     * carried 7 events in a measured minute - and one quiet minute is not evidence
+     * that nothing reaches the ceiling. Six windows is six minutes, long enough that
+     * a transfer in progress would have shown a window, and short enough that a
+     * ceiling left high by an old episode comes back within a coffee.
+     *
+     * @since 0.9.72+
+     */
+    static final int CEILING_DECAY_CONFIRM_WINDOWS = 6;
+
+    /**
+     * <p>Multiple of the widest measured window that a decayed ceiling may come down
+     * to.
+     *
+     * <p>The ceiling is headroom, not a measurement of demand, and a stream that ran
+     * at 100 messages once may need 300 on the next transfer. Four times the widest
+     * window seen keeps the ceiling above anything the router has demonstrably used
+     * while still taking it off a value streams never touch.
+     *
+     * @since 0.9.72+
+     */
+    static final int CEILING_DECAY_PEAK_MULT = 4;
+
+    /**
+     * <p>Pure decision: step a ceiling that no stream reaches back toward the
+     * working set.
+     *
+     * <p>This is the counterpart of {@link #shrinkMayApply(int, boolean, boolean, int, double)}.
+     * That gate refuses a loss-driven shrink when no stream is anywhere near the
+     * ceiling, and refusing is not the same as the standing value being right - it is
+     * the value an earlier episode left behind, with nothing left to move it.
+     * Measured live on a router running this: 1,794 messages, 1.75 times the factory
+     * default and 22.8 times the widest window any stream ran, held for 26
+     * consecutive signal windows with a shrink refused in every one of them. That
+     * ceiling is not inert at the router level either - it is the floor of every
+     * stream's own ceiling, so it also disables the per-stream bandwidth adaptation
+     * for any stream whose own product is smaller.
+     *
+     * <p>Three bounds. It never goes below the factory default, so the shipped value
+     * stays the resting point and {@link #isClimbSignal(double, int, int)} keeps its
+     * recovery path from below. It never goes below
+     * {@link #CEILING_DECAY_PEAK_MULT} times the widest window measured, so a router
+     * whose streams genuinely run wide keeps their headroom. It never goes below the
+     * pipe's bandwidth-delay product, so a decay cannot undo the floor the same cycle
+     * asked for. One step per window, the ladder every other move takes.
+     *
+     * @param currentMsgs the ceiling as it stands, messages
+     * @param defaultMsgs the factory default for the same parameter, messages
+     * @param minMsgs the parameter's lower bound, messages
+     * @param stepMsgs one tuning step, messages
+     * @param peakWindowMsgs widest window measured over the signal window, messages,
+     *                       or NaN when nothing was sampled
+     * @param bdpTarget the pipe's bandwidth-delay product in messages, or -1 when a
+     *                  signal is unmeasured
+     * @return the value to step to - never above {@code currentMsgs}, never below the
+     *         bound the three limits leave
+     * @since 0.9.72+
+     */
+    static int ceilingDecayTarget(int currentMsgs, int defaultMsgs, int minMsgs, int stepMsgs,
+                                  double peakWindowMsgs, int bdpTarget) {
+        int floor = Math.max(minMsgs, defaultMsgs);
+        if (!Double.isNaN(peakWindowMsgs) && peakWindowMsgs > 0.0d) {
+            floor = Math.max(floor, (int) (peakWindowMsgs * CEILING_DECAY_PEAK_MULT));
+        }
+        if (bdpTarget > floor) {
+            floor = bdpTarget;
+        }
+        if (currentMsgs <= floor) {return currentMsgs;}
+        return Math.max(floor, currentMsgs - Math.max(1, stepMsgs));
+    }
+
+    /**
+     * <p>Name the evidence behind a decay, for the row that reports it.
+     *
+     * <p>The loss, congestion and heap gates are the signals this parameter's reason
+     * line normally carries, and on a decay none of them moved the value - the loss
+     * gate refused a shrink. Printing the driver that was refused as if it were the
+     * driver that acted is the disagreement the driver tag exists to prevent, so the
+     * decay row leads with the measurement that did the moving: the ceiling against
+     * the widest window any stream ran.
+     *
+     * <p>{@code peakWindowMsgs} is measured whenever a decay is possible -
+     * {@link #ceilingBinds(int, double)} reads an unmeasured peak as binding, which
+     * resets the unreached count - but the unmeasured form is still spelled out rather
+     * than cast, so a future caller that reaches here on a NaN prints a word instead of
+     * a zero.
+     *
+     * @param ceilingMsgs the ceiling as it stands, messages
+     * @param peakWindowMsgs widest window measured, messages, or NaN
+     * @param lossRate true byte-weighted retransmission rate 0.0-1.0, or NaN, shown
+     *                 only to record that the shrink it asked for was refused
+     * @param unreachedWindows consecutive windows in which nothing reached the ceiling
+     * @return the reason, verdict first, evidence on a continuation line
+     * @since 0.9.72+
+     */
+    static String ceilingDecayReason(int ceilingMsgs, double peakWindowMsgs, double lossRate,
+                                     int unreachedWindows) {
+        StringBuilder sb = new StringBuilder(128);
+        sb.append("Decay (no stream reaches the ceiling)")
+          .append("\n* Ceiling: ").append(ceilingMsgs).append(" messages");
+        if (Double.isNaN(peakWindowMsgs)) {
+            sb.append(" * Peak window: unmeasured");
+        } else {
+            sb.append(" * Peak window: ").append((long) peakWindowMsgs).append(" messages");
+        }
+        if (!Double.isNaN(lossRate)) {
+            sb.append(" * Loss refused: ").append(pct(lossRate));
+        }
+        sb.append(" * Unreached: ").append(unreachedWindows).append(" of ")
+          .append(CEILING_DECAY_CONFIRM_WINDOWS).append(" windows");
+        return sb.toString();
+    }
+
+    /**
      * <p>Pure decision: whether a shrink the direction asked for is allowed to reach
      * the value.
      * <p>Only the loss-driven shrink is gated. A ceiling pulled down by gateway
@@ -10592,6 +10710,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         /** <p>Consecutive windows in the climb direction. */
         private int _riseClimb;
 
+        /**
+         * <p>Consecutive windows in which no stream came within
+         * {@link Tuner#CEILING_BINDING_PCT} percent of the ceiling.
+         */
+        private int _ceilingUnreached;
+
+        /**
+         * <p>Whether the last decision cycle moved the value by stepping it back
+         * toward the working set rather than on a loss, congestion or heap signal.
+         * Read by {@link #decisionReason()} so the row names the gate that actually
+         * moved it.
+         */
+        private boolean _decayApplied;
+
         protected int computeTarget(double observed) {
             // Act at most once per closed 60s window. The tuner ticks every 5s while
             // the event counts only change when a window closes, so without this the
@@ -10632,8 +10764,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // should not reset the confirm count
             int want = ceilingDirection(lossRate, _riseShrink, _riseClimb,
                                         current, _defaultValue);
-            if (want == CEILING_HOLD) {
-                return current;
+            // Widest window any stream ran, and the run of consecutive windows in
+            // which nothing came near the ceiling. Counted off the measurement, not
+            // off the direction: whether a stream reaches the ceiling is a fact about
+            // the streams, and it stays true in a dead-band window that asks for
+            // nothing. A NaN peak is not an unreached window - ceilingBinds() reads no
+            // evidence as binding, so a router that has closed no stream keeps the
+            // ceiling it has rather than decaying a number it cannot measure.
+            double peak = peakWindowMsgs();
+            if (ceilingBinds(current, peak)) {
+                _ceilingUnreached = 0;
+            } else {
+                _ceilingUnreached++;
             }
             // The ceiling throttles a pipe that carries bytes while the ceiling itself
             // counts messages, so it has to be kept above the pipe's bandwidth-delay
@@ -10652,16 +10794,33 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int bdpTarget = computeStreamingBdpTarget(getAdditionalStat(_context, "bw.sendBps"),
                                                       observed, (int) negotiatedMessageSize(),
                                                       _min, _max);
+            // A cycle that would otherwise change nothing, with enough windows of
+            // evidence that no stream reaches the ceiling, steps the ceiling toward
+            // what streams run instead of holding the number an old episode left
+            // behind. Both bounds are inside ceilingDecayTarget() - the factory
+            // default, four times the widest window, and the pipe's bandwidth-delay
+            // product - so the step cannot undercut any of them.
+            boolean unreached = _ceilingUnreached >= CEILING_DECAY_CONFIRM_WINDOWS;
+            if (want == CEILING_HOLD) {
+                _decayApplied = unreached;
+                return unreached ? ceilingDecayTarget(current, _defaultValue, _min, _step,
+                                                      peak, bdpTarget)
+                                 : current;
+            }
             // A loss-driven shrink only earns its cost if a stream is actually at the
             // ceiling. Measured on a live router the ceiling sat at 512 messages while
             // the widest window any stream ran was 76, so every shrink in that log was
             // a decision about a number no stream had reached.
-            if (!shrinkMayApply(want, isCongestionSignal(failLifetime),
-                                isMemoryPressureSignal(memPct), current, peakWindowMsgs())) {
+            boolean mayShrink = shrinkMayApply(want, isCongestionSignal(failLifetime),
+                                               isMemoryPressureSignal(memPct), current, peak);
+            _decayApplied = unreached && !mayShrink;
+            if (!mayShrink) {
                 // Refusing the shrink is not the same as keeping the value: the pipe
                 // still gets its say, or the gate that stops the ceiling going down
                 // would also stop it coming back up.
-                return applyBdpFloor(current, current, _step, bdpTarget, memPct);
+                return _decayApplied
+                       ? ceilingDecayTarget(current, _defaultValue, _min, _step, peak, bdpTarget)
+                       : applyBdpFloor(current, current, _step, bdpTarget, memPct);
             }
             int target = computeStreamingMaxWindowTarget(current, _min, _max, _step, _defaultValue,
                                                          failLifetime, lossRate, memPct);
@@ -10718,6 +10877,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         @Override
         protected String decisionReason() {
+            if (_decayApplied) {
+                // Nothing here moved the value - the loss gate refused its shrink and
+                // the ceiling came down because no stream reaches it. Say so, with the
+                // two numbers that decided it, rather than printing the refused
+                // driver as if it had acted.
+                return ceilingDecayReason(getRuntimeValue(), peakWindowMsgs(),
+                                          trueByteWeightedLossRate(), _ceilingUnreached);
+            }
             // Assembled through a named seam so the slot assignment is testable.
             // The previous version called maxWindowDecision directly with the two
             // rates in the opposite positions, which no test could catch because
