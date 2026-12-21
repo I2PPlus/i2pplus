@@ -9997,11 +9997,51 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // The former BDP-based shrink is gone because low measured bandwidth
         // on a capped connection is an artifact of the cap and was never
         // legitimate evidence to reduce it.
+        //
+        // The bound is the default, not the maximum, unless the loss signal is
+        // itself clean - see climbUpperBound(). Without it a ceiling recovering
+        // from its floor takes the full four steps and lands 1,536 messages past
+        // the value the router ships with, on a signal that only authorised
+        // reaching that value.
+        int limit = climbUpperBound(max, defaultValue, current, lossRate);
         if (memPressure < STRONG_CLEAN_MEM_PCT)
-            return Math.min(max, current + step * 4);
+            return Math.min(limit, current + step * 4);
         if (memPressure < CLIMB_HEADROOM_MEM_PCT)
-            return Math.min(max, current + step * 2);
+            return Math.min(limit, current + step * 2);
         return current;
+    }
+
+    /**
+     * <p>Pure decision: how high one climb cycle may take the ceiling.
+     * <p>A recovery climb - one taken while the ceiling sits under the value the
+     * router ships with - may not pass that value. The argument for switching the
+     * dead-band off below the default is that the shipped value cannot be
+     * overshot, and a four-step move from the recovery floor overshoots it by
+     * three steps: measured at a 512 message floor with a 1,024 default, the
+     * first cycle would land at 2,560. Above the default the heap ladder owns
+     * the height, and a genuinely clean loss signal may run past the default
+     * toward the maximum on headroom alone.
+     * <p>An unmeasured loss rate is not clean evidence, so below the default it
+     * is bounded there; the direction gate normally returns HOLD on NaN before
+     * this is reached at all.
+     *
+     * @param max the parameter's upper bound, messages
+     * @param defaultValue the factory default, messages
+     * @param current the ceiling as it stands, messages - at or above the default
+     *                this is not a recovery climb, so nothing is capped there
+     * @param lossRate byte-weighted retransmission share 0.0-1.0, or NaN
+     * @return the highest value one climb cycle may write, messages
+     * @since 0.9.72+
+     */
+    static int climbUpperBound(int max, int defaultValue, int current, double lossRate) {
+        if (current >= defaultValue) {
+            return max;
+        }
+        if (!Double.isNaN(lossRate) &&
+            lossRate <= STREAM_LOSSY_RATE * CEILING_CLIMB_FRACTION) {
+            return max;
+        }
+        return defaultValue;
     }
 
     /**
