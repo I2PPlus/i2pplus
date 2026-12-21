@@ -1710,10 +1710,14 @@ public class TunerTest {
                                                                   Double.NaN, Double.NaN, Double.NaN));
     }
 
-    /** <p>Retransmission loss at/above the 60% severe threshold shrinks half a step. */
+    /**
+     * <p>Retransmission loss at/above the 60% severe threshold shrinks by a quarter
+     * of the distance to the recovery floor - 192 here, and never less than half a
+     * step.
+     */
     @Test
     public void testMaxWindowShrinksOnDuplicates() {
-        assertEquals(960, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
+        assertEquals(832, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
                                                                 Double.NaN, 0.6, Double.NaN));
     }
 
@@ -1725,12 +1729,16 @@ public class TunerTest {
                                                                  Double.NaN, 0.19, Double.NaN));
     }
 
-    /** <p>Gateway congestion (send-message-failure lifetime) shrinks half a step. */
+    /**
+     * <p>Gateway congestion (send-message-failure lifetime) takes the hard-signal
+     * shrink: a quarter of the distance to the recovery floor, half a step as the
+     * floor.
+     */
     @Test
     public void testMaxWindowShrinksOnCongestion() {
-        assertEquals(960, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
+        assertEquals(832, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
                                                                 9000.0, Double.NaN, Double.NaN));
-        assertEquals(576, Tuner.computeStreamingMaxWindowTarget(640, 128, 4096, 128, 512,
+        assertEquals(544, Tuner.computeStreamingMaxWindowTarget(640, 128, 4096, 128, 512,
                                                                 9000.0, Double.NaN, Double.NaN));
     }
 
@@ -1754,8 +1762,8 @@ public class TunerTest {
                                                                 Double.NaN, Double.NaN, 50.0));
         assertEquals(512, Tuner.computeStreamingMaxWindowTarget(512, 128, 4096, 128, 512,
                                                                 Double.NaN, Double.NaN, 60.0));
-        // above 60%: shrink half a step
-        assertEquals(576, Tuner.computeStreamingMaxWindowTarget(640, 128, 4096, 128, 512,
+        // above 60%: hard-signal shrink
+        assertEquals(544, Tuner.computeStreamingMaxWindowTarget(640, 128, 4096, 128, 512,
                                                                 Double.NaN, Double.NaN, 60.1));
     }
 
@@ -1763,7 +1771,7 @@ public class TunerTest {
      * ever gates climbs. */
     @Test
     public void testMaxWindowNegativeSignalBeatsStrongHeadroom() {
-        assertEquals(960, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
+        assertEquals(832, Tuner.computeStreamingMaxWindowTarget(1024, 128, 4096, 128, 512,
                                                                 Double.NaN, 0.6, 25.0));
     }
 

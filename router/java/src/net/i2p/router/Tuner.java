@@ -9895,18 +9895,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * {@code BaseParam.update()}.
      * <p>Below the recovery floor ({@code max(min, defaultValue / 2)}) and
      * otherwise healthy, the ceiling climbs two steps toward the factory
-     * default; under hard signals it shrinks half a step but never below the
-     * recovery floor, so a depression cannot be torn back down to the floor
-     * trim. Shrinking is deliberately the fastest way to lose headroom: loss,
-     * congestion, or heap above 60% all pull the ceiling back within one
-     * (fast) cycle.
+     * default; under hard signals it shrinks by a quarter of the distance to that
+     * floor, never less than half a step and never below the floor, so a
+     * depression cannot be torn back down to the floor trim and a stale maximum is
+     * left in a few decisions rather than a dozen. Shrinking is deliberately the
+     * fastest way to lose headroom: loss, congestion, or heap above 60% all pull
+     * the ceiling back within one (fast) cycle.
      *
      * @param current current ceiling value (Connection#getGlobalMaxWindowSize)
      * @param min lower bound for the ceiling (inclusive)
      * @param max upper bound for the ceiling (inclusive)
      * @param step one tuning step; clean-path climbs use four steps under
-     *             strong heap headroom and two otherwise, hard-signal
-     *             shrinks use half a step
+     *             strong heap headroom and two otherwise, hard-signal shrinks use
+     *             a quarter of the distance to the recovery floor, never less than
+     *             half a step
      * @param defaultValue factory default ceiling; the recovery floor is max(min, defaultValue / 2)
      * @param failLifetime stat {@code transport.sendMessageFailureLifetime} in ms, or NaN if absent
      * @param lossRate streaming retransmission rate (0.0-1.0), or NaN if absent;
@@ -9927,10 +9929,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (current < recoveryFloor && !congested && !dropping)
             return Math.min(defaultValue, current + step * 2);
 
-        // Hard negative signals: drops, congestion, or memory > 60% — shrink
-        // half a step, floored at recovery.
+        // Hard negative signals: drops, congestion, or memory > 60% — shrink by a
+        // quarter of the distance to the recovery floor, never less than half a
+        // step, floored at recovery.
         if (dropping || congested || memPressure > SHRINK_MEM_PCT)
-            return Math.max(recoveryFloor, current - Math.max(1, step / 2));
+            return Math.max(recoveryFloor,
+                            current - streamingWindowShrink(current, recoveryFloor, step));
 
         if (current >= max)
             return max;
@@ -9944,6 +9948,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (memPressure < CLIMB_HEADROOM_MEM_PCT)
             return Math.min(max, current + step * 2);
         return current;
+    }
+
+    /**
+     * <p>How far one hard-signal decision moves the streaming window ceiling down.
+     * <p>A fixed half-step was 256 messages against a ceiling the clean-path climb
+     * had already driven to its 8,192 maximum, while the climb moves four steps
+     * (2,048) per cycle: the ceiling reached its ceiling eight times faster than it
+     * could leave it. Measured on a live router, byte-weighted loss crossed the 20%
+     * threshold at 31% and the ceiling moved 8192 -&gt; 7936 -&gt; 7680 in two
+     * decisions 100s apart, one step per closed stat window, so undoing one
+     * strong-headroom climb (2,048 messages) needed eight windows - thirteen
+     * minutes of a transfer the cap was too large for.
+     * <p>Quartering the distance to the recovery floor leaves a stale maximum in a
+     * few windows and eases as it approaches the floor, which is the
+     * anti-oscillation property the fixed half-step was there for: the nearer the
+     * ceiling is to where it belongs, the smaller the move. It is never less than
+     * the old half-step, so a ceiling already near the floor moves exactly as it
+     * used to.
+     *
+     * @param current the ceiling as it stands, messages
+     * @param recoveryFloor the value a shrink may not pass, {@code max(min, defaultValue / 2)}
+     * @param step one tuning step, messages
+     * @return messages to remove from the ceiling, at least half a step; the caller
+     *         clamps the result at the recovery floor
+     * @since 0.9.72+
+     */
+    static int streamingWindowShrink(int current, int recoveryFloor, int step) {
+        int halfStep = Math.max(1, step) / 2;
+        int proportional = Math.max(0, current - recoveryFloor) / 4;
+        return Math.max(halfStep, proportional);
     }
 
     /**
@@ -10194,7 +10228,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     private static final double CLIMB_HEADROOM_MEM_PCT = 50.0;
     /**
-     * <p>Heap % above which the streaming ceiling shrinks half a step.
+     * <p>Heap % above which the streaming ceiling takes a hard-signal shrink.
      * @since 0.9.71+
      */
 
