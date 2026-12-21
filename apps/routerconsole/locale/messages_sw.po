@@ -5368,7 +5368,7 @@ msgstr "Muda wa kusubiri mkubwa zaidi wa utumaji tena (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Muda mkubwa zaidi kati ya utumaji tena (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Utumaji tena kabla ya kutupa mtiririko."
 
 msgid "Inbound packet processing threads per streaming session."

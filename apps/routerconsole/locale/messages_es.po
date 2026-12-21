@@ -5359,7 +5359,7 @@ msgstr "Tiempo de espera de retransmisión máximo (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Tiempo máximo entre retransmisiones (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Retransmisiones antes de descartar el flujo."
 
 msgid "Inbound packet processing threads per streaming session."

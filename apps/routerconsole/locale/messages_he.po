@@ -5368,7 +5368,7 @@ msgstr "זמן קצוב מרבי לשידור חוזר (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "זמן מרבי בין שידורים חוזרים (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "שידורים חוזרים לפני השמטת הזרימה."
 
 msgid "Inbound packet processing threads per streaming session."

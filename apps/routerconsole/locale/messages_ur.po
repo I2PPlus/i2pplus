@@ -5368,7 +5368,7 @@ msgstr "زیادہ سے زیادہ دوبارہ ترسیل ٹائم آؤٹ (ms)�
 msgid "Max time between retransmissions (ms)."
 msgstr "دوبارہ ترسیل کے درمیان زیادہ سے زیادہ وقت (ms)۔"
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "اسٹریم چھوڑنے سے پہلے دوبارہ ترسیلیں۔"
 
 msgid "Inbound packet processing threads per streaming session."

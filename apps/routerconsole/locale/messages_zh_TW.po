@@ -5346,7 +5346,7 @@ msgstr "最大重傳逾時（ms）。"
 msgid "Max time between retransmissions (ms)."
 msgstr "兩次重傳之間的最大間隔（ms）。"
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "捨棄串流前的重傳次數。"
 
 msgid "Inbound packet processing threads per streaming session."

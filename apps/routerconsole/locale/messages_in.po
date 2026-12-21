@@ -5348,7 +5348,7 @@ msgstr "Waktu habis pengiriman ulang maksimum (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Waktu maksimum antar pengiriman ulang (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Pengiriman ulang sebelum membuang aliran."
 
 msgid "Inbound packet processing threads per streaming session."

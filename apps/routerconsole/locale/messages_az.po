@@ -5359,7 +5359,7 @@ msgstr "Maksimum təkrar ötürmə vaxtı (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Təkrar ötürmələr arasındakı maksimum vaxt (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Axının atılmasından əvvəlki təkrar ötürmələr."
 
 msgid "Inbound packet processing threads per streaming session."

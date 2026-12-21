@@ -5370,7 +5370,7 @@ msgstr "Maximální časový limit opakovaného přenosu (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Maximální čas mezi opakovanými přenosy (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Opakované přenosy před zrušením proudu."
 
 msgid "Inbound packet processing threads per streaming session."

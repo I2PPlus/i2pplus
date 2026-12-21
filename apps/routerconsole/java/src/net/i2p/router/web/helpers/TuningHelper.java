@@ -235,7 +235,7 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("i2p.streaming.maxSynResends", _x("Total SYN attempts before giving up on a handshake."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.maxRTO", _x("Max retransmission timeout (ms)."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.maxResendDelay", _x("Max time between retransmissions (ms)."));
-        PARAM_DESCRIPTIONS.put("i2p.streaming.maxRetransmissions", _x("Retransmissions before dropping the stream."));
+        PARAM_DESCRIPTIONS.put("i2p.streaming.maxRetransmissions", _x("Packets retransmitted per pass; smaller eases a congested path."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.receiveWorkerThreads", _x("Inbound packet processing threads per streaming session."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.maxQueueSize", _x("Handshakes queued before accept; larger absorbs bursts."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.acceptWorkerThreads", _x("Threads draining the SYN accept queue; more accepts faster."));

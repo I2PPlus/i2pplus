@@ -5359,7 +5359,7 @@ msgstr "সর্বোচ্চ পুনঃপ্রেরণ সময়স�
 msgid "Max time between retransmissions (ms)."
 msgstr "পুনঃপ্রেরণগুলির মধ্যে সর্বোচ্চ সময় (ms)।"
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "স্ট্রিম ড্রপ করার আগের পুনঃপ্রেরণসমূহ।"
 
 msgid "Inbound packet processing threads per streaming session."

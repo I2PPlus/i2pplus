@@ -5348,7 +5348,7 @@ msgstr "སླར་གཏོང་གི་དུས་ཚད་མཐོ་ཤ
 msgid "Max time between retransmissions (ms)."
 msgstr "སླར་གཏོང་དབར་གྱི་དུས་ཚོད་མཐོ་ཤོས།(ms)"
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "རྒྱུན་ཁམས་བོར་སྔོན་གྱི་སླར་གཏོང་།"
 
 msgid "Inbound packet processing threads per streaming session."

@@ -5368,7 +5368,7 @@ msgstr "Max na timeout ng retransmission (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Max na oras sa pagitan ng mga retransmission (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Mga retransmission bago itapon ang stream."
 
 msgid "Inbound packet processing threads per streaming session."

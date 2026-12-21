@@ -5360,7 +5360,7 @@ msgstr "Maksimaalne uuesti edastamise aegumine (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Maksimaalne aeg uuesti edastuste vahel (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Uuesti edastused enne voo mahalangetamist."
 
 msgid "Inbound packet processing threads per streaming session."

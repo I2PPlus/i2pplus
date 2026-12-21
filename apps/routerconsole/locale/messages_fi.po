@@ -5359,7 +5359,7 @@ msgstr "Uudelleenlähetyksen enimmäisaikakatkaisu (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Uudelleenlähetysten välinen enimmäisaika (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Uudelleenlähetykset ennen suoratoiston pudottamista."
 
 msgid "Inbound packet processing threads per streaming session."

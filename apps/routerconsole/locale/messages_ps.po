@@ -5368,7 +5368,7 @@ msgstr "د بیا لېږلو تر ټولو لوړ وخت پې (ms)۔"
 msgid "Max time between retransmissions (ms)."
 msgstr "د بیا لېږلو ترمنځ تر ټولو لوړ وخت (ms)۔"
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "د سټریم له پرې کولو مخکې بیا لېږنې۔"
 
 msgid "Inbound packet processing threads per streaming session."

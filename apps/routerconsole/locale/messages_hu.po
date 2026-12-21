@@ -5359,7 +5359,7 @@ msgstr "Maximális újraküldési időtúllépés (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Maximális idő az újraküldések között (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Újraküldések a stream eldobása előtt."
 
 msgid "Inbound packet processing threads per streaming session."

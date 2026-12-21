@@ -5348,7 +5348,7 @@ msgstr "최대 재전송 제한 시간입니다(ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "재전송 사이의 최대 시간입니다(ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "스트림을 중단하기 전의 재전송 횟수입니다."
 
 msgid "Inbound packet processing threads per streaming session."

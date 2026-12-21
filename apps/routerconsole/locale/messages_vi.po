@@ -5348,7 +5348,7 @@ msgstr "Thời gian chờ truyền lại tối đa (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Thời gian tối đa giữa các lần truyền lại (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Số lần truyền lại trước khi hủy luồng."
 
 msgid "Inbound packet processing threads per streaming session."

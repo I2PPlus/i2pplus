@@ -5370,7 +5370,7 @@ msgstr "Максимальный тайм-аут повторной переда
 msgid "Max time between retransmissions (ms)."
 msgstr "Максимальное время между повторными передачами (мс)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Число повторных передач перед сбросом потока."
 
 msgid "Inbound packet processing threads per streaming session."

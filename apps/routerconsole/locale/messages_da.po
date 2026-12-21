@@ -5418,7 +5418,7 @@ msgstr "Maksimal genoverførsels-timeout (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Maksimal tid mellem genoverførsler (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Genoverførsler før strømmen droppes."
 
 msgid "Inbound packet processing threads per streaming session."

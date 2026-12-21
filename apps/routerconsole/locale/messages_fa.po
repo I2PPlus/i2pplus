@@ -5359,7 +5359,7 @@ msgstr "حداکثر زمان انقضای ارسال مجدد (میلی‌ثا�
 msgid "Max time between retransmissions (ms)."
 msgstr "حداکثر زمان بین ارسال‌های مجدد (میلی‌ثانیه)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "ارسال‌های مجدد پیش از رها کردن جریان."
 
 msgid "Inbound packet processing threads per streaming session."

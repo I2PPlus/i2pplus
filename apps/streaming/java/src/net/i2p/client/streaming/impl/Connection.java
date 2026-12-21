@@ -3435,6 +3435,32 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: the cap on one retransmission pass, given what this
+     * connection has outstanding.
+     * <p>The configured cap is a router-wide number, driven by the Tuner from the
+     * aggregate {@code stream.rtt}, and the console describes it as the count before
+     * a stream is dropped — so it is steered like a give-up budget while the code
+     * uses it as a burst size. On a live router measured 2026-12-21 it sat at 128 and
+     * a stalled stream with 389 packets in flight retransmitted 128 of them, about
+     * 218 KB, every timer, into a path already dropping packets: congestion the
+     * router inflicted on itself from the same loop that had raised the resend delay
+     * to slow retransmission down.
+     * <p>A quarter of what is outstanding bounds the burst by this connection's own
+     * window instead. The floor is 8, the same minimum
+     * {@link #setMaxRetransmissions(int)} applies, so a narrow window still gets a
+     * pass worth sending.
+     *
+     * @param inFlight unacked packets in the window
+     * @param configuredCap the configured retransmit cap, from {@code getMaxRtx()}
+     * @return the cap for this pass, at least 1
+     * @since 0.9.72+
+     */
+    static int retransmitPassCap(int inFlight, int configuredCap) {
+        if (inFlight <= 0) {return 1;}
+        return Math.min(configuredCap, Math.max(8, inFlight / 4));
+    }
+
+    /**
      * <p>Pure decision: does this retransmit pass cut the congestion window and the
      * slow-start threshold at all?
      * <p>A cut is a congestion response, and a connection that has never had a
@@ -7658,8 +7684,10 @@ class Connection {
                 // Walk to the front half instead of copying the window to find
                 // it: the copy cost a list as long as the window, up to
                 // ABSOLUTE_MAX_WINDOW entries, on every RTO, and only the first
-                // getMaxRtx() of them are ever resent.
-                int toResendCount = retransmitCount(ob.size(), getMaxRtx());
+                // pass cap of them are ever resent.
+                int outstanding = ob.size();
+                int toResendCount = retransmitCount(outstanding,
+                                                    retransmitPassCap(outstanding, getMaxRtx()));
                 toResend = new ArrayList<PacketLocal>(toResendCount);
                 for (PacketLocal packet : ob.values()) {
                     if (toResend.size() >= toResendCount) {

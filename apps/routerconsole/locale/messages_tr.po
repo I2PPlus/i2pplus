@@ -5359,7 +5359,7 @@ msgstr "Azami yeniden iletim zaman aşımı (ms)."
 msgid "Max time between retransmissions (ms)."
 msgstr "Yeniden iletimler arasındaki azami süre (ms)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "Akış bırakılmadan önceki yeniden iletimler."
 
 msgid "Inbound packet processing threads per streaming session."

@@ -5368,7 +5368,7 @@ msgstr "หมดเวลาการส่งซ้ำสูงสุด(ms)"
 msgid "Max time between retransmissions (ms)."
 msgstr "เวลาระหว่างการส่งซ้ำสูงสุด(ms)"
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "จำนวนการส่งซ้ำก่อนทิ้งสตรีม"
 
 msgid "Inbound packet processing threads per streaming session."

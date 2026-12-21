@@ -5403,7 +5403,7 @@ msgstr "الحد الأقصى لمهلة إعادة الإرسال (مللي ث�
 msgid "Max time between retransmissions (ms)."
 msgstr "الحد الأقصى للوقت بين عمليات إعادة الإرسال (مللي ثانية)."
 
-msgid "Retransmissions before dropping the stream."
+msgid "Packets retransmitted per pass; smaller eases a congested path."
 msgstr "إعادة الإرسال قبل إسقاط الدفق."
 
 msgid "Inbound packet processing threads per streaming session."
