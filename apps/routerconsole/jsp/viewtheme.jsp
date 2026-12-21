@@ -1,4 +1,5 @@
 <%@ page import="javax.servlet.http.HttpServletResponse" trimDirectiveWhitespaces="true" pageEncoding="UTF-8" %>
+<%@ page import="net.i2p.router.web.helpers.CacheHeaderHelper" %>
 <%
     /*
      * USE CAUTION WHEN EDITING
@@ -61,13 +62,9 @@
         response.setDateHeader("Last-Modified", lastMod);
     }
 
-    // Set cache-control based on file type
-    if (uri.contains("override.css"))
-        response.setHeader("Cache-Control", "no-cache, private, max-age=2628000");
-    else if (uri.matches(".*(\\.css|\\.js|\\.png|\\.jpg|\\.webp|\\.svg|\\.ico|\\.ttf|\\.woff2)$"))
-        response.setHeader("Cache-Control", "private, max-age=2628000, immutable");
-    else
-        response.setHeader("Cache-Control", "no-cache, private, max-age=2628000");
+    // The same decision the console pages make. Not from uri - that was rewritten to
+    // the path under the theme directory above.
+    response.setHeader("Cache-Control", CacheHeaderHelper.forUri(request.getRequestURI()));
 
     // Content length header for client info
     long length = file.length();

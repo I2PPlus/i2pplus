@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true"%>
+<%@page import="net.i2p.router.web.helpers.CacheHeaderHelper" %>
 <% /*
    The router-control block on its own: the sidebar's restart/shutdown form and
    the status heading, with nothing else. The client posts the form here and
@@ -15,7 +16,7 @@
      if (i2pcontextId != null) {session.setAttribute("i2p.contextId", i2pcontextId);}
      else {i2pcontextId = (String) session.getAttribute("i2p.contextId");}
    } catch (IllegalStateException ise) {}
-   response.setHeader("Cache-Control", "private, no-cache, max-age=3600");
+   response.setHeader("Cache-Control", CacheHeaderHelper.forUri(request.getRequestURI()));
    response.setHeader("Content-Security-Policy", "default-src 'none'");
    response.setHeader("X-XSS-Protection", "1; mode=block");
    response.setHeader("X-Content-Type-Options", "nosniff");

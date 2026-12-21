@@ -1,11 +1,12 @@
 <%@page contentType="text/html" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" buffer="24kb"%>
+<%@page import="net.i2p.router.web.helpers.CacheHeaderHelper" %>
 <% if (request.getCharacterEncoding() == null) {request.setCharacterEncoding("UTF-8");}
    String i2pcontextId = request.getParameter("i2p.contextId");
    try {
      if (i2pcontextId != null) {session.setAttribute("i2p.contextId", i2pcontextId);}
      else {i2pcontextId = (String) session.getAttribute("i2p.contextId");}
    } catch (IllegalStateException ise) {}
-   response.setHeader("Cache-Control", "private, no-cache, max-age=3600");
+   response.setHeader("Cache-Control", CacheHeaderHelper.forUri(request.getRequestURI()));
    response.setHeader("Content-Security-Policy", "default-src 'none'");
    response.setHeader("X-XSS-Protection", "1; mode=block");
    response.setHeader("X-Content-Type-Options", "nosniff");
