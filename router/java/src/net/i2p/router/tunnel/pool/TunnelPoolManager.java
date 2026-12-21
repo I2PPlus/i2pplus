@@ -219,6 +219,15 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         ctx.statManager().createRequiredRateStat("tunnel.testSuccessLength", "Length (hops) of tunnels passing test", "Tunnels", RATES);
         ctx.statManager().createRequiredRateStat("tunnel.testSuccessTime", "Time for tunnel test success (ms)", "Tunnels", TEST_RATES);
         ctx.statManager().createRequiredRateStat("tunnel.testPeriod", "Tunnel test failure window (ms)", "Tunnels", RATES);
+        // What the slow-tunnel pass actually saw. The pass derives its threshold from
+        // the average latency across every pool and logged it, and nothing else
+        // recorded it: a router whose service pools ran 4.5 to 7.5 s tunnels could
+        // only be read off a log ring that rotates every few minutes, and the average
+        // spans pools with different jobs. The second counter is what the pass did
+        // about it - tunnels scheduled for early expiry - so the rate of replacement
+        // can be compared with the latency that caused it.
+        ctx.statManager().createRequiredRateStat("tunnel.slowTunnelAvgLatency", "Average tunnel latency the slow-tunnel pass measured (ms)", "Tunnels", RATES);
+        ctx.statManager().createRequiredRateStat("tunnel.slowTunnelsReplaced", "Tunnels the slow-tunnel pass scheduled for early expiry (count)", "Tunnels", RATES);
         // The batch-dispatch counters TestJob writes, registered alongside the
         // rest so addRateData() records them instead of reporting invalid names.
         TestJob.registerBatchStats(ctx.statManager(), RATES);
@@ -1567,6 +1576,9 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         List<TunnelPool> pools = new ArrayList<>();
         listPools(pools);
         boolean didRemove = false;
+        // Tunnels this pass scheduled for early expiry, across every pool - the
+        // other half of the measurement, beside the latency that caused it.
+        int scheduled = 0;
 
         // First pass: calculate global average and minimum latency using average of last 3 tests
         long totalLatency = 0;
@@ -1605,6 +1617,9 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 _log.warn("Replacing slow tunnels -> No latency data available");
             return false;
         }
+        // The number the threshold is about to be derived from, recorded rather than
+        // only logged - see the registrations.
+        _context.statManager().addRateData("tunnel.slowTunnelAvgLatency", (long) avg);
 
         // Ensure we have a valid minimum
         if (minLatency == Integer.MAX_VALUE) minLatency = 0;
@@ -1748,12 +1763,17 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 }
             }
 
+            scheduled += staggerIdx;
+
             if (!toRemove.isEmpty()) {
                 didRemove = true;
                 if (_log.shouldWarn())
                     _log.warn("Replacing slow tunnels -> Scheduled the early expiry of slow tunnels"
                               + " * Tunnels: " + toRemove.size() + " * Pool: " + pool);
             }
+        }
+        if (scheduled > 0) {
+            _context.statManager().addRateData("tunnel.slowTunnelsReplaced", scheduled);
         }
         return didRemove;
     }
