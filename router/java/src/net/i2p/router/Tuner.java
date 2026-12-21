@@ -1790,10 +1790,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _context.statManager().createRequiredRateStat(PARAM_BLIND_STAT,
             "Tunable params whose signal produced no value since startup", "Tuner",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
-        // Steps taken on a stat window the Tuner had already acted on. A counter
-        // for a suspicion, not a fix: the cycle is 15s and the shortest bucket a
-        // rule reads is a minute, and no pacing constant is chosen until this
-        // says how many steps that is actually costing.
+        // Steps taken on a stat window the Tuner had already acted on. It began as
+        // a counter for a suspicion: the cycle is 15s and the shortest bucket a rule
+        // reads is a minute. The suspicion was right - 707 param moves in 34 minutes
+        // on one router, with the pinned tally reporting 61, 112, 18, 11, 138 and 59
+        // of them per row as reuses - and stepIsEvidenceBacked() now holds a step
+        // taken on a window already acted on. What this counts since then is the
+        // steps that still land: the return to a factory default, which needs no new
+        // evidence. A figure near 0 is the pacing working, not the signal being quiet.
         _context.statManager().createRequiredRateStat(PARAM_WINDOW_REUSE_STAT,
             "Tunable param steps taken on an already-read stat window", "Tuner",
             new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
@@ -3556,6 +3560,41 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         long allowed = Math.max(Math.max(step, 1),
                                 Math.abs((long) current) * deadbandPct / 100L);
         return distance <= allowed;
+    }
+
+    /**
+     * <p>Pure decision: does this cycle's step rest on evidence the parameter has
+     * not already acted on?
+     * <p>The tuning cycle runs every {@link #SLOW_CYCLE_MS}, or every
+     * {@link #FAST_CYCLE_MS} for a fast-cycle parameter, while the shortest bucket
+     * any rule reads is a minute, so a step taken before the window closes is taken
+     * on the same reading the last step already used. That is not a response to
+     * anything: the parameter is
+     * climbing toward a value its own {@code computeTarget()} will ask for again when
+     * the window closes, three or four times over. Measured live over one log
+     * rotation, 707 parameters moved in 34 minutes while the pinned tally reported
+     * 61, 112, 18, 11, 138 and 59 steps on an already-read window across its rows -
+     * most of the movement was one reading spent four times, and each of those
+     * writes also rewrote autotune.config.
+     * <p>Holding the step costs at most one window of lag, which is the lag the
+     * signal itself has: a one-minute bucket cannot say anything new before it
+     * closes. A parameter whose stamp cannot be read is treated as fresh, so a stat
+     * with no coalesce time keeps its prior behaviour.
+     * <p>The exception is the factory default. That value is known good - it is what
+     * the router runs with no tuning at all - so returning to it needs no new
+     * evidence, and a parameter that has drifted somewhere its signal no longer
+     * wants should get home without waiting on a bucket.
+     *
+     * @param signalWindowClosed true when the parameter's stat window has closed
+     *                           since its last step, or its stamp cannot be read
+     * @param target the value this cycle's {@code computeTarget()} asked for
+     * @param defaultValue the parameter's shipped default
+     * @return true to apply the step now, false to hold it until the window closes
+     * @since 0.9.72+
+     */
+    static boolean stepIsEvidenceBacked(boolean signalWindowClosed, int target,
+                                        int defaultValue) {
+        return signalWindowClosed || target == defaultValue;
     }
 
     /**
@@ -6231,6 +6270,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 }
                 return false;
             }
+            // A step taken on a window this parameter has already acted on is one
+            // reading spent twice - see stepIsEvidenceBacked(). Asked before the
+            // recovery exemption below, which is about how far a move may go, not
+            // about whether the evidence behind it is new.
+            if (!stepIsEvidenceBacked(signalIsFresh(getStatPeriodStamp(_ctx, _statName),
+                                                   _lastMoveStamp), target, _defaultValue)) {
+                if (_log.shouldDebug()) {
+                    _log.debug("Held " + _name + " at " + current +
+                               " -> Asked for " + target +
+                               " on a stat window already acted on");
+                }
+                return false;
+            }
             boolean statMovedAgainst = (divergedUp && target < current) ||
                                        (divergedDown && target > current);
             boolean recovery = statMovedAgainst && Math.abs(target - current) > _step;
@@ -6336,9 +6388,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * what a step should cost. A step taken before the window closes is taken on a
          * reading this parameter already used: on a live router every 1-minute
          * window was consumed about four times, which is how a range of a handful
-         * of steps saturates inside a minute and stays there. This counts those
-         * steps and changes nothing else - a pacing constant is a decision, and
-         * the count is what makes it an informed one.
+         * of steps saturates inside a minute and stays there. That is now held
+         * rather than taken - {@link #stepIsEvidenceBacked(boolean, int, int)}
+         * refuses a step on a window already acted on - so what this counts is the
+         * steps that still land on a read window: a parameter walking back to its
+         * factory default, the one value the Tuner returns to without waiting for new
+         * evidence. A count near 0 is the pacing holding, not the network being quiet.
          */
         private void noteSignalWindowReuse() {
             double stamp = getStatPeriodStamp(_ctx, _statName);
