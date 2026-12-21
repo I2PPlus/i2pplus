@@ -14,8 +14,14 @@ import net.i2p.I2PAppContext;
 import net.i2p.util.Log;
 
 /**
- * <p>Adds SameSite=Lax to all cookies in Set-Cookie headers as defense-in-depth.
- * Primary SameSite is set in web.xml session-config.
+ * <p>Adds SameSite=Lax to cookies a webapp sets through the servlet response, as
+ * defense-in-depth behind the Origin check the console applies to state-changing POSTs.
+ * <p>It does not reach the session cookie the container mints by itself. The Jetty
+ * shipped here has no SameSite support at all - the attribute appears in none of its
+ * classes - so a Set-Cookie written by the session handler never passes through this
+ * wrapper, and the console's own web.xml declares no session-config for a newer
+ * container to read. Cookies a servlet sets itself are covered, and LoginServlet
+ * writes the attribute directly on the login cookie.
  */
 public class SameSiteCookieFilter implements Filter {
     /** <p>Logger for this class. */
