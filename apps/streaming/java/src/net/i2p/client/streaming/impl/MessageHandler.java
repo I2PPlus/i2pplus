@@ -55,7 +55,7 @@ class MessageHandler implements I2PSessionMuxedListener {
      */
     static void registerStats(StatManager sm) {
         sm.createRateStat("stream.packetReceiveFailure",
-                          "Number of times we fail to decrypt or otherwise receive a packet sent to us",
+                          "Packets we failed to decrypt or otherwise receive (count)",
                           "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
     }
 

@@ -331,11 +331,11 @@ class ConnectionPacketHandler {
      */
     static void registerStats(StatManager sm) {
         sm.createFrequencyStat("stream.ack.dup.immediate", "How often duplicate packets get ACKed immediately", "Stream", RATES);
-        sm.createRateStat("stream.ack.dup.sent", "Was the ACK for a duplicate packet sent as scheduled?", "Stream", RATES);
-        sm.createRequiredRateStat("stream.con.initialRTT.in", "RTT for the first packet of an inbound connection", "Stream", RATES);
-        sm.createRequiredRateStat("stream.con.initialRTT.out", "RTT for the first packet of an outbound connection", "Stream", RATES);
-        sm.createRateStat("stream.con.receiveDuplicateSize", "Size of a duplicate message received on a connection", "Stream", RATES);
-        sm.createRateStat("stream.con.receiveMessageSize", "Size of a message received on a connection", "Stream", RATES);
+        sm.createRateStat("stream.ack.dup.sent", "Duplicate-packet ACKs sent as scheduled (count)", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.initialRTT.in", "RTT for the first packet of an inbound connection (ms)", "Stream", RATES);
+        sm.createRequiredRateStat("stream.con.initialRTT.out", "RTT for the first packet of an outbound connection (ms)", "Stream", RATES);
+        sm.createRateStat("stream.con.receiveDuplicateSize", "Size of a duplicate message received on a connection (bytes)", "Stream", RATES);
+        sm.createRateStat("stream.con.receiveMessageSize", "Size of a message received on a connection (bytes)", "Stream", RATES);
         // Live per-connection views of the two quantities the congestion tuner has to
         // steer by, and previously could not see. Both are sampled on the existing
         // receive telemetry gate rather than per packet, so the added cost is two stat
@@ -352,8 +352,8 @@ class ConnectionPacketHandler {
         // while a stream was live.
         registerLiveStreamStats(sm);
         registerAfterCloseStats(sm);
-        sm.createRequiredRateStat("stream.resetReceived", "Number of successful sent messages before receiving a RESET", "Stream", RATES);
-        sm.createRequiredRateStat("stream.sendsBeforeAck", "Number of times a message was sent before it was ACKed", "Stream", RATES);
+        sm.createRequiredRateStat("stream.resetReceived", "Messages sent before a RESET was received (messages)", "Stream", RATES);
+        sm.createRequiredRateStat("stream.sendsBeforeAck", "Number of times a message was sent before it was ACKed (count)", "Stream", RATES);
     }
 
     /**

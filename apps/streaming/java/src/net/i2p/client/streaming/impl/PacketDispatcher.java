@@ -148,12 +148,12 @@ class PacketDispatcher {
     static void registerStats(StatManager sm) {
         if (sm.getRate("stream.receiveBacklogged") == null) {
             sm.createRequiredRateStat("stream.receiveBacklogged",
-                                      "Producers blocked on a full receive shard queue",
+                                      "Producers blocked on a full receive shard queue (count)",
                                       "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
         }
         if (sm.getRate("stream.receiveQueueDepth") == null) {
             sm.createRequiredRateStat("stream.receiveQueueDepth",
-                                      "Inbound receive shard queue depth at dispatch",
+                                      "Inbound receive shard queue depth at dispatch (count)",
                                       "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR });
         }
     }
