@@ -3164,8 +3164,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>A ramp is not evidence about the tail the floor is built from - the floor
      * already counts the replies that arrived after their deadline - so raising
      * from it on the timeout rate alone undoes itself. The aggressive ramp at a
-     * timeout rate above 30% is not gated: that is the state where the budget may
-     * genuinely have to climb out.
+     * timeout rate above 30% is gated the same way, with the tail-as-measurement
+     * relaxation in {@link #rampMayLeaveMeasuredFloor(double, int, int, int)}.
      *
      * @param currentMs the budget the parameter holds now
      * @param floorMs the floor the current measurements support, as returned by
@@ -3177,6 +3177,41 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static boolean rampLeavesMeasuredFloor(int currentMs, int floorMs, int stepMs) {
         return currentMs <= floorMs + stepMs;
+    }
+
+    /**
+     * <p>May the aggressive timeout-rate ramp lift the build reply budget above the
+     * floor the measurements support?
+     * <p>{@link #rampLeavesMeasuredFloor(int, int, int)} guards the two moderate
+     * ramps; this is that guard for the &gt;30% ramp, relaxed only when the late tail
+     * is an actual measurement. The relaxation is what lets the budget climb out of
+     * the floor when the deadline really is cutting answers off - and the floor
+     * already carries that tail as its own term, so what needs it is a budget already
+     * held above the floor by something else.
+     * <p>An unmeasured tail does not carry it. The share comes from five one-hour
+     * event counters, and a Rate reports no events until its period has rolled once,
+     * so through the first hour of every router run all five read zero, the share is
+     * NaN, {@link #timeoutRateRampJustified(double)} answers yes for no data, and the
+     * ramp lifts the budget two steps off the measured floor - where the
+     * measured-floor decrease above it pulls it straight back. Measured live over
+     * four starts on 2026-12-21: the budget sawtoothed 6,000 - 8,000 and 7,000 -
+     * 9,000 ms every 2.5 minutes, from about 20 minutes after each start until that
+     * first roll and then stopped by itself - 48 raises of 2,000 ms and 54 decreases
+     * of 1,000 ms in the ring, with the timeout-rate signal never changing state.
+     *
+     * @param lateAnswerShare the share of expired builds answered afterwards, from
+     *                        {@link #lateAnswerShare(long, long)}, NaN for no data
+     * @param currentMs the budget the parameter holds now
+     * @param floorMs the floor the current measurements support, as returned by
+     *                {@link #buildBudgetFloorMs(double, double, double, double, int, int)}
+     * @param stepMs the raise this ramp wants to make
+     * @return true when the raise stays on the band the measurements support, or when
+     *         the tail that justifies leaving it has been measured
+     * @since 0.9.72+
+     */
+    static boolean rampMayLeaveMeasuredFloor(double lateAnswerShare, int currentMs, int floorMs, int stepMs) {
+        return !Double.isNaN(lateAnswerShare) && lateAnswerShare >= LATE_ANSWER_SHARE_MIN
+               || !rampLeavesMeasuredFloor(currentMs, floorMs, stepMs);
     }
 
     /**
@@ -16102,8 +16137,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // High timeout rate (>30%): aggressive increase — peers need more time.
             // Gated on the late tail: with no answers arriving after the deadline, the
             // extra time buys nothing and this branch fights the measured-floor decrease
-            // for the parameter - see timeoutRateRampJustified().
-            if (observed > 30 && timeoutRateRampJustified(lateShare))
+            // for the parameter - see timeoutRateRampJustified(). Leaving the measured
+            // floor needs that tail as a measurement, not as an absence - see
+            // rampMayLeaveMeasuredFloor() for the four starts it was measured over.
+            if (observed > 30 && timeoutRateRampJustified(lateShare) &&
+                rampMayLeaveMeasuredFloor(lateShare, current, floor, _step * 2))
                 return Math.min(_max, current + _step * 2);
 
             // Moderate timeout rate (15-30%) + low success or builds backed up: increase.

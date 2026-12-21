@@ -25,6 +25,11 @@ import org.junit.Test;
  * were answered afterwards at 23-64s, and there the ramp is exactly what the
  * measurements ask for.
  *
+ * <p>The tail decides a second question: whether the aggressive ramp may lift the
+ * budget off the floor the measurements support. There the absence of a measurement
+ * is not enough, because the absence is what the first hour of every router run
+ * looks like - see {@link Tuner#rampMayLeaveMeasuredFloor(double, int, int, int)}.
+ *
  * @since 0.9.72+
  */
 public class TunerBuildRampEvidenceTest {
@@ -121,5 +126,55 @@ public class TunerBuildRampEvidenceTest {
     public void theGateDoesNotJudgeTheTailItOnlyCountsIt() {
         double share = Tuner.lateAnswerShare(TWO_HOUR_EXPIRIES, TWO_HOUR_EXPIRIES);
         assertTrue("share " + share, Tuner.timeoutRateRampJustified(share));
+    }
+
+    /**
+     * <p>The live case behind the floor guard. A Rate reports no events until its
+     * period has rolled once, so through the first hour of a router run all five
+     * one-hour counters the share is built from read zero, the share is NaN, and the
+     * gate above answers yes for no data. The aggressive ramp then lifts the budget
+     * two steps off the measured floor and the measured-floor decrease pulls it back:
+     * over four starts on 2026-12-21 that was 48 raises of 2,000 ms and 54 decreases
+     * of 1,000 ms, a 6,000 - 8,000 and 7,000 - 9,000 ms sawtooth every 2.5 minutes,
+     * each run ending at that first hour roll.
+     */
+    @Test
+    public void anUnmeasuredTailDoesNotLiftTheBudgetOffTheFloor() {
+        assertFalse(Tuner.rampMayLeaveMeasuredFloor(Double.NaN, 7000, 7000, 2000));
+        assertFalse(Tuner.rampMayLeaveMeasuredFloor(Double.NaN, 9000, 7000, 2000));
+    }
+
+    /**
+     * <p>The tail as a measurement is what justifies leaving the floor: the 2h
+     * window's 9.5% is a deadline cutting answers off, and the budget has to be able
+     * to climb past the floor the successful-build average supports.
+     */
+    @Test
+    public void aMeasuredTailLiftsTheBudgetOffTheFloor() {
+        double share = Tuner.lateAnswerShare(TWO_HOUR_LATE_ANSWERS, TWO_HOUR_EXPIRIES);
+        assertTrue("share " + share,
+                   Tuner.rampMayLeaveMeasuredFloor(share, 7000, 7000, 2000));
+    }
+
+    /**
+     * <p>A budget already held above the floor by something else keeps its climb -
+     * the guard is about lifting the budget off the band the measurements support,
+     * not about freezing it there once it is past it.
+     */
+    @Test
+    public void aBudgetAlreadyOffTheFloorStillClimbs() {
+        assertTrue(Tuner.rampMayLeaveMeasuredFloor(Double.NaN, 12000, 7000, 2000));
+    }
+
+    /**
+     * <p>A measured-but-thin tail fails this guard the same way it fails the gate
+     * above, so the two cannot disagree about the same window: 0 of 75 expiries
+     * answered late answers no to both questions.
+     */
+    @Test
+    public void aThinMeasuredTailDoesNotLiftItEither() {
+        double share = Tuner.lateAnswerShare(NO_LATE_ANSWERS, MINUTE_OF_EXPIRIES);
+        assertFalse("share " + share,
+                    Tuner.rampMayLeaveMeasuredFloor(share, 7000, 7000, 2000));
     }
 }
