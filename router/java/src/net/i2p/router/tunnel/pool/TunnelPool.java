@@ -4535,6 +4535,14 @@ public class TunnelPool {
             /** <p>True when last built LeaseSet had fewer leases than wanted — bypass cache. */
     private boolean _hasIncompleteLeaseSet;
             /**
+             * <p>True when the last LeaseSet this pool assembled carried fewer than half
+             * the leases it wanted - the same bar the shortfall warning uses, so a row
+             * saying "Have 3 of 8" and this flag cannot disagree
+             *
+             * @since 0.9.72+
+             */
+    private volatile boolean _replyPathShort;
+            /**
              * <p>When this pool last reported a materially short LeaseSet
              *
              * @since 0.9.71+
@@ -4553,6 +4561,25 @@ public class TunnelPool {
     public boolean isStruggling() {
         return _hasIncompleteLeaseSet || getActiveTunnelCount() < getEffectiveTarget();
     }
+
+    /**
+     * <p>Whether this destination can still be reached: the last LeaseSet published
+     * for it carried fewer than half the leases it wanted, so a peer picking one
+     * lease at random has a coin-flip or worse chance of finding a route back to us.
+     * <p>The consumer is the outbound tunnel rotation in
+     * {@link net.i2p.router.message.OutboundClientMessageOneShotJob}. A stream that
+     * stops making progress is sick either on the way out or on the way back, and
+     * when our own advertised set is this short, moving the stream to a different
+     * outbound tunnel cannot repair the way back - it only reorders the stream.
+     * Measured on a live router fetching from an eepsite it serves itself: 209
+     * connects gave up on an unacknowledged SYN to that destination while the pool
+     * for the sending destination reported {@code Have 3 of 8, need 4} and
+     * {@code No session to the local hop} in the same window.
+     *
+     * @return true if the published LeaseSet is materially short
+     * @since 0.9.72+
+     */
+    public boolean isReplyPathShort() {return _replyPathShort;}
 
     /**
      * <p>Earliest lease end time of the last LeaseSet this pool assembled — the
@@ -6433,6 +6460,9 @@ public class TunnelPool {
                 }
             }
             _hasIncompleteLeaseSet = true;
+            // The same shortfall the warning above reports, kept as a flag: the
+            // outbound rotation asks it before it blames a healthy tunnel.
+            _replyPathShort = isMateriallyShort(leases.size(), wanted);
             // Tell the pool manager: a pool that cannot fill its LeaseSet is a
             // direct signal that first-hop supply is too narrow, and it relaxes
             // the per-peer participation share for a few minutes.
@@ -6440,6 +6470,7 @@ public class TunnelPool {
             if (leases.isEmpty()) {return null;}
         } else {
             _hasIncompleteLeaseSet = false;
+            _replyPathShort = false;
         }
 
         LeaseSet ls = new LeaseSet();

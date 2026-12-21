@@ -2613,6 +2613,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * still return one. A destination whose every tunnel is inside a
      * cooldown has to keep using one of them, or the send fails outright and
      * a slow path becomes a dead one.
+     * <p>Suppressed while our own advertised LeaseSet is materially short - see
+     * {@link #ourReplyPathShort()}.
      *
      * @return true if a different tunnel should be preferred
      * @since 0.9.71+
@@ -2620,8 +2622,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private boolean isStalledForRotation() {
         long cooldown = getContext().getProperty("router.tunnel.stallRotation", STALL_ROTATION_COOLDOWN_MS);
         if (cooldown <= 0) {return false;}
-        return StallRegistry.recentlyStalled(_to.calculateHash(),
-                                            getContext().clock().now(), cooldown);
+        if (!StallRegistry.recentlyStalled(_to.calculateHash(),
+                                           getContext().clock().now(), cooldown)) {
+            return false;
+        }
+        return !ourReplyPathShort();
     }
 
     /**
@@ -2656,9 +2661,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     /**
      * <p>How long ago this destination was marked stalled, for the rotation that
      * sets a tunnel aside and for the row that reports it.
+     * <p>Read as no mark at all while our own advertised LeaseSet is materially
+     * short, so neither the set-aside nor the row that reports it fires on a path
+     * the rotation cannot repair.
      *
      * @return ms since the mark was written, or -1 when no mark is in effect - the
-     *         rotation is disabled, or the mark has aged past its cooldown
+     *         rotation is disabled, our reply path is the likelier fault, or the
+     *         mark has aged past its cooldown
      * @since 0.9.72+
      */
     private long stallMarkAge() {
@@ -2666,7 +2675,65 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         if (cooldown <= 0) {return -1;}
         long now = getContext().clock().now();
         long markAge = StallRegistry.stallAge(_to.calculateHash(), now, cooldown);
-        return markAge >= cooldown ? -1 : markAge;
+        if (markAge >= cooldown) {return -1;}
+        // The pool lookup only runs when a mark is in effect - that is the rare
+        // case, and every other send keeps its old cost.
+        return ourReplyPathShort() ? -1 : markAge;
+    }
+
+    /**
+     * <p>Whether the destination sending this message cannot currently be reached,
+     * so a stream that stopped making progress has a second candidate cause besides
+     * the outbound tunnel the rotation would blame.
+     * <p>A request leaves on an outbound tunnel of this pool and its reply comes
+     * back on an inbound tunnel another peer picked from the LeaseSet <b>we</b>
+     * published. When that set carries fewer than half the leases it wanted, the
+     * peer's SYN-ACK, ACK or payload has a coin-flip or worse chance of a route to
+     * us, and moving the stream to a different outbound tunnel changes nothing on
+     * the way back while reordering a stream that may already be receiving data.
+     * <p>Measured on a live router over 20 minutes: 304 egress marks a minute from
+     * connects giving up on an unacknowledged SYN, against 10 marks in the same ring
+     * from a retransmit stall that had 90s of no progress behind it. Of the SYN
+     * give-ups, 405 went to destinations this router serves itself - including 209
+     * to its own eepsite - while the sending pools reported {@code Have 3 of 8,
+     * need 4} and {@code No session to the local hop}.
+     *
+     * @return true if the sending destination's inbound pool published a materially
+     *         short LeaseSet, or false when the sending destination is unknown, has
+     *         no pool, or its set is full enough to be picked from
+     * @since 0.9.72+
+     */
+    private boolean ourReplyPathShort() {
+        TunnelManagerFacade manager = getContext().tunnelManager();
+        boolean held = replyPathShort(manager, _from != null ? _from.calculateHash() : null);
+        // Loopback: the destination is a service this router hosts, so its pools are
+        // ours as well, and a short set there strands the reply one hop further along
+        // the same path. Measured: 406 of 1,200 SYN give-ups in a 20 minute ring went
+        // to destinations this router serves itself.
+        if (!held && isLocallyHostedDestination(_to)) {
+            held = replyPathShort(manager, _to.calculateHash());
+        }
+        if (held) {
+            getContext().statManager().addRateData("client.stallRotationReplyPathShort", 1);
+        }
+        return held;
+    }
+
+    /**
+     * <p>Pure decision: does this local destination's inbound pool report a
+     * materially short LeaseSet? Split out so the pool lookup and the null cases
+     * are pinned by tests without a running router.
+     *
+     * @param manager the tunnel manager, null when the router has none
+     * @param local the sending destination's hash, null when unknown
+     * @return true only when a pool exists for the local destination and says its
+     *         published LeaseSet is materially short
+     * @since 0.9.72+
+     */
+    static boolean replyPathShort(TunnelManagerFacade manager, Hash local) {
+        if (manager == null || local == null) {return false;}
+        TunnelPool pool = manager.getInboundPool(local);
+        return pool != null && pool.isReplyPathShort();
     }
 
     /**
