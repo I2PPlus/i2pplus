@@ -160,6 +160,29 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
         return name;
     }
 
+    /**
+     * <p>One outstanding BEP 15 request, named for a log line: the action in words,
+     * the transaction id, the tracker it went to, and how the wait stands.
+     * <p>Split out of {@code ReplyWaiter.toString()} and null-tolerant, because that
+     * renderer runs inside {@code SimpleTimer2}'s scheduling row - a row written
+     * before the waiter's own fields exist whenever the waiter schedules itself from
+     * its superclass constructor. Dereferencing them there threw an NPE out of the
+     * constructor, after the datagram was already on the wire and before the waiter
+     * was filed in the reply map, so the reply could never be matched.
+     *
+     * @param action one of the {@code ACTION_*} values
+     * @param tid the transaction id of the request
+     * @param trackerHost the tracker's host as its URL carries it, or null when no
+     *                    tracker is assigned to this request yet
+     * @param state how the wait stands, or null before one is assigned
+     * @return the description, never null
+     * @since 0.9.72+
+     */
+    static String describeRequest(int action, int tid, String trackerHost, WaitState state) {
+        return actionName(action) + " * Transaction: " + tid
+               + " * Tracker: " + (trackerHost != null ? trackerHost : "not assigned")
+               + " * State: " + state;
+    }
 
     /** <p>How long a connection ID stays valid, in milliseconds (BEP 15 connection lifetime). */
     private static final long CONN_EXPIRATION = 3 * (long) 60 * 1000;
@@ -1471,7 +1494,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
     }
 
     /** <p>State of one outstanding tracker request. */
-    private enum WaitState {
+    enum WaitState {
         /** <p>Waiting for the reply. */
         INIT,
         /** <p>The reply arrived. */
@@ -1509,11 +1532,19 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
          * @param toWait the time to wait for the reply, in ms
          */
         public ReplyWaiter(int tid, Tracker tracker, int action, byte[] payload, long toWait) {
-            super(SimpleTimer2.getInstance(), toWait);
+            // The unscheduling form of the superclass constructor, deliberately. The
+            // two-argument form schedules the event, and scheduling writes a DEBUG row
+            // built from toString() - which ran while every field below was still
+            // unset, since a superclass constructor body runs before the subclass
+            // assigns its own. The NPE escaped the constructor after the datagram was
+            // sent and before this waiter was filed in the reply map, so the reply
+            // could never be matched and every BEP 15 announce failed.
+            super(SimpleTimer2.getInstance());
             this.tid = tid;
             sentTo = tracker;
             this.action = action;
             data = payload;
+            schedule(toWait);
         }
 
         /**
@@ -1636,8 +1667,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
          */
         @Override
         public String toString() {
-            return actionName(action) + " * Transaction: " + tid + " * Tracker: " + sentTo.host
-                    + " * State: " + state;
+            return describeRequest(action, tid, sentTo != null ? sentTo.host : null, state);
         }
     }
 }

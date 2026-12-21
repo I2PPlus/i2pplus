@@ -61,4 +61,41 @@ public class UDPTrackerLogNamesTest {
         assertEquals("none", UDPTrackerClient.eventName(7));
         assertFalse(UDPTrackerClient.eventName(UDPTrackerClient.EVENT_STARTED).contains("("));
     }
+
+    /** <p>A request that has everything to name names all of it. */
+    @Test
+    public void requestLineNamesTheRequest() {
+        String line = UDPTrackerClient.describeRequest(ACTION_ANNOUNCE, 12345,
+                                                       "tracker.example",
+                                                       UDPTrackerClient.WaitState.INIT);
+        assertTrue(line, line.startsWith("announce"));
+        assertTrue(line, line.contains("Transaction: 12345"));
+        assertTrue(line, line.contains("Tracker: tracker.example"));
+        assertTrue(line, line.contains("State: INIT"));
+    }
+
+    /**
+     * <p>An outstanding request whose tracker is not assigned yet still renders.
+     * <p>{@code SimpleTimer2} writes this line from inside {@code schedule()}, which a
+     * {@code TimedEvent} subclass used to call from its superclass constructor - before
+     * any of the subclass fields existed. The renderer dereferenced the tracker for its
+     * host, the NPE escaped the constructor after the datagram was already sent and
+     * before the waiter was filed in the reply map, and every BEP 15 announce failed.
+     */
+    @Test
+    public void requestLineSurvivesAnUnassignedTracker() {
+        String line = UDPTrackerClient.describeRequest(ACTION_CONNECT, 7, null, null);
+        assertTrue(line, line.startsWith("connect"));
+        assertTrue(line, line.contains("Tracker: not assigned"));
+        assertFalse(line, line.contains("null *"));
+    }
+
+    /** <p>The renderer is called with whatever the request has, so no field is mandatory. */
+    @Test
+    public void requestLineToleratesEveryFieldMissing() {
+        UDPTrackerClient.WaitState timeout = UDPTrackerClient.WaitState.TIMEOUT;
+        assertNotNull(UDPTrackerClient.describeRequest(42, 0, null, timeout));
+        String host = "tracker.example";
+        assertNotNull(UDPTrackerClient.describeRequest(ACTION_SCRAPE, -1, host, null));
+    }
 }
