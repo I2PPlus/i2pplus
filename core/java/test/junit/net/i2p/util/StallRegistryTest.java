@@ -309,6 +309,62 @@ public class StallRegistryTest {
     }
 
     /**
+     * <p>A mark written with its own shorter lifetime stops being in effect inside the
+     * reader's cooldown. The cooldown is a ceiling on how long any mark may stand, not
+     * a floor on how long this one stands - otherwise a writer whose evidence is one
+     * unacknowledged packet holds a healthy tunnel aside as long as a writer whose
+     * evidence is 30s of no progress plus every retransmit pass after it.
+     */
+    @Test
+    public void testShorterLifetimeExpiresInsideTheCooldown() {
+        StallRegistry.markStalled(_local, _a, 1000, 0, 45_000L);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, 45_999, COOLDOWN));
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, 46_000, COOLDOWN));
+        assertEquals("an expired mark clamps to the cooldown, not to the ttl",
+                     COOLDOWN, StallRegistry.stallAge(_local, _a, 46_000, COOLDOWN));
+    }
+
+    /**
+     * <p>A lifetime longer than the caller's cooldown is capped by the cooldown: the
+     * writer cannot hold a path aside past the point the router stopped asking.
+     */
+    @Test
+    public void testTheCooldownCapsALongLifetime() {
+        StallRegistry.markStalled(_local, _a, 0, 0, COOLDOWN * 10);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
+        assertFalse(StallRegistry.recentlyStalled(_local, _a, COOLDOWN, COOLDOWN));
+    }
+
+    /** <p>A non-positive lifetime is the uncapped form, standing for the whole cooldown. */
+    @Test
+    public void testNonPositiveTtlIsUncapped() {
+        StallRegistry.markStalled(_local, _a, 0, 0, 0);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
+        StallRegistry.clear();
+        StallRegistry.markStalled(_local, _a, 0, 0, -1);
+        assertTrue(StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
+    }
+
+    /**
+     * <p>Suppression damps writes, it does not downgrade the verdict: a strong mark
+     * arriving inside the window of a weak one keeps the weak one's timestamp but
+     * takes the longer lifetime, and a weak mark never shortens a strong one.
+     */
+    @Test
+    public void testSuppressedMarkTakesTheLongerLifetime() {
+        long win = StallRegistry.DEFAULT_MARK_WINDOW_MS;
+        StallRegistry.markStalled(_local, _a, 1000, win, 45_000L);
+        assertFalse(StallRegistry.markStalled(_local, _a, 1001, win, 0));
+        assertTrue("the strong verdict stands for the whole cooldown",
+                   StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
+        StallRegistry.clear();
+        StallRegistry.markStalled(_local, _a, 1000, win, 0);
+        assertFalse(StallRegistry.markStalled(_local, _a, 1001, win, 45_000L));
+        assertTrue("the weak verdict cannot cut the strong one's life",
+                   StallRegistry.recentlyStalled(_local, _a, COOLDOWN - 1, COOLDOWN));
+    }
+
+    /**
      * <p>The window is per path: streams to different peers each get their
      * own mark, which is the whole point of keying the registry by path.
      */

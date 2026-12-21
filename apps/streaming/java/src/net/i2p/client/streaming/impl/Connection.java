@@ -307,19 +307,36 @@ class Connection {
     static final int STALL_PATH_TRIALS = 2;
 
     /**
-     * <p>How far apart two stall marks for one destination have to be to both take
-     * effect.
-     * <p>The mark is destination-level and one browser fetch is a dozen streams, so a
-     * destination with bad paths was marked once per stalled stream - 332 marks a minute
-     * on a live router, and 122 outbound-tunnel rotations a minute, every pair to that
+     * <p>How far apart two stall marks for one path have to be to both take effect.
+     * <p>The mark is path-level and one browser fetch is a dozen streams, so a path
+     * with bad delivery was marked once per stalled stream - 332 marks a minute on a
+     * live router, and 122 outbound-tunnel rotations a minute, every pair to that
      * destination leaving its tunnel at the once-per-5s rate a live mark permits. One
-     * mark per window keeps the signal, since the destination stays marked for the
-     * router's whole rotation cooldown, while a burst of streams can no longer re-blame
-     * the replacement tunnel a rotation just chose.
+     * mark per window keeps the signal, since the path stays marked for the mark's own
+     * lifetime, while a burst of streams can no longer re-blame the replacement tunnel
+     * a rotation just chose.
      *
      * @since 0.9.72+
      */
     static final long STALL_MARK_WINDOW_MS = 30 * 1000L;
+
+    /**
+     * <p>How long a mark written by a connect giving up on an unacknowledged SYN
+     * stands on its own.
+     * <p>Shorter than the router's rotation cooldown, because the evidence behind it is
+     * shorter. A retransmit stall is not declared until {@link #STALL_GRACE_MS} of no
+     * forward progress and is re-tested on every retransmit pass after that; a give-up
+     * is one unacknowledged packet and the 16-22s spent waiting for its SYN-ACK. 45s is
+     * two measured connect windows, so the retry after a give-up is not handed the path
+     * that just failed, and it is a quarter of the 3-minute cooldown the stall verdict
+     * keeps. Measured over 20 minutes on a live router: 304 SYN marks a minute against
+     * 10 stall marks in the same ring, so the shared lifetime had the weak verdict
+     * holding healthy established tunnels off their path for eight connect windows
+     * each.
+     *
+     * @since 0.9.72+
+     */
+    static final long SYN_MARK_TTL_MS = 45 * 1000L;
 
     /** <p>Held streams that marked their destination for outbound tunnel rotation. */
     static final String STAT_STALL_HOLD_MARK = "stream.con.stallHoldMark";
@@ -3367,6 +3384,10 @@ class Connection {
     /**
      * <p>Writes the mark the router reads. Split out, and taking the hashes directly,
      * so the writer-to-consumer contract is testable without a live connection.
+     * <p>The mark carries its own {@link #SYN_MARK_TTL_MS}, not the router's full
+     * rotation cooldown: one unacknowledged SYN is not the finding a retransmit stall
+     * is, and the router's cooldown is a ceiling on how long a mark may stand, never a
+     * floor on how long this one stands.
      *
      * @param local this side of the connection, ignored when null - a session torn
      *              down before its destination was known marks a path no send can
@@ -3378,7 +3399,7 @@ class Connection {
      */
     static void markEgressUnusable(Hash local, Hash remote, long now) {
         if (remote == null) {return;}
-        StallRegistry.markStalled(local, remote, now);
+        StallRegistry.markStalled(local, remote, now, STALL_MARK_WINDOW_MS, SYN_MARK_TTL_MS);
     }
 
     /**

@@ -35,6 +35,9 @@ import net.i2p.data.Hash;
  * #DEFAULT_MARK_WINDOW_MS}. One page fetch opens a dozen streams, so an undamped
  * write rate keeps the mark fresh for as long as any stream is stalling and every
  * pair to that destination rotates on every cache miss.
+ * <p>Each mark carries the lifetime its writer's evidence supports - see
+ * {@link #markStalled(Hash, Hash, long, long, long)}. The reader's cooldown is a
+ * ceiling on that, never a floor.
  *
  * @since 0.9.71+
  */
@@ -56,7 +59,7 @@ public class StallRegistry {
     private static final long PRUNE_AGE_MS = 30 * 60 * 1000L;
 
     /** <p>Last stall time for each (local, remote) path */
-    private static final Map<Path, Long> _stalls = new ConcurrentHashMap<>(256, 0.9f, 16);
+    private static final Map<Path, Mark> _stalls = new ConcurrentHashMap<>(256, 0.9f, 16);
 
     /**
      * <p>How long one mark stands on its own, before another stall to the same
@@ -95,7 +98,10 @@ public class StallRegistry {
     }
 
     /**
-     * <p>Note that a stream along this path stopped making progress.
+     * <p>Note that a stream along this path stopped making progress, with the mark
+     * standing for as long as any caller's cooldown runs - the lifetime a
+     * retransmit-stall verdict earns, because that verdict has 90s of no progress
+     * behind it.
      *
      * @param local    the sending destination's hash, keyed as unknown when null -
      *                 a caller that can name its own destination should, or the mark
@@ -109,18 +115,53 @@ public class StallRegistry {
      * @since 0.9.72+
      */
     public static boolean markStalled(Hash local, Hash remote, long now, long windowMs) {
+        return markStalled(local, remote, now, windowMs, 0);
+    }
+
+    /**
+     * <p>Note that a stream along this path stopped making progress, with the mark's
+     * own lifetime stated by the writer.
+     * <p>The lifetime belongs to the writer because the strength of the evidence does.
+     * A retransmit-stall verdict has {@code Connection.STALL_GRACE_MS} of no forward
+     * progress behind it; a connect giving up on an unacknowledged SYN has one
+     * unacknowledged packet and the 16-22s it waited for it. Measured on a live
+     * router over 20 minutes, the two writers produced 10 marks and 304 marks a
+     * minute respectively, and the router held every marked path off its healthy
+     * established tunnel for the full 3-minute cooldown either way - so the weak
+     * writer was churning the tunnel selection of paths the strong writer had never
+     * condemned.
+     *
+     * @param local    the sending destination's hash, keyed as unknown when null -
+     *                 a caller that can name its own destination should, or the mark
+     *                 is invisible to it
+     * @param remote   the remote destination hash; ignored when null
+     * @param now      current time in ms
+     * @param windowMs how far apart two marks to the same path have to be to
+     *                 both take effect; 0 lets every mark move the timestamp
+     * @param ttlMs    how long this mark stands on its own; non-positive means "as
+     *                 long as the reader's cooldown", the uncapped form
+     * @return true if this stall wrote the mark, false if a mark already in the write
+     *         window was left in place
+     * @since 0.9.72+
+     */
+    public static boolean markStalled(Hash local, Hash remote, long now,
+                                      long windowMs, long ttlMs) {
         if (remote == null) {return false;}
         if (_stalls.size() >= MAX_ENTRIES) {prune(now);}
         long window = Math.max(windowMs, 0);
+        long ttl = ttlMs > 0 ? ttlMs : Long.MAX_VALUE;
         boolean[] wrote = new boolean[1];
         _stalls.compute(new Path(local, remote), (k, prev) -> {
             // A mark, no mark, an expired mark or a clock that stepped backwards all
             // take the new one; only a mark still inside the window holds its ground.
-            if (prev == null || now - prev >= window || now < prev) {
+            if (prev == null || now - prev._markedOn >= window || now < prev._markedOn) {
                 wrote[0] = true;
-                return now;
+                return new Mark(now, ttl);
             }
-            return prev;
+            // Suppressed: the timestamp stays, but a stronger verdict arriving inside
+            // the window must not inherit the shorter lifetime of the weaker one that
+            // got here first.
+            return prev._ttlMs >= ttl ? prev : new Mark(prev._markedOn, ttl);
         });
         return wrote[0];
     }
@@ -143,6 +184,10 @@ public class StallRegistry {
 
     /**
      * <p>How long ago this path was marked, clamped to the cooldown.
+     * <p>A mark that carried its own shorter lifetime reads as expired once that
+     * lifetime passes, even inside a longer cooldown: the reader's cooldown is a
+     * ceiling on how long any mark may stand, never a floor on how long this one
+     * stands.
      *
      * @param local      the sending destination's hash, matching the half the mark
      *                   was written with
@@ -155,10 +200,11 @@ public class StallRegistry {
      */
     public static long stallAge(Hash local, Hash remote, long now, long cooldownMs) {
         if (remote == null || cooldownMs <= 0) {return cooldownMs;}
-        Long at = _stalls.get(new Path(local, remote));
+        Mark at = _stalls.get(new Path(local, remote));
         if (at == null) {return cooldownMs;}
-        long age = now - at;
-        return (age < 0 || age >= cooldownMs) ? cooldownMs : age;
+        long age = now - at._markedOn;
+        long limit = Math.min(cooldownMs, at._ttlMs);
+        return (age < 0 || age >= limit) ? cooldownMs : age;
     }
 
     /**
@@ -175,12 +221,12 @@ public class StallRegistry {
      */
     private static void prune(long now) {
         long cutoff = now - PRUNE_AGE_MS;
-        _stalls.entrySet().removeIf(e -> e.getValue() < cutoff);
+        _stalls.entrySet().removeIf(e -> e.getValue()._markedOn < cutoff);
         while (_stalls.size() > MAX_ENTRIES) {
             Path oldest = null;
             long oldestAt = Long.MAX_VALUE;
-            for (Map.Entry<Path, Long> e : _stalls.entrySet()) {
-                long at = e.getValue().longValue();
+            for (Map.Entry<Path, Mark> e : _stalls.entrySet()) {
+                long at = e.getValue()._markedOn;
                 if (at < oldestAt) {
                     oldestAt = at;
                     oldest = e.getKey();
@@ -205,6 +251,35 @@ public class StallRegistry {
      * @since 0.9.71+
      */
     public static void clear() {_stalls.clear();}
+
+    /**
+     * <p>One stall mark: when the path stalled, and how long that verdict stands on
+     * its own.
+     * <p>The lifetime travels with the mark because the writer is the only party that
+     * knows how the evidence was gathered - a 90s retransmit stall and a single
+     * unacknowledged SYN are not the same finding, and pinning both to the reader's
+     * cooldown made the weak one sideline a healthy tunnel eight times longer than it
+     * had evidence for.
+     *
+     * @since 0.9.72+
+     */
+    private static final class Mark {
+
+        /** <p>When the path was marked, in ms */
+        final long _markedOn;
+
+        /** <p>How long this mark stands on its own; MAX_VALUE means uncapped */
+        final long _ttlMs;
+
+        /**
+         * @param markedOn when the path stalled, in ms
+         * @param ttlMs how long the mark stands, in ms, never non-positive
+         */
+        Mark(long markedOn, long ttlMs) {
+            _markedOn = markedOn;
+            _ttlMs = ttlMs;
+        }
+    }
 
     /**
      * <p>One streaming path: the destination that was sending, and the destination

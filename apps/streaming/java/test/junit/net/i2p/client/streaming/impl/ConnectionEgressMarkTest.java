@@ -38,6 +38,13 @@ public class ConnectionEgressMarkTest {
     private static final Hash LOCAL = hashOf(9);
 
     /**
+     * <p>JUnit fixture object; the registry is static and each case clears it, so the
+     * instance carries no state.
+     */
+    public ConnectionEgressMarkTest() {
+    }
+
+    /**
      * <p>A distinct destination hash, built the way the other tests in this tree do
      * it - {@code Hash} has no random factory.
      *
@@ -50,6 +57,7 @@ public class ConnectionEgressMarkTest {
         return new Hash(b);
     }
 
+    /** <p>Empties the registry so a case cannot pass on a mark a previous one left. */
     @Before
     public void clearRegistry() {
         StallRegistry.clear();
@@ -65,20 +73,87 @@ public class ConnectionEgressMarkTest {
     }
 
     /**
-     * <p>The mark has to survive the router's whole cooldown: a mark that expired
-     * before the next attempt would leave that attempt on the failed path, which
-     * is the defect this writer exists to remove.
+     * <p>The mark has to outlast a connect attempt: a mark that expired before the
+     * next attempt would leave that attempt on the failed path, which is the defect
+     * this writer exists to remove.
      */
     @Test
-    public void testTheMarkOutlastsTheRotationCooldown() {
+    public void testTheMarkOutlastsAConnectAttempt() {
         long now = 1_764_000_000_000L;
         Connection.markEgressUnusable(LOCAL, DEST, now);
+        assertTrue("still in effect a connect window later",
+                   StallRegistry.recentlyStalled(LOCAL, DEST, now + MEASURED_SYN_WINDOW_MS,
+                                                 ROTATION_COOLDOWN_MS));
+        assertTrue("and one ms before its own lifetime ends",
+                   StallRegistry.recentlyStalled(LOCAL, DEST, now + Connection.SYN_MARK_TTL_MS - 1,
+                                                 ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * <p>The mark must not stand for the router's whole cooldown. One unacknowledged
+     * SYN is one packet and the 16-22s spent waiting for its SYN-ACK; holding a
+     * healthy established tunnel off its path for the full 3 minutes is what measured
+     * as 304 marks a minute re-rotating the same destinations.
+     */
+    @Test
+    public void testTheMarkExpiresBeforeTheRotationCooldown() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(LOCAL, DEST, now);
+        assertFalse("the SYN verdict has expired well inside the cooldown",
+                    StallRegistry.recentlyStalled(LOCAL, DEST, now + Connection.SYN_MARK_TTL_MS,
+                                                  ROTATION_COOLDOWN_MS));
+        assertFalse(StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS - 1,
+                                                  ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * <p>The retransmit-stall verdict keeps the long lifetime: the cooldown is a
+     * ceiling on how long a mark may stand, never a floor, and a verdict backed by
+     * {@link Connection#STALL_GRACE_MS} of no progress plus every retransmit pass
+     * after it earns the router's full patience.
+     */
+    @Test
+    public void testTheStallVerdictKeepsTheLongerLifetime() {
+        long now = 1_764_000_000_000L;
+        StallRegistry.markStalled(LOCAL, DEST, now, Connection.STALL_MARK_WINDOW_MS);
         assertTrue("still in effect one ms before the cooldown ends",
                    StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS - 1,
                                                  ROTATION_COOLDOWN_MS));
         assertFalse("and no longer in effect past it",
                     StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS,
                                                   ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * <p>A stronger verdict arriving inside the write window is suppressed, but it
+     * must not inherit the shorter lifetime of the weak mark that got there first -
+     * otherwise a SYN give-up would silently cut the life of a stall verdict one
+     * second later.
+     */
+    @Test
+    public void testAStrongerVerdictInsideTheWindowKeepsTheLongerLifetime() {
+        long now = 1_764_000_000_000L;
+        Connection.markEgressUnusable(LOCAL, DEST, now);
+        assertFalse("inside the window the second mark is suppressed",
+                    StallRegistry.markStalled(LOCAL, DEST, now + 1,
+                                              Connection.STALL_MARK_WINDOW_MS));
+        assertTrue("and the path still stands for the longer lifetime",
+                   StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS - 1,
+                                                 ROTATION_COOLDOWN_MS));
+    }
+
+    /**
+     * <p>The lifetime has to sit between the two intervals it is chosen against:
+     * longer than one measured connect window, so the retry after a give-up is not
+     * handed the failed path, and shorter than the rotation cooldown, so a weak
+     * verdict cannot hold a healthy tunnel aside indefinitely.
+     */
+    @Test
+    public void testTheSynLifetimeSitsBetweenTheIntervalsItDamps() {
+        assertTrue("ttl " + Connection.SYN_MARK_TTL_MS + "ms must outlast a connect window",
+                   Connection.SYN_MARK_TTL_MS > MEASURED_SYN_WINDOW_MS);
+        assertTrue("ttl " + Connection.SYN_MARK_TTL_MS + "ms must stay inside the cooldown",
+                   Connection.SYN_MARK_TTL_MS < ROTATION_COOLDOWN_MS);
     }
 
     /**
@@ -101,9 +176,14 @@ public class ConnectionEgressMarkTest {
         Connection.markEgressUnusable(LOCAL, DEST, now + 60_000L);
         assertEquals("the age runs from the later failure", 30_000L,
                      StallRegistry.stallAge(LOCAL, DEST, now + 90_000L, ROTATION_COOLDOWN_MS));
-        assertTrue("and the cooldown runs from the later failure",
-                   StallRegistry.recentlyStalled(LOCAL, DEST, now + ROTATION_COOLDOWN_MS + 30_000L,
+        assertTrue("and its lifetime runs from the later failure",
+                   StallRegistry.recentlyStalled(LOCAL, DEST,
+                                                 now + 60_000L + Connection.SYN_MARK_TTL_MS - 1,
                                                  ROTATION_COOLDOWN_MS));
+        assertFalse("and it is over once that lifetime passes",
+                    StallRegistry.recentlyStalled(LOCAL, DEST,
+                                                  now + 60_000L + Connection.SYN_MARK_TTL_MS,
+                                                  ROTATION_COOLDOWN_MS));
     }
 
     /**
