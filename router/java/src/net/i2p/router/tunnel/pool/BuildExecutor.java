@@ -3834,6 +3834,32 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Pure formatting: the first line of the per-hop expiry report, naming the
+     * build that died.
+     * <p>The pool is named in prose, not in brackets. Brackets in a log line are
+     * reserved for a truncated hash - the console linkifier parses
+     * <code>[6 chars]</code> as a router and <code>[8 chars]</code> as a lease set -
+     * so <code>[skank.i2p]</code> and <code>[I2PSnark - Pool 2]</code> rendered as
+     * dead links, and a pool name is not an addressable object anyway. The hop count
+     * becomes a <code> * </code> segment beside the request ID rather than prose
+     * glued to the name.
+     *
+     * @param inbound true for a build of one of our own inbound tunnels
+     * @param destination the pool's nickname, null for an exploratory build
+     * @param length hops in the expired tunnel, &gt;= 1
+     * @return the header line, with no trailing separator
+     * @since 0.9.72+
+     */
+    static String expiredBuildHeader(boolean inbound, String destination, int length) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("Build expired unanswered: ");
+        buf.append(inbound ? "inbound" : "outbound");
+        buf.append(destination != null ? " pool " + destination : " exploratory");
+        buf.append(" * Hops: ").append(length);
+        return buf.toString();
+    }
+
+    /**
      * <p>Emit the detailed per-hop expiry report at DEBUG level.
      *
      * @param cfg the expired build's config
@@ -3849,10 +3875,7 @@ public class BuildExecutor implements Runnable {
         Hash contacted = BuildRequestor.getBuildRequestPeer(cfg);
         String destination = cfg.getDestinationNickname();
         StringBuilder buf = new StringBuilder(192);
-        buf.append("Build expired unanswered: ");
-        buf.append(cfg.isInbound() ? "inbound" : "outbound");
-        buf.append(" [").append(destination != null ? destination : "exploratory");
-        buf.append("] ").append(length).append(length == 1 ? " hop" : " hops");
+        buf.append(expiredBuildHeader(cfg.isInbound(), destination, length));
         appendRequestMsgId(buf, cfg);
         for (int hop = 0; hop < length; hop++) {
             Hash peer = cfg.getPeer(hop);
