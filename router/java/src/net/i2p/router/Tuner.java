@@ -10635,24 +10635,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (want == CEILING_HOLD) {
                 return current;
             }
+            // The ceiling throttles a pipe that carries bytes while the ceiling itself
+            // counts messages, so it has to be kept above the pipe's bandwidth-delay
+            // product at the message size the two ends actually negotiated. The round
+            // trip is this parameter's own primary stat; the message size is the
+            // byte-view stat streaming publishes when a stream closes, and an
+            // unmeasured one reads -1 (no floor).
+            //
+            // Read before the binding gate, not after it. The gate refuses a
+            // loss-driven shrink, and a ceiling left below the pipe it throttles is
+            // exactly the state that refusal preserves - a value an earlier episode
+            // walked down and nothing walks back up. Measured live, the ceiling was
+            // held at 1,794 messages for 26 cycles while the loss signal asked for a
+            // shrink every one of them, so a floor placed behind that gate was never
+            // evaluated once in those 26 cycles.
+            int bdpTarget = computeStreamingBdpTarget(getAdditionalStat(_context, "bw.sendBps"),
+                                                      observed, (int) negotiatedMessageSize(),
+                                                      _min, _max);
             // A loss-driven shrink only earns its cost if a stream is actually at the
             // ceiling. Measured on a live router the ceiling sat at 512 messages while
             // the widest window any stream ran was 76, so every shrink in that log was
             // a decision about a number no stream had reached.
             if (!shrinkMayApply(want, isCongestionSignal(failLifetime),
                                 isMemoryPressureSignal(memPct), current, peakWindowMsgs())) {
-                return current;
+                // Refusing the shrink is not the same as keeping the value: the pipe
+                // still gets its say, or the gate that stops the ceiling going down
+                // would also stop it coming back up.
+                return applyBdpFloor(current, current, _step, bdpTarget, memPct);
             }
             int target = computeStreamingMaxWindowTarget(current, _min, _max, _step, _defaultValue,
                                                          failLifetime, lossRate, memPct);
-            // The ceiling throttles a pipe that carries bytes while the ceiling itself
-            // counts messages, so it has to be kept above the pipe's bandwidth-delay
-            // product at the message size the two ends actually negotiated. The
-            // round trip is this parameter's own primary stat; the message size is the
-            // new byte-view stat and reads -1 (no floor) until streaming publishes it.
-            int bdpTarget = computeStreamingBdpTarget(getAdditionalStat(_context, "bw.sendBps"),
-                                                      observed, (int) negotiatedMessageSize(),
-                                                      _min, _max);
             return applyBdpFloor(target, current, _step, bdpTarget, memPct);
         }
 

@@ -192,6 +192,30 @@ public class TunerBdpFloorTest {
     }
 
     /**
+     * <p>The floor is read before the binding gate, so a shrink the gate refused
+     * still pays the pipe its due. The gate's whole point is to stop a loss reading
+     * pulling down a ceiling no stream has reached, and that leaves the ceiling
+     * exactly where an earlier episode put it - possibly under the bandwidth the
+     * router is already carrying. A floor placed behind that gate was never
+     * evaluated while loss was high, which is the only time it is wanted: measured
+     * live, the ceiling held one value for 26 consecutive cycles, every one of them
+     * a refused shrink.
+     */
+    @Test
+    public void aRefusedShrinkStillPaysThePipeItsDue() {
+        int needed = bdp(LIVE_BPS, LIVE_RTT_MS, MIN_MTU);
+        // the gate refused a shrink, so the target is the current value itself
+        assertEquals(needed,
+                     Tuner.applyBdpFloor(CEILING, CEILING, STEP, needed, CLEAN_MEM_PCT));
+        // and with no pipe to speak of, the refusal really does hold the value
+        int inert = bdp(LIVE_BPS, LIVE_RTT_MS, DEFAULT_MTU);
+        assertEquals(CEILING,
+                     Tuner.applyBdpFloor(CEILING, CEILING, STEP, inert, CLEAN_MEM_PCT));
+        // heap pressure still has the last word, floor or no floor
+        assertEquals(CEILING, Tuner.applyBdpFloor(CEILING, CEILING, STEP, needed, 75.0d));
+    }
+
+    /**
      * <p>The bounds the helper clamps to are the parameter's own, so a floor can
      * never land outside the band the Tuner is allowed to write.
      */
