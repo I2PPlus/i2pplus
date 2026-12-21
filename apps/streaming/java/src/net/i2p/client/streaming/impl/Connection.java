@@ -1308,8 +1308,11 @@ class Connection {
      * {@link TCBShare}).  When it is {@code <= 0} there is no evidence (fresh or
      * blackholed peer — {@code Received: 0} throughout, so {@code getRTT()} never advances
      * past its initial default), and this returns the configured {@code initialRtoMs}
-     * unchanged.  A path with no measurement is treated conservatively rather than
-     * fast-failed, because shrinking the interval without evidence would be guessing.
+     * unchanged.  A path with no measurement is treated conservatively here, but the
+     * caller still shortens it to spend its own connect window on attempts —
+     * {@link #getSynRetransmitInterval()} applies {@link #fitSynBudgetToWindow(int, long, int)},
+     * capped at {@link #SYN_RTO_NO_EVIDENCE_MAX} — because the window is the one
+     * deadline the caller actually set.
      * <p><b>RTT-aware interval.</b> With evidence, the interval becomes
      * {@code headroomPct% * measuredRttMs}, floored at {@link #SYN_RTO_MIN} (no storm on a fast fabric) and
      * capped at the configured {@code initialRtoMs} (never worse than the current default,
