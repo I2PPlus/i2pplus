@@ -5020,6 +5020,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Fetch a stat as a per-second rate, derived from what it accumulated over
+         * how long that work took, rather than from its per-event average.
+         * <p>An average answers "how big is one event" and says nothing about rate.
+         * {@code stream.con.lifetimeBytesSent} is one event per closed stream carrying
+         * the stream's whole lifetime byte count, so its average is bytes per stream:
+         * measured live it read 10.28 bytes, because most streams that close are
+         * handshakes, and a sizing rule that multiplied that by a round trip would
+         * size a pipe at 7.6 bytes. Totals divided by event time answer the rate
+         * question in the same units the rule wants - bytes per second, weighted by
+         * the streams that actually carried bytes.
+         * <p>Only streams that closed inside the window are counted, the same limit
+         * {@code trueByteWeightedLossRate()} accepts.
+         *
+         * @param ctx the router context
+         * @param statName the stat to query
+         * @param period the rate period, e.g. {@link RateConstants#TEN_MINUTES}
+         * @return the byte-weighted per-second rate, NaN when the window is empty or
+         *         recorded no time
+         * @since 0.9.72+
+         */
+        protected double getAdditionalStatPerSecond(RouterContext ctx, String statName, long period) {
+            RateStat rs = ctx.statManager().getRate(statName);
+            if (rs == null) return Double.NaN;
+            Rate rate = rs.getRate(period);
+            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
+            return bytesPerSecond(rate.getLastTotalValue(), rate.getLastTotalEventTime());
+        }
+
+        /**
          * <p>Fetch an additional stat value at its busiest window rather than its
          * current one.
          * <p>Two readings of the same stat answer different questions. The current
@@ -10464,6 +10493,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Pure decision: turn an accumulated value and the time that accumulation
+     * took into a per-second rate.
+     * <p>Kept out of the stat read so the units question - the recurring defect in
+     * this tree, where a byte count was exported as seconds and a per-event average
+     * was read as a bandwidth - is testable without a stat manager. A window that
+     * recorded no time cannot be divided, and a negative total is not a measurement;
+     * both read NaN so the caller keeps its shipped behaviour instead of sizing a
+     * pipe from a division by zero.
+     *
+     * @param totalValue value accumulated over the window, in the stat's own units
+     * @param totalEventTimeMs time that accumulation took, in ms
+     * @return the per-second rate, NaN when there is no time to divide by
+     * @since 0.9.72+
+     */
+    static double bytesPerSecond(double totalValue, long totalEventTimeMs) {
+        if (totalEventTimeMs <= 0 || Double.isNaN(totalValue) || totalValue < 0) return Double.NaN;
+        return totalValue * 1000.0d / totalEventTimeMs;
+    }
+
+    /**
      * <p>Pure decision: whether a shrink the direction asked for is allowed to reach
      * the value.
      * <p>Only the loss-driven shrink is gated. A ceiling pulled down by gateway
@@ -10837,8 +10886,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // held at 1,794 messages for 26 cycles while the loss signal asked for a
             // shrink every one of them, so a floor placed behind that gate was never
             // evaluated once in those 26 cycles.
-            int bdpTarget = computeStreamingBdpTarget(getAdditionalStat(_context, "bw.sendBps"),
-                                                      observed, (int) negotiatedMessageSize(),
+            int bdpTarget = computeStreamingBdpTarget(streamingSendRateBps(), observed,
+                                                      (int) negotiatedMessageSize(),
                                                       _min, _max);
             // A cycle that would otherwise change nothing, with enough windows of
             // evidence that no stream reaches the ceiling, steps the ceiling toward
@@ -10871,6 +10920,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int target = computeStreamingMaxWindowTarget(current, _min, _max, _step, _defaultValue,
                                                          failLifetime, lossRate, memPct);
             return applyBdpFloor(target, current, _step, bdpTarget, memPct);
+        }
+
+        /**
+         * <p>What our own streams send, in bytes per second, byte-weighted.
+         * <p>The bandwidth half of the bandwidth-delay floor has to be the bandwidth
+         * this router's streams actually used. {@code bw.sendBps} is not that number:
+         * it is every byte the router put on the wire, and on a measured router 96 %
+         * of it was transit - 1,418,992 B/s against the 14,716 B/s our own streams
+         * sent, a floor sized 96x too wide, which is how a ceiling can look far too
+         * high to lower while nothing of ours is anywhere near it.
+         * <p>The average of {@code stream.con.lifetimeBytesSent} is not it either -
+         * that stat is one event per closed stream holding the stream's whole byte
+         * count, so its average is bytes per stream and read 10.28 live, because most
+         * streams that close are handshakes. Totals over event time is the same stat
+         * in the right unit, and it is weighted by the streams that carried bytes
+         * rather than by the ones that closed.
+         * <p>Falls back to {@code bw.sendBps} only when no stream closed in the
+         * window, which is the shipped behaviour and the conservative direction: the
+         * floor raises a ceiling, and an unmeasured router should not have its
+         * ceiling stepped down by a rate it never measured.
+         *
+         * @return bytes per second, or NaN when neither source has events
+         * @since 0.9.72+
+         */
+        private double streamingSendRateBps() {
+            double own = getAdditionalStatPerSecond(_context, "stream.con.lifetimeBytesSent",
+                                                    RateConstants.FIVE_MINUTES);
+            return Double.isNaN(own) ? getAdditionalStat(_context, "bw.sendBps") : own;
         }
 
         /**
