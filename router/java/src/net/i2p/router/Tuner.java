@@ -5020,6 +5020,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Fetch an additional stat value at its busiest window rather than its
+         * current one.
+         * <p>Two readings of the same stat answer different questions. The current
+         * window's average says what the router is doing now; the highest average over
+         * the windows this rate still holds says what it did at its most demanding -
+         * and a rule that asks "did anything ever get this close" needs the second. A
+         * gate that reads only the current average watches one minute of a stat that
+         * carried 7 events and calls the rest of the hour evidence that nothing
+         * happened.
+         * <p>Measured live, the window at congestion averaged 78.7 messages in the
+         * window that closed and 103.1 in its busiest window - same stat, same unit,
+         * 31 % apart, and the difference decides whether a ceiling binds.
+         *
+         * @param ctx the router context
+         * @param statName the stat to query
+         * @return the larger of the current and busiest-window averages, NaN when the
+         *         current window holds no events
+         * @since 0.9.72+
+         */
+        protected double getAdditionalStatPeak(RouterContext ctx, String statName) {
+            RateStat rs = ctx.statManager().getRate(statName);
+            if (rs == null) return Double.NaN;
+            Rate rate = rs.getRate(STAT_PERIOD);
+            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
+            return peakOfAverages(rate.getAverageValue(), rate.getExtremeAverageValue());
+        }
+
+        /**
          * <p>Fetch an additional stat value using the 1-hour average.
          * <p>Useful for less time-sensitive decisions where we want to
          * confirm a trend rather than react to a short-term spike.
@@ -10418,6 +10446,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Pure decision: the larger of two averages of one stat, ignoring a side that
+     * was never measured.
+     * <p>Kept out of the stat read so the "which window wins" rule is testable without
+     * a stat manager, and so an unmeasured busiest window cannot poison a perfectly
+     * good current average.
+     *
+     * @param currentAvg average over the window that just closed, or NaN
+     * @param extremeAvg average over the busiest window the rate still holds, or NaN
+     * @return the larger of the two, or whichever one is a number, or NaN
+     * @since 0.9.72+
+     */
+    static double peakOfAverages(double currentAvg, double extremeAvg) {
+        if (Double.isNaN(currentAvg)) return extremeAvg;
+        if (Double.isNaN(extremeAvg)) return currentAvg;
+        return Math.max(currentAvg, extremeAvg);
+    }
+
+    /**
      * <p>Pure decision: whether a shrink the direction asked for is allowed to reach
      * the value.
      * <p>Only the loss-driven shrink is gated. A ceiling pulled down by gateway
@@ -10857,13 +10903,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * <p>NaN when neither has events - no stream closed and no stream congested in
          * this window - which {@link #ceilingBinds(int, double)} reads as binding, so
          * an unmeasured router keeps the shipped behaviour.
+         * <p>Both reads take the busiest window the rate still holds, not the one that
+         * just closed. Each stat is an average over its events, so a stream that ran at
+         * 500 messages is diluted by the thousand short streams closed in the same
+         * minute, and the window that mattered disappears. The busiest window is the
+         * same average one notch closer to the question being asked - did anything get
+         * near this ceiling - and it is the number {@code /stats} already prints as
+         * "Highest average".
          *
          * @return the peak window in messages, or NaN when unmeasured
          * @since 0.9.72+
          */
         private double peakWindowMsgs() {
-            double congested = getAdditionalStat(_context, "stream.con.windowSizeAtCongestion");
-            double peak = getAdditionalStat(_context, "stream.con.lifetimePeakWindowMsgs");
+            double congested = getAdditionalStatPeak(_context, "stream.con.windowSizeAtCongestion");
+            double peak = getAdditionalStatPeak(_context, "stream.con.lifetimePeakWindowMsgs");
             if (Double.isNaN(congested)) {
                 return peak;
             }

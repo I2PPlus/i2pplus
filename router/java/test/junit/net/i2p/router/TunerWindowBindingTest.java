@@ -157,4 +157,30 @@ public class TunerWindowBindingTest {
         assertTrue("the live ratio " + liveRatio + "% must fall under the gate",
                    liveRatio < Tuner.CEILING_BINDING_PCT);
     }
+
+    /**
+     * <p>The gate reads the busiest window the stat holds, not the one that just
+     * closed, and on the live router the two were 31 % apart: 78.7 messages in the
+     * window that closed, 103.1 in the busiest one. Both stats are averages over their
+     * events, so a stream that ran wide is diluted by the short streams closed in the
+     * same minute - and the diluted reading is the one that decides whether a ceiling
+     * is a throttle or a number nobody reads.
+     * <p>The disagreement is not academic. At a 412 message ceiling the current-window
+     * reading says nothing is near it and the busiest-window reading says something
+     * is, and the two answers are "withhold the shrink" and "apply it".
+     */
+    @Test
+    public void theBusiestWindowWinsAndNeitherReadingIsDropped() {
+        assertEquals(103.1d, Tuner.peakOfAverages(78.7d, 103.1d), 0.0d);
+        // a peak that never exceeds the current average keeps the current average -
+        // this raises the signal, it never lowers it
+        assertEquals(120.0d, Tuner.peakOfAverages(120.0d, 90.0d), 0.0d);
+        // an unmeasured side never poisons the other, and both unmeasured stays NaN
+        assertEquals(78.7d, Tuner.peakOfAverages(78.7d, Double.NaN), 0.0d);
+        assertEquals(103.1d, Tuner.peakOfAverages(Double.NaN, 103.1d), 0.0d);
+        assertTrue(Double.isNaN(Tuner.peakOfAverages(Double.NaN, Double.NaN)));
+        // and the two readings really do disagree about this ceiling
+        assertTrue(Tuner.ceilingBinds(412, Tuner.peakOfAverages(78.7d, 103.1d)));
+        assertFalse(Tuner.ceilingBinds(412, 78.7d));
+    }
 }
