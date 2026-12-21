@@ -9869,6 +9869,59 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Steps per cycle the bandwidth-delay product floor may raise the ceiling.
+     * <p>The same four steps the clean-path climb takes, so a floor that suddenly
+     * lands far above the current ceiling cannot be the event that pushes the heap
+     * into pressure - the ceiling reaches it over a few cycles and the heap gate
+     * gets a chance to stop it.
+     *
+     * @since 0.9.72+
+     */
+    static final int BDP_FLOOR_CLIMB_STEPS = 4;
+
+    /**
+     * <p>Pure decision: keep the ceiling from sitting below the pipe it is
+     * supposed to be throttling.
+     * <p>The ceiling counts messages and the pipe carries bytes, so the two are only
+     * comparable through the message size the two ends negotiated: at 1,730 B a
+     * 698 KB/s send rate at a 953 ms round trip is a bandwidth-delay product of 384
+     * messages, and at the 512 B floor the same pipe is 1,298 messages. A ceiling
+     * walked down to its recovery floor by one loss episode therefore means two
+     * different things on two different paths, and on the small-message path it can
+     * be below what the network is already carrying.
+     * <p>Three things bound the raise. A hard-signal shrink outranks the pipe - loss,
+     * congestion or heap pressure say the measured bandwidth is not available right
+     * now, and the measurement is itself taken through the current ceiling, so a
+     * floor that overrode a shrink would ratchet the ceiling back up on its own
+     * artifact. The climb is capped at {@link #BDP_FLOOR_CLIMB_STEPS} steps a cycle,
+     * the same ladder the clean-path climb uses. And it needs heap headroom: at or
+     * above {@link #CLIMB_HEADROOM_MEM_PCT} the ceiling holds whatever the pipe
+     * wants, and an unmeasured heap is not headroom.
+     *
+     * @param target the target the loss, congestion and heap decision produced, messages
+     * @param current the ceiling as it stands, messages
+     * @param step one tuning step, messages
+     * @param bdpTarget the pipe's bandwidth-delay product in messages, or -1 when the
+     *                  bandwidth, the round trip or the message size is unmeasured
+     * @param memPct heap use as a percentage of the maximum, or NaN
+     * @return the target to apply, within one climb's worth of {@code current}
+     * @since 0.9.72+
+     */
+    static int applyBdpFloor(int target, int current, int step, int bdpTarget, double memPct) {
+        if (bdpTarget <= 0 || bdpTarget <= current) {
+            return target;
+        }
+        if (target < current) {
+            return target;
+        }
+        if (Double.isNaN(memPct) || memPct >= CLIMB_HEADROOM_MEM_PCT) {
+            return target;
+        }
+        int limit = current + Math.max(1, step) * BDP_FLOOR_CLIMB_STEPS;
+        return Math.max(target, Math.min(bdpTarget, limit));
+    }
+
+    /**
      * <p>Compute the streaming max-window ceiling target for one tuning cycle.
      * <p>The ceiling bounds in-flight messages per connection. It is an upper
      * bound, not a reservation — in-flight data still tracks the ACK-driven
@@ -10550,8 +10603,35 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                 isMemoryPressureSignal(memPct), current, peakWindowMsgs())) {
                 return current;
             }
-            return computeStreamingMaxWindowTarget(current, _min, _max, _step, _defaultValue,
-                                                   failLifetime, lossRate, memPct);
+            int target = computeStreamingMaxWindowTarget(current, _min, _max, _step, _defaultValue,
+                                                         failLifetime, lossRate, memPct);
+            // The ceiling throttles a pipe that carries bytes while the ceiling itself
+            // counts messages, so it has to be kept above the pipe's bandwidth-delay
+            // product at the message size the two ends actually negotiated. The
+            // round trip is this parameter's own primary stat; the message size is the
+            // new byte-view stat and reads -1 (no floor) until streaming publishes it.
+            int bdpTarget = computeStreamingBdpTarget(getAdditionalStat(_context, "bw.sendBps"),
+                                                      observed, (int) negotiatedMessageSize(),
+                                                      _min, _max);
+            return applyBdpFloor(target, current, _step, bdpTarget, memPct);
+        }
+
+        /**
+         * <p>Message size the two ends of a stream negotiated, in bytes.
+         * <p>The conversion factor between a window counted in messages and the bytes
+         * actually in flight: 1,730 B by default, a 512 B floor, and it moves
+         * mid-connection when the ends renegotiate. Read from
+         * {@code stream.con.lifetimeMaxMessageSize}, published when a stream closes.
+         * <p>NaN when no stream has closed in this window. The caller narrows it to an
+         * int, which makes NaN a message size of 0, and
+         * {@link #computeStreamingBdpTarget} reads a size of 0 or less as "no floor" -
+         * never as a pipe of infinite capacity.
+         *
+         * @return negotiated message size in bytes, or NaN when unmeasured
+         * @since 0.9.72+
+         */
+        private double negotiatedMessageSize() {
+            return getAdditionalStat(_context, "stream.con.lifetimeMaxMessageSize");
         }
 
         /**
