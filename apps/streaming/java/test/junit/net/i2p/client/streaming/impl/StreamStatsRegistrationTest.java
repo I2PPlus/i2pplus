@@ -72,6 +72,20 @@ public class StreamStatsRegistrationTest {
     };
 
     /**
+     * <p>The byte view of a stream's window: the largest window it held, the
+     * message size it held it at, and the product. Every window figure in streaming
+     * counts messages while the network carries bytes, so a ceiling can only be
+     * compared with a bandwidth through these. They are read at the five-minute
+     * period, which is the window the Tuner reads - a stat registered without that
+     * period returns NaN to it and the decision silently falls back to a default.
+     */
+    private static final String[] WINDOW_BYTE_VIEW = {
+        "stream.con.lifetimePeakWindowMsgs",
+        "stream.con.lifetimeMaxMessageSize",
+        "stream.con.lifetimeBytesInFlight",
+    };
+
+    /**
      * <p>A stat manager holding the family as the single call leaves it. Not a
      * router context, so the plain {@code createRateStat()} declarations are
      * honoured as they are on a client; a router without {@code stat.full} leaves
@@ -121,6 +135,24 @@ public class StreamStatsRegistrationTest {
             assertNotNull(name, stats.getRate(name));
             assertNotNull(name + " must carry the one-minute rate",
                           stats.getRate(name).getRate(RateConstants.ONE_MINUTE));
+        }
+    }
+
+    /**
+     * <p>The byte view of a stream's window is registered and readable at the
+     * five-minute period. The Tuner reads that period and nothing else; a stat it
+     * cannot read there returns NaN and the decision falls back without saying so,
+     * which is how a published-but-unreadable stat looks identical to a signal that
+     * is simply absent.
+     */
+    @Test
+    public void theWindowByteViewIsReadableAtTheTunerPeriod() {
+        StatManager stats = registeredStats();
+        for (String name : WINDOW_BYTE_VIEW) {
+            assertNotNull(name + " is not registered by StreamStats.register()",
+                          stats.getRate(name));
+            assertNotNull(name + " must carry the five-minute rate the Tuner reads",
+                          stats.getRate(name).getRate(RateConstants.FIVE_MINUTES));
         }
     }
 

@@ -537,6 +537,12 @@ class ConnectionPacketHandler {
             if (opts != null && opts.isRTTEstablished()) {
                 _context.statManager().addRateData("stream.rtt", opts.getRTT());
                 _context.statManager().addRateData("stream.sendWindowSize", opts.getWindowSize());
+                // Same sample, one more use: the connection's own high water mark.
+                // The pin ceiling and the bytes-in-flight figure published at close
+                // are both taken from it, and an ACK is the only moment the window
+                // is known to have been held - a 10s timer sample misses a window
+                // that grew and was cut back in between.
+                con.noteWindowHighWater(opts.getWindowSize());
             }
         }
 

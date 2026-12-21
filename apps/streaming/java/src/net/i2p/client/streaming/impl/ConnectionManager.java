@@ -2375,6 +2375,20 @@ class ConnectionManager {
         sm.createRequiredRateStat("stream.con.lifetimeSendWindowSize",
                 "Final send window size when a stream closes (messages)", "Stream",
                 new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        // The byte view of the same stream, for the same reason the window is
+        // published at all: every window figure in streaming counts messages while
+        // the network carries bytes, and the two only agree at one message size.
+        // EVENT_RATES, not the array above, because the Tuner reads the five-minute
+        // average - a stat without that period reads NaN to it and the decision
+        // silently falls back.
+        sm.createRequiredRateStat("stream.con.lifetimePeakWindowMsgs",
+                "Largest send window the stream held (messages)", "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.lifetimeMaxMessageSize",
+                "Message size the two ends negotiated when the stream closed (bytes)",
+                "Stream", EVENT_RATES);
+        sm.createRequiredRateStat("stream.con.lifetimeBytesInFlight",
+                "Largest window held times the negotiated message size (bytes)",
+                "Stream", EVENT_RATES);
         sm.createRateStat("stream.receiveActive", "Active streams when a new one is received, the period being not yet dropped (count)", "Stream", RATES);
         // Counts teardowns, not connections: a stream that never completes
         // disconnectComplete() publishes none of its lifetime stats at all, so
@@ -4568,6 +4582,24 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (con.getOptions().isRTTEstablished()) {
             _context.statManager().addRateData("stream.con.lifetimeRTT", con.getOptions().getRTT(), con.getLifetime());
             _context.statManager().addRateData("stream.con.lifetimeSendWindowSize", con.getOptions().getWindowSize(), con.getLifetime());
+            // The window in messages says nothing about the pipe it was filling:
+            // the same 512-message window is 885 KB at the negotiated 1730 B and
+            // 256 KB at the 512 B floor. These three are the byte view of the same
+            // stream - the largest window it held, the message size it held it at,
+            // and the product - so a ceiling can be compared with a bandwidth
+            // without guessing the message size. A stream that never saw an ACK
+            // sample has no peak and publishes no peak or product; the message
+            // size it negotiated is a fact either way.
+            int peakMsgs = con.getWindowPeakMsgs();
+            int mtuBytes = con.getOptions().getMaxMessageSize();
+            long inFlightBytes = Connection.bytesInFlight(peakMsgs, mtuBytes);
+            if (peakMsgs > 0) {
+                _context.statManager().addRateData("stream.con.lifetimePeakWindowMsgs", peakMsgs, con.getLifetime());
+            }
+            if (inFlightBytes > 0) {
+                _context.statManager().addRateData("stream.con.lifetimeBytesInFlight", inFlightBytes, con.getLifetime());
+            }
+            _context.statManager().addRateData("stream.con.lifetimeMaxMessageSize", mtuBytes, con.getLifetime());
         }
         if (I2PSocketManagerFull.pcapWriter != null)
             I2PSocketManagerFull.pcapWriter.flush();

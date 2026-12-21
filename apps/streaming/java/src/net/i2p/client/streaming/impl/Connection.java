@@ -3217,6 +3217,58 @@ class Connection {
     }
 
     /**
+     * <p>Record the congestion window of an ACK-cadence sample, keeping the high
+     * water mark.
+     * <p>Called wherever {@code stream.sendWindowSize} is sampled, so the peak is
+     * the largest window the stream actually held rather than the largest window
+     * that happened to be standing when the floor-check timer next ran. The pin
+     * ceiling is taken from this number, and a peak read once every
+     * {@link #FLOOR_SAMPLE_MS} under-reads a window that grew and was cut back
+     * between two samples - which is exactly what a loss event does to it.
+     *
+     * @param windowMsgs congestion window at this sample, in messages
+     * @since 0.9.72+
+     */
+    void noteWindowHighWater(int windowMsgs) {
+        _windowPeakMsgs = noteWindowPeak(_windowPeakMsgs, windowMsgs);
+    }
+
+    /**
+     * <p>Largest congestion window this connection has held, in messages.
+     * <p>Published at close as {@code stream.con.lifetimePeakWindowMsgs}, and the
+     * input to the bytes-in-flight figure beside it. Zero until the first ACK
+     * sample, which is the honest answer for a stream that never got one.
+     *
+     * @return peak window in messages, 0 when never sampled
+     * @since 0.9.72+
+     */
+    int getWindowPeakMsgs() {
+        return _windowPeakMsgs;
+    }
+
+    /**
+     * <p>Pure decision: what a window of {@code peakMsgs} messages is worth on the
+     * wire, given the message size the two ends negotiated.
+     * <p>Every window figure in streaming - the Tuner's ceiling, the per-stream
+     * ceiling, the pin detector - counts messages, while the quantity the network
+     * carries is bytes. The two only agree at one message size: at the negotiated
+     * 1730 B a 512-message window is 885 KB in flight and at the 512 B floor it is
+     * 256 KB, so a message-count ceiling is 3.4x tighter in byte terms on the
+     * small-message path. Anything that wants to compare a window with a pipe has
+     * to convert through the message size first, and this is the one place that
+     * conversion is written down.
+     *
+     * @param peakMsgs window in messages, 0 or less means nothing was measured
+     * @param mtuBytes negotiated message size, bytes
+     * @return peak bytes in flight, 0 when either input is unusable
+     * @since 0.9.72+
+     */
+    static long bytesInFlight(int peakMsgs, int mtuBytes) {
+        if (peakMsgs <= 0 || mtuBytes <= 0) {return 0L;}
+        return (long) peakMsgs * mtuBytes;
+    }
+
+    /**
      * <p>Pure decision: the window size at or below which this connection counts as
      * pinned at the floor.
      * <p>Half of the connection's own peak window, and never below the absolute
