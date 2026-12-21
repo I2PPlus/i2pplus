@@ -248,6 +248,14 @@ class Connection {
     private long _stallRotationAtMs;
 
     /**
+     * <p>Whether the current stall episode has already reported spending its whole
+     * rotation allowance without forward ACK progress. Reset when progress resumes,
+     * so the next episode gets to report once too.
+     * See {@link #stallExhaustedNow(int, int, boolean)}.
+     */
+    private boolean _stallExhaustedReported;
+
+    /**
      * <p>Clock value at which a stalled connection was handed a different outbound
      * tunnel, or 0 when it has kept the one it started with. The liveness backstop
      * measures its give-up budget from here rather than from the packet's creation,
@@ -1350,6 +1358,30 @@ class Connection {
         if (rotationsDone >= maxRotations) {return false;}
         if (passesWithoutAck - passesAtLastRotation < spacingPasses) {return false;}
         return lastRotationAtMs <= 0 || nowMs - lastRotationAtMs >= minSpacingMs;
+    }
+
+    /**
+     * <p>Pure decision: has this stall episode used up its rotation allowance without
+     * progress, so the fact is worth recording exactly once?
+     * <p>{@link #stallRotationDue(int, int, int, int, int, long, long, long)} answers
+     * the same threshold with false and stays silent, so the allowance running out is
+     * invisible: a router can report 6,389 rotations a minute and never say how many
+     * episodes asked six times and stayed stuck. That is the number that decides
+     * whether rotating is the answer at all, or whether the allowance is simply being
+     * spent.
+     * <p>Once per episode, because the firing loop keeps running after the last
+     * rotation - every later firing would otherwise add an event.
+     *
+     * @param rotationsDone rotations this episode has already asked for
+     * @param maxRotations rotations one episode may ask for,
+     *                     {@link #STALL_ROTATION_MAX}
+     * @param alreadyReported this episode has already reported spending its allowance
+     * @return true to record the exhaustion for this episode now
+     * @since 0.9.72+
+     */
+    static boolean stallExhaustedNow(int rotationsDone, int maxRotations,
+                                     boolean alreadyReported) {
+        return !alreadyReported && rotationsDone >= maxRotations;
     }
 
     /**
@@ -7788,6 +7820,15 @@ class Connection {
                     setNextSendFreshConnection();
                     _context.statManager().addRateData("stream.con.stallRotation", 1);
                 }
+                // The allowance running out is a finding, not the absence of one: it
+                // says this episode asked for STALL_ROTATION_MAX tunnels and the path
+                // still did not answer, which is the evidence for whether rotating
+                // helps at all. Reported once - the firing loop keeps running.
+                if (stallExhaustedNow(_stallRotations, STALL_ROTATION_MAX,
+                                      _stallExhaustedReported)) {
+                    _stallExhaustedReported = true;
+                    _context.statManager().addRateData("stream.con.stallRotationExhausted", 1);
+                }
                 if (shouldLogStallEdge(true, _retransmitStallLogged)) {
                     _retransmitStallLogged = true;
                     // One event per episode, on the same edge as the warning. The
@@ -7809,9 +7850,18 @@ class Connection {
                 }
             } else if (_retransmitStallLogged) {
                 _retransmitStallLogged = false;
+                // What the episode cost and how it ended. The rotation counter is one
+                // event per tunnel asked for, so it can only be read as a rate; this
+                // is the per-episode distribution - how many tunnels a stream needed
+                // before its path answered - which is the number that says whether a
+                // smaller allowance would have cost anything. Zero is a real answer:
+                // the stall cleared without changing path.
+                _context.statManager().addRateData("stream.con.stallRotationOutcome",
+                                                   _stallRotations);
                 _stallRotations = 0;
                 _stallRotationAtPass = 0;
                 _stallRotationAtMs = 0;
+                _stallExhaustedReported = false;
                 if (_log.shouldInfo()) {
                     _log.info(shortLabel() + " -> Forward ACK progress resumed");
                 }

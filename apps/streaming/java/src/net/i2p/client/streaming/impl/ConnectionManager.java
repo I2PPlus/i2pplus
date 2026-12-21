@@ -2499,6 +2499,15 @@ class ConnectionManager {
           // how often a stalled stream changed path instead of only reporting that it
           // was stuck.
           sm.createRequiredRateStat("stream.con.stallRotation", "Established streams that changed outbound tunnel on a retransmit stall (count)", "Stream", RATES);
+          // What one stall episode cost, and how it ended. The counter above is one
+          // event per rotation, so it can only be read as a rate - 6,389 rotations a
+          // minute said nothing about whether any of them worked, and the allowance
+          // is 6 per episode, so the rate could not even say how many episodes were
+          // out of options. These two are per episode: the first is the rotations an
+          // episode used before forward ACK progress came back, the second counts the
+          // episodes that spent the whole allowance and stayed stuck.
+          sm.createRequiredRateStat("stream.con.stallRotationOutcome", "Rotations one stall episode used before ACK progress resumed (rotations)", "Stream", RATES);
+          sm.createRequiredRateStat("stream.con.stallRotationExhausted", "Stall episodes that used their whole rotation allowance without progress (count)", "Stream", RATES);
           // What the hold branch of the liveness backstop asks for, and whether it
           // worked. A stream held because the peer kept answering used to sit there
           // retransmitting with the pool never told - one measured stream held for
