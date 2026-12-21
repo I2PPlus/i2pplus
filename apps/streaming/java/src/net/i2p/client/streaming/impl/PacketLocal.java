@@ -53,6 +53,14 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
     private final AtomicInteger _nackCount = new AtomicInteger();
     /** <p>True once the packet was retransmitted. */
     private volatile boolean _retransmitted;
+    /**
+     * <p>True once a NACK storm for this packet has been declined. One decision per
+     * packet: the peer keeps NACKing while the packet is unacked, and re-deciding on
+     * every one of those made {@code stream.fastRetransmitDeclined} track the
+     * peer's NACK rate instead of our choices — one live packet NACKed 47 times
+     * contributed 45 of them.
+     */
+    private volatile boolean _declineDecided;
     /** <p>Timeout used waiting for the packet's ack. */
     private volatile int _timeout;
     /** <p>Whether this packet has been enqueued for I2CP send. */
@@ -332,6 +340,10 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
      * first such NACK storm triggers it.
      * The retransmit is a no-op unless this is the lowest unacked packet
      * (see Connection.ResendPacketEvent).
+     * <p>A declined storm does not leave the packet to the connection's RTO: its
+     * own resend is armed for the moment the NACK would be trusted
+     * ({@link Connection#nackDeclineWaitMs(long, long)}), so a wrong decline costs
+     * the trust floor, not a full timer.
      */
     public void incrementNACKs() {
         final int cnt = _nackCount.incrementAndGet();
@@ -341,7 +353,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
         final Connection con = _connection;
         final long flight = _lastSend > 0 ? _context.clock().now() - _lastSend : -1;
         final long rtt = con != null ? con.getOptions().getRTT() : 0;
-        if (!isNackStorm(cnt, _retransmitted, con != null)) {return;}
+        if (!isNackStorm(cnt, _retransmitted, _declineDecided, con != null)) {return;}
         if (Connection.nackIsLossEvidence(flight, rtt)) {
             _retransmitted = true;
             con.newResendPacketEvent(this).fastRetransmit();
@@ -359,13 +371,33 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
             // silence the accepts, and the decline is the half of the decision the
             // stats alone cannot explain - they say how many were refused, this
             // says against what floor.
+            _declineDecided = true;
+            long wait = Connection.nackDeclineWaitMs(flight, rtt);
+            if (wait >= 0) {
+                con.newResendPacketEvent(this).delayedRetransmit(wait);
+            }
             _context.statManager().addRateData("stream.fastRetransmitDeclined", 1);
             _log.infoThrottled("streaming-fast-retransmit-declined",
                                streamTag() + " -> NACK storm not trusted as loss evidence" +
                                "\n* NACKs: " + cnt + " * Since send: " +
                                DataHelper.formatDuration(flight) +
-                               " * NACK floor: " + Connection.nackTrustFlightMs(rtt) + "ms");
+                               " * NACK floor: " + Connection.nackTrustFlightMs(rtt) +
+                               "ms" + declineRetrySuffix(wait));
         }
+    }
+
+    /**
+     * <p>Pure decision: the log segment that says what a decline does next, so the
+     * row reports the packet's fate and not only that it was refused.
+     *
+     * @param waitMs the delay before the armed resend fires, or -1 when nothing was
+     *               armed because the packet has not been written yet
+     * @return the segment to append, including its separator
+     * @since 0.9.72+
+     */
+    static String declineRetrySuffix(long waitMs) {
+        if (waitMs < 0) {return " * Retry: left to the queued send";}
+        return " * Retry in: " + DataHelper.formatDuration(waitMs);
     }
 
     /**
@@ -374,21 +406,24 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
      * <p>Below {@link Connection#FAST_RETRANSMIT_THRESHOLD} there is nothing to
      * decide, and the old code logged "not resending on the NACK storm" for the
      * first and second NACK of a packet, about a storm that had not happened. A
-     * packet already fast-retransmitted, or one whose connection has gone, is
-     * not a decision either - and none of the three is counted in
-     * {@code stream.fastRetransmitDeclined}, which is what keeps that stat
-     * reading as declined decisions rather than every NACK received.
+     * packet already fast-retransmitted, one whose decline has already been made
+     * and acted on, or one whose connection has gone, is not a decision either - and
+     * none of the four is counted in {@code stream.fastRetransmitDeclined}, which is
+     * what keeps that stat reading as declined decisions rather than every NACK
+     * received. A packet NACKed 47 times used to contribute 45 of them.
      *
      * @param nackCount NACKs for this packet so far, this one included
      * @param alreadyRetransmitted true if this packet was fast-retransmitted
+     * @param declineDecided true if a NACK storm for this packet was already
+     *                       declined and its outcome acted on
      * @param hasConnection true while the packet is still bound to a connection
      * @return true when the fast-retransmit decision must be made now
      * @since 0.9.72+
      */
     static boolean isNackStorm(int nackCount, boolean alreadyRetransmitted,
-                               boolean hasConnection) {
+                               boolean declineDecided, boolean hasConnection) {
         return nackCount >= Connection.FAST_RETRANSMIT_THRESHOLD &&
-               !alreadyRetransmitted && hasConnection;
+               !alreadyRetransmitted && !declineDecided && hasConnection;
     }
 
     /**

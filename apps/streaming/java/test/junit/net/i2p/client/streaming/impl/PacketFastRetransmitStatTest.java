@@ -33,8 +33,8 @@ import net.i2p.util.LogManager;
  *
  * <p>The declined counter has to read as "we chose not to act", not "every NACK
  * we ever got", so the cases that are not a decision - below the threshold,
- * already retransmitted - must record nothing, which is what the last two cases
- * pin.
+ * already retransmitted, decline already made - must record nothing, which is
+ * what the last cases pin.
  *
  * @since 0.9.72+
  */
@@ -54,6 +54,8 @@ public class PacketFastRetransmitStatTest {
     private Clock _clock;
     /** <p>The connection the packet is sent over. */
     private Connection _con;
+    /** <p>The pooled resend event the connection hands out. */
+    private Connection.ResendPacketEvent _resendEvent;
     /** <p>The packet whose NACK count is driven up to and past the threshold. */
     private PacketLocal _packet;
 
@@ -93,6 +95,7 @@ public class PacketFastRetransmitStatTest {
         when(_con.getOptions()).thenReturn(opts);
         Connection.ResendPacketEvent evt =
             mock(Connection.ResendPacketEvent.class);
+        _resendEvent = evt;
         when(_con.newResendPacketEvent(any(PacketLocal.class))).thenReturn(evt);
 
         Destination to = mock(Destination.class);
@@ -137,6 +140,31 @@ public class PacketFastRetransmitStatTest {
         verify(_stats, never())
             .addRateData(eq("stream.fastRetransmit"), anyLong());
         verify(_con, never()).newResendPacketEvent(any(PacketLocal.class));
+    }
+
+    /**
+     * <p>A decline does not leave the packet to the connection's retransmit
+     * timer: its own resend is armed for the moment the NACK would be trusted,
+     * so a wrong decline costs the trust floor rather than a 1-10s timer. On a
+     * live router the old behaviour meant 5,846 declines a minute against 263
+     * fast retransmits, with one packet NACKed 47 times sitting on the head of a
+     * 389 packet window for 90s.
+     */
+    @Test
+    public void testDeclineArmsThePacketsOwnResend() {
+        // sent, but the NACK lands 100ms later - well under the one-way floor at
+        // the mocked 1s RTT - so it may describe an earlier send
+        when(_clock.now()).thenReturn(1_000_000L, 1_000_100L);
+        _packet.incrementSends();
+        int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
+        for (int i = 0; i < threshold * 4; i++) {
+            _packet.incrementNACKs();
+        }
+        verify(_stats, times(1))
+            .addRateData(eq("stream.fastRetransmitDeclined"), anyLong());
+        verify(_con, times(1)).newResendPacketEvent(any(PacketLocal.class));
+        verify(_resendEvent, times(1))
+            .delayedRetransmit(Connection.nackTrustFlightMs(1000) - 100);
     }
 
     /**

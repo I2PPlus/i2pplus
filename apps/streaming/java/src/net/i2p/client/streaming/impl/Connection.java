@@ -3523,6 +3523,35 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: how long to wait before retransmitting a packet whose NACK
+     * storm was declined.
+     * <p>A decline says only that this NACK may describe an earlier send of the
+     * packet rather than the one in flight — it is not evidence that the packet
+     * arrived. Leaving the packet to the connection's RTO makes a wrong decline cost
+     * a full timer: on a live router measured 2026-12-21 the ratio was 5,846
+     * declines a minute against 263 fast retransmits, and one packet NACKed 47 times
+     * sat on the head of a 389 packet window for 90s while the reverse path proved
+     * alive. Arming the packet's own resend for the moment the NACK does describe
+     * the send in flight bounds the cost of a decline at the trust floor instead of
+     * a 1-10s timer.
+     * <p>A packet that has never gone out is not re-sent either: {@link PacketQueue}
+     * still holds it and its first write is what the peer is waiting for, so
+     * arming a resend for it would send it twice.
+     *
+     * @param flightMs how long the packet has been in flight since its last send,
+     *                 or a negative value if it was never sent
+     * @param rttMs the connection's smoothed RTT in ms; &lt;= 0 means unmeasured
+     * @return the delay in ms before the retransmit fires, or -1 when nothing
+     *         should be armed
+     * @since 0.9.72+
+     */
+    static long nackDeclineWaitMs(long flightMs, long rttMs) {
+        if (flightMs < 0) {return -1;}
+        long wait = nackTrustFlightMs(rttMs) - flightMs;
+        return wait > 0 ? wait : 0;
+    }
+
+    /**
      * <p>Graduated congestion response: the window is cut by an amount that
      * scales with the number of CONSECUTIVE loss events since the last
      * recovery, so a single failed packet does not collapse the connection
@@ -8330,6 +8359,16 @@ synchronized boolean checkRetransmitStall() {
          * @since 0.9.46
          */
         void fastRetransmit() {reschedule(0);}
+
+        /**
+         * <p>Retransmit after a delay, instead of leaving the packet to the
+         * connection's retransmit pass. Already-scheduled events keep the earlier
+         * of the two times, so a NACK storm cannot stack one event per NACK.
+         *
+         * @param delayMs how long to wait before the retransmit fires
+         * @since 0.9.72+
+         */
+        void delayedRetransmit(long delayMs) {reschedule(delayMs);}
 
         /**
          * <p>Retransmit the packet if we need to.

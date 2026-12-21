@@ -15,9 +15,9 @@ import org.junit.Test;
  * now counted in {@code stream.fastRetransmit} and
  * {@code stream.fastRetransmitDeclined}, and the action is logged throttled at
  * INFO. For the declined counter to mean "we chose not to act" rather than
- * "every NACK we ever got", the three cases that are not a decision at all -
- * below the threshold, already retransmitted, connection gone - must be sorted
- * out before the trust test, which is what this pins.
+ * "every NACK we ever got", the four cases that are not a decision at all -
+ * below the threshold, already retransmitted, decline already armed, connection
+ * gone - must be sorted out before the trust test, which is what this pins.
  *
  * @since 0.9.72+
  */
@@ -40,7 +40,8 @@ public class PacketNackStormTest {
         int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
         assertTrue(threshold > 1);
         for (int i = 0; i < threshold; i++)
-            assertFalse("NACK " + i, PacketLocal.isNackStorm(i, false, true));
+            assertFalse("NACK " + i,
+                        PacketLocal.isNackStorm(i, false, false, true));
     }
 
     /**
@@ -50,8 +51,8 @@ public class PacketNackStormTest {
     @Test
     public void theBoundaryIsTheThresholdItself() {
         int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
-        assertTrue(PacketLocal.isNackStorm(threshold, false, true));
-        assertFalse(PacketLocal.isNackStorm(threshold - 1, false, true));
+        assertTrue(PacketLocal.isNackStorm(threshold, false, false, true));
+        assertFalse(PacketLocal.isNackStorm(threshold - 1, false, false, true));
     }
 
     /**
@@ -63,8 +64,21 @@ public class PacketNackStormTest {
     @Test
     public void alreadyRetransmittedIsNotADecision() {
         int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
-        assertFalse(PacketLocal.isNackStorm(threshold, true, true));
-        assertFalse(PacketLocal.isNackStorm(threshold + 7, true, true));
+        assertFalse(PacketLocal.isNackStorm(threshold, true, false, true));
+        assertFalse(PacketLocal.isNackStorm(threshold + 7, true, false, true));
+    }
+
+    /**
+     * <p>A packet whose storm has already been declined is not owed a second
+     * decision. The peer keeps NACKing while the packet is unacked - one live
+     * packet was NACKed 47 times - and re-deciding on each one made the declined
+     * stat track the peer's NACK rate: 45 entries for that single packet.
+     */
+    @Test
+    public void declinedOnceIsNotASecondDecision() {
+        int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
+        assertFalse(PacketLocal.isNackStorm(threshold, false, true, true));
+        assertFalse(PacketLocal.isNackStorm(threshold + 44, false, true, true));
     }
 
     /**
@@ -74,8 +88,8 @@ public class PacketNackStormTest {
     @Test
     public void noConnectionIsNotADecision() {
         int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
-        assertFalse(PacketLocal.isNackStorm(threshold, false, false));
-        assertFalse(PacketLocal.isNackStorm(threshold + 7, false, false));
+        assertFalse(PacketLocal.isNackStorm(threshold, false, false, false));
+        assertFalse(PacketLocal.isNackStorm(threshold + 7, false, false, false));
     }
 
     /**
@@ -85,6 +99,6 @@ public class PacketNackStormTest {
     @Test
     public void laterNacksStillCount() {
         int threshold = Connection.FAST_RETRANSMIT_THRESHOLD;
-        assertTrue(PacketLocal.isNackStorm(threshold * 4, false, true));
+        assertTrue(PacketLocal.isNackStorm(threshold * 4, false, false, true));
     }
 }

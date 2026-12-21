@@ -7,7 +7,8 @@ import org.junit.Test;
 /**
  * <p>Tests how long a packet must have been in flight before a NACK naming it
  * earns a fast retransmit — {@link Connection#nackIsLossEvidence(long, long)}
- * and its floor {@link Connection#nackTrustFlightMs(long)}.
+ * and its floor {@link Connection#nackTrustFlightMs(long)} — and what a decline
+ * then costs, {@link Connection#nackDeclineWaitMs(long, long)}.
  *
  * <p>The honest floor is one way, half the smoothed RTT, because a NACK is only
  * evidence about a packet that has had time to reach the peer and come back as
@@ -97,6 +98,47 @@ public class ConnectionNackTrustTest {
     public void testNeverSentIsNeverTrusted() {
         assertFalse(Connection.nackIsLossEvidence(-1, 1115));
         assertFalse(Connection.nackIsLossEvidence(0, 1115));
+    }
+
+    /**
+     * <p>A declined storm does not wait for the connection's RTO: the packet's own
+     * resend is armed for the moment the NACK would describe the send in flight, so
+     * the cost of a wrong decline is the trust floor, not a 1-10s timer.
+     */
+    @Test
+    public void testDeclineWaitsForTheTrustFloor() {
+        long rtt = 1115;
+        long floor = Connection.nackTrustFlightMs(rtt);
+        assertEquals(floor - 100, Connection.nackDeclineWaitMs(100, rtt));
+        assertEquals(1, Connection.nackDeclineWaitMs(floor - 1, rtt));
+    }
+
+    /**
+     * <p>A packet that has not been written yet is not armed either: the queue still
+     * holds it, and its first write is what the peer is waiting for.
+     */
+    @Test
+    public void testDeclineOfAPacketNeverSentArmsNothing() {
+        assertEquals(-1, Connection.nackDeclineWaitMs(-1, 1115));
+    }
+
+    /**
+     * <p>The wait is never negative, and it is bounded by the trust floor: the whole
+     * point is that a decline costs less than the retransmit timer it replaces.
+     */
+    @Test
+    public void testDeclineWaitIsBoundedAndNeverNegative() {
+        long rtt = 1115;
+        assertEquals(0, Connection.nackDeclineWaitMs(
+                                   Connection.nackTrustFlightMs(rtt), rtt));
+        assertEquals(0, Connection.nackDeclineWaitMs(90_000, rtt));
+        assertTrue(Connection.nackDeclineWaitMs(0, rtt) <=
+                   Connection.nackTrustFlightMs(rtt));
+        assertTrue(Connection.nackDeclineWaitMs(0, 0) <=
+                   Connection.NACK_TRUST_FLIGHT_MIN_MS);
+        assertTrue("a decline must cost less than the timer it replaces",
+                   Connection.nackDeclineWaitMs(0, 0) <
+                   ConnectionOptions.DEFAULT_INITIAL_RTT);
     }
 
     /**
