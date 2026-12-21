@@ -242,6 +242,17 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static final int MAX_RTO_CEILING_MS = 60000;
 
     /**
+     * <p>Lowest retransmit timer any connection may be given, in ms. It holds a path
+     * with a degenerate smoothed RTT — a loopback eepsite, a TCB-cache seed — off a
+     * retransmit storm, and it is the same bound {@link #setMinResendDelay(int)}
+     * applies to the router-wide floor, so the stack has one minimum retransmit
+     * interval rather than two that can disagree.
+     *
+     * @since 0.9.72+
+     */
+    static final int RTO_FLOOR_MIN_MS = 100;
+
+    /**
      * <p>Ceiling the RTO backoff in {@link #doubleRTO} may reach.
      * @return the max RTO in ms
      * @since 0.9.70+
@@ -1366,6 +1377,40 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         return clampRto(Math.min(fromRtt, defaultInitialRTO), minResendDelay, maxResendDelay);
     }
 
+    /**
+     * <p>Pure decision: the lower bound for one connection's retransmit timer.
+     * <p>The router-wide floor cannot know the path. {@code Tuner.MinResendDelayParam}
+     * sets it to 80 % of the aggregate {@code stream.rtt}, and on a live router
+     * measured 2026-12-21 that gave a connection whose own smoothed RTT was 16 ms a
+     * 1,000 ms timer — 62 round trips — and a 307 ms path a 1,000 ms timer where its
+     * own RFC 6298 value is 415 ms. Every loss on a fast path then waited the full
+     * floor, while the aggregate that raised the floor came from other, slower
+     * streams: trouble raises the average RTT, which slows recovery on the healthy
+     * streams too, which adds to the trouble.
+     * <p>The floor may still raise a timer — that is what a congested fabric asks
+     * for — but only up to what this connection's own evidence justifies: its RFC
+     * 6298 value, or the round trip plus the time it takes to put one window on the
+     * fabric ({@link #rtoHeadroomMs(int, long)}), whichever is larger. Past that the
+     * timer is not waiting for anything this path can deliver, and the remainder is
+     * pure head-of-line delay.
+     *
+     * @param tunerFloorMs the router-wide resend-delay floor in ms
+     * @param rfcRtoMs the timer this connection's own smoothed RTT and deviation
+     *                 give per RFC 6298; &lt;= 0 means no sample
+     * @param rttMs the smoothed RTT in ms; &lt;= 0 means no sample
+     * @param emissionMs the time to emit one window at the current pacing rate,
+     *                   &lt;= 0 for no pacing evidence
+     * @return the lower bound to clamp this connection's timer to, in ms
+     * @since 0.9.72+
+     */
+    static int rtoFloorFor(int tunerFloorMs, int rfcRtoMs, int rttMs, long emissionMs) {
+        long own = rfcRtoMs;
+        long headroom = rtoHeadroomMs(rttMs, emissionMs);
+        if (headroom > own) {own = headroom;}
+        if (own <= 0) {return Math.max(RTO_FLOOR_MIN_MS, tunerFloorMs);}
+        return (int) Math.max(RTO_FLOOR_MIN_MS, Math.min((long) tunerFloorMs, own));
+    }
+
     /** <p>Recalculate RTO from current smoothed RTT and deviation per RFC 6298. */
     private synchronized void computeRTO() {
         switch(_rttState) {
@@ -1379,7 +1424,11 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
             break;
         }
 
-        _retransmitTimeout = clampRto(_retransmitTimeout, getMinResendDelay(),
+        // The floor is this connection's own evidence, capped by the router-wide
+        // one — see rtoFloorFor().
+        _retransmitTimeout = clampRto(_retransmitTimeout,
+                                      rtoFloorFor(getMinResendDelay(), _retransmitTimeout,
+                                                  _smoothedRtt, _pacingEmissionMs),
                                       rtoCeilingFor(getMaxResendDelay(), pathRttCeilingMs()));
     }
 
