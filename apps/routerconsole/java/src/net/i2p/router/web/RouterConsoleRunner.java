@@ -808,8 +808,13 @@ public class RouterConsoleRunner implements RouterApp {
      * @param chCollWrapper the handler that rejects requests with an unexpected Host header
      */
     private void fixUpListenHosts(Set<String> listenHosts, HostCheckHandler chCollWrapper) {
-        chCollWrapper.setListenHosts(HostCheckHandler.listenHosts(listenHosts,
-                                                                  _context.getProperty(PROP_ALLOWED_HOSTS)));
+        String allowed = _context.getProperty(PROP_ALLOWED_HOSTS);
+        chCollWrapper.setListenHosts(HostCheckHandler.listenHosts(listenHosts, allowed));
+        // Naming hosts is the operator asking for the rebinding check, so from there
+        // on a request that names no host is refused too - an HTTP/1.0 request with
+        // no Host header used to reach the admin pages of a router that refused every
+        // other foreign Host.
+        chCollWrapper.setHostRequired(HostCheckHandler.hostRequired(allowed));
     }
 
     /**

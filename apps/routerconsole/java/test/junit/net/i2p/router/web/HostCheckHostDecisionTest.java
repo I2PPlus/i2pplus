@@ -103,12 +103,42 @@ public class HostCheckHostDecisionTest {
     }
 
     /**
-     * <p>An HTTP/1.0 request has no Host header at all, and refusing one would break
-     * every old client without protecting anything.
+     * <p>An HTTP/1.0 request has no Host header at all. With nothing configured to
+     * check it against, refusing it would break every old client without protecting
+     * anything, so the default accepts it.
      */
     @Test
     public void testNoHostHeaderIsAccepted() {
         assertTrue(HostCheckHandler.hostAllowed(null, ALLOWED));
+        assertTrue(HostCheckHandler.hostAllowed(null, ALLOWED, false));
+    }
+
+    /**
+     * <p>Once the operator names hosts, the check exists to be enforced, and a request
+     * that sends no Host header cannot be enforced against: an HTTP/1.0 request with
+     * no Host reached the admin pages of a router that refused every other foreign
+     * Host. Naming hosts is what turns the missing header into a refusal.
+     */
+    @Test
+    public void testNoHostHeaderIsRefusedOnceHostsAreNamed() {
+        assertFalse(HostCheckHandler.hostAllowed(null, ALLOWED, true));
+        // A named host still passes, port and case aside.
+        assertTrue(HostCheckHandler.hostAllowed("myrouter.lan:7657", ALLOWED, true));
+        assertTrue(HostCheckHandler.hostAllowed("127.0.0.1:7657", ALLOWED, true));
+    }
+
+    /**
+     * <p>Only a property that actually names something asks for the check. An empty
+     * or blank value is the operator having named nothing, which is the same as no
+     * property at all.
+     */
+    @Test
+    public void testOnlyAPropertyThatNamesHostsRequiresOne() {
+        assertFalse(HostCheckHandler.hostRequired(null));
+        assertFalse(HostCheckHandler.hostRequired(""));
+        assertFalse(HostCheckHandler.hostRequired("   "));
+        assertTrue(HostCheckHandler.hostRequired("skank.i2p"));
+        assertTrue(HostCheckHandler.hostRequired(" skank.i2p, wall.i2p "));
     }
 
     /**

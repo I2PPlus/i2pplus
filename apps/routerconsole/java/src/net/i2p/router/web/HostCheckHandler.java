@@ -193,8 +193,38 @@ public class HostCheckHandler extends GzipHandler
      * @return true if OK
      */
     private boolean allowHost(String host) {
-        return hostAllowed(host, _listenHosts);
+        return hostAllowed(host, _listenHosts, _hostRequired);
     }
+
+    /**
+     * <p>Whether a request has to name a host at all.
+     * <p>An absent Host header cannot be matched against anything, so the old check
+     * waved it through and the allowlist was enforced only on requests that bothered
+     * to send the header it filters - an HTTP/1.0 request with no Host reached the
+     * admin pages of a router whose every other Host was refused. Naming hosts in
+     * routerconsole.allowedHosts is the operator asking for the rebinding check, so
+     * that is when an unchecked request is refused rather than assumed harmless.
+     *
+     * @param allowedHostsProp the routerconsole.allowedHosts property, null for none
+     * @return true when a request without a Host header is refused
+     * @since 0.9.72+
+     */
+    static boolean hostRequired(String allowedHostsProp) {
+        return allowedHostsProp != null && !allowedHostsProp.trim().isEmpty();
+    }
+
+    /**
+     * <p>Set whether a request must carry a Host header. Call before starting.
+     *
+     * @param required true to refuse a request with no Host header
+     * @since 0.9.72+
+     */
+    void setHostRequired(boolean required) {
+        _hostRequired = required;
+    }
+
+    /** <p>True when a request with no Host header is refused. @since 0.9.72+ */
+    private volatile boolean _hostRequired;
 
     /**
      * <p>Should we allow a request with this Host header, given the hosts the console
@@ -208,8 +238,22 @@ public class HostCheckHandler extends GzipHandler
      * @since 0.9.72+
      */
     static boolean hostAllowed(String host, Set<String> allowed) {
+        return hostAllowed(host, allowed, false);
+    }
+
+    /**
+     * <p>As {@link #hostAllowed(String, Set)}, with the choice about a missing header
+     * made by the caller.
+     *
+     * @param host the HTTP Host header, null ok
+     * @param allowed the lower-cased host names set by {@link #setListenHosts}
+     * @param requireHost true to refuse a request that names no host
+     * @return true if OK
+     * @since 0.9.72+
+     */
+    static boolean hostAllowed(String host, Set<String> allowed, boolean requireHost) {
         if (host == null)
-            return true;
+            return !requireHost;
         // common cases
         if (host.equals("127.0.0.1:7657") ||
             host.equals("localhost:7657") ||
