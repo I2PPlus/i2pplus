@@ -16797,37 +16797,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected int computeTarget(double observed) {
-            int current = getRuntimeValue();
-            double retransmitEvents = getAdditionalEventCount(_context, "udp.retransmitEvents");
-            boolean retransmitting = hasRetransmits(retransmitEvents);
-            double sendWindow = getAdditionalStat(_context, "udp.avgSendWindow");
-            boolean cwinCollapsed = peerWindowCollapsed(sendWindow);
-            double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
-            boolean congestionActive = transportCongested(congCWIN);
-            double congestedRTO = getAdditionalStat(_context, "udp.congestedRTO");
-            boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 2;
-            // Emergency: streams resending most of what they send
-            boolean deathSpiral = streamDeathSpiral(getStreamingLossRate(_context));
-
-            // CWIN collapse = lower minRTO for faster loss detection (aggressive)
-            if (cwinCollapsed) {
-                return Math.max(_min, current - _step * 3);
-            }
-            // Active congestion + RTO already inflated = lower aggressively
-            if (congestionActive && rtoInflated) {
-                return Math.max(_min, current - _step * 2);
-            }
-            // Death spiral (severe streaming loss) = crush minRTO to floor
-            if (deathSpiral) {
-                return _min;
-            }
-            // Normal retransmits without a collapsed window = raise to avoid storms
-            if (retransmitting) { return Math.min(_max, current + _step); }
-            // No retransmits + low RTT = can safely lower
-            if (!Double.isNaN(observed) && observed < 300 && !retransmitting) {
-                return Math.max(_min, current - _step);
-            }
-            return current;
+            return udpMinRtoTarget(getRuntimeValue(), _min, _max, _step, observed,
+                                   getAdditionalEventCount(_context, "udp.retransmitEvents"),
+                                   getAdditionalStat(_context, "udp.avgSendWindow"),
+                                   getAdditionalStat(_context, "udp.congestionOccurred"),
+                                   getAdditionalStat(_context, "udp.congestedRTO"),
+                                   getStreamingLossRate(_context));
         }
     }
 
@@ -16930,44 +16905,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected int computeTarget(double observed) {
-            int current = getRuntimeValue();
-            double failures = getAdditionalStat(_context, "udp.sendExpired");
-            boolean hasFailures = !Double.isNaN(failures) && failures > 0;
-            double sendWindow = getAdditionalStat(_context, "udp.avgSendWindow");
-            boolean cwinCollapsed = peerWindowCollapsed(sendWindow);
-            double congCWIN = getAdditionalStat(_context, "udp.congestionOccurred");
-            boolean congestionActive = transportCongested(congCWIN);
-            double congestedRTO = getAdditionalStat(_context, "udp.congestedRTO");
-            boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 1.5;
-            boolean deathSpiral = streamDeathSpiral(getStreamingLossRate(_context));
-
-            // Death spiral: streams resending most of what they send = cut maxRTO to minimum
-            if (deathSpiral) {
-                return _min;
-            }
-            // CWIN collapse = congestion is active, tighten maxRTO for fast failover
-            if (cwinCollapsed) { return Math.max(_min, current - _step * 3); }
-            // Active congestion + RTO already inflated = tighten aggressively
-            if (congestionActive && rtoInflated) {
-                return Math.max(_min, current - _step * 3);
-            }
-            // Severely inflated RTO (>3× maxRTO) = cut hard to break spiral
-            if (!Double.isNaN(congestedRTO) && congestedRTO > current * 3) {
-                return Math.max(_min, current - _step * 3);
-            }
-            // Failures + low RTT = fail peers faster, don't let maxRTO balloon
-            if (hasFailures && !Double.isNaN(observed) && observed < 3000) {
-                return Math.max(_min, current - _step);
-            }
-            // Failures + high RTT = raise cautiously (slow network, not dead peer)
-            if (hasFailures && !Double.isNaN(observed) && observed > 5000) {
-                return Math.min(_max, current + _step);
-            }
-            // No failures + low RTT = lower to fail faster
-            if (!hasFailures && !Double.isNaN(observed) && observed < 1000) {
-                return Math.max(_min, current - _step);
-            }
-            return current;
+            return udpMaxRtoTarget(getRuntimeValue(), _min, _max, _step, observed,
+                                   getAdditionalStat(_context, "udp.sendExpired"),
+                                   getAdditionalStat(_context, "udp.avgSendWindow"),
+                                   getAdditionalStat(_context, "udp.congestionOccurred"),
+                                   getAdditionalStat(_context, "udp.congestedRTO"),
+                                   getStreamingLossRate(_context));
         }
     }
 
@@ -17198,6 +17141,120 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static boolean pathMtuNetShrinking(double mtuDecrease, double mtuIncrease) {
         return !Double.isNaN(mtuDecrease) && mtuDecrease > 0 &&
                (Double.isNaN(mtuIncrease) || mtuDecrease > mtuIncrease);
+    }
+
+    /**
+     * <p>Pure decision ladder for the UDP retransmit ceiling
+     * ({@code udp.peer.maxRTO}), extracted from {@code UdpMaxRtoParam#computeTarget}
+     * so the branches are unit-testable without a Tuner context.
+     * <p>The death-spiral branch is stepped rather than a jump to the band minimum.
+     * The ceiling is the timer every live peer backs off to, and the jump this branch
+     * used to make was measured at 60,000 to 3,000 ms in a single cycle: 57 seconds
+     * of every peer's retransmit schedule rewritten at once, past the 1,000 ms step
+     * and the {@link #MAX_RTO_DEADBAND_PCT} dead band the parameter carries to stop
+     * exactly that. Three steps per cycle still reaches the floor from the shipped
+     * default in 19 cycles, about 95s on the fast cycle.
+     *
+     * @param current      the current ceiling in ms
+     * @param min          band floor the ceiling may reach, in ms
+     * @param max          band ceiling, in ms
+     * @param step         per-cycle adjustment in ms
+     * @param observedRttMs {@code udp.sendConfirmTime}, the peer-confirm RTT in ms,
+     *                      NaN when the window holds no events
+     * @param sendExpired  60-second event count of {@code udp.sendExpired}
+     * @param avgSendWindow {@code udp.avgSendWindow}, mean peer window in bytes
+     * @param congCWIN     {@code udp.congestionOccurred}, window in bytes at a
+     *                     congestion event
+     * @param congestedRTO {@code udp.congestedRTO}, inflated RTO during congestion
+     * @param streamLoss   streaming retransmission rate, see {@link #streamingLossRate}
+     * @return the new ceiling target, clamped to [min, max]
+     * @since 0.9.72+
+     */
+    static int udpMaxRtoTarget(int current, int min, int max, int step,
+                               double observedRttMs, double sendExpired, double avgSendWindow,
+                               double congCWIN, double congestedRTO, double streamLoss) {
+        boolean hasFailures = !Double.isNaN(sendExpired) && sendExpired > 0;
+        boolean cwinCollapsed = peerWindowCollapsed(avgSendWindow);
+        boolean congestionActive = transportCongested(congCWIN);
+        boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 1.5d;
+        boolean deathSpiral = streamDeathSpiral(streamLoss);
+
+        // Death spiral: streams resending most of what they send = tighten hard
+        if (deathSpiral) { return Math.max(min, current - step * 3); }
+        // CWIN collapse = congestion is active, tighten maxRTO for fast failover
+        if (cwinCollapsed) { return Math.max(min, current - step * 3); }
+        // Active congestion + RTO already inflated = tighten aggressively
+        if (congestionActive && rtoInflated) {
+            return Math.max(min, current - step * 3);
+        }
+        // Severely inflated RTO (>3x maxRTO) = cut hard to break spiral
+        if (!Double.isNaN(congestedRTO) && congestedRTO > current * 3) {
+            return Math.max(min, current - step * 3);
+        }
+        // Failures + low RTT = fail peers faster, don't let maxRTO balloon
+        if (hasFailures && !Double.isNaN(observedRttMs) && observedRttMs < 3000) {
+            return Math.max(min, current - step);
+        }
+        // Failures + high RTT = raise cautiously (slow network, not dead peer)
+        if (hasFailures && !Double.isNaN(observedRttMs) && observedRttMs > 5000) {
+            return Math.min(max, current + step);
+        }
+        // No failures + low RTT = lower to fail faster
+        if (!hasFailures && !Double.isNaN(observedRttMs) && observedRttMs < 1000) {
+            return Math.max(min, current - step);
+        }
+        return current;
+    }
+
+    /**
+     * <p>Pure decision ladder for the UDP retransmit floor
+     * ({@code udp.peer.minRTO}), extracted from {@code MinRTOParam#computeTarget}.
+     * <p>The death-spiral branch is stepped for the same reason as
+     * {@link #udpMaxRtoTarget}: a jump to the band minimum rewrites every peer's
+     * timer in one cycle and outranks the raise-below branch sitting under it.
+     *
+     * @param current        the current floor in ms
+     * @param min            band floor, in ms
+     * @param max            band ceiling, in ms
+     * @param step           per-cycle adjustment in ms
+     * @param observedRttMs  {@code udp.sendConfirmTime}, the peer-confirm RTT in ms
+     * @param retransmitEvents 60-second event count of {@code udp.retransmitEvents}
+     * @param avgSendWindow  {@code udp.avgSendWindow}, mean peer window in bytes
+     * @param congCWIN       {@code udp.congestionOccurred}, window bytes at an event
+     * @param congestedRTO   {@code udp.congestedRTO}, inflated RTO during congestion
+     * @param streamLoss     streaming retransmission rate, see {@link #streamingLossRate}
+     * @return the new floor target, clamped to [min, max]
+     * @since 0.9.72+
+     */
+    static int udpMinRtoTarget(int current, int min, int max, int step,
+                               double observedRttMs, double retransmitEvents, double avgSendWindow,
+                               double congCWIN, double congestedRTO, double streamLoss) {
+        boolean retransmitting = hasRetransmits(retransmitEvents);
+        boolean cwinCollapsed = peerWindowCollapsed(avgSendWindow);
+        boolean congestionActive = transportCongested(congCWIN);
+        boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 2d;
+        boolean deathSpiral = streamDeathSpiral(streamLoss);
+
+        // CWIN collapse = lower minRTO for faster loss detection (aggressive)
+        if (cwinCollapsed) {
+            return Math.max(min, current - step * 3);
+        }
+        // Active congestion + RTO already inflated = lower aggressively
+        if (congestionActive && rtoInflated) {
+            return Math.max(min, current - step * 2);
+        }
+        // Death spiral (severe streaming loss) = lower hard, at the same rate as the
+        // branches above rather than in one jump to the floor
+        if (deathSpiral) {
+            return Math.max(min, current - step * 3);
+        }
+        // Normal retransmits without a collapsed window = raise to avoid storms
+        if (retransmitting) { return Math.min(max, current + step); }
+        // No retransmits + low RTT = can safely lower
+        if (!Double.isNaN(observedRttMs) && observedRttMs < 300 && !retransmitting) {
+            return Math.max(min, current - step);
+        }
+        return current;
     }
 
     /**
