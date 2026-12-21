@@ -942,6 +942,29 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Pure decision: did this build get an answer, so the time it waited is a
+     * reply time rather than a timeout budget?
+     * <p>{@code TIMEOUT} is a deadline expiring. Publishing it would put the deadline
+     * itself into the distribution of reply times - the same number the deadline is
+     * derived from, read back as evidence about replies, which is the circularity
+     * this partition exists to prevent. {@code NO_TUNNELS}, {@code NO_NETDB} and
+     * {@code SKIPPED} never left this router, so there was no reply to wait for.
+     * {@code LATE_ANSWER} is an answer and belongs in the distribution more than
+     * anywhere else - it is the half the timeout charged first.
+     * <p>Independent of {@link #countsAsPoolFailure(Result)}: a REJECT is an answer
+     * and is not a pool failure, and a TIMEOUT is neither.
+     *
+     * @param result how the build finished
+     * @return true when a peer answered this build
+     * @since 0.9.72+
+     */
+    static boolean answersABuild(Result result) {
+        return result == Result.SUCCESS || result == Result.REJECT ||
+               result == Result.BAD_RESPONSE || result == Result.DUP_ID ||
+               result == Result.LATE_ANSWER;
+    }
+
+    /**
      * <p>Remaining build-pass spacing in ms: 0 when the spacing floor since the
      * last pass is satisfied, otherwise the time still left to wait.
      *
@@ -1308,6 +1331,13 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat("tunnel.buildExploratorySuccess", "Response time for a successful exploratory tunnel build (ms)", "Tunnels [Exploratory]", RATES);
         stats.createRequiredRateStat("tunnel.buildExploratorySlow", "Exploratory builds that took over 5s (the tail, not the mean)", "Tunnels [Exploratory]", RATES);
         stats.createRequiredRateStat("tunnel.buildRequestTime", "Time to build a tunnel request (ms)", "Tunnels [Participating]", RATES);
+        // How long a build that was answered actually waited. The log complains about
+        // builds answered after their deadline - 96 of them in a measured 22-minute
+        // ring, 20 to 57 seconds against 15 to 30 second deadlines - but no stat
+        // carried the wait, so the deadline could not be compared with the replies it
+        // gates. tunnel.buildRequestTime is the dispatch cost (0.559 ms live), not
+        // this, and the two must not be confused.
+        stats.createRequiredRateStat("tunnel.buildReplyTime", "Time from creating a build to its answer arriving (ms)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.concurrentBuilds", "How many builds are going at once", "Tunnels", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
         stats.createRequiredRateStat("tunnel.buildSuccessRate", "Tunnel build success rate (0-100)", "Tunnels", RATES);
         stats.createRequiredRateStat("tunnel.buildFailureRate", "Tunnel build failure rate (0-100)", "Tunnels", RATES);
@@ -5776,6 +5806,13 @@ public class BuildExecutor implements Runnable {
         }
         long now = _context.clock().now();
         long buildTime = now - cfg.getConfig(0).getCreation();
+        // The wait, for the builds that were actually answered. A timeout's wait is
+        // the deadline itself, and a distribution of reply times that contains the
+        // deadline cannot be used to test whether the deadline is right - see
+        // answersABuild().
+        if (answersABuild(result)) {
+            _context.statManager().addRateData("tunnel.buildReplyTime", buildTime);
+        }
         TunnelPool pool = cfg.getTunnelPool();
 
         /* Per-pool consecutive failure tracking for backoff.
