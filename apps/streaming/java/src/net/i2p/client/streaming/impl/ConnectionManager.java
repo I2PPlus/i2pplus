@@ -800,10 +800,10 @@ class ConnectionManager {
      */
     static void registerRtxRatioStats(StatManager sm) {
         sm.createRequiredRateStat("stream.rtxRatio",
-                "Retransmissions per 1000 messages sent when a stream closes",
+                "Retransmitted share of a stream's transmissions (per mille)",
                 "Stream", RTX_RATIO_RATES);
         sm.createRequiredRateStat("stream.rtxRatioBytes",
-                "Retransmitted bytes per 1000 bytes sent when a stream closes (bandwidth-overhead view, less sensitive to small-message connections)",
+                "Retransmitted share of a stream's bytes (per mille), the bandwidth-overhead view, less sensitive to small-message connections",
                 "Stream", RTX_RATIO_RATES);
     }
 
@@ -4418,6 +4418,35 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     }
 
     /**
+     * <p>Pure decision: the retransmitted share of one stream's traffic, in
+     * per-mille.
+     * <p>The denominator is the transmissions the stream made - the messages it
+     * sent plus the retransmissions among them - not the distinct messages alone.
+     * Dividing repeats by originals gives "retransmissions per message", a number
+     * that legitimately passes 1,000 and is a share of nothing: this router's
+     * closing streams made 1,377 retransmissions among 2,412 messages, 570 per
+     * mille on that formula, and the tuning page - averaging those per-connection
+     * readings over closings - showed 78.3 % of traffic retransmitted when the
+     * share of transmissions was 36.3 %. The Tuner's fallback tier had to clamp
+     * the value at 1,000 to use it as a rate at all. The byte ratio beside this
+     * one has always divided by all transmissions, so the two are now the same
+     * quantity, one counted in messages and one in bytes.
+     * <p>Both counters are conservative by construction: {@code PacketQueue} counts
+     * a transmission as a duplicate only from the third one on, so a packet resent
+     * exactly once is in neither side of the ratio.
+     *
+     * @param messagesSent distinct messages the stream sent, &gt;= 0
+     * @param dupMessages transmissions that were retransmissions, &gt;= 0
+     * @return retransmitted share in per-mille, 0 when the stream sent nothing
+     * @since 0.9.72+
+     */
+    static long retransmitRatioPerMille(long messagesSent, long dupMessages) {
+        long total = messagesSent + dupMessages;
+        if (total <= 0) {return 0;}
+        return 1000L * dupMessages / total;
+    }
+
+    /**
      * <p>Publish a closing connection's lifetime counters. Called once per stream
      * from {@link net.i2p.client.streaming.impl.Connection#disconnectComplete}, which is the single funnel every
      * teardown goes through — deliberately not gated on whether the dispatch
@@ -4454,15 +4483,17 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         // same periods, so their window means divide into a size.
         _context.statManager().addRateData("stream.con.lifetimeDupBytesSent", con.getLifetimeDupBytesSent(), con.getLifetime());
         _context.statManager().addRateData("stream.con.lifetimeDupMessagesReceived", con.getLifetimeDupMessagesReceived(), con.getLifetime());
-        // Retransmission ratio in per-mille (resends per 1000 messages sent) — a
-        // path-loss signal independent of message size, unlike sendDuplicateSize (bytes).
+        // Retransmission share of this stream's traffic, in per-mille - a path-loss
+        // signal independent of message size, unlike sendDuplicateSize (bytes).
         long msgsSent = 1 + con.getLastSendId();
         if (msgsSent > 0) {
-            long rtxPerMille = 1000L * con.getLifetimeDupMessagesSent() / msgsSent;
-            _context.statManager().addRateData("stream.rtxRatio", rtxPerMille, con.getLifetime());
+            _context.statManager().addRateData("stream.rtxRatio",
+                                               retransmitRatioPerMille(msgsSent,
+                                                                       con.getLifetimeDupMessagesSent()),
+                                               con.getLifetime());
         }
-        // Byte-weighted retransmit ratio: actual bandwidth overhead from
-        // retransmission, complementary to the message-count ratio above.
+        // Byte-weighted view of the same share: retransmitted bytes over all bytes
+        // sent, so a connection carrying many small messages cannot move it.
         long bytesSent = con.getLifetimeBytesSent();
         if (bytesSent > 0) {
             long rtxBytesPerMille = 1000L * con.getLifetimeDupBytesSent() / bytesSent;

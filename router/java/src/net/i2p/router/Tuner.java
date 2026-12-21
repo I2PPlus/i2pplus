@@ -9641,10 +9641,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>The primary path counts observed events. The fallback that replaced it
      * matters when no events were observed in the window but connections did
      * close: the per-mille message ratio is computed per connection as
-     * {@code 1000 * dupMessagesSent / messagesSent}, so a connection that sent
-     * three messages and retransmitted a few records thousands per mille.
-     * Averaged over closings it saturates the rate at 1.0 - 100% loss - while the
-     * byte-weighted ratio for the same window reads around 2%. Both aggregate
+     * {@code 1000 * dupMessages / (messagesSent + dupMessages)}, so a connection
+     * that sent three messages and retransmitted two records 667 per mille.
+     * Averaged over closings those small-sample readings dominate the mean - this
+     * router's closing streams averaged 2.4 messages each - while the byte-weighted
+     * ratio for the same window reads around 2%. Both aggregate
      * counters are emitted once per connection closing, so their ratio is those
      * connections' lifetime totals divided as one aggregate, not an average of
      * per-connection ratios - a three-message connection contributes three
