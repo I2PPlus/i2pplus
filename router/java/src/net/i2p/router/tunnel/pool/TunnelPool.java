@@ -3048,10 +3048,24 @@ public class TunnelPool {
      *
      * @since 0.9.72+
      */
-    private static final long DEAD_LEASE_REPUBLISH_GAP_MS = 60 * 1000L;
+    static final long DEAD_LEASE_REPUBLISH_GAP_MS = 60 * 1000L;
 
     /** <p>Wall-clock guard for the dead-lease republish; see {@link #DEAD_LEASE_REPUBLISH_GAP_MS}. */
     private long _nextDeadLeaseRepublish;
+
+    /**
+     * <p>Minimum interval between the rows that report a republish with nothing to
+     * swap in. The republish itself still runs on its own gap - a LeaseSet has to keep
+     * being flooded to stay findable - but the row says the same thing every minute
+     * while the pool waits for a replacement build, and six pools doing that is 26
+     * rows in 22 minutes for one condition.
+     *
+     * @since 0.9.72+
+     */
+    static final long DEAD_LEASE_NOTHING_LOG_GAP_MS = 10 * 60 * 1000L;
+
+    /** <p>Wall-clock guard for the nothing-to-swap-in row; see {@link #DEAD_LEASE_NOTHING_LOG_GAP_MS}. */
+    private long _nextDeadLeaseNothingLog;
 
     /**
      * <p>When this pool last published a LeaseSet that lapses inside its own rebuild
@@ -3182,9 +3196,24 @@ public class TunnelPool {
         }
         _nextDeadLeaseRepublish = now + DEAD_LEASE_REPUBLISH_GAP_MS;
         _context.statManager().addRateData(STAT_LEASESET_ZOMBIE_LEASE, dead);
+        // Two different states reach here and they need different rows. With a live
+        // tunnel in the pool the republish is a correction: collectLeaseTunnels()
+        // withholds the dead lease and the published set changes. With none, the same
+        // dead leases go back into the set - withholdDeadLease() will not empty a set -
+        // and the publish is a lifetime refresh that keeps the destination findable
+        // until a replacement build lands. On a measured router 26 rows over 22
+        // minutes across 6 pools read as 26 corrections; the pools were short of
+        // tunnels, not short of publishing.
+        int live = advertisedLiveLeases(published, now);
         if (_log.shouldInfo()) {
-            _log.info(toString() + " -> Republishing the LeaseSet, a lease has no session" +
-                      " * Leases: " + dead);
+            if (republishHasReplacement(live)) {
+                _log.info(toString() + " -> Republishing the LeaseSet, a lease has no session" +
+                          " * Leases: " + dead);
+            } else if (now >= _nextDeadLeaseNothingLog) {
+                _nextDeadLeaseNothingLog = now + DEAD_LEASE_NOTHING_LOG_GAP_MS;
+                _log.info(toString() + " -> Republishing the LeaseSet to keep it flooded" +
+                          "\n* No advertised lease has a session * Dead leases: " + dead);
+            }
         }
         refreshLeaseSet(true);
     }
@@ -3231,6 +3260,67 @@ public class TunnelPool {
             _tunnelsLock.unlock();
         }
         return dead;
+    }
+
+    /**
+     * <p>Count the leases of a published LeaseSet that name a tunnel still in the
+     * pool whose session to the local hop is still up.
+     * <p>The other half of {@link #advertisedDeadLeases(LeaseSet, long)}, and the
+     * number that decides what a republish can do: with one live tunnel the new set
+     * differs from the published one, with none it is the same set republished to
+     * stay in the floodfills. Counted the same way - matched by gateway and receive
+     * tunnel id, a lease whose tunnel has already left the pool counted by neither
+     * side - so the two counts cannot disagree about which leases they looked at.
+     *
+     * @param published the LeaseSet this pool last published
+     * @param now current time in ms, for the session-loss grace
+     * @return how many advertised leases can deliver right now, 0 when none can
+     * @since 0.9.72+
+     */
+    int advertisedLiveLeases(LeaseSet published, long now) {
+        int count = published.getLeaseCount();
+        if (count <= 0) {
+            return 0;
+        }
+        int live = 0;
+        _tunnelsLock.lock();
+        try {
+            for (int i = 0; i < count; i++) {
+                Lease lease = published.getLease(i);
+                TunnelId id = lease.getTunnelId();
+                Hash gateway = lease.getGateway();
+                if (id == null || gateway == null) {
+                    continue;
+                }
+                for (TunnelInfo tunnel : _tunnels) {
+                    if (sameLease(tunnel, id, gateway) &&
+                        !leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {
+                        live++;
+                        break;
+                    }
+                }
+            }
+        } finally {
+            _tunnelsLock.unlock();
+        }
+        return live;
+    }
+
+    /**
+     * <p>Whether a dead-lease republish can change the published set.
+     * <p>The same bar {@link #withholdDeadLease(int)} applies from the other side: a
+     * set is only worth rebuilding if there is a live lease to rebuild it out of,
+     * because below that the collection pass puts the dead leases straight back in.
+     * The publish still happens either way - a LeaseSet that stops being republished
+     * stops being findable, and a hosted destination whose session is briefly down
+     * should still be reachable when the session comes back.
+     *
+     * @param liveLeases advertised leases that can deliver right now
+     * @return true when the rebuilt set differs from the published one
+     * @since 0.9.72+
+     */
+    static boolean republishHasReplacement(int liveLeases) {
+        return withholdDeadLease(liveLeases);
     }
 
     /**
