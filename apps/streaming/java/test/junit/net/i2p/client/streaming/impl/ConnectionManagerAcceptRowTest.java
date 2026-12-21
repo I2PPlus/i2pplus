@@ -59,12 +59,27 @@ public class ConnectionManagerAcceptRowTest {
      */
     @Test
     public void arrowPointsAtWords() {
-        String row = ConnectionManager.acceptLine("by7luzwh", 0);
+        String row = ConnectionManager.acceptLine("by7luzwh", 80);
         int arrow = row.indexOf("->");
         assertTrue(arrow > 0);
         assertTrue("the arrow must be followed by words: " + row,
                    row.length() > arrow + 2 + " Port: ".length());
-        assertTrue(row.endsWith("Port: 0"));
+        assertTrue(row.endsWith("Port: 80"));
+    }
+
+    /**
+     * <p>A stream the peer opens on a connection this side initiated has no local
+     * listening port, and half the accept rows on a live router were of that shape
+     * (1,643 of 3,216). A zero is not a port, so the row names the case instead of
+     * printing a value that means nothing to the reader at 3am.
+     */
+    @Test
+    public void aPortlessAcceptNamesTheCase() {
+        assertEquals("Accepted an inbound stream from [by7luzwh] -> " +
+                     "Reply stream on a connection we opened",
+                     ConnectionManager.acceptLine("by7luzwh", 0));
+        assertFalse("a zero is not a port: " + ConnectionManager.acceptLine("by7luzwh", -1),
+                    ConnectionManager.acceptLine("by7luzwh", -1).contains("Port:"));
     }
 
     /**

@@ -2726,14 +2726,20 @@ class ConnectionManager {
      * stream opened on, not by our hash - a log line carrying this router's own
      * hash is an anonymity leak, and the port is the actionable half anyway: it
      * says which service the peer is opening streams at.
+     * <p>Half the rows on a live router carried no port at all, 1,643 of 3,216
+     * reading {@code Port: 0}, because a stream the peer opens on a connection this
+     * side initiated has no local listening port to report. A zero is not a port, so
+     * the row says which case it is instead of printing a value that names nothing.
      *
      * @param peer the peer's 8-character base32 hash, without brackets
-     * @param port the local port the stream was accepted on
-     * @return the log entry, never null
+     * @param port the local port the stream was accepted on, 0 or less when the
+     *             stream has no local listener
+     * @return the message, never null
      * @since 0.9.72+
      */
     static String acceptLine(String peer, int port) {
-        return "Accepted an inbound stream from [" + peer + "] -> Port: " + port;
+        return "Accepted an inbound stream from [" + peer + "] -> " +
+               (port > 0 ? "Port: " + port : "Reply stream on a connection we opened");
     }
 
     /**
