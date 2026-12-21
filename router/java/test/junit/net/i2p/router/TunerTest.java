@@ -986,16 +986,25 @@ public class TunerTest {
     }
 
     /**
-     * <p>Handlers blocking &gt;10s (local connect path) triggers the largest growth,
-     * matching the pre-existing emergency branch.
+     * <p>A handler stuck &gt;10s in the local connect buys the largest step, but only
+     * with connections actually waiting behind it. Nothing waiting means the cap is
+     * not what is holding the service, which is the case that pinned this router's
+     * cap at its ceiling for a day.
      */
     @Test
     public void testServerHandlerBlockingEmergencyGrows() {
+        assertEquals(SH_MIN,
+                     Tuner.computeServerHandlerThreads(SH_MIN, SH_MIN, SH_MAX,
+                                                       5,         // queue below the backlog floor
+                                                       Double.NaN, // active unknown
+                                                       12000,     // connect stuck >10s
+                                                       20,
+                                                       Double.NaN));
         assertEquals(SH_MIN + 8,
                      Tuner.computeServerHandlerThreads(SH_MIN, SH_MIN, SH_MAX,
-                                                       5,        // low queue
+                                                       12,        // backlog above the floor
                                                        Double.NaN, // active unknown
-                                                       12000,     // emergency blocking time (>10s)
+                                                       12000,     // connect stuck >10s
                                                        20,
                                                        Double.NaN));
     }

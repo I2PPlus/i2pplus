@@ -11,7 +11,8 @@ import org.junit.Test;
  * Every growth branch in the handler policy steps by a fraction of the running
  * value. That is right for a pool the policy has sized from load and wrong for a
  * number a previous session left behind: the live router restored a summed handler
- * cap of 2 against a shipped default of 96, the "Handlers blocked 1s+" branch fired
+ * cap of 2 against a shipped default of 96, the then-current "Handlers blocked 1s+"
+ * branch fired
  * and added max(2/8, 1) - one thread per 15s - so the cap reached 11 in eight
  * minutes while the console queued behind it. The same shape applied to the
  * per-tunnel share, restored at 9 against a default of 384.
@@ -40,21 +41,21 @@ public class TunerHandlerDefaultReachTest {
     public TunerHandlerDefaultReachTest() {}
 
     /**
-     * <p>The measured case. A cap of 2, a queue that is not deep, handlers blocked
-     * over a second and no CPU pressure: the ladder asks for 3 and the correction
-     * makes it 96, so the console stops waiting eight minutes for a number the tree
-     * already chose. The branch name is unchanged - the change row still says what
-     * was read, not that a default was applied.
+     * <p>The measured case. A cap of 2, ten connections waiting behind it, two of
+     * them busy and no CPU pressure: the ladder asks for 10 and the correction makes
+     * it 96, so the console stops waiting eight minutes for a number the tree already
+     * chose. The branch name is unchanged - the change row still says what was read,
+     * not that a default was applied.
      */
     @Test
     public void aRestoredCapReachesTheDefaultInOnePass() {
         Tuner.HandlerCap asked = Tuner.handlerCapDecision(2, MIN, MAX,
-                                                          1, 1, 1500, 20, Double.NaN);
-        assertEquals(3, asked.target);
-        assertEquals("Handlers blocked 1s+", asked.branch);
+                                                          10, 2, 1500, 20, Double.NaN);
+        assertEquals(10, asked.target);
+        assertEquals("Handlers saturated", asked.branch);
         Tuner.HandlerCap held = Tuner.reachShippedDefault(asked, 2, SUMMED_DEFAULT, MAX);
         assertEquals(SUMMED_DEFAULT, held.target);
-        assertEquals("Handlers blocked 1s+", held.branch);
+        assertEquals("Handlers saturated", held.branch);
     }
 
     /**
@@ -75,14 +76,14 @@ public class TunerHandlerDefaultReachTest {
 
     /**
      * <p>A cap already at or above the shipped default is sized by load, not
-     * restored, and the correction must not touch it: 200 threads with handlers
-     * blocked over 2s grows by the branch's own quarter step to 250, not to 96 and
-     * not to the ceiling.
+     * restored, and the correction must not touch it: 200 threads with 120 waiting
+     * behind them and connects completing promptly grows by the backlog branch's own
+     * quarter step to 250, not to 96 and not to the ceiling.
      */
     @Test
     public void aCapSizedByLoadKeepsItsOwnStep() {
         Tuner.HandlerCap asked = Tuner.handlerCapDecision(200, MIN, MAX,
-                                                          1, 1, 2500, 20, Double.NaN);
+                                                          120, 50, 0, 20, Double.NaN);
         assertEquals(250, asked.target);
         Tuner.HandlerCap held = Tuner.reachShippedDefault(asked, 200, SUMMED_DEFAULT, MAX);
         assertEquals(asked.target, held.target);
@@ -134,8 +135,8 @@ public class TunerHandlerDefaultReachTest {
     @Test
     public void theHeapCeilingStillBoundsTheDefault() {
         Tuner.HandlerCap asked = Tuner.handlerCapDecision(2, MIN, 8,
-                                                          1, 1, 1500, 20, Double.NaN);
-        assertEquals(3, asked.target);
+                                                          10, 2, 1500, 20, Double.NaN);
+        assertEquals(8, asked.target);
         assertEquals(8, Tuner.reachShippedDefault(asked, 2, SUMMED_DEFAULT, 8).target);
     }
 
@@ -148,7 +149,7 @@ public class TunerHandlerDefaultReachTest {
     @Test
     public void aDefaultBelowTheCapIsNotATarget() {
         Tuner.HandlerCap asked = Tuner.handlerCapDecision(200, MIN, MAX,
-                                                          1, 1, 2500, 20, Double.NaN);
+                                                          120, 50, 0, 20, Double.NaN);
         assertEquals(250, Tuner.reachShippedDefault(asked, 200, 8, MAX).target);
     }
 

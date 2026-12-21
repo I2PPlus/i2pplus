@@ -114,24 +114,51 @@ public class TunerHandlerCapFloorTest {
      */
     @Test
     public void everyBranchNamesItself() {
-        assertEquals("Handlers blocked 10s+",
-                     Tuner.handlerCapDecision(100, MIN, HEAP, 0, 0, 11_000, 20, Double.NaN).branch);
+        assertEquals("Connect 10s+ backlog",
+                     Tuner.handlerCapDecision(100, MIN, HEAP, 60, 0, 11_000, 20,
+                                              Double.NaN).branch);
         assertEquals("Handlers saturated",
                      Tuner.handlerCapDecision(100, MIN, HEAP, 60, 95, 100, 20, Double.NaN).branch);
         assertEquals("Handlers saturated",
                      Tuner.handlerCapDecision(100, MIN, HEAP, 60, 95, 100, 20, 80).branch);
         assertEquals("Queue outruns the cap",
                      Tuner.handlerCapDecision(100, MIN, HEAP, 150, 0, 0, 20, Double.NaN).branch);
+        assertEquals("Slow connect backlog",
+                     Tuner.handlerCapDecision(100, MIN, HEAP, 60, 0, 3_000, 20, Double.NaN).branch);
         assertEquals("Backlog above the floor",
                      Tuner.handlerCapDecision(100, MIN, HEAP, 60, 0, 0, 20, Double.NaN).branch);
-        assertEquals("Handlers blocked 2s+",
-                     Tuner.handlerCapDecision(100, MIN, HEAP, 0, 0, 3_000, 20, Double.NaN).branch);
-        assertEquals("Handlers blocked 1s+",
-                     Tuner.handlerCapDecision(100, MIN, HEAP, 0, 0, 1_500, 20, Double.NaN).branch);
         assertEquals("Reclaiming an idle pool",
                      Tuner.handlerCapDecision(100, MIN, HEAP, 1, 0, 0, 20, Double.NaN).branch);
         assertEquals("No load signal",
                      Tuner.handlerCapDecision(100, MIN, HEAP, 6, 0, 0, 20, Double.NaN).branch);
+    }
+
+    /**
+     * <p>Nothing waits for a thread, so the cap is not what is holding the service:
+     * a connect that takes eleven seconds, or a connection that simply ran long, does
+     * not buy threads on its own. This is the live case - the summed cap grew 13 times
+     * in 46 minutes on a handler-time reading with a queue depth of 0 and 3 handlers
+     * busy, because that stat is one sample per connection taken when the connection
+     * finishes and so reports whatever a keep-alive client happened to be doing.
+     */
+    @Test
+    public void aStuckConnectWithNothingWaitingDoesNotGrowTheCap() {
+        Tuner.HandlerCap held = Tuner.handlerCapDecision(100, MIN, HEAP, 0, 3, 11_000,
+                                                         20, Double.NaN);
+        assertEquals("No load signal", held.branch);
+        assertEquals(100, held.target);
+    }
+
+    /**
+     * <p>The same stuck connect, with connections actually waiting behind it, is a
+     * cap problem, and the decisive step is the right answer for it.
+     */
+    @Test
+    public void aStuckConnectBehindABacklogDoesGrowTheCap() {
+        Tuner.HandlerCap grown = Tuner.handlerCapDecision(100, MIN, HEAP, 60, 3, 11_000,
+                                                          20, Double.NaN);
+        assertEquals("Connect 10s+ backlog", grown.branch);
+        assertEquals(150, grown.target);
     }
 
     /**
@@ -141,9 +168,9 @@ public class TunerHandlerCapFloorTest {
      */
     @Test
     public void everyBranchLabelFitsTheChangeRow() {
-        String[] labels = {"Handlers blocked 10s+", "Handlers saturated", "Queue outruns the cap",
+        String[] labels = {"Connect 10s+ backlog", "Handlers saturated",
+                           "Queue outruns the cap", "Slow connect backlog",
                            "Backlog above the floor",
-                           "Handlers blocked 2s+", "Handlers blocked 1s+",
                            "Reclaiming an idle pool", "No load signal"};
         String prefix = "Changing i2ptunnel.serverHandler.threads from 2048 to 1798 " +
                         "(default: 128) -> ";

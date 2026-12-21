@@ -19221,7 +19221,12 @@ protected int computeTarget(double observed) {
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double blockingTime = getAdditionalStat(_context, "i2ptunnel.serverHandler.blockingHandleTime");
+            // The stuck-handler signal is the local connect, measured on every attempt
+            // in getSocket(). blockingHandleTime is one sample per connection, taken
+            // when it finishes, so it is the lifetime of whatever happened to close in
+            // that minute - it grew this cap 13 times in 46 minutes, to its 2,048 band
+            // ceiling and back, against a queue depth of 0 and 3 busy handlers.
+            double connectTime = getAdditionalStat(_context, "i2ptunnel.serverHandler.socketConnectTime");
             double active = I2PTunnelReflector.invokeGetInt("getLiveServerHandlerActiveCount");
             double synExpire = getAdditionalStat(_context, "stream.con.synExpireRate");
             int pools = I2PTunnelReflector.invokeGetInt("getServerHandlerPoolCount");
@@ -19244,7 +19249,7 @@ protected int computeTarget(double observed) {
             int floor = handlerCapFloor(_min, _effMax, liveMax);
             HandlerCap cap = reachShippedDefault(handlerCapDecision(current, floor, _effMax,
                                                                     observed, active,
-                                                                    blockingTime, jobLag,
+                                                                    connectTime, jobLag,
                                                                     synExpire),
                                                  current, _defaultValue, _effMax);
             _lastBranch = cap.branch;
@@ -19346,11 +19351,17 @@ protected int computeTarget(double observed) {
      * <li>{@code queueDepth} — handler tasks waiting for a free pool thread.</li>
      * <li>{@code active} — number of handler threads currently busy
      * ({@code i2ptunnel.serverHandler.active}). When this pins the pool
-     * ceiling while the queue backs up, handlers are starving connections.
-     * {@code blockingHandleTime} stays low in that case because it only
-     * measures the fast local socket connect to the app, not the slow
-     * inbound I2P write to the peer, so saturation is the reliable signal.</li>
-     * <li>{@code blockingTime} — local handler connect time (not the I2P write).</li>
+     * ceiling while the queue backs up, handlers are starving connections, and
+     * the backlog is the signal that says so. {@code blockingHandleTime} cannot
+     * say it: one sample is recorded when a connection finishes, so its 60s
+     * average is the lifetime of whatever connections happened to close in that
+     * minute - absent in a quiet minute, tens of seconds when a keep-alive
+     * client finally hangs up. See {@link #handlerCapDecision}.</li>
+     * <li>{@code connectTime} — 60s average of {@code
+     * i2ptunnel.serverHandler.socketConnectTime}, how long a handler waits in
+     * the local TCP connect to the app. This is the stuck-handler signal; the
+     * handle-time stat measures how long a connection lasted, which is a
+     * property of the client, not of the pool.</li>
      * <li>{@code jobLag} — {@code jobQueue.jobLag} as a CPU-pressure veto: never
      * grow a pool on a swap/busy box.</li>
      * <li>{@code synExpire} — router-wide SYN accept-queue expire rate percent
@@ -19367,7 +19378,8 @@ protected int computeTarget(double observed) {
      * @param max          the ceiling every growth branch clamps to
      * @param queueDepth   60s avg of {@code i2ptunnel.serverHandler.queueDepth}, or NaN
      * @param active       60s avg of {@code i2ptunnel.serverHandler.active}, or NaN
-     * @param blockingTime 60s avg of {@code i2ptunnel.serverHandler.blockingHandleTime}, or NaN
+     * @param connectTime 60s avg of {@code i2ptunnel.serverHandler.socketConnectTime},
+     *                    how long a handler waits in the local TCP connect, or NaN
      * @param jobLag       60s avg of {@code jobQueue.jobLag}, or NaN
      * @param synExpire    60s avg of {@code stream.con.synExpireRate} (percent), or NaN
      * @return the new pool size
@@ -19375,9 +19387,9 @@ protected int computeTarget(double observed) {
      */
     static int computeServerHandlerThreads(int current, int min, int max,
                                            double queueDepth, double active,
-                                           double blockingTime, double jobLag,
+                                           double connectTime, double jobLag,
                                            double synExpire) {
-        return handlerCapDecision(current, min, max, queueDepth, active, blockingTime,
+        return handlerCapDecision(current, min, max, queueDepth, active, connectTime,
                                   jobLag, synExpire).target;
     }
 
@@ -19457,7 +19469,8 @@ protected int computeTarget(double observed) {
      * @param max          the ceiling every growth branch clamps to
      * @param queueDepth   60s avg of {@code i2ptunnel.serverHandler.queueDepth}, or NaN
      * @param active       60s avg of {@code i2ptunnel.serverHandler.active}, or NaN
-     * @param blockingTime 60s avg of {@code i2ptunnel.serverHandler.blockingHandleTime}, or NaN
+     * @param connectTime 60s avg of {@code i2ptunnel.serverHandler.socketConnectTime},
+     *                    how long a handler waits in the local TCP connect, or NaN
      * @param jobLag       60s avg of {@code jobQueue.jobLag}, or NaN
      * @param synExpire    60s avg of {@code stream.con.synExpireRate} (percent), or NaN
      * @return the requested cap and the branch that asked for it
@@ -19465,11 +19478,12 @@ protected int computeTarget(double observed) {
      */
     static HandlerCap handlerCapDecision(int current, int min, int max,
                                          double queueDepth, double active,
-                                         double blockingTime, double jobLag,
+                                         double connectTime, double jobLag,
                                          double synExpire) {
         boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 100;
-        boolean blockedSlow = !Double.isNaN(blockingTime) && blockingTime > 2000;
-        boolean blockedAny = !Double.isNaN(blockingTime) && blockingTime > 1000;
+        boolean connectStuck = !Double.isNaN(connectTime) && connectTime > 10000;
+        boolean connectSlow = !Double.isNaN(connectTime) && connectTime > 2000;
+        boolean connectAny = !Double.isNaN(connectTime) && connectTime > 1000;
         // High SYN expire rate = the accept queue is actively losing SYNs to
         // timeout. The transport (inbound I2P write) is the bottleneck, not handler
         // throughput, so restrain aggressive pool growth to a modest step.
@@ -19481,6 +19495,12 @@ protected int computeTarget(double observed) {
         int saturatedQueue = Math.max(8, current / 2);
         boolean saturated = !Double.isNaN(active) && !Double.isNaN(queueDepth)
                             && active >= current * 0.9 && queueDepth > saturatedQueue;
+        // Queue backlog threshold, relative to the pool, with the same small absolute
+        // floor the saturation test uses (see SERVER_HANDLER_BACKLOG_FLOOR for why the
+        // old absolute 32 starved a small pool). Relative floor (current/2) fires
+        // before the gate's drain-ETA on large pools.
+        int backlogFloor = Math.max(SERVER_HANDLER_BACKLOG_FLOOR, current / 2);
+        boolean backlog = !Double.isNaN(queueDepth) && queueDepth > backlogFloor;
 
         // Growth is proportional to the current pool size so the ramp accelerates as
         // the pool grows, letting a persistently saturated shared server-handler pool
@@ -19491,10 +19511,19 @@ protected int computeTarget(double observed) {
         // trackers) exhaust a fixed +4-step ramp before the ceiling is reached;
         // scaling the step keeps the boundary reachable under sustained load.
 
-        // Emergency: handlers blocked >10s on the local connect side -> largest step
-        if (!cpuPressure && !Double.isNaN(blockingTime) && blockingTime > 10000) {
+        // Emergency: handlers stuck >10s in the local connect while connections are
+        // waiting -> largest step. The waiting part is not decoration. This policy
+        // used to read i2ptunnel.serverHandler.blockingHandleTime here, and that stat
+        // records one sample when a connection finishes, so its 60s average is the
+        // lifetime of whatever connections happened to close in that minute - absent
+        // in a quiet minute, tens of seconds when a keep-alive client hangs up. The
+        // live router grew the summed cap 13 times in 46 minutes, to its 2,048 band
+        // ceiling and back, on that flip-flop with a queue depth of 0 and 3 handlers
+        // busy. A connect that takes 10s is a handler stuck before any work, and with
+        // a queue behind it the cap is what starves the next connection.
+        if (!cpuPressure && connectStuck && (saturated || backlog)) {
             return new HandlerCap(Math.min(max, current + Math.max(current / 2, 8)),
-                                  "Handlers blocked 10s+");
+                                  "Connect 10s+ backlog");
         }
         // Saturated handler pool with a backlog -> aggressive growth so the accept
         // loop stops starving connections (never shrink a saturated pool). Restrained
@@ -19511,31 +19540,26 @@ protected int computeTarget(double observed) {
         // the pool size the queue is the bottleneck (more tasks waiting than
         // threads can run), so grow decisively even if latency-bound — a high
         // SYN-expire rate alone must not stall a pool that is demonstrably
-        // under-provisioned relative to its own queue. The threshold is relative
-        // to the pool, with the same small absolute floor the saturation test
-        // above uses (see SERVER_HANDLER_BACKLOG_FLOOR for why the old absolute
-        // 32 starved a small pool). Relative floor (current/2) fires before the
-        // gate's drain-ETA on large pools.
-        int backlogFloor = Math.max(SERVER_HANDLER_BACKLOG_FLOOR, current / 2);
-        if (!cpuPressure && queueDepth > backlogFloor) {
+        // under-provisioned relative to its own queue. A slow local connect makes
+        // the same case at a smaller backlog: each thread is held for seconds
+        // before it serves anything, so the queue is the pool's own slowness, not
+        // the client's.
+        if (!cpuPressure && backlog) {
             if (queueDepth > current)
                 return new HandlerCap(Math.min(max, current + Math.max(current / 2, 8)),
                                       "Queue outruns the cap");
+            if (connectSlow)
+                return new HandlerCap(Math.min(max, current + Math.max(current / 2, 8)),
+                                      "Slow connect backlog");
             return new HandlerCap(Math.min(max, current + (latencyBound ? 2 : Math.max(current / 4, 4))),
                                   "Backlog above the floor");
         }
 
-        // Handlers blocking >2s -> grow pool to reduce per-handler load
-        if (blockedSlow && !cpuPressure)
-            return new HandlerCap(Math.min(max, current + Math.max(current / 4, 2)),
-                                  "Handlers blocked 2s+");
-
-        // Handlers blocking >1s -> grow pool
-        if (blockedAny && !cpuPressure)
-            return new HandlerCap(Math.min(max, current + Math.max(current / 8, 1)),
-                                  "Handlers blocked 1s+");
-
-        // Idle pool with minimal queue and handlers not blocking -> reclaim threads.
+        // No backlog: nothing is waiting for a thread, so the cap is not what is
+        // holding the service. A long connect or a long-lived connection is a fact
+        // about the local app and the client, not about pool size, and growing on it
+        // alone is what pinned this router's cap at its band ceiling for a day.
+        // Idle pool with minimal queue and handlers not stuck -> reclaim threads.
         // The step is proportional, like every growth branch above it. It used to be a
         // fixed -1, which made the two halves of the policy asymmetric by three
         // orders of magnitude: a saturation spike doubles the pool every pass
@@ -19549,7 +19573,7 @@ protected int computeTarget(double observed) {
         // this instant says nothing about the handlers still running, and a pool
         // reclaimed under its own active count re-grows on the next pass and trades
         // places with the growth branch.
-        if (queueDepth < 5 && !blockedAny && current > min) {
+        if (queueDepth < 5 && !connectAny && current > min) {
             int busyFloor = Double.isNaN(active) ? min : Math.max(min, (int) (active * 2));
             int target = Math.max(busyFloor, current - Math.max(1, current / 8));
             // A busy floor above the pool is not a reason to grow it here - this is
@@ -19839,7 +19863,9 @@ protected int computeTarget(double observed) {
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double blockingTime = getAdditionalStat(_context, "i2ptunnel.serverHandler.blockingHandleTime");
+            // Same input as the summed budget: the local connect, not the connection
+            // lifetime - see I2PTunnelServerHandlerThreadsParam.computeTarget().
+            double connectTime = getAdditionalStat(_context, "i2ptunnel.serverHandler.socketConnectTime");
             double active = getAdditionalStat(_context, "i2ptunnel.serverHandler.active");
             double synExpire = getAdditionalStat(_context, "stream.con.synExpireRate");
             // A share of the summed budget, recomputed each pass: the number of
@@ -19857,7 +19883,7 @@ protected int computeTarget(double observed) {
             // fraction-of-current step would spend an hour climbing back to it.
             HandlerCap d = reachShippedDefault(handlerCapDecision(current, floor, cap,
                                                                   observed, active,
-                                                                  blockingTime, jobLag,
+                                                                  connectTime, jobLag,
                                                                   synExpire),
                                                current, _defaultValue, cap);
             return handlerCapTarget(d.target, cap, floor);
@@ -20447,15 +20473,20 @@ protected int computeTarget(double observed) {
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             // observed = i2ptunnel.serverHandler.socketConnectTime (60s rolling avg, ms)
-            // Cross-refs: i2ptunnel.serverHandler.blockingHandleTime (handler pool pressure)
-            double blockingTime = getAdditionalStat(_context, "i2ptunnel.serverHandler.blockingHandleTime");
+            // Cross-refs: i2ptunnel.serverHandler.queueDepth (connections waiting for
+            // a handler thread). Not blockingHandleTime: that stat is one sample per
+            // connection taken when it finishes, so a hosted site whose clients hold
+            // keep-alive connections for half a minute reports it above 30s in every
+            // minute a client hangs up, and this branch used to treat that as the
+            // handler pool starving - it tightened the connect timeout on the strength
+            // of how long other connections had already been open.
             double queueDepth = getAdditionalStat(_context, "i2ptunnel.serverHandler.queueDepth");
 
             boolean poolPressure = !Double.isNaN(queueDepth) && queueDepth > 10;
-            boolean handlerStarvation = !Double.isNaN(blockingTime) && blockingTime > 30000;
 
-            // Handler pool is starving — tighten timeout to free threads
-            if (poolPressure || handlerStarvation) {
+            // Connections are waiting for a thread — tighten the timeout so a wedged
+            // local target stops holding handlers
+            if (poolPressure) {
                 int tighter = Math.max(5000, (int) observed * 2);
                 return Math.min(current, Math.max(_min, tighter));
             }
