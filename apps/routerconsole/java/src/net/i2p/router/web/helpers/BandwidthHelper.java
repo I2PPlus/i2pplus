@@ -677,7 +677,6 @@ public class BandwidthHelper extends HelperBase {
      * that handled it, and what we declined to carry.
      *
      * @param buf where the markup is appended
-     * @param tm the tunnel manager holding the participating count
      */
     private void renderTransitTable(StringBuilder buf) {
         RateStat in = stat(TRANSIT_IN);
