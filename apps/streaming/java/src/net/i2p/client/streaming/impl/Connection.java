@@ -8834,12 +8834,17 @@ synchronized boolean checkRetransmitStall() {
                      */
                     _options.doubleRTO();
 
-                    _lossStrikes = decayLossStrikes(_lossStrikes, _lastLossStrikeTime, _context.clock().now(), _options.getRTT());
-                    _lossStrikes++;
-                    _lastLossStrikeTime = _context.clock().now();
                     _caWindowAccumulator = ConnectionPacketHandler.caCreditAfterCut(_caWindowAccumulator);
                     int wsize = _options.getWindowSize();
                     if (_packet.getNumSends() == 1 && mayCutWindowOnLoss(wsize, _lastCutWindow)) {
+                        // The strike counts capacity the connection has conceded, not
+                        // a loss that happened: a dup-ack that arrives while the window
+                        // is still under its previous cut has proven nothing new, and
+                        // escalating on it pins the graduated response at its halving
+                        // tier for the rest of the transfer.
+                        _lossStrikes = decayLossStrikes(_lossStrikes, _lastLossStrikeTime, _context.clock().now(), _options.getRTT());
+                        _lossStrikes++;
+                        _lastLossStrikeTime = _context.clock().now();
                         int strikes = _lossStrikes;
                         int bwSsthresh = bandwidthSsthreshAnchor(_bwEstimator.getBandwidthEstimate(), _options.getMinRTT(),
                                                   SSTHR_BW_FACTOR, MIN_SSTHR_FAST_RETX);
