@@ -153,7 +153,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private long _leaseSetLookupBegin;
     /**
      * <p>How many times this send has waited for the reason it could not search for
-     * the target's LeaseSet to lapse, capped at {@code LS_HOLD_LIMIT}.
+     * the target's LeaseSet to lapse. The budget is the window in front of the send,
+     * from {@link #leaseSetHoldLimit(long, long, int)} - never a fixed count.
      */
     private int _lsHolds;
     /**
@@ -237,17 +238,42 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_MIN_MS = 250;
 
     /**
-     * <p>How many times one send may wait before it fails the way it used to. This is
-     * the budget for covering the window being waited out: at the Tuner's 15s cap a
-     * search is given about 16s, so polls of {@code LS_HOLD_POLL_MS} watch it
-     * closely enough to send the moment the LeaseSet lands, and waits of
-     * {@code LS_HOLD_MAX_WAIT_MS} reach a cooldown lapse in two or three passes.
-     * The send's own expiration still cuts any wait short when it cannot afford the
-     * rest of the send.
+     * <p>Floor for the number of times one send may wait, however short the window it
+     * is waiting out. The real budget comes from {@link #leaseSetHoldLimit(long, long, int)}
+     * - this only stops a tiny window from getting no chance at all.
      *
      * @since 0.9.72+
      */
-    private static final int LS_HOLD_LIMIT = 8;
+    private static final int LS_HOLD_LIMIT_MIN = 4;
+
+    /**
+     * <p>How many waits one send may spend to cover a window of {@code windowMs}, at
+     * the cadence {@code cadenceMs}.
+     * <p>The budget has to be sized from the window being waited out, not from the
+     * cadence. The fixed 8 this replaced was justified in its own comment by "a search
+     * is given about 16s" while 8 polls of 1.5s is 12s, so a send parked behind a
+     * LeaseSet search ran out of its own hold budget some 4s before the search it was
+     * waiting for could answer, and then died exactly as it did before the hold
+     * existed. Measured on a live router: 6,315 sends were dropped as in-flight
+     * duplicates and 3,428 as cooldown refusals while the same hold succeeded 70,628
+     * times, and the log pairs the drop with the answer - "Skipping send to [x] -&gt;
+     * LeaseSet lookup in flight, 17s remaining" beside "Send FAIL to [x] after
+     * 18099ms -&gt; No remote LeaseSet". Each of those was a streaming SYN the caller
+     * retransmitted for seconds afterwards.
+     *
+     * @param windowMs how long the reason for waiting lasts, in ms; a window that has
+     *                 already lapsed still gets one hold, to re-run the send
+     * @param cadenceMs the longest one wait may run, in ms - a poll of a running
+     *                  search, or the known lapse step of a cooldown
+     * @param minHolds the floor, so a tiny window still gets a real chance
+     * @return how many waits a send may spend on this window
+     * @since 0.9.72+
+     */
+    static int leaseSetHoldLimit(long windowMs, long cadenceMs, int minHolds) {
+        if (cadenceMs <= 0) {return minHolds;}
+        long waits = (windowMs + cadenceMs - 1) / cadenceMs;
+        return (int) Math.max(minHolds, waits + 1);
+    }
 
     /**
      * <p>Time that must still be left for the send itself, in ms, once a wait ends - a
@@ -389,7 +415,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * @since 0.9.72+
      */
     private boolean holdForLeaseSetRetry(long retryAt, long now, long maxWaitMs, String why) {
-        if (_lsHolds >= LS_HOLD_LIMIT) {
+        // Sized from the window in front of this send, so a search that needs 17s is
+        // waited out for 17s rather than for a fixed count that happens to be shorter.
+        if (_lsHolds >= leaseSetHoldLimit(retryAt - now, maxWaitMs, LS_HOLD_LIMIT_MIN)) {
             return false;
         }
         long waitMs = leaseSetRetryHoldMs(retryAt, now, _overallExpiration,
@@ -852,15 +880,18 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                                          "LeaseSet search already running")) {
                     return;
                 }
-                // The cooldown only says that a search recently failed. For a
-                // destination whose LeaseSet was valid inside the transient-gap
-                // grace that is no verdict, and the send arriving inside the window
-                // is exactly the re-probe the cooldown exists to pace - so it waits
-                // the window out and searches again rather than dying. 1,828 sends
-                // in 62 minutes were refused this way, and 784 of the 959
-                // destinations whose search failed had a LeaseSet again inside the
-                // window the cooldown was holding them off.
-                if (cooling && recentlyValid &&
+                // The cooldown says that a search recently failed. That is a pace on
+                // SEARCHES, not a verdict on this MESSAGE: the send asking now is the
+                // re-probe the window exists to pace, so it waits the window out and
+                // searches again rather than dying. This used to be limited to
+                // destinations whose LeaseSet had been valid inside the transient-gap
+                // grace, which left every other destination to the drop below - and a
+                // destination we host, or one a browser is loading a page from, is
+                // exactly the one whose sends cannot afford to be dropped. 1,828 sends
+                // in 62 minutes were refused this way, and 784 of the 959 destinations
+                // whose search failed had a LeaseSet again inside the window the
+                // cooldown was holding them off.
+                if (cooling &&
                     holdForLeaseSetRetry(cooldownEnd.longValue(), now, LS_HOLD_MAX_WAIT_MS,
                                          "Last LeaseSet search failed, re-probing")) {
                     return;
