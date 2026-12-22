@@ -2531,20 +2531,25 @@ public class TunnelPool {
         // exclusion rate stats carry the full picture.
         long walkTime = _context.clock().now();
         for (TunnelInfo t : lost) {
-            // Once per loss episode, not once per health walk - see
-            // _zombieLossCredited. The warning below still reports each pass's
-            // exclusions, because that figure is a snapshot of the pool.
             Hash hop = localHop(t);
-            if (!creditSessionLoss(hop, walkTime)) {continue;}
             // Attribution is a map lookup on the transport side, so it runs per
             // exclusion rather than being sampled: the split is only worth having
-            // if it covers the exclusions rather than a fraction of them.
-            countZombieTransport(t);
-            SessionLoss cause = countSessionLossCause(hop);
-            // The attribution is not only a report. A session this router closed
-            // itself is one it can ask back, and asking costs one message against a
-            // replacement build - so the repair runs on the same pass that found the
-            // loss, before the hysteresis window has thrown the tunnel away.
+            // if it covers the exclusions rather than a fraction of them. It also
+            // decides the repair below, which has to see every loss.
+            SessionLoss cause = classifySessionLossCause(hop);
+            // The counters are once per loss episode, not once per health walk - see
+            // _zombieLossCredited. The warning below still reports each pass's
+            // exclusions, because that figure is a snapshot of the pool.
+            if (creditSessionLoss(hop, walkTime)) {
+                countZombieTransport(t);
+                countSessionLossCause(cause);
+            }
+            // The repair is deliberately outside that ledger. Its window is a whole
+            // tunnel lifetime, while the hop has to be asked again inside the
+            // lost-session drop bars - so the probe carries its own per-hop rate in
+            // probeLostHop() and is not sampled down to one ask per tunnel lifetime.
+            // A session this router closed itself is one it can ask back, and asking
+            // costs one message against a replacement build.
             if (reconnectsLostHop(cause)) {probeLostHop(hop, walkTime);}
         }
         if (excluded == 0) {return;}
@@ -2690,17 +2695,21 @@ public class TunnelPool {
      *         session is one this router can put back
      * @since 0.9.71+ (the return value added in 0.9.72+)
      */
-    private SessionLoss countSessionLossCause(Hash hop) {
-        SessionLoss loss;
-        if (hop == null) {
-            loss = SessionLoss.UNKNOWN;
-        } else {
-            boolean established = _context.commSystem().isEstablished(hop);
-            boolean failsafe = _context.commSystem().wasFailsafeClosed(hop, FAILSAFE_CLOSE_WINDOW_MS);
-            loss = classifySessionLoss(true, established, failsafe);
-        }
+    private SessionLoss classifySessionLossCause(Hash hop) {
+        if (hop == null) {return SessionLoss.UNKNOWN;}
+        boolean established = _context.commSystem().isEstablished(hop);
+        boolean failsafe = _context.commSystem().wasFailsafeClosed(hop, FAILSAFE_CLOSE_WINDOW_MS);
+        return classifySessionLoss(true, established, failsafe);
+    }
+
+    /**
+     * <p>Record one attributed session loss under its own cause counter.
+     *
+     * @param loss the attribution from {@link #classifySessionLossCause(Hash)}
+     * @since 0.9.72+
+     */
+    private void countSessionLossCause(SessionLoss loss) {
         _context.statManager().addRateData(STAT_ZOMBIE_SESSION_LOSS + loss.name(), 1);
-        return loss;
     }
 
     /**
