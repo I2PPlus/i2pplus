@@ -746,6 +746,17 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final String STAT_LEASE_PATH_VERDICT = "client.leasePathVerdict";
 
     /**
+     * <p>Counts the sends whose awaited receipt never came back, with how long the
+     * job waited for it - the largest failure class in a live router's log and the
+     * one with no counter at all, so its cost could only be read off throttled
+     * debug rows. It is also the number the lease path verdict is judged against:
+     * if the verdict works, sends stop piling up at the reply floor.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_REPLY_TIMEOUT = "client.replyTimeout";
+
+    /**
      * <p>Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
@@ -798,6 +809,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 "ClientMessages", RATES);
         sm.createRequiredRateStat(STAT_LEASE_PATH_VERDICT,
                 "Lease re-picked, no receipt in the client's window (count)",
+                "ClientMessages", RATES);
+        sm.createRequiredRateStat(STAT_REPLY_TIMEOUT,
+                "No receipt for a send, ms waited",
                 "ClientMessages", RATES);
     }
 
@@ -3439,6 +3453,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 }
             }
             if (old == Result.NONE) {
+                // Counted before the row: the row is debug and throttled per
+                // destination, so on a stock router this class of failure writes
+                // nothing at all, and it is the largest one in the log.
+                getContext().statManager().addRateData(STAT_REPLY_TIMEOUT,
+                                                       getContext().clock().now() - _start);
                 // Debug, throttled per destination: 2,763 of these in one
                 // 10-minute window, nearly all of them the same handful of
                 // destinations timing out on every send. Nothing is lost by
