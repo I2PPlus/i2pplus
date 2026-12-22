@@ -1009,6 +1009,26 @@ public class TunnelPool {
     static final long LEASE_MIN_REMAINING_MS = 3L * 60 * 1000;
 
     /**
+     * <p>How much life the cached LeaseSet must still carry for {@link
+     * #isCachedLeaseSetValid} to reuse it, instead of re-minting.
+     * <p>This is {@link #LEASE_MIN_REMAINING_MS} less {@link #LEASE_SAFETY_MARGIN}, and
+     * it has to be: the mint admits a tunnel with exactly the floor's life left and then
+     * dates its lease {@link #LEASE_SAFETY_MARGIN} earlier, so the shortest lease a mint
+     * at the floor can produce ends 120 s out. Testing the cached copy against the floor
+     * itself asked the mint for a lease life it is not allowed to write, so every copy
+     * the pool had just built failed its own validity test and was thrown away and
+     * re-minted. Measured on a live router: 146 {@code Rebuilding, cached LeaseSet
+     * expires in} rows in 30 minutes, carrying 86-178 s, none of them ever reaching the
+     * 180 s the test demanded - a re-mint per pool every couple of minutes, and each
+     * re-mint is a fresh publication date for the floodfills to re-flood.
+     * <p>Deriving it rather than picking a number keeps the two in step if either the
+     * floor or the margin moves.
+     *
+     * @since 0.9.72+
+     */
+    static final long LEASE_CACHE_MIN_LIFE_MS = LEASE_MIN_REMAINING_MS - LEASE_SAFETY_MARGIN;
+
+    /**
      * <p>Lease-eligibility floor for an emergency mint, when the pool holds nothing
      * that clears {@link #LEASE_MIN_REMAINING_MS} and the published copy is about
      * to lapse.
@@ -8217,15 +8237,17 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Whether the cached LeaseSet can be reused.
-     * Tunnels have an 11-minute lifetime; a cached LS within 5 min is
-     * still valid and prevents unnecessary churn in published leases.
-     * Emergency callers (removeTunnelSynchronous) use buildNewLeaseSetFromTunnels
+     * <p>Whether the cached LeaseSet may be reused instead of re-minting one.
+     * <p>Two gates. The copy must be older than the pool's minimum build interval
+     * ({@link #getLeaseSetBuildMinInterval()}, 2 minutes) and the last mint must have
+     * filled its target, so a short set is re-minted promptly and new GOOD tunnels get
+     * advertised. And its shortest lease must still carry {@link
+     * #LEASE_CACHE_MIN_LIFE_MS} of life - the copy is what gets published, so one about
+     * to lapse needs fresh lease dates rather than a recycled one, and the figure is
+     * what the mint is actually able to write.
+     * <p>Emergency callers (removeTunnelSynchronous) use buildNewLeaseSetFromTunnels
      * and bypass this cache entirely.
-     * CHECK: if the cached LS is expiring within 3 min, bypass cache regardless
-     * of age — the caller needs fresh lease dates, not recycled ones.
-     * CHECK: if the last LS was incomplete (fewer leases than wanted), rebuild
-     * so new GOOD tunnels are included promptly.
+     *
      * @param cached the cached LeaseSet, or null
      * @param now the current time in ms, from the router's clock
      * @return true if the cached LeaseSet may be reused instead of rebuilding one
@@ -8236,7 +8258,7 @@ public class TunnelPool {
             !_hasIncompleteLeaseSet;
         if (cacheValid) {
             long earliestExpiry = cached.getEarliestLeaseDate();
-            long minExpiry = now + 3L * 60 * 1000;
+            long minExpiry = now + LEASE_CACHE_MIN_LIFE_MS;
             if (earliestExpiry <= 0 || earliestExpiry < minExpiry) {
                 if (_log.shouldInfo()) {
                     // Carry the life that triggered the rebuild: this is the only
