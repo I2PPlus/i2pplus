@@ -142,6 +142,42 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * @since 0.9.72+
      */
     static final long EMPTY_RECONNECT_DEADLINE_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
+
+    /**
+     * <p>The wall-clock ceiling for one reconnect loop, scaled to what is at stake.
+     * <p>A loop with no body bytes yet is a browser waiting on a first response, and the
+     * ceiling above is the right bound for it. A loop resuming an entity that has already
+     * delivered bytes is a different trade: the server has served them, the browser is
+     * holding them, and giving up truncates the transfer. The resume that ended a 151.3 MB
+     * download at 15.8 MB was refused at attempt 3 of an 81-attempt budget because the
+     * fixed ceiling had already paid for two handshakes at the 14-15s SYN give-up, with
+     * two thirds of the request's own connect deadline unspent. Scale that loop to the
+     * budget the request's first connect was given, {@link #REQUEST_CONNECT_DEADLINE_MS},
+     * so a resume gets at least as much of the fabric as the connect that started it.
+     *
+     * @param bodyReceived bytes of the entity already delivered on this request
+     * @return the ceiling for one reconnect loop, in ms
+     * @since 0.9.72+
+     */
+    static long emptyReconnectDeadlineMs(long bodyReceived) {
+        return bodyReceived > 0 ? REQUEST_CONNECT_DEADLINE_MS : EMPTY_RECONNECT_DEADLINE_MS;
+    }
+
+    /**
+     * <p>Whether the time left can pay for one more connect leg.
+     * <p>Mirrors the gate {@link #legConnectTimeoutMs(long, long, long, int)} applies
+     * inside the walk: below streaming's connect-window floor the leg is skipped, and if
+     * no leg has run yet the walk throws rather than trying. A caller that starts the
+     * attempt anyway spends a loop iteration and reports a connect failure that never
+     * reached the network - 19 such rows in three log shards, all at attempt 3 or 4 of 81.
+     *
+     * @param remainingMs ms left before the loop's deadline
+     * @return true when a connect leg can actually be attempted
+     * @since 0.9.72+
+     */
+    static boolean canPayForConnectLeg(long remainingMs) {
+        return remainingMs >= I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+    }
     /**
      * <p>How long a body resume waits for an emptied client tunnel pool to start
      * rebuilding, before the download is given up on (ms).
@@ -2906,18 +2942,39 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      */
     private I2PSocket openEmptyReconnect(Destination dest, int port, int emptyBudget,
                                          long requestId, boolean quiet, long bodyReceived) {
-        final long deadlineMs = System.currentTimeMillis() + EMPTY_RECONNECT_DEADLINE_MS;
+        long deadlineBudgetMs = emptyReconnectDeadlineMs(bodyReceived);
+        final long deadlineMs = System.currentTimeMillis() + deadlineBudgetMs;
         for (int attempt = 1; attempt <= emptyBudget; attempt++) {
             long now = System.currentTimeMillis();
             if (isDeadlineExpired(deadlineMs, now)) {
                 if (!quiet && _log.shouldInfo()) {
                     _log.info(getPrefix(requestId) + "Empty-reconnect deadline reached -> Giving up"
                               + "\n* Attempt: " + attempt + " of " + emptyBudget
-                              + " * Deadline: " + DataHelper.formatDuration(EMPTY_RECONNECT_DEADLINE_MS));
+                              + " * Deadline: " + DataHelper.formatDuration(deadlineBudgetMs));
                 }
                 _lastReconnectDecline = "The reconnect deadline of " +
-                                        DataHelper.formatDuration(EMPTY_RECONNECT_DEADLINE_MS) +
+                                        DataHelper.formatDuration(deadlineBudgetMs) +
                                         " passed";
+                return null;
+            }
+            // Stop here rather than starting an attempt the walk refuses to make.
+            // Below streaming's connect-window floor the walk sends no SYN at all
+            // and throws, so the loop spent its last seconds on attempts that never
+            // reached the network: 19 rows read "Connect deadline expired before
+            // first attempt" at attempt 3 or 4 of 81, and the decline the browser
+            // was given named a connect failure that never happened.
+            long remainingMs = deadlineMs - now;
+            if (!canPayForConnectLeg(remainingMs)) {
+                if (!quiet && _log.shouldInfo()) {
+                    _log.info(getPrefix(requestId) +
+                              "Empty-reconnect stopped -> The time left cannot pay for one connect leg"
+                              + "\n* Attempt: " + attempt + " of " + emptyBudget
+                              + " * Left: " + DataHelper.formatDuration(remainingMs)
+                              + " * Leg floor: " +
+                              DataHelper.formatDuration(I2PTunnelClientBase.MIN_CONNECT_LEG_MS));
+                }
+                _lastReconnectDecline = "The reconnect deadline has only " +
+                                        DataHelper.formatDuration(remainingMs) + " left";
                 return null;
             }
             try {
