@@ -111,14 +111,35 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     private static final String PROP_DISABLE_TUNNEL_TESTING = "router.disableTunnelTesting";
     /** <p>Config key for the slow tunnel latency threshold. */
     private static final String PROP_SLOW_TUNNEL_THRESHOLD = "router.tunnel.slowThreshold";
-    /** <p>Config key for the floor on the slow tunnel threshold. */
+    /** <p>Config key for the minimum tunnels a pool keeps when the slow pass removes. */
     private static final String PROP_SLOW_TUNNEL_MIN = "router.tunnel.slowThresholdMin";
     /** <p>Config key for how often slow tunnels are checked. */
     private static final String PROP_SLOW_TUNNEL_INTERVAL = "router.tunnel.slowTunnelInterval";
     /** <p>Zero means derive the threshold from average latency. */
     private static final int DEFAULT_SLOW_THRESHOLD_MS = 0; // 0 means use avg latency with min
-    /** <p>The derived threshold never falls below 10 seconds. */
-    private static final int DEFAULT_MIN_SLOW_THRESHOLD = 10000; // 10s minimum threshold if not configured
+    /**
+     * <p>The derived threshold never falls below this, in ms. Below it the difference
+     * between two tunnels is jitter in the latency test, not a slower path, and
+     * replacing on it is pool churn bought for nothing.
+     *
+     * @since 0.9.72+
+     */
+    static final int SLOW_THRESHOLD_FLOOR_MS = 2500;
+    /**
+     * <p>How much slower than the fastest tunnel in the pools this pass may modify
+     * makes a tunnel slow, in ms. This is the term that works when every tunnel is
+     * slow: an average over a uniformly bad set is high, and a threshold keyed to the
+     * average alone then sits above every candidate in it.
+     *
+     * @since 0.9.72+
+     */
+    static final int SLOW_THRESHOLD_SPREAD_MS = 3000;
+    /**
+     * <p>Multiple of the average latency at which a tunnel counts as slow.
+     *
+     * @since 0.9.72+
+     */
+    static final int SLOW_THRESHOLD_AVG_MULTIPLIER = 2;
     /** <p>Slow tunnels are checked every 60 seconds. */
     private static final int DEFAULT_RUN_INTERVAL_MS = (int) ((long) 60 * 1000); // 60s — throttled to reduce RemoveSlowTunnelsJob CPU (was 15s, burned 97% on ArraySet.remove)
     /** <p>Replacement tunnels get 15 seconds to build before a refresh. */
@@ -1586,13 +1607,42 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
+     * <p>Pure decision: the latency threshold for a pass with no configured value.
+     * <p>The old rule was {@code max(average, 10s)}, and the 10s floor decided every
+     * case: measured over three log rotations the pass reported an average latency of
+     * 1,161-1,500ms and replaced nothing, because nothing in the pool was anywhere
+     * near 10s, while the streams on those tunnels were paying a 1.2-2.1s round trip
+     * and a bulk transfer held 40 KB/s on a path that had carried 80 messages of
+     * window. A fixed floor says what a slow tunnel is on a router built in 2011, not
+     * on this path today.
+     * <p>Derive it from the pool instead: a tunnel is slow when it is
+     * {@link #SLOW_THRESHOLD_AVG_MULTIPLIER}x the average of the pools this pass may
+     * modify, or {@link #SLOW_THRESHOLD_SPREAD_MS} slower than the fastest tunnel in
+     * them - the second term is what works when the whole set is slow, because an
+     * average over a uniformly bad set is itself high and would sit above every
+     * candidate. Both are floored at {@link #SLOW_THRESHOLD_FLOOR_MS}, under which
+     * the gap between two tunnels is test jitter rather than a slower path and
+     * replacing is churn bought for nothing.
+     *
+     * @param avgLatencyMs average latency of the pools this pass may modify, ms, &gt; 0
+     * @param minLatencyMs fastest tunnel latency in them, ms, 0 when unmeasured
+     * @return the threshold in ms, never below {@link #SLOW_THRESHOLD_FLOOR_MS}
+     * @since 0.9.72+
+     */
+    static long derivedSlowTunnelThresholdMs(double avgLatencyMs, int minLatencyMs) {
+        long fromAvg = Math.round(Math.max(0, avgLatencyMs) * SLOW_THRESHOLD_AVG_MULTIPLIER);
+        long fromSpread = minLatencyMs > 0 ? minLatencyMs + (long) SLOW_THRESHOLD_SPREAD_MS : 0;
+        return Math.max(SLOW_THRESHOLD_FLOOR_MS, Math.max(fromAvg, fromSpread));
+    }
+
+    /**
      * <p>Find and remove tunnels exceeding the latency threshold.
      * Does not blame peers for the removal.
      * Removes all such tunnels per pool if pool has more tunnels than configured quantity,
      * but won't go below the configured quantity.
-     * The threshold is the configured property (in ms) when it is set, or the larger of
-     * the average latency of the pools this pass may modify and {@link
-     * #DEFAULT_MIN_SLOW_THRESHOLD}.
+     * The threshold is the configured property (in ms) when it is set, or the value
+     * derived from the latency of the pools this pass may modify - see {@link
+     * #derivedSlowTunnelThresholdMs(double, int)}.
      *
      * @return true if any tunnel was scheduled for early expiry - a candidate that was
      *         already on its way out is not a removal
@@ -1658,20 +1708,14 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         if (minLatency == Integer.MAX_VALUE) minLatency = 0;
 
         int configuredThreshold = _context.getProperty(PROP_SLOW_TUNNEL_THRESHOLD, DEFAULT_SLOW_THRESHOLD_MS);
+        double threshold = configuredThreshold > 0
+                           ? configuredThreshold
+                           : derivedSlowTunnelThresholdMs(avg, minLatency);
         if (_log.shouldInfo()) {
             _log.info("Replacing slow tunnels -> Average latency: " + String.format(Locale.ROOT, "%.0f", avg) + "ms"
                       + " * Minimum latency: " + minLatency + "ms"
-                      + "\n* Configured threshold: " + configuredThreshold + "ms");
-        }
-        double threshold;
-        if (configuredThreshold > 0) {
-            threshold = configuredThreshold;
-        } else {
-            // Use avg latency as threshold, but minimum DEFAULT_MIN_SLOW_THRESHOLD (10s)
-            threshold = Math.max(avg, DEFAULT_MIN_SLOW_THRESHOLD);
-        }
-        if (_log.shouldDebug()) {
-            _log.debug("Replacing slow tunnels -> Using threshold: " + String.format(Locale.ROOT, "%.0f", threshold) + "ms");
+                      + "\n* Threshold: " + String.format(Locale.ROOT, "%.0f", threshold) + "ms"
+                      + (configuredThreshold > 0 ? " (configured)" : " (derived)"));
         }
 
         // Second pass: identify and remove slow tunnels
