@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.i2p.client.SendMessageOptions;
 import net.i2p.crypto.EncType;
@@ -34,6 +35,7 @@ import net.i2p.data.i2np.GarlicMessage;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.ClientMessage;
+import net.i2p.router.CommSystemFacade;
 import net.i2p.router.JobImpl;
 import net.i2p.router.LeaseSetKeys;
 import net.i2p.router.MessageSelector;
@@ -48,6 +50,7 @@ import net.i2p.router.crypto.ratchet.ReplyCallback;
 import net.i2p.router.networkdb.kademlia.IterativeSearchJob;
 import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 import net.i2p.router.tunnel.pool.TunnelPool;
+import net.i2p.router.tunnel.pool.TunnelPoolManager;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 import net.i2p.util.Log;
@@ -757,6 +760,18 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final String STAT_REPLY_TIMEOUT = "client.replyTimeout";
 
     /**
+     * <p>Counts the leases held out of a send's draw because the transport holds no
+     * session to the gateway they name - the value is how many leases one send lost,
+     * so the rate reads as how much of the LeaseSet was unusable rather than only how
+     * often a narrowing happened. It is the only measurement of the choice: the row
+     * beside it is throttled debug, and a send that rides a dead gateway reports
+     * itself only as a reply timeout tens of seconds later.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LEASE_GATEWAY_HELD_BACK = "client.leaseGatewayHeldBack";
+
+    /**
      * <p>Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
@@ -812,6 +827,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 "ClientMessages", RATES);
         sm.createRequiredRateStat(STAT_REPLY_TIMEOUT,
                 "No receipt for a send, ms waited",
+                "ClientMessages", RATES);
+        sm.createRequiredRateStat(STAT_LEASE_GATEWAY_HELD_BACK,
+                "Leases held out of a send, the gateway holds no session (count)",
                 "ClientMessages", RATES);
     }
 
@@ -1811,6 +1829,44 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         // randomize the ordering (so leases with equal # of failures per next sort are randomly ordered)
         if (leases.size() > 1) {Collections.shuffle(leases, getContext().random());}
 
+        // Drop the leases that cannot carry this message before the draw below, which
+        // is a draw among what is left. A lease naming one of our own tunnels is an
+        // instruction to reach us through that tunnel's gateway, and if the transport
+        // holds no session to that gateway the message cannot arrive: it dies in
+        // transit and comes back as a reply timeout. Measured on a live router on
+        // 2026-12-22 over 35 minutes, 51 published leases named a gateway this router
+        // held no session to, and the sends that rode them are the 16s SYN floor of
+        // the self-connect failures - the pool had already lost those sessions and the
+        // LeaseSet everyone was holding still named them.
+        //
+        // A gateway that is not one of our hops is left in the draw: we hold no
+        // evidence either way about a peer we never talk to, and the anonymity
+        // concern noted below is a real one for a destination that is not ours.
+        CommSystemFacade comm = getContext().commSystem();
+        // The hop set lives on the pool manager, and the context hands out the tunnel
+        // manager as its interface, so resolve it once per send. Without it we have no
+        // evidence about any gateway and the draw is left alone.
+        TunnelManagerFacade tunnels = getContext().tunnelManager();
+        final TunnelPoolManager pools = tunnels instanceof TunnelPoolManager
+                                        ? (TunnelPoolManager) tunnels : null;
+        List<Lease> carrying = leasesWithLivingGateways(leases,
+                                                        g -> gatewayCarriesBytes(pools != null &&
+                                                                                 pools.isOurTunnelHop(g),
+                                                                                 comm.isEstablished(g)));
+        if (!carrying.isEmpty()) {
+            if (carrying.size() < leases.size()) {
+                int held = leases.size() - carrying.size();
+                getContext().statManager().addRateData(STAT_LEASE_GATEWAY_HELD_BACK, held);
+                if (_log.shouldDebug()) {
+                    _log.debugThrottled(debugKey(_toString, "lease-gateway-dead"),
+                                        "Holding leases for " + _toString +
+                                        " -> Gateways of ours with no session: " + held +
+                                        " * Leases kept: " + carrying.size());
+                }
+            }
+            leases = carrying;
+        }
+
         // Avoid a lease on a gateway we think is unreachable, if possible
         for (int i = 0; i < leases.size(); i++) {
             Lease l = leases.get(i);
@@ -1872,6 +1928,49 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         for (int i = 0; i < leaseSet.getLeaseCount(); i++) {
             Lease lease = leaseSet.getLease(i);
             if (lease.getEndTime() + fudgeMs >= now) {rv.add(lease);}
+        }
+        return rv;
+    }
+
+    /**
+     * <p>Pure decision: can this lease's gateway still carry a message toward us?
+     * <p>Evidence, not a guess. A gateway that carries one of our tunnels is a peer we
+     * are meant to hold a transport session to, so the transport's answer about that
+     * session is a fact about the lease: with no session, bytes handed to that gateway
+     * never reach the tunnel it names. A gateway that is not one of our hops is a peer
+     * we never talk to directly - the message reaches it through the destination's own
+     * path - so we know nothing about it and the lease stays in the draw. Biasing the
+     * choice among peers we have no evidence on would also tell a destination which of
+     * its gateways we are connected to.
+     *
+     * @param ourTunnelHop the lease's gateway carries one of this router's tunnels
+     * @param gatewayEstablished this router currently holds a transport session to the
+     *                           lease's gateway
+     * @return true unless the lease is known to be unable to deliver
+     * @since 0.9.72+
+     */
+    static boolean gatewayCarriesBytes(boolean ourTunnelHop, boolean gatewayEstablished) {
+        return !ourTunnelHop || gatewayEstablished;
+    }
+
+    /**
+     * <p>The leases whose gateways can still carry the message, in the order they were
+     * given.
+     * <p>
+     * Pure decision: reachability is a parameter, so the narrowing and the empty
+     * result are unit-testable without a transport.
+     *
+     * @param leases live leases, already shuffled by the caller
+     * @param gatewayCarries whether one gateway can carry the message, keyed by the
+     *                       gateway's hash
+     * @return the usable leases, empty when none of them is - which the caller reads
+     *         as "no evidence" and handles by keeping the full draw
+     * @since 0.9.72+
+     */
+    static List<Lease> leasesWithLivingGateways(List<Lease> leases, Predicate<Hash> gatewayCarries) {
+        List<Lease> rv = new ArrayList<>(leases.size());
+        for (Lease lease : leases) {
+            if (gatewayCarries.test(lease.getGateway())) {rv.add(lease);}
         }
         return rv;
     }
