@@ -361,7 +361,10 @@ public class ConnectFailoverDecisionTest {
         long start = 1_000_000L;
         long request = start + I2PTunnelHTTPClient.REQUEST_CONNECT_DEADLINE_MS;
         long attempt = I2PTunnelClientBase.attemptDeadlineMs(request, start);
-        assertEquals(2, walkLegs(start, attempt, 8_800L, 4));
+        // Legs that die early leave room for more than the two the window is sized
+        // for: the window divides by the legs that fit, and a leg that ends in 8.8s
+        // hands its unused share back to the walk.
+        assertEquals(3, walkLegs(start, attempt, 8_800L, 4));
         // one leg plus a remainder under the floor, kept as the contrast
         assertEquals(1, walkLegs(start, start + 20_000L, 8_800L, 4));
     }

@@ -135,9 +135,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * empty-response error to the caller instead of outliving its patience.
      * <p>Sized to hold two attempt windows, derived from
      * {@link I2PTunnelClientBase#MAX_CONNECT_ATTEMPT_MS} rather than picked: an
-     * attempt window is now two legs at streaming's connect-window floor, and a
-     * loop that fits one attempt plus a remainder cannot retry at all — it
-     * surfaces the error of a single handshake.
+     * attempt window is two legs at streaming's connect-window floor plus the
+     * overhead around them, and a loop that fits one attempt plus a remainder
+     * cannot retry at all — it surfaces the error of a single handshake.
      *
      * @since 0.9.72+
      */

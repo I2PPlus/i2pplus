@@ -1417,12 +1417,35 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static final int MIN_FAILOVER_LEGS_PER_ATTEMPT = 2;
 
     /**
+     * <p>Wall time (ms) an attempt window carries on top of the legs it must hold,
+     * for what a leg costs besides its own connect timeout: the per-destination
+     * permit queue, the destination lookup, and the gap between streaming giving up
+     * and the next leg starting.
+     * <p>Four seconds, from the live measurement rather than picked: legs ran 14.9s
+     * at the median against a 16s floor, and 17.2s at the worst, so the leg itself
+     * fits under the floor and the shortfall that ended 142 walks in a row is the
+     * overhead around it. Without the slack the second leg of a two-leg window is
+     * refused by {@link #legConnectTimeoutMs(long, long, long, int)} on the floor.
+     *
+     * @since 0.9.72+
+     */
+    static final long CONNECT_LEG_SLACK_MS = 4 * 1000;
+
+    /**
      * <p>Wall time one failover walk may take, capped out of the request's
      * {@link #MAX_CONNECT_SPEND_MS} budget by {@link #attemptDeadlineMs(long, long)}.
      * <p>Sized from the leg floor, not picked: it has to hold
-     * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS},
-     * and it stays inside {@link #MAX_CONNECT_SPEND_MS} so the retry ceiling still
-     * has a budget to size itself against.
+     * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS}
+     * plus {@link #CONNECT_LEG_SLACK_MS}, and it stays inside
+     * {@link #MAX_CONNECT_SPEND_MS} so the retry ceiling still has a budget to size
+     * itself against.
+     * <p>The legs have to fit with room to spare, not exactly. Measured on a live
+     * router on 2026-12-22: 142 of 142 failing walks ended with "No time left for
+     * another leg", 114 of them after the first leg of eight, and none past the
+     * second, while the legs themselves ran 14.9s at the median and 17.2s at the
+     * worst of 182 measured legs. A window of exactly two floors therefore buys
+     * one walk in practice, and the destination that failed the first leg opened
+     * 4.3s later on the leg the walk never started.
      * <p>The window alone does not deliver those legs. Measured live on
      * 2026-11-24 a 15s window left 6.2s after a leg died at 8.8s, under the leg
      * floor, and the walk reported "Connect failed after 1/4 tunnel legs" for a
@@ -1434,7 +1457,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      *
      * @since 0.9.72+
      */
-    static final long MAX_CONNECT_ATTEMPT_MS = MIN_CONNECT_LEG_MS * MIN_FAILOVER_LEGS_PER_ATTEMPT;
+    static final long MAX_CONNECT_ATTEMPT_MS =
+            MIN_CONNECT_LEG_MS * MIN_FAILOVER_LEGS_PER_ATTEMPT + CONNECT_LEG_SLACK_MS;
 
     /**
      * <p>Smallest per-attempt cost (ms) charged against the remaining deadline by

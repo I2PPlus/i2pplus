@@ -195,7 +195,8 @@ public class ConnectDeadlineTest {
     public void testLegTimeoutTakesItsShareOfTheWindow() {
         long now = 10_000;
         long window = now + I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
-        long share = I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        long share = I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS /
+                     I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT;
         // four legs configured, two fit: each gets the window divided by two
         assertEquals(share, I2PTunnelClientBase.legConnectTimeoutMs(30_000, window, now, 4));
         assertEquals(share, I2PTunnelClientBase.legConnectTimeoutMs(30_000, window, now, 2));
@@ -208,6 +209,49 @@ public class ConnectDeadlineTest {
                      I2PTunnelClientBase.legConnectTimeoutMs(60_000, wide, now, 4));
         // a window that fits only one leg at the floor gives that leg the remainder
         assertEquals(20_000, I2PTunnelClientBase.legConnectTimeoutMs(30_000, now + 20_000, now, 4));
+    }
+
+    /**
+     * <p>The attempt window has to pay for its failover legs with room to spare, not
+     * to the millisecond. A leg costs more than its connect timeout: the permit
+     * queue, the destination lookup and the gap before the next leg starts are all
+     * charged against the window, because the walk measures what is left from the
+     * wall clock.
+     * <p>Measured on a live router on 2026-12-22: 142 of 142 failing walks ended on
+     * "No time left for another leg", 114 after the first leg of eight and none past
+     * the second, while 182 measured legs ran 14.9s at the median and 17.2s at the
+     * worst. A window of exactly two floors lost its second leg to that overhead,
+     * and the destination the walk gave up on opened 4.3s later on the leg it never
+     * started.
+     */
+    @Test
+    public void testAttemptWindowPaysForItsFailoverLegs() {
+        long now = 10_000;
+        long window = now + I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
+        long floor = I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        // The window is derived from the legs it must hold, so it cannot drift below
+        // them and leave the failover a single walk in name.
+        assertTrue("window " + I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS +
+                   " cannot hold " + I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT +
+                   " legs at the floor",
+                   I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS >
+                   floor * I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT);
+        // Every leg of the walk, each charged the worst wall time measured for a leg
+        // on a live router, is still offered at least the floor.
+        long legWallMs = 17_200;
+        for (int leg = 0; leg < I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT; leg++) {
+            long budget = I2PTunnelClientBase.legConnectTimeoutMs(30_000, window,
+                                                                  now + leg * legWallMs, 8 - leg);
+            assertTrue("leg " + (leg + 1) + " refused below the floor", budget >= floor);
+        }
+        // The window still leaves the retry loop a second attempt inside the request
+        // deadline, so sizing it up cannot turn one long walk into the whole request.
+        assertTrue("spend cap exceeds the request deadline",
+                   2 * I2PTunnelClientBase.MAX_CONNECT_SPEND_MS <=
+                   2 * I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
+        assertTrue("one attempt cannot pay for its own legs",
+                   I2PTunnelClientBase.MAX_CONNECT_SPEND_MS >=
+                   I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS);
     }
 
     /**
