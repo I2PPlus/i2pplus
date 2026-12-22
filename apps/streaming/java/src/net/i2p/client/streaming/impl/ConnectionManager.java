@@ -650,7 +650,7 @@ class ConnectionManager {
      *
      * @param dest the destination connected to, as the bracketed hash truncation
      * @param error the connection's error, null if the connect opened
-     * @param elapsedMs how long the attempt ran, in ms
+     * @param elapsedMs how long the attempt ran, in ms, excluding any cooldown wait
      * @return the line, never null
      * @since 0.9.72+
      */
@@ -658,6 +658,31 @@ class ConnectionManager {
         return (error != null ? "Connect to [" + dest + "] failed -> " + error
                               : "Connect to [" + dest + "] opened") +
                " * Elapsed: " + DataHelper.formatDuration(elapsedMs);
+    }
+
+    /**
+     * <p>Pure decision: how long the handshake of a connect attempt took, with the
+     * destination's cooldown wait taken back out.
+     * <p>The attempt is timed from the moment the caller entered {@code connect()}
+     * to the moment the handshake finished, and the cooldown wait sits inside that
+     * window - it is charged before the SYN is queued. So on a destination already
+     * in cooldown, the elapsed figure is mostly the wait, and both the connect
+     * stats and the result line describe the penalty rather than the connect.
+     * Measured live on 2026-12-22: {@code stream.connectTime} averaged 50.9s while
+     * a handshake opened 2.35s after an outbound tunnel rotation and the cooldown
+     * wait averaged 50.5s, and the same blending had already been removed from the
+     * failure side by counting {@code stream.connectCooldownMs} apart. The wait is
+     * still reported, on its own stat and its own line; it simply stops standing in
+     * for the handshake it happened before.
+     *
+     * @param totalMs the whole attempt, from entering connect to its end, in ms
+     * @param cooldownWaitMs milliseconds this attempt spent waiting out a cooldown
+     *                       before the SYN, 0 when it did not wait
+     * @return the handshake time alone, in ms, never negative
+     * @since 0.9.72+
+     */
+    static long connectHandshakeMs(long totalMs, long cooldownWaitMs) {
+        return cooldownWaitMs > 0 ? Math.max(0, totalMs - cooldownWaitMs) : totalMs;
     }
 
     /**
@@ -2414,7 +2439,7 @@ class ConnectionManager {
         sm.createRequiredRateStat("stream.connectionCreated",
                 "Number of outbound stream connections created (count)", "Stream",
                 new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
-        sm.createRequiredRateStat("stream.connectFailed", "Elapsed time (ms) of a failed outbound connect attempt", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRequiredRateStat("stream.connectFailed", "Failed outbound connect handshake (ms)", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
         sm.createRequiredRateStat("stream.connectBackoffRefused", "Outbound connects refused by the destination's connect cooldown, no SYN sent (count)", "Stream", RATES);
         // A SYN-phase rotation asks the pool for a fresh outbound tunnel. Room is
         // how much of the handshake's own SYN budget was left when it was spent -
@@ -2444,7 +2469,7 @@ class ConnectionManager {
                 "Time parked in a destination's connect cooldown (ms)", "Stream", RATES);
         sm.createRequiredRateStat("stream.connectSlotWaitMs",
                 "Time waiting for a free stream slot before connecting (ms)", "Stream", RATES);
-        sm.createRequiredRateStat("stream.connectTime", "Elapsed time (ms) of a successful outbound connect", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
+        sm.createRequiredRateStat("stream.connectTime", "Successful outbound connect handshake (ms)", "Stream", new long[] { RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES, RateConstants.ONE_HOUR });
           sm.createRequiredRateStat("stream.chokeSizeBegin", "Number of outstanding messages when we started to choke (messages)", "Stream", RATES);
           sm.createRequiredRateStat("stream.chokeSizeEnd", "Number of outstanding messages when we stopped being choked (messages)", "Stream", RATES);
           // Adaptive throughput floor, reported by Connection.noteProgress() on the
@@ -3478,6 +3503,11 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
           // Skip the cooldown for pooled connections — the connection is
           // already established — and for the later legs of a tunnel-failover
           // walk, see connectCooldownApplies().
+          // How long this attempt sat in the destination's cooldown before the
+          // handshake ran. Kept apart from the handshake so the connect stats and
+          // the result line can report the two separately - see
+          // connectHandshakeMs().
+          long cooldownWaitedMs = 0;
           boolean refused = false;
           if (connectCooldownApplies(fromPool, opts.getSkipConnectCooldown())) {
               long[] failure = _destFailures.get(destHash);
@@ -3513,6 +3543,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
                                      " * Consecutive failures: " + gate.strikes);
                   }
                   long waited = awaitCooldown(_cooldownLock, gate.waitMs, _context.clock());
+                  cooldownWaitedMs = waited;
                   if (waited > 0) {
                       // Counted apart from the handshake: connectFailed blends
                       // the two, which is how a 30s connect timeout came to
@@ -3549,12 +3580,20 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
               }
           }
           long connectElapsed = _context.clock().now() - connectStart;
+          // What the handshake itself cost, with the cooldown wait taken back out.
+          // connectElapsed is the wall clock of the whole attempt, so on a
+          // destination already in cooldown it is mostly the wait, and the wait is
+          // already counted on its own as stream.connectCooldownMs. Live on
+          // 2026-12-22: stream.connectTime averaged 50.9s while a handshake opened
+          // 2.35s after a tunnel rotation and the cooldown wait averaged 50.5s -
+          // the stat was reporting the penalty, not the connect.
+          long handshakeMs = connectHandshakeMs(connectElapsed, cooldownWaitedMs);
           // The refusal is already reported, at WARN, by backoffRefusal(); a second
           // line here would say the same connect twice, and "failed in 0ms" would
           // read as a measurement when nothing was attempted.
           if (_log.shouldInfo() && !refused) {
               _log.info(connectResultLine(destHash.toShortBase32(), con.getConnectionError(),
-                                          connectElapsed));
+                                          handshakeMs));
           }
            // Record failure for cooldown; a success forgets the record only if the
            // failure was a connect that never established - see forgetsOnConnectSuccess()
@@ -3567,14 +3606,14 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
               // Connection object was made and torn down like any other.
               _context.statManager().addRateData("stream.connectBackoffRefused", 1);
            } else if (err != null) {
-              _context.statManager().addRateData("stream.connectFailed", connectElapsed, connectElapsed);
+              _context.statManager().addRateData("stream.connectFailed", handshakeMs, handshakeMs);
               _destFailures.compute(destHash,
                                     (k, prior) -> recordFailure(prior, _context.clock().now(), false,
                                                                 getDestCooldownMs()));
               // Opportunistic trim: prevent unbounded growth from abandoned destinations
               trimDestFailures();
           } else {
-              _context.statManager().addRateData("stream.connectTime", connectElapsed, connectElapsed);
+              _context.statManager().addRateData("stream.connectTime", handshakeMs, handshakeMs);
               long[] prior = _destFailures.get(destHash);
               if (forgetsOnConnectSuccess(prior))
                   _destFailures.remove(destHash, prior);
