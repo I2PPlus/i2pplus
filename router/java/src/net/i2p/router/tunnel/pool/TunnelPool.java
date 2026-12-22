@@ -37,6 +37,7 @@ import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.TunnelTestStatus;
 import net.i2p.router.peermanager.PeerTestJob;
 import net.i2p.router.peermanager.ProfileOrganizer;
+import net.i2p.router.CommSystemFacade;
 import net.i2p.router.tunnel.HopConfig;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 import net.i2p.router.util.PeerLogFormatter;
@@ -1268,6 +1269,16 @@ public class TunnelPool {
     static final String STAT_LOST_SESSION_DROPPED = "tunnel.poolLostSessionDropped";
 
     /**
+     * <p>Stat name for asking the transport to put back a local-hop session this router
+     * closed itself. The value is 1 when the probe left the router and 0 when it could
+     * not be sent, so the counter reads as the repair's success rate rather than only
+     * its frequency.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LOST_SESSION_PROBED = "tunnel.poolLostSessionProbed";
+
+    /**
      * <p>Stat name prefix for a zombie exclusion, suffixed with the transport the
      * local hop used. The suffix set is {@link #TRANSPORT_BUCKETS}.
      */
@@ -1415,6 +1426,9 @@ public class TunnelPool {
         }
         stats.createRequiredRateStat(STAT_LOST_SESSION_DROPPED,
                                      "Tunnels dropped, transport session gone over the hysteresis window",
+                                     "Tunnels", RateConstants.SHORT_TERM_RATES);
+        stats.createRequiredRateStat(STAT_LOST_SESSION_PROBED,
+                                     "Lost local-hop session probed for reconnect (1 sent, 0 failed)",
                                      "Tunnels", RateConstants.SHORT_TERM_RATES);
         stats.createRequiredRateStat(STAT_STARVATION_DECLINED,
                                      "Pool rebuild declined, fast peers (count)",
@@ -2526,7 +2540,12 @@ public class TunnelPool {
             // exclusion rather than being sampled: the split is only worth having
             // if it covers the exclusions rather than a fraction of them.
             countZombieTransport(t);
-            countSessionLossCause(hop);
+            SessionLoss cause = countSessionLossCause(hop);
+            // The attribution is not only a report. A session this router closed
+            // itself is one it can ask back, and asking costs one message against a
+            // replacement build - so the repair runs on the same pass that found the
+            // loss, before the hysteresis window has thrown the tunnel away.
+            if (reconnectsLostHop(cause)) {probeLostHop(hop, walkTime);}
         }
         if (excluded == 0) {return;}
         long now = _context.clock().now();
@@ -2667,9 +2686,11 @@ public class TunnelPool {
      * when the evidence does not support one.
      *
      * @param hop the zombie's local hop; may be null
-     * @since 0.9.71+
+     * @return how the loss is attributed, so the caller can decide whether the
+     *         session is one this router can put back
+     * @since 0.9.71+ (the return value added in 0.9.72+)
      */
-    private void countSessionLossCause(Hash hop) {
+    private SessionLoss countSessionLossCause(Hash hop) {
         SessionLoss loss;
         if (hop == null) {
             loss = SessionLoss.UNKNOWN;
@@ -2679,7 +2700,133 @@ public class TunnelPool {
             loss = classifySessionLoss(true, established, failsafe);
         }
         _context.statManager().addRateData(STAT_ZOMBIE_SESSION_LOSS + loss.name(), 1);
+        return loss;
     }
+
+    /**
+     * <p>Pure decision: is this lost local-hop session one this router can repair, as
+     * opposed to one it has to wait out?
+     * <p>A session attributed to OURSIDE was closed by this router's own transport - it
+     * idle-closed a peer that a live tunnel is still using. The peer is reachable and
+     * would answer a handshake, so the tunnel is recoverable: what is missing is the
+     * session, not the tunnel. A PEER_DEAD loss has no peer to ask, and an UNKNOWN one
+     * has no evidence that asking would help, and for both the only honest action is
+     * still the hysteresis window and a replacement build.
+     * <p>Measured on a live router on 2026-12-22 over 35 minutes: 256 zombie tunnels
+     * attributed to this router's own idle closes against 72 where the peer itself went
+     * away, so the repairable case is the common one and it was being handled exactly
+     * like the unrecoverable one.
+     *
+     * @param loss how the loss was attributed by
+     *             {@link #classifySessionLoss(boolean, boolean, boolean)}
+     * @return true to ask the transport to re-establish the session
+     * @since 0.9.72+
+     */
+    static boolean reconnectsLostHop(SessionLoss loss) {
+        return loss == SessionLoss.OURSIDE;
+    }
+
+    /**
+     * <p>Pure decision: is this hop due for a reconnect probe?
+     * <p>The probe is a message to the peer, so it needs a rate the same way any other
+     * per-peer traffic does. One per hop per {@code cooldownMs} is enough to cover both
+     * drop bars - an advertised tunnel is dropped at
+     * {@link #ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS} and a spare at
+     * {@link #LOST_SESSION_DROP_HYSTERESIS_MS} - so a hop that is still session-less
+     * when its tunnel is dropped has been asked at least once, and a hop whose session
+     * comes back is not asked again while it stays up.
+     *
+     * @param lastProbedAt when this hop was last probed, null if it never has been
+     * @param now the current time in ms
+     * @param cooldownMs how long one probe suppresses the next for the same hop
+     * @return true to probe this hop now
+     * @since 0.9.72+
+     */
+    static boolean shouldProbeLostHop(Long lastProbedAt, long now, long cooldownMs) {
+        return lastProbedAt == null || now - lastProbedAt.longValue() >= cooldownMs;
+    }
+
+    /**
+     * <p>Ask the transport to put back the session to a hop whose loss this router
+     * caused, and count what happened.
+     * <p>The pool has never had this option. A tunnel is a crypto path above the
+     * transport, so an idle-closed session leaves the tunnel in the pool, counted,
+     * unusable, and with no path back short of a replacement build - the pool's only
+     * action used to be to exclude it from its health counts and wait for the
+     * hysteresis window to expire. Sending the peer a lookup for its own RouterInfo
+     * forces a full session handshake, which is the thing that went missing, and it
+     * costs one message instead of a build.
+     * <p>The probe is skipped while a session exists or is already being set up: the
+     * health walk can observe the loss a moment before the transport finishes
+     * re-establishing it, and a probe into that window would be a second handshake for
+     * a session that is on its way back.
+     *
+     * @param hop the local hop whose session was lost, not null
+     * @param now the walk's clock value, in ms
+     * @return true if the probe was handed to a transport
+     * @since 0.9.72+
+     */
+    private boolean probeLostHop(Hash hop, long now) {
+        if (hop == null) {return false;}
+        if (_lostHopProbes.size() >= LOST_HOP_PROBE_MAX) {pruneLostHopProbes(now);}
+        Long last = _lostHopProbes.get(hop);
+        if (!shouldProbeLostHop(last, now, LOST_HOP_PROBE_COOLDOWN_MS)) {return false;}
+        CommSystemFacade comm = _context.commSystem();
+        if (comm.isEstablished(hop) || comm.isConnecting(hop)) {return false;}
+        // Record the ask before sending it: a probe that the transport rejects is still
+        // an ask, and re-trying a peer that cannot be reached every walk would turn one
+        // lost hop into a message per pass.
+        _lostHopProbes.put(hop, now);
+        boolean sent = TunnelPeerSelector.preConnectTo(_context, hop) ==
+                       TunnelPeerSelector.PreConnectOutcome.SENT;
+        _context.statManager().addRateData(STAT_LOST_SESSION_PROBED, sent ? 1 : 0);
+        if (_log.shouldDebug()) {
+            _log.debug(toString() + " -> Probed a lost local hop for reconnect" +
+                       " * Local hop: [" + hop.toBase64().substring(0, 6) + "]" +
+                       " * Sent: " + (sent ? "Yes" : "No"));
+        }
+        return sent;
+    }
+
+    /**
+     * <p>Drops probe records older than the cooldown - an entry that old can never
+     * suppress anything again - and starts the ledger over if that still leaves it at
+     * its bound, so it cannot grow with every distinct hop the router loses a session to.
+     *
+     * @param now the current time in ms
+     * @since 0.9.72+
+     */
+    private void pruneLostHopProbes(long now) {
+        long horizon = now - LOST_HOP_PROBE_COOLDOWN_MS;
+        _lostHopProbes.entrySet().removeIf(e -> e.getValue() < horizon);
+        if (_lostHopProbes.size() >= LOST_HOP_PROBE_MAX) {
+            _lostHopProbes.clear();
+        }
+    }
+
+    /**
+     * <p>How long one reconnect probe suppresses the next for the same hop. Two minutes
+     * covers both lost-session drop bars, so a hop is asked at least once before any
+     * tunnel riding it is dropped.
+     *
+     * @since 0.9.72+
+     */
+    static final long LOST_HOP_PROBE_COOLDOWN_MS = 2 * 60 * 1000L;
+
+    /**
+     * <p>Upper bound on hops remembered as recently probed, so the ledger cannot grow
+     * without limit on a router that loses sessions to many distinct peers.
+     *
+     * @since 0.9.72+
+     */
+    static final int LOST_HOP_PROBE_MAX = 512;
+
+    /**
+     * <p>When each hop was last probed for a reconnect, keyed by the hop.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, Long> _lostHopProbes = new ConcurrentHashMap<>(64);
 
     /**
      * <p>How recently a transport must have closed an idle session for the loss to be

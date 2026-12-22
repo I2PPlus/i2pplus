@@ -61,6 +61,7 @@ public class TunnelPoolStatRegistrationTest {
         TunnelPool.STAT_LOCAL_HOP_TRANSPORT + "SSU2",
         TunnelPool.STAT_LOCAL_HOP_TRANSPORT + "unknown",
         TunnelPool.STAT_LOST_SESSION_DROPPED,
+        TunnelPool.STAT_LOST_SESSION_PROBED,
         TunnelPool.STAT_STARVATION_DECLINED,
         TunnelPool.ZOMBIE_STAT_HEALTHY,
         TunnelPool.ZOMBIE_STAT_USABLE,
