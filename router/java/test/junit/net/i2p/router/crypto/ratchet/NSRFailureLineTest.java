@@ -153,12 +153,35 @@ public class NSRFailureLineTest {
     }
 
     /**
+     * <p>A state that is gone and a state that would not copy are different findings,
+     * and the log has to tell them apart: the first means the ratchet chain cannot be
+     * continued and a fresh handshake is the only way forward, the second is a failure
+     * of our own while preparing the copy. The first used to reach the log as the
+     * Noise library's single word "destroyed", with no tag and no peer, on 126 rows in
+     * 46 minutes.
+     */
+    @Test
+    public void aGoneStateIsNotACloneFailure() {
+        String line = ECIESAEADEngine.nsrFailureLine(ECIESAEADEngine.NSR_STATE_DESTROYED, TAG,
+                                                     new SessionKeyAndNonce(null, REMOTE));
+        assertTrue(line, line.startsWith("NewSessionReply did not decrypt -> " +
+                                         ECIESAEADEngine.NSR_STATE_DESTROYED));
+        assertTrue(line, line.contains("* Tag: " + TAG.fingerprint()));
+        assertTrue(line, line.contains("* Peer key: " + REMOTE.fingerprint()));
+        assertFalse(line, line.contains("destroyed ->"));
+        assertFalse(line, line.equals(ECIESAEADEngine.nsrFailureLine("State clone failed", TAG,
+                                                                     new SessionKeyAndNonce(null, REMOTE))));
+    }
+
+    /**
      * <p>No emitted line runs past the log budget, with the longest reason and the
      * widest sizes the callers can hand over.
      */
     @Test
     public void everyEmittedLineFitsTheBudget() {
         String[] lines = {ECIESAEADEngine.nsrFailureLine("MAC check failed on part 1", TAG,
+                                                         new SessionKeyAndNonce(null, REMOTE)),
+                          ECIESAEADEngine.nsrFailureLine(ECIESAEADEngine.NSR_STATE_DESTROYED, TAG,
                                                          new SessionKeyAndNonce(null, REMOTE)),
                           ECIESAEADEngine.nsrTooSmallLine(TAG, new SessionKeyAndNonce(null, REMOTE),
                                                           Integer.MAX_VALUE, Integer.MAX_VALUE)};

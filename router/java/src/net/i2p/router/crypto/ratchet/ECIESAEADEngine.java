@@ -338,17 +338,17 @@ public final class ECIESAEADEngine {
             // can trigger it per packet - one malformed NewSession was 100 log
             // lines, stack and hex dump of the frame included.
             if (_log.shouldDebug())
-                _log.debug("ECIES decryption error -> " + DataHelper.messageOf(dfe), dfe);
+                _log.debug("ECIES decryption failed -> " + DataHelper.messageOf(dfe), dfe);
             else if (_log.shouldWarn())
-                _log.warn("ECIES decryption error -> " + DataHelper.messageOf(dfe));
+                _log.warn("ECIES decryption failed -> " + DataHelper.messageOf(dfe));
             return NO_CLOVES;
         } catch (Exception e) {
             // Plain line at WARN; the stack is debug-only, so an unexpected
             // fault repeating per message cannot fill the log with frames.
             if (_log.shouldDebug())
-                _log.debug("ECIES decryption error -> " + DataHelper.messageOf(e), e);
+                _log.debug("ECIES decryption failed -> " + DataHelper.messageOf(e), e);
             else if (_log.shouldWarn())
-                _log.warn("ECIES decryption error -> " + DataHelper.messageOf(e));
+                _log.warn("ECIES decryption failed -> " + DataHelper.messageOf(e));
             return NO_CLOVES;
         }
     }
@@ -409,15 +409,15 @@ public final class ECIESAEADEngine {
             return x_decryptFast(data, targetPrivateKey, keyManager);
         } catch (DataFormatException dfe) {
             if (_log.shouldWarn())
-                _log.warn("ECIES decryption error -> " +  dfe.getMessage());
+                _log.warn("ECIES decryption failed -> " + DataHelper.messageOf(dfe));
             return NO_CLOVES;
         } catch (Exception e) {
             // Plain line at WARN; the stack is debug-only, so an unexpected
             // fault repeating per message cannot fill the log with frames.
             if (_log.shouldDebug())
-                _log.debug("ECIES decryption error -> " + DataHelper.messageOf(e), e);
+                _log.debug("ECIES decryption failed -> " + DataHelper.messageOf(e), e);
             else if (_log.shouldWarn())
-                _log.warn("ECIES decryption error -> " + DataHelper.messageOf(e));
+                _log.warn("ECIES decryption failed -> " + DataHelper.messageOf(e));
             return NO_CLOVES;
         }
     }
@@ -528,6 +528,16 @@ public final class ECIESAEADEngine {
         PublicKey remote = key.getRemoteKey();
         return remote != null ? remote.fingerprint() : "unknown";
     }
+
+    /**
+     * <p>The reason a NewSessionReply is refused when the handshake state its tag
+     * names has already been torn down. Distinct from "State clone failed": that one
+     * is the copy failing, this one is the original being gone - the chain cannot be
+     * continued and a new handshake is the only way forward.
+     *
+     * @since 0.9.72+
+     */
+    static final String NSR_STATE_DESTROYED = "State already destroyed";
 
     /**
      * <p>The one line for a NewSessionReply that will not decrypt, so a failed
@@ -689,17 +699,17 @@ public final class ECIESAEADEngine {
             // stack only names call sites this method already knows, so it is
             // debug-only: one malformed New Session from a peer was 30 log lines.
             if (_log.shouldDebug())
-                _log.debug("ECIES decryption error -> " + DataHelper.messageOf(dfe), dfe);
+                _log.debug("ECIES decryption failed -> " + DataHelper.messageOf(dfe), dfe);
             else if (_log.shouldWarn())
-                _log.warn("ECIES decryption error -> " + DataHelper.messageOf(dfe));
+                _log.warn("ECIES decryption failed -> " + DataHelper.messageOf(dfe));
             return NO_CLOVES;
         } catch (Exception e) {
             // Plain line at WARN; the stack is debug-only, so an unexpected
             // fault repeating per message cannot fill the log with frames.
             if (_log.shouldDebug())
-                _log.debug("ECIES decryption error -> " + DataHelper.messageOf(e), e);
+                _log.debug("ECIES decryption failed -> " + DataHelper.messageOf(e), e);
             else if (_log.shouldWarn())
-                _log.warn("ECIES decryption error -> " + DataHelper.messageOf(e));
+                _log.warn("ECIES decryption failed -> " + DataHelper.messageOf(e));
             return NO_CLOVES;
         }
     }
@@ -1226,11 +1236,13 @@ public final class ECIESAEADEngine {
      * @param st the session tag object built from those 8 bytes, for the log lines
      * @param data 72 bytes minimum
      * @param key the key and nonce the tag was consumed with, for the log lines
-     * @param oldState will be cloned here, then destroyed on failure
+     * @param oldState will be cloned here, then destroyed on failure. If Noise has
+     *                 already destroyed it, the reply cannot continue the chain and
+     *                 this method reports it and returns null
      * @param keyManager the session key manager for this handshake
-     * @return the decrypted cloves, null if the state clone, the Elligator2 decode
-     *         or part 1 fails, or an empty set if the payload MAC fails or the
-     *         payload has no garlic block
+     * @return the decrypted cloves, null if the state clone, an already destroyed
+     *         state, the Elligator2 decode or part 1 fails, or an empty set if the
+     *         payload MAC fails or the payload has no garlic block
      * @throws DataFormatException if the decrypted payload blocks cannot be parsed
      */
     private CloveSet decryptNewSessionReply(byte[] tag, RatchetSessionTag st, byte[] data,
@@ -1244,6 +1256,24 @@ public final class ECIESAEADEngine {
                 String suffix = nsrWarnSuffix("State clone failed", key);
                 if (suffix != null) {
                     _log.warn(nsrFailureLine("State clone failed", st, key) + suffix, e);
+                }
+            }
+            return null;
+        } catch (IllegalStateException e) {
+            // Noise's clone() throws this on a state it has already torn down, and
+            // its whole message is the single word "destroyed". Left to the caller's
+            // generic catch, that word was the entire finding on 126 rows in 46
+            // minutes, with no tag, no peer and no per-peer suppression. The state
+            // is destroyed when an earlier attempt on it failed, or when another
+            // handshake to the same peer won the race and the loser's state was
+            // torn down - either way the ratchet chain cannot be continued and the
+            // reply is dropped. Plain line at WARN, the stack is debug-only.
+            if (_log.shouldDebug()) {
+                _log.debug(nsrFailureLine(NSR_STATE_DESTROYED, st, key), e);
+            } else if (_log.shouldWarn()) {
+                String suffix = nsrWarnSuffix(NSR_STATE_DESTROYED, key);
+                if (suffix != null) {
+                    _log.warn(nsrFailureLine(NSR_STATE_DESTROYED, st, key) + suffix);
                 }
             }
             return null;
