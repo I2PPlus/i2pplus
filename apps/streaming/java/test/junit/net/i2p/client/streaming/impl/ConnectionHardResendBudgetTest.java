@@ -14,6 +14,9 @@ import org.junit.Test;
  * not evidence of on-wire loss. Without the exemption, a tunnel handover that
  * outlives {@code maxResends} router-side soft failures aborts a healthy long
  * stream (the 30-storm kill observed on long-lived transfers).
+ * <p>{@link Connection#fastRetxClosesConnection(boolean, int, int, boolean, int)}
+ * applies the same exemption to the fast-retransmit path and adds the resume rule:
+ * a stream that has acknowledged data is not closed there, only re-sent.
  *
  * @since 0.9.71+
  */
@@ -75,5 +78,59 @@ public class ConnectionHardResendBudgetTest {
         for (int n = 0; n <= 3; n++) {
             assertEquals(n > 30, Connection.hardResendBudgetExceeded(n, 0, 30));
         }
+    }
+
+    // ---- fastRetxClosesConnection ----
+
+    /**
+     * <p>An established stream is not closed by the fast-retransmit path once its
+     * budget is used up. The retransmit pass deliberately keeps such a stream
+     * alive - an acknowledged byte means a hole in one path, not a dead
+     * destination - and the fast path closed it anyway: 7 hard closes in 60 minutes
+     * on a live router, each after 5-28 tunnel rotations had already been spent
+     * trying to recover it.
+     */
+    @Test
+    public void testEstablishedStreamResumesPastBudget() {
+        assertFalse(Connection.fastRetxClosesConnection(false, 31, 0, true, 30));
+        assertFalse(Connection.fastRetxClosesConnection(false, 500, 0, true, 30));
+    }
+
+    /** <p>A connect that has acknowledged nothing has nothing to resume, so it ends. */
+    @Test
+    public void testConnectPhaseStillGivesUp() {
+        assertTrue(Connection.fastRetxClosesConnection(false, 31, 0, false, 30));
+        assertFalse(Connection.fastRetxClosesConnection(false, 30, 0, false, 30));
+    }
+
+    /**
+     * <p>Resends the router asked for after a soft failure never reached the fabric,
+     * so they do not consume the budget here either - the same exemption the
+     * retransmit pass and the SYN give-up already apply.
+     */
+    @Test
+    public void testSoftResendsDoNotConsumeTheFastPathBudget() {
+        assertFalse(Connection.fastRetxClosesConnection(false, 100, 70, false, 30));
+        // 31 hard sends among 61, connect phase: the budget is what binds
+        assertTrue(Connection.fastRetxClosesConnection(false, 61, 30, false, 30));
+    }
+
+    /**
+     * <p>A CLOSE packet keeps the old behaviour: teardown must terminate, and the
+     * dedicated close-resend cap at the call site is what bounds it.
+     */
+    @Test
+    public void testClosePacketStillTearsDown() {
+        assertTrue(Connection.fastRetxClosesConnection(true, 31, 0, true, 30));
+        // but not before the budget is used up
+        assertFalse(Connection.fastRetxClosesConnection(true, 30, 0, true, 30));
+    }
+
+    /** <p>Under budget nothing closes, whatever else is true. */
+    @Test
+    public void testUnderBudgetNeverCloses() {
+        assertFalse(Connection.fastRetxClosesConnection(false, 0, 0, false, 30));
+        assertFalse(Connection.fastRetxClosesConnection(true, 1, 0, false, 30));
+        assertFalse(Connection.fastRetxClosesConnection(true, 2, 5, true, 30));
     }
 }

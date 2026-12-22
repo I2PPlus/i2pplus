@@ -4573,6 +4573,37 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: does the fast-retransmit path end the connection when a
+     * packet has used up its resend budget?
+     * <p>It applies the two exclusions the retransmit pass already applies and this
+     * path did not. A resend the router asked for after a soft failure never
+     * reached the tunnel fabric, so it is not evidence of a dead path
+     * ({@link #hardResendBudgetExceeded(int, int, int)}); and a connection that has
+     * acknowledged data has a hole in one path, not a dead destination, so it is
+     * resumed rather than closed. Without them a NACK-driven retransmit closed
+     * mid-body streams the retransmit pass was deliberately keeping alive: 7 hard
+     * closes in 60 minutes on a live router on 2026-12-22, each after 5-28
+     * outbound-tunnel rotations had already been spent trying to recover the
+     * stream. See {@link #budgetExhaustionClosesConnection(boolean, boolean)}.
+     * <p>A CLOSE packet keeps the old behaviour. Teardown is bounded by the
+     * dedicated close-resend cap at the call site, and exempting it here would turn
+     * a graceful close into another resend round.
+     *
+     * @param isClose true when the packet carries {@link Packet#FLAG_CLOSE}
+     * @param totalSends resends of this packet so far, soft resends included
+     * @param softResends of those, the resends triggered by a router soft failure
+     * @param hasForwardProgress true once the connection has acknowledged data
+     * @param maxResends the connect-phase resend budget
+     * @return true to cancel the packet and disconnect
+     * @since 0.9.72+
+     */
+    static boolean fastRetxClosesConnection(boolean isClose, int totalSends, int softResends,
+                                            boolean hasForwardProgress, int maxResends) {
+        if (!hardResendBudgetExceeded(totalSends, softResends, maxResends)) {return false;}
+        return isClose || !hasForwardProgress;
+    }
+
+    /**
      * <p>How long one packet may hold the head of an established stream's send
      * window, in ms, however many times it has been resent.
      * <p>Two minutes. The other bound is a send count - four times the
@@ -9079,9 +9110,23 @@ synchronized boolean checkRetransmitStall() {
             synchronized (_outboundPacketsLock) {
                 windowSize = outboundSizeLocked();
             }
-            if (numSends - 1 > _options.getMaxResends() && !_packet.isFlagSet(Packet.FLAG_SYNCHRONIZE)) {
+            // The same give-up decision the retransmit pass makes (see retransmit()),
+            // not the raw send count. This site had neither refinement that pass
+            // applies: it charged router-side soft-failure resends to the peer's
+            // silence, and it closed an established connection that had already
+            // acknowledged data. Measured on a live router on 2026-12-22, 7 streams
+            // were hard-closed here in 60 minutes, every one of them after 5-28
+            // outbound-tunnel rotations had already been spent trying to recover it,
+            // while the retransmit pass was logging "Established, resends continue
+            // past the connect-phase budget" for the same connection.
+            if (!_packet.isFlagSet(Packet.FLAG_SYNCHRONIZE) &&
+                fastRetxClosesConnection(_packet.isFlagSet(Packet.FLAG_CLOSE),
+                                         numSends - 1, _packet.getNumSoftResends(),
+                                         _highestAckedThrough.get() >= 0,
+                                         _options.getMaxResends())) {
                 if (_log.shouldDebug()) {
-                    _log.debug(shortLabel() + " -> Too many resends, disconnecting" + _packet.formatAsString(false));
+                    _log.debug(shortLabel() + " -> Retransmission budget exhausted, closing" +
+                               _packet.formatAsString(false));
                 }
                 _packet.cancelled();
                 if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
