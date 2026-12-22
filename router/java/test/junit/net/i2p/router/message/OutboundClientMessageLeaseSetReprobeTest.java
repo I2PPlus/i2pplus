@@ -12,9 +12,10 @@ import net.i2p.data.Hash;
 import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
 
 /**
- * <p>Tests the two gates that decide whether a client send re-probes a missing
- * LeaseSet: {@link OutboundClientMessageOneShotJob#leaseSetReprobeWanted}
- * and {@link OutboundClientMessageOneShotJob#storeRejectedOnAnyNetDb}.
+ * <p>Tests the gates that decide what a client send does about a missing LeaseSet:
+ * {@link OutboundClientMessageOneShotJob#leaseSetReprobeWanted},
+ * {@link OutboundClientMessageOneShotJob#storeRejectedOnAnyNetDb} and
+ * {@link OutboundClientMessageOneShotJob#holdForHostedLeaseSetMint}.
  *
  * <p>The first defect: the re-probe branch ran for every destination, including
  * ones this router hosts. A locally hosted LeaseSet is mirrored into the main
@@ -29,6 +30,11 @@ import net.i2p.router.networkdb.kademlia.KademliaNetworkDatabaseFacade;
  * facade refused the LeaseSet, while the send checked only its own client
  * sub-NetDb, so the gate never fired - 0 times against 102 store rejections in
  * the same window.
+ *
+ * <p>The third, fixed here: once the re-probe branch was narrowed, a locally hosted
+ * destination became the one case where a send was still dropped rather than held -
+ * its lookup fails instantly, and the send died with it. It now waits for the next
+ * publish, the same way a running search or a fail cooldown is waited out.
  *
  * <p>Pure, so no router is required.
  *
@@ -65,6 +71,83 @@ public class OutboundClientMessageLeaseSetReprobeTest {
     @Test
     public void testStaleLeaseSetGetsNoFreeSearch() {
         assertFalse(OutboundClientMessageOneShotJob.leaseSetReprobeWanted(false, false));
+    }
+
+    // ---- a locally hosted LeaseSet gap holds the send instead of dropping it ----
+
+    /**
+     * <p>The defect: a destination this router hosts was the one case where a send was
+     * still dropped over LeaseSet bookkeeping. Its lookup fails in the millisecond it
+     * is called, because a network search cannot fetch a copy of our own key, and the
+     * send died with it - 18 in one window, every one for a hosted destination. The
+     * mirror into the NetDb is written by {@code publish()}, so the wait has a real
+     * end to aim at.
+     */
+    @Test
+    public void testAHostedLeaseSetGapHoldsTheSend() {
+        assertTrue(OutboundClientMessageOneShotJob.holdForHostedLeaseSetMint(true, true));
+    }
+
+    /**
+     * <p>A destination that has been missing longer than the transient-gap grace is
+     * not a mint gap - the pool stopped publishing, or the tunnel set went away - and
+     * holding it would park the send with nothing to wait for.
+     */
+    @Test
+    public void testAHostedLeaseSetThatWasNeverValidIsNotHeld() {
+        assertFalse(OutboundClientMessageOneShotJob.holdForHostedLeaseSetMint(false, true));
+    }
+
+    /**
+     * <p>A remote destination takes the re-probe branch, not this one: over a LeaseSet
+     * that was recently valid the two rules are complementary on {@code isLocalDest},
+     * so no destination is held by both and none by neither. A LeaseSet that was not
+     * recently valid belongs to neither - it is not a gap, and a free search is not
+     * owed to it.
+     */
+    @Test
+    public void testTheTwoBranchesPartitionOnLocality() {
+        for (boolean valid : new boolean[] {true, false}) {
+            for (boolean local : new boolean[] {true, false}) {
+                boolean reprobe = OutboundClientMessageOneShotJob.leaseSetReprobeWanted(valid,
+                                                                                        local);
+                boolean hold = OutboundClientMessageOneShotJob.holdForHostedLeaseSetMint(valid,
+                                                                                         local);
+                if (valid) {
+                    assertTrue("valid=true local=" + local, reprobe ^ hold);
+                } else {
+                    assertFalse("valid=false local=" + local, reprobe || hold);
+                }
+            }
+        }
+    }
+
+    /**
+     * <p>The hold has to be taken in the pass that would otherwise start the failing
+     * lookup, and it must go through the same bounded hold the other transient
+     * reasons use - a helper no caller consults reads green in unit tests and changes
+     * nothing in the log.
+     *
+     * @throws Exception if the job source cannot be read back from disk
+     */
+    @Test
+    public void testTheLookupPassAsksTheMintGapRule() throws Exception {
+        String rel = "router/java/src/net/i2p/router/message/" +
+                     "OutboundClientMessageOneShotJob.java";
+        java.io.File src = new java.io.File(rel);
+        if (!src.isFile()) {
+            src = new java.io.File("src/net/i2p/router/message/" +
+                                   "OutboundClientMessageOneShotJob.java");
+        }
+        Assume.assumeTrue("source not available", src.isFile());
+        String body = new String(java.nio.file.Files.readAllBytes(src.toPath()), "UTF-8");
+        String call = "else if (holdForHostedLeaseSetMint(recentlyValid, isLocalDest)) {";
+        int gate = body.indexOf(call);
+        int hold = body.indexOf("Our own LeaseSet is not in the NetDb yet", gate);
+        int branchEnd = body.indexOf("\n            }", gate);
+        assertTrue("the mint-gap branch must consult the rule", gate >= 0);
+        assertTrue("the send must be held before the failing lookup runs",
+                   hold > gate && hold < branchEnd);
     }
 
     // ---- the store-rejection window is router-wide ----

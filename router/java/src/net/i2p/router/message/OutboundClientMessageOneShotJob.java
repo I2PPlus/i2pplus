@@ -284,6 +284,20 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private static final long LS_HOLD_SEND_MARGIN_MS = 1000;
 
     /**
+     * <p>How long a send waits for our own hosted destination's LeaseSet to be
+     * mirrored back into the NetDb, in ms, per pass.
+     * <p>The mirror is written by {@code publish()} when the pool mints its next
+     * LeaseSet, which is a seconds-scale event, and a network search cannot supply a
+     * copy of our own key - so waiting is the only action that can succeed, and it is
+     * cheaper than the SYN retransmit the caller would otherwise run for the same
+     * purpose. Bounded per pass so a pool that has stopped publishing at all still
+     * ends the send with the accurate reason rather than holding it forever.
+     *
+     * @since 0.9.72+
+     */
+    private static final long HOSTED_LS_MINT_GAP_HOLD_MS = 5 * 1000L;
+
+    /**
      * <p>Timeout for the lease set lookup, in ms, for a search capped at
      * {@code searchCapMs}.
      * <p>Tracks the deadline the search actually runs under instead of a fixed
@@ -973,7 +987,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 _log.debugThrottled(debugKey(_toString, "leaseset-reprobe"),
                                     "LeaseSet " + _toString + " missing but recently valid" +
                                     " -> Re-probing with the negative cache cleared");
-            } else if (recentlyValid) {
+            } else if (holdForHostedLeaseSetMint(recentlyValid, isLocalDest)) {
                 // A destination we host is resolved out of our own store: publish()
                 // mirrors the LeaseSet into the main NetDb, and a network search
                 // cannot fetch a copy of our own key. So there is nothing to clear
@@ -981,6 +995,14 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // the same millisecond it is called. Measured: 18 of these in one
                 // window, every one for a destination this router hosts, each one
                 // claiming a re-probe that never ran while the send died.
+                // The gap is short and its end is not a mystery - the mirror lands
+                // when the pool publishes - so the send waits for it like any other
+                // transient reason, instead of being the one case that still drops.
+                if (holdForLeaseSetRetry(now + HOSTED_LS_MINT_GAP_HOLD_MS, now,
+                                         HOSTED_LS_MINT_GAP_HOLD_MS,
+                                         "Our own LeaseSet is not in the NetDb yet")) {
+                    return;
+                }
                 if (_log.shouldInfo()) {
                     _log.infoThrottled(debugKey(_toString, "leaseset-local-mint-gap"),
                                        "LeaseSet for " + _toString +
@@ -2890,6 +2912,27 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      */
     static boolean leaseSetReprobeWanted(boolean recentlyValid, boolean isLocalDest) {
         return recentlyValid && !isLocalDest;
+    }
+
+    /**
+     * <p>Whether a send to a destination this router hosts waits for its own
+     * LeaseSet to be mirrored back into the NetDb.
+     * <p>The general rule is that a send is never dropped over LeaseSet bookkeeping -
+     * it waits for the reason to lapse and is re-run. A locally hosted destination
+     * was the one exception: its lookup fails in the millisecond it is called,
+     * because a network search cannot fetch a copy of our own key, and the send died
+     * with it. 18 in one window, every one for a destination this router hosts, and
+     * every one a browser request or a hosted site's own reply. The mirror is written
+     * by {@code publish()}, so the wait has a real end to aim at.
+     *
+     * @param recentlyValid true if the LeaseSet was valid until recently, so the miss
+     *                      is a mint gap rather than a destination that was never up
+     * @param isLocalDest true if this router hosts the destination
+     * @return true to hold the send for the next publish instead of failing it
+     * @since 0.9.72+
+     */
+    static boolean holdForHostedLeaseSetMint(boolean recentlyValid, boolean isLocalDest) {
+        return recentlyValid && isLocalDest;
     }
 
     /**
