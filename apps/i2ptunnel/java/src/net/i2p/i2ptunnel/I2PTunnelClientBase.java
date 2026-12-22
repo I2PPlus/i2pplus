@@ -1029,8 +1029,11 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         }
         if (legsFailed > 0 || legsRefused > 0) {
             if (_log.shouldInfo()) {
+                long remainingMs = deadlineMs == NO_DEADLINE ?
+                                   -1 : Math.max(0, deadlineMs - System.currentTimeMillis());
                 _log.info(walkFailureLine(legsFailed, legsRefused, timeoutFailures, tunnelCount,
-                                          lastEx != null ? lastEx.getMessage() : null, stopReason));
+                                          lastEx != null ? lastEx.getMessage() : null, stopReason,
+                                          remainingMs));
             }
         }
         throw (lastEx != null) ? lastEx :
@@ -1092,11 +1095,16 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @param reason the last leg's failure message, may be null
      * @param stopReason why the walk stopped, from {@link #walkStopReason};
      *                   null or empty leaves the segment off
+     * @param remainingMs what the request's connect deadline still held when the
+     *                    walk ended, or a negative value when the request ran with
+     *                    no deadline; the time-left and leg-floor segments are left
+     *                    off with it
      * @return the line to log, never null
      * @since 0.9.72+
      */
     static String walkFailureLine(int legsFailed, int legsRefused, int timeoutFailures,
-                                  int tunnelCount, String reason, String stopReason) {
+                                  int tunnelCount, String reason, String stopReason,
+                                  long remainingMs) {
         StringBuilder sb = new StringBuilder(128);
         if (legsFailed == 0 && legsRefused > 0) {
             // streaming has already logged the destination, the window and the
@@ -1110,9 +1118,18 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         }
         // The stop reason leads the segments: it is the finding, the tallies only
         // break the legs down.
-        List<String> segments = new ArrayList<String>(3);
+        List<String> segments = new ArrayList<String>(5);
         if (legsFailed > 0 && stopReason != null && !stopReason.isEmpty()) {
             segments.add("Stopped: " + stopReason);
+            // The two numbers that decided it. "No time left for another leg" was
+            // the whole story of 142 walks in a row on a live router without either
+            // figure being printed, so the branch had to be reconstructed by pairing
+            // 182 log lines to time one leg: the time the request still had, and the
+            // floor a leg must clear to be started at all.
+            if (remainingMs >= 0) {
+                segments.add("Left: " + DataHelper.formatDuration(remainingMs));
+                segments.add("Leg floor: " + DataHelper.formatDuration(MIN_CONNECT_LEG_MS));
+            }
         }
         if (timeoutFailures > 0) {segments.add("Timed out: " + timeoutFailures);}
         if (legsRefused > 0) {segments.add("Refused: " + legsRefused);}
