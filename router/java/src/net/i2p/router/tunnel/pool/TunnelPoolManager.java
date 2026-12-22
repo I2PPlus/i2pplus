@@ -226,7 +226,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         // spans pools with different jobs. The second counter is what the pass did
         // about it - tunnels scheduled for early expiry - so the rate of replacement
         // can be compared with the latency that caused it.
-        ctx.statManager().createRequiredRateStat("tunnel.slowTunnelAvgLatency", "Average tunnel latency the slow-tunnel pass measured (ms)", "Tunnels", RATES);
+        ctx.statManager().createRequiredRateStat("tunnel.slowTunnelAvgLatency", "Average latency of the tunnels the slow-tunnel pass may replace (ms)", "Tunnels", RATES);
         ctx.statManager().createRequiredRateStat("tunnel.slowTunnelsReplaced", "Tunnels the slow-tunnel pass scheduled for early expiry (count)", "Tunnels", RATES);
         // The batch-dispatch counters TestJob writes, registered alongside the
         // rest so addRateData() records them instead of reporting invalid names.
@@ -1563,13 +1563,39 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
+     * <p>May the slow-tunnel pass touch a pool at all?
+     * <p>Server (inbound client) pools are out: their latency does not affect our own
+     * sends, and expiring one early costs a LeaseSet republish and a connectivity gap
+     * on the hosted destination. Those tunnels are removed by {@link
+     * TunnelPool#pruneExcessTunnels()} and by natural expiry instead. An inbound
+     * <em>exploratory</em> pool is in - it carries our own lookups, so its latency is
+     * ours - and every outbound pool is in.
+     * <p>The predicate decides two things at once: which pools the threshold is
+     * measured over, and which pools the removal pass visits. It used to be written
+     * only at the second site, so the threshold was an average over a population that
+     * included tunnels the pass would never compare it against.
+     *
+     * @param inbound true for a pool whose tunnels carry traffic to us
+     * @param exploratory true for a pool built for our own lookups rather than for a
+     *                    hosted destination
+     * @return true when the pool's tunnels may be scheduled for early expiry
+     * @since 0.9.72+
+     */
+    static boolean poolIsReplaceable(boolean inbound, boolean exploratory) {
+        return !inbound || exploratory;
+    }
+
+    /**
      * <p>Find and remove tunnels exceeding the latency threshold.
      * Does not blame peers for the removal.
      * Removes all such tunnels per pool if pool has more tunnels than configured quantity,
      * but won't go below the configured quantity.
-     * Threshold is either the configured property (in ms), or {@link java.lang.Math#max}avg latency,
-     * DEFAULT_MIN_SLOW_THRESHOLD), whichever is larger.
-     * @return true if any tunnels were removed
+     * The threshold is the configured property (in ms) when it is set, or the larger of
+     * the average latency of the pools this pass may modify and {@link
+     * #DEFAULT_MIN_SLOW_THRESHOLD}.
+     *
+     * @return true if any tunnel was scheduled for early expiry - a candidate that was
+     *         already on its way out is not a removal
      * @since 0.9.69+
      */
     public boolean replaceSlowTunnels() {
@@ -1586,6 +1612,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         int minLatency = Integer.MAX_VALUE;
         for (TunnelPool pool : pools) {
             if (pool == null) continue;
+            // The threshold is a decision about the pools this pass may modify, so it
+            // is measured over those pools alone. Server pools were in the average as
+            // well, and their latency is not what the pass is comparing a candidate
+            // against - see poolIsReplaceable().
+            if (!poolIsReplaceable(pool.getSettings().isInbound(), pool.getSettings().isExploratory())) {
+                continue;
+            }
             try {
                 for (TunnelInfo info : pool.listTunnels()) {
                     // Use average latency when available (requires 3+ tests), fall back to last latency
@@ -1652,7 +1685,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             // Skip server (inbound client) pools — their latency doesn't affect our sends,
             // and removing them early causes LeaseSet churn and connectivity gaps.
             // Server tunnels are only removed by pruneExcessTunnels() and natural expiry.
-            if (pool.getSettings().isInbound() && !pool.getSettings().isExploratory()) {
+            if (!poolIsReplaceable(pool.getSettings().isInbound(), pool.getSettings().isExploratory())) {
                 continue;
             }
 
@@ -1721,13 +1754,20 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             long now = _context.clock().now();
             long pruneDelay = TunnelPool.getPruneEarlyExpiry(_context);
             int staggerIdx = 0;
+            // Candidates found but not acted on, counted apart because they are two
+            // different facts: gone means the tunnel is no longer in the pool, doomed
+            // means an earlier pass already scheduled it for early expiry.
+            int gone = 0;
+            int doomed = 0;
             for (TunnelInfo info : toRemove) {
                 // Re-verify tunnel is still valid (another thread may have removed it)
                 if (info.getTunnelFailed() || info.getExpiration() <= now) {
+                    gone++;
                     continue;
                 }
                 // Skip if already scheduled for early expiry
                 if (info.getExpiration() < now + pruneDelay) {
+                    doomed++;
                     continue;
                 }
                 // Use early expiry via ExpireJob for graceful removal
@@ -1765,11 +1805,26 @@ public class TunnelPoolManager implements TunnelManagerFacade {
 
             scheduled += staggerIdx;
 
-            if (!toRemove.isEmpty()) {
+            // The row reports what the pass did, not what it found. Measured over three
+            // log rotations: 38 rows claimed to have scheduled the early expiry of slow
+            // tunnels while the counter for what was actually scheduled recorded one
+            // event - 37 of those tunnels had been scheduled by an earlier pass and were
+            // simply re-found every 60 seconds. The return value is the same measurement,
+            // and it drives a LeaseSet refresh, so the overcount was republishing for a
+            // decision that had already been made.
+            if (!toRemove.isEmpty() && staggerIdx > 0) {
                 didRemove = true;
-                if (_log.shouldWarn())
+                if (_log.shouldWarn()) {
                     _log.warn("Replacing slow tunnels -> Scheduled the early expiry of slow tunnels"
-                              + " * Tunnels: " + toRemove.size() + " * Pool: " + pool);
+                              + "\n* Tunnels: " + staggerIdx + " * Already Expiring: " + (doomed + gone)
+                              + " * Pool: " + pool);
+                }
+            } else if (!toRemove.isEmpty() && _log.shouldDebug()) {
+                // Nothing to do: the candidates are already on their way out. One row,
+                // at the level of a pass that changed nothing.
+                _log.debug("Replacing slow tunnels -> Found slow tunnels already on their way out"
+                           + "\n* Scheduled Earlier: " + doomed + " * Gone: " + gone
+                           + " * Pool: " + pool);
             }
         }
         if (scheduled > 0) {
