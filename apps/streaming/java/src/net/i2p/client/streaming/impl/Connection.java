@@ -250,6 +250,13 @@ class Connection {
      */
     private int _stallRotations;
     /**
+     * <p>How many times the head-of-line clock ({@link #HOL_DEADLINE_MS}) has been
+     * answered by changing the path instead of closing the stream. Cleared when
+     * forward ACK progress resumes. See
+     * {@link #headOfLineEscalationRoom(int, int)}.
+     */
+    private int _holEscalations;
+    /**
      * <p>Firing count at which this stall episode last asked for a new outbound
      * tunnel, so the next ask is spaced by {@link #STALL_ROTATION_PASSES}
      * firings instead of landing on the pass that follows it.
@@ -4609,6 +4616,60 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: the head-of-line clock has run out on an established stream
+     * whose remote is still answering - is there a path trial left to spend, or is
+     * this the one that ends the stream?
+     * <p>The clock is anchored to the packet's creation and is the only bound here
+     * that does not restart when the path changes: the liveness backstop re-anchors
+     * itself when a stall is published ({@link #stuckLifetimeAnchor(long, long)}) and
+     * gives the replacement path its own budget, {@link #STALL_PATH_TRIALS} times,
+     * while this one keeps running from the original send. Measured on a live router
+     * on 2026-12-22: 13 established streams closed at this bound in 19 minutes, at a
+     * mean of 57 sends of a cap of 120 and a mean hold of 122s, with the peer last
+     * heard from 8s earlier and 59 packets still queued - the count bound was reached
+     * by none of them, so the clock alone ended a transfer that was carrying 729
+     * KB/s minutes earlier.
+     * <p>So the deadline is answered the way the count bound already is: change the
+     * path and keep the stream, once per trial the backstop allows. A stream whose
+     * remote has gone silent is not making progress in either direction and the
+     * deadline ends it, as does a stream that has already spent its trials - the
+     * replacement path gets a full deadline of its own, not the remainder.
+     *
+     * @param escalations path changes this stall episode has already answered the
+     *                    deadline with
+     * @param trials how many paths one episode is tried on,
+     *               {@link #STALL_PATH_TRIALS}; &lt;= 0 disables the escalation and
+     *               the deadline closes the stream as it used to
+     * @return true if the deadline should be answered with another path instead of
+     *         a close
+     * @since 0.9.72+
+     */
+    static boolean headOfLineEscalationRoom(int escalations, int trials) {
+        return trials > 0 && escalations < trials;
+    }
+
+    /**
+     * <p>The row for an established stream whose head-of-line deadline was answered
+     * with a path change rather than a close.
+     *
+     * @param label the stream's short label from {@link #shortLabel()}
+     * @param sends how many times the head-of-line packet has been sent
+     * @param heldMs how long it has held the head of line, in ms
+     * @param peerSilentMs how long since the remote last sent anything, in ms
+     * @param trials path trials this episode has spent, including this one
+     * @param maxTrials the allowance, {@link #STALL_PATH_TRIALS}
+     * @return the log line
+     * @since 0.9.72+
+     */
+    static String holEscalationLine(String label, int sends, long heldMs, long peerSilentMs,
+                                    int trials, int maxTrials) {
+        return label + " -> Head-of-line deadline reached, changing the path" +
+               "\n* Sends: " + sends + " * Held: " + DataHelper.formatDuration(heldMs) +
+               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
+               " * Paths tried: " + trials + " of " + maxTrials;
+    }
+
+    /**
      * <p>Pure decision: an established stream has spent its per-packet resend
      * budget on one packet - does that end the stream, or is it still alive in
      * the direction the remote is sending?
@@ -8016,6 +8077,7 @@ class Connection {
                 _stallRotationAtPass = 0;
                 _stallRotationAtMs = 0;
                 _stallExhaustedReported = false;
+                _holEscalations = 0;
                 if (_log.shouldInfo()) {
                     _log.info(shortLabel() + " -> Forward ACK progress resumed");
                 }
@@ -8236,13 +8298,15 @@ class Connection {
                 // backed-off RTO 120 sends is minutes, so HOL_DEADLINE_MS bounds
                 // the same situation by the clock. Either bound ends the hold; the
                 // count bound ends the stream only once the remote has gone silent
-                // as well - see establishedCapClosesConnection() below - while the
-                // clock bound ends it outright, because a stream whose head of line
-                // has been unacknowledged for the whole deadline is not recovering.
-                // The third bound is the remote's own silence past the recovery
-                // envelope the hold waits on: by then the stall rotation has been
-                // offered, so nothing is left to wait for but a packet that has not
-                // come, and the caller stays blocked on a byte that will not arrive.
+                // as well - see establishedCapClosesConnection() below - and since
+                // 0.9.72 the clock bound is answered the same way while the remote
+                // is still answering, by changing the path, because the clock is
+                // anchored to the packet and does not restart when the path does
+                // (see headOfLineEscalationRoom()). The third bound is the remote's
+                // own silence past the recovery envelope the hold waits on: by then
+                // the stall rotation has been offered, so nothing is left to wait
+                // for but a packet that has not come, and the caller stays blocked
+                // on a byte that will not arrive.
                 // Same error as the connect-phase give-up so the application sees
                 // one failure shape, and the destination is cooled down because
                 // this is the death the connect-time cooldown never recorded.
@@ -8267,10 +8331,26 @@ class Connection {
                         holdSilenceBoundMs(STALL_GRACE_MS, _options.getRTT(),
                                            _options.getPacingEmissionMs(), HOL_DEADLINE_MS);
                     final long peerSilentMs = Math.max(0, capNow - _lastReceivedOn);
-                    if (heldPastDeadline ||
-                        remoteSilentPastHoldBound(capNow, _lastReceivedOn, silenceBoundMs) ||
-                        establishedCapClosesConnection(capNow, _lastReceivedOn,
-                                                       silenceWindowMs())) {
+                    final boolean peerAudible =
+                        !remoteSilentPastHoldBound(capNow, _lastReceivedOn, silenceBoundMs) &&
+                        !establishedCapClosesConnection(capNow, _lastReceivedOn, silenceWindowMs());
+                    if (heldPastDeadline && peerAudible &&
+                        headOfLineEscalationRoom(_holEscalations, STALL_PATH_TRIALS)) {
+                        // The remote is still answering, so the hole is in one
+                        // direction on one path, not in the destination. Publish the
+                        // stall (which re-anchors the backstop so the replacement
+                        // path gets its own budget) and arm the fresh-path flag, so
+                        // the next send leaves on another outbound tunnel and, since
+                        // the router honours that flag, on another lease.
+                        _holEscalations++;
+                        markStalledForRotation();
+                        setNextSendFreshConnection();
+                        _context.statManager().addRateData("stream.con.holEscalated", 1);
+                        _log.infoThrottled("streaming-hol-escalate",
+                                           holEscalationLine(shortLabel(), nResends, heldMs,
+                                                             peerSilentMs, _holEscalations,
+                                                             STALL_PATH_TRIALS));
+                    } else if (!peerAudible || heldPastDeadline) {
                         _log.warnThrottled("streaming-established-cap",
                                            establishedCloseLine(shortLabel(), nResends, cap, heldMs,
                                                                 peerSilentMs));
@@ -8279,10 +8359,11 @@ class Connection {
                         recordPathFailure();
                         disconnect(false);
                         return;
+                    } else {
+                        _log.warnThrottled("streaming-established-hold",
+                                           establishedHoldLine(shortLabel(), nResends, cap,
+                                                               peerSilentMs, heldMs, silenceBoundMs));
                     }
-                    _log.warnThrottled("streaming-established-hold",
-                                       establishedHoldLine(shortLabel(), nResends, cap,
-                                                           peerSilentMs, heldMs, silenceBoundMs));
                 }
                 if (packet.getNumSends() >= 3 &&
                            packet.isFlagSet(Packet.FLAG_CLOSE) &&

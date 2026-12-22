@@ -2549,6 +2549,13 @@ class ConnectionManager {
           // still got through.
           sm.createRequiredRateStat("stream.con.stallHoldMarkSuppressed", "Stall marks a recent mark for the same destination made unnecessary (count)", "Stream", RATES);
           sm.createRequiredRateStat("stream.con.stallHoldSpent", "Streams closed after a held stall spent its replacement path (count)", "Stream", RATES);
+          // The head-of-line clock is anchored to the packet and does not restart
+          // when the path changes, so it used to close streams the count bound was
+          // holding: 13 in 19 minutes at a mean 57 sends of a 120 cap, with the peer
+          // heard 8s earlier. This counts the deadline being answered with a path
+          // change instead; the close it prevents is still counted by
+          // stream.con.stallHoldSpent when the replacement path also fails.
+          sm.createRequiredRateStat("stream.con.holEscalated", "Streams kept past the head-of-line deadline by changing path (count)", "Stream", RATES);
           // A congestion window that stays at the loss-cut floor for minutes. Neither
           // verdict above can see it: bytes keep being acknowledged, just slowly, and
           // a stream that small is never below the goodput floor. This is the case
