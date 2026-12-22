@@ -5371,6 +5371,11 @@ public class TunnelPool {
         List<TunnelInfo> goodTunnels = selection.good;
         int wantedLeases = wanted - (selection.zeroHop != null ? 1 : 0);
         if (goodTunnels.size() > wantedLeases) {
+            // More GOOD tunnels than the set can advertise. Keep advertising the
+            // leases a peer may already be routing to, and let a fresh build take
+            // a place only when the tunnel behind an advertised lease is gone -
+            // see preferAdvertisedTunnels().
+            preferAdvertisedTunnels(goodTunnels, _cachedLeaseSet);
             goodTunnels = new ArrayList<>(goodTunnels.subList(0, wantedLeases));
         } else if (goodTunnels.size() < wantedLeases) {
             goodTunnels = topUpLeaseTunnels(goodTunnels, tunnels, expireAfter, wantedLeases,
@@ -5475,6 +5480,82 @@ public class TunnelPool {
         }
 
         return finalizeLeaseSet(leases, wanted, now, selection.rejected, tunnels.size());
+    }
+
+    /**
+     * <p>Move the tunnels whose leases the last published LeaseSet already
+     * advertises to the front of a quality-ordered candidate list, keeping the
+     * quality order inside each group.
+     * <p>{@link #QUALITY_COMPARATOR} puts the freshest tunnel first, so whenever a
+     * pool holds more GOOD tunnels than its LeaseSet target, every successful build
+     * evicts the oldest advertised lease and the mint advertises a set with one more
+     * new lease in it than it needed to. A peer holding the previous copy is then
+     * routing its replies to a tunnel this pool has stopped advertising, and a
+     * handshake in flight loses its reply path. Measured on a live router over 15
+     * minutes: 851 client-tunnel build timeouts pushed replacement builds into pools
+     * already above target (7 tunnels against a target of 4), the advertised lease
+     * set of one pool turned over seven times, 684 outbound messages carried a
+     * LeaseSet its destination had never acknowledged, and 14 connects to one
+     * destination failed with no SYN acknowledged.
+     * <p>Upstream pays no such cost for the same ordering: its lease comparator also
+     * keeps the latest-dated leases, but it retires a tunnel only at natural expiry,
+     * so a lease is dropped exactly when the tunnel behind it dies. Continuity is
+     * what makes ordering by freshness safe rather than self-inflicted churn.
+     * <p>This does not freeze the set. The eligibility floor already drops a tunnel
+     * inside {@link #LEASE_MIN_REMAINING_MS} of its expiry, so an advertised lease
+     * still ages out on schedule and the earliest lease still advances - which is
+     * what the republish schedule and the floodfill's "is this newer" test read.
+     * Quality still decides among the tunnels that are not already advertised, and a
+     * published tunnel that fails a gate anywhere else is still replaced.
+     * <p>Package-visible and static so the rule can be pinned without a pool.
+     *
+     * @param ordered the quality-ordered GOOD candidates, reordered in place
+     * @param advertised the LeaseSet this pool last built, or null when it has never
+     *                   published one - no continuity preference then
+     * @since 0.9.72+
+     */
+    static void preferAdvertisedTunnels(List<TunnelInfo> ordered, LeaseSet advertised) {
+        if (ordered.size() < 2 || advertised == null) {return;}
+        Set<TunnelId> live = advertisedTunnelIds(advertised);
+        if (live.isEmpty()) {return;}
+        // A stable sort keeps the relative order of elements the comparator calls
+        // equal, so the quality order survives inside each of the two groups.
+        Collections.sort(ordered, (a, b) -> Integer.compare(continuityRank(a, live),
+                                                            continuityRank(b, live)));
+    }
+
+    /**
+     * <p>The hop-0 receive tunnel ids the advertised LeaseSet routes replies to - the
+     * identity a candidate tunnel must match to count as already advertised. Same
+     * pair of fields {@link #buildLeaseFromTunnel(TunnelInfo)} writes a lease from.
+     *
+     * @param advertised the LeaseSet to read, non-null
+     * @return the ids of its leases, never null and empty when no lease carries one
+     * @since 0.9.72+
+     */
+    private static Set<TunnelId> advertisedTunnelIds(LeaseSet advertised) {
+        int count = advertised.getLeaseCount();
+        Set<TunnelId> ids = new HashSet<>(count * 2 + 1);
+        for (int i = 0; i < count; i++) {
+            Lease lease = advertised.getLease(i);
+            if (lease != null && lease.getTunnelId() != null) {ids.add(lease.getTunnelId());}
+        }
+        return ids;
+    }
+
+    /**
+     * <p>Continuity rank of a candidate for {@link #preferAdvertisedTunnels}: 0 when
+     * the last published LeaseSet carries a lease for it, 1 when it does not.
+     *
+     * @param tunnel the candidate to rank
+     * @param advertised the hop-0 receive ids of the last published set
+     * @return 0 to keep this tunnel advertised, 1 to rank it behind the ones already
+     *         advertised
+     * @since 0.9.72+
+     */
+    private static int continuityRank(TunnelInfo tunnel, Set<TunnelId> advertised) {
+        TunnelId id = tunnel.getReceiveTunnelId(0);
+        return id != null && advertised.contains(id) ? 0 : 1;
     }
 
     /**
