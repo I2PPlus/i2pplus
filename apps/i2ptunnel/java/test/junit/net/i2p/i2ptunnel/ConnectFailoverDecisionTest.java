@@ -287,16 +287,16 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkLineSeparatesRefusalsFromLegsThatRan() {
         String allRefused = I2PTunnelClientBase.walkFailureLine(
-                DEST, 0, 4, 0, 4, REFUSED, "Destination in connect cooldown", -1);
+                DEST, 0, 4, 0, 4, REFUSED, "Destination in connect cooldown", -1, -1);
         assertEquals("Connect to [" + DEST + "] refused before any SYN was sent -> "
                      + "Destination in connect cooldown\n* Refused: 4", allRefused);
         String oneRan = I2PTunnelClientBase.walkFailureLine(DEST, 1, 0, 1, 4, SYN_TIMEOUT,
-                                                            "Outbound pool down", -1);
+                                                            "Outbound pool down", -1, -1);
         assertEquals("Connect to [" + DEST + "] failed after 1/4 tunnel legs -> " +
                      SYN_TIMEOUT + "\n* Stopped: Outbound pool down * Timed out: 1", oneRan);
         // a long reason puts the segments on their own line rather than overrunning it
-        String mixed = I2PTunnelClientBase.walkFailureLine(DEST, 4, 3, 4, 7, SYN_TIMEOUT,
-                                                           "All configured legs tried", -1);
+        String mixed = I2PTunnelClientBase.walkFailureLine(
+                DEST, 4, 3, 4, 7, SYN_TIMEOUT, "All configured legs tried", -1, -1);
         assertEquals("Connect to [" + DEST + "] failed after 4/7 tunnel legs -> " +
                      SYN_TIMEOUT +
                      "\n* Stopped: All configured legs tried" +
@@ -319,7 +319,8 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkLinePrintsTheBudgetThatStoppedIt() {
         String row = I2PTunnelClientBase.walkFailureLine(
-                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", 11_400);
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg",
+                11_400, 36_000);
         assertTrue(row, row.contains("Left: 11s"));
         assertTrue(row, row.contains("Leg floor: 16s"));
         // the pair belongs with the stop reason it explains, not after the tallies
@@ -330,12 +331,12 @@ public class ConnectFailoverDecisionTest {
         }
         // no deadline on the request: the pair is left off, not invented as zero
         String noDeadline = I2PTunnelClientBase.walkFailureLine(
-                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", -1);
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", -1, -1);
         assertFalse(noDeadline, noDeadline.contains("Left:"));
         assertFalse(noDeadline, noDeadline.contains("Leg floor"));
         // a walk that ran out of legs rather than time still reports what was left
         String ranOut = I2PTunnelClientBase.walkFailureLine(
-                DEST, 4, 0, 4, 4, SYN_TIMEOUT, "All configured legs tried", 40_000);
+                DEST, 4, 0, 4, 4, SYN_TIMEOUT, "All configured legs tried", 40_000, 40_000);
         assertTrue(ranOut, ranOut.contains("Left: 40s"));
     }
 
@@ -372,18 +373,19 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkLineCarriesTheStopReasonBesideTheTallies() {
         String oneLine = I2PTunnelClientBase.walkFailureLine(
-                DEST, 1, 0, 0, 4, "Connection refused", "Outbound pool down", -1);
+                DEST, 1, 0, 0, 4, "Connection refused", "Outbound pool down", -1, -1);
         assertEquals("Connect to [" + DEST + "] failed after 1/4 tunnel legs -> " +
                      "Connection refused\n* Stopped: Outbound pool down", oneLine);
         // no reason given: the segment is left off rather than invented
         assertEquals("Connect to [" + DEST + "] failed after 1/4 tunnel legs -> " +
                      "Connection refused",
                      I2PTunnelClientBase.walkFailureLine(
-                             DEST, 1, 0, 0, 4, "Connection refused", null, 30_000));
+                             DEST, 1, 0, 0, 4, "Connection refused", null, 30_000, 30_000));
         // the all-refused form already names the cooldown in its subject, and the
         // budget pair explains a stop the walk never reached
         String refused = I2PTunnelClientBase.walkFailureLine(
-                DEST, 0, 2, 0, 4, REFUSED, "Destination in connect cooldown", 30_000);
+                DEST, 0, 2, 0, 4, REFUSED, "Destination in connect cooldown",
+                30_000, 30_000);
         assertFalse(refused, refused.contains("Stopped:"));
         assertFalse(refused, refused.contains("Left:"));
     }
@@ -400,22 +402,58 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkRowNamesTheDestinationItWalkedTo() {
         String row = I2PTunnelClientBase.walkFailureLine(
-                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", 4_000);
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg",
+                4_000, 36_000);
         assertTrue(row, row.startsWith("Connect to [" + DEST + "] failed after 1/8"));
         // a refusal names it too - the refusal row is the only one that says how
         // many legs were skipped
         String refused = I2PTunnelClientBase.walkFailureLine(
-                DEST, 0, 3, 0, 8, REFUSED, "Destination in connect cooldown", 4_000);
+                DEST, 0, 3, 0, 8, REFUSED, "Destination in connect cooldown", 4_000, 36_000);
         assertTrue(refused, refused.startsWith("Connect to [" + DEST + "] refused"));
         // no hash to print: the row is written without the destination rather than
         // with a placeholder a reader would chase
         String bare = I2PTunnelClientBase.walkFailureLine(
-                null, 1, 0, 1, 8, SYN_TIMEOUT, null, 4_000);
+                null, 1, 0, 1, 8, SYN_TIMEOUT, null, 4_000, 36_000);
         assertTrue(bare, bare.startsWith("Connect failed after 1/8"));
         assertFalse(bare, bare.contains("[]"));
         // the destination is in the subject, not a segment, so the row stays inside
         // the house limit with the longest reason the fabric produces
         for (String entry : new String[] {row, refused, bare}) {
+            for (String emitted : entry.split("\n")) {
+                assertTrue("over 100 (" + emitted.length() + "): " + emitted,
+                           emitted.length() <= 100);
+            }
+        }
+    }
+
+    /**
+     * <p>The row names the window the walk was given, not only what was left of it.
+     * <p>On a live router on 2026-12-22, 41 of 45 one-leg walks printed "Left: 10s"
+     * and nothing said what the walk had been given to spend. That row reads the
+     * same whether the attempt cap was the bound or the request's own deadline had
+     * already clamped the walk below the cap, and those two need opposite fixes: the
+     * first is the cap being too small, the second is the request running out of
+     * time. Printing the window separates them - a 26s window with 10s left is a
+     * clamped request, a 36s window with 10s left is legs costing more than the
+     * window allowed.
+     */
+    @Test
+    public void testWalkLinePrintsTheWindowItWasGiven() {
+        String clamped = I2PTunnelClientBase.walkFailureLine(
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg",
+                10_000, 26_500);
+        assertTrue(clamped, clamped.contains("Window: 26s"));
+        // the window leads the time left it is the budget for
+        assertTrue(clamped, clamped.indexOf("Window:") < clamped.indexOf("Left:"));
+        // no deadline: nothing to print, and no invented window either
+        String open = I2PTunnelClientBase.walkFailureLine(
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", -1, -1);
+        assertFalse(open, open.contains("Window:"));
+        // a walk that ran out of legs rather than time still shows its window
+        String ranOut = I2PTunnelClientBase.walkFailureLine(
+                DEST, 8, 0, 8, 8, SYN_TIMEOUT, "All configured legs tried", 40_000, 36_000);
+        assertTrue(ranOut, ranOut.contains("Window: 36s"));
+        for (String entry : new String[] {clamped, ranOut}) {
             for (String emitted : entry.split("\n")) {
                 assertTrue("over 100 (" + emitted.length() + "): " + emitted,
                            emitted.length() <= 100);

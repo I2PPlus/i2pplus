@@ -931,6 +931,11 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // Why the walk ended where it did. The leg tallies say how far it got;
         // only this says whether the remaining legs were skipped or never existed.
         String stopReason = null;
+        // When the walk began, so the row can report the window it actually ran
+        // under: the caller's deadline may be tighter than the attempt cap, and a
+        // "no time left" stop cannot be read without knowing which of the two bound
+        // cut the walk short.
+        final long walkStartMs = System.currentTimeMillis();
         try {
             for (int i = 0; i < tunnelCount; i++) {
                 long now = System.currentTimeMillis();
@@ -1029,12 +1034,15 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         }
         if (legsFailed > 0 || legsRefused > 0) {
             if (_log.shouldInfo()) {
+                long nowMs = System.currentTimeMillis();
                 long remainingMs = deadlineMs == NO_DEADLINE ?
-                                   -1 : Math.max(0, deadlineMs - System.currentTimeMillis());
+                                   -1 : Math.max(0, deadlineMs - nowMs);
+                long windowMs = deadlineMs == NO_DEADLINE ?
+                                -1 : Math.max(0, deadlineMs - walkStartMs);
                 _log.info(walkFailureLine(destinationTag(dest), legsFailed, legsRefused,
                                           timeoutFailures, tunnelCount,
                                           lastEx != null ? lastEx.getMessage() : null, stopReason,
-                                          remainingMs));
+                                          remainingMs, windowMs));
             }
         }
         throw (lastEx != null) ? lastEx :
@@ -1133,12 +1141,16 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      *                    walk ended, or a negative value when the request ran with
      *                    no deadline; the time-left and leg-floor segments are left
      *                    off with it
+     * @param windowMs the walk window it was given - the caller's deadline less the
+     *                 moment the walk began, or a negative value with no deadline;
+     *                 printed beside the time left so the two bounds can be told
+     *                 apart
      * @return the line to log, never null
      * @since 0.9.72+
      */
     static String walkFailureLine(String destHash, int legsFailed, int legsRefused,
                                   int timeoutFailures, int tunnelCount, String reason,
-                                  String stopReason, long remainingMs) {
+                                  String stopReason, long remainingMs, long windowMs) {
         StringBuilder sb = new StringBuilder(128);
         String target = destHash != null ? "Connect to [" + destHash + "] " : "Connect ";
         if (legsFailed == 0 && legsRefused > 0) {
@@ -1162,7 +1174,15 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             // figure being printed, so the branch had to be reconstructed by pairing
             // 182 log lines to time one leg: the time the request still had, and the
             // floor a leg must clear to be started at all.
+            // The window leads them. On a live router on 2026-12-22, 41 of 45 one-leg
+            // walks reported "Left: 10s" and nothing said what the walk had been given
+            // to spend, so the same row read the same way whether the attempt cap was
+            // the bound or the request's own deadline had already clamped the walk
+            // below that cap - and those two need opposite fixes.
             if (remainingMs >= 0) {
+                if (windowMs >= 0) {
+                    segments.add("Window: " + DataHelper.formatDuration(windowMs));
+                }
                 segments.add("Left: " + DataHelper.formatDuration(remainingMs));
                 segments.add("Leg floor: " + DataHelper.formatDuration(MIN_CONNECT_LEG_MS));
             }
