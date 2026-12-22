@@ -9127,7 +9127,7 @@ synchronized boolean checkRetransmitStall() {
                         _log.infoThrottled("fast-resend-" + shortLabel(),
                                            shortLabel() + " -> Fast resend queued" +
                                            " * Next in: " + DataHelper.formatDuration(timeout) +
-                                           " * Active resends: " + _activeResends.get() +
+                                           "\n* Active resends: " + _activeResends.get() +
                                            _packet.formatAsString(false));
                     }
                     _unackedPacketsReceived.set(0);
