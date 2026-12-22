@@ -2965,7 +2965,15 @@ public class TunnelPool {
     int dropLostSessionTunnels() {
         long now = _context.clock().now();
         List<TunnelInfo> toDrop = null;
-        long oldest = 0;
+        // One age per drop bar, not one age for the batch: an advertised tunnel is
+        // dropped at ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS and a spare at
+        // LOST_SESSION_DROP_HYSTERESIS_MS, and a single "Gone for" printed the oldest
+        // of both. Measured over 113 rows on a live router that read as
+        // "min 45s p50 120s max 142s" and could not be interpreted at all - it was
+        // neither the advertised bar nor the spare bar, it was whichever tunnel in
+        // that batch happened to have lost its session first.
+        long advertisedOldest = 0;
+        long spareOldest = 0;
         int advertisedDropped = 0;
         // Read once, outside the loop: the tally decides both the drop bar and
         // the reason printed with it, and both halves have to agree.
@@ -2994,8 +3002,14 @@ public class TunnelPool {
                     !undeliverable) {continue;}
                 if (toDrop == null) {toDrop = new ArrayList<>(2);}
                 toDrop.add(t);
-                if (isAdvertised) {advertisedDropped++;}
-                if (oldest == 0 || missingSince < oldest) {oldest = missingSince;}
+                if (isAdvertised) {
+                    advertisedDropped++;
+                    if (advertisedOldest == 0 || missingSince < advertisedOldest) {
+                        advertisedOldest = missingSince;
+                    }
+                } else if (spareOldest == 0 || missingSince < spareOldest) {
+                    spareOldest = missingSince;
+                }
             }
         } finally {_tunnelsLock.unlock();}
         if (toDrop == null) {return 0;}
@@ -3005,14 +3019,67 @@ public class TunnelPool {
             dropped++;
         }
         if (dropped > 0 && _log.shouldInfo()) {
-            _log.info(toString() + " -> Dropping tunnels with no session to local hop" +
-                      " * Tunnels: " + dropped + " * Gone for: " +
-                      DataHelper.formatDuration(now - oldest) +
-                      (advertisedDropped > 0 ? "\n* Named by a published lease: " + advertisedDropped : "") +
-                      (undeliverable ? "\n* Live leases: 0 of " + advertised : ""));
+            _log.info(toString() + " -> " +
+                      lostSessionDropLine(dropped, advertisedDropped,
+                                          advertisedOldest > 0 ? now - advertisedOldest : -1,
+                                          spareOldest > 0 ? now - spareOldest : -1,
+                                          undeliverable, advertised));
         }
         _context.statManager().addRateData(STAT_LOST_SESSION_DROPPED, dropped);
         return dropped;
+    }
+
+    /**
+     * <p>The row reporting tunnels dropped for a lost session to their local hop.
+     * <p>Each drop bar gets its own count and its own age. One shared "Gone for"
+     * printed the oldest tunnel in the batch, which mixed the two bars: over 113 rows
+     * on a live router it read as "min 45s p50 120s max 142s", a range that is neither
+     * {@link #ADVERTISED_LOST_SESSION_DROP_HYSTERESIS_MS} nor
+     * {@link #LOST_SESSION_DROP_HYSTERESIS_MS}, so the row could not be used to tell
+     * whether a pool was holding advertised leases too long or spares.
+     * <p>Segments wrap onto a {@code \n* } line when the first would run past the
+     * house limit.
+     *
+     * @param dropped total tunnels removed this pass, at least one
+     * @param advertisedDropped how many of them the published LeaseSet named
+     * @param advertisedGoneMs how long the oldest advertised tunnel in the batch
+     *                         had been without a session, or -1 when none was dropped
+     * @param spareGoneMs the same for the spare tunnels the LeaseSet does not name
+     * @param undeliverable true when the published LeaseSet had no live lease left
+     * @param advertisedLeases the leases the published LeaseSet named
+     * @return the message that follows the pool's own name, never null
+     * @since 0.9.72+
+     */
+    static String lostSessionDropLine(int dropped, int advertisedDropped, long advertisedGoneMs,
+                                      long spareGoneMs, boolean undeliverable,
+                                      int advertisedLeases) {
+        StringBuilder sb = new StringBuilder(128);
+        sb.append("Dropping tunnels with no session to local hop")
+          .append(" * Tunnels: ").append(dropped);
+        List<String> segments = new ArrayList<String>(5);
+        int spareDropped = dropped - advertisedDropped;
+        if (advertisedDropped > 0) {segments.add("Advertised tunnels: " + advertisedDropped);}
+        if (spareDropped > 0) {segments.add("Spare tunnels: " + spareDropped);}
+        if (advertisedGoneMs >= 0) {
+            segments.add("Advertised gone for: " + DataHelper.formatDuration(advertisedGoneMs));
+        }
+        if (spareGoneMs >= 0) {
+            segments.add("Spare gone for: " + DataHelper.formatDuration(spareGoneMs));
+        }
+        if (undeliverable) {segments.add("Live leases: 0 of " + advertisedLeases);}
+        // Length of the line being built, not of the whole entry, so a wrapped entry
+        // packs its remaining segments onto the continuation line.
+        int lineLen = sb.length();
+        for (String seg : segments) {
+            if (lineLen + 3 + seg.length() <= 100) {
+                sb.append(" * ").append(seg);
+                lineLen += 3 + seg.length();
+            } else {
+                sb.append("\n* ").append(seg);
+                lineLen = 3 + seg.length();
+            }
+        }
+        return sb.toString();
     }
 
     /**
