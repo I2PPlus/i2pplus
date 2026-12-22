@@ -208,9 +208,9 @@ class TCBShare {
                        + "\n* Cached deviation: " + oldDev + "ms"
                        + " * Connection deviation: " + opts.getRTTDev() + "ms"
                        + " * New deviation: " + rttDev + "ms"
-                       + "\n* Cached window: " + oldw + "B"
-                       + " * Connection window: " + opts.getWindowSize() + "B"
-                       + " * New window: " + wdw + "B");
+                       + "\n* Cached window: " + oldw + " messages"
+                       + " * Connection window: " + opts.getWindowSize() + " messages"
+                       + "\n* New window: " + wdw + " messages");
         }
     }
 

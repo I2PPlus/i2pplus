@@ -6783,8 +6783,10 @@ class Connection {
                     // restore path did not, leaving it describing the old window.
                     updatePacingRate();
                     if (_log.shouldInfo()) {
-                        _log.info(shortLabel() + " -> Restored the window on unchoke to " + restored + "B" +
-                                  "\n* Pre-Choke: " + saved + "B * Ceiling: " + ceiling + "B * SSThresh: " + _ssthresh + "B");
+                        _log.info(shortLabel() + " -> Restored the window on unchoke to "
+                                  + restored + " messages" +
+                                  "\n* Pre-Choke: " + saved + " messages * Ceiling: " + ceiling
+                                  + " messages * SSThresh: " + _ssthresh + " messages");
                     }
                 }
                 windowAdjusted();
