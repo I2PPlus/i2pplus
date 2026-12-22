@@ -4275,6 +4275,33 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>The row reporting a build that expired with no reply.
+     * <p>It names the peer the build request was sent to. That peer is what the
+     * penalty below charges, and what a selection fix would have to exclude, but the
+     * row never carried it: a live router wrote 1,709 of these rows in 22 minutes
+     * across every client pool, and not one of them said who failed to answer, so the
+     * timeout storm could not be attributed to a gateway at all - only to the pool
+     * whose build it was. The hash is the house 6-character bracketed router-info
+     * form, so the console linkifier resolves it.
+     *
+     * @param timeoutMs the reply deadline the build was held to, in ms
+     * @param dest the build's own short description, from its config
+     * @param asked the peer the build request was sent to, null when the request
+     *              never reached one, in which case the segment is left off
+     * @return the row to log, never null
+     * @since 0.9.72+
+     */
+    static String buildTimeoutLine(long timeoutMs, String dest, Hash asked) {
+        StringBuilder sb = new StringBuilder(128);
+        sb.append("Timeout (").append(timeoutMs / 1000)
+          .append("s) waiting for tunnel build reply -> ").append(dest);
+        if (asked != null) {
+            sb.append("\n* Request sent to: [").append(asked.toBase64().substring(0, 6)).append(']');
+        }
+        return sb.toString();
+    }
+
+    /**
      * <p>Handle one build that expired with no reply: penalise the peers, tell the
      * pool, and count where the build died.
      * <p>This sweep is the only path that ever sees a build nobody answered -
@@ -4297,7 +4324,8 @@ public class BuildExecutor implements Runnable {
         if (_log.shouldInfo()) {
             Long used = expiredTimeouts != null ? expiredTimeouts.get(cfg.getReplyMessageId()) : null;
             long secs = used != null ? used / 1000 : deadlineFor(cfg.isInbound()) / 1000;
-            _log.info("Timeout (" + secs + "s) waiting for tunnel build reply -> " + cfg.toShortString());
+            _log.info(buildTimeoutLine(secs * 1000, cfg.toShortString(),
+                                       BuildRequestor.getBuildRequestPeer(cfg)));
         }
 
         penalizeTimeout(cfg);
