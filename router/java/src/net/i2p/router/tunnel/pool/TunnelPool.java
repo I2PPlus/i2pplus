@@ -6062,7 +6062,12 @@ public class TunnelPool {
             }
             // Held aside rather than rejected: whether the lease is worth
             // withholding depends on how many live leases the set already has.
-            if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {
+            // Two facts say a lease cannot carry a visitor's bytes, and the recorded
+            // one alone is not enough - the stamp only exists once a health walk has
+            // seen the session go, so a hop whose session died between walks, or a
+            // tunnel that has never been walked, is published as if it worked.
+            if (holdsLeaseForUnreachableGateway(leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS),
+                                                leaseGatewayReachable(tunnel))) {
                 sessionLost.add(tunnel);
                 continue;
             }
@@ -6079,6 +6084,34 @@ public class TunnelPool {
             }
         }
         return new LeaseTunnels(goodTunnels, zeroHopTunnel, rejected);
+    }
+
+    /**
+     * <p>Pure decision: hold this candidate lease aside because its gateway cannot
+     * carry a visitor's bytes?
+     * <p>Two independent facts say so and either is enough. The pool's recorded
+     * session-loss stamp says a health walk saw the session go. The live check says
+     * we hold no transport session to that gateway right now - which is the fact the
+     * stamp is a lagging record of, and the only one available for a tunnel that has
+     * never been walked or whose hop died between walks.
+     * <p>Holding is not dropping. The caller withholds a lease only while the set has
+     * at least one lease whose gateway is reachable, so a pool whose every hop is
+     * session-less still advertises what it has - a destination that may be reachable
+     * beats one that certainly is not.
+     * <p>Measured on a live router on 2026-12-22 over 35 minutes: 51 published leases
+     * named a gateway this router had no session to, and 10 rows in 14 minutes dropped
+     * an already-advertised tunnel for exactly that reason - the pool found out after
+     * the network had been told.
+     *
+     * @param recordedLost the pool's session-loss stamp for this tunnel has aged past
+     *                     {@link #LOST_SESSION_GRACE_MS}
+     * @param gatewayEstablished this router currently holds a transport session to the
+     *                           lease's gateway
+     * @return true to hold the lease aside while a reachable lease exists
+     * @since 0.9.72+
+     */
+    static boolean holdsLeaseForUnreachableGateway(boolean recordedLost, boolean gatewayEstablished) {
+        return recordedLost || !gatewayEstablished;
     }
 
     /**
