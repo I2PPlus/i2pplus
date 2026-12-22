@@ -1347,8 +1347,16 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * once our LeaseSet was republished - was bundled a fresh copy with every
      * outbound message: 4,443 of those sends in one live router's log, each
      * labelled "cache expired" on the branch where the cache entry was present.
-     * An acknowledged copy is usable while its earliest lease is still in the
-     * future, the same test the cache cleaner uses to drop it.
+     * <p>The copy is usable while <em>any</em> lease in it is still in the future, so
+     * this reads {@link LeaseSet#getLatestLeaseDate()}. Testing the earliest lease
+     * instead - as this method did - declared a destination unable to reply the moment
+     * one lease of four lapsed, while it still held three it could route a reply
+     * through, and the dispatcher keeps a retired tunnel usable for ten minutes past
+     * its lease on top of that. Measured on a live router: 48.9 re-bundled LeaseSets a
+     * minute, 159 {@code Reply LeaseSet newer than the copy acknowledged} rows in 15
+     * minutes, against a destination whose advertised set turns over every couple of
+     * minutes - the resend was keeping pace with our own churn rather than with a peer
+     * that had lost the copy.
      *
      * @param acked the LeaseSet this destination acknowledged, or null when it
      *              has acknowledged nothing, in which case the copy already on
@@ -1359,7 +1367,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * @since 0.9.72+
      */
     static boolean ackedCopyCarriesReply(LeaseSet acked, long now) {
-        return acked == null || acked.getEarliestLeaseDate() > now;
+        return acked == null || acked.getLatestLeaseDate() > now;
     }
 
     /**

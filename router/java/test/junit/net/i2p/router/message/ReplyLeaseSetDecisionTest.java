@@ -227,9 +227,8 @@ public class ReplyLeaseSetDecisionTest {
     }
 
     /**
-     * <p>An acknowledged copy whose earliest lease still ends in the future can
-     * carry a reply, so a newer copy of ours does not have to go out on this
-     * message. This is the same test the cache cleaner uses to drop the entry.
+     * <p>An acknowledged copy with a lease that still ends in the future can carry a
+     * reply, so a newer copy of ours does not have to go out on this message.
      *
      * @since 0.9.72+
      */
@@ -254,6 +253,60 @@ public class ReplyLeaseSetDecisionTest {
                         dated(now - 1), now));
         assertFalse(OutboundClientMessageOneShotJob.ackedCopyCarriesReply(
                         dated(now), now));
+    }
+
+    /**
+     * <p>A peer holding four leases picks between them, so the copy is unusable only
+     * when the last one lapses. Reading the earliest lease instead - which this method
+     * did - re-bundled a full LeaseSet on every message to every pair as soon as one
+     * lease of four aged out: 48.9 re-bundled LeaseSets a minute on a live router, 159
+     * rows in 15 minutes, tracking our own publication churn rather than a peer that
+     * had actually lost the copy.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testOneLapsedLeaseOfFourStillCarriesTheReply() {
+        long now = 1_700_000_000_000L;
+        LeaseSet acked = datedLeases(now - 30 * 1000L, now + 60 * 1000L,
+                                     now + 120 * 1000L, now + 180 * 1000L);
+        assertTrue("three live leases are still a reply path",
+                   OutboundClientMessageOneShotJob.ackedCopyCarriesReply(acked, now));
+    }
+
+    /**
+     * <p>The other side of the same rule: when every lease in the acknowledged copy has
+     * lapsed, the peer has no reply path whatever the copy looks like, and the next
+     * message carries a new one.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testEveryLeaseLapsedSendsAtOnce() {
+        long now = 1_700_000_000_000L;
+        LeaseSet acked = datedLeases(now - 180 * 1000L, now - 120 * 1000L,
+                                     now - 60 * 1000L, now - 1);
+        assertFalse(OutboundClientMessageOneShotJob.ackedCopyCarriesReply(acked, now));
+    }
+
+    /**
+     * <p>A LeaseSet carrying one lease per expiry, so a test can talk about a set whose
+     * shortest and longest leases differ. Distinct tunnel ids keep the leases apart.
+     *
+     * @param expiries the end date of each lease, in ms since the epoch
+     * @return a LeaseSet with one lease per expiry, never null
+     * @since 0.9.72+
+     */
+    private static LeaseSet datedLeases(long... expiries) {
+        LeaseSet ls = new LeaseSet();
+        for (int i = 0; i < expiries.length; i++) {
+            Lease lease = new Lease();
+            lease.setGateway(GATEWAY);
+            lease.setTunnelId(new TunnelId(100L + i));
+            lease.setEndDate(expiries[i]);
+            ls.addLease(lease);
+        }
+        return ls;
     }
 
     /**
