@@ -528,6 +528,9 @@ public abstract class BuildRequestor {
         // MsgID, and the one row that says where the request went cannot be
         // matched to it.
         cfg.setLastRequestMsgId(msg.getUniqueId());
+        // Carried by the paired outbound tunnel, not by a session, so an expiry here
+        // says nothing about a session to the IBGW.
+        cfg.setRequestPath(PooledTunnelCreatorConfig.REQUEST_PATH_TUNNEL);
         if (log.shouldInfo()) {
             log.info("Sending build request -> Awaiting the reply" +
                      "\n* Request MsgID: " + msg.getUniqueId() +
@@ -618,6 +621,7 @@ public abstract class BuildRequestor {
                 }
                 // Recorded before dispatch so an expiry can be joined back to this send.
                 cfg.setLastRequestMsgId(msg.getUniqueId());
+                cfg.setRequestPath(PooledTunnelCreatorConfig.REQUEST_PATH_TUNNEL);
                 if (log.shouldInfo()) {
                     log.info("Sending build request via an exploratory tunnel to [" +
                              nextHop.toShortBase64() + "] -> Reply via " + replyHops(pairedTunnel) +
@@ -642,6 +646,8 @@ public abstract class BuildRequestor {
         }
 
         cfg.setLastRequestMsgId(msg.getUniqueId());
+        cfg.setRequestPath(connected ? PooledTunnelCreatorConfig.REQUEST_PATH_SESSION
+                                     : PooledTunnelCreatorConfig.REQUEST_PATH_HANDSHAKE);
         if (!connected) {
             ctx.statManager().addRateData("tunnel.buildDispatchNoSession", 1);
         }

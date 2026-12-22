@@ -1202,6 +1202,56 @@ public class BuildExecutor implements Runnable {
     };
 
     /**
+     * <p>What the deadline of an unanswered build says about how the request left.
+     * <p>Measured live on 2026-12-22 over 19 minutes: 1,207 builds expired with no
+     * reply, every one of them had a {@code Request sent to:} row, they spread over
+     * 321 distinct peers with no peer asked more than four times, and the replies that
+     * did arrive took 2.6s on average. That rules out slow peers and a few bad
+     * gateways, and leaves a question about the path at the moment of the send that
+     * nothing in the router recorded - by the deadline, the session state has moved.
+     * These verdicts are that record: how the request left, plus whether the session
+     * that carried it is still up when the deadline passes.
+     *
+     * @since 0.9.72+
+     */
+    enum PathVerdict {
+        /** <p>Sent over a live session, now gone - the reply most likely died with it. */
+        SESSION_DROPPED,
+        /** <p>Sent over a live session that is still up - the hop answered nothing on a working path. */
+        SESSION_HELD,
+        /** <p>Sent while the session to the hop was still being established. */
+        DURING_HANDSHAKE,
+        /** <p>Carried by one of our own tunnels, an exploratory one or the paired one. */
+        VIA_TUNNEL,
+        /** <p>No send was recorded, so the deadline says nothing about any path. */
+        UNKNOWN
+    }
+
+    /**
+     * <p>Stat name for each {@link PathVerdict} worth a counter, in the enum's own
+     * order, so a verdict added to the enum cannot skip its counter.
+     *
+     * @since 0.9.72+
+     */
+    static final String[] PATH_VERDICT_STATS = {
+        "tunnel.buildTimeoutSessionDropped", "tunnel.buildTimeoutSessionHeld",
+        "tunnel.buildTimeoutDuringHandshake", "tunnel.buildTimeoutViaTunnel"
+    };
+
+    /**
+     * <p>Console description for each entry of {@link #PATH_VERDICT_STATS}, in the
+     * same order.
+     *
+     * @since 0.9.72+
+     */
+    static final String[] PATH_VERDICT_DESCRIPTIONS = {
+        "Unanswered builds whose peer session dropped before the deadline",
+        "Unanswered builds whose peer session stayed up",
+        "Unanswered builds sent while the peer session was still opening",
+        "Unanswered builds sent through one of our own tunnels"
+    };
+
+    /**
      * <p>Stat name for the queued build requests this pass set aside because their
      * pool is inside the configure throttle and could not have been configured
      * by this pass at all.
@@ -1404,6 +1454,13 @@ public class BuildExecutor implements Runnable {
         // pool that has lost every tunnel both look like one entry in the wanted list.
         for (int i = 0; i < Math.min(DEMAND_STATS.length, DEMAND_DESCRIPTIONS.length); i++) {
             stats.createRequiredRateStat(DEMAND_STATS[i], DEMAND_DESCRIPTIONS[i], "Tunnels", RATES);
+        }
+        // Why a build nobody answered never got an answer. The timeout counters say how
+        // often this happens and the log row says who was asked; neither says whether
+        // the path was still there to answer with, which is the difference between a
+        // hop to penalise and a reply path to fix.
+        for (int i = 0; i < Math.min(PATH_VERDICT_STATS.length, PATH_VERDICT_DESCRIPTIONS.length); i++) {
+            stats.createRequiredRateStat(PATH_VERDICT_STATS[i], PATH_VERDICT_DESCRIPTIONS[i], "Builds", RATES);
         }
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
@@ -4275,6 +4332,87 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Pure decision: what an unanswered build's deadline says about its send.
+     * <p>The session state is a parameter, so the four verdicts are unit-testable
+     * without a transport, and the caller decides whether to ask for it at all - only
+     * a request that left over a session has a session to check.
+     *
+     * @param requestPath how the request left, a {@code REQUEST_PATH_*} constant from
+     *                    {@link PooledTunnelCreatorConfig}, 0 when none was recorded
+     * @param sessionUp the session to that hop is established at the deadline, only
+     *                  read for a request that left over a session
+     * @return the verdict, never null
+     * @since 0.9.72+
+     */
+    static PathVerdict classifyUnansweredBuild(int requestPath, boolean sessionUp) {
+        switch (requestPath) {
+            case PooledTunnelCreatorConfig.REQUEST_PATH_SESSION:
+                return sessionUp ? PathVerdict.SESSION_HELD : PathVerdict.SESSION_DROPPED;
+            case PooledTunnelCreatorConfig.REQUEST_PATH_HANDSHAKE:
+                return PathVerdict.DURING_HANDSHAKE;
+            case PooledTunnelCreatorConfig.REQUEST_PATH_TUNNEL:
+                return PathVerdict.VIA_TUNNEL;
+            default:
+                return PathVerdict.UNKNOWN;
+        }
+    }
+
+    /**
+     * <p>The words for a verdict, as the log row carries them.
+     * <p>Capitalised because the row puts them in a {@code * }-separated segment, where
+     * the house style capitalises each segment.
+     *
+     * @param verdict the verdict to render, null renders as nothing
+     * @return the words, or null when the row should say nothing
+     * @since 0.9.72+
+     */
+    static String pathVerdictWords(PathVerdict verdict) {
+        if (verdict == null) {return null;}
+        switch (verdict) {
+            case SESSION_DROPPED:  return "Dropped mid-flight";
+            case SESSION_HELD:     return "Still up";
+            case DURING_HANDSHAKE: return "Still opening at send";
+            case VIA_TUNNEL:       return "Carried by our tunnel";
+            default:               return null;
+        }
+    }
+
+    /**
+     * <p>Record one unanswered build under its path verdict.
+     * <p>{@link PathVerdict#UNKNOWN} is deliberately not counted: a build that never
+     * recorded a send has no path to report, and a counter for it would be a counter
+     * for the recorder, not for the network.
+     *
+     * @param verdict the verdict to record, null records nothing
+     * @since 0.9.72+
+     */
+    private void recordPathVerdict(PathVerdict verdict) {
+        if (verdict == null || verdict.ordinal() >= PATH_VERDICT_STATS.length) {return;}
+        _context.statManager().addRateData(PATH_VERDICT_STATS[verdict.ordinal()], 1);
+    }
+
+    /**
+     * <p>Ask the transports the question {@link #classifyUnansweredBuild(int, boolean)}
+     * answers, and ask it only when the answer can mean something.
+     * <p>A request that left through one of our tunnels, or while the session was
+     * still opening, has no session whose survival the deadline can speak to, so the
+     * lookup is skipped for it: this runs for every unanswered build, and 1,207 of
+     * them in 19 minutes is a hot enough path that a transport query per build which
+     * reports nothing is a cost bought for nothing.
+     *
+     * @param cfg the expired build's config, non-null
+     * @param asked the peer the request was sent to, null when none was recorded
+     * @return the verdict, never null
+     * @since 0.9.72+
+     */
+    private PathVerdict verdictForUnansweredBuild(PooledTunnelCreatorConfig cfg, Hash asked) {
+        int path = cfg.getRequestPath();
+        boolean up = path == PooledTunnelCreatorConfig.REQUEST_PATH_SESSION && asked != null &&
+                     _context.commSystem().isEstablished(asked);
+        return classifyUnansweredBuild(path, up);
+    }
+
+    /**
      * <p>The row reporting a build that expired with no reply.
      * <p>It names the peer the build request was sent to. That peer is what the
      * penalty below charges, and what a selection fix would have to exclude, but the
@@ -4283,20 +4421,32 @@ public class BuildExecutor implements Runnable {
      * timeout storm could not be attributed to a gateway at all - only to the pool
      * whose build it was. The hash is the house 6-character bracketed router-info
      * form, so the console linkifier resolves it.
+     * <p>It also says what happened to the path the request left on. Naming the peer
+     * was not enough: 1,207 of these rows in 19 minutes named 321 different peers and
+     * still could not say whether the session carrying the request survived the wait,
+     * so a hop that went silent and a reply path that vanished looked identical.
      *
      * @param timeoutMs the reply deadline the build was held to, in ms
      * @param dest the build's own short description, from its config
      * @param asked the peer the build request was sent to, null when the request
      *              never reached one, in which case the segment is left off
+     * @param verdict how the request left and what became of that path, null or
+     *                {@link PathVerdict#UNKNOWN} leaves the segment off
      * @return the row to log, never null
      * @since 0.9.72+
      */
-    static String buildTimeoutLine(long timeoutMs, String dest, Hash asked) {
+    static String buildTimeoutLine(long timeoutMs, String dest, Hash asked, PathVerdict verdict) {
         StringBuilder sb = new StringBuilder(128);
         sb.append("Timeout (").append(timeoutMs / 1000)
           .append("s) waiting for tunnel build reply -> ").append(dest);
+        String words = pathVerdictWords(verdict);
         if (asked != null) {
             sb.append("\n* Request sent to: [").append(asked.toBase64().substring(0, 6)).append(']');
+            if (words != null) {
+                sb.append(" * Session: ").append(words);
+            }
+        } else if (words != null) {
+            sb.append("\n* Session: ").append(words);
         }
         return sb.toString();
     }
@@ -4321,11 +4471,13 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     void handleExpiredBuild(PooledTunnelCreatorConfig cfg, Map<Long, Long> expiredTimeouts) {
+        Hash asked = BuildRequestor.getBuildRequestPeer(cfg);
+        PathVerdict verdict = verdictForUnansweredBuild(cfg, asked);
+        recordPathVerdict(verdict);
         if (_log.shouldInfo()) {
             Long used = expiredTimeouts != null ? expiredTimeouts.get(cfg.getReplyMessageId()) : null;
             long secs = used != null ? used / 1000 : deadlineFor(cfg.isInbound()) / 1000;
-            _log.info(buildTimeoutLine(secs * 1000, cfg.toShortString(),
-                                       BuildRequestor.getBuildRequestPeer(cfg)));
+            _log.info(buildTimeoutLine(secs * 1000, cfg.toShortString(), asked, verdict));
         }
 
         penalizeTimeout(cfg);

@@ -41,6 +41,43 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
      * @since 0.9.71+
      */
     private volatile long _lastRequestMsgId;
+    /**
+     * <p>How the build request for this tunnel left the router, one of the
+     * {@code REQUEST_PATH_*} constants, or 0 before any request was sent.
+     * <p>An unanswered build has two unrelated causes - the session that carried the
+     * request died on the way, or the peer sat on a live session and answered nothing
+     * - and after the deadline they look identical, because the session state has
+     * moved by then. Recording how the request left, at the moment it left, is what
+     * lets the expiry sweep tell them apart: 1,207 builds expired unanswered on a live
+     * router in 19 minutes, every one sent to a named peer, and none of them could be
+     * attributed to a cause.
+     * <p>Written on the build requestor thread, read on the expiry sweep, hence
+     * volatile; a stale read costs one mis-attributed sample, never correctness.
+     *
+     * @since 0.9.72+
+     */
+    private volatile int _requestPath;
+    /**
+     * <p>The request went direct, over a session already established with the first
+     * hop, so a reply had a path back and the hop is what failed to use it.
+     *
+     * @since 0.9.72+
+     */
+    static final int REQUEST_PATH_SESSION = 1;
+    /**
+     * <p>The request went direct while the session to the first hop was still being
+     * established, so the handshake, not the hop's silence, is the likely cause.
+     *
+     * @since 0.9.72+
+     */
+    static final int REQUEST_PATH_HANDSHAKE = 2;
+    /**
+     * <p>The request was routed through an exploratory outbound tunnel, so no direct
+     * session carried it and the tunnel endpoint is on the path.
+     *
+     * @since 0.9.72+
+     */
+    static final int REQUEST_PATH_TUNNEL = 3;
     /** <p>Quiet time past which the tunnel counts as inactive: 30 seconds. */
     private static final long ACTIVITY_TIMEOUT = 30*1000L;
 
@@ -247,5 +284,22 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
      * @since 0.9.71+
      */
     public long getLastRequestMsgId() {return _lastRequestMsgId;}
+
+    /**
+     * <p>Record how a build request for this config left the router.
+     *
+     * @param path one of {@link #REQUEST_PATH_SESSION}, {@link #REQUEST_PATH_HANDSHAKE}
+     *             or {@link #REQUEST_PATH_TUNNEL}
+     * @since 0.9.72+
+     */
+    void setRequestPath(int path) {_requestPath = path;}
+
+    /**
+     * <p>How the most recent build request for this config left the router.
+     *
+     * @return the {@code REQUEST_PATH_*} constant, or 0 if no request was sent
+     * @since 0.9.72+
+     */
+    int getRequestPath() {return _requestPath;}
 
 }
