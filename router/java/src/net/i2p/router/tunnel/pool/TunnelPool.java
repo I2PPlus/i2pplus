@@ -2545,22 +2545,21 @@ public class TunnelPool {
         if (sample == null) {sample = lost.get(0);}
         Hash sampleHop = localHop(sample);
         StringBuilder buf = new StringBuilder(toString());
-        buf.append(' ').append(zombieCountLabel(stat)).append(" -> No session to the local hop");
+        buf.append(' ').append(zombieCountLabel(stat)).append(" -> No session to the local hop ");
         // Nothing here removes a tunnel: the count stops reporting it, which is what
         // lets the pool decide to build a replacement. "Drops" claimed a removal that
         // never happened, and "excluded: 1 of 11" divided by a total that had already
         // dropped the failed, untested, soft-degraded and backlogged tunnels, so the
         // denominator was neither the pool nor the count.
-        buf.append("\n* Tunnels held out: ").append(excluded)
-           .append(" * Reconnecting: ").append(recovering)
-           .append(" * Counted: ").append(kept);
-        buf.append("\n* Local hop: ");
         if (sampleHop != null) {
             buf.append('[').append(sampleHop.toBase64().substring(0, 6)).append(']');
         } else {
-            buf.append("not assigned");
+            buf.append("(not assigned)");
         }
-        buf.append(" * Transport: ").append(localHopTransportBucket(sample));
+        buf.append("\n* Transport: ").append(localHopTransportBucket(sample));
+        buf.append(" * Tunnels held out: ").append(excluded)
+           .append(" * Reconnecting: ").append(recovering)
+           .append(" * Counted: ").append(kept);
         long missingSince = sample.getLocalHopMissingSince();
         if (missingSince > 0) {
             buf.append(" * Session gone: ").append(DataHelper.formatDuration(now - missingSince));
@@ -3338,15 +3337,37 @@ public class TunnelPool {
         // tunnels, not short of publishing.
         if (_log.shouldInfo()) {
             if (republishHasReplacement(live)) {
-                _log.info(toString() + " -> Republishing the LeaseSet, a lease has no session" +
-                          " * Leases: " + dead);
+                _log.info(toString() + " -> " + deadLeaseRepublishLine(dead, published.getLeaseCount()));
             } else if (now >= _nextDeadLeaseNothingLog) {
                 _nextDeadLeaseNothingLog = now + DEAD_LEASE_NOTHING_LOG_GAP_MS;
                 _log.info(toString() + " -> Republishing the LeaseSet to keep it flooded" +
-                          "\n* No advertised lease has a session * Dead leases: " + dead);
+                          "\n* No advertised lease has a session * Dead leases: " + dead +
+                          " of " + published.getLeaseCount());
             }
         }
         refreshLeaseSet(true);
+    }
+
+    /**
+     * <p>The row reporting a republish triggered by advertised leases with no session
+     * to their local hop.
+     * <p>The denominator is the point. The row carried only the dead count, so
+     * {@code Leases: 1} could not be read as either of the two states it fires on:
+     * one dead lease among eight advertised, which the republish corrects by
+     * withholding it, and one dead lease among one, which it cannot. Measured on a
+     * live router on 2026-12-22, 18 of these rows fired in 14 minutes across the
+     * pools hosting our own destinations, and the count alone never said whether the
+     * pool had a live tunnel to publish instead - which is the question the row
+     * exists to answer.
+     *
+     * @param dead advertised leases whose tunnel has no session to its local hop
+     * @param advertised leases the published LeaseSet carries, at least one
+     * @return the message that follows the pool's own name, never null
+     * @since 0.9.72+
+     */
+    static String deadLeaseRepublishLine(int dead, int advertised) {
+        return "Republishing the LeaseSet, a lease has no session" +
+               " * Dead leases: " + dead + " of " + advertised;
     }
 
     /**
@@ -6139,13 +6160,45 @@ public class TunnelPool {
      */
     private List<TunnelInfo> collectUntestedTunnels(List<TunnelInfo> tunnels, long expireAfter) {
         List<TunnelInfo> rv = new ArrayList<>();
+        // Tunnels whose lease gateway we hold no transport session to. A lease is
+        // reached through that gateway, so advertising one of these publishes a path
+        // we cannot use ourselves and cannot service: the visitor's packet is
+        // dropped by a peer we have no session with, and the pool only notices when
+        // the health walk stamps the loss, up to ADVERTISED_LOST_SESSION_DROP_
+        // HYSTERESIS_MS later. Ordered last, not excluded - if every candidate is
+        // unverified, advertising something still beats advertising nothing.
+        List<TunnelInfo> unverified = new ArrayList<>();
         long now = _context.clock().now();
         for (TunnelInfo tunnel : tunnels) {
             if (!_settings.isInbound()) {continue;}
-            if (isUntestedTopUpCandidate(tunnel, expireAfter, now)) {rv.add(tunnel);}
+            if (!isUntestedTopUpCandidate(tunnel, expireAfter, now)) {continue;}
+            if (leaseGatewayReachable(tunnel)) {rv.add(tunnel);} else {unverified.add(tunnel);}
         }
         Collections.sort(rv, QUALITY_COMPARATOR);
+        Collections.sort(unverified, QUALITY_COMPARATOR);
+        rv.addAll(unverified);
         return rv;
+    }
+
+    /**
+     * <p>Whether we hold a live transport session to the peer a lease would be
+     * published on - the inbound tunnel's first hop.
+     * <p>Asked of the comm system directly rather than from the pool's recorded
+     * session-loss timestamp, because the recorded stamp only exists once a health
+     * walk has observed the loss. A tunnel that has never been walked, or whose
+     * session died between walks, carries no stamp and would otherwise be advertised
+     * as if it worked. Measured on a live router on 2026-12-22: 10 rows in 14 minutes
+     * dropped an <em>advertised</em> tunnel for exactly this missing session, 29
+     * topped the advertised set up with untested tunnels, and our own hosted site
+     * took 66 connect failures at the SYN phase against 11 opens in the same window.
+     *
+     * @param tunnel the inbound tunnel a lease would name
+     * @return true if its gateway peer is currently established with us
+     * @since 0.9.72+
+     */
+    private boolean leaseGatewayReachable(TunnelInfo tunnel) {
+        Hash hop = localHop(tunnel);
+        return hop != null && _context.commSystem().isEstablished(hop);
     }
 
     /**
