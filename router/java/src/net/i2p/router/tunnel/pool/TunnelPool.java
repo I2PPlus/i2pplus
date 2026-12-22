@@ -70,6 +70,30 @@ public class TunnelPool {
             };
 
     /**
+     * <p>Prune order for spare tunnels: the slowest goes first, so what a pool keeps is
+     * what its own streams would rather ride. Round trip is the divisor on throughput,
+     * and the excess being pruned here is capacity the pool does not need, so the
+     * choice among it is free - the old order, soonest expiry first, threw away a 600ms
+     * spare while keeping a 3s one because of when each happened to be built.
+     * <p>A tunnel with no latency measurement is kept ahead of a measured-slow one: it
+     * is a fresh build whose path has not been tested yet, and discarding it spends a
+     * build to learn nothing. Ties, and the unmeasured, fall back to the old order -
+     * soonest expiry first.
+     *
+     * @since 0.9.72+
+     */
+    static final Comparator<TunnelInfo> SLOWEST_FIRST_COMPARATOR =
+            (a, b) -> {
+                int la = getTunnelAvgLatency(a);
+                int lb = getTunnelAvgLatency(b);
+                boolean ua = la < 0;
+                boolean ub = lb < 0;
+                if (ua != ub) {return ua ? 1 : -1;}
+                if (!ua && la != lb) {return Integer.compare(lb, la);}
+                return Long.compare(a.getExpiration(), b.getExpiration());
+            };
+
+    /**
      * <p>Latency ascending, tunnels with no measurements sort last.
      *
      * @param a the tunnel to order first
@@ -4399,7 +4423,7 @@ public class TunnelPool {
                 goodTunnels.add(info);
             }
         }
-        goodTunnels.sort(EXPIRATION_COMPARATOR);
+        goodTunnels.sort(SLOWEST_FIRST_COMPARATOR);
         for (TunnelInfo info : goodTunnels) {
             if (toPrune <= 0) break;
             // A tunnel moving data, or advertised to the network, stays put
