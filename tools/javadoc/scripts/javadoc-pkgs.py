@@ -21,9 +21,9 @@ not reported as a documentation gap. `--tests` switches to the sourcepath of
 Kinds reported:
 
   missing       no package.html and no package-info.java in any source root
-  duplicate     the same package has a package doc in two source roots: javadoc
-                warns "Multiple sources of package comments found" and picks one,
-                so the other is dead text that reads as if it were live
+  duplicate     the same package has a package doc twice in ONE javadoc run:
+                javadoc warns "Multiple sources of package comments found" and
+                picks one, so the other is dead text that reads as if it were live
   empty         a package.html with no prose worth reading
   no-title      a package.html without the <title> the house format carries
   both          a package.html and a package-info.java: javadoc reads the
@@ -33,6 +33,12 @@ Kinds reported:
 A package that spans source roots - net.i2p.servlet.filters is split between the
 Jetty layer and the router console - is ONE package to javadoc, so it needs
 exactly one package doc between its directories, not one each.
+
+The two published surfaces are separate: `ant javadoc` reads the API sourcepath
+and `ant javadoc-test` reads the unit-test one, and neither sees the other's
+roots. A package documented in both - every test package that mirrors a main
+package - is documented twice on purpose, once per surface, and is not a
+duplicate. Only two comments inside the same run are.
 
 Exit 0 when there are no findings, 1 when there are, 2 on a usage error.
 """
@@ -187,6 +193,28 @@ def pkg_of(path):
     return ''
 
 
+def run_of(path, roots, base):
+    """
+    Which published surface reads a directory.
+
+    The API docs and the unit-test docs are two javadoc runs over two disjoint
+    sourcepaths, so a package comment is only ever compared with the comments in
+    its own run. A directory outside both - one named on the command line that
+    the build never documents - has no run and is compared with nothing.
+
+    @param path the directory to classify
+    @param roots (root, run) pairs, the run being 'main' or 'test'
+    @param base the directory the roots are relative to
+    @return the run name, or 'named' when no root contains the directory
+    """
+    key = os.path.normpath(os.path.abspath(path))
+    for root, run in roots:
+        absroot = os.path.normpath(os.path.abspath(os.path.join(base, root)))
+        if key == absroot or key.startswith(absroot + os.sep):
+            return run
+    return 'named'
+
+
 def packages(roots, base):
     """
     Every package directory under the given roots.
@@ -217,12 +245,23 @@ def main(argv):
         if not os.path.isfile(build_xml):
             print('no build.xml at %s' % build_xml)
             return 2
-        roots = sourcepath(build_xml, TEST_TARGET if '--tests' in argv else JAVADOC_TARGET)
+        want_tests = '--tests' in argv
+        roots = [(r, 'test' if want_tests else 'main')
+                 for r in sourcepath(build_xml, TEST_TARGET if want_tests else JAVADOC_TARGET)]
         if not roots:
             print('no <sourcepath> in %s' % build_xml)
             return 2
-        dirs = packages(roots, os.path.dirname(build_xml))
+        base = os.path.dirname(build_xml)
+        dirs = [(p, n, run_of(p, roots, base))
+                for p, n in packages([r for r, _ in roots], base)]
     elif args:
+        base = os.path.dirname(build_xml)
+        # Both published surfaces are read here, because a named directory is
+        # judged as the package it declares: a doc living in one of the package's
+        # other source roots still documents it. The run tag keeps the two javadoc
+        # runs apart - only comments inside one run can shadow each other.
+        roots = ([(r, 'main') for r in sourcepath(build_xml)] +
+                 [(r, 'test') for r in sourcepath(build_xml, TEST_TARGET)])
         # Absolute paths, so a directory named relatively and the same directory
         # found below as a sibling root are one directory, not a duplicate.
         dirs = []
@@ -232,23 +271,19 @@ def main(argv):
             if ap in seen or not os.path.isdir(ap):
                 continue
             seen.add(ap)
-            dirs.append((ap, sum(1 for f in os.listdir(ap) if f.endswith('.java'))))
-        # A named directory is judged as the package it declares, so the other
-        # source roots of that package are pulled in: a doc living in one of them
-        # still documents the package, and a second one is still the duplicate
-        # javadoc warns about.
-        roots = (sourcepath(build_xml) + sourcepath(build_xml, TEST_TARGET))
-        base = os.path.dirname(build_xml)
-        for a, _ in list(dirs):
+            dirs.append((ap, sum(1 for f in os.listdir(ap) if f.endswith('.java')),
+                         run_of(ap, roots, base)))
+        for a, _, _ in list(dirs):
             name = pkg_of(a)
             if not name:
                 continue
-            for r in roots:
+            for r, run in roots:
                 cand = os.path.normpath(os.path.join(base, r, name.replace('.', os.sep)))
                 if cand in seen or not os.path.isdir(cand):
                     continue
                 seen.add(cand)
-                dirs.append((cand, sum(1 for f in os.listdir(cand) if f.endswith('.java'))))
+                dirs.append((cand, sum(1 for f in os.listdir(cand) if f.endswith('.java')),
+                             run))
     else:
         print(__doc__)
         return 2
@@ -260,29 +295,43 @@ def main(argv):
     # is one package comment to javadoc.
     groups = {}
     seen_dirs = set()
-    for path, n in dirs:
+    for path, n, run in dirs:
         key = os.path.normpath(path)
         if key in seen_dirs:
             continue
         seen_dirs.add(key)
-        groups.setdefault(pkg_of(path) or path, []).append((path, n))
+        groups.setdefault(pkg_of(path) or path, []).append((path, n, run))
     total = 0
     documented = 0
     kinds = {}
     for name, members in sorted(groups.items()):
-        doc_dirs = sorted(p for p, _ in members if has_doc(p))
-        if len(doc_dirs) > 1:
+        docs = sorted((p, run) for p, _, run in members if has_doc(p))
+        # Only two comments inside one javadoc run shadow each other: the API docs
+        # and javadoc-test read disjoint sourcepaths, so a package documented once
+        # per surface is documented twice on purpose, not dead text.
+        by_run = {}
+        for p, run in docs:
+            by_run.setdefault(run, []).append(p)
+        clash = next((v for v in sorted(by_run.values(), key=len, reverse=True)
+                      if len(v) > 1), None)
+        if clash:
             hits = [('duplicate', 'package comment in %d source roots: %s'
-                     % (len(doc_dirs), ', '.join(doc_dirs)))]
-        elif not doc_dirs:
+                     % (len(clash), ', '.join(clash)))]
+        elif not docs:
             hits = [('missing', 'no package.html, no package-info.java')]
         else:
-            hits = check_doc(doc_dirs[0], min_chars)
+            # Each published comment is judged on its own - the API page and the
+            # unit-test page are two pages, so a bare one is a gap wherever it is.
+            hits = []
+            for p, _run in docs:
+                for kind, detail in check_doc(p, min_chars):
+                    if all(kind != k for k, _ in hits):
+                        hits.append((kind, detail))
         if not hits:
             documented += 1
             continue
-        lead = doc_dirs[0] if doc_dirs else members[0][0]
-        classes = sum(c for _, c in members)
+        lead = docs[0][0] if docs else members[0][0]
+        classes = sum(c for _, c, _ in members)
         for kind, detail in hits:
             total += 1
             kinds[kind] = kinds.get(kind, 0) + 1

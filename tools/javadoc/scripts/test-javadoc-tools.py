@@ -2258,6 +2258,11 @@ def test_pkgs():
     # the same package documented once between its two directories is fine
     pkg('core/java/src', 'split', {'package.html': DOC})
     pkg('apps/vendor/src', 'split', {})
+    # documented once per published surface: `ant javadoc` reads the API root and
+    # `ant javadoc-test` the unit-test root, and neither run ever sees the other's
+    # comment, so these are two live pages, not the duplicate javadoc warns about
+    pkg('core/java/src', 'tworun', {'package.html': DOC})
+    pkg('core/java/test/junit', 'tworun', {'package.html': DOC})
     # a unit-test package: published by `ant javadoc-test`, a separate surface
     pkg('core/java/test/junit', 'testpkg', {})
 
@@ -2273,17 +2278,21 @@ def test_pkgs():
        '/src/shared: duplicate:' in out, out)
     ok('one package comment between the two roots of a package is enough',
        '/src/split:' not in out, out)
+    ok('one comment per published surface is not a duplicate',
+       'tworun:' not in out, out)
     ok('the unit-test sourcepath is a separate scope, not the API one',
        'testpkg:' not in out, out)
     ok('the summary counts the packages and the findings',
-       'packages: 10  documented: 3  findings: 7' in out, out)
+       'packages: 11  documented: 4  findings: 7' in out, out)
     ok('findings fail the gate', r.returncode == 1)
 
     tests = run('javadoc-pkgs.py', ['--all', '--tests', '--build-xml', os.path.join(d, 'build.xml')])
     ok('--tests reports the unit-test packages',
        '/test/junit/testpkg: missing:' in tests.stdout and tests.returncode == 1, tests.stdout)
     ok('--tests reads only the javadoc-test sourcepath',
-       'packages: 1  documented: 0  findings: 1' in tests.stdout, tests.stdout)
+       'packages: 2  documented: 1  findings: 1' in tests.stdout, tests.stdout)
+    ok('--tests does not call the API comment a duplicate of the test one',
+       'tworun:' not in tests.stdout, tests.stdout)
 
     strict = run('javadoc-pkgs.py', ['--all', '--build-xml', os.path.join(d, 'build.xml'),
                                      '--min-chars', '200'])
@@ -2303,6 +2312,15 @@ def test_pkgs():
     ok('naming one root of a doubly-documented package still reports the duplicate',
        named_dup.returncode == 1 and 'shared: duplicate:' in named_dup.stdout,
        named_dup.stdout)
+    # The per-package lookup pulls in the sibling roots of both published surfaces,
+    # so without the run tag a package documented once for `ant javadoc` and once
+    # for `ant javadoc-test` reads as a duplicate - and 52 packages in this tree do
+    # exactly that, which is every package with a documented test counterpart.
+    named_runs = run('javadoc-pkgs.py', [os.path.join(d, 'core/java/src/tworun'),
+                                         '--build-xml', os.path.join(d, 'build.xml')])
+    ok('a package documented once per published surface is not a duplicate',
+       named_runs.returncode == 0 and 'tworun:' not in named_runs.stdout,
+       named_runs.stdout)
 
     tree = run('javadoc-pkgs.py', ['--all'])
     ok('the tree has no package-doc gaps',
