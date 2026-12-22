@@ -131,6 +131,12 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     private LeaseSet _leaseSet;
     /** <p>The actual lease the message is being routed through. */
     private Lease _lease;
+    /**
+     * <p>The cached lease this send deliberately left behind because the client
+     * asked for a fresh path, so the replacement pick cannot land straight back
+     * on it. Null unless a rotation was requested.
+     */
+    private Lease _leaseDropped;
     /** <p>Actual target encryption key from the LS being used. */
     private PublicKey _encryptionKey;
     /** <p>When the job started. */
@@ -1665,7 +1671,25 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
 
         // Use the same lease if it's still good
         // Even if _leaseSet changed, _leaseSet.getEncryptionKey() didn't...
-        _lease = _cache.leaseCache.get(_hashPair);
+        Lease cached = _cache.leaseCache.get(_hashPair);
+        // The leg that decides whether the message reaches the destination is the
+        // lease - the dispatch hands the message to our outbound gateway tagged
+        // with the lease's tunnel id and gateway. Every path-rotation signal the
+        // client raises (a stalled stream, a SYN re-sent past
+        // Connection.SYN_RESEND_ROTATION_SENDS) moves only the outbound tunnel,
+        // so the leg that broke is never changed. Measured on a live router:
+        // 72,776 lease-cache hits for one destination in four minutes against two
+        // lease changes, while the pool underneath it pruned, rejected and topped
+        // up its tunnels continuously. Honour the marker on this leg too.
+        if (cached != null && SendMessageOptions.getFreshConnection(_clientMessage.getFlags())) {
+            _cache.leaseCache.remove(_hashPair, cached);
+            _log.debugThrottled(debugKey(_toString, "lease-rotate-fresh"),
+                                "Leaving the cached lease for " + _toString +
+                                " -> The client asked for a fresh path");
+            _leaseDropped = cached;
+            cached = null;
+        }
+        _lease = cached;
         if (_lease != null) {
             // if outbound tunnel length == 0 && lease.firsthop.isBacklogged() don't use it ??
             if (!_lease.isExpired(Router.LEASE_FUDGE_FACTOR / 4)) {
@@ -1675,8 +1699,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     Lease lease = _leaseSet.getLease(i);
                     // Don't use Lease.equals(), as that compares expiration time too,
                     // and that time may change in subsequent publication
-                    if (_lease.getTunnelId().equals(lease.getTunnelId()) &&
-                        _lease.getGateway().equals(lease.getGateway())) {
+                    if (sameLease(_lease, lease)) {
                         if (_log.shouldDebug()) {
                             _log.debugThrottled(debugKey(_toString, "lease-cache-hit"),
                                                 "Lease for " + _toString + " found in cache");
@@ -1703,6 +1726,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         // that the destination was unreachable until the message itself expired.
         long now = getContext().clock().now();
         List<Lease> leases = liveLeases(_leaseSet, now, LEASE_LIVE_FUDGE_MS);
+        // A rotation that lands back on the lease it just left has changed
+        // nothing, so take that one out of the draw when the LeaseSet offers a
+        // second live lease.
+        leases = leasesExcluding(leases, _leaseDropped);
 
         if (leases.isEmpty()) {
             long staleFor = staleLeaseAgeMs(_leaseSet, now);
@@ -1795,6 +1822,50 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             if (lease.getEndTime() + fudgeMs >= now) {rv.add(lease);}
         }
         return rv;
+    }
+
+    /**
+     * <p>Whether two entries name the same tunnel at the same gateway.
+     * <p>{@link Lease#equals} also compares the end date, which a destination
+     * changes when it re-publishes the same tunnel, so it cannot recognise a
+     * lease across publishes - the cache-hit test in {@link #getNextLease()} and
+     * the rotation in {@link #leasesExcluding} both need the identity without
+     * the clock.
+     *
+     * @param a one lease, may be null
+     * @param b the other lease, may be null
+     * @return true only if both name the same tunnel id at the same gateway
+     * @since 0.9.72+
+     */
+    static boolean sameLease(Lease a, Lease b) {
+        return a != null && b != null &&
+               a.getTunnelId().equals(b.getTunnelId()) &&
+               a.getGateway().equals(b.getGateway());
+    }
+
+    /**
+     * <p>The leases to draw from after one has just been left behind.
+     * <p>A rotation that draws the same lease back has changed nothing about the
+     * path, and the client that asked for a fresh path would be answered with
+     * the leg it was trying to escape. A destination publishes several leases,
+     * so excluding one normally leaves a real choice; when it does not - the
+     * LeaseSet holds one live lease, or every other lease has ended - the
+     * original list is returned, because riding the only leg available beats
+     * failing the send.
+     *
+     * @param leases the live leases, in any order, never null
+     * @param avoid the lease just left behind, null when no rotation was asked for
+     * @return the leases to draw from, never null and never empty if the input
+     *         was not empty
+     * @since 0.9.72+
+     */
+    static List<Lease> leasesExcluding(List<Lease> leases, Lease avoid) {
+        if (avoid == null || leases.size() < 2) {return leases;}
+        List<Lease> rv = new ArrayList<>(leases.size());
+        for (Lease l : leases) {
+            if (!sameLease(l, avoid)) {rv.add(l);}
+        }
+        return rv.isEmpty() ? leases : rv;
     }
 
     /**
