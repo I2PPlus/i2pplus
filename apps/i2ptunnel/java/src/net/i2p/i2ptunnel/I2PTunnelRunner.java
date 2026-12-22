@@ -1922,6 +1922,28 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
     }
 
     /**
+     * <p>How long the body has been silent, in ms, as of the moment passed in.
+     * <p>The moment matters and is the whole reason this is a helper rather than an inline
+     * subtraction: the silence has to be read when the resume is <em>attempted</em>, not
+     * when it comes back. A reconnect attempt is this proxy's own work - a full connect
+     * ladder, measured at up to 51s for one request - and the patience window that follows
+     * is a share of what the transport has left of its stall budget. Measuring afterwards
+     * charged the attempt to the transport and spent the window doing something else: the
+     * window came out at 29-37s against the 75s the budget and its margin give, and 42
+     * refused resumes were declined for 21 that were granted.
+     * <p>Package-visible and static so the ordering can be pinned without a runner.
+     *
+     * @param lastBodyByteMs when the last body byte arrived, in ms since the epoch, or 0
+     *                       when no body byte has arrived at all
+     * @param nowMs the moment to measure at, in ms since the epoch
+     * @return ms of silence, 0 when there is no body to have gone quiet on
+     * @since 0.9.72+
+     */
+    static long bodySilenceMs(long lastBodyByteMs, long nowMs) {
+        return lastBodyByteMs > 0 ? Math.max(0, nowMs - lastBodyByteMs) : 0;
+    }
+
+    /**
      * <p>How much longer a body transfer keeps reading the stream it has after the resume
      * was refused: what the transport has left of its own stall budget, plus a margin,
      * never past the first-response deadline.
@@ -2012,12 +2034,18 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             }
             Exception e = fromI2P != null ? fromI2P.getFailure() : null;
             if (e == null && toI2P != null) {e = toI2P.getFailure();}
+            // How long the body has been silent, read BEFORE the reconnect attempt. The
+            // attempt is this proxy's own work - a full connect ladder, measured at up to
+            // 51s for one request - and the patience window below is a share of what the
+            // transport has left of its stall budget. Reading the silence afterwards spent
+            // that budget on the attempt: the window came out at 29-37s against the 75s
+            // the budget and its margin give, and 42 refused resumes were declined for 21
+            // that were granted.
+            long idleMs = bodySilenceMs(_bodyStalledMs, Clock.getInstance().now());
             I2PSocket fresh = _reconnectCallback.reconnect(e);
             if (fresh == null) {
                 String why = _reconnectCallback.reconnectDeclineReason();
                 I2PAppContext ctx = I2PAppContext.getGlobalContext();
-                long idleMs = _bodyStalledMs > 0
-                              ? Clock.getInstance().now() - _bodyStalledMs : 0;
                 long patienceMs = bodyPatienceWindowMs(
                         stallGiveupMs(ctx != null ? ctx.getProperty(PROP_STALL_GIVEUP_MS) : null,
                                       DEFAULT_STALL_GIVEUP_MS),

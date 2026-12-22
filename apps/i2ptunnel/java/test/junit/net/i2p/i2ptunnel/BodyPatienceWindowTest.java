@@ -165,4 +165,43 @@ public class BodyPatienceWindowTest {
         assertEquals(0, I2PTunnelRunner.bodyPatienceWindowMs(
             I2PTunnelRunner.stallGiveupMs("0", 90000), 0));
     }
+
+    /**
+     * <p>The silence is read when the resume is attempted, not when it comes back.
+     *
+     * <p>The regression: the caller measured the body's silence after {@code reconnect()}
+     * returned, so the reconnect attempt - this proxy's own connect ladder, measured at up
+     * to 51s for one request - was charged to the transport's stall budget. A stream quiet
+     * for 30s against a 90s budget and a 15s margin should be given the whole 75s; measured
+     * after a 45s attempt it was given 30s. On a live router the window came out at 29-37s
+     * and 42 refused resumes were declined for 21 that were granted.
+     */
+    @Test
+    public void theSilenceIsMeasuredWhenTheResumeStarts() {
+        long lastByte = 1_700_000_000_000L;
+        long whenAttempted = lastByte + 30 * 1000L;
+        long whenItReturned = whenAttempted + 45 * 1000L;
+
+        long atAttempt = I2PTunnelRunner.bodySilenceMs(lastByte, whenAttempted);
+        long afterAttempt = I2PTunnelRunner.bodySilenceMs(lastByte, whenItReturned);
+        assertEquals("the stream was silent for 30s when the resume began",
+                     30 * 1000L, atAttempt);
+        assertEquals(75 * 1000L, I2PTunnelRunner.bodyPatienceWindowMs(90 * 1000L, atAttempt));
+        assertEquals("measuring after the attempt spends 45s of the window on the attempt",
+                     30 * 1000L,
+                     I2PTunnelRunner.bodyPatienceWindowMs(90 * 1000L, afterAttempt));
+    }
+
+    /**
+     * <p>A transfer that has taken no body byte yet has no silence to be patient about, and
+     * a clock that reads earlier than the stamp must not manufacture a negative one.
+     */
+    @Test
+    public void noBodyBytesMeansNoSilence() {
+        assertEquals(0, I2PTunnelRunner.bodySilenceMs(0, 1_700_000_000_000L));
+        assertEquals(0, I2PTunnelRunner.bodySilenceMs(-1, 1_700_000_000_000L));
+        assertEquals("a clock step backwards is no silence, not a negative one",
+                     0, I2PTunnelRunner.bodySilenceMs(1_700_000_000_000L,
+                                                      1_699_990_000_000L));
+    }
 }
