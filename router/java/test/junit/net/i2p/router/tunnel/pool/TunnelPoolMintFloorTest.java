@@ -2,6 +2,7 @@ package net.i2p.router.tunnel.pool;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
@@ -46,6 +47,15 @@ public class TunnelPoolMintFloorTest {
 
     /** <p>One minute in milliseconds, for the lifetimes below. */
     private static final long MINUTE = 60 * 1000L;
+
+    /**
+     * <p>How long past a tunnel's expiry the dispatcher still routes for it, mirroring the
+     * grace period {@link ExpireJob} keeps a retired tunnel alive for. A lease dated from
+     * the gateway hop can run past a tunnel whose expiry was pulled in by an early-expiry
+     * mark, and this is the window that makes that deliverable rather than lost - so it is
+     * the bound a lease has to stay inside.
+     */
+    private static final long DISPATCHER_GRACE_MS = 10 * MINUTE;
 
     /**
      * <p>Builds the router context every test in this class reads.
@@ -267,10 +277,14 @@ public class TunnelPoolMintFloorTest {
     /**
      * <p>The emergency mint does not answer from the cached LeaseSet.
      *
-     * <p>The cached copy was assembled under the normal floor, so it is exactly what
-     * an emergency caller is asking to replace. Here the tunnel's expiry is pulled
-     * in after a normal mint has cached a long-dated copy; the emergency mint has to
-     * re-read the tunnel and publish the shorter, true date.
+     * <p>The cached copy was assembled under the normal floor, so it is exactly what an
+     * emergency caller is asking to replace. The probe is the object identity, not the
+     * lease date: a lease is dated from the gateway hop's build-time expiration, which an
+     * early-expiry mark on the tunnel does not move, so re-reading the tunnel legitimately
+     * produces the same date. Asserting a shorter one would re-assert the pre-0.9.72 rule
+     * that dated a lease from the tunnel's own revised expiration - which made every
+     * re-mint publish the same lease with an earlier end date, the thing upstream's
+     * "ExpireJob reduces the expiration ... so it isn't stored" comment exists to prevent.
      */
     @Test
     public void theEmergencyMintDoesNotServeTheCachedCopy() {
@@ -285,15 +299,13 @@ public class TunnelPoolMintFloorTest {
         LeaseSet fresh =
             pool.getInboundTunnelsAsLeaseSet(TunnelPool.EMERGENCY_LEASE_MIN_REMAINING_MS);
         assertNotNull(fresh);
+        assertNotSame("the emergency mint answered from the cached copy", cached, fresh);
         long freshEnd = advertisedEnd(fresh, 0);
-        assertTrue("the emergency mint returned a lease ending " +
-                   (freshEnd - _ctx.clock().now()) + "ms out, cached " +
-                   (cachedEnd - _ctx.clock().now()) + "ms out, after the tunnel was pulled " +
-                   "in to 2 minutes — it served the cached copy",
-                   freshEnd < cachedEnd);
+        assertEquals("the lease is dated from the hop, which the mark does not move",
+                     cachedEnd, freshEnd);
         assertTrue("the emergency mint's lease ends " + (freshEnd - _ctx.clock().now()) +
-                   "ms out, past the tunnel's new expiry",
-                   freshEnd <= _ctx.clock().now() + 2 * MINUTE);
+                   "ms out, past what the dispatcher still routes for this tunnel",
+                   freshEnd <= _ctx.clock().now() + 2 * MINUTE + DISPATCHER_GRACE_MS);
     }
 
     /**
