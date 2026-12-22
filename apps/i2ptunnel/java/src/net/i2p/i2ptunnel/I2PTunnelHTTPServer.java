@@ -1860,16 +1860,28 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     }
 
     /**
-     * <p>The line for a request being handed to the local web server: what was
-     * asked for, which tunnel it arrived on, and which client asked.
-     * <p>
-     * INFO used to dump the whole header block for every request - three or four
-     * lines each, 2,132 records in an 18-minute ring - the same text debug
-     * already carried, with the tunnel named twice in the head line and the
-     * request itself buried below it in the dump. One line at info now says what
-     * the request was; the headers stay debug detail.
-     * <p>
-     * The client is named because the tunnel is not the client: a server tunnel
+     * <p>Longest one emitted line of this row may run. The house limit for a log
+     * line is 90 characters, and this is the highest-volume row the router console
+     * writes - 11,198 of them in one 20-minute ring on a live router - so it is
+     * held to the target, not to the 100-character ceiling.
+     */
+    static final int REQUEST_ROW_CHARS = 90;
+
+    /** <p>The segment that carries the request line, on the row's second line. */
+    static final String REQUEST_ROW_SEGMENT = "\n* Request: ";
+
+    /** <p>Query parameter that names the transfer a request is about. */
+    private static final String TRANSFER_IDENTITY_PARAM = "info_hash=";
+
+    /**
+     * <p>The row for a request being handed to the local web server: the head names
+     * the client and the tunnel it arrived on, the second line what was asked for.
+     * <p>INFO used to dump the whole header block for every request - three or four
+     * lines each, 2,132 records in an 18-minute ring - the same text debug already
+     * carried, with the tunnel named twice in the head line and the request itself
+     * buried below it in the dump. One row at info now says what the request was;
+     * the headers stay debug detail.
+     * <p>The client is named because the tunnel is not the client: a server tunnel
      * carries every visitor, so a row that names only the tunnel cannot say who
      * asked for a path, and the requests that matter - one client hammering an
      * endpoint, one client's path being probed - are unattributable. Eight
@@ -1879,13 +1891,71 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      * @param tunnelId the tunnel label, "nickname [prefix]"
      * @param command the request line, e.g. "GET /index.html HTTP/1.1"
      * @param peerB32 the client's base32 address, may be null
-     * @return the line to log
+     * @return the row to log: two lines, the request line never longer than
+     *         {@link #REQUEST_ROW_CHARS} less its segment
      * @since 0.9.72+
      */
     static String requestLine(String tunnelId, CharSequence command, String peerB32) {
+        int budget = REQUEST_ROW_CHARS - REQUEST_ROW_SEGMENT.length();
         return "[HTTPServer] Forwarding the request" + clientFrom(peerB32) +
-               " -> Handing it to the backend" +
-               "\n* Request: " + command + " * Tunnel: " + tunnelId;
+               " to " + tunnelId + REQUEST_ROW_SEGMENT +
+               requestPreview(command, budget);
+    }
+
+    /**
+     * <p>The request line as the info row carries it: whole when it fits the row's
+     * budget, otherwise the method, the path and the parameter that identifies the
+     * transfer, with everything after them replaced by an ellipsis.
+     * <p>A tracker announce is the worst case measured on a live router: 11,198 of
+     * them in one 20-minute ring, each with a query of 700 to 1,100 characters,
+     * because the {@code ip=} parameter repeats a 350-character encoded address
+     * three times over. The row is there to say what was asked for, by whom and on
+     * which tunnel, and the tail of that query carries none of it.
+     * <p>The identity parameter is moved to the front of a cut query rather than
+     * left where the client put it, so the part that survives the cut is the part
+     * that names the transfer. The ellipsis marks a value cut short, not a message
+     * that stopped mid-sentence.
+     *
+     * @param command the request line, e.g. "GET /index.html HTTP/1.1"
+     * @param budgetChars how much of the request line the row can hold, at least 6
+     * @return the request line, or its head followed by an ellipsis, never longer
+     *         than {@code budgetChars}
+     * @since 0.9.72+
+     */
+    static String requestPreview(CharSequence command, int budgetChars) {
+        String line = command.toString().trim();
+        if (line.length() <= budgetChars) {return line;}
+        int sp = line.indexOf(' ');
+        String method = sp > 0 ? line.substring(0, sp + 1) : "";
+        String target = sp > 0 ? line.substring(sp + 1) : line;
+        // The protocol version is the same on every request, so a cut line loses
+        // nothing by dropping it.
+        int ver = target.indexOf(' ');
+        if (ver > 0) {target = target.substring(0, ver);}
+        int q = target.indexOf('?');
+        StringBuilder buf = new StringBuilder(budgetChars + 3).append(method);
+        buf.append(q > 0 ? target.substring(0, q) : target);
+        if (q > 0 && buf.length() + 1 < budgetChars - 2) {
+            buf.append('?').append(identityFirst(target.substring(q + 1)));
+        }
+        if (buf.length() > budgetChars - 3) {buf.setLength(budgetChars - 3);}
+        return buf.append("...").toString();
+    }
+
+    /**
+     * <p>The query with the parameter that names the transfer moved to the front,
+     * so a query cut to the row's budget still says what it is about.
+     *
+     * @param query the query string, without the leading "?"
+     * @return the identity parameter alone when the query carries one, otherwise
+     *         the query unchanged, for the caller to cut
+     * @since 0.9.72+
+     */
+    static String identityFirst(String query) {
+        for (String param : query.split("&")) {
+            if (param.startsWith(TRANSFER_IDENTITY_PARAM)) {return param;}
+        }
+        return query;
     }
 
     /**
