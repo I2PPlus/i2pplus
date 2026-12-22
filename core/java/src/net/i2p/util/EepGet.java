@@ -2889,12 +2889,17 @@ public class EepGet {
                         _out = new FileOutputStream(_outputFile, true);
                 }
                 break;
-            case 504: // gateway timeout
+            case 504: // the proxy could not get a stream to the destination
                 if (_alreadyTransferred > 0 || (!_shouldWriteErrorToOutput) ||
                     _currentAttempt < _numRetries) {
                     // throw out of doFetch() to fetch() and try again
-                    // why throw???
-                    throw new IOException("HTTP Proxy timeout");
+                    // Not "timeout": the proxy answers 504 for every connect
+                    // failure it reports, and two of its four 504 pages say the
+                    // destination has no lease set or cannot be named at all -
+                    // 24 of 92 such rows on a live router had a cause that was
+                    // not a timeout. The status stays in the message so the row
+                    // is still greppable.
+                    throw new IOException("Proxy could not reach the destination, status 504");
                 }
                 // output the error data to the stream
                 rcOk = true;

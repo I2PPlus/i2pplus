@@ -21,6 +21,13 @@ import org.junit.Test;
  */
 public class EepGetFailureRowTest {
 
+    /**
+     * <p>JUnit fixture object; every test drives a static helper of {@link EepGet}, so
+     * the instance carries no state.
+     */
+    public EepGetFailureRowTest() {
+    }
+
     /** <p>A byte figure with its unit written tight against the number. */
     private static final Pattern SIZED_FIGURE = Pattern.compile("\\d+(\\.\\d+)?(B|KB|MB|GB|TB)");
 
@@ -45,8 +52,9 @@ public class EepGetFailureRowTest {
      */
     @Test
     public void testAnAttemptThatWroteNothingSaysSo() {
-        String row = EepGet.attemptFailureRow(0, 89925241, "HTTP Proxy timeout");
-        assertEquals("(HTTP Proxy timeout) * On disk: 85.8MB", row);
+        String reason = "Proxy could not reach the destination, status 504";
+        String row = EepGet.attemptFailureRow(0, 89925241, reason);
+        assertEquals("(" + reason + ") * On disk: 85.8MB", row);
         assertFalse("an attempt that wrote nothing reports an attempt figure: " + row,
                     row.contains("This attempt"));
     }
