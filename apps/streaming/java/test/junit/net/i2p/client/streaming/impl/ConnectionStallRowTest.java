@@ -32,6 +32,9 @@ public class ConnectionStallRowTest {
     /** <p>A destination in the form the log linkifier parses. */
     private static final String PEER = "[nro2cwb7]";
 
+    /** <p>A label in the form {@link Connection#shortLabel()} produces. */
+    private static final String LABEL = "From: [us3xk7q] * To: " + PEER;
+
     /**
      * <p>Builds nothing - every row under test is a static of {@link Connection}
      * and its inputs are passed in as arguments.
@@ -110,6 +113,7 @@ public class ConnectionStallRowTest {
         String[] rows = {
             Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345),
             Connection.stallForcingRow(PEER, 3_600_000L, 61_000L),
+            Connection.stallExhaustedLine(LABEL, 3_600_000L, 6, 12345),
             silentDisconnectRow(true),
         };
         for (String row : rows) {
@@ -134,6 +138,42 @@ public class ConnectionStallRowTest {
         assertTrue(row.contains("Last received: 45s"));
         assertTrue(row.contains("Resends: 30"));
         assertEquals("one line for the finding, one for the numbers", 2, row.split("\n").length);
+    }
+
+    /**
+     * <p>The exhaustion row is the one the application's patience is measured against,
+     * so it carries the three numbers that make the wait decidable: how many outbound
+     * tunnels the episode spent, how long the stream has gone without progress, and how
+     * many resends it took to learn that. Until now the fact existed only as two rate
+     * stats that never appear beside each other, and the stream's own deadline expired
+     * first.
+     */
+    @Test
+    public void exhaustedRowNamesTheAllowanceItSpent() {
+        String row = Connection.stallExhaustedLine(LABEL, 92_000L, 6, 30);
+        String first = row.split("\n")[0];
+        assertTrue("the connection is on the first line: " + first, first.startsWith(LABEL));
+        assertTrue("the outcome follows the arrow: " + first,
+                   first.contains("-> Rotation allowance spent"));
+        assertTrue(row.contains("Rotations: 6"));
+        assertTrue(row.contains("Age: 92s"));
+        assertTrue(row.contains("Retransmits: 30"));
+        assertEquals("one line for the finding, one for the numbers", 2, row.split("\n").length);
+    }
+
+    /**
+     * <p>The exhaustion row must not read as one more rotation. The rotation row is
+     * level-triggered and repeats while the episode runs, so a row that repeated its
+     * wording would make a reader count a tunnel that was never asked for - the whole
+     * point of the exhaustion row is that the count has stopped.
+     */
+    @Test
+    public void exhaustedRowDoesNotReadAsAnotherRotation() {
+        String spent = Connection.stallExhaustedLine(LABEL, 92_000L, 6, 30);
+        String rotating = Connection.stallRotationLine(LABEL, 92_000L, 30);
+        assertFalse("the allowance row names an end, not another attempt: " + spent,
+                    spent.contains("Rotating the outbound tunnel"));
+        assertTrue(rotating.contains("Rotating the outbound tunnel"));
     }
 
     /**

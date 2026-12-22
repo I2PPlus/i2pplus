@@ -7346,6 +7346,29 @@ class Connection {
     }
 
     /**
+     * <p>The entry for a stall episode that has spent its whole rotation allowance and
+     * is still stuck.
+     * <p>This is the row the application's patience is measured against. The rotations
+     * are counted as a rate stat and the episode as another, so without this line a
+     * router reports that a stream asked for six tunnels and stayed stuck only as two
+     * unrelated numbers; the row names the stream, how many tunnels it spent, and how
+     * long it has been waiting, which is what says whether the wait is worth continuing
+     * or the path is simply gone.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param ageMs how long the connection has gone without forward ACK progress
+     * @param rotations outbound tunnels this episode has already asked for
+     * @param firings retransmit timer firings in the current run
+     * @return the log entry, never null
+     * @since 0.9.72+
+     */
+    static String stallExhaustedLine(String label, long ageMs, int rotations, int firings) {
+        return label + " -> Rotation allowance spent, the path still does not answer"
+               + "\n* Rotations: " + rotations + " * Age: " + DataHelper.formatDuration(ageMs)
+               + " * Retransmits: " + firings;
+    }
+
+    /**
      * <p>The words for why a stream is being hard-disconnected, for the arrow of the
      * disconnect line. A caller that decided the reason names it; otherwise the
      * error recorded on the connection is the reason, with the
@@ -8074,6 +8097,21 @@ class Connection {
                                       _stallExhaustedReported)) {
                     _stallExhaustedReported = true;
                     _context.statManager().addRateData("stream.con.stallRotationExhausted", 1);
+                    // The spent allowance is the strongest evidence this connection has
+                    // that the egress is the problem rather than one lost packet, so it is
+                    // published as the stall mark the router reads: the next send for this
+                    // destination prefers another tunnel, and the application's own retry -
+                    // a proxy re-issuing a request, a client resuming a download - starts on
+                    // a path that is not the one just spent. Mark only, no re-anchor: the
+                    // give-up budget already running stays the clock that ends the episode,
+                    // so publishing here cannot lengthen the hold.
+                    publishStallSignal();
+                    if (_log.shouldWarn()) {
+                        long stallAge = getRetransmitStallAgeMs(_context.clock().now());
+                        _log.warnThrottled("streaming-stall-exhausted",
+                                           stallExhaustedLine(shortLabel(), stallAge,
+                                                              _stallRotations, _retransmitCount));
+                    }
                 }
                 if (shouldLogStallEdge(true, _retransmitStallLogged)) {
                     _retransmitStallLogged = true;
