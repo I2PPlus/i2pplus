@@ -116,14 +116,24 @@ public class TunnelPoolPruneRowTest {
     /**
      * <p>Every tunnel a prune takes out is accounted for under exactly one reason, so
      * the tally the row prints cannot understate or double-count the pass.
+     *
+     * <p>The pool is put over budget by lowering its configured quantity after it is
+     * filled, not by overfilling it: {@code addTunnel()} caps a pool at its capacity, and
+     * the prune pass now prunes at that same capacity, so a pool the pool code itself
+     * filled is never over budget - which is the point of that fix. An operator cutting
+     * the tunnel count in the console is how a pool ends up holding more than it may.
      */
     @Test
     public void everyPrunedTunnelIsAttributedToOneReason() {
         assumeTrue("No RouterContext available", context() != null);
-        TunnelPool pool = pool(1);
-        for (int i = 0; i < 5; i++) {
+        TunnelPool pool = pool(4);
+        for (int i = 0; i < 6; i++) {
             pool.addTunnel(tunnel(pool, 1000 + i, i + 1, 8 * MINUTE));
         }
+        assertEquals("the fixture pool is not full to its capacity", 6, pool.size());
+        // Cut the target from 4 to 2: capacity drops from 6 to 4, so two tunnels are
+        // now past what this pool may hold.
+        pool.setSettings(settings(2));
         int[] reasons = new int[3];
         int pruned = pool.pruneExcessTunnels(reasons);
         assertTrue("an over-budget pool pruned nothing", pruned > 0);
@@ -132,13 +142,14 @@ public class TunnelPoolPruneRowTest {
     }
 
     /**
-     * <p>A pool over its budget that also holds a failed tunnel still accounts for
-     * every tunnel it takes out.
+     * <p>A pool that holds a failed tunnel still accounts for every tunnel it takes out.
      *
-     * <p>The budget rule runs first and ranks a FAILED tunnel ahead of the rest, so
-     * the failed tunnel leaves under the over-budget count and the failed-tunnel
-     * rule adds nothing on top. The tally has to say that plainly rather than
-     * double-count the same tunnel.
+     * <p>The pool is inside its capacity here, so the failed tunnel leaves under the
+     * failed-tests count rather than the over-budget one, and the tally has to say that
+     * rather than count the same tunnel twice. When the pool is over budget as well, the
+     * budget rule runs first and ranks a FAILED tunnel ahead of the rest, so it leaves
+     * under the over-budget count and the failed-tunnel rule adds nothing on top - the
+     * same single line either way.
      */
     @Test
     public void anOverBudgetPoolWithAFailedTunnelCountsItOnce() {
@@ -165,12 +176,24 @@ public class TunnelPoolPruneRowTest {
      * @return a pool over the shared context, never null
      */
     private static TunnelPool pool(int quantity) {
-        TunnelPoolSettings settings = new TunnelPoolSettings(true);
-        settings.setQuantity(quantity);
-        TunnelPool pool = new TunnelPool(context(), mock(TunnelPoolManager.class), settings,
-                                         mock(TunnelPeerSelector.class));
+        TunnelPool pool = new TunnelPool(context(), mock(TunnelPoolManager.class),
+                                         settings(quantity), mock(TunnelPeerSelector.class));
         pool._alive = true;
         return pool;
+    }
+
+    /**
+     * <p>Settings for an inbound pool wanting the given number of tunnels, so a test can
+     * hand them to {@link TunnelPool#setSettings} and retarget a pool it has already
+     * filled.
+     *
+     * @param quantity tunnels the pool is configured to hold
+     * @return settings for {@link #pool(int)}, never null
+     */
+    private static TunnelPoolSettings settings(int quantity) {
+        TunnelPoolSettings settings = new TunnelPoolSettings(true);
+        settings.setQuantity(quantity);
+        return settings;
     }
 
     /**

@@ -4008,9 +4008,16 @@ public class TunnelPool {
             if (isPairedPoolStrained()) {
                 return 0;
             }
-            int target = _settings.getTotalQuantity();
+            // The count this pool builds and keeps - the same target addTunnel()
+            // caps against - not quantity + backup quantity, which is a third
+            // number nothing else in the pool uses.
+            int target = getEffectiveTarget();
             int currentSize = _tunnels.size();
-            int pruneThreshold = computePruneThreshold(target, isServerPool());
+            // One build-success read for the whole pass, and the difficulty spare
+            // read with it: the threshold has to be the capacity the add gate used.
+            int pruneThreshold = computePruneThreshold(target, isServerPool(),
+                                                       getBuildSuccessRate(),
+                                                       getDifficultySpare());
             int before = toRemove.size();
             pruneOverBudget(toRemove, isServerPool(), now, currentSize, pruneThreshold, pairTraffic);
             int overBudget = toRemove.size() - before;
@@ -4172,27 +4179,73 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Prune threshold: the base target, relaxed when build success is poor —
-     * killing spare tunnels you can't rebuild just makes pool collapse more
-     * likely.  80%+ success prunes at target (normal), 60% or below allows
-     * 1.5x target, and between the two the multiplier interpolates linearly.
-     * Server pools always prune at target.
+     * <p>How many tunnels this pool may hold: its target, the replacement buffer
+     * for the current build success, and any spare earned by sustained build
+     * timeouts. This is the one definition of pool capacity - {@link
+     * #addTunnel(TunnelInfo)} refuses a usable tunnel past it and {@link
+     * #computePruneThreshold(int, boolean, double, int)} prunes only above it, so
+     * the pass that trims a pool can never mark tunnels the pass that fills it
+     * admitted.
      *
-     * @param target the ordinary active-count target for the pool
-     * @param isServerPool true for a pool that publishes a LeaseSet
-     * @return the size above which excess tunnels are pruned, never below target
+     * @param target the count the pool builds and keeps, from {@link
+     *               #getEffectiveTarget()}
+     * @param buildSuccess the global build success rate as a fraction [0.0, 1.0],
+     *                     NaN when the rate is not yet available
+     * @param difficultySpare spare slots earned by sustained build timeouts, from
+     *                        {@link #getDifficultySpare()}, 0 or more
+     * @return the maximum tunnels the pool holds, never below 2
+     * @since 0.9.72+
      */
-    private int computePruneThreshold(int target, boolean isServerPool) {
-        if (isServerPool) {return target;}
-        double bsr = getBuildSuccessRate();
-        if (Double.isNaN(bsr)) {return target;}
-        if (bsr <= 0.6) {
-            return Math.max(target + 4, (int)(target * 1.5));
-        } else if (bsr < 0.8) {
-            double factor = 1.5 - 0.5 * (bsr - 0.6) / 0.2;
-            return Math.max(target + 2, (int)(target * factor));
+    static int maxPoolCapacity(int target, double buildSuccess, int difficultySpare) {
+        return Math.max(target + getReplacementTunnelBuffer(buildSuccess) +
+                        Math.max(0, difficultySpare), 2);
+    }
+
+    /**
+     * <p>Prune threshold: the tunnel count the pool is allowed to hold, relaxed
+     * further when build success is poor - killing spare tunnels you cannot
+     * rebuild just makes pool collapse more likely.  80%+ success prunes at the
+     * pool's own capacity, 60% or below allows 1.5x target, and between the two
+     * the multiplier interpolates linearly.
+     * <p>The healthy figure is {@link #maxPoolCapacity(int, double, int) the pool's
+     * own capacity}, and it has to be: the two gates used to disagree,
+     * the add gate taking a tunnel up to target + 2 while this one pruned anything
+     * above bare target, so
+     * a healthy pool was permanently two tunnels over its own budget and the prune
+     * pass marked for early expiry tunnels the pool had just been allowed to admit.
+     * Each early expiry then asks for a replacement build, which arrives at a full
+     * pool and replaces a non-GOOD tunnel instead - the loop is self-sustaining.
+     * Measured on a live router: 130 tunnels pruned "Over budget" in three log
+     * shards, every prune row carrying that reason alone, against rows reading
+     * "Replaced a non-GOOD tunnel at the cap (usable 7, maximum 6, target 4)".
+     * <p>Server pools are not exempt. They never prune a GOOD or FAILING tunnel
+     * (see {@link #markExcessTunnels}), so relaxing their threshold only stops the
+     * pass expiring dead and untested spares the add gate already allowed.
+     * <p>Package-visible and static so the two gates can be pinned against each
+     * other without a pool.
+     *
+     * @param target the count the pool builds and keeps, from
+     *               {@link #getEffectiveTarget()}
+     * @param isServerPool true for a pool that publishes a LeaseSet
+     * @param buildSuccess the global build success rate as a fraction [0.0, 1.0],
+     *                     NaN when the rate is not yet available
+     * @param difficultySpare spare slots earned by sustained build timeouts, from
+     *                        {@link #getDifficultySpare()}, 0 or more
+     * @return the size above which excess tunnels are pruned, never below target
+     * @since 0.9.72+
+     */
+    static int computePruneThreshold(int target, boolean isServerPool, double buildSuccess,
+                                     int difficultySpare) {
+        int capacity = maxPoolCapacity(target, buildSuccess, difficultySpare);
+        if (isServerPool || Double.isNaN(buildSuccess) || buildSuccess >= 0.8) {
+            return capacity;
         }
-        return target;
+        // Poor build success keeps more than the pool's own capacity, never less
+        if (buildSuccess <= 0.6) {
+            return Math.max(capacity, Math.max(target + 4, (int)(target * 1.5)));
+        }
+        double factor = 1.5 - 0.5 * (buildSuccess - 0.6) / 0.2;
+        return Math.max(capacity, Math.max(target + 2, (int)(target * factor)));
     }
 
     /**
@@ -4818,8 +4871,8 @@ public class TunnelPool {
                 // added on top so a spare built during sustained build
                 // timeouts is not dropped at the door when the stressed
                 // buffer would only allow target + 1.
-                int maxUsable = Math.max(target + getReplacementTunnelBuffer(getBuildSuccessRate())
-                                         + getDifficultySpare(), 2);
+                int maxUsable = maxPoolCapacity(target, getBuildSuccessRate(),
+                                                getDifficultySpare());
                 if (!addOrReplaceTunnel(info, gatewayId, now, usable, maxUsable, target)) {
                     return;
                 }
