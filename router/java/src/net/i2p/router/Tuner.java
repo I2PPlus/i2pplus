@@ -16109,7 +16109,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 !Double.isNaN(buildTime) && buildTime < current * 0.5 && current > floor;
             if (budgetFarAboveMeasured && observed > 10 &&
                 mayLowerBuildBudget(current, _step, buildTime))
-                return Math.max(floor, current - _step);
+                return withBranch(BUDGET_BRANCH_ABOVE_BUILDS, Math.max(floor, current - _step));
 
             // The budget is below what the measurements say a build takes, so the
             // ceiling BuildExecutor derives from it sits under a duration the
@@ -16118,7 +16118,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // two together hold the value between the measured floor and the
             // ceiling.
             if (!Double.isNaN(buildTime) && buildTime > 0 && current < floor)
-                return Math.min(_max, current + _step);
+                return withBranch(BUDGET_BRANCH_UNDER_FLOOR, Math.min(_max, current + _step));
 
             // Build storm: DON'T decrease timeout when builds are timing out.
             // If builds expire, the timeout is too short — the storm may be *caused* by
@@ -16129,7 +16129,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (buildStorm) {
                 if (observed < 10 && buildsHealthy(buildSuccess) &&
                     mayLowerBuildBudget(current, _step * 2, buildTime))
-                    return Math.max(floor, current - _step * 2);
+                    return withBranch(BUDGET_BRANCH_STORM_CALM, Math.max(floor, current - _step * 2));
                 if (observed < 10)
                     return current;
             }
@@ -16142,7 +16142,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // rampMayLeaveMeasuredFloor() for the four starts it was measured over.
             if (observed > 30 && timeoutRateRampJustified(lateShare) &&
                 rampMayLeaveMeasuredFloor(lateShare, current, floor, _step * 2))
-                return Math.min(_max, current + _step * 2);
+                return withBranch(BUDGET_BRANCH_RAMP_30, Math.min(_max, current + _step * 2));
 
             // Moderate timeout rate (15-30%) + low success or builds backed up: increase.
             // Gated on the floor: at the floor the decrease branch above undoes this
@@ -16152,27 +16152,83 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 !rampLeavesMeasuredFloor(current, floor, _step) &&
                 (buildsBackedUp ||
                 buildsWeak(buildSuccess)))
-                return Math.min(_max, current + _step);
+                return withBranch(BUDGET_BRANCH_RAMP_15, Math.min(_max, current + _step));
 
             // Tunnel tests slow + timeout rate elevated: network latency is high
             if (tunnelSlow && observed > 10 && timeoutRateRampJustified(lateShare) &&
                 !rampLeavesMeasuredFloor(current, floor, _step))
-                return Math.min(_max, current + _step);
+                return withBranch(BUDGET_BRANCH_TUNNEL_SLOW, Math.min(_max, current + _step));
 
             // Storm cleared (concurrentBuilds < 5) + low timeout rate + no backlog = decrease aggressively
             if (!Double.isNaN(concurrentBuilds) && concurrentBuilds < 5 &&
                 observed < 5 && !buildsBackedUp &&
                 mayLowerBuildBudget(current, _step * 2, buildTime))
-                return Math.max(floor, current - _step * 2);
+                return withBranch(BUDGET_BRANCH_STORM_CLEARED, Math.max(floor, current - _step * 2));
 
             // Low timeout rate + high success + no backlog = decrease (room to go faster)
             if (observed < 10 && buildsStrong(buildSuccess) &&
                 !buildsBackedUp && mayLowerBuildBudget(current, _step, buildTime))
-                return Math.max(floor, current - _step);
+                return withBranch(BUDGET_BRANCH_HEALTHY, Math.max(floor, current - _step));
 
             return current;
         }
+
+        /**
+         * <p>Records which branch produced this pass's answer, so the change row can
+         * name it, and hands the answer back unchanged.
+         *
+         * @param branch the branch's label, one of the {@code BUDGET_BRANCH_*} values
+         * @param value the budget the branch asked for, in ms
+         * @return {@code value}
+         */
+        private int withBranch(String branch, int value) {
+            _lastBranch = branch;
+            return value;
+        }
+
+        /**
+         * <p>The branch of the ladder that asked for this pass's budget, kept for the
+         * change row. Null until the first pass has run.
+         */
+        private String _lastBranch;
+
+        /**
+         * <p>The row says which branch moved the budget. This parameter was rewritten
+         * 151 times in one ring of logs and the row carried no reason at all, so a
+         * sawtooth between the measured floor and two steps above it could not be told
+         * apart from the budget climbing out of the floor.
+         *
+         * @return the branch label, or null before the first pass
+         */
+        protected String decisionReason() {
+            return _lastBranch;
+        }
     }
+
+    /**
+     * <p>The branch labels {@code BuildRequestTimeoutParam#computeTarget} can name.
+     * Each one rides on the change row after the arrow, beside a prefix this parameter
+     * writes at 82 characters for its widest value pair, so no label may be long enough
+     * to push the emitted line past the house limit - pinned by
+     * {@code TunerBuildBudgetBranchTest}.
+     *
+     * @since 0.9.72+
+     */
+    static final String BUDGET_BRANCH_ABOVE_BUILDS = "Above build times";
+    /** <p>The budget sits under the floor the measurements support. */
+    static final String BUDGET_BRANCH_UNDER_FLOOR = "Under the floor";
+    /** <p>A build storm with no expiries in it is load, not a short deadline. */
+    static final String BUDGET_BRANCH_STORM_CALM = "Storm, no expiries";
+    /** <p>More than 30% of builds timed out and the late tail is measured. */
+    static final String BUDGET_BRANCH_RAMP_30 = "Timeout rate 30%+";
+    /** <p>15-30% timed out with builds weak or backed up. */
+    static final String BUDGET_BRANCH_RAMP_15 = "Timeout rate 15%+";
+    /** <p>Tunnel tests are slow beside an elevated timeout rate. */
+    static final String BUDGET_BRANCH_TUNNEL_SLOW = "Tunnel tests slow";
+    /** <p>The storm has cleared and the rate is low: give the time back. */
+    static final String BUDGET_BRANCH_STORM_CLEARED = "Storm cleared";
+    /** <p>Builds are healthy and the rate is low: give the time back. */
+    static final String BUDGET_BRANCH_HEALTHY = "Builds healthy";
 
     /**
      * <p>Build first-hop delivery timeout.
@@ -17881,10 +17937,31 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // growth branches need the measured bandwidth-delay product instead -
             // see sendWindowBdpCap().
             int growCeiling = Math.min(_max, sendWindowBdpCap(sendBps, rttMs, idleFloor, _max));
-            return sendWindowTarget(getRuntimeValue(), _min, growCeiling, _step, idleFloor,
-                                    observed, jobLag, getMemoryPressure(),
-                                    retransmits, congCWIN, sendWindow,
-                                    streamLoss, mtuIncrease, mtuDecrease);
+            WindowDecision decision =
+                sendWindowDecision(getRuntimeValue(), _min, growCeiling, _step, idleFloor,
+                                   observed, jobLag, getMemoryPressure(),
+                                   retransmits, congCWIN, sendWindow,
+                                   streamLoss, mtuIncrease, mtuDecrease);
+            _lastBranch = decision.branch;
+            return decision.value;
+        }
+
+        /**
+         * <p>The branch of the ladder that asked for this pass's window, kept for the
+         * change row. Null until the first pass has run.
+         */
+        private String _lastBranch;
+
+        /**
+         * <p>The row says which branch moved the window. Four of the ladder's branches
+         * raise it and three lower it, and every one of them printed the same pair of
+         * numbers, so 42 rewrites in 46 minutes carried no way to tell which of them
+         * was running.
+         *
+         * @return the branch label, or null before the first pass
+         */
+        protected String decisionReason() {
+            return _lastBranch;
         }
     }
 
@@ -18168,7 +18245,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * <p>Pure CWIN growth/shrink decision for the max send window, extracted from
      * {@code MaxSendWindowParam#computeTarget} so the branches are unit-testable
-     * without a Tuner context.
+     * without a Tuner context. This is the value-only wrapper over {@link
+     * #sendWindowDecision}, which runs the ladder and names the branch that asked.
      * <p>Priority: memory-critical shrink, death-spiral growth, net-MTU-shrink,
      * collapse-growth, high-usage growth, stale-ratchet recovery,
      * clean-path pre-ramp, low-usage shrink. The two hard-shrink branches
@@ -18218,6 +18296,41 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                 double observed, double jobLag, double memPressure,
                                 double retransmits, double congCWIN, double sendWindow,
                                 double streamLoss, double mtuIncrease, double mtuDecrease) {
+        return sendWindowDecision(current, min, growCeiling, step, idleFloor, observed, jobLag,
+                                  memPressure, retransmits, congCWIN, sendWindow,
+                                  streamLoss, mtuIncrease, mtuDecrease).value;
+    }
+
+    /**
+     * <p>The same ladder as {@link #sendWindowTarget}, carrying the branch that asked
+     * for the value. The change row has to say why the window moved: this parameter was
+     * rewritten 42 times in 46 minutes and a reader with the log in front of them could
+     * not tell the collapse grow from the pre-ramp from the memory shrink, because all
+     * three printed the same pair of numbers.
+     *
+     * @param current current runtime value of the parameter, in bytes
+     * @param min the hard floor the two hard shrinks may reach, in bytes
+     * @param growCeiling the growth ceiling, the measured bandwidth-delay product
+     *                    clamped to the band, in bytes
+     * @param step the parameter's tuning step, in bytes
+     * @param idleFloor the anti-ratchet floor, the stable default, in bytes
+     * @param observed 60s mean of {@code udp.avgSendWindow}, the mean peer window, or NaN
+     * @param jobLag 60s mean of {@code jobQueue.jobLag}, or NaN
+     * @param memPressure used-heap fraction 0.0-1.0
+     * @param retransmits events of {@code udp.retransmitEvents} in the window
+     * @param congCWIN 60s mean of {@code udp.congestionOccurred}, the peer window at the
+     *                 congestion events, or NaN
+     * @param sendWindow 60s mean of {@code udp.avgSendWindow}, read for the collapse test
+     * @param streamLoss streaming loss rate 0.0-1.0, or NaN
+     * @param mtuIncrease events of {@code udp.mtuIncrease} in the window
+     * @param mtuDecrease events of {@code udp.mtuDecrease} in the window
+     * @return the window the ladder asks for and the branch that asked for it
+     * @since 0.9.72+
+     */
+    static WindowDecision sendWindowDecision(int current, int min, int growCeiling, int step, int idleFloor,
+                                             double observed, double jobLag, double memPressure,
+                                             double retransmits, double congCWIN, double sendWindow,
+                                             double streamLoss, double mtuIncrease, double mtuDecrease) {
             boolean cpuFree = jobLag < 10 || Double.isNaN(jobLag);
             boolean memOk = memPressure < 0.75;
             boolean highUsage = !Double.isNaN(observed) && observed > current * 0.7;
@@ -18228,15 +18341,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean mtuNetShrinking = pathMtuNetShrinking(mtuDecrease, mtuIncrease);
 
             // Memory critical: shrink fast
-            if (memPressure > 0.85) { return Math.max(min, current - step * 4); }
+            if (memPressure > 0.85) {
+                return new WindowDecision(Math.max(min, current - step * 4), WINDOW_BRANCH_MEMORY);
+            }
             // Death spiral: severe streaming loss = grow window to break logjam
             if (deathSpiral && cpuFree && memOk) {
-                return Math.min(growCeiling, current + step * 4);
+                return new WindowDecision(Math.min(growCeiling, current + step * 4),
+                                          WINDOW_BRANCH_STREAMING_LOSS);
             }
             // The path's MTU is being lowered more often than the transport raises it
             // = the path is net shrinking, so pull the window back.
             if (mtuNetShrinking) {
-                return Math.max(min, current - step * 2);
+                return new WindowDecision(Math.max(min, current - step * 2),
+                                          WINDOW_BRANCH_MTU_SHRINK);
             }
             // CWIN collapse during congestion: grow aggressively to provide headroom
             // (the old "low usage" logic incorrectly shrunk during collapse).
@@ -18250,12 +18367,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // what this branch is for: a congestion event at a window of a few packets,
             // or a peer set whose mean window has fallen to the collapsed size.
             if ((congestionActive || (cwinCollapsed && congested)) && cpuFree && memOk) {
-                return Math.min(growCeiling, current + step * 4);
+                return new WindowDecision(Math.min(growCeiling, current + step * 4),
+                                          WINDOW_BRANCH_COLLAPSE);
             }
             // High usage + CPU free + memory OK = grow fast (4x step so a
             // saturated window reaches 8 MB in ~60 s, outpacing the 3x
             // pre-ramp and the 1x shrink below: fast up, slow down)
-            if (highUsage && cpuFree && memOk) { return Math.min(growCeiling, current + step * 4); }
+            if (highUsage && cpuFree && memOk) {
+                return new WindowDecision(Math.min(growCeiling, current + step * 4),
+                                          WINDOW_BRANCH_SATURATED);
+            }
             boolean lowUsage = !Double.isNaN(observed) && observed < current * 0.3;
             // Stale-ratchet recovery: a persisted value pinned below the idle
             // floor (e.g. the 64KB freeze from before the param was re-added, or
@@ -18263,8 +18384,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // climb back toward the floor even while idle, so a leftover low
             // ratchet cannot permanently cap the CWIN.
             if (current < idleFloor) {
-                if (cpuFree && memOk) { return Math.min(idleFloor, current + step); }
-                return current;
+                if (cpuFree && memOk) {
+                    return new WindowDecision(Math.min(idleFloor, current + step),
+                                              WINDOW_BRANCH_BELOW_FLOOR);
+                }
+                return new WindowDecision(current, WINDOW_BRANCH_BELOW_FLOOR);
             }
             // Clean-path pre-ramp: no memory/CPU constraint and the window not
             // idling low → climb toward the growth ceiling so a fast pipe is never
@@ -18283,7 +18407,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // and collapse branches; speculation waits for a window that is not
             // already losing packets.
             if (!lowUsage && !congested && cpuFree && memOk && current < growCeiling) {
-                return Math.min(growCeiling, current + step * 3);
+                return new WindowDecision(Math.min(growCeiling, current + step * 3),
+                                          WINDOW_BRANCH_CLEAN_PATH);
             }
             // Low usage + the path is not shutting down = shrink to reduce buffering,
             // but never below the stable default (anti-ratchet floor).
@@ -18294,10 +18419,65 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // 0.85 - which is what produced the 2,228,224 -> 131,072 jump, a 4x-step cut
             // in one pass against a window whose real usage was 85 KB.
             if (lowUsage && !congestionActive && !cwinCollapsed && current > idleFloor) {
-                return Math.max(idleFloor, current - step);
+                return new WindowDecision(Math.max(idleFloor, current - step),
+                                          WINDOW_BRANCH_IDLE);
             }
-            return current;
+            return new WindowDecision(current, WINDOW_BRANCH_NONE);
     }
+
+    /**
+     * <p>A send-window value and the branch of {@link #sendWindowDecision} that asked
+     * for it. The branch travels with the value because the change row has to say why
+     * the window moved, and a reason worked out separately from the ladder drifts from
+     * it the moment either side is edited.
+     *
+     * @since 0.9.72+
+     */
+    static class WindowDecision {
+
+        /** <p>The window the ladder asks for, in bytes. */
+        final int value;
+
+        /** <p>The branch that asked, its label from the {@code WINDOW_BRANCH_*} set. */
+        final String branch;
+
+        /**
+         * <p>Pairs one ladder answer with the branch that produced it.
+         *
+         * @param value the window being asked for, in bytes
+         * @param branch the branch's label, one of the {@code WINDOW_BRANCH_*} values
+         */
+        WindowDecision(int value, String branch) {
+            this.value = value;
+            this.branch = branch;
+        }
+    }
+
+    /**
+     * <p>The branch labels {@link #sendWindowDecision} can name. Each one rides on the
+     * change row after the arrow, beside a prefix this parameter writes at 81 characters
+     * for its widest value pair, so no label may be long enough to push the emitted line
+     * past the house limit - pinned by {@code TunerSendWindowBranchTest}.
+     *
+     * @since 0.9.72+
+     */
+    static final String WINDOW_BRANCH_MEMORY = "Memory pressure";
+    /** <p>Severe streaming loss: the window is the logjam, so it grows. */
+    static final String WINDOW_BRANCH_STREAMING_LOSS = "Streaming loss";
+    /** <p>The path MTU is being lowered more often than it is raised. */
+    static final String WINDOW_BRANCH_MTU_SHRINK = "Path MTU shrinking";
+    /** <p>A congestion event at a window of a few packets: headroom. */
+    static final String WINDOW_BRANCH_COLLAPSE = "Collapsed window";
+    /** <p>The window is the limit on what is being sent: grow fast. */
+    static final String WINDOW_BRANCH_SATURATED = "Window saturated";
+    /** <p>A value parked under the anti-ratchet floor climbs back to it. */
+    static final String WINDOW_BRANCH_BELOW_FLOOR = "Below the floor";
+    /** <p>No loss and no constraint: climb toward the growth ceiling. */
+    static final String WINDOW_BRANCH_CLEAN_PATH = "Clean path";
+    /** <p>The window is barely used: shrink it, but not past the floor. */
+    static final String WINDOW_BRANCH_IDLE = "Window idle";
+    /** <p>No branch asked for a move; the row is not emitted for this answer. */
+    static final String WINDOW_BRANCH_NONE = "No branch asked";
 
     /**
      * <p>Compute the target value for {@code MaxSlowStartWindowParam}.
