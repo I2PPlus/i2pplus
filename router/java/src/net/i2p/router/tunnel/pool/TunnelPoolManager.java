@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.data.TunnelId;
 import net.i2p.router.ClientTunnelSettings;
 import net.i2p.router.JobImpl;
 import net.i2p.router.RouterContext;
@@ -2029,6 +2030,33 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             rebuildHopSet(now);
         }
         return _ourHops.contains(peer);
+    }
+
+    /**
+     * <p>Whether any inbound pool on this router still holds the tunnel a lease names.
+     * <p>A lease names an inbound tunnel - the gateway delivers at that id - so only
+     * inbound pools can hold it. The question is asked for a destination this router
+     * hosts itself: a self-connect's handshake leaves over one of our outbound tunnels
+     * and comes back on the inbound tunnel the lease names, so a lease whose tunnel has
+     * already been replaced loses the reply no matter how healthy the outbound leg is.
+     * Measured on a live router on 2026-12-22: eight connect legs to a hosted
+     * destination, ten re-sends of the same SYN, no handshake, while that destination's
+     * inbound tunnels were timing out 45 builds in 19 minutes.
+     * <p>Cost is bounded by the inbound pools this router runs and the tunnels in them,
+     * and the caller asks once per candidate lease only for a destination it hosts.
+     *
+     * @param gateway the lease's inbound gateway, null never matches
+     * @param id the receive tunnel id the lease carries, null never matches
+     * @param now current time in ms, to exclude a tunnel already past its end
+     * @return true if a live inbound tunnel on this router is the one the lease names
+     * @since 0.9.72+
+     */
+    public boolean holdsAdvertisedTunnel(Hash gateway, TunnelId id, long now) {
+        if (gateway == null || id == null) {return false;}
+        for (TunnelPool pool : _clientInboundPools.values()) {
+            if (pool.holdsLeaseTunnel(gateway, id, now)) {return true;}
+        }
+        return false;
     }
 
     /**

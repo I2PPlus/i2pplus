@@ -1849,10 +1849,15 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         TunnelManagerFacade tunnels = getContext().tunnelManager();
         final TunnelPoolManager pools = tunnels instanceof TunnelPoolManager
                                         ? (TunnelPoolManager) tunnels : null;
+        // A destination this router hosts answers on its own inbound tunnels, so a lease
+        // naming a tunnel the pool has already replaced loses the handshake - the SYN
+        // leaves over a healthy outbound leg and the reply has nowhere to land.
+        final boolean hosted = isLocallyHostedDestination(_to);
         List<Lease> carrying = leasesWithLivingGateways(leases,
-                                                        g -> gatewayCarriesBytes(pools != null &&
-                                                                                 pools.isOurTunnelHop(g),
-                                                                                 comm.isEstablished(g)));
+                                                        l -> gatewayCarriesBytes(pools != null &&
+                                                                                 pools.isOurTunnelHop(l.getGateway()),
+                                                                                 comm.isEstablished(l.getGateway())) &&
+                                                             leaseStillReturnsToUs(l, hosted, pools, now));
         if (!carrying.isEmpty()) {
             if (carrying.size() < leases.size()) {
                 int held = leases.size() - carrying.size();
@@ -1954,6 +1959,50 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
+     * <p>Pure decision: does this lease's tunnel still lead back to us?
+     * <p>Only asked for a destination this router hosts. A hosted destination's reply -
+     * a SYN-ACK, an ACK, a body byte - arrives over one of our own inbound tunnels, and
+     * the lease is what names it. The LeaseSet a sender works from is a copy, so a lease
+     * can name a tunnel the pool replaced seconds ago, and then the reply has nowhere to
+     * land: measured on a live router on 2026-12-22, a self-connect re-sent its SYN ten
+     * times across eight legs and never completed the handshake while that destination's
+     * inbound tunnels timed out 45 builds in 19 minutes.
+     * <p>For any other destination the question is unanswerable and unasked - we do not
+     * hold the far side's inbound tunnels, and holding back a lease we cannot verify
+     * would bias the draw on nothing.
+     *
+     * @param locallyHosted the destination is one this router hosts itself
+     * @param weHoldTheTunnel a live inbound tunnel here is the one the lease names
+     * @return true unless the lease is known to name a tunnel we no longer have
+     * @since 0.9.72+
+     */
+    static boolean leaseReturnsToUs(boolean locallyHosted, boolean weHoldTheTunnel) {
+        return !locallyHosted || weHoldTheTunnel;
+    }
+
+    /**
+     * <p>Asks the router the question {@link #leaseReturnsToUs(boolean, boolean)} answers,
+     * for one lease, and asks it only where it can be answered.
+     * <p>The pool scan is deliberately behind the hosted test: a send to a foreign
+     * destination would otherwise walk every inbound pool on this router, for every
+     * lease, on every message, to learn nothing.
+     *
+     * @param lease the lease being considered, its gateway and tunnel id name the tunnel
+     * @param locallyHosted the destination is one this router hosts itself
+     * @param pools the pool manager, null if the context does not expose one
+     * @param now current time in ms, to exclude a tunnel already past its end
+     * @return true unless the lease is known to name a tunnel we no longer hold
+     * @since 0.9.72+
+     */
+    private boolean leaseStillReturnsToUs(Lease lease, boolean locallyHosted,
+                                          TunnelPoolManager pools, long now) {
+        if (!locallyHosted) {return true;}
+        return leaseReturnsToUs(true, pools != null &&
+                                     pools.holdsAdvertisedTunnel(lease.getGateway(),
+                                                                 lease.getTunnelId(), now));
+    }
+
+    /**
      * <p>The leases whose gateways can still carry the message, in the order they were
      * given.
      * <p>
@@ -1961,16 +2010,15 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * result are unit-testable without a transport.
      *
      * @param leases live leases, already shuffled by the caller
-     * @param gatewayCarries whether one gateway can carry the message, keyed by the
-     *                       gateway's hash
+     * @param leaseCarries whether one lease can carry the message, judged on the lease
      * @return the usable leases, empty when none of them is - which the caller reads
      *         as "no evidence" and handles by keeping the full draw
      * @since 0.9.72+
      */
-    static List<Lease> leasesWithLivingGateways(List<Lease> leases, Predicate<Hash> gatewayCarries) {
+    static List<Lease> leasesWithLivingGateways(List<Lease> leases, Predicate<Lease> leaseCarries) {
         List<Lease> rv = new ArrayList<>(leases.size());
         for (Lease lease : leases) {
-            if (gatewayCarries.test(lease.getGateway())) {rv.add(lease);}
+            if (leaseCarries.test(lease)) {rv.add(lease);}
         }
         return rv;
     }

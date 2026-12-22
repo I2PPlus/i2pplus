@@ -3615,6 +3615,42 @@ public class TunnelPool {
     }
 
     /**
+     * <p>Whether this pool still holds the tunnel a lease names, and that tunnel has
+     * not run out.
+     * <p>A lease is an instruction to deliver at this gateway with this tunnel id, and
+     * the pool's published set is only one of the copies the network is holding. A
+     * sender working from a LeaseSet it cached seconds ago can name a tunnel this pool
+     * has already replaced, and the bytes then die at a gateway that no longer has the
+     * id - which is invisible to the sender, because the gateway answers nothing.
+     * Measured on a live router on 2026-12-22: a self-connect to a destination this
+     * router hosts re-sent its SYN ten times over eight legs and never completed the
+     * handshake, while the same destination's inbound tunnels were timing out builds at
+     * 45 in 19 minutes.
+     * <p>Matched exactly as {@link #advertisedDeadLeases(LeaseSet, long)} matches -
+     * gateway and receive tunnel id - so the two cannot disagree about which tunnel a
+     * lease names.
+     *
+     * @param gateway the lease's inbound gateway, null never matches
+     * @param id the receive tunnel id the lease carries, null never matches
+     * @param now current time in ms, to exclude a tunnel already past its end
+     * @return true if a live tunnel in this pool is the one the lease names
+     * @since 0.9.72+
+     */
+    boolean holdsLeaseTunnel(Hash gateway, TunnelId id, long now) {
+        if (gateway == null || id == null) {return false;}
+        _tunnelsLock.lock();
+        try {
+            for (TunnelInfo tunnel : _tunnels) {
+                if (tunnel.getExpiration() <= now) {continue;}
+                if (sameLease(tunnel, id, gateway)) {return true;}
+            }
+        } finally {
+            _tunnelsLock.unlock();
+        }
+        return false;
+    }
+
+    /**
      * <p>Whether a dead-lease republish can change the published set.
      * <p>The same bar {@link #withholdDeadLease(int)} applies from the other side: a
      * set is only worth rebuilding if there is a live lease to rebuild it out of,

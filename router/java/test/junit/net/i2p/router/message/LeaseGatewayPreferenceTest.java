@@ -104,7 +104,7 @@ public class LeaseGatewayPreferenceTest {
     public void aDrawOfStrangersIsLeftAlone() {
         List<Lease> leases = Arrays.asList(lease(1, 0, END), lease(2, 1, END));
         List<Lease> kept = OutboundClientMessageOneShotJob.leasesWithLivingGateways(leases,
-                                                                                   g -> true);
+                                                                                   l -> true);
         assertEquals(leases.size(), kept.size());
     }
 
@@ -118,7 +118,30 @@ public class LeaseGatewayPreferenceTest {
     public void nothingIsKeptWhenEveryGatewayIsDead() {
         List<Lease> leases = Arrays.asList(lease(1, 0, END), lease(2, 1, END));
         assertTrue(OutboundClientMessageOneShotJob.leasesWithLivingGateways(leases,
-                                                                           g -> false).isEmpty());
+                                                                           l -> false).isEmpty());
+    }
+
+    /**
+     * <p>A lease for a destination we host is only usable if its tunnel is still ours.
+     * The LeaseSet a sender works from is a copy, so it can name a tunnel the pool
+     * replaced seconds ago, and the reply to whatever leaves on it then has nowhere to
+     * land - the eight failed legs and ten re-sent SYNs of the measured self-connect.
+     */
+    @Test
+    public void aHostedLeaseNamingAGoneTunnelIsHeldAside() {
+        assertFalse(OutboundClientMessageOneShotJob.leaseReturnsToUs(true, false));
+        assertTrue(OutboundClientMessageOneShotJob.leaseReturnsToUs(true, true));
+    }
+
+    /**
+     * <p>The same question is not asked of a destination we do not host: we never hold
+     * the far side's inbound tunnels, so holding back a lease we cannot verify would
+     * bias the draw on no evidence at all.
+     */
+    @Test
+    public void aForeignLeaseIsNotJudgedOnTunnelsWeCannotSee() {
+        assertTrue(OutboundClientMessageOneShotJob.leaseReturnsToUs(false, false));
+        assertTrue(OutboundClientMessageOneShotJob.leaseReturnsToUs(false, true));
     }
 
     /**
@@ -145,10 +168,10 @@ public class LeaseGatewayPreferenceTest {
      * @param deadSeed the position of the set byte naming the unusable gateway
      * @return the predicate to hand to the helper
      */
-    private static Predicate<Hash> carriesExcept(int deadSeed) {
+    private static Predicate<Lease> carriesExcept(int deadSeed) {
         Set<Hash> dead = new HashSet<>(4);
         dead.add(gateway(deadSeed));
-        return g -> !dead.contains(g);
+        return l -> !dead.contains(l.getGateway());
     }
 
     /**

@@ -646,4 +646,67 @@ public class TunnelPoolDeadLeaseTest {
         assertEquals(1, dead);
         assertEquals(published.getLeaseCount(), live + dead);
     }
+
+    // ---- whether the pool still holds the tunnel a lease names ----
+
+    /**
+     * <p>A live tunnel answers for the lease its own gateway and receive id describe.
+     */
+    @Test
+    public void aLiveTunnelAnswersForTheLeaseItPublished() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        pool.addTunnel(tunnel(pool, 1000, 1));
+        assertTrue(pool.holdsLeaseTunnel(hash(1), new TunnelId(1000), now));
+    }
+
+    /**
+     * <p>A lease from a stale copy of the LeaseSet names a tunnel the pool replaced:
+     * same gateway with a different id, or the same id behind a different gateway, is
+     * not the tunnel this pool holds, and bytes sent to it die at the gateway.
+     */
+    @Test
+    public void aLeaseNamingATunnelWeReplacedDoesNotMatch() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        pool.addTunnel(tunnel(pool, 1000, 1));
+        assertFalse("another id at the same gateway matched",
+                    pool.holdsLeaseTunnel(hash(1), new TunnelId(1001), now));
+        assertFalse("the same id at another gateway matched",
+                    pool.holdsLeaseTunnel(hash(2), new TunnelId(1000), now));
+    }
+
+    /**
+     * <p>A tunnel past its end is not held, even if the pool has not pruned it yet -
+     * the gateway stops delivering at the expiration, so a lease that names it cannot
+     * carry a reply.
+     */
+    @Test
+    public void anExpiredTunnelDoesNotAnswerForItsLease() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        PooledTunnelCreatorConfig runOut = tunnel(pool, 1000, 1);
+        pool.addTunnel(runOut);
+        assertTrue("a live tunnel did not match its own lease",
+                   pool.holdsLeaseTunnel(hash(1), new TunnelId(1000), now));
+        // The gateway stops delivering at the expiration, so the same tunnel answers
+        // for the lease one ms before it and not at all after it.
+        long end = runOut.getExpiration();
+        assertFalse(pool.holdsLeaseTunnel(hash(1), new TunnelId(1000), end));
+        assertTrue(pool.holdsLeaseTunnel(hash(1), new TunnelId(1000), end - 1));
+    }
+
+    /**
+     * <p>An incomplete lease is never a match: no gateway or no tunnel id means the
+     * caller has no evidence, and holding a tunnel as proof of an unnamed lease would
+     * be guessing.
+     */
+    @Test
+    public void anIncompleteLeaseNeverMatches() {
+        TunnelPool pool = pool(3);
+        long now = _ctx.clock().now();
+        pool.addTunnel(tunnel(pool, 1000, 1));
+        assertFalse(pool.holdsLeaseTunnel(null, new TunnelId(1000), now));
+        assertFalse(pool.holdsLeaseTunnel(hash(1), null, now));
+    }
 }
