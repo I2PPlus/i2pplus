@@ -74,6 +74,45 @@ public class EventPumperFailsafeTierTest {
     }
 
     /**
+     * <p>The guard's own denominator. A pass that kept 30 hop connections open used to
+     * report nothing at all, so a fall in {@code failsafeClosesOurHop} could not be
+     * told apart from a router that stopped having hops to lose.
+     */
+    @Test
+    public void heldHopConnectionsAreRecorded() {
+        StatManager stats = mock(StatManager.class);
+        EventPumper.recordFailsafeCloses(stats, 10, 4, 30);
+        verify(stats).addRateData(EventPumper.STAT_FAILSAFE_CLOSES, 10);
+        verify(stats).addRateData(EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP, 4);
+        verify(stats).addRateData(EventPumper.STAT_FAILSAFE_CLOSES_HELD, 30);
+    }
+
+    /**
+     * <p>A pass that held nothing writes no hold counter, so a real zero stays
+     * distinguishable from a pass that closed nothing - the same rule the two close
+     * counters follow.
+     */
+    @Test
+    public void aPassThatHeldNothingRecordsNoHoldCounter() {
+        StatManager stats = mock(StatManager.class);
+        EventPumper.recordFailsafeCloses(stats, 10, 4, 0);
+        verify(stats, never()).addRateData(eq(EventPumper.STAT_FAILSAFE_CLOSES_HELD), anyLong());
+    }
+
+    /**
+     * <p>The three-argument form is the pre-guard call shape and must keep working
+     * unchanged: it records the two close counters and no hold counter.
+     */
+    @Test
+    public void theThreeArgumentFormRecordsNoHoldCounter() {
+        StatManager stats = mock(StatManager.class);
+        EventPumper.recordFailsafeCloses(stats, 3, 1);
+        verify(stats).addRateData(EventPumper.STAT_FAILSAFE_CLOSES, 3);
+        verify(stats).addRateData(EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP, 1);
+        verify(stats, never()).addRateData(eq(EventPumper.STAT_FAILSAFE_CLOSES_HELD), anyLong());
+    }
+
+    /**
      * <p>The names are what the tuning pages and the log rows quote, and both must be
      * created: {@code StatManager.addRateData()} drops an unknown name with only a
      * DEBUG line, so a counter that is written and never registered reports nothing
@@ -83,9 +122,10 @@ public class EventPumperFailsafeTierTest {
     public void theStatNamesAreTheDocumentedOnes() {
         assertEquals("ntcp.failsafeCloses", EventPumper.STAT_FAILSAFE_CLOSES);
         assertEquals("ntcp.failsafeClosesOurHop", EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP);
+        assertEquals("ntcp.failsafeClosesHeld", EventPumper.STAT_FAILSAFE_CLOSES_HELD);
     }
 
-    /** <p>Both counters are registered, the total as a required stat. */
+    /** <p>All three counters are registered, the total as a required stat. */
     @Test
     public void bothTierCountersAreRegistered() {
         StatManager stats = mock(StatManager.class);
@@ -93,6 +133,8 @@ public class EventPumperFailsafeTierTest {
         verify(stats).createRequiredRateStat(eq(EventPumper.STAT_FAILSAFE_CLOSES), anyString(),
                                              anyString(), any(long[].class));
         verify(stats).createRateStat(eq(EventPumper.STAT_FAILSAFE_CLOSES_OUR_HOP), anyString(),
+                                     anyString(), any(long[].class));
+        verify(stats).createRateStat(eq(EventPumper.STAT_FAILSAFE_CLOSES_HELD), anyString(),
                                      anyString(), any(long[].class));
     }
 }
