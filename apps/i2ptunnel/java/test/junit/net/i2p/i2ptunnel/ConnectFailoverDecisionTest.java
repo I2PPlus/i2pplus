@@ -28,6 +28,12 @@ public class ConnectFailoverDecisionTest {
     private static final String SYN_TIMEOUT = "Connection timed out: SYN not acknowledged";
 
     /**
+     * <p>A destination hash in the form the row prints. A documentation value, not a
+     * live one: the tree's own destinations must not appear in a test fixture.
+     */
+    private static final String DEST = "abcdefgh";
+
+    /**
      * <p>A refusal exactly as streaming writes one: the wording plus the window that
      * is still to run.
      */
@@ -281,17 +287,18 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkLineSeparatesRefusalsFromLegsThatRan() {
         String allRefused = I2PTunnelClientBase.walkFailureLine(
-                0, 4, 0, 4, REFUSED, "Destination in connect cooldown", -1);
-        assertEquals("Connect refused before any SYN was sent -> "
-                     + "Destination in connect cooldown * Refused: 4", allRefused);
-        String oneRan = I2PTunnelClientBase.walkFailureLine(1, 0, 1, 4, SYN_TIMEOUT,
+                DEST, 0, 4, 0, 4, REFUSED, "Destination in connect cooldown", -1);
+        assertEquals("Connect to [" + DEST + "] refused before any SYN was sent -> "
+                     + "Destination in connect cooldown\n* Refused: 4", allRefused);
+        String oneRan = I2PTunnelClientBase.walkFailureLine(DEST, 1, 0, 1, 4, SYN_TIMEOUT,
                                                             "Outbound pool down", -1);
-        assertEquals("Connect failed after 1/4 tunnel legs -> " + SYN_TIMEOUT +
-                     "\n* Stopped: Outbound pool down * Timed out: 1", oneRan);
+        assertEquals("Connect to [" + DEST + "] failed after 1/4 tunnel legs -> " +
+                     SYN_TIMEOUT + "\n* Stopped: Outbound pool down * Timed out: 1", oneRan);
         // a long reason puts the segments on their own line rather than overrunning it
-        String mixed = I2PTunnelClientBase.walkFailureLine(4, 3, 4, 7, SYN_TIMEOUT,
+        String mixed = I2PTunnelClientBase.walkFailureLine(DEST, 4, 3, 4, 7, SYN_TIMEOUT,
                                                            "All configured legs tried", -1);
-        assertEquals("Connect failed after 4/7 tunnel legs -> " + SYN_TIMEOUT +
+        assertEquals("Connect to [" + DEST + "] failed after 4/7 tunnel legs -> " +
+                     SYN_TIMEOUT +
                      "\n* Stopped: All configured legs tried" +
                      " * Timed out: 4 * Refused: 3", mixed);
         for (String entry : new String[] {allRefused, oneRan, mixed}) {
@@ -312,7 +319,7 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkLinePrintsTheBudgetThatStoppedIt() {
         String row = I2PTunnelClientBase.walkFailureLine(
-                1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", 11_400);
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", 11_400);
         assertTrue(row, row.contains("Left: 11s"));
         assertTrue(row, row.contains("Leg floor: 16s"));
         // the pair belongs with the stop reason it explains, not after the tallies
@@ -323,12 +330,12 @@ public class ConnectFailoverDecisionTest {
         }
         // no deadline on the request: the pair is left off, not invented as zero
         String noDeadline = I2PTunnelClientBase.walkFailureLine(
-                1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", -1);
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", -1);
         assertFalse(noDeadline, noDeadline.contains("Left:"));
         assertFalse(noDeadline, noDeadline.contains("Leg floor"));
         // a walk that ran out of legs rather than time still reports what was left
         String ranOut = I2PTunnelClientBase.walkFailureLine(
-                4, 0, 4, 4, SYN_TIMEOUT, "All configured legs tried", 40_000);
+                DEST, 4, 0, 4, 4, SYN_TIMEOUT, "All configured legs tried", 40_000);
         assertTrue(ranOut, ranOut.contains("Left: 40s"));
     }
 
@@ -365,19 +372,55 @@ public class ConnectFailoverDecisionTest {
     @Test
     public void testWalkLineCarriesTheStopReasonBesideTheTallies() {
         String oneLine = I2PTunnelClientBase.walkFailureLine(
-                1, 0, 0, 4, "Connection refused", "Outbound pool down", -1);
-        assertEquals("Connect failed after 1/4 tunnel legs -> Connection refused" +
-                     " * Stopped: Outbound pool down", oneLine);
+                DEST, 1, 0, 0, 4, "Connection refused", "Outbound pool down", -1);
+        assertEquals("Connect to [" + DEST + "] failed after 1/4 tunnel legs -> " +
+                     "Connection refused\n* Stopped: Outbound pool down", oneLine);
         // no reason given: the segment is left off rather than invented
-        assertEquals("Connect failed after 1/4 tunnel legs -> Connection refused",
+        assertEquals("Connect to [" + DEST + "] failed after 1/4 tunnel legs -> " +
+                     "Connection refused",
                      I2PTunnelClientBase.walkFailureLine(
-                             1, 0, 0, 4, "Connection refused", null, 30_000));
+                             DEST, 1, 0, 0, 4, "Connection refused", null, 30_000));
         // the all-refused form already names the cooldown in its subject, and the
         // budget pair explains a stop the walk never reached
         String refused = I2PTunnelClientBase.walkFailureLine(
-                0, 2, 0, 4, REFUSED, "Destination in connect cooldown", 30_000);
+                DEST, 0, 2, 0, 4, REFUSED, "Destination in connect cooldown", 30_000);
         assertFalse(refused, refused.contains("Stopped:"));
         assertFalse(refused, refused.contains("Left:"));
+    }
+
+    /**
+     * <p>The walk row names the destination it walked to.
+     * <p>Three shards of a live router's log held 244 of these rows and not one
+     * named a destination, so the failures of a connect to a destination this router
+     * hosts could not be separated from failures to external ones - the split the
+     * whole reliability question turns on, since the external connects were
+     * succeeding while the hosted ones returned 504. The hash is the same 8-character
+     * bracketed base32 form streaming prints, so the two rows join on it.
+     */
+    @Test
+    public void testWalkRowNamesTheDestinationItWalkedTo() {
+        String row = I2PTunnelClientBase.walkFailureLine(
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg", 4_000);
+        assertTrue(row, row.startsWith("Connect to [" + DEST + "] failed after 1/8"));
+        // a refusal names it too - the refusal row is the only one that says how
+        // many legs were skipped
+        String refused = I2PTunnelClientBase.walkFailureLine(
+                DEST, 0, 3, 0, 8, REFUSED, "Destination in connect cooldown", 4_000);
+        assertTrue(refused, refused.startsWith("Connect to [" + DEST + "] refused"));
+        // no hash to print: the row is written without the destination rather than
+        // with a placeholder a reader would chase
+        String bare = I2PTunnelClientBase.walkFailureLine(
+                null, 1, 0, 1, 8, SYN_TIMEOUT, null, 4_000);
+        assertTrue(bare, bare.startsWith("Connect failed after 1/8"));
+        assertFalse(bare, bare.contains("[]"));
+        // the destination is in the subject, not a segment, so the row stays inside
+        // the house limit with the longest reason the fabric produces
+        for (String entry : new String[] {row, refused, bare}) {
+            for (String emitted : entry.split("\n")) {
+                assertTrue("over 100 (" + emitted.length() + "): " + emitted,
+                           emitted.length() <= 100);
+            }
+        }
     }
 
     // ---------- attempt window vs. leg floor ----------

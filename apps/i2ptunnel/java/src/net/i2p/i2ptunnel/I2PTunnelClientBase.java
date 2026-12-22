@@ -1031,7 +1031,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             if (_log.shouldInfo()) {
                 long remainingMs = deadlineMs == NO_DEADLINE ?
                                    -1 : Math.max(0, deadlineMs - System.currentTimeMillis());
-                _log.info(walkFailureLine(legsFailed, legsRefused, timeoutFailures, tunnelCount,
+                _log.info(walkFailureLine(destinationTag(dest), legsFailed, legsRefused,
+                                          timeoutFailures, tunnelCount,
                                           lastEx != null ? lastEx.getMessage() : null, stopReason,
                                           remainingMs));
             }
@@ -1075,6 +1076,30 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
+     * <p>How a row names the destination a connect walk was for.
+     * <p>Eight characters of the destination's base32 form, which is what the
+     * console linkifier resolves and what streaming's "Connect to [xxxxxxxx]" row
+     * prints, so a walk row and the handshake row for the same destination join on
+     * the text. The hash is cached on the destination after the first call, so this
+     * costs nothing on the connect path.
+     *
+     * @param dest the destination the walk was for, may be null
+     * @return 8 characters of base32 without brackets, or null when the destination
+     *         is null or its keys are not initialized, in which case the caller
+     *         leaves the destination out of the row rather than naming it wrongly
+     * @since 0.9.72+
+     */
+    static String destinationTag(Destination dest) {
+        if (dest == null) {return null;}
+        try {
+            return dest.getHash().toShortBase32();
+        } catch (IllegalStateException ise) {
+            // Keys and cert not initialized: there is no hash to print.
+            return null;
+        }
+    }
+
+    /**
      * <p>The one line that reports a whole tunnel-failover walk.
      * <p>It used to write "4/4 tunnel legs (4 timed out)" for a walk whose four
      * legs were all refused by streaming before a SYN went out, so the count read
@@ -1085,9 +1110,18 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * because "1/4 tunnel legs" without it does not say whether three legs were
      * skipped or there were no more to try. It is left off the all-refused form,
      * whose subject already names the cooldown.
+     * <p>The destination leads the subject. Three log shards held 244 of these rows
+     * and not one of them said which destination the walk was for, so the failures
+     * of a self-connect to a destination this router hosts could not be told apart
+     * from a failure to an external one - the distinction the whole connect-reliability
+     * question turns on. The hash is the house 8-character bracketed base32 form, the
+     * same one streaming's "Connect to [xxxxxxxx] failed" row uses, so the two rows
+     * join on it and the console linkifier resolves it.
      * <p>Segments move to a {@code \n* } continuation line when the reason is
      * long enough to push the emitted line past the house limit.
      *
+     * @param destHash the destination the walk was connecting to, as 8 characters of
+     *                 base32 without brackets; null leaves it out of the subject
      * @param legsFailed legs that ran and failed, having used an outbound tunnel
      * @param legsRefused legs streaming refused before a SYN was sent
      * @param timeoutFailures legs that failed as a connect timeout
@@ -1102,18 +1136,20 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @return the line to log, never null
      * @since 0.9.72+
      */
-    static String walkFailureLine(int legsFailed, int legsRefused, int timeoutFailures,
-                                  int tunnelCount, String reason, String stopReason,
-                                  long remainingMs) {
+    static String walkFailureLine(String destHash, int legsFailed, int legsRefused,
+                                  int timeoutFailures, int tunnelCount, String reason,
+                                  String stopReason, long remainingMs) {
         StringBuilder sb = new StringBuilder(128);
+        String target = destHash != null ? "Connect to [" + destHash + "] " : "Connect ";
         if (legsFailed == 0 && legsRefused > 0) {
-            // streaming has already logged the destination, the window and the
-            // strike count at WARN; repeating its message here only lengthens
-            // this line, and the exception carries it to the caller regardless.
-            sb.append("Connect refused before any SYN was sent -> Destination in connect cooldown");
+            // streaming has already logged the window and the strike count at WARN;
+            // repeating its message here only lengthens this line, and the exception
+            // carries it to the caller regardless.
+            sb.append(target).append("refused before any SYN was sent" +
+                                   " -> Destination in connect cooldown");
         } else {
-            sb.append("Connect failed after ").append(legsFailed).append('/').append(tunnelCount)
-              .append(" tunnel legs -> ")
+            sb.append(target).append("failed after ").append(legsFailed).append('/')
+              .append(tunnelCount).append(" tunnel legs -> ")
               .append(reason != null ? reason : "no route to host");
         }
         // The stop reason leads the segments: it is the finding, the tallies only
