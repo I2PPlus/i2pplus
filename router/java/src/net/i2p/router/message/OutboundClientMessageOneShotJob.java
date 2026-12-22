@@ -137,6 +137,12 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * on it. Null unless a rotation was requested.
      */
     private Lease _leaseDropped;
+    /**
+     * <p>True when {@link #getNextLease()} found the lease in the per-pair cache
+     * instead of picking one, so this send is reusing a leg an earlier send
+     * chose. Only such a send can put a deadline on that leg.
+     */
+    private boolean _leaseWasCached;
     /** <p>Actual target encryption key from the LS being used. */
     private PublicKey _encryptionKey;
     /** <p>When the job started. */
@@ -724,6 +730,22 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final String STAT_SEND_STALL_ROTATE_HELD = "client.sendStallRotateHeld";
 
     /**
+     * <p>Counts the sends whose lease was taken out of the per-pair cache because
+     * the receipt this job was waiting for had not arrived by the deadline the
+     * client set for its own message - the path being judged while the message
+     * keeps waiting.
+     * <p>Named here so the write site and {@link #registerRateStats(StatManager)}
+     * cannot drift apart, and required rather than plain because the plain form
+     * registers nothing unless {@code stat.full} is set. This is the only count of
+     * how often a reused lease goes quiet: the lease cache itself is visible only
+     * as a throttled debug line, and the failure it prevents is a row 47 seconds
+     * later.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LEASE_PATH_VERDICT = "client.leasePathVerdict";
+
+    /**
      * <p>Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
@@ -773,6 +795,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         // no-mark, so without a counter its cost cannot be measured at all.
         sm.createRequiredRateStat(STAT_SEND_STALL_ROTATE_HELD,
                 "Stall mark ignored because our own advertised LeaseSet was short (count)",
+                "ClientMessages", RATES);
+        sm.createRequiredRateStat(STAT_LEASE_PATH_VERDICT,
+                "Lease re-picked, no receipt in the client's window (count)",
                 "ClientMessages", RATES);
     }
 
@@ -1704,6 +1729,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                             _log.debugThrottled(debugKey(_toString, "lease-cache-hit"),
                                                 "Lease for " + _toString + " found in cache");
                         }
+                        // This send is riding a lease an earlier send picked, so a
+                        // receipt that does not come back says something about that
+                        // leg - which is what the path verdict in DispatchJob needs
+                        // to know.
+                        _leaseWasCached = true;
                         return 0;
                     }
                 }
@@ -2264,6 +2294,20 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
 
             if (!dispatched) {
                 dieFatal(MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL);
+            } else if (pathVerdictWanted(_wantACK, _leaseWasCached, _overallExpiration,
+                                         Math.max(_overallExpiration, _start + REPLY_TIMEOUT_MS_MIN))) {
+                // The reply wait is stretched to REPLY_TIMEOUT_MS_MIN even when the
+                // client asked for a far shorter window, so a lease that has stopped
+                // carrying anything is kept for that whole stretch - and the lease,
+                // not the outbound tunnel, is the leg this dispatch hands the message
+                // to. Measured on a live router: a message window of 8s followed by
+                // "Send FAIL … after 55008ms -> Best effort send failed", 300-870
+                // times a minute, with the same lease reused for every one. Verdict
+                // the path at the client's own deadline; the message keeps its full
+                // guarantee and only the next send re-picks.
+                PathVerdictJob verdict = new PathVerdictJob(getContext(), _lease);
+                verdict.getTiming().setStartAfter(_overallExpiration);
+                getContext().jobQueue().addJob(verdict);
             }
 
             long dispatchSendTime = getContext().clock().now() - before;
@@ -3265,6 +3309,88 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         }
 
         public void onReply() {super.runJob();}
+    }
+
+    /**
+     * <p>Whether this send should put a deadline on the lease it reused.
+     * <p>Three conditions, all of them needed:
+     * <ul>
+     *   <li>the send asked for a receipt, because "no receipt" is the only
+     *       evidence this layer has about the leg - a send that asked for none
+     *       has nothing to be late;</li>
+     *   <li>the lease was reused, not just picked: a leg chosen moments ago has
+     *       not had a chance to answer, and rotating on its first silence would
+     *       move a healthy stream off a working tunnel every round trip;</li>
+     *   <li>the client's own window ends before the reply wait does. When the
+     *       two coincide the reply timeout already re-picks the path through
+     *       {@code dieFatal()}, and a second verdict on the same instant buys
+     *       nothing.</li>
+     * </ul>
+     *
+     * @param wantACK true when a receipt was asked for for this send
+     * @param leaseWasCached true when {@link #getNextLease()} reused the cached
+     *                       lease rather than picking one
+     * @param messageExpiration when the client's own window for this message ends
+     *                          (ms, router clock)
+     * @param replyExpiration when the awaited receipt is given up on, the same
+     *                        value the reply timeout is set to (ms, router clock)
+     * @return true if the lease should be re-picked at the client's deadline
+     * @since 0.9.72+
+     */
+    static boolean pathVerdictWanted(boolean wantACK, boolean leaseWasCached,
+                                     long messageExpiration, long replyExpiration) {
+        return wantACK && leaseWasCached && messageExpiration < replyExpiration;
+    }
+
+    /**
+     * <p>Fired at the deadline the client set for its own message, to decide about
+     * the path rather than about the message.
+     * <p>The receipt wait runs to {@link #REPLY_TIMEOUT_MS_MIN} so a late receipt
+     * can still be honoured, and that is also how long a lease that has stopped
+     * carrying anything stays in the per-pair cache - a live router held one lease
+     * for 72,776 sends in four minutes while its pool pruned, rejected and topped
+     * up tunnels continuously. This job takes the lease out of the cache at the
+     * client's deadline; the message itself keeps its full wait, and only the next
+     * send picks a different leg.
+     *
+     * @since 0.9.72+
+     */
+    private class PathVerdictJob extends JobImpl {
+        /** <p>The lease this send rode, so a lease picked since is left alone. */
+        private final Lease _verdictLease;
+
+        /**
+         * <p>Create the verdict job.
+         *
+         * @param ctx the router context, supplying the clock, log and outbound cache
+         * @param lease the lease the send was dispatched on, may be null
+         */
+        public PathVerdictJob(RouterContext ctx, Lease lease) {
+            super(ctx);
+            _verdictLease = lease;
+        }
+
+        public String getName() {return "Lease Path Verdict";}
+
+        /**
+         * <p>Drops the lease unless this send has already been answered or given
+         * up on, or another send has replaced the cached lease in the meantime.
+         */
+        public void runJob() {
+            synchronized (OutboundClientMessageOneShotJob.this) {
+                if (_finished != Result.NONE) {return;}
+            }
+            if (_verdictLease == null || !_cache.leaseCache.remove(_hashPair, _verdictLease)) {
+                return;
+            }
+            getContext().statManager().addRateData(STAT_LEASE_PATH_VERDICT, 1);
+            if (_log.shouldInfo()) {
+                _log.infoThrottled(debugKey(_toString, "lease-path-verdict"),
+                                   "Re-picking the lease for " + _toString +
+                                   " -> No receipt by the message deadline" +
+                                   " * Window: " + DataHelper.formatDuration(_overallExpiration - _start));
+            }
+        }
     }
 
     /**
