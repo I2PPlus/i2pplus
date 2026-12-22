@@ -10,6 +10,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 import net.i2p.I2PAppContext;
@@ -121,6 +122,14 @@ class Connection {
     private long _lastDupAck;
     /** <p>Slow start threshold. */
     private volatile int _ssthresh;
+    /**
+     * <p>CAS accessor for {@link #_ssthresh}, so a raise from the ACK-cadence pin
+     * check cannot clobber a cut taken under {@code _outboundPacketsLock}.
+     *
+     * @since 0.9.72+
+     */
+    private static final AtomicIntegerFieldUpdater<Connection> SSTHRESH_UPDATER =
+        AtomicIntegerFieldUpdater.newUpdater(Connection.class, "_ssthresh");
     /** <p>Whether this is an inbound connection. */
     private final boolean _isInbound;
     /** <p>Whether share options have been updated. */
@@ -3236,12 +3245,37 @@ class Connection {
         _windowPinnedReported = true;
         long age = now - since;
         _context.statManager().addRateData("stream.con.windowPinned", age);
+        // Act on the pin, once per episode. The window itself is left alone - a
+        // burst of unacknowledged messages into a path that is still losing is what
+        // caused the pin - but the threshold is lifted to the size this connection
+        // demonstrably carried, so the regrowth runs in slow start instead of one
+        // message per round trip.
+        int streamCeiling = getWindowCeiling();
+        int maxSS = ConnectionPacketHandler.getMaxSlowStartWindow(_context);
+        raiseSsthreshTo(pinRecoverySsthresh(_ssthresh, peak, streamCeiling, maxSS));
         if (_log.shouldWarn()) {
             _log.warn(shortLabel() + " -> Congestion window pinned at the floor" +
                       "\n* Window: " + window + " messages * Peak: " + peak +
                       " messages * Ceiling: " + ceiling + " messages" +
-                      " * Age: " + DataHelper.formatDuration(age));
+                      " * Age: " + DataHelper.formatDuration(age) +
+                      "\n* Slow-start threshold raised to " + _ssthresh + " messages");
         }
+    }
+
+    /**
+     * <p>Lift {@link #_ssthresh} to {@code target} without lowering it, without
+     * clobbering a cut taken under {@code _outboundPacketsLock} while this was
+     * computing. Called from the ACK-cadence pin check, which runs outside that lock.
+     *
+     * @param target the threshold to reach, in messages
+     * @since 0.9.72+
+     */
+    private void raiseSsthreshTo(int target) {
+        int current;
+        do {
+            current = _ssthresh;
+            if (current >= target) {return;}
+        } while (!SSTHRESH_UPDATER.compareAndSet(this, current, target));
     }
 
     /**
@@ -3329,6 +3363,39 @@ class Connection {
     static int windowPinCeiling(int peakMsgs, int absoluteCeilingMsgs, int peakPct) {
         if (peakMsgs <= 0) {return absoluteCeilingMsgs;}
         return Math.max(absoluteCeilingMsgs, peakMsgs * peakPct / 100);
+    }
+
+    /**
+     * <p>Pure decision: the slow-start threshold to leave in force when a pinned
+     * window is reported.
+     * <p>A pin says the window has sat at or below half of its own peak for
+     * {@link #PINNED_WINDOW_MS}. Nothing else in the connection remembers that the
+     * path carried that much: after a cut, {@code ssthresh} is the post-cut
+     * threshold, and once the window climbs back to it, growth drops to congestion
+     * avoidance - one message per round trip. At the measured 1.1s round trip,
+     * recovering a 17-message window takes 17 seconds of a 150-second pin, and the
+     * next cut lands before the peak is reached, so the connection spends the whole
+     * transfer below half of what it has already proven.
+     * <p>Raising the threshold to the peak puts the connection back into slow start
+     * - roughly a message per ACK, not per round trip - without touching the window
+     * itself, so no unacknowledged burst is added to a path that is still losing
+     * packets. The peak is the cap: exponential growth is only allowed to a size
+     * this connection has demonstrably carried, and the Tuner's slow-start maximum
+     * and the per-stream ceiling still bound it.
+     *
+     * @param currentSsthresh the threshold in force, in messages
+     * @param peakMsgs largest window this connection has held, 0 when unmeasured
+     * @param ceilingMsgs the per-stream window ceiling, in messages
+     * @param maxSlowStartMsgs the Tuner's maximum slow-start window, in messages
+     * @return the threshold to use, never below {@code currentSsthresh} and never
+     *         above the smallest of the three caps
+     * @since 0.9.72+
+     */
+    static int pinRecoverySsthresh(int currentSsthresh, int peakMsgs, int ceilingMsgs,
+                                   int maxSlowStartMsgs) {
+        if (peakMsgs <= 0) {return currentSsthresh;}
+        int target = Math.min(peakMsgs, Math.min(ceilingMsgs, maxSlowStartMsgs));
+        return Math.max(currentSsthresh, target);
     }
 
     /**
