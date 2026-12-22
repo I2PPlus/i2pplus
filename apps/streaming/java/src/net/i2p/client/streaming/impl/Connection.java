@@ -196,6 +196,15 @@ class Connection {
      */
     private long _lastLossStrikeTime;
     /**
+     * <p>The window in force at the most recent congestion cut, in messages, or 0 when
+     * no cut is outstanding. A second cut is only worth making once the connection has
+     * regrown past the first one - see {@link #mayCutWindowOnLoss(int, int)} - which is
+     * what stops a lossy path from conceding the window once per round trip. Cleared
+     * with the strike count when the lost window is fully recovered.
+     * <p>Same lock discipline as {@link #_lossStrikes}.
+     */
+    private volatile int _lastCutWindow;
+    /**
      * <p>Whether the established-connection resume WARN was already logged for
      * this connection object when a data packet exceeded its retransmit
      * budget. There is no reset — a pooled reconnect builds a new Connection,
@@ -3825,6 +3834,34 @@ class Connection {
     }
 
     /**
+     * <p>May this loss event cut the window at all?
+     * <p>A cut is a claim about the capacity of the path, and it is only worth
+     * restating once the connection has proved the higher rate again. On a path that
+     * loses roughly one packet per round trip - the measured case, 8-13.6% of data
+     * sends retransmitted - an RTO fires every round trip, and with the graduated cut
+     * at its persistent tier the window loses half of itself per RTT while slow start
+     * adds only about a third of it. The equilibrium of those two rates is the cut
+     * floor of 4 messages, which is what held a bulk transfer at 40 KB/s on a path that
+     * had demonstrably carried 80. Requiring the window to regrow past the level of the
+     * previous cut removes the multiplicative term: the connection concedes once per
+     * proven-over-capacity episode instead of once per round trip.
+     * <p>This is the same "once per window" rule the fast-retransmit path already
+     * applies through {@link #cutsWindowOncePerWindow(boolean, long, long)}, expressed
+     * against the window rather than the sequence numbers, because the RTO pass has no
+     * packet sequence number to compare and re-arms its own congestion mark on every
+     * pass.
+     *
+     * @param wsize the window in force now, in messages
+     * @param lastCutWindow the window in force at the previous cut, or 0 when no cut
+     *                      is outstanding
+     * @return true when a cut would give up capacity that has not been re-earned
+     * @since 0.9.72+
+     */
+    static boolean mayCutWindowOnLoss(int wsize, int lastCutWindow) {
+        return lastCutWindow <= 0 || wsize > lastCutWindow;
+    }
+
+    /**
      * <p>Slow-start threshold for a graduated loss response: never below the
      * graduated window (so the connection can regrow to at least its post-cut
      * capacity) and never below the bandwidth-derived estimate.
@@ -5772,6 +5809,10 @@ class Connection {
 
             if (lossEpisodeRecovered(_lastCongestionHighestUnacked >= 0, unwrappedAck, _lastCongestionHighestUnacked, _activeResends.get())) {
                 _lossStrikes = 0;
+                // The outstanding cut is paid for: the window that was lost has been
+                // carried and acknowledged, so the next loss is a new episode and may
+                // cut again - see mayCutWindowOnLoss().
+                _lastCutWindow = 0;
             }
 
             if (!_ackedList.isEmpty()) {
@@ -7940,17 +7981,20 @@ class Connection {
                     return;
                 }
 
-                // Cut the window on every timeout, and only once the connection has
-                // proved it can carry anything at all - see cutsWindowOnLoss().
+                // Cut the window on a timeout, and only once the connection has
+                // proved it can carry anything at all - see cutsWindowOnLoss() - and
+                // only when the cut gives up capacity the connection has not already
+                // re-earned - see mayCutWindowOnLoss().
                 final boolean forwardProgress = _highestAckedThrough.get() >= 0;
-                if (cutsWindowOnLoss(forwardProgress)) {
+                final int wsize = _options.getWindowSize();
+                if (cutsWindowOnLoss(forwardProgress) && mayCutWindowOnLoss(wsize, _lastCutWindow)) {
                     debugPeriodic("window-cut", shortLabel() + " -> Cutting SlowStartThreshold and Window");
-                    int wsize = _options.getWindowSize();
                     long now = _context.clock().now();
                     _lossStrikes = decayLossStrikes(_lossStrikes, _lastLossStrikeTime, now, _options.getRTT());
                     _lossStrikes++;
                     _lastLossStrikeTime = now;
                     int strikes = _lossStrikes;
+                    _lastCutWindow = wsize;
                     _caWindowAccumulator = ConnectionPacketHandler.caCreditAfterCut(_caWindowAccumulator);
                     int bwSsthresh = Math.max(bandwidthSsthreshAnchor(_bwEstimator.getBandwidthEstimate(), _options.getMinRTT(), 1, 2),
                                               graduatedLossWindow(strikes, wsize));
@@ -7972,7 +8016,11 @@ class Connection {
                 } else {
                     debugPeriodic("window-no-cut", shortLabel()
                                   + " -> Not cutting SlowStartThreshold and Window"
-                                  + " -> Nothing acknowledged yet");
+                                  + (forwardProgress
+                                     ? " -> Already cut at this level"
+                                       + " * Window: " + wsize + " messages"
+                                       + " * Previous cut: " + _lastCutWindow + " messages"
+                                     : " -> Nothing acknowledged yet"));
                 }
 
                 // The window map is a TreeMap, so values() already returns
@@ -8790,17 +8838,18 @@ synchronized boolean checkRetransmitStall() {
                     _lossStrikes++;
                     _lastLossStrikeTime = _context.clock().now();
                     _caWindowAccumulator = ConnectionPacketHandler.caCreditAfterCut(_caWindowAccumulator);
-                    if (_packet.getNumSends() == 1) {
+                    int wsize = _options.getWindowSize();
+                    if (_packet.getNumSends() == 1 && mayCutWindowOnLoss(wsize, _lastCutWindow)) {
                         int strikes = _lossStrikes;
                         int bwSsthresh = bandwidthSsthreshAnchor(_bwEstimator.getBandwidthEstimate(), _options.getMinRTT(),
                                                   SSTHR_BW_FACTOR, MIN_SSTHR_FAST_RETX);
                         bwSsthresh = Math.min(ConnectionPacketHandler.getMaxSlowStartWindow(_context), bwSsthresh);
-                        int wsize = _options.getWindowSize();
                         // Floor ssthresh at the graduated window so the connection
                         // can regrow quickly after recovery, but keep the classic
                         // fast-retransmit window choice (min(ssthresh, wsize)),
                         // never above the per-stream ceiling.
                         int maxSS = ConnectionPacketHandler.getMaxSlowStartWindow(_context);
+                        _lastCutWindow = wsize;
                         _ssthresh = Math.min(maxSS, Math.max(graduatedLossWindow(strikes, wsize), bwSsthresh));
                         _options.setWindowSize(Math.min(ceiling, Math.min(_ssthresh, wsize)));
                         updatePacingRate(); // Update pacing when window changes
