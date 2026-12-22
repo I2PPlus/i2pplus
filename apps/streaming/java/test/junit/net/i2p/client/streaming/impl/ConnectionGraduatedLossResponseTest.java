@@ -10,8 +10,10 @@ import org.junit.Test;
  * ({@link Connection#graduatedLossWindow(int, int)}), the slow-start
  * threshold keeps that graduated window as a floor so the connection can
  * regrow quickly after recovery ({@link Connection#graduatedLossSsthresh(int, int, int)}),
- * and a stale lone strike decays back toward the gentle tier after one
- * smoothed RTT has passed ({@link Connection#decayLossStrikes(int, long, long, long)}).
+ * and a stale lone strike decays back toward the gentle tier once the path has gone
+ * several smoothed round trips without conceding capacity again, through
+ * {@link Connection#decayLossStrikes(int, long, long, long)} and
+ * {@link Connection#strikeDecayIntervalMs(long)}.
  *
  * <p>The 0.9.71+ profile implements "ramp fast, decline slowly": the tiers
  * are gentler (7/8, 3/4, 1/2 instead of 3/4, 1/2, 1/4) so a single loss on a
@@ -129,34 +131,93 @@ public class ConnectionGraduatedLossResponseTest {
         assertEquals(0, Connection.decayLossStrikes(-3, 1_000L, 1_600L, 500L));
     }
 
-    /** <p>A fresh strike (less than one RTT old) never decays — burst escalation intact. */
+    /** <p>A strike inside the quiet window never decays — escalation stays intact. */
     @Test
     public void testDecayFreshStrikeHolds() {
-        assertEquals(3, Connection.decayLossStrikes(3, 1_000L, 1_400L, 500L));
-        // exactly the RTT boundary is still too fresh (>= required)
+        // 1.1s round trip -> 5s floor, so 4.9s of quiet is still too fresh
+        assertEquals(3, Connection.decayLossStrikes(3, 1_000L, 5_899L, 1_100L));
         assertEquals(2, Connection.decayLossStrikes(2, 1_000L, 1_499L, 500L));
     }
 
-    /** <p>Strikes older than max(smoothedRtt, 500ms) decay by one tier. */
+    /** <p>A strike older than the quiet window decays by one tier. */
     @Test
     public void testDecayStaleStrikeFires() {
-        assertEquals(2, Connection.decayLossStrikes(3, 1_000L, 2_500L, 500L));
-        assertEquals(1, Connection.decayLossStrikes(2, 1_000L, 3_001L, 2000L));
+        // floor applies below 1.25s RTT: 4 x 1100 = 4400 < 5000
+        assertEquals(2, Connection.decayLossStrikes(3, 1_000L, 6_000L, 1_100L));
+        // 2s round trip -> 8s window
+        assertEquals(1, Connection.decayLossStrikes(2, 1_000L, 9_000L, 2_000L));
     }
 
     /** <p>Never drops below zero. */
     @Test
     public void testDecayFlooredAtZero() {
-        assertEquals(0, Connection.decayLossStrikes(1, 1_000L, 2_501L, 500L));
+        assertEquals(0, Connection.decayLossStrikes(1, 1_000L, 6_001L, 500L));
         assertEquals(0, Connection.decayLossStrikes(1, 1_000L, Long.MAX_VALUE, 500L));
     }
 
-    /** <p>Unknown RTT uses the 500ms floor; unknown last-loss time never decays. */
+    /** <p>Unknown RTT uses the floor interval; an unknown last-loss time never decays. */
     @Test
     public void testDecayRttFloorAndUnknownTime() {
-        assertEquals(1, Connection.decayLossStrikes(2, 1_000L, 1_550L, 0));
+        assertEquals(2, Connection.decayLossStrikes(2, 1_000L, 5_550L, 0));
         // no recorded loss time: cannot prove the strike is stale
         assertEquals(2, Connection.decayLossStrikes(2, 0, 100_000L, 500L));
         assertEquals(2, Connection.decayLossStrikes(2, -1, 100_000L, 500L));
+    }
+
+    /**
+     * <p>The quiet window is several round trips, floored at 5s: the floor carries the
+     * fast paths, the multiple the slow ones. A never-measured RTT, which is the
+     * 24-day sentinel, is not a measurement and uses the floor rather than decades.
+     */
+    @Test
+    public void testDecayIntervalIsRoundTripsWithAFloor() {
+        assertEquals(Connection.STRIKE_DECAY_MIN_MS, Connection.strikeDecayIntervalMs(0));
+        assertEquals(Connection.STRIKE_DECAY_MIN_MS, Connection.strikeDecayIntervalMs(-1));
+        assertEquals(5_000L, Connection.strikeDecayIntervalMs(1_100L));
+        assertEquals(8_000L, Connection.strikeDecayIntervalMs(2_000L));
+        assertEquals(240_000L, Connection.strikeDecayIntervalMs(60_000L));
+        // the never-measured sentinel
+        assertEquals(Connection.STRIKE_DECAY_MIN_MS,
+                     Connection.strikeDecayIntervalMs(Integer.MAX_VALUE));
+    }
+
+    /**
+     * <p>The reason the window is several round trips and not one: on the measured
+     * bulk transfer an RTO fires about every round trip, 8-13.6% of data sends
+     * retransmitted, so a one-RTT decay forgave each strike immediately before the
+     * next one landed. The strike count then never left 1 and the graduated response
+     * never left its gentlest 1/8 tier, so a path that kept running over its own
+     * capacity was treated exactly like a path that lost a single packet.
+     */
+    @Test
+    public void aPathThatLosesEveryRoundTripEscalatesToTheDeepTier() {
+        int strikes = 0;
+        long lastStrike = 0;
+        long rtt = 1_100L;
+        long now = 0;
+        for (int rttCount = 0; rttCount < 4; rttCount++) {
+            now += rtt;
+            strikes = Connection.decayLossStrikes(strikes, lastStrike, now, rtt);
+            strikes++;
+            lastStrike = now;
+        }
+        assertTrue("strikes were " + strikes, strikes >= 3);
+        // and that escalation is what halves the window
+        assertEquals(40, Connection.graduatedLossWindow(strikes, 80));
+    }
+
+    /**
+     * <p>The other half of the contract: a path that loses once and then carries
+     * traffic quietly is forgiven, so a one-off loss does not leave the connection
+     * permanently at the halving tier.
+     */
+    @Test
+    public void aLoneStrikeIsForgivenAfterTheQuietWindow() {
+        long rtt = 1_100L;
+        long quiet = Connection.strikeDecayIntervalMs(rtt);
+        int strikes = Connection.decayLossStrikes(3, 10_000L, 10_000L + quiet, rtt);
+        assertEquals(2, strikes);
+        strikes = Connection.decayLossStrikes(strikes, 10_000L + quiet, 10_000L + 2 * quiet, rtt);
+        assertEquals(1, strikes);
     }
 }

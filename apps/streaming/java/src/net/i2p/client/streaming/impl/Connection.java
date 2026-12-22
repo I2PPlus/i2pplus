@@ -3998,13 +3998,20 @@ class Connection {
     }
 
     /**
-     * <p>Strike decay: a single loss strike is forgiven once at least one
-     * smoothed RTT (floored at 500 ms) has passed without another strike,
-     * rolling the graduated backoff back down toward the gentle tier. One-off
-     * losses are normal on I2P, and keying the decay to elapsed time rather
-     * than ACK count means a stale lone strike cannot keep the window
-     * depressed forever, while true back-to-back loss (strikes inside the RTT
-     * window) still escalates.
+     * <p>Strike decay: a loss strike is forgiven once the path has gone
+     * {@link #STRIKE_DECAY_RTTS} smoothed round trips without conceding capacity
+     * again, floored at {@link #STRIKE_DECAY_MIN_MS}, rolling the graduated backoff
+     * back down toward the gentle tier. One-off losses are normal
+     * on I2P, and keying the decay to elapsed time rather than ACK count means a
+     * stale lone strike cannot keep the window depressed forever.
+     * <p>The interval is several round trips, not one, because one round trip is
+     * exactly the cadence at which a lossy path loses: the measured bulk transfer
+     * retransmitted 8-13.6% of its data sends, so an RTO fires about every round
+     * trip and a decay keyed to a single RTT forgave each strike just before the
+     * next one landed. The strike count then never rose above 1, the graduated
+     * response never left its gentlest 1/8 tier, and nothing distinguished a path
+     * that lost one packet from a path that kept running over its own capacity -
+     * which is the distinction the graduated tiers exist to make.
      *
      * <p>Pure and side-effect free for unit testing; call sites apply the result
      * and refresh {@code _lastLossStrikeTime} under {@code _outboundPacketsLock}.
@@ -4013,17 +4020,54 @@ class Connection {
      * @param lastLossTime wall-clock ms of the most recent strike (&lt;= 0 if none)
      * @param now wall-clock ms to compare the elapsed interval against
      * @param smoothedRtt the connection's smoothed RTT in ms (&gt;= 0)
-     * @return strikes - 1 when at least max(smoothedRtt, 500) ms have elapsed since
-                         the last strike, otherwise the current count; never below 0
+     * @return strikes - 1 when at least max(smoothedRtt * {@link #STRIKE_DECAY_RTTS},
+     *         {@link #STRIKE_DECAY_MIN_MS}) ms have elapsed since the last strike,
+     *         otherwise the current count; never below 0
      * @since 0.9.71+
      */
     static int decayLossStrikes(int strikes, long lastLossTime, long now, long smoothedRtt) {
         if (strikes <= 0)
             return 0;
-        long minDecayInterval = Math.max(smoothedRtt, 500);
+        long minDecayInterval = strikeDecayIntervalMs(smoothedRtt);
         if (lastLossTime > 0 && now - lastLossTime >= minDecayInterval)
             return Math.max(0, strikes - 1);
         return Math.max(0, strikes);
+    }
+
+    /**
+     * <p>Round trips of quiet the path must buy before one loss strike is forgiven.
+     *
+     * @since 0.9.72+
+     */
+    static final int STRIKE_DECAY_RTTS = 4;
+
+    /**
+     * <p>Floor on the strike-decay interval, so a fast path does not forgive a strike
+     * in a fraction of a second and the graduated ladder stays reachable.
+     *
+     * @since 0.9.72+
+     */
+    static final long STRIKE_DECAY_MIN_MS = 5000L;
+
+    /**
+     * <p>Pure helper: how long a path must go without conceding capacity before a
+     * strike is forgiven - {@link #STRIKE_DECAY_RTTS} smoothed round trips, floored at
+     * {@link #STRIKE_DECAY_MIN_MS}. The floor matters on the fast paths, the multiple
+     * on the slow ones: at a measured 1.1s round trip the old single-RTT interval was
+     * 1.1s, shorter than the gap between two losses on a path that loses every round
+     * trip, so the strike count could not accumulate.
+     *
+     * @param smoothedRtt the connection's smoothed RTT in ms (&gt;= 0)
+     * @return the decay interval in ms, never below {@link #STRIKE_DECAY_MIN_MS}
+     * @since 0.9.72+
+     */
+    static long strikeDecayIntervalMs(long smoothedRtt) {
+        long rtt = Math.max(smoothedRtt, 0);
+        // A never-measured RTT is the 24-day sentinel, not a measurement; treat
+        // anything implausibly long as unmeasured and use the floor.
+        if (rtt > MAX_PLAUSIBLE_MIN_RTT_MS)
+            rtt = 0;
+        return Math.max(rtt * STRIKE_DECAY_RTTS, STRIKE_DECAY_MIN_MS);
     }
 
     /**
