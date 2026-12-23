@@ -30,6 +30,26 @@ public class ConnectWalkHostedTest {
      */
     private static final String SYN_TIMEOUT = "Connection timed out: SYN not acknowledged";
 
+    /**
+     * <p>The failover decision, called through a name short enough that each case
+     * reads as its flags instead of as a wrapped call.
+     */
+    private static boolean continues(int tunnelCount, int attemptsMade, int timeoutFailures,
+                                     boolean poolDown, boolean building, boolean coolingDown,
+                                     boolean hostedInboundDead) {
+        return I2PTunnelClientBase.shouldContinueFailover(tunnelCount, attemptsMade,
+                                                          timeoutFailures, poolDown, building,
+                                                          coolingDown, hostedInboundDead);
+    }
+
+    /** <p>The stop reason, called through a name short enough to keep the cases flat. */
+    private static String stopReason(boolean hostedDead, boolean poolDown, boolean cooling,
+                                     boolean expired, boolean tooSmall, int legsTried,
+                                     int tunnelCount) {
+        return I2PTunnelClientBase.walkStopReason(hostedDead, poolDown, cooling,
+                                                  expired, tooSmall, legsTried, tunnelCount);
+    }
+
     // ---------- hostedInboundIsDead ----------
 
     /** <p>No usable tunnel and none building is the one state failover cannot fix. */
@@ -128,6 +148,69 @@ public class ConnectWalkHostedTest {
                 I2PTunnelClientBase.hostedInboundSegment(new int[] {0, 0}));
         assertTrue(row, row.startsWith("Connect to [" + DEST + "] refused before any SYN"));
         assertTrue(row, row.endsWith("* Our inbound tunnels: 0"));
+    }
+
+    // ---------- fail-fast on a hosted destination ----------
+
+    /**
+     * <p>No inbound tunnel and nothing building ends the walk: the remaining legs
+     * would each spend the 16s connect floor delivering a SYN to a destination that
+     * has nothing to receive it on.
+     */
+    @Test
+    public void testFailFast_StopsWhenHostedInboundIsDead() {
+        assertFalse(continues(8, 1, 1, false, false, false, true));
+        assertFalse(continues(8, 2, 0, false, false, false, true));
+        // It outranks a healthy outbound pool, because the client's own tunnels are
+        // not the part that is missing.
+        assertFalse(continues(8, 1, 0, false, true, false, true));
+    }
+
+    /** <p>A hosted destination with tunnels, or builds under way, is walked normally. */
+    @Test
+    public void testFailFast_KeepsWalkingWhenRecoverable() {
+        assertTrue(continues(8, 1, 1, false, false, false, false));
+        // Not ours at all (counts null) is not dead, and a pool that is rebuilding is
+        // not dead either - both are walked to the end.
+        assertFalse(I2PTunnelClientBase.hostedInboundIsDead(null));
+        boolean buildingOnly = I2PTunnelClientBase.hostedInboundIsDead(new int[] {0, 3});
+        assertFalse(buildingOnly);
+        assertTrue(continues(8, 1, 1, false, false, false, buildingOnly));
+    }
+
+    /** <p>The six-argument form carries no hosted flag and is unchanged. */
+    @Test
+    public void testFailFast_OldFormUnchanged() {
+        assertTrue(I2PTunnelClientBase.shouldContinueFailover(8, 1, 1, false, false, false));
+        assertFalse(I2PTunnelClientBase.shouldContinueFailover(8, 8, 8, false, false, false));
+    }
+
+    /** <p>The stop reason names the hosted side, ahead of the outbound pool. */
+    @Test
+    public void testStopReason_NamesTheHostedSide() {
+        assertEquals("No inbound tunnel for a destination we host",
+                     stopReason(true, true, false, false, false, 1, 8));
+        assertEquals("No inbound tunnel for a destination we host",
+                     stopReason(true, false, false, false, false, 1, 8));
+        // Without the flag, the older reasons still read the same.
+        String poolDownReason = stopReason(false, true, false, false, false, 1, 8);
+        assertEquals("Outbound pool down", poolDownReason);
+        assertEquals("All configured legs tried",
+                     stopReason(false, false, false, false, false, 8, 8));
+    }
+
+    /** <p>The reason rides the row, and the row stays within the house line length. */
+    @Test
+    public void testStopReason_RidesTheRow() {
+        String reason = stopReason(true, false, false, false, false, 1, 8);
+        String row = I2PTunnelClientBase.walkFailureLine(
+                DEST, 1, 0, 1, 8, SYN_TIMEOUT, reason, 4_000, 36_000,
+                I2PTunnelClientBase.hostedInboundSegment(new int[] {0, 0}));
+        assertTrue(row, row.contains("Stopped: No inbound tunnel for a destination we host"));
+        assertTrue(row, row.contains("Our inbound tunnels: 0"));
+        for (String line : row.split("\n")) {
+            assertTrue(line + " (" + line.length() + ")", line.length() <= 100);
+        }
     }
 
     // ---------- counters ----------

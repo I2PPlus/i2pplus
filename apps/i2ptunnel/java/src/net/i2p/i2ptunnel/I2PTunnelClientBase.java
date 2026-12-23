@@ -899,6 +899,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * requested none, and legs with less than {@link #MIN_CONNECT_LEG_MS}
      * left are skipped rather than doomed), and one pool-state snapshot is
      * taken per failure to decide whether another leg is worthwhile.
+     * <p>A destination this router hosts itself is failed fast: its inbound pool
+     * is read once, at the first failure, and a pool with neither a usable tunnel
+     * nor one being built ends the walk there, because that is the leg no client
+     * failover can replace.
      *
      * @param dest The destination to connect to, non-null
      * @param opt the socket options, passed to the connection manager for the
@@ -1030,8 +1034,14 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                         hostedChecked = true;
                         hostedInbound = hostedInboundCounts(dest);
                     }
+                    // Nothing on the other side of a self-connect to answer on: the
+                    // hosted destination's inbound pool is the one leg the client's own
+                    // failover cannot replace, so the remaining legs would each spend
+                    // the connect floor delivering a SYN into nothing.
+                    boolean hostedDead = hostedInboundIsDead(hostedInbound);
                     boolean more = shouldContinueFailover(tunnelCount, i + 1, timeoutFailures,
-                                                          poolDown, poolBuilding, coolingDown);
+                                                          poolDown, poolBuilding, coolingDown,
+                                                          hostedDead);
                     // Per-leg detail is an intermediate step within one logical
                     // connect, so it belongs at DEBUG: at WARN it fanned a single
                     // failure out into one line per configured leg. The overall
@@ -1041,7 +1051,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                    e.getMessage() + (more ? ", retrying" : ", giving up"));
                     }
                     if (!more) {
-                        stopReason = walkStopReason(poolDown, coolingDown, false, false,
+                        stopReason = walkStopReason(hostedDead, poolDown, coolingDown, false, false,
                                                     i + 1, tunnelCount);
                         break;
                     }
@@ -1103,6 +1113,36 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      */
     static String walkStopReason(boolean poolDown, boolean coolingDown, boolean deadlineExpired,
                                  boolean legBudgetTooSmall, int legsTried, int tunnelCount) {
+        return walkStopReason(false, poolDown, coolingDown, deadlineExpired, legBudgetTooSmall,
+                              legsTried, tunnelCount);
+    }
+
+    /**
+     * <p>The same reason with the self-connect case first.
+     * <p>A destination this router hosts is reachable only through its own inbound
+     * tunnels, so when that pool holds neither a usable tunnel nor one being built,
+     * no leg of the walk can deliver a SYN - and it is the one failure the client's
+     * own failover cannot work around. On a live router on 2026-12-23, 122 of 230
+     * SYN-failure rows were against destinations hosted here, and walks of up to
+     * eight legs spent the request's whole connect budget discovering that at leg 1.
+     *
+     * @param hostedInboundDead true when the destination is hosted here and its
+     *                          inbound pool holds nothing usable and nothing building
+     *                          ({@link #hostedInboundIsDead(int[])})
+     * @param poolDown true if {@link #poolState} reported the pool provably dead
+     * @param coolingDown true if the last leg was streaming's cooldown refusal
+     * @param deadlineExpired true if the attempt window expired before a leg ran
+     * @param legBudgetTooSmall true if the window left for the next leg fell under
+     *                          streaming's connect floor ({@link #legConnectTimeoutMs})
+     * @param legsTried legs attempted so far, failed or refused
+     * @param tunnelCount legs configured for the walk
+     * @return the reason, capitalized as a log segment value, never null
+     * @since 0.9.72+
+     */
+    static String walkStopReason(boolean hostedInboundDead, boolean poolDown, boolean coolingDown,
+                                 boolean deadlineExpired, boolean legBudgetTooSmall,
+                                 int legsTried, int tunnelCount) {
+        if (hostedInboundDead) {return "No inbound tunnel for a destination we host";}
         if (poolDown) {return "Outbound pool down";}
         if (coolingDown) {return "Destination in connect cooldown";}
         if (deadlineExpired) {return "Connect deadline expired";}
@@ -1348,7 +1388,40 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static boolean shouldContinueFailover(int tunnelCount, int attemptsMade, int timeoutFailures,
                                           boolean poolDown, boolean poolBuilding,
                                           boolean coolingDown) {
-        if (poolDown || coolingDown) {return false;}
+        return shouldContinueFailover(tunnelCount, attemptsMade, timeoutFailures, poolDown,
+                                      poolBuilding, coolingDown, false);
+    }
+
+    /**
+     * <p>Whether another tunnel-failover attempt is worthwhile, including the case
+     * where the destination is one this router hosts itself.
+     * <p>A hosted destination is reachable only through its own inbound tunnels, so
+     * when that pool holds neither a usable tunnel nor one being built, every
+     * remaining leg delivers its SYN into nothing and each one may burn the full
+     * connect floor. This is the same fail-fast the dead outbound pool earns, on the
+     * side of a self-connect the client's tunnel pool cannot work around: on a live
+     * router on 2026-12-23, 122 of 230 SYN-failure rows were against destinations
+     * hosted here, and 52 of those walks stopped at leg 1 or 2 of 8 on their own,
+     * leaving the rest of the request's connect budget to be spent on legs that
+     * could not land.
+     *
+     * @param tunnelCount configured max failover legs (max inbound/outbound quantity)
+     * @param attemptsMade legs already attempted (1-based)
+     * @param timeoutFailures consecutive timeout-style failures so far
+     * @param poolDown true if {@link #poolIsDefinitivelyDown} was true after the failure
+     * @param poolBuilding true when {@link #poolState} reports builds in flight
+     * @param coolingDown true when the failure is streaming's cooldown refusal,
+     *                    carrying how long the destination is still cooling down
+     * @param hostedInboundDead true when the destination is hosted here and its
+     *                          inbound pool holds nothing usable and nothing building
+     *                          ({@link #hostedInboundIsDead(int[])})
+     * @return true to try the next tunnel leg
+     * @since 0.9.72+
+     */
+    static boolean shouldContinueFailover(int tunnelCount, int attemptsMade, int timeoutFailures,
+                                          boolean poolDown, boolean poolBuilding,
+                                          boolean coolingDown, boolean hostedInboundDead) {
+        if (poolDown || coolingDown || hostedInboundDead) {return false;}
         // Walk every configured leg: a timeout on leg 1 must not prevent
         // trying legs 2..N when the pool still has capacity.
         return attemptsMade < tunnelCount;
