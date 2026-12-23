@@ -309,6 +309,158 @@ public class TestJob extends JobImpl {
     }
 
     /**
+     * <p>Classify the leg a silent round was sent through, from what this router
+     * can still see when the round is declared dead.
+     * <p>A round trip is a composite of two legs, and until now only the far
+     * endpoint of the sending leg was ever probed - measured live on 2026-12-23,
+     * 643 failed outbound rounds named that endpoint as established and 0 named
+     * it unreachable, which says the failure is somewhere the counters do not
+     * look. These two verdicts look at the rest: whether either tunnel outlived
+     * the window it was tested in, whether it came from outside the pool at all,
+     * whether the hop we physically handed the message to still had a transport
+     * session, and whether the reply leg had ever been measured.
+     * <p>Nothing here gates the test or changes its timing - a round is charged
+     * exactly as before. Expired outranks borrowed outranks no-session because a
+     * tunnel that is gone explains the silence by itself, and reporting a session
+     * question beside it would double-count one cause.
+     *
+     * @param expired the sending tunnel's lifetime ended at or before the deadline
+     * @param borrowed the sending tunnel was taken from outside the pool, because
+     *                 the pool had no fit partner of its own
+     * @param noSession no transport session to the hop the round was handed to
+     * @return the event name, one of {@code LegDispatchExpired}, {@code
+     *         LegDispatchBorrowed}, {@code LegDispatchNoSession} or {@code
+     *         LegDispatchSound}
+     * @since 0.9.72+
+     */
+    static String dispatchLegVerdict(boolean expired, boolean borrowed, boolean noSession) {
+        if (expired) {return "LegDispatchExpired";}
+        if (borrowed) {return "LegDispatchBorrowed";}
+        if (noSession) {return "LegDispatchNoSession";}
+        return "LegDispatchSound";
+    }
+
+    /**
+     * <p>Classify the leg a silent round's reply was supposed to come back on.
+     * <p>An unmeasured reply leg is its own bucket rather than a variant of
+     * "sound": routing a reply through a tunnel that has never completed a round
+     * of its own makes a working tunnel under test look broken, and it is a
+     * property of the test's own partner choice, not of the tunnel being judged.
+     *
+     * @param expired the reply tunnel's lifetime ended at or before the deadline
+     * @param borrowed the reply tunnel was taken from outside the pool
+     * @param untested the reply tunnel has never produced a latency reading
+     * @return the event name, one of {@code LegReplyExpired}, {@code
+     *         LegReplyBorrowed}, {@code LegReplyUntested} or {@code LegReplySound}
+     * @since 0.9.72+
+     */
+    static String replyLegVerdict(boolean expired, boolean borrowed, boolean untested) {
+        if (expired) {return "LegReplyExpired";}
+        if (borrowed) {return "LegReplyBorrowed";}
+        if (untested) {return "LegReplyUntested";}
+        return "LegReplySound";
+    }
+
+    /**
+     * <p>Probe both legs of a round that got no reply and record one verdict each.
+     * <p>The two are counted separately rather than merged into one composite
+     * verdict: the whole point is to find out which leg the silent population
+     * belongs to, and a single counter cannot answer that after the fact.
+     * <p>{@code _partnerFallback} says a partner had to be reached for outside
+     * the pool, and which leg that partner filled follows the direction - an
+     * inbound round borrows its sending tunnel, an outbound round its reply
+     * tunnel - so the flag is read against the direction rather than applied to
+     * both legs.
+     *
+     * @param now the moment the round was declared dead, in ms
+     * @return the two verdict names, sending leg then reply leg; an entry is
+     *         null when that leg is unknown and nothing was counted for it
+     * @since 0.9.72+
+     */
+    private String[] probeRoundLegs(long now) {
+        boolean inbound = _cfg.isInbound();
+        StatManager sm = getContext().statManager();
+        String[] rv = new String[2];
+        TunnelInfo sent = _outTunnel;
+        if (sent != null) {
+            boolean expired = sent.getExpiration() <= now;
+            boolean noSession = false;
+            if (!expired) {
+                Hash hop = buildRequestHop(sent);
+                noSession = hop != null && !getContext().commSystem().isEstablished(hop);
+            }
+            rv[0] = dispatchLegVerdict(expired, _partnerFallback && inbound, noSession);
+            sm.addRateData(directionStat(inbound, rv[0]), 1);
+        }
+        TunnelInfo reply = _replyTunnel;
+        if (reply != null) {
+            rv[1] = replyLegVerdict(reply.getExpiration() <= now, _partnerFallback && !inbound,
+                                    firstReadingPending(reply));
+            sm.addRateData(directionStat(inbound, rv[1]), 1);
+        }
+        return rv;
+    }
+
+    /**
+     * <p>The words for the leg a silent round failed on, or null when neither leg
+     * explains it and the round should stay a counter rather than a row.
+     * <p>The sending leg is read first: a round cannot be answered at all if the
+     * tunnel it went into was gone or had nobody to hand it to, and blaming the
+     * reply leg beside that would name the second suspect for one fault.
+     *
+     * @param dispatch the sending leg's verdict from {@link
+     *                 #dispatchLegVerdict(boolean, boolean, boolean)}, null when
+     *                 the leg is unknown
+     * @param reply the reply leg's verdict from {@link
+     *              #replyLegVerdict(boolean, boolean, boolean)}, null when the
+     *              leg is unknown
+     * @return the words for the {@code Reason:} segment, or null when both legs
+     *         were sound
+     * @since 0.9.72+
+     */
+    static String legFaultWords(String dispatch, String reply) {
+        if ("LegDispatchExpired".equals(dispatch)) {return "The tunnel it was sent through expired first";}
+        if ("LegDispatchBorrowed".equals(dispatch)) {return "It was sent through a tunnel borrowed outside the pool";}
+        if ("LegDispatchNoSession".equals(dispatch)) {return "No transport session to the hop it was handed to";}
+        if ("LegReplyExpired".equals(reply)) {return "The reply tunnel expired before the deadline";}
+        if ("LegReplyBorrowed".equals(reply)) {return "The reply leg was borrowed outside the pool";}
+        if ("LegReplyUntested".equals(reply)) {return "The reply leg had never been measured";}
+        return null;
+    }
+
+    /**
+     * <p>The hop a round was physically handed to on one of the two legs - the
+     * gateway of an inbound tunnel, the second hop of an outbound one, because
+     * for an outbound tunnel our own router is the first hop. The same derivation
+     * {@link BuildRequestor#getBuildRequestPeer} uses for build expiry, so the
+     * test and the build cannot blame different peers.
+     *
+     * @param tunnel the leg to take the hop from, non-null
+     * @return the peer, null for a single-hop outbound tunnel
+     * @since 0.9.72+
+     */
+    static Hash buildRequestHop(TunnelInfo tunnel) {
+        if (tunnel.isInbound()) {return tunnel.getPeer(0);}
+        return tunnel.getLength() > 1 ? tunnel.getPeer(1) : null;
+    }
+
+    /**
+     * <p>The short name of one leg of a round, for the row that reports which leg
+     * failed. The short form only: the full {@code toString()} writes the whole
+     * hop list at INFO, and this row is written once per explained failure.
+     *
+     * @param tunnel the tunnel, null when the leg is unknown
+     * @return the tunnel's direction, class and destination, or {@code none}
+     * @since 0.9.72+
+     */
+    static String tunnelLabel(TunnelInfo tunnel) {
+        if (tunnel == null) {return "none";}
+        return (tunnel.isInbound() ? "Inbound " : "Outbound ") +
+               (tunnel.getDestination() == null ? "Exploratory tunnel" : "Client tunnel") +
+               tunnel.toShortName();
+    }
+
+    /**
      * <p>Excuse a failed round because the tunnel is still inside its grace
      * period: it has not yet had a realistic chance to settle, join the
      * LeaseSet, or carry the traffic that would prove it, so the round is
@@ -1388,7 +1540,9 @@ public class TestJob extends JobImpl {
     static final String[] DIRECTION_EVENTS = {
         "ConfirmPassed", "ConfirmFailed", "GraceDeferred", "Condemned",
         "FarEndEstablished", "FarEndUnreachable", "FarEndUnknown",
-        "PartnerSuspect", "PartnerPairedShort", "PartnerCharged", "DataDropHeld"
+        "PartnerSuspect", "PartnerPairedShort", "PartnerCharged", "DataDropHeld",
+        "LegDispatchExpired", "LegDispatchBorrowed", "LegDispatchNoSession", "LegDispatchSound",
+        "LegReplyExpired", "LegReplyBorrowed", "LegReplyUntested", "LegReplySound"
     };
 
     /**
@@ -1461,6 +1615,46 @@ public class TestJob extends JobImpl {
                 "Tunnels", periods);
         stats.createRequiredRateStat(directionStat(false, "DataDropHeld"),
                 "Data-carrying tunnels kept past the removal bar: no independent evidence (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegDispatchExpired"),
+                "Silent round: the tunnel it was sent through expired first (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegDispatchExpired"),
+                "Silent round: the tunnel it was sent through expired first (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegDispatchBorrowed"),
+                "Silent round: sending leg borrowed outside the pool (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegDispatchBorrowed"),
+                "Silent round: sending leg borrowed outside the pool (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegDispatchNoSession"),
+                "Silent round: no transport session to the hop it was handed to (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegDispatchNoSession"),
+                "Silent round: no transport session to the hop it was handed to (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegDispatchSound"),
+                "Silent round: sending leg alive at the deadline (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegDispatchSound"),
+                "Silent round: sending leg alive at the deadline (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegReplyExpired"),
+                "Silent round: the reply tunnel expired before the deadline (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegReplyExpired"),
+                "Silent round: the reply tunnel expired before the deadline (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegReplyBorrowed"),
+                "Silent round: reply leg borrowed outside the pool (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegReplyBorrowed"),
+                "Silent round: reply leg borrowed outside the pool (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegReplyUntested"),
+                "Silent round: reply leg had never been measured (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegReplyUntested"),
+                "Silent round: reply leg had never been measured (count)", "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(true, "LegReplySound"),
+                "Silent round: reply leg alive and measured at the deadline (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat(directionStat(false, "LegReplySound"),
+                "Silent round: reply leg alive and measured at the deadline (count)",
                 "Tunnels", periods);
     }
 
@@ -5300,6 +5494,25 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // that is carrying traffic be dropped on a test failure alone.
         String farEndEvent = probeFarEndpoint(_cfg);
         boolean farEndUnreachable = "FarEndUnreachable".equals(farEndEvent);
+
+        // Which leg a silent round belongs to. The far-end probe above can only
+        // say the peer at the end of the sending tunnel was still reachable, and
+        // live on 2026-12-23 that is all it said for every one of 643 failed
+        // outbound rounds - 0 named the endpoint unreachable. These verdicts
+        // cover the rest of the round trip, and a row is written only when one of
+        // them actually explains the silence, so the rows stay findings rather
+        // than a second copy of the failure rate.
+        String[] legs = probeRoundLegs(System.currentTimeMillis());
+        if (_log.shouldInfo()) {
+            String why = legFaultWords(legs[0], legs[1]);
+            if (why != null) {
+                _log.info(_pool + " -> Tunnel test got no reply"
+                          + "\n* Reason: " + why + " * Round: #" + _testId
+                          + " * Window: " + DataHelper.formatDuration(timeToFail)
+                          + "\n* Sent through: " + tunnelLabel(_outTunnel)
+                          + "\n* Reply leg: " + tunnelLabel(_replyTunnel));
+            }
+        }
 
         // Reply-path protection: the partner tunnel is the one the round was
         // actually routed through, not the tunnel under test.  A round that
