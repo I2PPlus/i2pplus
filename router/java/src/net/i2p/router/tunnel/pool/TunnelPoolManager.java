@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -87,6 +88,29 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     private volatile long _lastIncompleteLeaseSet;
     /** <p>Wall-clock ms of the last participation-share log, for rate limiting. */
     private volatile long _lastShareLimitLog;
+
+    /**
+     * <p>Peers credited with a tunnel test round that failed, since the last tally
+     * row, keyed by the hop the round was physically handed to.
+     * <p>The build path already tallies its silent peers; the test path charged a
+     * peer's profile and exported nothing, so "our selection is picking peers that
+     * eat our test rounds" was a claim with no reading. Measured on a live router
+     * on 2026-12-23, 197 outbound test rounds failed against 209 that passed while
+     * the far endpoint of every probed failure was an established session - the
+     * population this tally names by peer.
+     */
+    private final ConcurrentHashMap<Hash, AtomicInteger> _testFailedHops =
+        new ConcurrentHashMap<>();
+
+    /** <p>Total credits in {@link #_testFailedHops} since the last tally row. */
+    private final AtomicInteger _testFailedHopCredits = new AtomicInteger();
+
+    /** <p>Credits to gather before writing the tally row. */
+    static final int TEST_FAILED_HOP_TALLY = 40;
+
+    /** <p>How many peers one tally row names, largest first. */
+    static final int TEST_FAILED_HOP_TOP_PEERS = 5;
+
     /**
      * <p>How long a {@link #selectPeersInTooManyTunnels()} snapshot is reused, in
      * ms.
@@ -2672,6 +2696,86 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                   + "\n* Build success: " + Math.round(buildSuccess * 100) + "%"
                   + " * Firewalled: " + firewalled
                   + " * Incomplete LeaseSet: " + incompleteLeaseSet);
+    }
+
+    /**
+     * <p>Credit one failed tunnel test round to the hop it was handed to, and write
+     * the tally row once enough credits have gathered.
+     * <p>Package-visible: {@link TestJob} calls it on the failure path only, after
+     * it has already decided the round is a real failure rather than a grace or a
+     * partner fault, so the tally describes the failure population and nothing else.
+     *
+     * @param peer the hop the round was sent to, null when the tunnel has no remote
+     *             hop to blame
+     * @since 0.9.72+
+     */
+    void creditTestFailedHop(Hash peer) {
+        if (peer == null) {return;}
+        // A self-connect puts one of our own hops on this path, and our own hash in
+        // a shared log is a permanent identifier that names nothing to the reader -
+        // the tally only ever names peers we could act on.
+        Hash us = _context.routerHash();
+        if (us != null && us.equals(peer)) {return;}
+        _testFailedHops.computeIfAbsent(peer, k -> new AtomicInteger()).incrementAndGet();
+        if (_testFailedHopCredits.incrementAndGet() < TEST_FAILED_HOP_TALLY) {return;}
+        Map<Hash, Integer> snapshot = new HashMap<Hash, Integer>(_testFailedHops.size());
+        for (Map.Entry<Hash, AtomicInteger> e : _testFailedHops.entrySet()) {
+            snapshot.put(e.getKey(), Integer.valueOf(e.getValue().get()));
+        }
+        _testFailedHops.clear();
+        _testFailedHopCredits.set(0);
+        if (_log.shouldInfo()) {
+            _log.info(testFailedHopTallyLine(snapshot));
+        }
+    }
+
+    /**
+     * <p>Render the per-hop test failure tally: a total, then the peers carrying the
+     * most of it.
+     * <p>Package-visible and pure so a unit test can pin the ordering. Peers are
+     * ordered by rounds charged, ties broken by hash, so the row is stable and a
+     * peer cannot drift between positions from one row to the next. The total is the
+     * denominator for concentration - 40 rounds spread over 40 peers is a network,
+     * 40 rounds over 3 peers is our peer selection.
+     *
+     * @param credits rounds charged per peer, non-null and non-empty
+     * @return the log entry, with the peers packed onto continuation lines
+     * @since 0.9.72+
+     */
+    static String testFailedHopTallyLine(Map<Hash, Integer> credits) {
+        int total = 0;
+        for (Integer c : credits.values()) {total += c.intValue();}
+        List<Map.Entry<Hash, Integer>> entries =
+            new ArrayList<Map.Entry<Hash, Integer>>(credits.entrySet());
+        entries.sort(new Comparator<Map.Entry<Hash, Integer>>() {
+            public int compare(Map.Entry<Hash, Integer> a, Map.Entry<Hash, Integer> b) {
+                int d = Integer.compare(b.getValue().intValue(), a.getValue().intValue());
+                return d != 0 ? d : a.getKey().toBase64().compareTo(b.getKey().toBase64());
+            }
+        });
+        StringBuilder buf = new StringBuilder(160);
+        buf.append("Tunnel test failures by hop -> ").append(total)
+           .append(" rounds across ").append(entries.size())
+           .append(entries.size() == 1 ? " peer" : " peers");
+        // Length of the line being built, not of the whole entry, so the peers pack
+        // onto one continuation line rather than spending a line each.
+        int lineLen = buf.length();
+        int named = Math.min(TEST_FAILED_HOP_TOP_PEERS, entries.size());
+        for (int i = 0; i < named; i++) {
+            String seg = "[" + entries.get(i).getKey().toBase64().substring(0, 6) + "]: " +
+                         entries.get(i).getValue().intValue();
+            if (lineLen + 3 + seg.length() <= 100) {
+                buf.append(" * ").append(seg);
+                lineLen += 3 + seg.length();
+            } else {
+                buf.append("\n* ").append(seg);
+                lineLen = 3 + seg.length();
+            }
+        }
+        if (entries.size() > named) {
+            buf.append("\n* Peers not named: ").append(entries.size() - named);
+        }
+        return buf.toString();
     }
 
     /**

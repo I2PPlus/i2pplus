@@ -5480,6 +5480,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         Hash hop = BuildRequestor.getBuildRequestPeer(_cfg);
         if (hop == null) {return;}
         getContext().profileManager().tunnelTestFailed(hop);
+        TunnelPoolManager mgr = poolManager();
+        if (mgr != null) {mgr.creditTestFailedHop(hop);}
     }
 
     /**
