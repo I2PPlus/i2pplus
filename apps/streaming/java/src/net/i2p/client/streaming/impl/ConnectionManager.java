@@ -2598,8 +2598,8 @@ class ConnectionManager {
           // out of options. These two are per episode: the first is the rotations an
           // episode used before forward ACK progress came back, the second counts the
           // episodes that spent the whole allowance and stayed stuck.
-          sm.createRequiredRateStat("stream.con.stallRotationOutcome", "Rotations one stall episode used before ACK progress resumed (count)", "Stream", RATES);
-          sm.createRequiredRateStat("stream.con.stallRotationUnresolved", "Rotations one stall episode used before the stream closed instead (count)", "Stream", RATES);
+          sm.createRequiredRateStat(Connection.STAT_STALL_ROTATION_OUTCOME, "Rotations one stall episode used before ACK progress resumed (count)", "Stream", RATES);
+          sm.createRequiredRateStat(Connection.STAT_STALL_ROTATION_UNRESOLVED, "Rotations one stall episode used before the stream closed instead (count)", "Stream", RATES);
           sm.createRequiredRateStat("stream.con.stallRotationExhausted", "Stall episodes that used their whole rotation allowance without progress (count)", "Stream", RATES);
           // What the hold branch of the liveness backstop asks for, and whether it
           // worked. A stream held because the peer kept answering used to sit there

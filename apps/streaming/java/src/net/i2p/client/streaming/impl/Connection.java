@@ -230,11 +230,14 @@ class Connection {
      */
     private boolean _immediateRtoFired;
     /**
-     * <p>Whether the rising edge of a retransmit stall has already been logged for this
-     * episode. Keeps the warning to one line per stall instead of one per timer firing;
-     * cleared as soon as forward ACK progress resumes. See the retransmit timer.
+     * <p>Whether a retransmit-stall episode is open. Set on the rising edge, which keeps
+     * the warning to one line per stall instead of one per timer firing, and cleared by
+     * whichever edge sees the episode end first - forward ACK progress, the next
+     * retransmit pass, or the stream closing. The compare-and-set is what makes the
+     * episode's outcome land exactly once, so an atomic is used rather than a flag.
+     * See the retransmit timer and {@link #endStallEpisode()}.
      */
-    private boolean _retransmitStallLogged;
+    private final AtomicBoolean _retransmitStallLogged = new AtomicBoolean();
     /**
      * <p>Clock value at which the current run of retransmit firings without forward ACK
      * progress began, or 0 when there is no such run. The stall verdict is measured
@@ -334,13 +337,26 @@ class Connection {
     static final String STAT_NO_ACK_PROGRESS = "stream.con.noAckProgress";
 
     /**
+     * <p>Path rotations a stall episode used before forward ACK progress resumed.
+     * <p>The rotation counter is one event per tunnel asked for, so it can only be read
+     * as a rate; this is the per-episode distribution - how many tunnels a stream needed
+     * before its path answered - which is the number that says whether a smaller
+     * allowance would have cost anything. Zero is a real answer: the stall cleared
+     * without changing path.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_STALL_ROTATION_OUTCOME = "stream.con.stallRotationOutcome";
+
+    /**
      * <p>Path rotations a stall episode spent when it ended by the stream closing
      * instead of by forward ACK progress resuming.
-     * <p>{@code stream.con.stallRotationOutcome} is written only on the resume edge, so
-     * an episode that ends in a close - which is what the application sees as a failed
-     * transfer - records nothing. Measured on a live router on 2026-12-23: 76 episodes
-     * opened, one outcome sample. The two together are the per-episode distribution the
-     * rotation allowance was sized against; either one alone is not.
+     * <p>Written on the close exit because the resume edge cannot see every ending - an
+     * episode that ends in a close records nothing there. Measured on a live router on
+     * 2026-12-23, 76 episodes opened and one outcome sample landed. The two counters
+     * together are the per-episode distribution the rotation allowance was sized
+     * against; either one alone is not, and over 73 minutes they read 9 episodes
+     * recovered at a mean of 3 rotations against 678 closed at a mean of 5.
      *
      * @since 0.9.72+
      */
@@ -1444,6 +1460,32 @@ class Connection {
      */
     static boolean shouldLogStallEdge(boolean stallDetached, boolean alreadyLogged) {
         return stallDetached && !alreadyLogged;
+    }
+
+    /**
+     * <p>Closes an open retransmit-stall episode: records what it cost, gives the next
+     * episode the whole rotation allowance, and reports the recovery at INFO.
+     * <p>Called by whichever edge ends the episode first, and only by the thread that won
+     * the compare-and-set on the episode flag, so one episode produces one sample however
+     * it ended. The ACK path is the edge that actually sees a recovery: a stream that
+     * recovers and finishes its transfer drains the window, an empty window does not
+     * re-arm the retransmit timer, and the pass that would have recorded the recovery
+     * never runs - the close exit then counts a completed transfer as an unresolved
+     * episode.
+     *
+     * @since 0.9.72+
+     */
+    private void endStallEpisode() {
+        _context.statManager().addRateData(STAT_STALL_ROTATION_OUTCOME, _stallRotations);
+        _stallRotations = 0;
+        _stallRotationAtPass = 0;
+        _stallRotationAtMs = 0;
+        _stallExhaustedReported = false;
+        _holEscalations = 0;
+        _holTrialFromMs = 0;
+        if (_log.shouldInfo()) {
+            _log.info(shortLabel() + " -> Forward ACK progress resumed");
+        }
     }
 
     /**
@@ -6003,6 +6045,14 @@ class Connection {
         // so the stall counter in timeReached() can reset.
         if (_highestAckedThrough.get() > oldHighest) {
             _ackProgress = true;
+            // The stall episode ends here, on the progress itself, not on the next
+            // retransmit pass: a stream that recovers and finishes its transfer drains
+            // the window, an empty window does not re-arm the timer, and the pass that
+            // would have closed the episode never runs - the close exit then counts the
+            // recovery as an unresolved episode.
+            if (_retransmitStallLogged.compareAndSet(true, false)) {
+                endStallEpisode();
+            }
             // Proof of life for the handshake cooldown: an ACK says this peer's return
             // path is carrying our packets right now, which outranks a handshake that
             // failed earlier. Stamped on every forward progress, not only the first,
@@ -6479,15 +6529,15 @@ class Connection {
         }
 
         // A stall episode that ends by close instead of by forward progress leaves no
-        // outcome recorded at all: stallRotationOutcome is written only on the resume
-        // edge, so 76 episodes produced one sample and the per-episode distribution the
-        // rotation allowance was sized against stayed unreadable. Same value, recorded
-        // from the other exit, and only while an episode is actually open.
-        // disconnect() may be called more than once, so the edge is closed here; the
-        // value is kept for the close row below, which reports the episode as it was.
-        boolean stallOpenAtClose = _retransmitStallLogged;
+        // outcome recorded at all, and the close exit is the only edge that can see it:
+        // over 73 minutes on a live router on 2026-12-23 the two counters read 9
+        // episodes recovered against 678 closed. Same value, recorded from the other
+        // exit, and only while an episode is actually open.
+        // disconnect() may be called more than once, and the ACK path may end the
+        // episode first, so the flag is closed by compare-and-set; the value is kept
+        // for the close row below, which reports the episode as it was.
+        boolean stallOpenAtClose = _retransmitStallLogged.compareAndSet(true, false);
         if (stallOpenAtClose) {
-            _retransmitStallLogged = false;
             _context.statManager().addRateData(STAT_STALL_ROTATION_UNRESOLVED, _stallRotations);
         }
 
@@ -8558,8 +8608,8 @@ class Connection {
                                                               _stallRotations, _retransmitCount));
                     }
                 }
-                if (shouldLogStallEdge(true, _retransmitStallLogged)) {
-                    _retransmitStallLogged = true;
+                if (shouldLogStallEdge(true, _retransmitStallLogged.get()) &&
+                    _retransmitStallLogged.compareAndSet(false, true)) {
                     // One event per episode, on the same edge as the warning. The
                     // rotations this episode goes on to ask for are capped, so
                     // without this there is no denominator for them - see the
@@ -8577,25 +8627,16 @@ class Connection {
                                                              _retransmitCount));
                     }
                 }
-            } else if (_retransmitStallLogged) {
-                _retransmitStallLogged = false;
+            } else if (_retransmitStallLogged.compareAndSet(true, false)) {
                 // What the episode cost and how it ended. The rotation counter is one
                 // event per tunnel asked for, so it can only be read as a rate; this
                 // is the per-episode distribution - how many tunnels a stream needed
                 // before its path answered - which is the number that says whether a
                 // smaller allowance would have cost anything. Zero is a real answer:
-                // the stall cleared without changing path.
-                _context.statManager().addRateData("stream.con.stallRotationOutcome",
-                                                   _stallRotations);
-                _stallRotations = 0;
-                _stallRotationAtPass = 0;
-                _stallRotationAtMs = 0;
-                _stallExhaustedReported = false;
-                _holEscalations = 0;
-                _holTrialFromMs = 0;
-                if (_log.shouldInfo()) {
-                    _log.info(shortLabel() + " -> Forward ACK progress resumed");
-                }
+                // the stall cleared without changing path. The ACK path normally wins
+                // this race; the pass is the fallback for progress recorded while a
+                // pass was already running.
+                endStallEpisode();
             }
             debugPeriodic("retx-pass", shortLabel() + " -> Retransmit timer fired, starting a retransmit pass");
 
