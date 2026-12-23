@@ -1,8 +1,16 @@
 package net.i2p.router.tunnel.pool;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import org.junit.Test;
 
@@ -109,5 +117,58 @@ public class BuildExecutorConfigureThrottleTest {
     @Test
     public void aClockCorrectionDoesNotExtendTheWindow() {
         assertFalse(throttledAgo(-5_000L, 4));
+    }
+
+    // ---------- what a pass reports when it sets entries aside ----------
+
+    /**
+     * <p>A pool that wants four builds is one pool and four entries, and the pass has
+     * to report both. On a live router on 2026-12-23 the same throttle read 51.8 a
+     * pass and 14.7 a minute later, and the single counter - named "Pools" while it
+     * counted entries - could not say whether fifty pools were held off or four pools
+     * holding twelve builds each. Those two need opposite changes to the window.
+     */
+    @Test
+    public void entriesAndPoolsAreCountedApart() {
+        TunnelPool a = mock(TunnelPool.class);
+        TunnelPool b = mock(TunnelPool.class);
+        List<TunnelPool> wanted = new ArrayList<>(Arrays.asList(a, a, a, a, b));
+        int[] counts = BuildExecutor.setAsideThrottled(wanted, p -> true);
+        assertArrayEquals(new int[] {5, 2}, counts);
+        assertTrue(wanted.isEmpty());
+    }
+
+    /** <p>An entry that is not set aside stays in the list and is counted nowhere. */
+    @Test
+    public void onlyTheSetAsideEntriesAreCounted() {
+        TunnelPool a = mock(TunnelPool.class);
+        TunnelPool b = mock(TunnelPool.class);
+        List<TunnelPool> wanted = new ArrayList<>(Arrays.asList(a, a, b, a));
+        int[] counts = BuildExecutor.setAsideThrottled(wanted, p -> p == b);
+        assertArrayEquals(new int[] {1, 1}, counts);
+        assertEquals(3, wanted.size());
+        assertSame(a, wanted.get(0));
+    }
+
+    /** <p>A pass that sets nothing aside reports zeros and leaves the list alone. */
+    @Test
+    public void nothingSetAsideCountsZero() {
+        TunnelPool a = mock(TunnelPool.class);
+        List<TunnelPool> wanted = new ArrayList<>(Arrays.asList(a, a));
+        assertArrayEquals(new int[] {0, 0}, BuildExecutor.setAsideThrottled(wanted, p -> false));
+        assertEquals(2, wanted.size());
+    }
+
+    /**
+     * <p>The two counters are named for what each one counts. The entries counter kept
+     * the value it has always carried; the pool count is new, and it is the number the
+     * throttle's own window has to be judged against.
+     */
+    @Test
+    public void theTwoThrottleCountersAreNamedForWhatTheyCount() {
+        assertTrue(BuildExecutor.STAT_PASS_THROTTLED_BUILDS.endsWith("ThrottledBuilds"));
+        assertTrue(BuildExecutor.STAT_PASS_THROTTLED_POOLS.endsWith("ThrottledPools"));
+        assertNotEquals(BuildExecutor.STAT_PASS_THROTTLED_BUILDS,
+                        BuildExecutor.STAT_PASS_THROTTLED_POOLS);
     }
 }

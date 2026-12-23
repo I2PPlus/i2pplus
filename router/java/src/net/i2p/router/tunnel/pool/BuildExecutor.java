@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
@@ -1266,10 +1267,29 @@ public class BuildExecutor implements Runnable {
      * deferral still took one of the pass's slots. Measured live on 2026-12-09
      * over 38 passes: 16 slots a pass, 14.6 of them spent on a deferral, and
      * 1.4 builds started. The count is what shows whether that is fixed.
+     * <p>Named for the requests, not the pools: a pool wanting four builds is one
+     * pool and four entries, and the value has always been the entries. On a live
+     * router on 2026-12-23 the two read 51.8 and 14.7 per pass a minute apart, so
+     * a reader who took the name literally could not tell a throttle holding off
+     * fifty pools from one holding four pools four times each - which is the
+     * distinction the throttle's own window turns on.
      *
      * @since 0.9.72+
      */
-    static final String STAT_PASS_THROTTLED = "tunnel.buildPassThrottledPools";
+    static final String STAT_PASS_THROTTLED_BUILDS = "tunnel.buildPassThrottledBuilds";
+
+    /**
+     * <p>Stat name for the distinct pools this pass set aside behind the configure
+     * throttle, the companion of {@link #STAT_PASS_THROTTLED_BUILDS}.
+     * <p>The pair is what makes the throttle measurable: entries say what the pass
+     * gave back, pools say how many destinations are waiting on a 10s window. A
+     * pass that starts 7 builds while holding 15 pools off is a different fault
+     * from one that starts 7 while holding 2 pools off, and only the second count
+     * can tell them apart.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PASS_THROTTLED_POOLS = "tunnel.buildPassThrottledPools";
 
     /**
      * <p>Check if full statistics are enabled.
@@ -1452,7 +1472,8 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat(STAT_PASS_STARTED, "Build requests one dispatch pass actually dispatched", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_STARVED, "Build requests queued by a dispatch pass that got no slot", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_URGENT, "Queued builds that cannot wait, per dispatch pass", "Tunnels", RATES);
-        stats.createRequiredRateStat(STAT_PASS_THROTTLED, "Queued builds set aside (pool configure-throttled)", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_THROTTLED_BUILDS, "Queued builds set aside (pool configure-throttled)", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_THROTTLED_POOLS, "Pools set aside (pool configure-throttled)", "Tunnels", RATES);
         // What the queued builds were for. The pass counters above say a pass wanted
         // 27.8 builds against 8.4 slots and nothing said why, so the oversubscription
         // could not be rationed: a pool replacing tunnels that expire on schedule and a
@@ -1608,24 +1629,46 @@ public class BuildExecutor implements Runnable {
      * @param wanted the pools wanting builds, one entry per build wanted, mutated
      *               in place, never null
      * @param now current time in ms, on the same clock as {@link #_lastConfigureTime}
-     * @return how many entries were set aside, 0 if none
+     * @return two counts, the entries set aside then the distinct pools they belong
+     *         to, both 0 if none
      * @since 0.9.72+
      */
-    private int dropThrottledPools(List<TunnelPool> wanted, long now) {
+    private int[] dropThrottledPools(List<TunnelPool> wanted, long now) {
         if (_lastConfigureTime.isEmpty()) {
-            return 0;
+            return new int[] {0, 0};
         }
-        int dropped = 0;
+        return setAsideThrottled(wanted, pool -> configureThrottled(_lastConfigureTime.get(pool),
+                                                                   now, CONFIGURE_THROTTLE_MS,
+                                                                   pool.getInProgressCount()));
+    }
+
+    /**
+     * <p>Removes the entries a predicate says are set aside, and counts what it removed
+     * two ways: entries first, distinct pools second.
+     * <p>Pure decision - no context access, safe for unit tests.
+     * <p>A pool wanting four builds is one pool and four entries. Only the pair makes
+     * the configure throttle readable: 51.8 entries a pass against 14.7 pools a pass a
+     * minute later is the same throttle holding a different number of builds per pool,
+     * and a reader given one of the two under the name "pools" cannot tell those apart.
+     *
+     * @param wanted the entries to filter, mutated in place, never null
+     * @param throttled true for an entry whose pool cannot be configured by this pass
+     * @return two counts, the entries removed then the distinct pools they belong to
+     * @since 0.9.72+
+     */
+    static int[] setAsideThrottled(List<TunnelPool> wanted, Predicate<TunnelPool> throttled) {
+        int entries = 0;
+        Set<TunnelPool> pools = new HashSet<>(8);
         Iterator<TunnelPool> it = wanted.iterator();
         while (it.hasNext()) {
             TunnelPool pool = it.next();
-            if (configureThrottled(_lastConfigureTime.get(pool), now, CONFIGURE_THROTTLE_MS,
-                                   pool.getInProgressCount())) {
+            if (throttled.test(pool)) {
                 it.remove();
-                dropped++;
+                entries++;
+                pools.add(pool);
             }
         }
-        return dropped;
+        return new int[] {entries, pools.size()};
     }
 
     /**
@@ -4925,9 +4968,10 @@ public class BuildExecutor implements Runnable {
                         // deferral used to be charged as a spent slot: measured
                         // live over 38 passes, 16 slots a pass, 14.6 of them
                         // spent on a deferral, 1.4 builds started.
-                        int throttled = dropThrottledPools(wanted, System.currentTimeMillis());
-                        if (throttled > 0) {
-                            _context.statManager().addRateData(STAT_PASS_THROTTLED, throttled);
+                        int[] throttled = dropThrottledPools(wanted, System.currentTimeMillis());
+                        if (throttled[0] > 0) {
+                            _context.statManager().addRateData(STAT_PASS_THROTTLED_BUILDS, throttled[0]);
+                            _context.statManager().addRateData(STAT_PASS_THROTTLED_POOLS, throttled[1]);
                         }
                         // Entries the pre-filter could not see: a pool that was
                         // not throttled when the pass started and became
@@ -5000,11 +5044,16 @@ public class BuildExecutor implements Runnable {
                         notePassDispatched(_context, dispatched);
                         // One row for the pass, naming both kinds of entry that
                         // went unserved and what the pass had to spend them on.
-                        if (_log.shouldDebug() && (throttled > 0 || deferred > 0)) {
-                            // Slots are on the dispatch row for the same pass.
-                            _log.debug("Held pools off a reconfigure -> Entries: " + (throttled + deferred) +
-                                       "\n* Before the pass: " + throttled + " * Inside the pass: " +
-                                       deferred + " * Pools wanting a build: " + distinctPools(wanted));
+                        if (_log.shouldDebug() && (throttled[0] > 0 || deferred > 0)) {
+                            // Slots are on the dispatch row for the same pass. The two
+                            // kinds of entry are one continuation line and the two pool
+                            // counts another, so no emitted line runs past the limit.
+                            _log.debug("Held pools off a reconfigure -> Entries: " +
+                                       (throttled[0] + deferred) +
+                                       "\n* Before the pass: " + throttled[0] +
+                                       " * Inside the pass: " + deferred +
+                                       "\n* Pools held: " + throttled[1] +
+                                       " * Pools wanting a build: " + distinctPools(wanted));
                         }
 
                         /* Cancel excess in-progress builds to stay within budget.
