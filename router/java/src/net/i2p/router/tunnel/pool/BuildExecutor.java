@@ -1282,6 +1282,29 @@ public class BuildExecutor implements Runnable {
     static final String STAT_UNANSWERED_CARRIER_LIVE = "tunnel.buildUnansweredCarrierLive";
 
     /**
+     * <p>Stat name for an unanswered inbound build whose carrier tunnel's own endpoint
+     * was the gateway being asked, so the peer that failed to answer was the far end of
+     * a tunnel we already hold.
+     * <p>Read beside {@link BuildRequestor#STAT_INBOUND_DISPATCH_ENDPOINT}: the pair
+     * says whether inbound builds fail in the case where the carrier answers directly
+     * or in the case where it must hand the request to a peer outside the tunnel. The
+     * first hop is the one to penalise in the first case; the second is a delivery
+     * problem no hop penalty reaches.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_UNANSWERED_CARRIER_ENDPOINT = "tunnel.buildUnansweredCarrierEndpoint";
+
+    /**
+     * <p>Stat name for an unanswered inbound build the carrier tunnel had to forward on
+     * to a peer outside it - the companion of
+     * {@link #STAT_UNANSWERED_CARRIER_ENDPOINT}.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_UNANSWERED_CARRIER_FORWARD = "tunnel.buildUnansweredCarrierForward";
+
+    /**
      * <p>Stat name for the queued build requests this pass set aside because their
      * pool is inside the configure throttle and could not have been configured
      * by this pass at all.
@@ -1520,6 +1543,16 @@ public class BuildExecutor implements Runnable {
                         "Unanswered builds whose carrier tunnel ended before the deadline", "Builds", RATES);
         stats.createRequiredRateStat(STAT_UNANSWERED_CARRIER_LIVE,
                         "Unanswered builds whose carrier tunnel was still live at the deadline", "Builds", RATES);
+        // Which of the two inbound delivery shapes failed. The dispatch side is counted
+        // in BuildRequestor as the denominator; this is the failure side.
+        stats.createRequiredRateStat(STAT_UNANSWERED_CARRIER_ENDPOINT,
+                        "Unanswered inbound builds whose carrier endpoint was the gateway asked", "Builds", RATES);
+        stats.createRequiredRateStat(STAT_UNANSWERED_CARRIER_FORWARD,
+                        "Unanswered inbound builds the carrier had to forward outside the tunnel", "Builds", RATES);
+        stats.createRequiredRateStat(BuildRequestor.STAT_INBOUND_DISPATCH_ENDPOINT,
+                        "Inbound build requests a carrier tunnel could answer itself", "Builds", RATES);
+        stats.createRequiredRateStat(BuildRequestor.STAT_INBOUND_DISPATCH_FORWARD,
+                        "Inbound build requests the carrier had to forward outside the tunnel", "Builds", RATES);
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
         String bwTiers = RouterInfo.BW_CAPABILITY_CHARS; // For each bandwidth tier, create tunnel build agree/reject/expire stats
@@ -4517,6 +4550,27 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Record which of the two inbound delivery shapes an unanswered build died in.
+     * <p>Only an inbound build riding one of our tunnels is counted. An outbound build
+     * routed through an exploratory tunnel is always a forward case - its endpoint
+     * unwraps and forwards by design - so counting it here would put two different
+     * meanings in one counter, and the outbound shape is already visible in
+     * {@link PathVerdict#VIA_TUNNEL}.
+     *
+     * @param cfg the expired build's config, non-null
+     * @param asked the peer the request was addressed to, null when none was recorded
+     * @param carrier the tunnel the request was dispatched into, null when it did not
+     *                ride one
+     * @since 0.9.72+
+     */
+    private void recordCarrierDelivery(PooledTunnelCreatorConfig cfg, Hash asked, TunnelInfo carrier) {
+        if (carrier == null || !cfg.isInbound()) {return;}
+        _context.statManager().addRateData(BuildRequestor.carrierAnswersDirectly(asked, carrier)
+                                          ? STAT_UNANSWERED_CARRIER_ENDPOINT
+                                          : STAT_UNANSWERED_CARRIER_FORWARD, 1);
+    }
+
+    /**
      * <p>Record one unanswered build under its path verdict.
      * <p>{@link PathVerdict#UNKNOWN} is deliberately not counted: a build that never
      * recorded a send has no path to report, and a counter for it would be a counter
@@ -4649,6 +4703,7 @@ public class BuildExecutor implements Runnable {
         long nowMs = _context.clock().now();
         TunnelInfo carrier = cfg.getRequestCarrier();
         recordCarrierVerdict(carrier, nowMs);
+        recordCarrierDelivery(cfg, asked, carrier);
         if (_log.shouldInfo()) {
             Long used = expiredTimeouts != null ? expiredTimeouts.get(cfg.getReplyMessageId()) : null;
             long secs = used != null ? used / 1000 : deadlineFor(cfg.isInbound()) / 1000;

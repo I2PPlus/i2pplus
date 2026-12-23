@@ -466,6 +466,48 @@ public abstract class BuildRequestor {
     }
 
     /**
+     * <p>Stat name for an inbound build request dispatched through a paired tunnel
+     * whose own endpoint <em>is</em> the gateway being asked, so the carrier can answer
+     * the request itself.
+     * <p>The denominator for {@link BuildExecutor#STAT_UNANSWERED_CARRIER_ENDPOINT}.
+     * An inbound build request rides one of our outbound tunnels, and 412 of 416
+     * unanswered ones on a live router on 2026-12-23 rode a carrier that was still
+     * inside its own lifetime at the deadline - so the carrier was not the fault, and
+     * the only fork left is whether the carrier hands the request to its own endpoint
+     * or must pass it on to a peer that is not in the tunnel at all. Those two need
+     * opposite fixes: prefer a paired tunnel whose endpoint is the gateway, or fix the
+     * forward leg.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_INBOUND_DISPATCH_ENDPOINT = "tunnel.buildInboundDispatchEndpoint";
+
+    /**
+     * <p>Stat name for an inbound build request the carrier tunnel has to forward on to
+     * a peer outside it - the companion of {@link #STAT_INBOUND_DISPATCH_ENDPOINT}.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_INBOUND_DISPATCH_FORWARD = "tunnel.buildInboundDispatchForward";
+
+    /**
+     * <p>Pure decision: whether the tunnel carrying an inbound build request can
+     * deliver it itself, or must hand it to a peer outside the tunnel.
+     * <p>The garlic wrap the dispatch applies when the two differ is what hides the
+     * gateway's identity from our outbound endpoint - and it is also the step at which
+     * the request can be dropped without anyone on the path being asked twice.
+     *
+     * @param ibgw the gateway the request is addressed to, may be null
+     * @param carrier the outbound tunnel the request is dispatched into, may be null
+     * @return true when the carrier's endpoint is the gateway itself; false when they
+     *         differ or either side is unknown, which is the forward case
+     * @since 0.9.72+
+     */
+    static boolean carrierAnswersDirectly(Hash ibgw, TunnelInfo carrier) {
+        return ibgw != null && carrier != null && ibgw.equals(carrier.getEndpoint());
+    }
+
+    /**
      * <p>Dispatch an inbound build request through the paired tunnel, garlic-wrapping
      * the ShortTBM when the IBGW differs from the paired tunnel's endpoint so the
      * IBGW identity stays hidden.
@@ -532,6 +574,12 @@ public abstract class BuildRequestor {
         // says nothing about a session to the IBGW.
         cfg.setRequestPath(PooledTunnelCreatorConfig.REQUEST_PATH_TUNNEL);
         cfg.setRequestCarrier(pairedTunnel);
+        // Which of the two delivery shapes this request took. The expiry sweep counts
+        // the failures; this is the denominator that makes the failure split mean
+        // something rather than a count of one side.
+        ctx.statManager().addRateData(carrierAnswersDirectly(ibgw, pairedTunnel)
+                                     ? STAT_INBOUND_DISPATCH_ENDPOINT
+                                     : STAT_INBOUND_DISPATCH_FORWARD, 1);
         if (log.shouldInfo()) {
             log.info("Sending build request -> Awaiting the reply" +
                      "\n* Request MsgID: " + msg.getUniqueId() +
