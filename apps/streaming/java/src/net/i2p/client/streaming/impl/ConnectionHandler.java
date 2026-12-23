@@ -1337,7 +1337,7 @@ class ConnectionHandler {
                                                   + " * Connect window: "
                                                   + DataHelper.formatDuration(oldcon.getEffectiveConnectWindow()));
                                     }
-                                    oldcon.setDisconnectCause("SYN-ACK unanswered");
+                                    oldcon.setDisconnectCause(Connection.CAUSE_SYN_ACK_UNANSWERED);
                                     oldcon.disconnect(false);
                                 }
                                 syn.releasePayload();

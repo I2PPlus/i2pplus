@@ -496,7 +496,7 @@ class ConnectionPacketHandler {
                 if (_log.shouldDebug())
                     _log.debug("Dropped a packet after local close -> " +
                                packet.streamTag() + packet.formatInline());
-                con.setDisconnectCause("Data received after local close");
+                con.setDisconnectCause(Connection.CAUSE_DATA_AFTER_LOCAL_CLOSE);
                 // The RESET goes out once per connection - disconnect() is a
                 // compare-and-set on the connected flag, so every later packet for
                 // the same connection only drops the packet. The old row claimed

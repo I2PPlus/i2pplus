@@ -420,7 +420,7 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
         if (!sent) {
             if (_log.shouldWarn() && !isLogged) {_log.warn("Packet send failed -> Not sent" + packet.formatAsString(false));}
             if (con != null) {
-                con.setDisconnectCause("Packet send failed");
+                con.setDisconnectCause(Connection.CAUSE_SEND_FAILED);
                 con.disconnect(false);
             } // handle race on b0rk
         } else {

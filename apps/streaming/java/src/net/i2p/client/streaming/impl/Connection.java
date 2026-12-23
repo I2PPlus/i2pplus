@@ -1275,6 +1275,34 @@ class Connection {
     static final String ERR_CONNECTION_TIMED_OUT = "Connection timed out";
 
     /**
+     * <p>Cause named by {@code ConnectionHandler} when a handshake we accepted stopped
+     * answering our SYN-ACK. A constant rather than a literal at the call site: the
+     * close paths compare on it to decide whether the path or the application ended the
+     * stream, and a drifted literal silently reclassifies every one of those closes.
+     *
+     * @since 0.9.72+
+     */
+    static final String CAUSE_SYN_ACK_UNANSWERED = "SYN-ACK unanswered";
+
+    /**
+     * <p>Cause named by {@code PacketQueue} when the router reported that a send for
+     * this stream failed. The fabric, not the peer and not the application, is the
+     * actor here.
+     *
+     * @since 0.9.72+
+     */
+    static final String CAUSE_SEND_FAILED = "Packet send failed";
+
+    /**
+     * <p>Cause named by {@code ConnectionPacketHandler} when a packet arrived for a
+     * stream this side had already closed. The transfer was over before the packet
+     * came; it is not evidence of a truncated one.
+     *
+     * @since 0.9.72+
+     */
+    static final String CAUSE_DATA_AFTER_LOCAL_CLOSE = "Data received after local close";
+
+    /**
      * <p>Minimum SYN retransmit interval (ms) ever used once positive RTT evidence for
      * the path exists.  Keeps a fresh SYN from re-firing faster than the fabric can
      * plausibly round-trip even on a very fast tunnel, avoiding a retransmit storm on
@@ -6447,7 +6475,12 @@ class Connection {
             // backlog this row is about is no longer distinguishable from the close
             // handshake.
             int outstanding = getUnackedPacketsSent();
-            if (closeEndsWithBacklog(_highestAckedThrough.get() >= 0, outstanding)) {
+            // Same guard as the RESET exit, so the two close paths count one condition
+            // and can be added - see closeBacklogClass() for why the bare backlog is
+            // not the finding.
+            if (closeBacklogClass(_highestAckedThrough.get() >= 0, outstanding,
+                                  _disconnectCause, _connectionError,
+                                  stallOpenAtClose) != null) {
                 _context.statManager().addRateData(STAT_CLEAN_CLOSE_BACKLOG, 1);
                 // INFO, not debug: this router runs streaming at INFO, and this is the
                 // only row that says a transfer ended with the router still carrying
@@ -6477,8 +6510,13 @@ class Connection {
             // output side down, or the backlog this row is about is gone.
             int outstanding = getUnackedPacketsSent();
             String hardCause = hardDisconnectCause(_disconnectCause, _connectionError);
-            boolean withBacklog = closeEndsWithBacklog(_highestAckedThrough.get() >= 0,
-                                                       outstanding);
+            // Not every unacked packet at close is a truncated transfer: our own CLOSE
+            // is unacked data at that moment, so the bare backlog guard reports every
+            // ordinary close. The class says which closes actually cut something short.
+            String backlogClass = closeBacklogClass(_highestAckedThrough.get() >= 0, outstanding,
+                                                    _disconnectCause, _connectionError,
+                                                    stallOpenAtClose);
+            boolean withBacklog = backlogClass != null;
             if (withBacklog) {
                 _context.statManager().addRateData(STAT_HARD_CLOSE_BACKLOG, 1);
             }
@@ -7659,8 +7697,9 @@ class Connection {
      * acknowledged, so there was a transfer to end - and packets we had sent were still
      * unacknowledged when it closed. A connect that was never established and is then
      * closed cleanly is a caller changing its mind, not a truncated transfer.
-     * <p>Both close exits use this one guard, so the clean-close count and the
-     * hard-disconnect count describe the same condition and can be added.
+     * <p>Both close exits reach this guard through {@link #closeBacklogClass}, so the
+     * clean-close count and the hard-disconnect count describe the same condition and
+     * can be added.
      *
      * @param established true when at least one outbound packet has been acknowledged
      * @param outstanding packets sent and not yet acknowledged at the moment of the
@@ -7670,6 +7709,95 @@ class Connection {
      */
     static boolean closeEndsWithBacklog(boolean established, int outstanding) {
         return established && outstanding > 0;
+    }
+
+    /**
+     * <p>How many packets a close's own handshake can leave unacknowledged while the
+     * transfer it closes was served in full.
+     * <p>Two: our CLOSE, and at most one data or CLOSE packet still in flight behind it.
+     * Measured on a live router on 2026-12-23, the whole population of hard closes
+     * carrying a backlog - 785 in 13 minutes - sat at 1 or 2 outstanding packets with
+     * 870 bytes to 4.8 Ki sent and the peer silent 0-2 ms, which is a close handshake,
+     * not a truncated transfer. Anything past this count was cut short by something.
+     *
+     * @since 0.9.72+
+     */
+    static final int CLOSE_HANDSHAKE_PACKETS = 2;
+
+    /**
+     * <p>Backlog class: the fabric or the peer ended the stream - a spent retransmit
+     * budget, a peer that answered nothing, or a send the router could not carry.
+     *
+     * @since 0.9.72+
+     */
+    static final String BACKLOG_PATH = "path";
+
+    /**
+     * <p>Backlog class: a retransmit-stall episode was open when the stream closed, so
+     * the router was mid-recovery on another tunnel and never got back to the data.
+     *
+     * @since 0.9.72+
+     */
+    static final String BACKLOG_STALL = "stall";
+
+    /**
+     * <p>Backlog class: neither of the above - the stream had a backlog larger than its
+     * own close handshake and no path verdict, so the application above streaming ended
+     * a transfer the router was still carrying.
+     *
+     * @since 0.9.72+
+     */
+    static final String BACKLOG_APP = "app";
+
+    /**
+     * <p>Whether a close reason names the path, rather than the peer's protocol or the
+     * application, as the actor that ended the stream.
+     * <p>Only causes that can occur on an established stream are listed. The
+     * connect-phase causes {@link #ERR_SYN_NOT_ACKNOWLEDGED}, {@link #ERR_NO_LEASESET},
+     * {@link #ERR_CONNECTION_REFUSED} and {@link #ERR_CONNECTION_TIMED_OUT} describe a
+     * connect that never had a transfer to truncate, and
+     * {@link #closeEndsWithBacklog(boolean, int)} already excludes those.
+     *
+     * @param cause a reason named by the caller that decided to disconnect, may be null
+     * @param error the error recorded on the connection, may be null
+     * @return true when the reason is a path failure
+     * @since 0.9.72+
+     */
+    static boolean isPathFailureCause(String cause, String error) {
+        String rv = cause != null && !cause.isEmpty() ? cause : error;
+        if (rv == null || rv.isEmpty()) {return false;}
+        return ERR_RETRANSMIT_LIMIT.equals(rv) || ERR_PEER_SILENT.equals(rv) ||
+               CAUSE_SEND_FAILED.equals(rv) || CAUSE_SYN_ACK_UNANSWERED.equals(rv);
+    }
+
+    /**
+     * <p>Why a close that left data unacknowledged left it unacknowledged, or null when
+     * the backlog is only the close's own handshake and nothing was cut short.
+     * <p>{@link #closeEndsWithBacklog(boolean, int)} alone is not a finding: on a router
+     * doing short proxied fetches it is satisfied by every ordinary close, because our
+     * CLOSE packet is itself unacked data at the moment of the close. Measured on a live
+     * router on 2026-12-23, that made up 785 of 785 backlog events in 13 minutes, and
+     * the throttle they shared collapsed them to four rows - so the one case the row
+     * exists for, a mid-body stall, was the least likely of the four to print.
+     * <p>Ordering is deliberate. A path verdict is the actionable class and the stall
+     * flag is already on the row, so a close that is both is filed as {@code path}.
+     *
+     * @param established true when at least one outbound packet has been acknowledged
+     * @param outstanding packets sent and not yet acknowledged at the moment of the
+     *                    close, before the caller's own CLOSE is queued
+     * @param cause a reason named by the caller that decided to disconnect, may be null
+     * @param error the error recorded on the connection, may be null
+     * @param stallOpen true when a retransmit-stall episode was open at the close
+     * @return {@link #BACKLOG_PATH}, {@link #BACKLOG_STALL} or {@link #BACKLOG_APP}, or
+     *         null when the close carries no truncated transfer
+     * @since 0.9.72+
+     */
+    static String closeBacklogClass(boolean established, int outstanding, String cause,
+                                    String error, boolean stallOpen) {
+        if (!closeEndsWithBacklog(established, outstanding)) {return null;}
+        if (isPathFailureCause(cause, error)) {return BACKLOG_PATH;}
+        if (stallOpen) {return BACKLOG_STALL;}
+        return outstanding > CLOSE_HANDSHAKE_PACKETS ? BACKLOG_APP : null;
     }
 
     /**
