@@ -424,6 +424,20 @@ class Connection {
      */
     static final long SYN_MARK_TTL_MS = 45 * 1000L;
 
+    /**
+     * <p>Stat name for an established stream closed cleanly with data we had sent
+     * still unacknowledged.
+     * <p>This is the close that ends a transfer without anything above streaming
+     * knowing why. A clean close is normally the second half of a two-CLOSE handshake
+     * with nothing outstanding, and 3,017 of those in one 62-minute window are not a
+     * finding. A clean close of a stream that still had unacked packets is: the
+     * application gave up on a transfer the router was still carrying, and until now
+     * the only row for it was at debug, where this router does not run streaming.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_CLEAN_CLOSE_BACKLOG = "stream.con.closedWithBacklog";
+
     /** <p>Held streams that marked their destination for outbound tunnel rotation. */
     static final String STAT_STALL_HOLD_MARK = "stream.con.stallHoldMark";
 
@@ -6382,6 +6396,21 @@ class Connection {
                 _log.debug("Clean disconnecting from " + getRemotePeerString() +
                            " -> " + disconnectManagerClause(removeFromConMgr));
             }
+            // Read the window before closeInternal() queues our own CLOSE, or the
+            // backlog this row is about is no longer distinguishable from the close
+            // handshake.
+            int outstanding = getUnackedPacketsSent();
+            if (cleanCloseEndsWithBacklog(_highestAckedThrough.get() >= 0, outstanding)) {
+                _context.statManager().addRateData(STAT_CLEAN_CLOSE_BACKLOG, 1);
+                // INFO, not debug: this router runs streaming at INFO, and this is the
+                // only row that says a transfer ended with the router still carrying
+                // it. Once per stream, and the established-plus-backlog guard is what
+                // keeps the thousands of ordinary clean closes at debug.
+                _log.info(cleanCloseBacklogLine(shortLabel(), outstanding,
+                                                _lifetimeBytesSent.get(),
+                                                Math.max(0, _context.clock().now() - _lastReceivedOn),
+                                                _retransmitStallLogged));
+            }
             _outputStream.closeInternal();
         } else {
             _hardDisconnected = true;
@@ -7473,6 +7502,52 @@ class Connection {
     static String disconnectManagerClause(boolean removeFromConMgr) {
         return removeFromConMgr ? "Removed from Connection Manager"
                                 : "Not removed from Connection Manager";
+    }
+
+    /**
+     * <p>Whether a clean close ended a transfer early.
+     * <p>A clean close is the normal end of a two-CLOSE handshake, and on a router
+     * doing short proxied fetches it happens thousands of times an hour. It is only a
+     * finding when the stream was established - something was acknowledged, so there
+     * was a transfer to end - and packets we had sent were still unacknowledged when
+     * it closed. A connect that was never established and is then closed cleanly is a
+     * caller changing its mind, not a truncated transfer.
+     *
+     * @param established true when at least one outbound packet has been acknowledged
+     * @param outstanding packets sent and not yet acknowledged at the moment of the
+     *                    close, before the caller's own CLOSE is queued
+     * @return true when the close ended a transfer with data still on the wire
+     * @since 0.9.72+
+     */
+    static boolean cleanCloseEndsWithBacklog(boolean established, int outstanding) {
+        return established && outstanding > 0;
+    }
+
+    /**
+     * <p>The row for a clean close that ended a transfer with data still unacknowledged.
+     * <p>The four values are the ones that decide what to do next. The outstanding
+     * count and the bytes sent say how much of the entity was served; the peer silence
+     * says whether the far end had gone quiet or was still answering when the close
+     * happened; and the stall flag says whether the router was mid-recovery - a path
+     * rotation in progress - or nothing was wrong with the path at all. Without the
+     * last two, a close like this reads only as "the transfer stopped", which is the
+     * question this row exists to answer.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param outstanding packets sent and not acknowledged, 1 or more
+     * @param bytesSent bytes the stream sent over its lifetime, including resends
+     * @param peerSilentMs ms since the last packet came from the peer
+     * @param stallOpen true when a retransmit-stall episode was open at the close
+     * @return the row, with the values on a continuation line
+     * @since 0.9.72+
+     */
+    static String cleanCloseBacklogLine(String label, int outstanding, long bytesSent,
+                                        long peerSilentMs, boolean stallOpen) {
+        return label + " -> Established stream closed with data unacknowledged" +
+               "\n* Outstanding: " + outstanding + " packets * Sent: " +
+               DataHelper.formatSize(bytesSent) + " * Peer silent: " +
+               DataHelper.formatDuration(peerSilentMs) +
+               " * Retransmit stall: " + (stallOpen ? "open" : "none");
     }
 
     /**

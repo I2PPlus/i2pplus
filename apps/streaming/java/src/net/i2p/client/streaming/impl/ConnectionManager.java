@@ -2556,6 +2556,12 @@ class ConnectionManager {
           // change instead; the close it prevents is still counted by
           // stream.con.stallHoldSpent when the replacement path also fails.
           sm.createRequiredRateStat("stream.con.holEscalated", "Streams kept past the head-of-line deadline by changing path (count)", "Stream", RATES);
+          // A clean close of an established stream that still had packets unacked is
+          // the application giving up on a transfer the router was carrying, and the
+          // only close that ends a download early without a row above streaming
+          // saying so. Ordinary clean closes - both CLOSEs acked, nothing outstanding
+          // - stay at debug; this counts only the truncated ones.
+          sm.createRequiredRateStat("stream.con.closedWithBacklog", "Established streams closed cleanly with data still unacknowledged (count)", "Stream", RATES);
           // A congestion window that stays at the loss-cut floor for minutes. Neither
           // verdict above can see it: bytes keep being acknowledged, just slowly, and
           // a stream that small is never below the goodput floor. This is the case
