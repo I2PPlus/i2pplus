@@ -296,10 +296,15 @@ class MessageInputStream extends InputStream {
             // below without being counted, and messageReceived() still moves the
             // high-water mark through it, so every ACK we then send claims we
             // have received the gap it jumped over.
+            // Anchored at the highest block delivered, not the highest received: a
+            // far-ahead block, empty or not, raises the received mark without
+            // filling the gap under it, so anchoring there lets the peer ratchet
+            // the sequence forward a bound's length at a time and every ACK we
+            // send reports a bigger gap than the last.
             // Checked first because it is one comparison, and before the closed
             // test below so a closed input refuses a jumped sequence number the
             // same way an open one does.
-            if (messageId > _highestBlockId + maxBlocksAhead()) {
+            if (messageId > _highestReadyBlockId + maxBlocksAhead()) {
                 logSequenceGap(messageId);
                 return false;
             }
@@ -502,9 +507,12 @@ class MessageInputStream extends InputStream {
     }
 
     /**
-     * <p>Most block IDs ahead of the highest received block that the receive buffer
+     * <p>Most block IDs ahead of the highest block delivered that the receive buffer
      * could hold at all. {@link #canAccept(long, int)} and the NACK scan use this
-     * one bound so they cannot disagree about what counts as a gap.
+     * one bound so they cannot disagree about what counts as a gap, and both
+     * measure it from the delivered block, not the highest one received, so a peer
+     * that jumps the sequence number cannot move the bound it is being refused
+     * against.
      *
      * @return the block count, at least 1
      * @since 0.9.72+
@@ -523,7 +531,7 @@ class MessageInputStream extends InputStream {
     private void logSequenceGap(long messageId) {
         _log.warnThrottled("streaming-seq-gap-refused",
                            "Message sequence number jumped -> Refusing it * Message: " + messageId +
-                           " * Highest received: " + _highestBlockId);
+                           " * Highest delivered: " + _highestReadyBlockId);
     }
 
     /**

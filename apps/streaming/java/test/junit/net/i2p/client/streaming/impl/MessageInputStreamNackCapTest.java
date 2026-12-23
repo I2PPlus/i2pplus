@@ -127,6 +127,29 @@ public class MessageInputStreamNackCapTest {
     }
 
     /**
+     * <p>The bound is measured from the highest block delivered, not the highest one
+     * received, so a peer cannot ratchet it forward: a far-ahead block raises the
+     * received mark without filling the gap under it, and the next jump is refused
+     * against the same anchor.
+     */
+    @Test
+    public void testTheBoundDoesNotFollowThePeerForward() {
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        // a buffer that holds 16 blocks, so the bound is 17 IDs ahead
+        MessageInputStream in = new MessageInputStream(ctx, 1730, 2048, 1730 * 16, 2048);
+        in.messageReceived(0, null);
+        assertTrue("one jump to the bound", in.canAccept(17, 0));
+        in.messageReceived(17, null);
+        assertEquals(17, in.getHighestBlockId());
+        assertEquals("the jump left a gap under it", 0, in.getHighestReadyBlockId());
+        // 17 past the highest received would be 34, and would be accepted if the
+        // bound followed the peer; the anchor stays at the delivered block, so
+        // anything past 0 + 17 is refused however far the peer has jumped.
+        assertFalse(in.canAccept(34, 0));
+        assertFalse("one past the bound, measured from the delivered block", in.canAccept(18, 0));
+    }
+
+    /**
      * <p>A refused empty packet leaves the high-water mark where it was, so the ACKs
      * sent afterwards report no gap and NACK nothing.
      */
