@@ -587,10 +587,13 @@ class HTTPResponseOutputStream extends FilterOutputStream {
                         if (!_keepAliveOut && !_suppressHeaderOutput)
                             out.write(CONNECTION_CLOSE);
                     }
-                    // We do not expect Connection: keep-alive here,
-                    // as it's the default for HTTP/1.1, the server proxy doesn't support it,
-                    // and we don't support keepalive for HTTP/1.0
-                    _keepAliveIn = false;
+                    // Hop-by-hop: this is the origin's word about the hop between
+                    // itself and the far end, not about our I2P stream. It used to
+                    // end that stream too, which cost a fresh eight-hop stream per
+                    // asset - six assets fetched over one browser connection took
+                    // 36 connections and one reused request. A far end that really
+                    // does close the stream is caught by the client's health check
+                    // before the next request is written to it.
                     _connectionSent = true;
                 } else if ("proxy-connection".equals(lcKey)) {
                     // Nonstandard, strip

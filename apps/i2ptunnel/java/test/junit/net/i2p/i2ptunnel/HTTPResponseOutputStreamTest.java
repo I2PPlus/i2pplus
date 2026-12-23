@@ -317,9 +317,32 @@ public class HTTPResponseOutputStreamTest {
         HTTPResponseOutputStream out = newKeepAlive(baos, done);
         out.write((RESPONSE_LINE + "Connection: keep-alive\r\nContent-Length: 3\r\n\r\nabc").getBytes());
         assertEquals(RESPONSE_LINE + "Content-Length: 3\r\n\r\nabc", baos.toString());
-        assertFalse(out.getKeepAliveIn());
+        // The header is stripped from what the browser sees, but it never described
+        // the I2P stream, so that stream stays open for the next request - and with
+        // it stays armed the byte count that tells the runner this response ended,
+        // which is the only way the next one can be recognised on the same stream.
+        assertTrue(out.getKeepAliveIn());
         assertTrue(out.getKeepAliveOut());
-        assertEquals(0, done.get());
+        assertEquals(1, done.get());
+    }
+
+    /**
+     * <p>An origin Connection: close is that origin's verdict on its own hop. With
+     * the body's end marked by a Content-Length the I2P stream is still offered for
+     * the next request, and the browser is not told to close either - the close
+     * that used to follow this header is what made a page of small assets cost one
+     * eight-hop stream per asset.
+     */
+    @Test
+    public void testOriginCloseKeepsTheI2PStream() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        AtomicInteger done = new AtomicInteger();
+        HTTPResponseOutputStream out = newKeepAlive(baos, done);
+        out.write((RESPONSE_LINE + "Connection: close\r\nContent-Length: 3\r\n\r\nabc").getBytes());
+        assertEquals(RESPONSE_LINE + "Content-Length: 3\r\n\r\nabc", baos.toString());
+        assertTrue(out.getKeepAliveIn());
+        assertTrue(out.getKeepAliveOut());
+        assertEquals(1, done.get());
     }
 
     @Test
