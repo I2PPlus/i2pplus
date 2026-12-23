@@ -1948,13 +1948,48 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             _lease = leases.get(0);
             if (_log.shouldWarn()) {_log.warn("All leases are UNREACHABLE for " + _toString);}
         }
-        _cache.leaseCache.put(_hashPair, _lease);
-        // Routine cache bookkeeping - 812 rows in one 10-minute window, one per
-        // send that had to pick a lease. The send's outcome is its own row.
-        _log.debugThrottled(debugKey(_toString, "lease-cache-add"),
-                            "Lease for " + _toString + " added to cache");
+        if (cacheChosenLease(_lease, carrying)) {
+            _cache.leaseCache.put(_hashPair, _lease);
+            // Routine cache bookkeeping - 812 rows in one 10-minute window, one per
+            // send that had to pick a lease. The send's outcome is its own row.
+            _log.debugThrottled(debugKey(_toString, "lease-cache-add"),
+                                "Lease for " + _toString + " added to cache");
+        } else {
+            // Every live lease failed a carrying question, so the one this send rides is
+            // known not to deliver, and caching it would pin that choice to the
+            // (from, to) pair for the life of the connection: the next send reads the
+            // cache before it re-draws, so a pool that republishes a working set a second
+            // later buys nothing. Dropping any stale entry is part of it - if a lease was
+            // cached before, it is one of the leases just held back.
+            _cache.leaseCache.remove(_hashPair);
+        }
         _wantACK = true;
         return 0;
+    }
+
+    /**
+     * <p>Pure decision: may the lease this send chose go into the per-pair lease cache?
+     * <p>Only a lease that passed the carrying questions may. The cache is read before
+     * the draw on every later send of the same pair, so a cached lease is not just this
+     * send's choice - it is the choice for every send until the pair's LeaseSet changes.
+     * Measured on a live router on 2026-12-23: a hosted destination's published leases
+     * named gateways this router held no session to, every send held them all back, and
+     * the send still cached one - 31 of 33 connects to that destination then gave up with
+     * an unanswered SYN, each later send re-riding the lease the first one had already
+     * proved dead, while the pool underneath republished on its own cadence.
+     * <p>Not caching costs a re-draw per send, which is a shuffle over at most a handful
+     * of leases and the same lookups the send already paid for.
+     *
+     * @param chosen the lease this send settled on, may be null
+     * @param carrying the live leases that can carry the message, empty when none of
+     *                 them can - the draw then keeps the full list and the chosen lease
+     *                 is one known not to deliver
+     * @return true to cache it for the pair, false to leave the pair uncached so the
+     *         next send asks again
+     * @since 0.9.72+
+     */
+    static boolean cacheChosenLease(Lease chosen, List<Lease> carrying) {
+        return chosen != null && carrying.contains(chosen);
     }
 
     /**

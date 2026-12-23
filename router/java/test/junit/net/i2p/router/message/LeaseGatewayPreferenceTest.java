@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -183,6 +184,51 @@ public class LeaseGatewayPreferenceTest {
         assertNotNull("registered on a stock router", ctx.statManager().getRate(name));
         String nothing = OutboundClientMessageOneShotJob.STAT_LEASE_NOTHING_CARRIES;
         assertNotNull("registered on a stock router", ctx.statManager().getRate(nothing));
+    }
+
+    /**
+     * <p>A lease that passed the carrying questions is cached for the pair, which is the
+     * normal path and the reason the cache exists: a bulk transfer re-draws once and
+     * rides the same lease for thousands of sends.
+     */
+    @Test
+    public void aCarryingLeaseIsCachedForThePair() {
+        Lease chosen = lease(1, 0, END);
+        assertTrue(OutboundClientMessageOneShotJob.cacheChosenLease(chosen,
+                                                                    Arrays.asList(chosen)));
+    }
+
+    /**
+     * <p>When nothing carries, the send still rides some lease - but caching it pins that
+     * dead choice to the pair, because the next send reads the cache before it re-draws.
+     * The pool republishes on its own cadence and the cache is the only place the stale
+     * choice outlives the send that proved it dead.
+     */
+    @Test
+    public void aLeaseKnownNotToCarryIsNotCached() {
+        Lease chosen = lease(1, 0, END);
+        List<Lease> none = Collections.emptyList();
+        assertFalse(OutboundClientMessageOneShotJob.cacheChosenLease(chosen, none));
+    }
+
+    /**
+     * <p>A lease outside the carrying set is not cached even when the set is not empty -
+     * the draw is narrowed to that set, so a lease outside it is one this router has
+     * already judged unusable for this send.
+     */
+    @Test
+    public void aLeaseOutsideTheCarryingSetIsNotCached() {
+        Lease chosen = lease(1, 0, END);
+        Lease other = lease(2, 1, END);
+        List<Lease> carrying = Arrays.asList(other);
+        assertFalse(OutboundClientMessageOneShotJob.cacheChosenLease(chosen, carrying));
+    }
+
+    /** <p>No lease, nothing to cache. */
+    @Test
+    public void noLeaseIsNeverCached() {
+        List<Lease> carrying = Arrays.asList(lease(1, 0, END));
+        assertFalse(OutboundClientMessageOneShotJob.cacheChosenLease(null, carrying));
     }
 
     /** <p>A predicate that answers yes for every lease. */
