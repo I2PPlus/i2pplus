@@ -5068,6 +5068,14 @@ public class TunnelPool {
      * Cached LeaseSet returned during rate-limit window.
      */
     private volatile LeaseSet _cachedLeaseSet;
+    /**
+     * <p>The LeaseSet this pool handed to the client layer last, kept whatever the
+     * network still holds of it. {@link #_cachedLeaseSet} is dropped when tunnels
+     * are removed; this is the record of what we advertised, and it is what a
+     * connect walk to a destination we host falls back to while our own netdb holds
+     * no copy of it - the window in which that destination looks unreachable to us.
+     */
+    private volatile LeaseSet _lastPublishedLeaseSet;
             /** <p>Timestamp of the last successful LeaseSet build. */
     private long _lastLeaseSetBuildTime;
             /** <p>True after first LeaseSet with at least one lease was built (not necessarily GOOD). */
@@ -8692,6 +8700,9 @@ public class TunnelPool {
      */
     private void requestLeaseSet(LeaseSet ls) {
         recordAdvertisedLifetime(ls, _context.clock().now());
+        // Our own copy of the advertisement, kept past the point our netdb drops the
+        // network's - see _lastPublishedLeaseSet.
+        _lastPublishedLeaseSet = ls;
         // Always register the LS locally so ClientManager can serve it to
         // sidebar queries and local consumers. Network publication is
         // handled by ClientManager.shouldPublishLeaseSet() which checks
@@ -8706,6 +8717,21 @@ public class TunnelPool {
                 _context.clientManager().requestLeaseSet(h, ls2);
             }
         }
+    }
+
+    /**
+     * <p>The LeaseSet this pool published last, exactly as we sent it, or null if it
+     * has never published. This is our own copy of the advertisement, good for the
+     * window in which our netdb has dropped the network's copy and the replacement
+     * has not come back - the window in which a destination we host answers its own
+     * connects with nothing to route on.
+     *
+     * @return the last set handed to the client layer, null if this pool never
+     *         published one
+     * @since 0.9.72+
+     */
+    LeaseSet lastPublishedLeaseSet() {
+        return _lastPublishedLeaseSet;
     }
 
     /**

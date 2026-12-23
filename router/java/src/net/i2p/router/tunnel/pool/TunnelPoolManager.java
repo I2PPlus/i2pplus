@@ -14,6 +14,8 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
@@ -2118,19 +2120,66 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      * fixes.
      * <p>Cost is one netdb lookup plus a bounded inbound-pool scan per lease, and the
      * caller asks once per walk, at the first failure.
+     * <p>When our netdb holds no copy of the set - it has aged out and the replacement
+     * has not come back, which is exactly when a hosted destination fails to answer its
+     * own connects - the pool's own copy of what it published is used instead. Reading
+     * only the netdb makes the answer "cannot tell" in the one state the walk most needs
+     * the number for, and the walk then spends its whole leg budget on a destination
+     * whose advertisement is gone.
      *
      * @param dest the destination the caller is connecting to, null never matches
      * @return two counts, live leases then carrying leases; null when this router does not
-     *         host the destination or holds no LeaseSet for it, which the caller reads as
-     *         "not ours, or cannot tell" rather than as zero
+     *         host the destination or has never published a LeaseSet for it, which the
+     *         caller reads as "not ours, or cannot tell" rather than as zero
      * @since 0.9.72+
      */
     public int[] hostedLeaseCarryCounts(Hash dest) {
-        if (dest == null || !_clientInboundPools.containsKey(dest)) {return null;}
-        LeaseSet ls = _context.netDb().lookupLeaseSetLocally(dest);
+        if (dest == null) {return null;}
+        TunnelPool pool = _clientInboundPools.get(dest);
+        if (pool == null) {return null;}
+        LeaseSet ls = advertisedSetFor(_context.netDb().lookupLeaseSetLocally(dest),
+                                       pool.lastPublishedLeaseSet());
         if (ls == null) {return null;}
         long now = _context.clock().now();
         CommSystemFacade comm = _context.commSystem();
+        return leaseCarryCounts(ls, now,
+                                gw -> isOurTunnelHop(gw) && !comm.isEstablished(gw),
+                                (gw, id) -> holdsAdvertisedTunnel(gw, id, now));
+    }
+
+    /**
+     * <p>Which copy of a hosted destination's advertisement to judge by: the one our
+     * netdb holds, or the one the pool published when our netdb holds none.
+     *
+     * @param fromNetDb the copy our netdb holds, null when it has aged out or never
+     *                  came back
+     * @param publishedByPool the copy the pool handed to the client layer last, null
+     *                        when it has never published
+     * @return the copy to read, null when neither exists
+     * @since 0.9.72+
+     */
+    static LeaseSet advertisedSetFor(LeaseSet fromNetDb, LeaseSet publishedByPool) {
+        return fromNetDb != null ? fromNetDb : publishedByPool;
+    }
+
+    /**
+     * <p>Counts the live leases of an advertised set and how many of them this router
+     * could deliver to right now. Split out of {@link #hostedLeaseCarryCounts(Hash)} so
+     * the counting can be pinned without a router context.
+     *
+     * @param ls the advertised set, non-null
+     * @param now current time in ms
+     * @param gatewayHeldBack whether a lease's gateway is one of our own tunnel hops
+     *                        we currently hold no transport session to, which is the
+     *                        same question the send path asks before it rides a lease
+     * @param holdsTunnel whether this router holds the tunnel a lease names, by
+     *                    gateway and tunnel id - {@link #holdsAdvertisedTunnel} at the
+     *                    call site
+     * @return two counts, live leases then carrying leases
+     * @since 0.9.72+
+     */
+    static int[] leaseCarryCounts(LeaseSet ls, long now, Predicate<Hash> gatewayHeldBack,
+                                  BiPredicate<Hash, TunnelId> holdsTunnel) {
         int live = 0;
         int carrying = 0;
         for (int i = 0; i < ls.getLeaseCount(); i++) {
@@ -2141,8 +2190,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             // own path, so we hold no evidence against it - the same rule the send path
             // applies, kept identical so the walk and the send cannot disagree.
             Hash gw = lease.getGateway();
-            if (isOurTunnelHop(gw) && !comm.isEstablished(gw)) {continue;}
-            if (holdsAdvertisedTunnel(gw, lease.getTunnelId(), now)) {carrying++;}
+            if (gatewayHeldBack.test(gw)) {continue;}
+            if (holdsTunnel.test(gw, lease.getTunnelId())) {carrying++;}
         }
         return new int[] {live, carrying};
     }
