@@ -6478,16 +6478,6 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>Graduated-urgency replenishment - replaces simple deficit-based approach.
-     * Uses expiry-window urgency multipliers from mainline I2P:
-     * 1x at 210-270s, 2x at 150-210s, 4x at 90-150s, 6x at &lt;90s.
-     * This ensures tunnels are rebuilt predictively before they expire,
-     * rather than only reactively after failure.
-     *
-     * @param pools all pools examined this cycle
-     * @param wanted the pools wanting builds; pools whose urgency warrants a build are added here
-     */
-    /**
      * <p>Work out which pools want a build this pass and queue one entry per build they
      * want.
      * <p>Pools are visited in urgency order - collapsed first, then near-collapse - so
