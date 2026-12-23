@@ -19,7 +19,8 @@ import org.junit.Test;
  *
  * <p>These pin the classification that replaces the bare guard: the benign population
  * reports nothing, a path verdict or an open stall reports at one packet, and a backlog
- * past the close handshake reports as the application ending a transfer.
+ * past the close handshake reports as the application ending a transfer. They also pin
+ * the throttle keys that keep the three classes from collapsing into each other.
  *
  * @since 0.9.72+
  */
@@ -182,5 +183,53 @@ public class ConnectionCloseBacklogClassTest {
     @Test
     public void testHandshakeBoundIsTheDocumentedCount() {
         assertEquals(2, Connection.CLOSE_HANDSHAKE_PACKETS);
+    }
+
+    /**
+     * <p>Each backlog class throttles on its own key. One shared key measured 785 events
+     * in 13 minutes into four rows, one of them {@code (1/356 shown)}, and all 356 were
+     * the benign class - the path-failure row the throttle was meant to protect was the
+     * one it collapsed.
+     */
+    @Test
+    public void testEachBacklogClassThrottlesAlone() {
+        assertEquals("connHardDisconnectBacklog-path",
+                     Connection.hardDisconnectKey(Connection.BACKLOG_PATH, true));
+        assertEquals("connHardDisconnectBacklog-stall",
+                     Connection.hardDisconnectKey(Connection.BACKLOG_STALL, true));
+        assertEquals("connHardDisconnectBacklog-app",
+                     Connection.hardDisconnectKey(Connection.BACKLOG_APP, true));
+    }
+
+    /**
+     * <p>A close with no truncated transfer keeps the two keys it had before, and they
+     * are distinct from every backlog key - the ordinary hard disconnects are the
+     * population the backlog rows must not be buried under.
+     */
+    @Test
+    public void testNoBacklogKeepsItsOwnKeys() {
+        assertEquals("connHardDisconnectReset", Connection.hardDisconnectKey(null, true));
+        assertEquals("connHardDisconnect", Connection.hardDisconnectKey(null, false));
+    }
+
+    /**
+     * <p>The key set is bounded and repeats. A key carrying the peer, the cause text or
+     * a packet count never repeats, which turns a throttle into a no-op that still looks
+     * like a throttle in the source - the failure mode the connect-row throttle fixed.
+     * <p>Five keys for the whole hard-disconnect family: three backlog classes, which do
+     * not vary with whether a RESET went out because the backlog row already carries the
+     * cause, and the two no-backlog shapes.
+     */
+    @Test
+    public void testKeysAreBoundedAndRepeat() {
+        java.util.Set<String> keys = new java.util.HashSet<String>();
+        for (String cls : new String[] {Connection.BACKLOG_PATH, Connection.BACKLOG_STALL,
+                                        Connection.BACKLOG_APP, null}) {
+            for (boolean reset : new boolean[] {true, false}) {
+                keys.add(Connection.hardDisconnectKey(cls, reset));
+                keys.add(Connection.hardDisconnectKey(cls, reset));
+            }
+        }
+        assertEquals("five distinct keys, no per-occurrence variation", 5, keys.size());
     }
 }

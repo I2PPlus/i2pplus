@@ -6520,12 +6520,10 @@ class Connection {
             if (withBacklog) {
                 _context.statManager().addRateData(STAT_HARD_CLOSE_BACKLOG, 1);
             }
-            // A backlog gets its own throttle key so the ordinary hard disconnects,
+            // A backlog gets one throttle key per class so the ordinary hard disconnects,
             // which run thousands an hour, cannot collapse the rows that carry a
             // truncated transfer.
-            _log.warnThrottled(withBacklog ? "connHardDisconnectBacklog"
-                                           : sendReset ? "connHardDisconnectReset"
-                                                       : "connHardDisconnect",
+            _log.warnThrottled(hardDisconnectKey(backlogClass, sendReset),
                                withBacklog
                                    ? hardDisconnectBacklogLine(getRemotePeerString(), hardCause,
                                                                removeFromConMgr, outstanding,
@@ -7798,6 +7796,30 @@ class Connection {
         if (isPathFailureCause(cause, error)) {return BACKLOG_PATH;}
         if (stallOpen) {return BACKLOG_STALL;}
         return outstanding > CLOSE_HANDSHAKE_PACKETS ? BACKLOG_APP : null;
+    }
+
+    /**
+     * <p>The throttle key for a hard disconnect: one per backlog class, so a class that
+     * runs thousands an hour cannot collapse the rows of a class that runs a handful.
+     * <p>The single backlog key measured live on 2026-12-23: 785 events in 13 minutes
+     * printed four rows, one of them carrying {@code (1/356 shown)}. Every one of those
+     * 356 was the benign close-handshake class, and the path-failure class the row was
+     * written for shared the same budget - so the row that mattered was the least likely
+     * of the four to survive its own throttle.
+     * <p>The class is a bounded set of three tokens, not a per-connection value: a key
+     * carrying a peer or a sequence number never repeats, which makes the throttle a
+     * no-op while still looking like a throttle in the source.
+     *
+     * @param backlogClass the class from {@link #closeBacklogClass}, null when the close
+     *                     carries no truncated transfer
+     * @param sendReset true when the disconnect sends a RESET rather than nothing
+     * @return a key that does not vary per occurrence, as {@link Log#infoThrottled}
+     *         requires
+     * @since 0.9.72+
+     */
+    static String hardDisconnectKey(String backlogClass, boolean sendReset) {
+        if (backlogClass != null) {return "connHardDisconnectBacklog-" + backlogClass;}
+        return sendReset ? "connHardDisconnectReset" : "connHardDisconnect";
     }
 
     /**
