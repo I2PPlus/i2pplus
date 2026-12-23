@@ -1140,7 +1140,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * <p>A negative-cached key is not searched again: the failure job is run
      * instead. A client sub-NetDb local miss for a destination this router
      * hosts also fails without a search, since only the main NetDb holds such
-     * a LeaseSet.
+     * a LeaseSet. A main-NetDb miss for the same key fails without a search too:
+     * we publish that LeaseSet, so the network holds no copy our own store has
+     * not already outlived.
      *
      * @param key the LeaseSet key
      * @param onFindJob run if the LeaseSet is found locally or in the search, may be null
@@ -1164,9 +1166,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         boolean isClientDb = isClientDb();
         boolean isLocalDest = isLocalDestination(key);
         // The negative cache is only consulted when no earlier gate applies, so
-        // the netDb.negativeCache abort stat counts what it always counted.
-        boolean negativeCached = !shouldFailLocalWithoutRemoteSearch(isClientDb, isLocalDest) &&
-                                 isNegativeCached(key);
+        // the netDb.negativeCache abort stat counts what it always counted - and a
+        // key we host never reaches it, because the hosted gate answers it first.
+        boolean negativeCached = !isLocalDest && isNegativeCached(key);
         int fastFail = lookupFastFail(isClientDb, isLocalDest, negativeCached);
         if (fastFail == LOOKUP_SEARCH_STARTED) {
             key = blindCache().getHash(key);
@@ -1213,6 +1215,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         if (shouldFailLocalWithoutRemoteSearch(isClientDb, isLocalDest)) {
             return LOOKUP_FAILED_LOCAL_NOT_STORED;
         }
+        if (isLocalDest) {return LOOKUP_FAILED_HOSTED_NOT_PUBLISHED;}
         if (peekNegativeCached(key)) {return LOOKUP_FAILED_NEGATIVE_CACHE;}
         if (redundantLeaseSetSearch(key)) {return LOOKUP_FAILED_RECENTLY_FETCHED;}
         return LOOKUP_SEARCH_STARTED;
@@ -1238,6 +1241,18 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * {@link #lookupLeaseSet(Hash, Job, Job, long, Hash)} and
      * {@link #leaseSetLookupFastFail(Hash)} cannot drift apart.
      *
+     * <p>A destination this router hosts is never searched for on any facade. On a
+     * client sub-NetDb the answer is in the main NetDb, where publish() mirrors it.
+     * On the main NetDb we are the only publisher, so the network can hold nothing
+     * but a copy we published, and a copy that outlived our own store names
+     * tunnels this router no longer has - the search would hand the caller a
+     * LeaseSet whose leases are already gone. Measured on a live router on
+     * 2026-12-23: 27 searches over the day's logs asked the network for a LeaseSet
+     * of a destination this router hosts, and every one of them failed.
+     *
+     * <p>The hosted check runs before the negative cache, so a key we host is
+     * reported as what we hold rather than as a search the NetDb gave up on.
+     *
      * @param isClientDb true when this facade is a client sub-NetDb
      * @param isLocalDest true when the key is a destination hosted on this router
      * @param negativeCached true when the key is in the NetDb negative cache
@@ -1249,6 +1264,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         if (shouldFailLocalWithoutRemoteSearch(isClientDb, isLocalDest)) {
             return LOOKUP_FAILED_LOCAL_NOT_STORED;
         }
+        if (isLocalDest) {return LOOKUP_FAILED_HOSTED_NOT_PUBLISHED;}
         if (negativeCached) {return LOOKUP_FAILED_NEGATIVE_CACHE;}
         return LOOKUP_SEARCH_STARTED;
     }

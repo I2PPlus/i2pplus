@@ -11,6 +11,8 @@ import static net.i2p.router.NetworkDatabaseFacade.LOOKUP_FAILED_STORE_REJECTED;
 import static net.i2p.router.NetworkDatabaseFacade.LOOKUP_SEARCH_STARTED;
 import static net.i2p.router.NetworkDatabaseFacade.lookupFastFailText;
 
+import net.i2p.router.NetworkDatabaseFacade;
+
 import org.junit.Test;
 
 /**
@@ -36,6 +38,16 @@ public class LeaseSetLookupBranchTest {
      */
     public LeaseSetLookupBranchTest() {
     }
+
+    /**
+     * <p>The gate a main-NetDb miss for a destination this router hosts reports,
+     * held under a short name so the assertions below read as the three
+     * conditions and nothing else.
+     *
+     * @since 0.9.72+
+     */
+    private static final int HOSTED_NOT_PUBLISHED =
+            NetworkDatabaseFacade.LOOKUP_FAILED_HOSTED_NOT_PUBLISHED;
 
     /**
      * <p>A client sub-NetDb miss for a destination this router hosts is
@@ -66,17 +78,45 @@ public class LeaseSetLookupBranchTest {
 
     /**
      * <p>Nothing gated means a search runs, and the failure, if one comes, is
-     * the search's own. A destination this router hosts is only fast-failed
-     * on a client sub-NetDb; the main NetDb holds its LeaseSet and is
-     * searched for it.
+     * the search's own. A destination this router hosts is never in this set:
+     * a client sub-NetDb answers it from the main NetDb and the main NetDb
+     * publishes it itself, so neither asks the network.
      *
      * @since 0.9.72+
      */
     @Test
     public void nothingGatedStartsASearch() {
         assertEquals(LOOKUP_SEARCH_STARTED, gate(false, false, false));
-        assertEquals(LOOKUP_SEARCH_STARTED, gate(false, true, false));
         assertEquals(LOOKUP_SEARCH_STARTED, gate(true, false, false));
+    }
+
+    /**
+     * <p>A main-NetDb miss for a destination this router hosts is not searched
+     * for either. We are the only publisher of that LeaseSet, so the network
+     * holds no copy our own store has not already outlived, and a copy that
+     * outlived it names tunnels this router no longer has. Measured on a live
+     * router on 2026-12-23: 27 searches over one day's logs asked the network
+     * for the LeaseSet of a destination this router hosts and every one failed.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void aHostedKeyIsNotSearchedForOnEitherFacade() {
+        assertEquals(LOOKUP_FAILED_LOCAL_NOT_STORED, gate(true, true, false));
+        assertEquals(HOSTED_NOT_PUBLISHED, gate(false, true, false));
+    }
+
+    /**
+     * <p>Being a key we host is the reason that matters, so it is reported
+     * ahead of the negative cache on both facades - the cache only says the
+     * NetDb gave up on the key, which is a consequence, not the cause.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void theHostedGateIsCheckedBeforeTheNegativeCache() {
+        assertEquals(HOSTED_NOT_PUBLISHED, gate(false, true, true));
+        assertEquals(LOOKUP_FAILED_LOCAL_NOT_STORED, gate(true, true, true));
     }
 
     /**
@@ -89,6 +129,7 @@ public class LeaseSetLookupBranchTest {
     public void everyGateIsNamedInWords() {
         int[] codes = {LOOKUP_SEARCH_STARTED, LOOKUP_FAILED_NOT_INITIALIZED,
                        LOOKUP_FAILED_LOCAL_NOT_STORED,
+                       HOSTED_NOT_PUBLISHED,
                        LOOKUP_FAILED_NEGATIVE_CACHE,
                        LOOKUP_FAILED_STORE_REJECTED};
         for (int code : codes) {

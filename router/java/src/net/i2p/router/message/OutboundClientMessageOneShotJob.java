@@ -1403,8 +1403,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      */
     static boolean mintGapRetryPending(int fastFail, int retries, long now,
                                        long expiration) {
-        return fastFail ==
-               KademliaNetworkDatabaseFacade.LOOKUP_FAILED_LOCAL_NOT_STORED &&
+        return (fastFail ==
+                KademliaNetworkDatabaseFacade.LOOKUP_FAILED_LOCAL_NOT_STORED ||
+                fastFail ==
+                KademliaNetworkDatabaseFacade.LOOKUP_FAILED_HOSTED_NOT_PUBLISHED) &&
                retries < MINT_GAP_RETRIES &&
                now + MINT_GAP_RETRY_MS < expiration;
     }

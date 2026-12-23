@@ -118,6 +118,17 @@ public abstract class NetworkDatabaseFacade implements Service {
     public static final int LOOKUP_FAILED_RECENTLY_FETCHED = 5;
 
     /**
+     * <p>Return value when the main NetDb missed a destination this router hosts.
+     * We are the only publisher of that LeaseSet, so the network holds nothing but
+     * a copy we published - and the leases in a copy older than our own store name
+     * tunnels we no longer have. The lookup is answered by the republish job, not
+     * by a search.
+     *
+     * @since 0.9.72+
+     */
+    public static final int LOOKUP_FAILED_HOSTED_NOT_PUBLISHED = 6;
+
+    /**
      * <p>Plain words for one of the {@code LOOKUP_*} codes, for the log line that
      * reports a failed LeaseSet lookup. A reader skimming the log has no source
      * open, so the code is never printed on its own.
@@ -134,6 +145,7 @@ public abstract class NetworkDatabaseFacade implements Service {
             case LOOKUP_FAILED_NEGATIVE_CACHE: return "Held in the negative cache";
             case LOOKUP_FAILED_STORE_REJECTED: return "Rejected by store validation";
             case LOOKUP_FAILED_RECENTLY_FETCHED: return "Fetched moments ago, holds no live lease";
+            case LOOKUP_FAILED_HOSTED_NOT_PUBLISHED: return "Hosted here, nothing published";
             default: return "Search failed";
         }
     }

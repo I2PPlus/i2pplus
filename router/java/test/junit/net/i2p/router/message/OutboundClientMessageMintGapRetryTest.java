@@ -65,6 +65,25 @@ public class OutboundClientMessageMintGapRetryTest {
     }
 
     /**
+     * <p>A main-NetDb miss for a destination this router hosts is the same gap:
+     * the key is ours, the LeaseSet is in neither NetDb yet, and the republish
+     * job closes it. Waiting is right on both facades, so both hosted codes
+     * take the retry and neither is reported to the client as a lost send.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void bothHostedGapsWait() {
+        long expiry = NOW + 60 * 1000L;
+        int hosted = KademliaNetworkDatabaseFacade.LOOKUP_FAILED_HOSTED_NOT_PUBLISHED;
+        assertTrue(OutboundClientMessageOneShotJob.mintGapRetryPending(
+                       hosted, 0, NOW, expiry));
+        assertTrue(OutboundClientMessageOneShotJob.mintGapRetryPending(
+                       KademliaNetworkDatabaseFacade.LOOKUP_FAILED_LOCAL_NOT_STORED,
+                       0, NOW, expiry));
+    }
+
+    /**
      * <p>The budget is finite: the last allowed wait is still taken, the next one
      * is refused, so a destination whose republish never lands is failed after
      * the budget rather than held until the message expires.
