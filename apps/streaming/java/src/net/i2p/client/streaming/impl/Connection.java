@@ -334,6 +334,19 @@ class Connection {
     static final String STAT_NO_ACK_PROGRESS = "stream.con.noAckProgress";
 
     /**
+     * <p>Path rotations a stall episode spent when it ended by the stream closing
+     * instead of by forward ACK progress resuming.
+     * <p>{@code stream.con.stallRotationOutcome} is written only on the resume edge, so
+     * an episode that ends in a close - which is what the application sees as a failed
+     * transfer - records nothing. Measured on a live router on 2026-12-23: 76 episodes
+     * opened, one outcome sample. The two together are the per-episode distribution the
+     * rotation allowance was sized against; either one alone is not.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_STALL_ROTATION_UNRESOLVED = "stream.con.stallRotationUnresolved";
+
+    /**
      * <p>Retransmit firings without forward ACK progress between two outbound-tunnel
      * rotations for one stalled stream.
      * <p>The stall verdict is measured in time because RTO doubling makes a firing
@@ -6398,6 +6411,19 @@ class Connection {
             _inputStream.closeReceived();
         }
 
+        // A stall episode that ends by close instead of by forward progress leaves no
+        // outcome recorded at all: stallRotationOutcome is written only on the resume
+        // edge, so 76 episodes produced one sample and the per-episode distribution the
+        // rotation allowance was sized against stayed unreadable. Same value, recorded
+        // from the other exit, and only while an episode is actually open.
+        // disconnect() may be called more than once, so the edge is closed here; the
+        // value is kept for the close row below, which reports the episode as it was.
+        boolean stallOpenAtClose = _retransmitStallLogged;
+        if (stallOpenAtClose) {
+            _retransmitStallLogged = false;
+            _context.statManager().addRateData(STAT_STALL_ROTATION_UNRESOLVED, _stallRotations);
+        }
+
         if (cleanDisconnect) {
             if (_log.shouldDebug()) {
                 _log.debug("Clean disconnecting from " + getRemotePeerString() +
@@ -6416,7 +6442,7 @@ class Connection {
                 _log.info(cleanCloseBacklogLine(shortLabel(), outstanding,
                                                 _lifetimeBytesSent.get(),
                                                 Math.max(0, _context.clock().now() - _lastReceivedOn),
-                                                _retransmitStallLogged));
+                                                stallOpenAtClose));
             }
             _outputStream.closeInternal();
         } else {
