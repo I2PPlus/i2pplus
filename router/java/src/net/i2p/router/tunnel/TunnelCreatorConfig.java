@@ -139,6 +139,14 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     private volatile boolean _firstHopFailed;
     /** <p>Current test status of the tunnel. */
     private volatile TunnelTestStatus _testStatus = TunnelTestStatus.UNTESTED;
+    /**
+     * <p>When a test round last claimed this tunnel, written by
+     * {@link #setTestStarted()} and read by {@link #getTestStartedAt()} to tell a
+     * TESTING standing backed by a live round from one left behind by a round that
+     * ended without writing a verdict.
+     * @since 0.9.72+
+     */
+    private volatile long _testStartedAt;
 
     /** <p>True if the tunnel was reused for another pool. */
     private volatile boolean _reused;
@@ -1510,7 +1518,22 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
      */
     public void setTestStarted() {
         _testStatus = TunnelTestStatus.TESTING;
+        _testStartedAt = System.currentTimeMillis();
     }
+
+    /**
+     * <p>When a test round last claimed this tunnel.
+     * <p>The stamp is written by {@link #setTestStarted()}, so a TESTING standing
+     * with a stamp older than any round can still be running belongs to a round
+     * that ended without writing a verdict - a job dropped on a shutdown path, a
+     * callback that never fired. It is not the age of the TESTING status itself: a
+     * retest re-stamps the tunnel each time it dispatches, so a live round keeps
+     * the stamp young.
+     *
+     * @return the wall-clock ms of the most recent round claim, 0 if never claimed
+     * @since 0.9.72+
+     */
+    public long getTestStartedAt() {return _testStartedAt;}
 
     /**
      * <p>Return the standing to what it was before a round claimed the tunnel.

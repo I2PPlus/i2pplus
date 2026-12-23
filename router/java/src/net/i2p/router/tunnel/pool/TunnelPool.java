@@ -10281,6 +10281,77 @@ public class TunnelPool {
     }
 
     /**
+     * <p>How long a TESTING standing may carry its round claim before the pool
+     * treats that round as gone.
+     * <p>A dispatched round is over inside the test period, which is clamped at
+     * {@code i2p.tunnel.testJob.maxTestPeriod} (15s by default) and multiplied by at
+     * most two by the adaptive ramp, so 30s is the longest one stays outstanding.
+     * The rest of this window is margin for a round that is queued but not yet
+     * dispatched: it holds the tunnel's claim without re-stamping, and the sweep
+     * that uses this checks the claim directly, so the margin only has to cover
+     * job-queue lag.
+     */
+    static final long TESTING_STALE_MS = 2 * 60 * 1000L;
+
+    /**
+     * <p>Pure decision: has this tunnel's round claim outlived any round that
+     * could still be running?
+     * <p>A claim of 0 means the tunnel was never tested at all, which is UNTESTED
+     * standing and nothing to recover.
+     *
+     * @param testStartedAt the wall-clock ms of the tunnel's most recent round
+     *                      claim, 0 when it was never claimed
+     * @param now the current wall-clock ms
+     * @return true if the claim is older than {@link #TESTING_STALE_MS}
+     * @since 0.9.72+
+     */
+    static boolean isStaleTestStanding(long testStartedAt, long now) {
+        return testStartedAt > 0 && now - testStartedAt >= TESTING_STALE_MS;
+    }
+
+    /**
+     * <p>Put tunnels left mid-test with no round behind the standing back to
+     * UNTESTED, so the pool asks for a verdict again instead of holding the
+     * standing for the rest of the tunnel's life.
+     * <p>TESTING means a round is in progress, and the pool acts on that: it
+     * protects the tunnel from replacement, the LeaseSet top-up ranks it as
+     * mid-test, and the traffic sweep leaves it alone while the verdict is on its
+     * way. A standing that outlives its round keeps all of that protection with no
+     * verdict coming. The deferral paths restore the standing now
+     * ({@code TestJob.undoRoundStart()}), but a round can also end without one -
+     * a job dropped on a shutdown path, a callback that never fires - and without
+     * this backstop the tunnel is frozen mid-test until it expires. Measured on a
+     * live router: 3-7 tunnels per pool parked in TESTING, none of them ever
+     * verified, while the pools published LeaseSets short of their target.
+     * <p>A tunnel whose round is still claimed is skipped however old its stamp
+     * is: the claim, not the clock, is the authority on what is running.
+     *
+     * @return the number of tunnels returned to UNTESTED, 0 when none were stale
+     * @since 0.9.72+
+     */
+    public int resetStaleTestStanding() {
+        long now = System.currentTimeMillis();
+        int reset = 0;
+        _tunnelsLock.lock();
+        try {
+            for (int i = 0; i < _tunnels.size(); i++) {
+                TunnelInfo info = _tunnels.get(i);
+                if (!(info instanceof PooledTunnelCreatorConfig)) {continue;}
+                if (info.getTestStatus() != TunnelTestStatus.TESTING) {continue;}
+                PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
+                if (TestJob.hasRoundOutstanding(_context, cfg)) {continue;}
+                if (!isStaleTestStanding(cfg.getTestStartedAt(), now)) {continue;}
+                cfg.restoreTestStanding(TunnelTestStatus.UNTESTED);
+                reset++;
+            }
+        } finally {_tunnelsLock.unlock();}
+        if (reset > 0) {
+            _context.statManager().addRateData("tunnel.testStaleTestingReset", reset);
+        }
+        return reset;
+    }
+
+    /**
      * <p>The extra lead time one tunnel's replacement gets, so a pool's replacement
      * builds do not all fall in the same pass.
      * <p>Derived from the tunnel's own expiry stamp, so it is stable across

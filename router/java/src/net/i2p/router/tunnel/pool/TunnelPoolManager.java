@@ -1899,6 +1899,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 // real traffic — the traffic is end-to-end proof the tunnel
                 // works, so it must not stay marked for failing tests.
                 pool.clearFailingOnTraffic();
+                // A TESTING standing with no round behind it keeps the pool's
+                // protection from replacement with no verdict on its way.
+                int stale = pool.resetStaleTestStanding();
+                if (stale > 0 && _log.shouldInfo()) {
+                    _log.info(staleTestStandingRow(stale, pool.toString()));
+                }
             } catch (Exception e) {
                 if (_log.shouldWarn())
                     _log.warn("Pruning tunnels failed for " + pool, e);
@@ -1927,6 +1933,28 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         return "Pruning tunnels -> Scheduled " + total + " for early expiry in " + pool +
                "\n* Over budget: " + reasons[0] + " * Lease surge: " + reasons[1] +
                " * Failed tests: " + reasons[2];
+    }
+
+    /**
+     * <p>The row for a pool that returned tunnels to UNTESTED because their
+     * TESTING standing had outlived the round it described.
+     * <p>The pool is named because the count alone cannot be acted on: a single
+     * pool holding several mid-test tunnels is a partner shortage in that
+     * destination's other direction, while one tunnel in each of many pools is the
+     * test machinery itself.
+     *
+     * @param count tunnels returned to UNTESTED, 1 or more, since the caller does
+     *              not log a zero
+     * @param pool the pool's display name
+     * @return the row, with the count after the arrow and the bound it was
+     *         judged against on a continuation line
+     * @since 0.9.72+
+     */
+    static String staleTestStandingRow(int count, String pool) {
+        return "Resetting stale test standings -> Returned " + count +
+               " tunnels to untested in " + pool +
+               "\n* No round claimed * Claim older than: " +
+               DataHelper.formatDuration(TunnelPool.TESTING_STALE_MS);
     }
 
     /**
@@ -2531,7 +2559,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                   + "\n* Build success: " + Math.round(buildSuccess * 100) + "%"
                   + " * Firewalled: " + firewalled
                   + " * Incomplete LeaseSet: " + incompleteLeaseSet
-                  + "\n* Excluded peers: " + excluded);
+                  + " * Excluded peers: " + excluded);
     }
 
     /**
