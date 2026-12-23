@@ -1339,6 +1339,25 @@ public class BuildExecutor implements Runnable {
     static final String STAT_PASS_THROTTLED_POOLS = "tunnel.buildPassThrottledPools";
 
     /**
+     * <p>Stat name for the build slots a dispatch pass spent without configuring a
+     * tunnel for them - entries taken off the queue, a slot charged for each, and no
+     * build handed to {@link #buildTunnel}.
+     * <p>This is the term that made the slot budget unreadable. On a live router on
+     * 2026-12-23 a pass was allowed 12.88 slots and dispatched 6.56 builds, and the
+     * 6.32 difference looked like rationing: the configure throttle was being read as
+     * holding pools off while slots sat idle. It was not - a throttled entry is set
+     * aside before the loop or refunded inside it, so it never costs a slot. The gap is
+     * entries whose {@code configureNewTunnel()} came back null: no selectable peers, a
+     * peer's RouterInfo gone after selection, or a target still pre-connecting. Nothing
+     * counted them, so the only way to see them was to subtract two other counters.
+     * <p>Counted per pass, only when non-zero, so the average is "how many when it
+     * happens" rather than a mean diluted by the passes that configured everything.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_PASS_NO_CONFIG = "tunnel.buildPassNoConfig";
+
+    /**
      * <p>Check if full statistics are enabled.
      * @return true if full statistics are enabled
      */
@@ -1520,7 +1539,8 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat(STAT_PASS_STARVED, "Build requests queued by a dispatch pass that got no slot", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_URGENT, "Queued builds that cannot wait, per dispatch pass", "Tunnels", RATES);
         stats.createRequiredRateStat(STAT_PASS_THROTTLED_BUILDS, "Queued builds set aside (pool configure-throttled)", "Tunnels", RATES);
-        stats.createRequiredRateStat(STAT_PASS_THROTTLED_POOLS, "Pools set aside (pool configure-throttled)", "Tunnels", RATES);
+        stats.createRequiredRateStat(STAT_PASS_THROTTLED_POOLS, "Pools set aside (pool configure-throttled)", "Pools", RATES);
+        stats.createRequiredRateStat(STAT_PASS_NO_CONFIG, "Build slots spent with no tunnel configured", "Tunnels", RATES);
         // What the queued builds were for. The pass counters above say a pass wanted
         // 27.8 builds against 8.4 slots and nothing said why, so the oversubscription
         // could not be rationed: a pool replacing tunnels that expire on schedule and a
@@ -1611,6 +1631,29 @@ public class BuildExecutor implements Runnable {
      */
     static void notePassDispatched(RouterContext ctx, int dispatched) {
         ctx.statManager().addRateData(STAT_PASS_STARTED, Math.max(0, dispatched));
+    }
+
+    /**
+     * <p>The row for a dispatch pass that was charged build slots it configured no
+     * tunnel for.
+     * <p>The pass reports its allowance and its builds, and the entries in between are
+     * what this row exists to name: a reader comparing {@code tunnel.buildPassSlots}
+     * with {@code tunnel.buildPassStarted} sees a gap and needs to know whether the
+     * pass was rationed or whether the pools it served could not be configured. The
+     * three values answer that in one line - rationing shows as a small allowance,
+     * unconfigurable pools as a large entry count against a full one.
+     *
+     * @param noConfig entries charged a slot whose {@code configureNewTunnel()}
+     *                 returned null, 1 or more (the caller does not log a zero)
+     * @param slotsAllowed build slots the pass was allowed to spend, after every
+     *                     ceiling reduced it
+     * @param dispatched build requests the pass handed to {@link #buildTunnel}
+     * @return the row, on one line, with the values after the arrow
+     * @since 0.9.72+
+     */
+    static String passSlotLine(int noConfig, int slotsAllowed, int dispatched) {
+        return "Build slots spent with no tunnel configured -> Entries: " + noConfig +
+               " * Slots allowed: " + slotsAllowed + " * Builds: " + dispatched;
     }
 
     /**
@@ -5164,6 +5207,10 @@ public class BuildExecutor implements Runnable {
                         // opposed to the slots it was allowed to spend - see
                         // notePassDispatched().
                         int dispatched = 0;
+                        // Slots charged for an entry that configured no tunnel at all -
+                        // the term STAT_PASS_SLOTS minus STAT_PASS_STARTED that nothing
+                        // else names.
+                        int noConfig = 0;
 
                         // Seed the batch exclusions with the hops the dispatch guard
                         // would hold back anyway, so the first selection for each
@@ -5217,6 +5264,8 @@ public class BuildExecutor implements Runnable {
                                 }
                                 buildTunnel(cfg);
                                 dispatched++;
+                            } else {
+                                noConfig++;
                             }
                             // When cfg is null (fastFailTbrTarget pre-connecting),
                             // don't decrement i — the pool was removed from wanted
@@ -5225,6 +5274,15 @@ public class BuildExecutor implements Runnable {
                         // What the pass spent, as opposed to what it was allowed to
                         // spend - see notePassDispatched().
                         notePassDispatched(_context, dispatched);
+                        // The gap between the allowance above and the builds below,
+                        // named: a slot charged for an entry that configured nothing is
+                        // neither rationing nor a build failure - see STAT_PASS_NO_CONFIG.
+                        if (noConfig > 0) {
+                            _context.statManager().addRateData(STAT_PASS_NO_CONFIG, noConfig);
+                            if (_log.shouldDebug()) {
+                                _log.debug(passSlotLine(noConfig, allowed, dispatched));
+                            }
+                        }
                         // One row for the pass, naming both kinds of entry that
                         // went unserved and what the pass had to spend them on.
                         if (_log.shouldDebug() && (throttled[0] > 0 || deferred > 0)) {
