@@ -43,10 +43,16 @@ public class StreamStatUnitDescriptionTest {
      * <p>The units a streaming stat may name, wrapped in parentheses by the
      * contract. A unit not in this list is a new unit to agree on, not a
      * description to widen the pattern for.
+     * <p>{@code packets} was agreed for the close-backlog family, whose value is the
+     * packets left unacknowledged at the close rather than a sample count. The tree
+     * already states that unit for packet-valued controls - {@code ACK interval
+     * (packets)} in the router's Tuner and {@code Starting congestion window
+     * (packets)} in the tuning page - so the stat uses the words the rest of the tree
+     * uses instead of a new one.
      */
     private static final String[] UNIT_WORDS = {
-        "ms", "seconds", "bytes", "messages", "count", "per mille", "bytes/sec",
-        "percent",
+        "ms", "seconds", "bytes", "messages", "count", "packets", "per mille",
+        "bytes/sec", "percent",
     };
 
     /** <p>One compiled pattern for the accepted parenthesised unit words.</p> */
@@ -106,8 +112,34 @@ public class StreamStatUnitDescriptionTest {
         assertTrue(namesUnit("Round trip time (ms)"));
         assertTrue(namesUnit("Retransmitted share of a stream's transmissions (per mille)"));
         assertTrue(namesUnit("Connections created (count)"));
+        assertTrue(namesUnit("Established streams cut short by a hard disconnect with " +
+                             "data still unacknowledged (packets)"));
         assertFalse(namesUnit("Final RTT when a stream closes"));
         assertFalse(namesUnit("Time in streams of bytes"));
         assertFalse(namesUnit(null));
+    }
+
+    /**
+     * <p>The close-backlog family names packets, not count, because the value written
+     * is the packets left unacknowledged at the close and the sample count is the
+     * number of closes. A description that says "count" while the call site writes a
+     * packet count makes the average read as a rate of streams, which is the wrong
+     * question - how much was still on the wire when the stream was cut short.
+     */
+    @Test
+    public void backlogFamilyNamesPacketsNotCount() {
+        StatManager stats = new StatManager(I2PAppContext.getGlobalContext());
+        StreamStats.register(stats);
+        String[] names = {Connection.STAT_CLEAN_CLOSE_BACKLOG,
+                          Connection.STAT_HARD_CLOSE_BACKLOG,
+                          Connection.STAT_HARD_CLOSE_BACKLOG_PATH};
+        for (String name : names) {
+            RateStat rs = stats.getRate(name);
+            assertNotNull(name + " is not registered", rs);
+            String desc = rs.getDescription();
+            assertTrue(name + " names no unit: " + desc, namesUnit(desc));
+            assertTrue(name + " carries a packet count, so it must say packets: " + desc,
+                       desc.endsWith("(packets)"));
+        }
     }
 }

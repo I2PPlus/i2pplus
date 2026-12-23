@@ -2622,8 +2622,14 @@ class ConnectionManager {
           // only close that ends a download early without a row above streaming
           // saying so. Ordinary clean closes - both CLOSEs acked, nothing outstanding
           // - stay at debug; this counts only the truncated ones.
-          sm.createRequiredRateStat("stream.con.closedWithBacklog", "Established streams closed cleanly with data still unacknowledged (count)", "Stream", RATES);
-          sm.createRequiredRateStat("stream.con.hardClosedWithBacklog", "Established streams cut short by a hard disconnect with data still unacknowledged (count)", "Stream", RATES);
+          sm.createRequiredRateStat(Connection.STAT_CLEAN_CLOSE_BACKLOG, "Established streams closed cleanly with data still unacknowledged (packets)", "Stream", RATES);
+          sm.createRequiredRateStat(Connection.STAT_HARD_CLOSE_BACKLOG, "Established streams cut short by a hard disconnect with data still unacknowledged (packets)", "Stream", RATES);
+          // The total above is not actionable on its own: measured live on 2026-12-23,
+          // 785 backlog events in 13 minutes were all one benign class, a packet arriving
+          // for a stream this side had already closed. This counts only the closes whose
+          // reason names the path - the subset that decides whether the next step is a
+          // longer budget or a different path.
+          sm.createRequiredRateStat(Connection.STAT_HARD_CLOSE_BACKLOG_PATH, "Hard disconnects that cut a transfer short after the path failed (packets)", "Stream", RATES);
           // A congestion window that stays at the loss-cut floor for minutes. Neither
           // verdict above can see it: bytes keep being acknowledged, just slowly, and
           // a stream that small is never below the goodput floor. This is the case

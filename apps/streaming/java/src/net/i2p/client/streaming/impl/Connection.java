@@ -446,6 +446,9 @@ class Connection {
      * finding. A clean close of a stream that still had unacked packets is: the
      * application gave up on a transfer the router was still carrying, and until now
      * the only row for it was at debug, where this router does not run streaming.
+     * <p>The value written is the packets left unacknowledged at the close, so the sample
+     * count answers how many closes were truncated and the distribution answers how much
+     * was still on the wire when they were.
      *
      * @since 0.9.72+
      */
@@ -460,10 +463,32 @@ class Connection {
      * and then died on a read timeout, and the backlog row never fired. Counting both
      * exits is what makes the two close paths comparable; one of them alone reads as
      * "transfers do not end with a backlog".
+     * <p>The value written is the packets left unacknowledged at the close, so the sample
+     * count answers how many streams were cut short and the distribution answers how big
+     * the cut was - one packet held at the head of the window and a window-full of
+     * unsent body are not the same finding, and a count of 1 for both cannot tell them.
      *
      * @since 0.9.72+
      */
     static final String STAT_HARD_CLOSE_BACKLOG = "stream.con.hardClosedWithBacklog";
+
+    /**
+     * <p>Stat name for the subset of those hard disconnects whose close reason names the
+     * path - a spent retransmit budget, a peer that answered nothing, or a send the
+     * router could not carry.
+     * <p>The total alone cannot be acted on. Measured on a live router on 2026-12-23,
+     * 785 backlog events in 13 minutes were all one benign class - a packet arriving for
+     * a stream this side had already closed - so the total reported a truncated-transfer
+     * rate that contained no truncated transfers, and the path-failure subset that would
+     * justify a longer budget or a different path was invisible without reading the log
+     * and counting the causes by hand.
+     * <p>Only this subset is split out. The stall class is already counted per episode as
+     * {@link #STAT_STALL_ROTATION_UNRESOLVED}, and the application class is the total
+     * less the other two, so a third counter would restate what the two already give.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_HARD_CLOSE_BACKLOG_PATH = "stream.con.hardClosedBacklogPath";
 
     /** <p>Held streams that marked their destination for outbound tunnel rotation. */
     static final String STAT_STALL_HOLD_MARK = "stream.con.stallHoldMark";
@@ -6481,7 +6506,7 @@ class Connection {
             if (closeBacklogClass(_highestAckedThrough.get() >= 0, outstanding,
                                   _disconnectCause, _connectionError,
                                   stallOpenAtClose) != null) {
-                _context.statManager().addRateData(STAT_CLEAN_CLOSE_BACKLOG, 1);
+                _context.statManager().addRateData(STAT_CLEAN_CLOSE_BACKLOG, outstanding);
                 // INFO, not debug: this router runs streaming at INFO, and this is the
                 // only row that says a transfer ended with the router still carrying
                 // it. Once per stream, and the established-plus-backlog guard is what
@@ -6518,7 +6543,11 @@ class Connection {
                                                     stallOpenAtClose);
             boolean withBacklog = backlogClass != null;
             if (withBacklog) {
-                _context.statManager().addRateData(STAT_HARD_CLOSE_BACKLOG, 1);
+                _context.statManager().addRateData(STAT_HARD_CLOSE_BACKLOG, outstanding);
+                if (BACKLOG_PATH.equals(backlogClass)) {
+                    _context.statManager().addRateData(STAT_HARD_CLOSE_BACKLOG_PATH,
+                                                       outstanding);
+                }
             }
             // A backlog gets one throttle key per class so the ordinary hard disconnects,
             // which run thousands an hour, cannot collapse the rows that carry a

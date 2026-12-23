@@ -232,4 +232,43 @@ public class ConnectionCloseBacklogClassTest {
         }
         assertEquals("five distinct keys, no per-occurrence variation", 5, keys.size());
     }
+
+    /**
+     * <p>The backlog counters read as one family: the total and the actionable path
+     * subset share a prefix, so comparing them on the stats page compares one condition,
+     * and the clean exit stays a separate counter so the two close paths can still be
+     * added.
+     */
+    @Test
+    public void testBacklogStatFamilyIsCoherent() {
+        String total = Connection.STAT_HARD_CLOSE_BACKLOG;
+        String path = Connection.STAT_HARD_CLOSE_BACKLOG_PATH;
+        assertTrue(total.startsWith("stream.con."));
+        assertTrue("subset shares the total's prefix",
+                   path.startsWith("stream.con.hardClosedBacklog"));
+        assertFalse("distinct counters", total.equals(path));
+        assertFalse("the clean exit is its own counter",
+                    Connection.STAT_CLEAN_CLOSE_BACKLOG.equals(total));
+    }
+
+    /**
+     * <p>Only the path class takes the subset counter. The stall class is already counted
+     * per episode as {@code stream.con.stallRotationUnresolved}, and the application
+     * class is the total less the other two, so a counter for either would restate what
+     * the two already give.
+     */
+    @Test
+    public void testOnlyThePathClassTakesTheSubsetCounter() {
+        assertTrue(Connection.BACKLOG_PATH.equals(
+                   Connection.closeBacklogClass(true, 1, null,
+                                                Connection.ERR_RETRANSMIT_LIMIT, false)));
+        assertFalse("stall class",
+                    Connection.BACKLOG_PATH.equals(
+                    Connection.closeBacklogClass(true, 1, Connection.CAUSE_DATA_AFTER_LOCAL_CLOSE,
+                                                 null, true)));
+        assertFalse("application class",
+                    Connection.BACKLOG_PATH.equals(
+                    Connection.closeBacklogClass(true, 9, Connection.CAUSE_DATA_AFTER_LOCAL_CLOSE,
+                                                 null, false)));
+    }
 }
