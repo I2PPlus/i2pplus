@@ -1772,6 +1772,27 @@ public class TestJob extends JobImpl {
     }
 
     /**
+     * <p>Whether a test round currently holds this tunnel.
+     * <p>This is the round's own bookkeeping, not a second copy of it: the claim
+     * is the same key the scheduler refuses to double-book, so a round counts as
+     * outstanding from the moment it claims the tunnel until it cleans up,
+     * whether or not it has dispatched its test message yet. Callers that must
+     * not act on a tunnel while a verdict is on its way ask here instead of
+     * reading {@link TunnelTestStatus#TESTING}, which a round that deferred for
+     * want of a partner leaves behind without ever sending anything.
+     *
+     * @param ctx the router context
+     * @param cfg the tunnel to ask about, may be null
+     * @return true if a round holds this tunnel now
+     * @since 0.9.72+
+     */
+    static boolean hasRoundOutstanding(RouterContext ctx, PooledTunnelCreatorConfig cfg) {
+        if (ctx == null || cfg == null) {return false;}
+        Long key = getTunnelKey(cfg);
+        return key != null && batchState(ctx).runningTests.containsKey(key);
+    }
+
+    /**
      * <p>Generate a stable, collision-free identifier for a tunnel pool, used as
      * the key for the per-pool instance and in-flight gauges.  Distinct pools
      * must never share a key or their budgets merge: client pools are keyed by

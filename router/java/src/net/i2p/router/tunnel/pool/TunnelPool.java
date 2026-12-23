@@ -10193,17 +10193,22 @@ public class TunnelPool {
      * such a tunnel has never passed an explicit test, so its only proof is
      * actual data arrival.
      * <p>
-     * TESTING is promoted on the same proof.  A round that started and then
-     * deferred for want of a usable partner leg leaves the tunnel TESTING with
-     * nothing recorded for it or against it, which is the same evidentiary
-     * position as UNTESTED, and it is a position a short pool cannot leave on its
-     * own - the test needs a partner from the direction that is short.  A mid-test
-     * tunnel delivering verified bytes has already answered the question that
-     * round was going to ask, so it is promoted and an expedited round is
-     * requested; the round still overwrites the status when it answers.
-     * Verified-bytes is required here for the same reason as for UNTESTED.
+     * TESTING is promoted on the same proof, but only while no round is
+     * outstanding for the tunnel.  A round that started and then deferred for
+     * want of a usable partner leg leaves the tunnel TESTING having sent nothing,
+     * which is the same evidentiary position as UNTESTED, and it is a position a
+     * short pool cannot leave on its own - the test needs a partner from the
+     * direction that is short.  A tunnel delivering verified bytes has already
+     * answered the question that round was going to ask, so it is promoted and an
+     * expedited round is requested.  A round that is actually in flight is a
+     * different matter: promotion zeroes the consecutive-failure count and the
+     * data-trust exemption budget, so the verdict the round is about to write
+     * lands on a reset counter, the tunnel never reaches FAILED and is never
+     * replaced, and this sweep and the round trade the standing back and forth
+     * for the tunnel's whole life.  Verified-bytes is required for TESTING for the
+     * same reason as for UNTESTED.
      * <p>
-     * Called from the periodic pool maintenance sweep (~15s).
+     * Called from the periodic pool maintenance sweep (once a minute).
      * @since 0.9.71+ widened to a mid-test tunnel
      */
     public void clearFailingOnTraffic() {
@@ -10213,9 +10218,10 @@ public class TunnelPool {
             for (int i = 0; i < _tunnels.size(); i++) {
                 TunnelInfo info = _tunnels.get(i);
                 if (!(info instanceof PooledTunnelCreatorConfig)) {continue;}
-                TunnelTestStatus ts = info.getTestStatus();
-                if (!promotesOnTraffic(ts, info.getVerifiedBytesTransferred())) {continue;}
                 PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
+                TunnelTestStatus ts = cfg.getTestStatus();
+                if (!promotesOnTraffic(ts, cfg.getVerifiedBytesTransferred(),
+                                       TestJob.hasRoundOutstanding(_context, cfg))) {continue;}
                 long lastTraffic = cfg.getLastRealTraffic();
                 if (lastTraffic <= 0 || now - lastTraffic >= TestJob.TRAFFIC_PROOF_MS) {continue;}
                 long age = now - lastTraffic;
@@ -10238,20 +10244,35 @@ public class TunnelPool {
     /**
      * <p>Pure decision: does a fresh proof of delivery clear this tunnel's test
      * standing and promote it to GOOD?
+     * <p>A round in flight answers for the tunnel, so nothing here does while one
+     * is outstanding. Promotion is not a no-op: {@code clearTestFailures()} zeroes
+     * the consecutive-failure count and the bounded data-trust exemption budget,
+     * and the sweep then asks for another round. Overwriting a verdict that is on
+     * its way therefore lands that verdict on a reset counter, the tunnel never
+     * reaches FAILED, never is replaced, and the sweep and the round take turns
+     * changing its standing forever. Measured on a live router over 14 minutes:
+     * 161 promotions, 76 of them one pool's outbound direction, one batch every
+     * sweep, with every one of that pool's outbound tunnels still unverified.
      * <p>FAILING is transient by definition (1-2 failures) and one proof outweighs
      * it. UNTESTED and TESTING have no result recorded either way, so they are
      * promoted on the same terms and both need verified bytes, not a recent stamp -
      * a stamp alone says a packet was sent, verified bytes say data arrived and was
-     * decrypted. FAILED (3+ consecutive failures) is dead and is never revived here:
-     * one packet through is no answer to three failed rounds, and only a passing
-     * test or a rebuild returns it.
+     * decrypted. A TESTING tunnel with no round outstanding is the one a round
+     * deferred for want of a partner and never sent, which is why the standing
+     * alone is not enough to decide. FAILED (3+ consecutive failures) is dead and
+     * is never revived here: one packet through is no answer to three failed
+     * rounds, and only a passing test or a rebuild returns it.
      *
      * @param status the tunnel's current test standing
      * @param verifiedBytes bytes the endpoint confirmed arriving, 0 when none
+     * @param roundOutstanding true while a test round holds this tunnel and its
+     *                         verdict has not been written yet
      * @return true if the traffic proof promotes the tunnel
-     * @since 0.9.72+
+     * @since 0.9.72+ takes whether a round is outstanding
      */
-    static boolean promotesOnTraffic(TunnelTestStatus status, long verifiedBytes) {
+    static boolean promotesOnTraffic(TunnelTestStatus status, long verifiedBytes,
+                                     boolean roundOutstanding) {
+        if (roundOutstanding) {return false;}
         if (status == TunnelTestStatus.FAILING) {return true;}
         if (status != TunnelTestStatus.UNTESTED && status != TunnelTestStatus.TESTING) {
             return false;

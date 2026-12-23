@@ -5,11 +5,13 @@ import static org.mockito.Mockito.*;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import net.i2p.data.TunnelId;
 import net.i2p.router.RouterContext;
 import net.i2p.router.RouterTestHelper;
 import net.i2p.router.TunnelInfo;
@@ -416,19 +418,61 @@ public class TrafficProofTest {
     /**
      * <p>The standing the promotion reads, stated once: a transient FAILING is
      * outweighed by one proof, UNTESTED and TESTING need verified bytes, and a hard
-     * failure or a GOOD tunnel is not this sweep's business.
+     * failure or a GOOD tunnel is not this sweep's business. None of it applies
+     * while a round holds the tunnel: that round is what settles the standing, and
+     * promoting first zeroes the failure count the round is about to write to.
      */
     @Test
     public void testPromotionStanding() {
-        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILING, 0));
-        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 1024));
-        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 1024));
-        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 0));
-        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 0));
-        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILED, 1024));
-        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.GOOD, 1024));
-        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TOO_SLOW, 1024));
-        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.OVER_BUDGET, 1024));
+        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILING, 0, false));
+        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 1024, false));
+        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 1024, false));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 0, false));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 0, false));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILED, 1024, false));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.GOOD, 1024, false));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TOO_SLOW, 1024, false));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.OVER_BUDGET, 1024, false));
+        // An outstanding round outranks every standing, the proof included.
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILING, 0, true));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 1024, true));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 1024, true));
+    }
+
+    /**
+     * <p>The sweep leaves a tunnel alone while a round holds it, and promotes it
+     * once that round is gone. Without the gate the promotion zeroes the
+     * consecutive-failure count and the data-trust budget, the round's own verdict
+     * lands on a reset counter, and the sweep and the round trade the standing for
+     * the tunnel's whole life - measured as 76 promotions of one pool's outbound
+     * tunnels in ten minutes, every one of them still unverified.
+     *
+     * @throws Exception on reflection failure reading the pool's private tunnel list
+     */
+    @Test
+    public void testMidTestNotPromotedWhileRoundOutstanding() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool(true);
+        PooledTunnelCreatorConfig cfg = config(0, true, true, pool);
+        cfg.incrementVerifiedBytesTransferred(1024);
+        cfg.setTestStarted();
+        TunnelId hopZero = new TunnelId(778899L);
+        cfg.getConfig(0).setReceiveTunnelId(hopZero);
+        injectTunnel(pool, cfg);
+        ConcurrentHashMap<Long, TestJob> rounds = TestJob.batchState(_ctx).runningTests;
+        rounds.put(Long.valueOf(hopZero.getTunnelId()), mock(TestJob.class));
+        try {
+            assertTrue(TestJob.hasRoundOutstanding(_ctx, cfg));
+            pool.clearFailingOnTraffic();
+            assertEquals(TunnelTestStatus.TESTING, cfg.getTestStatus());
+
+            rounds.remove(Long.valueOf(hopZero.getTunnelId()));
+            assertFalse(TestJob.hasRoundOutstanding(_ctx, cfg));
+            pool.clearFailingOnTraffic();
+            assertEquals(TunnelTestStatus.GOOD, cfg.getTestStatus());
+        } finally {
+            rounds.remove(Long.valueOf(hopZero.getTunnelId()));
+        }
     }
 
     /**
