@@ -23,8 +23,20 @@ import org.junit.Test;
  */
 public class BuildExecutorDirectionWindowTest {
 
+    /**
+     * <p>JUnit fixture object; each test builds its own window, so the instance
+     * itself carries no state.
+     */
+    public BuildExecutorDirectionWindowTest() {
+    }
+
     // ---- packing round-trip ----
 
+    /**
+     * <p>Every {@link BuildExecutor.Result} survives the window packing in both
+     * directions, so a reader walking the window cannot attribute a result to the
+     * wrong direction.
+     */
     @Test
     public void testEveryResultRoundTripsInBothDirections() {
         for (BuildExecutor.Result r : BuildExecutor.Result.values()) {
@@ -38,6 +50,10 @@ public class BuildExecutorDirectionWindowTest {
         }
     }
 
+    /**
+     * <p>No result ordinal reaches a bit reserved for a flag, which is what makes
+     * packing the direction into the same byte legal.
+     */
     @Test
     public void testDirectionBitDoesNotCollideWithAnyOrdinal() {
         // Guards the reason the packing is legal: a result ordinal must never
@@ -49,6 +65,11 @@ public class BuildExecutorDirectionWindowTest {
         }
     }
 
+    /**
+     * <p>One result built inbound and the same result built outbound pack to
+     * different window entries, so the two directions stay separable in the
+     * single byte.
+     */
     @Test
     public void testTwoDirectionsOfSameResultAreDistinctEntries() {
         byte in = BuildExecutor.windowEntry(BuildExecutor.Result.SUCCESS, true, false);
@@ -61,6 +82,10 @@ public class BuildExecutorDirectionWindowTest {
 
     // ---- stat names ----
 
+    /**
+     * <p>The two per-direction success-rate stat names are spelled as the console
+     * group that plots them expects.
+     */
     @Test
     public void testDirectionSuccessRateStatNames() {
         assertEquals("tunnel.buildInboundSuccessRate",
@@ -69,11 +94,15 @@ public class BuildExecutorDirectionWindowTest {
                      BuildExecutor.buildDirectionStat(false, "SuccessRate"));
     }
 
+    /**
+     * <p>A success-rate name and an event-counter name never produce the same stat
+     * name, which would put an event count on the console's 0-100 axis.
+     */
     @Test
     public void testSuccessRateNamesDoNotCollideWithEventCounters() {
         // The group added to the console plots the two SuccessRate rates, so a
         // collision here would silently put an event counter on a 0-100 axis.
-        String[] names = {"Attempted", "Succeeded", "Failed", "TimedOut", "SuccessRate"};
+        String[] names = {"Attempted", "Succeeded", "Failed", "Unanswered", "SuccessRate"};
         for (String a : names) {
             for (String b : names) {
                 if (a.equals(b)) { continue; }
@@ -85,10 +114,14 @@ public class BuildExecutorDirectionWindowTest {
         }
     }
 
+    /**
+     * <p>The same event name built inbound and built outbound never produce one
+     * shared stat, which would merge the two directions' counts.
+     */
     @Test
     public void testInboundAndOutboundNamesNeverCollide() {
         for (String event : new String[] {"Attempted", "Succeeded", "Failed",
-                                          "TimedOut", "SuccessRate"}) {
+                                          "Unanswered", "SuccessRate"}) {
             assertNotEquals(BuildExecutor.buildDirectionStat(true, event),
                             BuildExecutor.buildDirectionStat(false, event));
         }
@@ -147,6 +180,10 @@ public class BuildExecutorDirectionWindowTest {
         assertEquals(3, outTotal);
     }
 
+    /**
+     * <p>A window holding only one direction's builds still yields that direction's
+     * rate, sized by its own sample count.
+     */
     @Test
     public void testSingleDirectionWindowStillYieldsThatDirectionsRate() {
         // A router that has built only inbound so far has no outbound sample. The

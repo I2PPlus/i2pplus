@@ -206,8 +206,8 @@ public class TestJobConfirmTest {
     public void buildDirectionStatNamesAreDistinct() {
         assertEquals("tunnel.buildInboundSucceeded",
                      BuildExecutor.buildDirectionStat(true, "Succeeded"));
-        assertEquals("tunnel.buildOutboundTimedOut",
-                     BuildExecutor.buildDirectionStat(false, "TimedOut"));
+        assertEquals("tunnel.buildOutboundUnanswered",
+                     BuildExecutor.buildDirectionStat(false, "Unanswered"));
     }
 
     /**

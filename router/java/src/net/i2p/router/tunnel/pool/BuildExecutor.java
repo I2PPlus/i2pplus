@@ -1505,8 +1505,8 @@ public class BuildExecutor implements Runnable {
         stats.createRequiredRateStat(buildDirectionStat(false, "Succeeded"), "Outbound builds OK", "Tunnels", RATES);
         stats.createRequiredRateStat(buildDirectionStat(true, "Failed"), "Inbound builds failed", "Tunnels", RATES);
         stats.createRequiredRateStat(buildDirectionStat(false, "Failed"), "Outbound builds failed", "Tunnels", RATES);
-        stats.createRequiredRateStat(buildDirectionStat(true, "TimedOut"), "Inbound builds timed out", "Tunnels", RATES);
-        stats.createRequiredRateStat(buildDirectionStat(false, "TimedOut"), "Outbound builds timed out", "Tunnels", RATES);
+        stats.createRequiredRateStat(buildDirectionStat(true, "Unanswered"), "Inbound builds unanswered", "Tunnels", RATES);
+        stats.createRequiredRateStat(buildDirectionStat(false, "Unanswered"), "Outbound builds unanswered", "Tunnels", RATES);
         // Per-direction success rates, computed from the same sliding window as
         // tunnel.buildSuccessRate so all three carry identical smoothing and the
         // two directions reconcile with the aggregate. The aggregate alone cannot
@@ -1873,7 +1873,7 @@ public class BuildExecutor implements Runnable {
      * directions, and they do not fail for the same reasons.
      *
      * @param inbound true for an inbound tunnel build
-     * @param event Attempted, Succeeded, Failed, TimedOut or SuccessRate
+     * @param event Attempted, Succeeded, Failed, Unanswered or SuccessRate
      * @return the stat name
      * @since 0.9.71+
      */
@@ -1964,14 +1964,22 @@ public class BuildExecutor implements Runnable {
      * <p>Which outcome bucket a build result belongs to.  Everything that is not
      * a success or a timeout counts as failed, so a newly added
      * {@link Result} is reported rather than silently dropped.
+     * <p>The timeout bucket is named for the unanswered build, not for the
+     * timeout: the console's Prometheus exporter names a metric family after a
+     * unit token in the stat name, so {@code buildInboundTimedOut} was exported
+     * as <code>..._60s_seconds</code> with no <code>_count_total</code> at all,
+     * while {@code /stats} showed it as an event count. The two directions'
+     * timeout totals are the one number that says how much of the build loss is
+     * silence rather than refusal, and without a counter it cannot be read over
+     * a window - see {@link #PATH_VERDICT_STATS}, renamed for the same reason.
      *
      * @param result the build outcome
      * @return the event suffix, e.g. Succeeded
-     * @since 0.9.71+
+     * @since 0.9.72+ names the timeout bucket for what it counts
      */
     static String buildOutcomeEvent(Result result) {
         if (result == Result.SUCCESS) {return "Succeeded";}
-        if (result == Result.TIMEOUT) {return "TimedOut";}
+        if (result == Result.TIMEOUT) {return "Unanswered";}
         return "Failed";
     }
 
