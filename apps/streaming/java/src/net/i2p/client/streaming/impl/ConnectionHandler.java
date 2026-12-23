@@ -254,11 +254,17 @@ class ConnectionHandler {
     /**
      * <p>Does the inbound SYN rate guard admit this SYN? Counts it when it does, and
      * opens a new window when the current one has ended.
+     * <p>The peer and this manager's own destination are on the row, because the cap
+     * is per hosted destination and the row used to name neither: 961 sheds in one
+     * boot window read as "some listener is being flooded", with no way to tell which
+     * site or which peer, and therefore no way to act on it.
      *
+     * @param peer the destination the SYN came from, null when the SYN carried no
+     *             identity
      * @return true to queue the SYN, false to answer it with a reset
      * @since 0.9.72+
      */
-    private boolean inboundSynRateAllows() {
+    private boolean inboundSynRateAllows(Hash peer) {
         int cap = getInboundSynRateCap();
         if (cap <= 0) {
             return true;
@@ -278,11 +284,34 @@ class ConnectionHandler {
         }
         if (!admitted) {
             _context.statManager().addRateData("stream.inboundSynShed", 1);
-            _log.warnThrottled("streaming-inbound-syn-rate",
-                               "Inbound SYN rate over the cap -> Reset sent" +
-                               " * Allowed: " + cap + " per " + DataHelper.formatDuration(windowMs));
+            Hash hosted = _manager.localDestHash();
+            String hostedTag = hosted != null ? hosted.toShortBase32() : null;
+            String peerTag = peer != null ? peer.toShortBase32() : null;
+            // One row per hosted destination per window, not one per shed SYN: the
+            // flood that trips this cap arrives at tens of SYNs a second.
+            _log.warnThrottled("streaming-inbound-syn-rate" +
+                               (hostedTag != null ? '-' + hostedTag : ""),
+                               inboundSynShedLine(hostedTag, peerTag, cap, windowMs));
         }
         return admitted;
+    }
+
+    /**
+     * <p>The row for a SYN the rate guard shed, built apart from the guard so the
+     * wording can be pinned without a running handler.
+     *
+     * @param hosted this manager's destination tag, or null when it is not known
+     * @param peer the sender's tag, or null when the SYN carried no identity
+     * @param cap the cap in force, SYNs per window
+     * @param windowMs the window the cap counts over
+     * @return the row, one arrow, the values on a continuation line
+     * @since 0.9.72+
+     */
+    static String inboundSynShedLine(String hosted, String peer, int cap, long windowMs) {
+        return "Inbound SYN rate over the cap -> Reset sent" +
+               (hosted != null ? " for [" + hosted + ']' : "") +
+               "\n* Allowed: " + cap + " per " + DataHelper.formatDuration(windowMs) +
+               (peer != null ? " * From: [" + peer + ']' : "");
     }
 
     /**
@@ -1401,10 +1430,12 @@ class ConnectionHandler {
         if (_log.shouldDebug()) {
             _log.debug("Received a new SYN packet with a " + DataHelper.formatDuration(timeoutMs) + " timeout: " + packet);
         }
+        Destination synPeer = packet.getOptionalFrom();
+        Hash synDestHash = synPeer != null ? synPeer.calculateHash() : null;
         // The rate guard runs before the queue, not after it: the queue cap only
         // bites once a backlog exists, and every handshake pays for its SYN-ACK
         // and that SYN-ACK's resends on the way in.
-        if (!inboundSynRateAllows()) {
+        if (!inboundSynRateAllows(synDestHash)) {
             sendReset(packet);
             packet.releasePayload();
             return;
@@ -1417,8 +1448,6 @@ class ConnectionHandler {
         // not arm this - a temporary hole on our side is not the peer's fault -
         // so what gets refused here is a peer that has failed twice, or is
         // scanning us.
-        Destination synPeer = packet.getOptionalFrom();
-        Hash synDestHash = synPeer != null ? synPeer.calculateHash() : null;
         if (_manager.inSynAckCooldown(synDestHash, _context.clock().now())) {
             _context.statManager().addRateData("stream.synAckCooldownRefused", 1);
             // The gate has no memory across packets, so a peer retrying at a SYN a
