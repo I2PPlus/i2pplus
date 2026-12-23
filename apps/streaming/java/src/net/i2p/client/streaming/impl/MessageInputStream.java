@@ -273,6 +273,12 @@ class MessageInputStream extends InputStream {
      * is accepted from further ahead than the receive buffer could hold blocks: a
      * packet that far ahead is not one we are waiting for, and an empty one still
      * moves the high-water mark that every ACK we send reports.
+     * <p>
+     * A zero-length packet is accepted even once the input is closed locally, as
+     * the protocol requires: the peer's CLOSE carries the last sequence number and
+     * no payload, and refusing it would answer a clean shutdown with a RESET. Only
+     * a packet that carries data is refused there, and then only unless it is a
+     * retransmit of a block still held for a gap.
      *
      * @param messageId The sequence ID of the message
      * @param payloadSize Size of the message payload
@@ -284,17 +290,15 @@ class MessageInputStream extends InputStream {
                 return true;
             }
 
-            if (_locallyClosed.get()) {
-                return _notYetReadyBlocks.containsKey(messageId);
-            }
-
             // A block ID further ahead than the buffer could ever hold blocks is
             // not a block we are waiting for, whatever the byte accounting below
             // concludes, and a zero-length packet is no exception: it is accepted
             // below without being counted, and messageReceived() still moves the
             // high-water mark through it, so every ACK we then send claims we
             // have received the gap it jumped over.
-            // Checked first because it is one comparison.
+            // Checked first because it is one comparison, and before the closed
+            // test below so a closed input refuses a jumped sequence number the
+            // same way an open one does.
             if (messageId > _highestBlockId + maxBlocksAhead()) {
                 logSequenceGap(messageId);
                 return false;
@@ -304,6 +308,12 @@ class MessageInputStream extends InputStream {
             // buffer - but it has to be a block we are waiting for first.
             if (payloadSize <= 0) {
                 return true;
+            }
+
+            // Closed for reading: a retransmit of a block we are still holding is
+            // worth taking, anything new is refused and answered with a RESET.
+            if (_locallyClosed.get()) {
+                return _notYetReadyBlocks.containsKey(messageId);
             }
 
             // Both halves of the buffer hold memory, so both are counted. The
