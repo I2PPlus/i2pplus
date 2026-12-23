@@ -2692,13 +2692,21 @@ public class TestJob extends JobImpl {
         // buffer slot nobody will ever drain.
         if (state.quiesced || !ctx.jobQueue().isAlive()) return false;
         if (pool == null) pool = cfg.getTunnelPool();
-        boolean rejected = shouldRejectAtOffer(ctx, cfg, pool);
+        String reason = offerRejectionReason(ctx, cfg, pool);
+        boolean rejected = reason != null;
         if (rejected) {
-            // The pool already dropped or never took this build; say so at
-            // debug so a silently refused build is still traceable.
+            // The pool already dropped or never took this build; name the gate so
+            // a silently refused build is traceable without reading seven gates,
+            // and count it so the split is a reading rather than a guess. The row
+            // stays at debug: a duplicate offer for a round already in flight is
+            // the common case and is not a finding.
+            StatManager sm = ctx.statManager();
+            sm.addRateData("tunnel.testOfferRejected", 1);
+            String stat = offerStatName(reason);
+            if (stat != null) {sm.addRateData(stat, 1);}
             Log log = ctx.logManager() != null ? ctx.logManager().getLog(TestJob.class) : null;
             if (log != null && log.shouldDebug()) {
-                log.debug("Not buffering first test for " + cfg);
+                log.debug("Not buffering first test for " + cfg + " -> " + reason);
             }
         }
         PendingTest pending = new PendingTest(cfg, pool);
@@ -2990,19 +2998,97 @@ public class TestJob extends JobImpl {
      * @since 0.9.71+
      */
     static boolean shouldRejectAtOffer(RouterContext ctx, PooledTunnelCreatorConfig cfg, TunnelPool pool) {
-        if (cfg == null) return true;
+        return offerRejectionReason(ctx, cfg, pool) != null;
+    }
+
+    /**
+     * <p>Which admission gate refused a first-test offer, or null when the offer
+     * is accepted.
+     * <p>{@link #shouldRejectAtOffer} answers yes or no, and seven different gates
+     * answer yes for seven different reasons. Read live on a router on
+     * 2026-12-23 the refusal row was written 940 times in one window with no
+     * reason on it, so the row could not say whether the pool had dropped the
+     * build, whether the round was already running, or whether the tunnel had
+     * simply been measured already - and those are three different problems, only
+     * one of which is a failure at all.
+     *
+     * @param ctx the router context (clock and running-test registry)
+     * @param cfg the offered tunnel config
+     * @param pool the owning pool (may be null; read from cfg)
+     * @return the reason, in the words the row and the counter key use, or null
+     *         when the offer is accepted
+     * @since 0.9.72+
+     */
+    static String offerRejectionReason(RouterContext ctx, PooledTunnelCreatorConfig cfg, TunnelPool pool) {
+        if (cfg == null) return "no tunnel config";
         if (pool == null) pool = cfg.getTunnelPool();
-        if (pool == null || !pool.isAlive()) return true;
-        if (!hasValidTunnelIds(cfg)) return true;
-        if (isPingTunnel(cfg)) return true;
-        if (cfg.getExpiration() <= ctx.clock().now()) return true;
+        if (pool == null || !pool.isAlive()) return "no live pool owns it";
+        if (!hasValidTunnelIds(cfg)) return "never fully built";
+        if (isPingTunnel(cfg)) return "ping tunnel";
+        if (cfg.getExpiration() <= ctx.clock().now()) return "already expired";
         // Accept anything that has never been measured: UNTESTED tunnels and
         // tunnels promoted to GOOD by traffic proof without a test.  Both
         // need a first reading before they count as tested.
-        if (cfg.getTestStatus() != TunnelTestStatus.UNTESTED && !firstReadingPending(cfg)) return true;
+        if (cfg.getTestStatus() != TunnelTestStatus.UNTESTED && !firstReadingPending(cfg)) return "already measured";
         Long key = getTunnelKey(cfg);
-        if (key == null || batchState(ctx).runningTests.containsKey(key)) return true;
-        return !isPoolMember(pool, cfg);
+        if (key == null || batchState(ctx).runningTests.containsKey(key)) return "round already in flight";
+        return isPoolMember(pool, cfg) ? null : "not a member of its pool";
+    }
+
+    /**
+     * <p>Stat name for one first-test refusal, or null when the reason is not one
+     * of the gates {@link #offerRejectionReason} writes.
+     * <p>Keyed off the reason strings themselves, so a new gate with no counter
+     * fails {@code TestJobOfferReasonStatTest} rather than sitting at zero.
+     *
+     * @param reason the reason from {@link #offerRejectionReason}, may be null
+     * @return the stat name, or null when the reason is null or unknown
+     * @since 0.9.72+
+     */
+    static String offerStatName(String reason) {
+        if (reason == null) {return null;}
+        if (reason.equals("no tunnel config")) return "tunnel.testOfferNoConfig";
+        if (reason.equals("no live pool owns it")) return "tunnel.testOfferNoPool";
+        if (reason.equals("never fully built")) return "tunnel.testOfferNoIds";
+        if (reason.equals("ping tunnel")) return "tunnel.testOfferPing";
+        if (reason.equals("already expired")) return "tunnel.testOfferExpired";
+        if (reason.equals("already measured")) return "tunnel.testOfferMeasured";
+        if (reason.equals("round already in flight")) return "tunnel.testOfferInFlight";
+        if (reason.equals("not a member of its pool")) return "tunnel.testOfferNotMember";
+        return null;
+    }
+
+    /**
+     * <p>Register the per-gate first-test refusal counters.
+     * <p>{@code tunnel.testOfferRejected} already counts every refusal; these say
+     * which gate produced it, which is the difference between a pool that dropped
+     * a build, a duplicate offer for a round already running, and a tunnel that
+     * has been measured and needs no first test at all.
+     *
+     * @param stats manager to declare the stats against
+     * @param periods rate periods to record them over
+     * @since 0.9.72+
+     */
+    static void registerOfferReasonStats(StatManager stats, long[] periods) {
+        stats.createRequiredRateStat("tunnel.testOfferRejected",
+                "First tunnel tests refused at the buffer gate (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferNoConfig",
+                "Refused: no tunnel config offered (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferNoPool",
+                "Refused: no live pool owns the tunnel (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferNoIds",
+                "Refused: tunnel was never fully built (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferPing",
+                "Refused: ping tunnel, publishes no LeaseSet (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferExpired",
+                "Refused: tunnel had already expired (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferMeasured",
+                "Refused: tunnel already has a latency reading (count)", "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferInFlight",
+                "Refused: a first test for this tunnel is already running (count)",
+                "Tunnels", periods);
+        stats.createRequiredRateStat("tunnel.testOfferNotMember",
+                "Refused: the pool no longer holds the tunnel (count)", "Tunnels", periods);
     }
 
     /**

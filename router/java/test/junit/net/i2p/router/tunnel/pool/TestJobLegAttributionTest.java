@@ -45,7 +45,8 @@ public class TestJobLegAttributionTest {
 
     // ---- the sending leg ----
 
-    /** <p>A round whose sending tunnel died inside its own window explains itself,
+    /**
+     * <p>A round whose sending tunnel died inside its own window explains itself,
      * and nothing else about that round is worth reporting.
      * @since 0.9.72+
      */
@@ -54,7 +55,8 @@ public class TestJobLegAttributionTest {
         assertEquals("LegDispatchExpired", TestJob.dispatchLegVerdict(true, true, true));
     }
 
-    /** <p>A partner taken from outside the pool is the test's own compromise, and
+    /**
+     * <p>A partner taken from outside the pool is the test's own compromise, and
      * it outranks a session question: the borrowed tunnel is the thing to name.
      * @since 0.9.72+
      */
@@ -63,7 +65,8 @@ public class TestJobLegAttributionTest {
         assertEquals("LegDispatchBorrowed", TestJob.dispatchLegVerdict(false, true, true));
     }
 
-    /** <p>A live tunnel with no transport session to the hop it was handed to
+    /**
+     * <p>A live tunnel with no transport session to the hop it was handed to
      * cannot carry the round at all.
      * @since 0.9.72+
      */
@@ -80,7 +83,8 @@ public class TestJobLegAttributionTest {
 
     // ---- the reply leg ----
 
-    /** <p>A reply tunnel that expired before the deadline cannot answer, whatever
+    /**
+     * <p>A reply tunnel that expired before the deadline cannot answer, whatever
      * else was true of it.
      * @since 0.9.72+
      */
@@ -89,7 +93,8 @@ public class TestJobLegAttributionTest {
         assertEquals("LegReplyExpired", TestJob.replyLegVerdict(true, true, true));
     }
 
-    /** <p>A borrowed reply tunnel outranks being unmeasured - the borrow is why an
+    /**
+     * <p>A borrowed reply tunnel outranks being unmeasured - the borrow is why an
      * unmeasured tunnel was in that position at all.
      * @since 0.9.72+
      */
@@ -98,7 +103,8 @@ public class TestJobLegAttributionTest {
         assertEquals("LegReplyBorrowed", TestJob.replyLegVerdict(false, true, true));
     }
 
-    /** <p>A reply leg that has never completed a round of its own is a fault of the
+    /**
+     * <p>A reply leg that has never completed a round of its own is a fault of the
      * test's partner choice, not of the tunnel under test.
      * @since 0.9.72+
      */
@@ -115,7 +121,8 @@ public class TestJobLegAttributionTest {
 
     // ---- the row ----
 
-    /** <p>Two sound legs write no row: the counters already carry the rate, and a
+    /**
+     * <p>Two sound legs write no row: the counters already carry the rate, and a
      * row per unexplained failure would be a second copy of the failure rate.
      * @since 0.9.72+
      */
@@ -125,7 +132,8 @@ public class TestJobLegAttributionTest {
         assertNull(TestJob.legFaultWords(null, null));
     }
 
-    /** <p>The sending leg is named first - a round that never left cannot be
+    /**
+     * <p>The sending leg is named first - a round that never left cannot be
      * blamed on the leg its reply was to arrive on.
      * @since 0.9.72+
      */
@@ -144,7 +152,8 @@ public class TestJobLegAttributionTest {
 
     // ---- which hop a leg was handed to ----
 
-    /** <p>An inbound tunnel is entered at its gateway.
+    /**
+     * <p>An inbound tunnel is entered at its gateway.
      * @since 0.9.72+
      */
     @Test
@@ -155,7 +164,8 @@ public class TestJobLegAttributionTest {
         assertEquals(GW, TestJob.buildRequestHop(in));
     }
 
-    /** <p>An outbound tunnel is entered by us, so the hop we contact is its second.
+    /**
+     * <p>An outbound tunnel is entered by us, so the hop we contact is its second.
      * @since 0.9.72+
      */
     @Test
@@ -167,7 +177,8 @@ public class TestJobLegAttributionTest {
         assertEquals(HOP1, TestJob.buildRequestHop(out));
     }
 
-    /** <p>A single-hop outbound tunnel has no remote hop to hand anything to, so
+    /**
+     * <p>A single-hop outbound tunnel has no remote hop to hand anything to, so
      * the session question cannot be asked of it.
      * @since 0.9.72+
      */
@@ -181,7 +192,8 @@ public class TestJobLegAttributionTest {
 
     // ---- naming a leg in the row ----
 
-    /** <p>An unknown leg says so rather than printing nothing in the middle of a
+    /**
+     * <p>An unknown leg says so rather than printing nothing in the middle of a
      * sentence.
      * @since 0.9.72+
      */
@@ -190,7 +202,8 @@ public class TestJobLegAttributionTest {
         assertEquals("none", TestJob.tunnelLabel(null));
     }
 
-    /** <p>A client tunnel is named by direction and destination, with no hop list:
+    /**
+     * <p>A client tunnel is named by direction and destination, with no hop list:
      * this row is written once per explained failure, and the full form would
      * spend the whole line on hops.
      * @since 0.9.72+
