@@ -17,6 +17,11 @@ import org.junit.Test;
  * varies per attempt, which is how a throttle becomes a no-op while still reading as a
  * throttle in the source.
  *
+ * <p>The result key also carries the outcome. A destination that both works and fails
+ * needs both facts on the page: with one budget per destination, its successes are
+ * collapsed by its own failures and the row set reads as a destination that never
+ * opened anything.
+ *
  * @since 0.9.72+
  */
 public class ConnectRowThrottleKeyTest {
@@ -34,19 +39,20 @@ public class ConnectRowThrottleKeyTest {
     public ConnectRowThrottleKeyTest() {}
 
     /**
-     * <p>Both keys are functions of the destination alone, so every attempt to one peer
-     * collides on one key and a repeat is actually collapsed.
+     * <p>Both keys are functions of the destination and the outcome alone, so every
+     * attempt to one peer that ends the same way collides on one key and a repeat is
+     * actually collapsed.
      */
     @Test
     public void testKeysArePerDestinationAndStable() {
         assertEquals(Connection.connectWaitKey(PEER_A), Connection.connectWaitKey(PEER_A));
-        assertEquals(ConnectionManager.connectResultKey(PEER_A),
-                     ConnectionManager.connectResultKey(PEER_A));
+        assertEquals(ConnectionManager.connectResultKey(PEER_A, true),
+                     ConnectionManager.connectResultKey(PEER_A, true));
         assertFalse("the wait key must separate peers",
                     Connection.connectWaitKey(PEER_A).equals(Connection.connectWaitKey(PEER_B)));
         assertFalse("the result key must separate peers",
-                    ConnectionManager.connectResultKey(PEER_A)
-                            .equals(ConnectionManager.connectResultKey(PEER_B)));
+                    ConnectionManager.connectResultKey(PEER_A, true)
+                            .equals(ConnectionManager.connectResultKey(PEER_B, true)));
     }
 
     /**
@@ -73,7 +79,7 @@ public class ConnectRowThrottleKeyTest {
         for (long elapsed : new long[] {0L, 16_000L, 50_900L}) {
             String row = ConnectionManager.connectResultLine(PEER_A, "SYN not acknowledged",
                                                              elapsed);
-            String key = ConnectionManager.connectResultKey(PEER_A);
+            String key = ConnectionManager.connectResultKey(PEER_A, false);
             assertFalse("the key carries the error: " + key, key.contains("SYN"));
             for (String rendered : new String[] {"16s", "50.9s", "0ms"}) {
                 if (row.contains(rendered)) {
@@ -93,13 +99,33 @@ public class ConnectRowThrottleKeyTest {
     @Test
     public void testTheThreeConnectKeysDoNotCollide() {
         String wait = Connection.connectWaitKey(PEER_A);
-        String result = ConnectionManager.connectResultKey(PEER_A);
+        String result = ConnectionManager.connectResultKey(PEER_A, false);
         String backoff = "connect-backoff-" + PEER_A;
         assertFalse(wait.equals(result));
         assertFalse(wait.equals(backoff));
         assertFalse(result.equals(backoff));
         assertTrue(wait, wait.startsWith("connect-wait-"));
         assertTrue(result, result.startsWith("connect-result-"));
+    }
+
+    /**
+     * <p>An opened connect and a failed connect to the same destination do not share a
+     * throttle budget. One destination measured 159 streams accepted against 55 failed
+     * connects on 2026-12-23 while its result rows read one opened and 55 failed - the
+     * successes were collapsed by the destination's own failures, so the page said the
+     * destination was not working and the ratio that would have shown it could not be
+     * printed.
+     */
+    @Test
+    public void testOpensAreNotCollapsedByFailures() {
+        String opened = ConnectionManager.connectResultKey(PEER_A, true);
+        String failed = ConnectionManager.connectResultKey(PEER_A, false);
+        assertFalse("opens and failures share a budget", opened.equals(failed));
+        assertTrue(opened, opened.startsWith("connect-result-opened-"));
+        assertTrue(failed, failed.startsWith("connect-result-failed-"));
+        // Two outcomes is the whole set - the key must not vary per attempt.
+        assertEquals(opened, ConnectionManager.connectResultKey(PEER_A, true));
+        assertEquals(failed, ConnectionManager.connectResultKey(PEER_A, false));
     }
 
     /**

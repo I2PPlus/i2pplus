@@ -704,19 +704,26 @@ class ConnectionManager {
     }
 
     /**
-     * <p>The throttle key for the connect result entry: one per remote destination, so
-     * a peer that never answers writes one row and counts the rest.
-     * <p>Keyed on the destination alone. The elapsed time and the error both vary per
-     * attempt, and a key carrying either would never repeat, which is how a throttle
-     * becomes a no-op while still looking like a throttle in the source.
+     * <p>The throttle key for the connect result entry: one per remote destination and
+     * one per outcome, so a peer that never answers writes one row and counts the rest.
+     * <p>Keyed on the destination and the outcome only. The elapsed time and the error
+     * both vary per attempt, and a key carrying either would never repeat, which is how
+     * a throttle becomes a no-op while still looking like a throttle in the source.
+     * <p>The outcome has to be in the key even though the row already says it. One
+     * destination hosting a looped service measured 159 streams accepted against 55
+     * failed connects on 2026-12-23, and the result rows read one opened and 55 failed:
+     * the opens shared the destination's single budget with the failures, so the
+     * destination that was working was reported as one that was not, and the ratio that
+     * would have shown the difference could not be printed.
      *
      * @param destBase32 the destination as {@code Hash.toShortBase32()} renders it
+     * @param opened true when the connect opened, false when it ended in an error
      * @return a key that does not vary per occurrence, as {@link Log#infoThrottled}
      *         requires
      * @since 0.9.72+
      */
-    static String connectResultKey(String destBase32) {
-        return "connect-result-" + destBase32;
+    static String connectResultKey(String destBase32, boolean opened) {
+        return "connect-result-" + (opened ? "opened-" : "failed-") + destBase32;
     }
 
     /**
@@ -3675,11 +3682,14 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
           // line here would say the same connect twice, and "failed in 0ms" would
           // read as a measurement when nothing was attempted.
           if (!refused) {
-              // Throttled per destination, not per attempt: a peer that never answers
-              // repeats this row once per connect, and the repeats carry no fact the
-              // cooldown row does not already state - one unreachable destination
-              // wrote 116 of them in 20 minutes on a live router on 2026-12-23.
-              _log.infoThrottled(connectResultKey(destHash.toShortBase32()),
+              // Throttled per destination and per outcome, not per attempt: a peer that
+              // never answers repeats this row once per connect, and the repeats carry no
+              // fact the cooldown row does not already state - one unreachable
+              // destination wrote 116 of them in 20 minutes on a live router on
+              // 2026-12-23. The outcome is in the key so a destination's successes are
+              // not collapsed by its own failures.
+              _log.infoThrottled(connectResultKey(destHash.toShortBase32(),
+                                                  con.getConnectionError() == null),
                                  connectResultLine(destHash.toShortBase32(),
                                                    con.getConnectionError(), handshakeMs));
           }

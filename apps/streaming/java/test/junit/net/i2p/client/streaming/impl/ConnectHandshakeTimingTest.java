@@ -27,6 +27,9 @@ import org.junit.Test;
  */
 public class ConnectHandshakeTimingTest {
 
+    /** <p>Runs the timing cases; it holds no state. */
+    public ConnectHandshakeTimingTest() {}
+
     /** <p>The measured cooldown wait, in ms, from the 2026-12-22 sample. */
     private static final long MEASURED_WAIT_MS = 50_500;
 
