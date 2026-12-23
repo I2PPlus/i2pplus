@@ -35,6 +35,9 @@ public class TestJobLegAttributionTest {
     /** <p>A second hop hash. */
     private static final Hash HOP1 = hashOf("leg-attribution-second-hop");
 
+    /** <p>A wall-clock instant to measure a leg's lifetime against. */
+    private static final long NOW = 1_767_000_000_000L;
+
     /** <p>A Hash from a short label, zero-padded to the 32 bytes a Hash requires. */
     private static Hash hashOf(String label) {
         byte[] data = new byte[32];
@@ -224,5 +227,38 @@ public class TestJobLegAttributionTest {
         when(in.isInbound()).thenReturn(Boolean.TRUE);
         when(in.toShortName()).thenReturn("");
         assertEquals("Inbound Exploratory tunnel", TestJob.tunnelLabel(in));
+    }
+
+    // ---- the lifetime the row prints beside each leg ----
+
+    /**
+     * <p>A leg that is still live reports what it had left, so a verdict of
+     * "expired first" can be checked against the number rather than taken on
+     * trust.
+     * @since 0.9.72+
+     */
+    @Test
+    public void liveLegReportsWhatItHadLeft() {
+        assertEquals("had 9m left", TestJob.lifetimeWords(NOW + 9 * 60 * 1000L, NOW));
+    }
+
+    /**
+     * <p>A leg whose lifetime ended before the deadline reports how long ago, not
+     * an epoch timestamp.
+     * @since 0.9.72+
+     */
+    @Test
+    public void deadLegReportsHowLongAgo() {
+        assertEquals("expired 12s ago", TestJob.lifetimeWords(NOW - 12 * 1000L, NOW));
+    }
+
+    /**
+     * <p>Expiring exactly at the deadline is the same case the verdict treats as
+     * expired - the two must not disagree about the boundary.
+     * @since 0.9.72+
+     */
+    @Test
+    public void expiringAtTheDeadlineCountsAsExpired() {
+        assertEquals("expired 0ms ago", TestJob.lifetimeWords(NOW, NOW));
     }
 }

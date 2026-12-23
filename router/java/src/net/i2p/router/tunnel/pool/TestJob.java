@@ -372,7 +372,8 @@ public class TestJob extends JobImpl {
      * tunnel - so the flag is read against the direction rather than applied to
      * both legs.
      *
-     * @param now the moment the round was declared dead, in ms
+     * @param now the moment the round was declared dead, in ms, in the same clock
+     *            domain as the tunnels' expirations ({@link RouterContext#clock()})
      * @return the two verdict names, sending leg then reply leg; an entry is
      *         null when that leg is unknown and nothing was counted for it
      * @since 0.9.72+
@@ -442,6 +443,38 @@ public class TestJob extends JobImpl {
     static Hash buildRequestHop(TunnelInfo tunnel) {
         if (tunnel.isInbound()) {return tunnel.getPeer(0);}
         return tunnel.getLength() > 1 ? tunnel.getPeer(1) : null;
+    }
+
+    /**
+     * <p>How much lifetime a leg had left when the round was declared dead, in the
+     * words the row uses. "The tunnel it was sent through expired first" is a claim
+     * about a number, and without the number the row cannot be told apart from a
+     * stale reference to a tunnel that is still live - which is exactly the
+     * ambiguity a first reading of the live rows produced on 2026-12-23.
+     *
+     * @param expiration when the tunnel stops being usable, in ms, in the same
+     *                   clock domain as {@code now} ({@link RouterContext#clock()})
+     * @param now the moment the round was declared dead, in ms
+     * @return "had 9m left" while it lives, "expired 12s ago" once it does not
+     * @since 0.9.72+
+     */
+    static String lifetimeWords(long expiration, long now) {
+        long delta = expiration - now;
+        return delta <= 0 ? "expired " + DataHelper.formatDuration(-delta) + " ago"
+                          : "had " + DataHelper.formatDuration(delta) + " left";
+    }
+
+    /**
+     * <p>The same reading for one leg of the round, read against the router's own
+     * clock - the clock every tunnel expiration in the router is written with.
+     *
+     * @param tunnel the leg to measure, null when the leg is unknown
+     * @return the words for the {@code Lifetime:} segment, or {@code unknown}
+     * @since 0.9.72+
+     */
+    private String legLifetimeWords(TunnelInfo tunnel) {
+        return tunnel == null ? "unknown" :
+               lifetimeWords(tunnel.getExpiration(), getContext().clock().now());
     }
 
     /**
@@ -5590,15 +5623,17 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // cover the rest of the round trip, and a row is written only when one of
         // them actually explains the silence, so the rows stay findings rather
         // than a second copy of the failure rate.
-        String[] legs = probeRoundLegs(System.currentTimeMillis());
+        String[] legs = probeRoundLegs(getContext().clock().now());
         if (_log.shouldInfo()) {
             String why = legFaultWords(legs[0], legs[1]);
             if (why != null) {
                 _log.info(_pool + " -> Tunnel test got no reply"
                           + "\n* Reason: " + why + " * Round: #" + _testId
                           + " * Window: " + DataHelper.formatDuration(timeToFail)
-                          + "\n* Sent through: " + tunnelLabel(_outTunnel)
-                          + "\n* Reply leg: " + tunnelLabel(_replyTunnel));
+                          + "\n* Sent through: " + tunnelLabel(_outTunnel) +
+                          " * Lifetime: " + legLifetimeWords(_outTunnel)
+                          + "\n* Reply leg: " + tunnelLabel(_replyTunnel) +
+                          " * Lifetime: " + legLifetimeWords(_replyTunnel));
             }
         }
 
