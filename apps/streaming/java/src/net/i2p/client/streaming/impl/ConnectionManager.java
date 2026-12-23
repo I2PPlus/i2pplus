@@ -447,23 +447,34 @@ class ConnectionManager {
     /**
      * <p>Pure decision: consult the escalating per-destination connect cooldown for
      * this connect at all?
-     * <p>Two callers are exempt. A pooled connection was established long ago and
+     * <p>Three callers are exempt. A pooled connection was established long ago and
      * is only being reused, so it is not evidence about reaching the destination.
-     * The other is a leg of a tunnel-failover walk: the walk reaches one
+     * The second is a leg of a tunnel-failover walk: the walk reaches one
      * destination over several of our outbound tunnels, and the strike that
      * refuses its second leg was earned by its first leg, on a different
      * tunnel. Measured on a live router on 2026-12-06, 138 walks stopped at leg 1
      * of 4 and only 15 reached leg 2, because the refusal lands before any SYN of
      * the next leg is queued and the walk reads a refusal as a reason to stop.
+     * <p>The third is a destination this router hosts itself. There is no peer to
+     * pace: the answer is local, and what failed is one of our own tunnels, which
+     * the pool machinery already sees and repairs. The cooldown only taxes the
+     * application, and it taxes it once per asset - measured on a live router on
+     * 2026-12-23 loading a page from a destination hosted here, 21 consecutive
+     * failures against that destination, each later asset's connect parked 11s by
+     * the window the previous failure armed, on a destination whose pool was at
+     * 11 of 8 inbound tunnels the whole time. The SYN-ACK cooldown already exempts
+     * local destinations for the same reason - see {@link #recordSynAckGiveUp(Hash)}.
      *
      * @param fromPool true when the connect comes from the connection pool
      * @param skipRequested true when the caller asked this connect to ignore the
      *                      cooldown, see {@code i2p.streaming.skipConnectCooldown}
+     * @param locallyHosted true when the peer is a destination this router hosts
      * @return true when the cooldown gate should be consulted
-     * @since 0.9.72+
+     * @since 0.9.71+ (the locally-hosted exemption added 0.9.72+)
      */
-    static boolean connectCooldownApplies(boolean fromPool, boolean skipRequested) {
-        return !fromPool && !skipRequested;
+    static boolean connectCooldownApplies(boolean fromPool, boolean skipRequested,
+                                          boolean locallyHosted) {
+        return !fromPool && !skipRequested && !locallyHosted;
     }
 
     /**
@@ -3515,14 +3526,16 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
           Hash destHash = peer.calculateHash();
           // Skip the cooldown for pooled connections — the connection is
           // already established — and for the later legs of a tunnel-failover
-          // walk, see connectCooldownApplies().
+          // walk, and for a destination this router hosts itself, see
+          // connectCooldownApplies().
           // How long this attempt sat in the destination's cooldown before the
           // handshake ran. Kept apart from the handshake so the connect stats and
           // the result line can report the two separately - see
           // connectHandshakeMs().
           long cooldownWaitedMs = 0;
           boolean refused = false;
-          if (connectCooldownApplies(fromPool, opts.getSkipConnectCooldown())) {
+          if (connectCooldownApplies(fromPool, opts.getSkipConnectCooldown(),
+                                     isLocalDestination(destHash))) {
               long[] failure = _destFailures.get(destHash);
               // What the caller itself budgeted for this connect, less whatever
               // the wait for a stream slot has already taken. The cooldown must
@@ -3620,11 +3633,17 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
               _context.statManager().addRateData("stream.connectBackoffRefused", 1);
            } else if (err != null) {
               _context.statManager().addRateData("stream.connectFailed", handshakeMs, handshakeMs);
-              _destFailures.compute(destHash,
-                                    (k, prior) -> recordFailure(prior, _context.clock().now(), false,
-                                                                getDestCooldownMs()));
-              // Opportunistic trim: prevent unbounded growth from abandoned destinations
-              trimDestFailures();
+              // Not recorded for a destination this router hosts: the failure says
+              // one of our own tunnels did not carry the SYN, and the only thing a
+              // record changes is how long the application's next request to that
+              // destination is parked. See connectCooldownApplies().
+              if (!isLocalDestination(destHash)) {
+                  _destFailures.compute(destHash,
+                                        (k, prior) -> recordFailure(prior, _context.clock().now(), false,
+                                                                    getDestCooldownMs()));
+                  // Opportunistic trim: prevent unbounded growth from abandoned destinations
+                  trimDestFailures();
+              }
           } else {
               _context.statManager().addRateData("stream.connectTime", handshakeMs, handshakeMs);
               long[] prior = _destFailures.get(destHash);
@@ -3653,12 +3672,17 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * <p>Callers must not record a connect-phase failure here: that failure is
      * already recorded once by finalizeConnection, and counting it twice
      * escalates a single failure as if the peer had failed twice.
+     * <p>A destination this router hosts is not recorded at all - see
+     * {@link #connectCooldownApplies(boolean, boolean, boolean)} and
+     * {@link #_localDests}. The path that died is one of our own tunnels, which
+     * the pool machinery already sees, and the only thing the record changes is
+     * how long the application's next request to that destination waits.
      *
      * @param dest the destination whose path failed, ignored if null
      * @since 0.9.72+
      */
     void recordPathFailure(Hash dest) {
-        if (dest == null)
+        if (dest == null || isLocalDestination(dest))
             return;
         _destFailures.compute(dest,
                               (k, prior) -> recordFailure(prior, _context.clock().now(), true,

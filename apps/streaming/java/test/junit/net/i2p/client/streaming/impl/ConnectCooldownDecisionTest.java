@@ -972,20 +972,48 @@ public class ConnectCooldownDecisionTest {
      */
     @Test
     public void testPoolAndFailoverLegsSkipTheGate() {
-        assertFalse(ConnectionManager.connectCooldownApplies(true, false));
-        assertFalse(ConnectionManager.connectCooldownApplies(false, true));
-        assertFalse(ConnectionManager.connectCooldownApplies(true, true));
+        assertFalse(ConnectionManager.connectCooldownApplies(true, false, false));
+        assertFalse(ConnectionManager.connectCooldownApplies(false, true, false));
+        assertFalse(ConnectionManager.connectCooldownApplies(true, true, false));
     }
 
     /**
-     * <p>The ordinary caller still gets the gate. Exempting the walk must not switch
-     * the cooldown off for everyone: 371 of 539 failed connects in one measured
-     * window landed within a minute of the previous failure to the same
-     * destination, and the gate is what stops those from dialling at once.
+     * <p>A destination this router hosts never reaches the gate either. There is no
+     * peer to pace - the answer is local - and what failed is one of our own
+     * tunnels, which the pool machinery already sees and repairs.
+     * <p>Measured on a live router on 2026-12-23 loading a page from a destination
+     * hosted here: 21 consecutive failures against that destination, each later
+     * asset's connect parked 11s by the window the previous failure armed, while
+     * the destination's pool held 11 of its 8 configured inbound tunnels the whole
+     * time. Every asset on the page paid for the first one.
+     */
+    @Test
+    public void testLocallyHostedDestinationSkipsTheGate() {
+        assertFalse(ConnectionManager.connectCooldownApplies(false, false, true));
+        assertFalse(ConnectionManager.connectCooldownApplies(true, false, true));
+        assertFalse(ConnectionManager.connectCooldownApplies(false, true, true));
+    }
+
+    /**
+     * <p>The ordinary caller still gets the gate. Exempting the walk and the local
+     * destination must not switch the cooldown off for everyone: 371 of 539 failed
+     * connects in one measured window landed within a minute of the previous failure
+     * to the same destination, and the gate is what stops those from dialling at once.
      */
     @Test
     public void testOrdinaryConnectStillConsultsTheGate() {
-        assertTrue(ConnectionManager.connectCooldownApplies(false, false));
+        assertTrue(ConnectionManager.connectCooldownApplies(false, false, false));
+    }
+
+    /**
+     * <p>A null destination is not one of ours, and a hash of ours is. The exemption
+     * is keyed on the static set of locally hosted destinations, so a null must not
+     * be read as "hosted" - that would switch the cooldown off for every connect that
+     * arrived without a peer identity.
+     */
+    @Test
+    public void testNoDestinationIsNotTreatedAsHosted() {
+        assertFalse(ConnectionManager.isLocalDestination(null));
     }
 
     /**
