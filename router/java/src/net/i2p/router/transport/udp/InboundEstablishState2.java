@@ -525,10 +525,18 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
 
     /**
      * <p>Resolve the session MTU from the peer's "mtu" option. Pure decision logic:
-     * a missing or unparsable value falls back to the per-style/family default,
-     * the 1.9.0 workaround maps 1276 to MIN_MTU for SSU 1, and any other value
-     * is clamped into the legal range for the negotiated style and IP family. A
-     * declared MTU below MIN_MTU (other than the workaround) is rejected.
+     * a missing, unparsable or negative value falls back to the per-style/family
+     * default, the 1.9.0 workaround maps 1276 to MIN_MTU for SSU 1, and any other
+     * value is clamped into the legal range for the negotiated style and IP family.
+     * A declared MTU below MIN_MTU (other than the workaround) is rejected.
+     * <p>A negative value is not a frame-size claim the way a small positive one is
+     * - it is the "unspecified" marker, and the SSU 1 path already reads it that way
+     * because {@link MTU#rectify} clamps a negative to the floor instead of
+     * rejecting it. Refusing it here costs more than it protects: the check runs
+     * before the RouterInfo is stored, so a peer that publishes {@code mtu=-1} is
+     * never learned about at all. Measured on a live router on 2026-12-23, 34
+     * distinct peers did exactly that in one afternoon's logs, each retrying a
+     * session that could never complete.
      *
      * @param ra the negotiated SSU2/SSU address
      * @param isIPv6 true for an IPv6 session
@@ -541,6 +549,10 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         int mtu = 0;
         try {mtu = Integer.parseInt(smtu);}
         catch (NumberFormatException nfe) { /* ignored */ }
+        if (mtu < 0) {
+            // "unspecified", not "too small" - fall through to the default below
+            mtu = 0;
+        }
         if (mtu == 0) {
             if (ra.getTransportStyle().equals(UDPTransport.STYLE2)) {return PeerState2.DEFAULT_MTU;}
             if (isIPv6) {return PeerState2.DEFAULT_SSU_IPV6_MTU;}

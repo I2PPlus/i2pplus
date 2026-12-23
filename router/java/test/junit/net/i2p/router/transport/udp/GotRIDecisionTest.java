@@ -310,6 +310,43 @@ public class GotRIDecisionTest {
     }
 
     /**
+     * <p>A negative "mtu" is the "unspecified" marker, not a claim that the peer's
+     * frames are smaller than our floor, so it takes the default rather than being
+     * rejected. The rejection ran before the RouterInfo was stored, so every peer
+     * publishing mtu=-1 was refused a session and never learned about at all - 34
+     * distinct ones in one afternoon's live logs.
+     * @since 0.9.72+
+     */
+    @Test
+    public void mtuNegativeFallsBackToDefaultSsu2() throws Exception {
+        RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "-1");
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra, false));
+    }
+
+    /**
+     * <p>The same reading for an SSU 1 address on an IPv6 session, which is what the
+     * SSU 1 path already does when it rectifies an advertised MTU.
+     * @since 0.9.72+
+     */
+    @Test
+    public void mtuNegativeFallsBackToDefaultSsu1Ipv6() throws Exception {
+        RouterAddress ra = addr("SSU", "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "-1");
+        assertEquals(PeerState2.DEFAULT_SSU_IPV6_MTU, InboundEstablishState2.parseMTU(ra, true));
+    }
+
+    /**
+     * <p>A large negative is unspecified too, not "far below the floor": the sign is
+     * what makes it a marker, not the magnitude. A small positive value stays a
+     * rejection, pinned by {@link #mtuValueRejectedBelowMin}.
+     * @since 0.9.72+
+     */
+    @Test
+    public void mtuLargeNegativeFallsBackToDefault() throws Exception {
+        RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "-100000");
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra, false));
+    }
+
+    /**
      * <p>I2P 1.9.0 published 1276 for SSU 1, below our floor, and those peers are
      * still reachable, so the value is mapped to MIN_MTU instead of rejecting
      * them.
