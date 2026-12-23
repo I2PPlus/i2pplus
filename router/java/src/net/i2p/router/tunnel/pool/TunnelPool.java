@@ -8340,9 +8340,12 @@ public class TunnelPool {
      * the send path use. Gateway identity alone is not enough: a pool that rebuilds
      * its tunnels keeps its gateways in the rotation, so a set whose every tunnel id
      * has been replaced still looks untouched when only the gateways are compared.
-     * <p>A pool with no live tunnel is not handled here - the below-quantity path
-     * owns that case, and publishing an empty LeaseSet would make the destination
-     * unreachable rather than early.
+     * <p>A pool with no live tunnel is stale when it has published before - the
+     * advertised set then names nothing we hold, and that is the case the throttle
+     * is worst at, since the set stays current by date for minutes after the last
+     * tunnel behind it dies. It is not stale while it has never published: the
+     * below-quantity path owns that case, and publishing an empty LeaseSet would
+     * make the destination unreachable rather than early.
      *
      * @param advertisedCount leases in the LeaseSet the network holds for us
      * @param liveCount advertised leases that still name a live tunnel of this pool
@@ -8355,7 +8358,8 @@ public class TunnelPool {
      */
     static boolean advertisedSetIsStale(int advertisedCount, int liveCount, long lastPublishMs,
                                         long nowMs, long boundMs) {
-        if (advertisedCount <= 0 || liveCount <= 0) {return false;}
+        if (advertisedCount <= 0) {return false;}
+        if (liveCount <= 0 && lastPublishMs <= 0) {return false;}
         if (lastPublishMs > 0 && nowMs - lastPublishMs < boundMs) {return false;}
         int gone = advertisedCount - liveCount;
         return gone >= advertisedCount * ADVERTISED_CHURN_FLOOR;

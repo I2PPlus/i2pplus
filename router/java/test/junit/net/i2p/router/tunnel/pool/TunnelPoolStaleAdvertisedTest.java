@@ -110,16 +110,33 @@ public class TunnelPoolStaleAdvertisedTest {
     }
 
     /**
-     * <p>A pool with no live tunnel is not this decision's case: publishing an
-     * empty LeaseSet makes the destination unreachable rather than early, and the
-     * below-quantity path already owns that pool.
+     * <p>A pool that has never published is left to the below-quantity path:
+     * publishing an empty LeaseSet makes the destination unreachable rather than
+     * early.
      *
      * @since 0.9.72+
      */
     @Test
-    public void aPoolWithNoLiveTunnelIsLeftAlone() {
+    public void aNeverPublishedPoolWithNoLiveTunnelIsLeftAlone() {
         assertFalse(TunnelPool.advertisedSetIsStale(6, 0, 0, NOW, BOUND_MS));
         assertFalse(TunnelPool.advertisedSetIsStale(0, 0, 0, NOW, BOUND_MS));
+    }
+
+    /**
+     * <p>A pool that published and then lost every tunnel is the worst case, not a
+     * special one: the advertised set stays current by date while naming nothing we
+     * hold, and nothing else republishes it. Measured on a live router on
+     * 2026-12-23, a hosted pool stood at 2 GOOD of 8 with all five advertised leases
+     * naming tunnels it no longer held, and the SYNs of connects to it died
+     * unanswered after 11 sends.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void aPoolThatLostEveryTunnelRepublishes() {
+        assertTrue(TunnelPool.advertisedSetIsStale(6, 0, NOW - 5L * 60 * 1000L, NOW, BOUND_MS));
+        // still bounded by the floor between forced republishes
+        assertFalse(TunnelPool.advertisedSetIsStale(6, 0, NOW - 30 * 1000L, NOW, BOUND_MS));
     }
 
     /**
