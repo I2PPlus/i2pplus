@@ -373,6 +373,51 @@ public class I2PTunnelHTTPServerTest {
                      I2PTunnelHTTPServer.parseKeepAliveTimeout(opts));
     }
 
+    /**
+     * <p>The idle wait is not a free-standing number: it is the client proxy's
+     * own browser-connection hold plus the 10s that makes the client the end
+     * that gives up first. Pinning the pair is what stops one end being retuned
+     * and the other left behind - a 130s wait became a 10s one that way, and it
+     * started reaping browsers that pause between two assets of one page.
+     */
+    @Test
+    public void testKeepAliveTimeoutDerivedFromClientHold() {
+        assertEquals(I2PTunnelHTTPClient.BROWSER_KEEPALIVE_TIMEOUT + 10 * 1000L,
+                     I2PTunnelHTTPServer.DEFAULT_KEEPALIVE_TIMEOUT_MS);
+    }
+
+    /**
+     * <p>A tunnel that never names the option still gets a default inside the
+     * bounds an operator may set, so the clamp never rewrites the default.
+     */
+    @Test
+    public void testKeepAliveTimeoutDefaultWithinBounds() {
+        assertTrue(I2PTunnelHTTPServer.DEFAULT_KEEPALIVE_TIMEOUT_MS >=
+                   I2PTunnelHTTPServer.MIN_KEEPALIVE_TIMEOUT_MS);
+        assertTrue(I2PTunnelHTTPServer.DEFAULT_KEEPALIVE_TIMEOUT_MS <=
+                   I2PTunnelHTTPServer.MAX_KEEPALIVE_TIMEOUT_MS);
+    }
+
+    /**
+     * <p>The budget chosen by request count is the one that reaches the socket,
+     * so a second request on a persistent connection really is waited out at the
+     * keepalive value and not at the shorter header timeout. The applied value
+     * carries the header-finishing allowance on top, so this pins the two
+     * budgets apart rather than an exact figure.
+     */
+    @Test
+    public void testReadRequestHeadersAppliesTheBudgetForItsRequestCount() throws IOException {
+        byte[] req = "GET / HTTP/1.1\r\nHost: skank.i2p\r\n\r\n".getBytes();
+        FakeSocket again = new FakeSocket(req);
+        assertNotNull(I2PTunnelHTTPServer.readRequestHeaders(again, new StringBuilder(), 1,
+                          "peer.b32.i2p", CTX, LOG, "[skank / ab12cd34]"));
+        assertTrue(again._readTimeout >= I2PTunnelHTTPServer.DEFAULT_KEEPALIVE_TIMEOUT_MS);
+        FakeSocket first = new FakeSocket(req);
+        assertNotNull(I2PTunnelHTTPServer.readRequestHeaders(first, new StringBuilder(), 0,
+                          "peer.b32.i2p", CTX, LOG, "[skank / ab12cd34]"));
+        assertTrue(first._readTimeout < I2PTunnelHTTPServer.DEFAULT_KEEPALIVE_TIMEOUT_MS);
+    }
+
     @Test
     public void testParseHeaderTimeoutDefaults() {
         assertEquals(I2PTunnelHTTPServer.DEFAULT_HEADER_TIMEOUT_MS,

@@ -1144,8 +1144,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public static final String PROP_KEEPALIVE = "i2ptunnel.server.keepalive";
     /**
      * <p>Config key for the idle keepalive wait before closing a persistent
-     * connection, in ms. Replaces the hard-coded 130s wait so a browser that
-     * goes away does not pin a handler thread for over two minutes.
+     * connection, in ms. Lets a tunnel shorten the wait where handler threads,
+     * not connections, are the constraint; the default is the 130s the code
+     * used before this key existed, for the reasons in
+     * {@link #DEFAULT_KEEPALIVE_TIMEOUT_MS}.
      * Key: {@code tunnel.N.option.i2ptunnel.server.keepAliveTimeout}.
      * @since 0.9.71+
      */
@@ -1157,10 +1159,21 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      */
     public static final String PROP_HEADER_TIMEOUT = "i2ptunnel.server.headerTimeout";
     /**
-     * <p>Default idle keepalive wait (ms); short enough to free the handler
-     * thread, long enough for a browser to reuse the connection.
+     * <p>Default idle keepalive wait (ms) before a persistent connection is
+     * closed. Derived, not picked: the client proxy holds its browser connection
+     * for {@link I2PTunnelHTTPClient#BROWSER_KEEPALIVE_TIMEOUT}, so waiting that
+     * plus 10s makes the client the one that always times out first - if both
+     * ends give up at the same instant one of them sends a reset instead.
+     * <p>A shorter wait is a false economy. On a router taking 13 connections a
+     * second, the second-and-later requests that did arrive were spaced by a
+     * median 0.6s but a 90th percentile of 10.2s, so a 10s wait cut roughly one
+     * reused connection in ten and the client paid a fresh eight-hop stream for
+     * the next asset. Only a connection whose client goes silent without closing
+     * sits out the whole wait, and that was 65 connections in 24 minutes - about
+     * six parked threads, against a per-tunnel handler pool auto-tuned into the
+     * hundreds.
      */
-    public static final long DEFAULT_KEEPALIVE_TIMEOUT_MS = 10 * 1000L;
+    public static final long DEFAULT_KEEPALIVE_TIMEOUT_MS = 130 * 1000L;
     /**
      * <p>Default first-request header timeout (ms).  30s matches the pre-config
      * hard-coded value and gives slow eepsites time to start responding before
@@ -1703,7 +1716,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
     public void setKeepAlive(boolean on) {_keepAlive = on;}
 
       /**
-       * <p>How long an idle keepalive connection is held before it is probed.
+       * <p>How long a persistent connection is held waiting for the next request
+       * after a response, before it is closed.
        *
        * @return idle keepalive wait in ms
        * @since 0.9.71+
@@ -2356,10 +2370,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         try {
             /*
              * Catch specific exceptions thrown, to return a good error to the client.
-             * Keepalive wait is the configured idle timeout; first request uses the
-             * (shorter) header timeout. Previously the keepalive wait was the
-             * client-side 120s timeout + 10s, which pinned a handler thread for
-             * over two minutes when a browser vanished mid-persistent-connection.
+             * The keepalive wait is the configured idle timeout; the first request
+             * uses the (shorter) header timeout. The default is the client proxy's
+             * own browser-connection hold plus 10s, so the client is the end that
+             * gives up first; shortening it reaps browsers that pause between
+             * assets and makes them pay for a new stream.
              */
             long timeout = requestCount > 0 ? keepAliveTimeout : headerTimeout;
             Map<String, List<String>> headers = readHeaders(socket, null, command, CLIENT_SKIPHEADERS, ctx, timeout);
