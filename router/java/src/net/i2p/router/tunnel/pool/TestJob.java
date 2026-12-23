@@ -5518,6 +5518,23 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
+     * <p>The tally key for a failed round: the direction of the tunnel under test,
+     * then the pool's own name.
+     * <p>The direction is part of the key, not a separate tally, because the two
+     * directions fail at different rates and a merged count cannot say which side is
+     * broken. The pool's {@code toString()} is the operator's nickname for the pool
+     * ("Client pool skank.i2p"), so the row carries no hash of ours.
+     *
+     * @param pool the pool owning the tunnel under test, may be null
+     * @param cfg the tunnel under test, may be null
+     * @return "in &lt;pool&gt;" or "out &lt;pool&gt;"
+     * @since 0.9.72+
+     */
+    static String testFailurePoolKey(TunnelPool pool, PooledTunnelCreatorConfig cfg) {
+        return (cfg != null && cfg.isInbound() ? "in " : "out ") + pool;
+    }
+
+    /**
      * <p>The window a timed-out round ran under, from the deadline it was given and
      * the instant it was dispatched.
      * <p>Pure, and deliberately not the wall clock at detection:
@@ -5730,6 +5747,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // for rounds we decided belong to another pool, and charging a hop for
         // those is how an innocent peer gets a record it did not earn.
         noteHopTestFailure();
+        TunnelPoolManager mgr = poolManager();
+        if (mgr != null) {mgr.creditTestFailedPool(testFailurePoolKey(_pool, _cfg));}
 
         boolean isExploratory = _pool.getSettings().isExploratory();
         getContext().statManager().addRateData(

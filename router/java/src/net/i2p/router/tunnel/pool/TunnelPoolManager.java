@@ -112,6 +112,30 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     static final int TEST_FAILED_HOP_TOP_PEERS = 5;
 
     /**
+     * <p>Pools credited with a failed tunnel test round, since the last tally row,
+     * keyed by direction and the pool's own name.
+     * <p>The per-hop tally cannot answer "is a handful of pools failing": every
+     * round blames its own tunnel's second hop, and a router with ten pools uses
+     * thirty gateways, so blame spreads by construction. Read live on a router on
+     * 2026-12-23, the first such tally spread 40 rounds over 29 peers with the
+     * worst carrying 3 - no peer concentration at all - which moved the question
+     * from which peers we select to which pools cannot get a round answered.
+     * <p>Pool names are the operator's own nicknames, never a hash, so the row
+     * carries no identifier of ours.
+     */
+    private final ConcurrentHashMap<String, AtomicInteger> _testFailedPools =
+        new ConcurrentHashMap<>();
+
+    /** <p>Total credits in {@link #_testFailedPools} since the last tally row. */
+    private final AtomicInteger _testFailedPoolCredits = new AtomicInteger();
+
+    /** <p>Credits to gather before writing the pool tally row. */
+    static final int TEST_FAILED_POOL_TALLY = 40;
+
+    /** <p>How many pools one tally row names, largest first. */
+    static final int TEST_FAILED_POOL_TOP_POOLS = 6;
+
+    /**
      * <p>How long a {@link #selectPeersInTooManyTunnels()} snapshot is reused, in
      * ms.
      * <p>A TTL rather than an add/remove hook: tunnels also go away through the
@@ -2774,6 +2798,80 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
         if (entries.size() > named) {
             buf.append("\n* Peers not named: ").append(entries.size() - named);
+        }
+        return buf.toString();
+    }
+
+    /**
+     * <p>Credit one failed tunnel test round to the pool that owns the tunnel under
+     * test, and write the tally row once enough credits have gathered.
+     * <p>Package-visible, called from {@link TestJob} on the failure path only, so
+     * the tally describes charged failures. The direction is part of the key because
+     * the two directions fail at wildly different rates - measured on a live router
+     * on 2026-12-23, 151 of 206 outbound rounds went unanswered against 56 of 205
+     * inbound - and a tally that merged them would hide which side is broken.
+     *
+     * @param poolKey the direction and pool name, non-null
+     * @since 0.9.72+
+     */
+    void creditTestFailedPool(String poolKey) {
+        if (poolKey == null) {return;}
+        _testFailedPools.computeIfAbsent(poolKey, k -> new AtomicInteger()).incrementAndGet();
+        if (_testFailedPoolCredits.incrementAndGet() < TEST_FAILED_POOL_TALLY) {return;}
+        Map<String, Integer> snapshot = new HashMap<String, Integer>(_testFailedPools.size());
+        for (Map.Entry<String, AtomicInteger> e : _testFailedPools.entrySet()) {
+            snapshot.put(e.getKey(), Integer.valueOf(e.getValue().get()));
+        }
+        _testFailedPools.clear();
+        _testFailedPoolCredits.set(0);
+        if (_log.shouldInfo()) {
+            _log.info(testFailedPoolTallyLine(snapshot));
+        }
+    }
+
+    /**
+     * <p>Render the per-pool test failure tally: a total, then the pools carrying the
+     * most of it.
+     * <p>Package-visible and pure so a unit test can pin the ordering. Pools are
+     * ordered by rounds charged, ties broken by name, so the row is stable from one
+     * window to the next. This is the row that says whether the failures are one
+     * pool's problem or every pool's.
+     *
+     * @param credits rounds charged per direction-and-pool key, non-null and non-empty
+     * @return the log entry, with the pools packed onto continuation lines
+     * @since 0.9.72+
+     */
+    static String testFailedPoolTallyLine(Map<String, Integer> credits) {
+        int total = 0;
+        for (Integer c : credits.values()) {total += c.intValue();}
+        List<Map.Entry<String, Integer>> entries =
+            new ArrayList<Map.Entry<String, Integer>>(credits.entrySet());
+        entries.sort(new Comparator<Map.Entry<String, Integer>>() {
+            public int compare(Map.Entry<String, Integer> a, Map.Entry<String, Integer> b) {
+                int d = Integer.compare(b.getValue().intValue(), a.getValue().intValue());
+                return d != 0 ? d : a.getKey().compareTo(b.getKey());
+            }
+        });
+        StringBuilder buf = new StringBuilder(160);
+        buf.append("Tunnel test failures by pool -> ").append(total)
+           .append(" rounds across ").append(entries.size())
+           .append(entries.size() == 1 ? " pool" : " pools");
+        // Length of the line being built, not of the whole entry, so the pools pack
+        // onto one continuation line rather than spending a line each.
+        int lineLen = buf.length();
+        int named = Math.min(TEST_FAILED_POOL_TOP_POOLS, entries.size());
+        for (int i = 0; i < named; i++) {
+            String seg = entries.get(i).getKey() + ": " + entries.get(i).getValue().intValue();
+            if (lineLen + 3 + seg.length() <= 100) {
+                buf.append(" * ").append(seg);
+                lineLen += 3 + seg.length();
+            } else {
+                buf.append("\n* ").append(seg);
+                lineLen = 3 + seg.length();
+            }
+        }
+        if (entries.size() > named) {
+            buf.append("\n* Pools not named: ").append(entries.size() - named);
         }
         return buf.toString();
     }
