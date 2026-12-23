@@ -1258,6 +1258,30 @@ public class BuildExecutor implements Runnable {
     };
 
     /**
+     * <p>Stat name for the unanswered builds whose carrier tunnel had reached its own
+     * end by the reply deadline.
+     * <p>{@link #PATH_VERDICT_STATS} says a request rode one of our tunnels; this pair
+     * says whether that tunnel was still there when the reply was due, which is the
+     * half that decides the fix. A carrier that dies inside the reply window is a
+     * carrier to re-pick at dispatch; a carrier that was live is a hop that answered
+     * nothing. On a live router on 2026-12-23, 402 of 646 unanswered builds rode one of
+     * our tunnels and neither half could be told from the other.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_UNANSWERED_CARRIER_GONE = "tunnel.buildUnansweredCarrierGone";
+
+    /**
+     * <p>Stat name for the unanswered builds whose carrier tunnel was still within its
+     * lifetime at the reply deadline - the companion of
+     * {@link #STAT_UNANSWERED_CARRIER_GONE}, and the one that says the carrier was not
+     * the fault.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_UNANSWERED_CARRIER_LIVE = "tunnel.buildUnansweredCarrierLive";
+
+    /**
      * <p>Stat name for the queued build requests this pass set aside because their
      * pool is inside the configure throttle and could not have been configured
      * by this pass at all.
@@ -1488,6 +1512,14 @@ public class BuildExecutor implements Runnable {
         for (int i = 0; i < Math.min(PATH_VERDICT_STATS.length, PATH_VERDICT_DESCRIPTIONS.length); i++) {
             stats.createRequiredRateStat(PATH_VERDICT_STATS[i], PATH_VERDICT_DESCRIPTIONS[i], "Builds", RATES);
         }
+        // What became of the tunnel that carried an unanswered request. The verdict
+        // above says the request rode one of our tunnels; only this pair says whether
+        // that tunnel was still there when the reply was due, which is the half that
+        // decides between re-picking the carrier and penalising the hop.
+        stats.createRequiredRateStat(STAT_UNANSWERED_CARRIER_GONE,
+                        "Unanswered builds whose carrier tunnel ended before the deadline", "Builds", RATES);
+        stats.createRequiredRateStat(STAT_UNANSWERED_CARRIER_LIVE,
+                        "Unanswered builds whose carrier tunnel was still live at the deadline", "Builds", RATES);
 
         // One counter per recognised bandwidth tier, for the join tally by tier.
         String bwTiers = RouterInfo.BW_CAPABILITY_CHARS; // For each bandwidth tier, create tunnel build agree/reject/expire stats
@@ -4426,6 +4458,65 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Pure decision: whether the tunnel that carried a build request was still
+     * within its own lifetime when the reply was due.
+     * <p>A request routed through one of our tunnels is delivered by that tunnel or not
+     * at all, so a carrier that reaches its end inside the reply window explains the
+     * silence without any hop being at fault. On a live router on 2026-12-23, 402 of
+     * 646 unanswered builds rode one of our tunnels and the row could not say which
+     * side of that line each one fell on.
+     *
+     * @param carrier the tunnel the request was dispatched into, null when the request
+     *                did not ride one
+     * @param nowMs the moment the deadline is evaluated, on the router's clock
+     * @return true when the carrier's end came at or before {@code nowMs}; false when
+     *         it was still live, and false for no carrier at all, which is not a
+     *         finding about a carrier
+     * @since 0.9.72+
+     */
+    static boolean carrierGone(TunnelInfo carrier, long nowMs) {
+        return carrier != null && carrier.getExpiration() <= nowMs;
+    }
+
+    /**
+     * <p>The words for what became of the carrier tunnel, as the log row carries them.
+     * <p>The margin is printed rather than the end time: an epoch value reads as
+     * nothing at 3am, and the age is the fact - how long before the reply was due the
+     * path went away, or how much of its life the carrier still had.
+     *
+     * @param carrier the tunnel the request was dispatched into, null when it did not
+     *                ride one
+     * @param nowMs the moment the deadline is evaluated, on the router's clock
+     * @return the words, or null when the row should say nothing about a carrier
+     * @since 0.9.72+
+     */
+    static String carrierVerdictWords(TunnelInfo carrier, long nowMs) {
+        if (carrier == null) {return null;}
+        long margin = nowMs - carrier.getExpiration();
+        if (margin <= 0) {
+            return "Still live at the deadline";
+        }
+        return "Ended " + DataHelper.formatDuration(margin) + " before the deadline";
+    }
+
+    /**
+     * <p>Record one unanswered build by what became of the tunnel that carried it.
+     * <p>Only a build that rode one of our tunnels is counted: for the rest the carrier
+     * question has no subject, and a sample for it would dilute the ratio the pair
+     * exists to give.
+     *
+     * @param carrier the tunnel the request was dispatched into, null when it did not
+     *                ride one
+     * @param nowMs the moment the deadline is evaluated, on the router's clock
+     * @since 0.9.72+
+     */
+    private void recordCarrierVerdict(TunnelInfo carrier, long nowMs) {
+        if (carrier == null) {return;}
+        _context.statManager().addRateData(carrierGone(carrier, nowMs) ? STAT_UNANSWERED_CARRIER_GONE
+                                                                      : STAT_UNANSWERED_CARRIER_LIVE, 1);
+    }
+
+    /**
      * <p>Record one unanswered build under its path verdict.
      * <p>{@link PathVerdict#UNKNOWN} is deliberately not counted: a build that never
      * recorded a send has no path to report, and a counter for it would be a counter
@@ -4484,17 +4575,49 @@ public class BuildExecutor implements Runnable {
      * @since 0.9.72+
      */
     static String buildTimeoutLine(long timeoutMs, String dest, Hash asked, PathVerdict verdict) {
+        return buildTimeoutLine(timeoutMs, dest, asked, verdict, null);
+    }
+
+    /**
+     * <p>The same row with what became of the carrier tunnel.
+     *
+     * @param timeoutMs the reply deadline the build was held to, in ms
+     * @param dest the build's own short description, from its config
+     * @param asked the peer the build request was sent to, null when the request
+     *              never reached one
+     * @param verdict how the request left and what became of that path, null or
+     *                {@link PathVerdict#UNKNOWN} leaves the segment off
+     * @param carrierSegment what became of the tunnel that carried the request, from
+     *                       {@link #carrierVerdictWords(TunnelInfo, long)}; null or
+     *                       empty leaves it off, which is the case for every request
+     *                       that did not ride one of our tunnels
+     * @return the row to log, never null
+     * @since 0.9.72+
+     */
+    static String buildTimeoutLine(long timeoutMs, String dest, Hash asked, PathVerdict verdict,
+                                   String carrierSegment) {
         StringBuilder sb = new StringBuilder(128);
         sb.append("Timeout (").append(timeoutMs / 1000)
           .append("s) waiting for tunnel build reply -> ").append(dest);
         String words = pathVerdictWords(verdict);
+        // Length of the rendered line the segments join, so a long carrier verdict
+        // starts its own continuation line rather than pushing the entry past the
+        // house limit.
+        int lineLen = 0;
         if (asked != null) {
             sb.append("\n* Request sent to: [").append(asked.toBase64().substring(0, 6)).append(']');
+            lineLen = "* Request sent to: [xxxxxx]".length();
             if (words != null) {
                 sb.append(" * Session: ").append(words);
+                lineLen += " * Session: ".length() + words.length();
             }
         } else if (words != null) {
             sb.append("\n* Session: ").append(words);
+            lineLen = "* Session: ".length() + words.length();
+        }
+        if (carrierSegment != null && !carrierSegment.isEmpty()) {
+            String seg = "* Carrier: " + carrierSegment;
+            sb.append(lineLen + 1 + seg.length() > 100 ? "\n " : " ").append(seg);
         }
         return sb.toString();
     }
@@ -4522,10 +4645,15 @@ public class BuildExecutor implements Runnable {
         Hash asked = BuildRequestor.getBuildRequestPeer(cfg);
         PathVerdict verdict = verdictForUnansweredBuild(cfg, asked);
         recordPathVerdict(verdict);
+        // What became of the tunnel that carried the request, when it rode one of ours.
+        long nowMs = _context.clock().now();
+        TunnelInfo carrier = cfg.getRequestCarrier();
+        recordCarrierVerdict(carrier, nowMs);
         if (_log.shouldInfo()) {
             Long used = expiredTimeouts != null ? expiredTimeouts.get(cfg.getReplyMessageId()) : null;
             long secs = used != null ? used / 1000 : deadlineFor(cfg.isInbound()) / 1000;
-            _log.info(buildTimeoutLine(secs * 1000, cfg.toShortString(), asked, verdict));
+            _log.info(buildTimeoutLine(secs * 1000, cfg.toShortString(), asked, verdict,
+                                       carrierVerdictWords(carrier, nowMs)));
         }
 
         penalizeTimeout(cfg);

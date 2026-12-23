@@ -4,11 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.Test;
 
 import net.i2p.crypto.SHA256Generator;
 import net.i2p.data.Hash;
+import net.i2p.router.TunnelInfo;
 
 /**
  * <p>Unit tests for {@link BuildExecutor#buildTimeoutLine(long, String, Hash,
@@ -208,5 +211,98 @@ public class BuildExecutorTimeoutRowTest {
             String bare = BuildExecutor.buildTimeoutLine(28_000, BUILD, ASKED, verdict);
             assertFalse(bare, bare.contains("Session:"));
         }
+    }
+
+    // ---------- what became of the tunnel that carried the request ----------
+
+    /**
+     * <p>A carrier that reached its own end at or before the deadline is the finding:
+     * the request was riding a tunnel of ours that no longer exists, so the hop at the
+     * far end never had the request. A carrier still inside its lifetime says the
+     * opposite - the carrier was fine and the hop answered nothing.
+     */
+    @Test
+    public void aCarrierThatEndedByTheDeadlineIsGone() {
+        long now = 1_700_000_000_000L;
+        assertTrue(BuildExecutor.carrierGone(carrierExpiringAt(now - 14_000L), now));
+        assertTrue(BuildExecutor.carrierGone(carrierExpiringAt(now), now));
+        assertFalse(BuildExecutor.carrierGone(carrierExpiringAt(now + 1L), now));
+        assertFalse(BuildExecutor.carrierGone(carrierExpiringAt(now + 60_000L), now));
+    }
+
+    /** <p>No carrier is not a gone carrier - a direct send has no subject here. */
+    @Test
+    public void noCarrierIsNotReportedAsGone() {
+        assertFalse(BuildExecutor.carrierGone(null, 1L));
+        assertNull(BuildExecutor.carrierVerdictWords(null, 1L));
+    }
+
+    /** <p>The words carry an age, never the epoch end time the house rules retire. */
+    @Test
+    public void theCarrierWordsCarryAnAgeNotATimestamp() {
+        long now = 1_700_000_000_000L;
+        assertEquals("Ended 14s before the deadline",
+                     BuildExecutor.carrierVerdictWords(carrierExpiringAt(now - 14_000L), now));
+        assertEquals("Ended 90s before the deadline",
+                     BuildExecutor.carrierVerdictWords(carrierExpiringAt(now - 90_000L), now));
+        assertEquals("Still live at the deadline",
+                     BuildExecutor.carrierVerdictWords(carrierExpiringAt(now + 45_000L), now));
+    }
+
+    /** <p>The carrier segment rides the row, and the four-argument form is unchanged. */
+    @Test
+    public void theCarrierSegmentRidesTheRow() {
+        long now = 1_700_000_000_000L;
+        BuildExecutor.PathVerdict via = BuildExecutor.PathVerdict.VIA_TUNNEL;
+        long endedAt = now - 14_000L;
+        String words = BuildExecutor.carrierVerdictWords(carrierExpiringAt(endedAt), now);
+        String row = BuildExecutor.buildTimeoutLine(28_000, BUILD, ASKED, via, words);
+        assertTrue(row, row.contains("Session: Carried by our tunnel"));
+        assertTrue(row, row.contains("Carrier: Ended 14s before the deadline"));
+        for (String line : row.split("\n")) {
+            assertTrue(line + " (" + line.length() + ")", line.length() <= 100);
+        }
+        String bare = BuildExecutor.buildTimeoutLine(28_000, BUILD, ASKED, via);
+        assertFalse(bare, bare.contains("Carrier:"));
+    }
+
+    /**
+     * <p>A live carrier still gets its segment: "the carrier was fine" is the finding
+     * that points the fix at the hop rather than at the carrier, and silence about it
+     * would leave the reader to guess which of the two it was.
+     */
+    @Test
+    public void aLiveCarrierStillGetsItsSegment() {
+        long now = 1_700_000_000_000L;
+        BuildExecutor.PathVerdict via = BuildExecutor.PathVerdict.VIA_TUNNEL;
+        long livesUntil = now + 30_000L;
+        String words = BuildExecutor.carrierVerdictWords(carrierExpiringAt(livesUntil), now);
+        String row = BuildExecutor.buildTimeoutLine(28_000, BUILD, ASKED, via, words);
+        assertTrue(row, row.contains("Carrier: Still live at the deadline"));
+    }
+
+    /**
+     * <p>The carrier counters are a pair of counts, and neither name carries a unit
+     * token the console's Prometheus exporter could read as a duration.
+     */
+    @Test
+    public void theCarrierCountersAreACountPair() {
+        assertEquals("tunnel.buildUnansweredCarrierGone",
+                     BuildExecutor.STAT_UNANSWERED_CARRIER_GONE);
+        assertEquals("tunnel.buildUnansweredCarrierLive",
+                     BuildExecutor.STAT_UNANSWERED_CARRIER_LIVE);
+        for (String name : new String[] {BuildExecutor.STAT_UNANSWERED_CARRIER_GONE,
+                                         BuildExecutor.STAT_UNANSWERED_CARRIER_LIVE}) {
+            for (String token : new String[] {"Time", "Duration", "Seconds", "Ms"}) {
+                assertFalse(name + " holds " + token, name.contains(token));
+            }
+        }
+    }
+
+    /** <p>A carrier tunnel with only its end time set, the one fact this reads. */
+    private static TunnelInfo carrierExpiringAt(long whenMs) {
+        TunnelInfo carrier = mock(TunnelInfo.class);
+        when(carrier.getExpiration()).thenReturn(whenMs);
+        return carrier;
     }
 }

@@ -4,6 +4,7 @@ import java.util.Properties;
 import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 import net.i2p.router.RouterContext;
+import net.i2p.router.TunnelInfo;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 
 /**
@@ -78,6 +79,22 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
      * @since 0.9.72+
      */
     static final int REQUEST_PATH_TUNNEL = 3;
+    /**
+     * <p>The tunnel that carried the most recent build request for this config, when
+     * the request left through one of our own tunnels rather than a session
+     * ({@link #REQUEST_PATH_TUNNEL}).
+     * <p>The carrier's own lifetime is what the deadline has to ask about: a request
+     * riding a tunnel that reaches its end inside the reply window cannot be answered
+     * however healthy the hop at the far end is. On a live router on 2026-12-23, 402
+     * of 646 unanswered builds left through one of our tunnels, and nothing in the log
+     * said whether that tunnel was still there when the reply was due - which is the
+     * difference between a carrier to re-pick and a hop to penalise.
+     * <p>Written on the build requestor thread, read on the expiry sweep, hence
+     * volatile; a stale read costs one mis-attributed sample, never correctness.
+     *
+     * @since 0.9.72+
+     */
+    private volatile TunnelInfo _requestCarrier;
     /** <p>Quiet time past which the tunnel counts as inactive: 30 seconds. */
     private static final long ACTIVITY_TIMEOUT = 30*1000L;
 
@@ -301,5 +318,26 @@ public class PooledTunnelCreatorConfig extends TunnelCreatorConfig {
      * @since 0.9.72+
      */
     int getRequestPath() {return _requestPath;}
+
+    /**
+     * <p>Record the tunnel a build request was dispatched into, when it left through
+     * one of our own tunnels rather than a session.
+     * <p>A config may be retried, so this holds the most recent attempt, matching
+     * {@link #setRequestPath(int)}.
+     *
+     * @param carrier the outbound tunnel the request was dispatched into; null clears
+     *                it, for a send that did not ride a tunnel
+     * @since 0.9.72+
+     */
+    void setRequestCarrier(TunnelInfo carrier) {_requestCarrier = carrier;}
+
+    /**
+     * <p>The tunnel that carried the most recent build request for this config.
+     *
+     * @return the carrier tunnel, or null when the request left over a session or no
+     *         send was recorded
+     * @since 0.9.72+
+     */
+    TunnelInfo getRequestCarrier() {return _requestCarrier;}
 
 }
