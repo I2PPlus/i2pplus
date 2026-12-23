@@ -5732,8 +5732,9 @@ public class TunnelPool {
      * Rules:
      * <ul>
      * <li>FAILED tunnels are never included.</li>
-     * <li>GOOD tunnels are preferred; when no GOOD tunnels exist, untested
-     *     tunnels are used as a fallback.</li>
+     * <li>GOOD tunnels are preferred; when the set comes out short it is topped
+     *     up with untested tunnels, then with tunnels whose test round was
+     *     excused without an answer — see {@link #topUpLeaseTunnels}.</li>
      * <li>Tunnels expiring within 2 minutes are excluded — the LeaseSet must
      *     propagate through the floodfill network before the lease expires.</li>
      * <li>Zero-hop tunnels (length &le; 1) are only included when the pool is
@@ -6326,8 +6327,10 @@ public class TunnelPool {
      * <p>Tier one is the tunnels that have provably carried real inbound traffic
      * ({@link #collectTrafficProvenUntested}) - arrival through the endpoint is
      * end-to-end proof the tunnel works. Tier two is tunnels that are fully built
-     * and never tested at all, and it runs only while the set is still short of
-     * the target, never past it.
+     * and never tested at all ({@link #collectUntestedTunnels}), and tier three is
+     * tunnels whose test round was started and then excused without an answer
+     * ({@link #collectTestingTunnels}); both run only while the set is still short
+     * of the target, never past it.
      * <p>Tier two exists because tier one cannot fire on a tunnel that has only
      * just been built: inbound traffic arrives through a published lease, so a
      * replacement sits idle until it is advertised and is not advertised until it
@@ -6343,7 +6346,10 @@ public class TunnelPool {
      * <p>An untested tunnel is a completed build over live hops, and the pool
      * already advertises these whenever it holds no GOOD tunnel at all
      * ({@link #leaseRejection}); this widens that same posture to a set that came
-     * out short, and never past the configured target.
+     * out short, and never past the configured target. A mid-test tunnel is the
+     * same build with a round in flight against it, and it is admitted last, after
+     * every untested candidate, because it is the only one of the three tiers the
+     * pool cannot escape on its own - see {@link #collectTestingTunnels}.
      * <p>Package-visible, and it reads nothing but its arguments and the pool's
      * own settings, so the tiering is testable without running a publish cycle.
      *
@@ -6364,7 +6370,7 @@ public class TunnelPool {
         List<TunnelInfo> rv = new ArrayList<>(goodTunnels);
         // Dedupe against what the collection pass already offered: when the pool
         // has no GOOD tunnel at all, leaseRejection() admits UNTESTED tunnels, so
-        // both collectors below re-list tunnels that are already selected. Adding
+        // the collectors below re-list tunnels that are already selected. Adding
         // them again inflated the offered list, which the lease set then collapsed
         // back by identity - so the top-up filled nothing and the shortfall it
         // exists to close stayed open. Deduping also makes the arithmetic count
@@ -6386,6 +6392,20 @@ public class TunnelPool {
                                    toString() + " -> LeaseSet topped up with untested tunnels" +
                                    " * Leases: " + rv.size() + " of " + wantedLeases +
                                    " * Added: " + untestedAdded);
+            }
+            room -= untestedAdded;
+        }
+        // Tier three, only while the set is still short: a test started and then
+        // excused leaves the tunnel TESTING forever, and both tiers above refuse
+        // that status, so the pool holds a working tunnel it cannot advertise.
+        if (room > 0) {
+            int testingAdded = addTopUp(rv, selected, collectTestingTunnels(tunnels, expireAfter),
+                                        room);
+            if (testingAdded > 0 && _log.shouldInfo()) {
+                _log.infoThrottled("pool-testing-lease-" + toString(),
+                                   toString() + " -> LeaseSet topped up with tunnels mid-test" +
+                                   " * Leases: " + rv.size() + " of " + wantedLeases +
+                                   " * Added: " + testingAdded);
             }
         }
         // The collection pass counted every one of these as a rejection, so
@@ -6425,7 +6445,7 @@ public class TunnelPool {
     /**
      * <p>UNTESTED tunnels that could carry a lease - fully built, not failed, and
      * not expiring inside the propagation deadline, but with no traffic proof and
-     * no test result yet. The last tier of {@link #topUpLeaseTunnels}, used only
+     * no test result yet. The second tier of {@link #topUpLeaseTunnels}, used only
      * while the set is short of its target. Inbound-only:
      * an outbound tunnel is never advertised at all.
      *
@@ -6496,6 +6516,70 @@ public class TunnelPool {
     static boolean isUntestedTopUpCandidate(TunnelInfo tunnel, long expireAfter, long now) {
         if (tunnel.getTunnelFailed()) {return false;}
         if (tunnel.getTestStatus() != TunnelTestStatus.UNTESTED) {return false;}
+        if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {return false;}
+        return tunnel.getExpiration() > expireAfter;
+    }
+
+    /**
+     * <p>TESTING tunnels that could carry a lease - a test was started and the
+     * round was excused rather than answered, so the status never left TESTING.
+     * The last tier of {@link #topUpLeaseTunnels}, used only while the set is
+     * still short of its target, after every UNTESTED candidate has been used.
+     * Inbound-only: an outbound tunnel is never advertised at all.
+     * <p>Tier three exists because TESTING is a state a short pool cannot leave.
+     * {@code TestJob} flips the status before it looks for the partner leg, and
+     * when that leg is missing it defers the round without resetting the status,
+     * so the tunnel sits mid-test until a partner frees. Meanwhile the collection
+     * pass withholds TESTING whenever the pool holds one GOOD tunnel, and tiers
+     * one and two both refuse it - tier one also requires traffic that can only
+     * arrive through a published lease. A short pool therefore cannot test its
+     * tunnels and cannot advertise them: over 7 minutes of a live router's log,
+     * 10 rounds deferred on an unusable partner leg and 5 first tests were denied
+     * by the pool budget, while pools published sets short of their target while
+     * holding {@code Not GOOD} tunnels they never offered.
+     *
+     * @param tunnels candidate tunnels to inspect
+     * @param expireAfter skip tunnels near enough to expiry that the LeaseSet
+     *                    could not propagate before the lease lapsed
+     * @return the mid-test candidates, quality-sorted, never null
+     * @since 0.9.72+
+     */
+    private List<TunnelInfo> collectTestingTunnels(List<TunnelInfo> tunnels, long expireAfter) {
+        List<TunnelInfo> rv = new ArrayList<>();
+        // Same ordering as the untested tier: a lease is reached through its
+        // gateway, so a tunnel we hold no session to is advertised last, never
+        // excluded - something still beats nothing.
+        List<TunnelInfo> unverified = new ArrayList<>();
+        long now = _context.clock().now();
+        for (TunnelInfo tunnel : tunnels) {
+            if (!_settings.isInbound()) {continue;}
+            if (!isTestingTopUpCandidate(tunnel, expireAfter, now)) {continue;}
+            if (leaseGatewayReachable(tunnel)) {rv.add(tunnel);} else {unverified.add(tunnel);}
+        }
+        Collections.sort(rv, QUALITY_COMPARATOR);
+        Collections.sort(unverified, QUALITY_COMPARATOR);
+        rv.addAll(unverified);
+        return rv;
+    }
+
+    /**
+     * <p>Pure decision: is this mid-test tunnel fit to be advertised because the
+     * LeaseSet needs leases?
+     * <p>TESTING is not a result against the tunnel - it says a round is in
+     * flight, or was excused without an answer - so it is admitted where a
+     * FAILING, TOO_SLOW or OVER_BUDGET status is not. A hard failure is its own
+     * status and stays out, as does a tunnel whose lease gateway we have lost a
+     * session to, and one expiring inside the propagation deadline.
+     *
+     * @param tunnel the tunnel to test
+     * @param expireAfter the earliest expiration a tunnel may have to be advertised
+     * @param now current time in ms, for the session-loss grace
+     * @return true if the tunnel may carry a lease to complete a short set
+     * @since 0.9.72+
+     */
+    static boolean isTestingTopUpCandidate(TunnelInfo tunnel, long expireAfter, long now) {
+        if (tunnel.getTunnelFailed()) {return false;}
+        if (tunnel.getTestStatus() != TunnelTestStatus.TESTING) {return false;}
         if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {return false;}
         return tunnel.getExpiration() > expireAfter;
     }
