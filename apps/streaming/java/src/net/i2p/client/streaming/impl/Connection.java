@@ -7407,6 +7407,32 @@ class Connection {
     }
 
     /**
+     * <p>The entry for a handshake give-up where both ends are destinations of this
+     * router - a loopback handshake, the proxy fetching from a site hosted here.
+     * <p>Which leg died is the whole finding, and nothing else in the log says it. On
+     * a connection we opened the packet that went unanswered is our SYN, so the leg
+     * that failed is our own outbound path to the hosted destination; on a connection
+     * the peer opened it is our SYN-ACK, so the leg that failed is the hosted
+     * destination's outbound path back to us. Measured on a live router on 2026-12-23,
+     * 64 SYNs reached a hosted destination while 40 client connects gave up waiting for
+     * the SYN-ACK to come back - the return leg, not the outbound one.
+     *
+     * @param label the connection's {@link #shortLabel()} prefix
+     * @param inbound true for a connection the peer opened, where the packet going
+     *                unanswered is our SYN-ACK and the failed leg is the return path
+     * @param synSends hard sends of that packet that went unanswered
+     * @param ageMs how long that packet has been unacknowledged
+     * @return the log entry, never null, wrapped onto one continuation line
+     * @since 0.9.72+
+     */
+    static String loopbackGiveUpLine(String label, boolean inbound, int synSends, long ageMs) {
+        return label + " -> Loopback handshake died on the " +
+               (inbound ? "return path" : "outbound path") +
+               "\n* Unanswered: " + (inbound ? "SYN-ACK" : "SYN") +
+               " * Sends: " + synSends + " * Age: " + DataHelper.formatDuration(ageMs);
+    }
+
+    /**
      * <p>The entry for spending a handshake's one outbound-tunnel rotation.
      * <p>The budget left is the point of the line: it says whether the rotation
      * can ride a tunnel the pool already holds or has to start a build this
@@ -8653,6 +8679,24 @@ class Connection {
                                                 packet.getNumSoftResends(),
                                                 synPhaseAgeMs(_context.clock().now(),
                                                               packet.getCreatedOn())));
+                    // A handshake between two destinations of this router - the proxy
+                    // fetching from a site hosted here - is the one case where the two
+                    // legs cannot be told apart from the outside. Measured on a live
+                    // router on 2026-12-23: 64 SYNs reached a hosted destination while
+                    // 40 client connects gave up waiting for the SYN-ACK to come back,
+                    // and the only way to see which leg had failed was to cross-count
+                    // two log patterns by hand. The debug row above is not a level this
+                    // router runs streaming at, so the loopback case gets its own INFO
+                    // row, throttled per peer and per leg.
+                    Hash loopPeer = _remotePeer != null ? _remotePeer.calculateHash() : null;
+                    if (ConnectionManager.isLocalDestination(loopPeer)) {
+                        _log.infoThrottled("streaming-loopback-giveup-" +
+                                           loopPeer.toShortBase32() +
+                                           '-' + (_isInbound ? "return" : "outbound"),
+                                           loopbackGiveUpLine(shortLabel(), _isInbound, synSends,
+                                                              synPhaseAgeMs(_context.clock().now(),
+                                                                            packet.getCreatedOn())));
+                    }
                     packet.cancelled();
                     if (_connectionError == null) {setConnectionError(ERR_SYN_NOT_ACKNOWLEDGED);}
                     // Nothing else in the SYN phase tells the router this path
