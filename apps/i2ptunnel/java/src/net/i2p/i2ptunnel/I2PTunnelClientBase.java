@@ -111,6 +111,20 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @since 0.9.71+
      */
     static final long POOL_BUILD_DEADLINE_GRACE_MS = 45 * 1000;
+    /**
+     * <p>Counts a tunnel-failover walk that ended in failure against a destination
+     * this router hosts itself. Named without "Time" so the console's Prometheus
+     * exporter does not render it as a duration.
+     * @since 0.9.72+
+     */
+    static final String STAT_WALK_HOSTED = "i2ptunnel.connectWalkHosted";
+    /**
+     * <p>The subset of {@link #STAT_WALK_HOSTED} where the hosted destination had
+     * neither a usable inbound tunnel nor one being built - the one part of a
+     * self-connect no client-side failover can replace.
+     * @since 0.9.72+
+     */
+    static final String STAT_WALK_HOSTED_INBOUND_DEAD = "i2ptunnel.connectWalkHostedInboundDead";
     /** <p>Client ID counter. */
     private static final AtomicLong __clientId = new AtomicLong();
     /** <p>This client's ID. */
@@ -936,6 +950,13 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // "no time left" stop cannot be read without knowing which of the two bound
         // cut the walk short.
         final long walkStartMs = System.currentTimeMillis();
+        // Whether the destination is one this router hosts itself, and how many of
+        // that destination's inbound tunnels can still carry a message. Read once,
+        // at the first failure: a self-connect crosses four of our own tunnel sets,
+        // and a hosted destination with no inbound tunnel answers on none of them.
+        // Null means "not ours, or we cannot tell".
+        int[] hostedInbound = null;
+        boolean hostedChecked = false;
         try {
             for (int i = 0; i < tunnelCount; i++) {
                 long now = System.currentTimeMillis();
@@ -1005,6 +1026,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                     int state = poolState();
                     boolean poolDown = state <= -1;
                     boolean poolBuilding = state == 0;
+                    if (!hostedChecked) {
+                        hostedChecked = true;
+                        hostedInbound = hostedInboundCounts(dest);
+                    }
                     boolean more = shouldContinueFailover(tunnelCount, i + 1, timeoutFailures,
                                                           poolDown, poolBuilding, coolingDown);
                     // Per-leg detail is an intermediate step within one logical
@@ -1033,6 +1058,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             opt.setSkipConnectCooldown(callerSkipCooldown);
         }
         if (legsFailed > 0 || legsRefused > 0) {
+            recordHostedWalk(hostedInbound);
             if (_log.shouldInfo()) {
                 long nowMs = System.currentTimeMillis();
                 long remainingMs = deadlineMs == NO_DEADLINE ?
@@ -1042,7 +1068,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                 _log.info(walkFailureLine(destinationTag(dest), legsFailed, legsRefused,
                                           timeoutFailures, tunnelCount,
                                           lastEx != null ? lastEx.getMessage() : null, stopReason,
-                                          remainingMs, windowMs));
+                                          remainingMs, windowMs,
+                                          hostedInboundSegment(hostedInbound)));
             }
         }
         throw (lastEx != null) ? lastEx :
@@ -1151,6 +1178,41 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     static String walkFailureLine(String destHash, int legsFailed, int legsRefused,
                                   int timeoutFailures, int tunnelCount, String reason,
                                   String stopReason, long remainingMs, long windowMs) {
+        return walkFailureLine(destHash, legsFailed, legsRefused, timeoutFailures, tunnelCount,
+                               reason, stopReason, remainingMs, windowMs, null);
+    }
+
+    /**
+     * <p>The same row for a walk to a destination this router hosts itself.
+     * <p>Every parameter is as in the form above; the extra one carries the state of
+     * the hosted destination's inbound pool, which is the only part of a self-connect
+     * that no outbound tunnel can make up for.
+     *
+     * @param destHash the destination the walk was connecting to, as 8 characters of
+     *                 base32 without brackets; null leaves it out of the subject
+     * @param legsFailed legs that ran and failed, having used an outbound tunnel
+     * @param legsRefused legs streaming refused before a SYN was sent
+     * @param timeoutFailures legs that failed as a connect timeout
+     * @param tunnelCount legs configured for the walk
+     * @param reason the last leg's failure message, may be null
+     * @param stopReason why the walk stopped, from {@link #walkStopReason};
+     *                   null or empty leaves the segment off
+     * @param remainingMs what the request's connect deadline still held when the
+     *                    walk ended, or a negative value when the request ran with
+     *                    no deadline
+     * @param windowMs the walk window it was given, or a negative value with no
+     *                 deadline
+     * @param hostedSegment what the inbound pool of a destination we host had, from
+     *                      {@link #hostedInboundSegment(int[])}; null leaves the
+     *                      segment off, which is the case for every destination we
+     *                      do not host
+     * @return the line to log, never null
+     * @since 0.9.72+
+     */
+    static String walkFailureLine(String destHash, int legsFailed, int legsRefused,
+                                  int timeoutFailures, int tunnelCount, String reason,
+                                  String stopReason, long remainingMs, long windowMs,
+                                  String hostedSegment) {
         StringBuilder sb = new StringBuilder(128);
         String target = destHash != null ? "Connect to [" + destHash + "] " : "Connect ";
         if (legsFailed == 0 && legsRefused > 0) {
@@ -1189,6 +1251,15 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         }
         if (timeoutFailures > 0) {segments.add("Timed out: " + timeoutFailures);}
         if (legsRefused > 0) {segments.add("Refused: " + legsRefused);}
+        // A destination we host is reachable only through its own inbound tunnels, so
+        // their state explains a self-connect failure in a way no outbound-tunnel
+        // tally can: 122 of 230 SYN-failure rows on a live router on 2026-12-23 were
+        // against destinations this router hosts itself, and the row said only
+        // "1/8 tunnel legs". It follows the tallies, which say how far the walk got,
+        // because this says what it was walking into.
+        if (hostedSegment != null && !hostedSegment.isEmpty()) {
+            segments.add(hostedSegment);
+        }
         // Length of the line being built, not of the whole entry, so a wrapped
         // entry packs its segments onto the continuation line instead of spending
         // one line each.
@@ -1893,6 +1964,109 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
+     * <p>How many of this destination's inbound tunnels this router holds, when the
+     * destination is one it hosts itself.
+     * <p>A self-connect crosses four of our own tunnel sets - the client's outbound
+     * leg, the hosted destination's inbound leg, its outbound leg for the reply and
+     * the client's inbound leg - and the hosted destination's inbound leg is the one
+     * no amount of client-side failover can replace: a message to a destination we
+     * host is delivered by that destination's inbound tunnels or not at all. On a
+     * live router on 2026-12-23, 122 of 230 "SYN not acknowledged" rows were against
+     * destinations this router hosts, and the walk row could not say whether the
+     * destination had any inbound tunnel to answer on.
+     * <p>Router-context only, best-effort, like {@link #poolState()}: reflection keeps
+     * i2ptunnel compiling against core alone, and anything unexpected is reported as
+     * unknown rather than as zero, so a standalone client is never read as a dead pool.
+     *
+     * @param dest the destination the walk is connecting to, may be null
+     * @return two counts, usable tunnels then tunnels being built; null when the
+     *         destination is null, is not hosted by this router, or cannot be told
+     * @since 0.9.72+
+     */
+    protected int[] hostedInboundCounts(Destination dest) {
+        I2PAppContext ctx = getTunnel() != null ? getTunnel().getContext() : null;
+        if (ctx == null || !ctx.isRouterContext() || dest == null) {return null;}
+        Hash destHash;
+        try {
+            destHash = dest.getHash();
+        } catch (IllegalStateException ise) {
+            // Keys and cert not initialized: there is no hash to look the pool up by.
+            return null;
+        }
+        try {
+            Object tm = ctx.getClass().getMethod("tunnelManager").invoke(ctx);
+            if (tm == null) {return null;}
+            Object pool = tm.getClass().getMethod("getInboundPool", Hash.class).invoke(tm, destHash);
+            if (pool == null) {
+                // No inbound client pool for that hash: this router does not host the
+                // destination, so the walk is an ordinary outbound connect.
+                return null;
+            }
+            int valid = ((Number) pool.getClass().getMethod("getValidTunnelCount").invoke(pool)).intValue();
+            int building = ((Number) pool.getClass().getMethod("getInProgressCount").invoke(pool)).intValue();
+            return new int[] {Math.max(0, valid), Math.max(0, building)};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * <p>Whether a hosted destination's inbound side can carry this message at all.
+     * <p>Pure decision - no context access, safe for unit tests.
+     *
+     * @param counts the counts from {@link #hostedInboundCounts(Destination)}, may be
+     *               null when the destination is not ours or cannot be told
+     * @return true only when the destination is hosted here and has neither a usable
+     *         inbound tunnel nor one being built; null counts are not dead, they are
+     *         unknown
+     * @since 0.9.72+
+     */
+    static boolean hostedInboundIsDead(int[] counts) {
+        return counts != null && counts[0] <= 0 && counts[1] <= 0;
+    }
+
+    /**
+     * <p>How the walk row reports a hosted destination's inbound side.
+     * <p>Pure formatting - no context access, safe for unit tests.
+     *
+     * @param counts the counts from {@link #hostedInboundCounts(Destination)}, may be
+     *               null
+     * @return the segment to print, or null to leave it off the row entirely for a
+     *         destination we do not host
+     * @since 0.9.72+
+     */
+    static String hostedInboundSegment(int[] counts) {
+        if (counts == null) {return null;}
+        if (counts[0] > 0) {
+            return "Our inbound tunnels: " + counts[0];
+        }
+        if (counts[1] > 0) {
+            // Being rebuilt is a different finding from being gone: the next leg may
+            // well land on the new tunnel, so the walk is right to keep going.
+            return "Our inbound tunnels: 0, " + counts[1] + " building";
+        }
+        return "Our inbound tunnels: 0";
+    }
+
+    /**
+     * <p>Counts one finished walk against the hosted-destination stats.
+     * <p>The pair separates the two answers the census could not reach before: how
+     * many failed connects are self-connects at all, and how many of those failed
+     * while the destination we host had no inbound tunnel to answer on.
+     *
+     * @param counts the counts from {@link #hostedInboundCounts(Destination)}, may be
+     *               null, in which case nothing is counted
+     * @since 0.9.72+
+     */
+    private void recordHostedWalk(int[] counts) {
+        if (counts == null || _context == null) {return;}
+        _context.statManager().addRateData(STAT_WALK_HOSTED, 1);
+        if (hostedInboundIsDead(counts)) {
+            _context.statManager().addRateData(STAT_WALK_HOSTED_INBOUND_DEAD, 1);
+        }
+    }
+
+    /**
      * <p>Non-final since 0.9.11.
      * open will be true before being called.
      * Any overrides must set listenerReady = true and then notifyAll() if setup is successful,
@@ -2060,6 +2234,18 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                         TunnelControllerGroup.RATES);
             _context.statManager().createRequiredRateStat("i2ptunnel.resolveFailedName",
                         "Requests for a destination name the naming service could not resolve (count)", "I2PTunnel",
+                        TunnelControllerGroup.RATES);
+            // A self-connect to a destination this router hosts itself crosses four of
+            // our own tunnel sets, and the walk row could not say which side failed: of
+            // 230 "SYN not acknowledged" rows on a live router on 2026-12-23, 122 were
+            // against destinations hosted here. Counting the walks apart, and the ones
+            // whose hosted destination had no inbound tunnel apart from those, is what
+            // turns "the site is slow" into a decision about which pool to fix.
+            _context.statManager().createRequiredRateStat(STAT_WALK_HOSTED,
+                        "Connect walks that failed to a destination this router hosts (count)", "I2PTunnel",
+                        TunnelControllerGroup.RATES);
+            _context.statManager().createRequiredRateStat(STAT_WALK_HOSTED_INBOUND_DEAD,
+                        "Of those, walks while the hosted destination had no inbound tunnel (count)", "I2PTunnel",
                         TunnelControllerGroup.RATES);
             // Tuner I2PTunnelClientRunnerMaxParam primary — ensure present even
             // if the group never registered per-pool stats (fallback executor).
