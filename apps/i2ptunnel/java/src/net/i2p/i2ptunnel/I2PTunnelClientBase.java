@@ -79,9 +79,20 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * instead of each keeping an independent limit, so a quantity-4 leg walk
      * plus outer retries can no longer stack well past two minutes before
      * the request gives up.
-     * @since 0.9.71+
+     * <p>Sized to pay for two walk windows, because the walk is what the budget
+     * spends: {@link #MAX_CONNECT_ATTEMPT_MS} is the window one walk gets and
+     * {@link #maxTimeoutConnectRetries(long, long, boolean)} buys a second walk
+     * only while the cap beside the deadline still covers one. At 120s a request
+     * covered four of the eight outbound tunnels the proxy configures - two legs a
+     * walk, two walks a request - and a destination reachable over the other four
+     * surfaced as a 504 after every attempt had tried the same four. Measured on a
+     * live router on 2026-12-23, nine of sixteen eepget attempts to a destination
+     * this router hosts failed that way while the legs themselves ran 14.9s at the
+     * median against the 16s floor.
+     *
+     * @since 0.9.71+ (sized against two walk windows on 0.9.72+)
      */
-    static final long REQUEST_CONNECT_DEADLINE_MS = 120 * 1000;
+    static final long REQUEST_CONNECT_DEADLINE_MS = 150 * 1000;
     /**
      * <p>Deadline sentinel for callers that have not adopted the shared
      * request budget (SOCKS, IRC, DCC, raw {@code createI2PSocket}): they
@@ -105,9 +116,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * still building ({@code poolState() == 0}) when the shared budget runs
      * out. No connect leg can succeed before the pool's first tunnel lands;
      * a healthy first build completes inside this window, so expiring the
-     * request at the 120s mark would discard a request whose pool was
-     * seconds from ready. At most one extension per request, keeping the
-     * worst case at {@link #REQUEST_CONNECT_DEADLINE_MS} + this value.
+     * request at the {@link #REQUEST_CONNECT_DEADLINE_MS} mark would discard a
+     * request whose pool was seconds from ready. At most one extension per
+     * request, keeping the worst case at {@link #REQUEST_CONNECT_DEADLINE_MS} +
+     * this value.
      * @since 0.9.71+
      */
     static final long POOL_BUILD_DEADLINE_GRACE_MS = 45 * 1000;
@@ -1600,7 +1612,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * <p>Ceiling on the wall time one request spends on connect attempts, and the
      * budget each attempt is given by {@link #attemptDeadlineMs(long, long)}.
      * <p>The shared request deadline is
-     * {@link I2PTunnelHTTPClient#REQUEST_CONNECT_DEADLINE_MS} (120s), which is
+     * {@link I2PTunnelHTTPClient#REQUEST_CONNECT_DEADLINE_MS} (150s), which is
      * far more than a browser should wait for the first byte of a small asset:
      * sizing the retry ceiling against it allowed four 4s give-ups plus backoff,
      * measured end-to-end at 25s for a single image, against a 10.9s p90 before
@@ -1625,13 +1637,21 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * below is derived from this and {@link #MIN_CONNECT_LEG_MS} rather than
      * picked, so the two cannot drift apart and leave the walk structurally
      * unable to reach the leg the failover exists for.
-     * <p>Two, not one: the case the walk is for is a pool holding several
-     * outbound tunnels of which one is dropping SYNs, and a walk that can only
-     * ever start the first tunnel never gets to the working one.
+     * <p>Four, not two. The case the walk is for is a pool holding several
+     * outbound tunnels of which some are dropping SYNs, and a walk that can only
+     * ever start the first tunnels never gets to a working one. The proxy
+     * configures eight outbound tunnels, so a two-leg walk tries a quarter of the
+     * pool per walk and, with the retry ceiling at two walks per request, half of
+     * it per request - and the destination that answers on the fifth tunnel reads
+     * as a 504. Measured on a live router on 2026-12-22: 142 of 142 failing walks
+     * ended with "No time left for another leg", 114 of them after the first leg of
+     * eight, and none past the second, while the legs ran 14.9s at the median and
+     * 17.2s at the worst of 182 measured legs. Four legs with the window the
+     * request deadline now pays for covers the configured pool.
      *
-     * @since 0.9.72+
+     * @since 0.9.72+ (four legs on 2026-12-23)
      */
-    static final int MIN_FAILOVER_LEGS_PER_ATTEMPT = 2;
+    static final int MIN_FAILOVER_LEGS_PER_ATTEMPT = 4;
 
     /**
      * <p>Wall time (ms) an attempt window carries on top of the legs it must hold,

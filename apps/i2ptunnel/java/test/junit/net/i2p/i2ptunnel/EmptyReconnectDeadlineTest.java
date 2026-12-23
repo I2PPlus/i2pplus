@@ -39,10 +39,16 @@ public class EmptyReconnectDeadlineTest {
      * <p>A resume that has body bytes on the wire is given the connect budget the request
      * itself was given, not the empty-response ceiling. This is the fix: the two jobs were
      * sharing one number and the number was sized for the cheaper one.
+     * <p>The budget is a floor, not the whole answer: the ceiling is the larger of the
+     * request's connect budget and the walk windows the loop has to be able to make, so
+     * widening the walk window cannot take handshakes away from the resume.
      */
     @Test
     public void aResumeWithBodyBytesGetsTheRequestConnectDeadline() {
-        assertEquals(I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS,
+        assertTrue("the window floor is the binding term at these sizes",
+                   I2PTunnelHTTPClient.RESUME_RECONNECT_DEADLINE_MS >=
+                   I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
+        assertEquals(I2PTunnelHTTPClient.RESUME_RECONNECT_DEADLINE_MS,
                      I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1));
         assertTrue("a resume must be able to spend more than an empty-response retry, got " +
                    I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1) + "ms against " +
@@ -80,6 +86,21 @@ public class EmptyReconnectDeadlineTest {
                    resume / I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS >= 3);
         assertEquals("the empty-response ceiling still buys exactly two walk windows",
                      2, empty / I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS);
+    }
+
+    /**
+     * <p>The resume ceiling is written in walk windows, not seconds, so widening the
+     * window - more failover legs, a wider budget - cannot silently take handshakes
+     * away from the loop that is resuming a half-finished transfer.
+     */
+    @Test
+    public void theResumeCeilingIsWrittenInWalkWindows() {
+        long windows = I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS *
+                       I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
+        assertTrue("the window floor has to be the binding term, not the request budget",
+                   windows > I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
+        assertEquals(windows, I2PTunnelHTTPClient.RESUME_RECONNECT_DEADLINE_MS);
+        assertEquals(windows, I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1));
     }
 
     /**

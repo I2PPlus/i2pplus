@@ -135,13 +135,43 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * empty-response error to the caller instead of outliving its patience.
      * <p>Sized to hold two attempt windows, derived from
      * {@link I2PTunnelClientBase#MAX_CONNECT_ATTEMPT_MS} rather than picked: an
-     * attempt window is two legs at streaming's connect-window floor plus the
-     * overhead around them, and a loop that fits one attempt plus a remainder
-     * cannot retry at all — it surfaces the error of a single handshake.
+     * attempt window is {@link I2PTunnelClientBase#MIN_FAILOVER_LEGS_PER_ATTEMPT}
+     * legs at streaming's connect-window floor plus the overhead around them, and a
+     * loop that fits one attempt plus a remainder cannot retry at all — it surfaces
+     * the error of a single handshake.
      *
      * @since 0.9.72+
      */
     static final long EMPTY_RECONNECT_DEADLINE_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
+
+    /**
+     * <p>Walk windows one reconnect loop that already holds body bytes has to be able
+     * to make.
+     * <p>Three. The loop is bounded by a wall clock and the gate that ends it is the
+     * walk's leg floor: a ceiling that covers only two windows spends itself on two
+     * handshakes and then spins on attempts that start no leg at all, which is how a
+     * 151.3 MB resume ended at 15.8 MB on attempt 3 of an 81-attempt budget.
+     * <p>A count, not a duration, so widening the walk window cannot silently shrink
+     * the handshakes a resume gets.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_RESUME_WALK_WINDOWS = 3;
+
+    /**
+     * <p>Wall-clock ceiling on one reconnect loop that has already delivered body
+     * bytes: the budget the request's first connect was given, but never less than
+     * {@link #MIN_RESUME_WALK_WINDOWS} walk windows.
+     * <p>Derived rather than picked, and floored on the windows rather than on a
+     * duration: the walk window is itself derived from the leg floor and the failover
+     * leg count, so a ceiling written in seconds would buy fewer handshakes every time
+     * the leg count went up.
+     *
+     * @since 0.9.72+
+     */
+    static final long RESUME_RECONNECT_DEADLINE_MS =
+            Math.max(I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS,
+                     MIN_RESUME_WALK_WINDOWS * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS);
 
     /**
      * <p>The wall-clock ceiling for one reconnect loop, scaled to what is at stake.
@@ -153,14 +183,16 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * fixed ceiling had already paid for two handshakes at the 14-15s SYN give-up, with
      * two thirds of the request's own connect deadline unspent. Scale that loop to the
      * budget the request's first connect was given, {@link #REQUEST_CONNECT_DEADLINE_MS},
-     * so a resume gets at least as much of the fabric as the connect that started it.
+     * and floor it on {@link #MIN_RESUME_WALK_WINDOWS} walk windows, so a resume gets at
+     * least as much of the fabric as the connect that started it however wide the walk
+     * window is.
      *
      * @param bodyReceived bytes of the entity already delivered on this request
      * @return the ceiling for one reconnect loop, in ms
      * @since 0.9.72+
      */
     static long emptyReconnectDeadlineMs(long bodyReceived) {
-        return bodyReceived > 0 ? REQUEST_CONNECT_DEADLINE_MS : EMPTY_RECONNECT_DEADLINE_MS;
+        return bodyReceived > 0 ? RESUME_RECONNECT_DEADLINE_MS : EMPTY_RECONNECT_DEADLINE_MS;
     }
 
     /**

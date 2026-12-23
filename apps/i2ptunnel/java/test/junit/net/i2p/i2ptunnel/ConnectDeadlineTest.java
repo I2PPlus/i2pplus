@@ -28,12 +28,12 @@ public class ConnectDeadlineTest {
     // ---------- budget and expiry ----------
 
     /**
-     * <p>The request budget is the documented 120s, and a deadline derived from a
+     * <p>The request budget is the documented 150s, and a deadline derived from a
      * start time is that budget added to it.
      */
     @Test
     public void testDeadlineBudget() {
-        assertEquals(120 * 1000, I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
+        assertEquals(150 * 1000, I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
         assertEquals(1_000 + I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS,
                      I2PTunnelClientBase.connectDeadlineFrom(1_000));
     }
@@ -199,10 +199,15 @@ public class ConnectDeadlineTest {
                      I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT;
         // four legs configured, two fit: each gets the window divided by two
         assertEquals(share, I2PTunnelClientBase.legConnectTimeoutMs(30_000, window, now, 4));
-        assertEquals(share, I2PTunnelClientBase.legConnectTimeoutMs(30_000, window, now, 2));
-        // one leg left to run: it takes the whole remainder, not the share
+        // Two legs left in a window that fits more: the share is wider than the
+        // timeout the caller asked for, so the leg takes that timeout and the walk
+        // keeps the remainder - the share is a ceiling, not a quota to spend.
+        assertEquals(30_000, I2PTunnelClientBase.legConnectTimeoutMs(30_000, window, now, 2));
+        // one leg left to run: it takes the whole remainder, not the share. The
+        // timeout asked for is wider than the window so the remainder is the term
+        // that binds.
         assertEquals(I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS,
-                     I2PTunnelClientBase.legConnectTimeoutMs(60_000, window, now, 1));
+                     I2PTunnelClientBase.legConnectTimeoutMs(90_000, window, now, 1));
         // a window wide enough for the configured legs divides by that count
         long wide = now + 4 * I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
         assertEquals(I2PTunnelClientBase.MIN_CONNECT_LEG_MS,
