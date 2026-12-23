@@ -111,6 +111,31 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
     }
 
     /**
+     * <p>The reason code behind the response's keep-alive decision, so the client
+     * can tell a reuse it never offered from one the response gave up.
+     *
+     * @return one of the {@link HTTPResponseOutputStream} {@code KEEPALIVE_*} codes,
+     *         or {@link HTTPResponseOutputStream#KEEPALIVE_KEPT} when there is no
+     *         response stream to ask
+     * @since 0.9.72+
+     */
+    int getKeepAliveDropReason() {
+        return _hout != null ? _hout.getKeepAliveDropReason() : HTTPResponseOutputStream.KEEPALIVE_KEPT;
+    }
+
+    /**
+     * <p>The words for that reason, for the row the client writes naming the
+     * destination whose connection was not reused.
+     *
+     * @return non-null prose naming what gave up the reuse
+     * @since 0.9.72+
+     */
+    String keepAliveDropWords() {
+        return _hout != null ? _hout.keepAliveDropWords() :
+               "Nothing gave up the persistent connection";
+    }
+
+    /**
      * <p>Body-delivery progress from the HTTP response stream, for Range resume.
      *
      * @return progress snapshot, or null if the response stream is not up yet

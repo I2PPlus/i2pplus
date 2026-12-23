@@ -462,4 +462,15 @@ public class I2PTunnelHTTPClientHelperTest {
         // One millisecond past the boundary still takes the wait.
         assertEquals(wait, I2PTunnelHTTPClient.reconnectRetryDelayMs(-1, 300348, wait + 1, 1000));
     }
+
+    /**
+     * <p>The destination named on the row for a connection that was not reused has
+     * to read as a destination, and a request that died before its URI parsed has
+     * no host to name - {@code null:80} would read as a value rather than a gap.
+     */
+    @Test
+    public void testDestForLog() {
+        assertEquals("skank.i2p:80", I2PTunnelHTTPClient.destForLog("skank.i2p", 80));
+        assertEquals("unknown", I2PTunnelHTTPClient.destForLog(null, 80));
+    }
 }

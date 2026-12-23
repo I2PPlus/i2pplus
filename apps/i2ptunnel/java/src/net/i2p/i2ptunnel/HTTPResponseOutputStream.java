@@ -51,6 +51,18 @@ class HTTPResponseOutputStream extends FilterOutputStream {
     private boolean _chunked;
     /** <p>True once the Connection header has been sent, set during header parsing. */
     private boolean _connectionSent;
+    /** <p>No persistent connection was given up: the response left every offered reuse intact. */
+    static final int KEEPALIVE_KEPT = 0;
+    /** <p>The origin answered something other than HTTP/1.1, and persistence is defined for HTTP/1.1 only. */
+    static final int KEEPALIVE_NOT_HTTP_11 = 1;
+    /** <p>The response line carried no status code, so nothing after it can be framed well enough to reuse. */
+    static final int KEEPALIVE_NO_STATUS = 2;
+    /** <p>The origin upgraded the connection (a websocket), which leaves no request stream to reuse. */
+    static final int KEEPALIVE_UPGRADE = 3;
+    /** <p>Neither a Content-Length nor a chunked transfer marks where the body ends, so the next response could not be told from this one. */
+    static final int KEEPALIVE_AMBIGUOUS_FRAMING = 4;
+    /** <p>Why a reuse that was offered got given up. The first reason recorded wins, so the row a reader acts on names one thing. */
+    private volatile int _keepAliveDrop = KEEPALIVE_KEPT;
     /** <p>Response Content-Type header value, lower-case and trimmed. */
     protected String _contentType;
     /** <p>Response Content-Encoding header value, lower-case and trimmed. */
@@ -138,8 +150,12 @@ class HTTPResponseOutputStream extends FilterOutputStream {
             _isHead = true;
             _dataExpected = 0;
         }
-        if (_log.shouldInfo())
-            _log.info("Deciding keep-alive before headers -> Keep-alive in: " + allowKeepAliveIn +
+        // Debug, not INFO: this row went out once per response (6,228 of them in one
+        // log ring) and said only what the caller had already decided. The reason a
+        // reuse was really given up is recorded as it happens and reported once per
+        // destination by the client.
+        if (_log.shouldDebug())
+            _log.debug("Deciding keep-alive before headers -> Keep-alive in: " + allowKeepAliveIn +
                    " * Keep-alive out: " + allowKeepAliveOut);
     }
 
@@ -172,6 +188,63 @@ class HTTPResponseOutputStream extends FilterOutputStream {
      * @since 0.9.71+
      */
     public boolean getHeaderWritten() { return _headerWritten; }
+
+    /**
+     * <p>Record why a persistent connection is being given up, keeping the first
+     * reason so a response that fails on two counts reports the one a reader acts
+     * on.
+     *
+     * @param reason one of the {@code KEEPALIVE_*} codes
+     * @since 0.9.72+
+     */
+    private void noteKeepAliveDrop(int reason) {
+        if (_keepAliveDrop == KEEPALIVE_KEPT)
+            _keepAliveDrop = reason;
+    }
+
+    /**
+     * <p>Give up both persistent connections and record why.
+     *
+     * @param reason one of the {@code KEEPALIVE_*} codes
+     * @since 0.9.72+
+     */
+    private void dropKeepAlive(int reason) {
+        _keepAliveIn = false;
+        _keepAliveOut = false;
+        noteKeepAliveDrop(reason);
+    }
+
+    /**
+     * <p>Why a persistent connection that was offered got given up.
+     *
+     * @return {@link #KEEPALIVE_KEPT} when nothing was given up, otherwise the
+     *         first reason recorded while parsing this response
+     * @since 0.9.72+
+     */
+    int getKeepAliveDropReason() { return _keepAliveDrop; }
+
+    /**
+     * <p>The words for that reason, with the framing facts when framing is what
+     * ended it, for the row the client writes naming the destination.
+     *
+     * @return non-null prose naming what gave up the persistent connection
+     * @since 0.9.72+
+     */
+    String keepAliveDropWords() {
+        switch (_keepAliveDrop) {
+            case KEEPALIVE_NOT_HTTP_11:
+                return "The origin did not answer HTTP/1.1, and persistence is defined for HTTP/1.1 only";
+            case KEEPALIVE_NO_STATUS:
+                return "The response line carried no status code";
+            case KEEPALIVE_UPGRADE:
+                return "The origin upgraded the connection, leaving no request stream to reuse";
+            case KEEPALIVE_AMBIGUOUS_FRAMING:
+                return "Nothing marks the end of the body * Chunked: " + _chunked +
+                       " * Content-Length: " + (_dataExpected >= 0 ? Long.toString(_dataExpected) : "absent");
+            default:
+                return "Nothing gave up the persistent connection";
+        }
+    }
 
     /**
      * <p>Original response Content-Length, or -1 if unknown/chunked/HEAD-empty.
@@ -505,8 +578,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
         responseLine = responseLine + "\r\n";
         // Persistent conn requires HTTP/1.1
         if (!responseLine.startsWith("HTTP/1.1 ")) {
-            _keepAliveIn = false;
-            _keepAliveOut = false;
+            dropKeepAlive(KEEPALIVE_NOT_HTTP_11);
         }
         // force zero datalen for 1xx, 204, 304 (RFC 2616 sec. 4.4)
         // so that these don't prevent keepalive
@@ -523,8 +595,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
                 _dataExpected = 0;
         } else {
             // no status?
-            _keepAliveIn = false;
-            _keepAliveOut = false;
+            dropKeepAlive(KEEPALIVE_NO_STATUS);
         }
 
         if (!_suppressHeaderOutput) {
@@ -582,6 +653,7 @@ class HTTPResponseOutputStream extends FilterOutputStream {
                             out.write(DataHelper.getASCII("Connection: " + val + "\r\n"));
                         // Disable persistence
                         _keepAliveOut = false;
+                        noteKeepAliveDrop(KEEPALIVE_UPGRADE);
                     } else {
                         // Strip to allow persistence, replace to disallow
                         if (!_keepAliveOut && !_suppressHeaderOutput)
@@ -655,13 +727,14 @@ class HTTPResponseOutputStream extends FilterOutputStream {
      */
     private void finalizeKeepAlive() {
         // we need one but not both
-        if (_keepAliveOut && ((_chunked && _dataExpected >= 0) ||
-            (!_chunked && _dataExpected < 0)))
-            _keepAliveOut = false;
-        // we need one but not both
-        if (_keepAliveIn && ((_chunked && _dataExpected >= 0) ||
-            (!_chunked && _dataExpected < 0)))
-            _keepAliveIn = false;
+        boolean ambiguous = (_chunked && _dataExpected >= 0) ||
+                            (!_chunked && _dataExpected < 0);
+        if (!ambiguous)
+            return;
+        if (_keepAliveOut || _keepAliveIn)
+            noteKeepAliveDrop(KEEPALIVE_AMBIGUOUS_FRAMING);
+        _keepAliveOut = false;
+        _keepAliveIn = false;
     }
 
     /**

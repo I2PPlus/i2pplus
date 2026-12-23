@@ -988,6 +988,20 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
     }
 
     /**
+     * <p>The destination a request was aimed at, for the row naming a connection
+     * that was not reused. A request that failed before its URI parsed has no
+     * host, and a bare {@code null:80} reads like a value rather than like a gap.
+     *
+     * @param host the host from the request URI, or null when there was none
+     * @param port the port the request was aimed at
+     * @return non-null {@code host:port}, or {@code unknown} with no host to name
+     * @since 0.9.72+
+     */
+    static String destForLog(String host, int port) {
+        return host == null ? "unknown" : host + ':' + port;
+    }
+
+    /**
      *
      * <p>Note: This does not handle RFC 2616 header line splitting,
      * which is obsoleted in RFC 7230.
@@ -2494,6 +2508,10 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
 
             // check if whatever was in the response does not allow keepalive
             if (keepalive && hrunner != null && !hrunner.getKeepAliveSocket()) {
+                if (_log.shouldInfo() &&
+                    hrunner.getKeepAliveDropReason() != HTTPResponseOutputStream.KEEPALIVE_KEPT)
+                    _log.info("Browser connection not reused -> " + hrunner.keepAliveDropWords() +
+                              " * Destination: " + destForLog(host, remotePort));
                 break;
             }
             // The old I2P socket was closed, null it out so we'll get a new one
@@ -2502,6 +2520,10 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             // releasing the permit while holding the socket let the steady-state
             // keepalive connection run uncounted against the SYN-storm cap.
             if (hrunner != null && !hrunner.getKeepAliveI2P()) {
+                if (keepalive && _log.shouldInfo() &&
+                    hrunner.getKeepAliveDropReason() != HTTPResponseOutputStream.KEEPALIVE_KEPT)
+                    _log.info("I2P stream not reused -> " + hrunner.keepAliveDropWords() +
+                              " * Destination: " + destForLog(host, remotePort));
                 i2ps = null;
                 if (heldPermitDest != null) {
                     releaseConnPermit(heldPermitDest);

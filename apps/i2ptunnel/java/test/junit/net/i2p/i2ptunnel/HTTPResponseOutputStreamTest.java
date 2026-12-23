@@ -466,4 +466,57 @@ public class HTTPResponseOutputStreamTest {
         assertEquals(0, out.getDataExpected());
         assertEquals(1, done.get());
     }
+
+    /**
+     * <p>An HTTP/1.0 answer ends both persistent connections, and the client's row
+     * has to say why: the two booleans the old row carried named neither the reason
+     * nor the destination, so 6,228 of them in one log ring could not tell one
+     * site from another.
+     */
+    @Test
+    public void testHttp10NamesItsReason() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        AtomicInteger done = new AtomicInteger();
+        HTTPResponseOutputStream out = newKeepAlive(baos, done);
+        out.write(("HTTP/1.0 200 OK\r\nContent-Length: 3\r\n\r\nabc").getBytes());
+        assertEquals(HTTPResponseOutputStream.KEEPALIVE_NOT_HTTP_11, out.getKeepAliveDropReason());
+        assertTrue(out.keepAliveDropWords().contains("HTTP/1.1"));
+    }
+
+    /** <p>No framing at all is reported as the two framing facts that are missing. */
+    @Test
+    public void testUnframedBodyNamesItsReason() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        AtomicInteger done = new AtomicInteger();
+        HTTPResponseOutputStream out = newKeepAlive(baos, done);
+        out.write((RESPONSE_LINE + "\r\n").getBytes());
+        assertEquals(HTTPResponseOutputStream.KEEPALIVE_AMBIGUOUS_FRAMING, out.getKeepAliveDropReason());
+        assertTrue(out.keepAliveDropWords().contains("Chunked: false * Content-Length: absent"));
+    }
+
+    /** <p>Both framings at once are ambiguous the other way, and say so with both values. */
+    @Test
+    public void testBothFramingsNameTheirReason() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        AtomicInteger done = new AtomicInteger();
+        HTTPResponseOutputStream out = newKeepAlive(baos, done);
+        out.write((RESPONSE_LINE + "Transfer-Encoding: chunked\r\nContent-Length: 5\r\n\r\n").getBytes());
+        assertEquals(HTTPResponseOutputStream.KEEPALIVE_AMBIGUOUS_FRAMING, out.getKeepAliveDropReason());
+        assertTrue(out.keepAliveDropWords().contains("Chunked: true * Content-Length: 5"));
+    }
+
+    /**
+     * <p>A response that leaves the reuse intact reports nothing given up, so the
+     * client stays silent rather than writing a row per response.
+     *
+     * @throws IOException never, the fixture writes to a buffer
+     */
+    @Test
+    public void testKeptKeepAliveReportsNothing() throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        AtomicInteger done = new AtomicInteger();
+        HTTPResponseOutputStream out = newKeepAlive(baos, done);
+        out.write((RESPONSE_LINE + "Content-Length: 3\r\n\r\nabc").getBytes());
+        assertEquals(HTTPResponseOutputStream.KEEPALIVE_KEPT, out.getKeepAliveDropReason());
+    }
 }
