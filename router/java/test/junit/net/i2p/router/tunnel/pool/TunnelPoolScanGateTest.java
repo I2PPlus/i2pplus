@@ -120,4 +120,37 @@ public class TunnelPoolScanGateTest {
                     info(false, 0, NOW + 1000, 3, ts), NOW, false));
         }
     }
+
+    /**
+     * <p>A tunnel is held out of the scan for a lost session only when the session was
+     * there at build time and is gone now. A one-hop tunnel has no local hop of ours to
+     * lose, an unassigned hop slot is not a lost session, and an unknown build-time
+     * snapshot cannot attribute the loss - wrongly excluding a live tunnel is worse than
+     * missing a zombie.
+     */
+    @Test
+    public void testOnlyALostSessionIsHeldAside() {
+        assertTrue(TunnelPool.localHopSessionGone(3, true, true, false));
+        assertFalse("session still up", TunnelPool.localHopSessionGone(3, true, true, true));
+        assertFalse("zero hop", TunnelPool.localHopSessionGone(1, true, true, false));
+        assertFalse("never had one", TunnelPool.localHopSessionGone(3, false, true, false));
+        assertFalse("hop never assigned", TunnelPool.localHopSessionGone(3, true, false, false));
+    }
+
+    /**
+     * <p>The session-gone tunnel is used only when the scan found nothing else. A
+     * backlogged tunnel can carry the send as soon as the backlog drains and the backlog
+     * is re-checked on every send, so it is the better draw; and a pool whose every
+     * tunnel lost its session still gets one rather than reporting no tunnels at all.
+     */
+    @Test
+    public void testSessionGoneIsOnlyUsedWhenNothingElseWasFound() {
+        TunnelInfo backlogged = info(false, 0, NOW + 1000, 3);
+        TunnelInfo sessionGone = info(false, 0, NOW + 1000, 4);
+        assertSame(sessionGone, TunnelPool.preferSessionGone(null, sessionGone));
+        assertNull("a backlogged tunnel with a live session wins",
+                   TunnelPool.preferSessionGone(backlogged, sessionGone));
+        assertNull("nothing held aside", TunnelPool.preferSessionGone(null, null));
+        assertNull("backlogged alone", TunnelPool.preferSessionGone(backlogged, null));
+    }
 }

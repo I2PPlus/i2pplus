@@ -1898,6 +1898,9 @@ public class TunnelPool {
      */
     private ScanResult scanPoolForTunnel(int startIdx, long now, boolean longTunnelsOnly, TunnelInfo lastResortTunnel) {
         TunnelInfo backloggedTunnel = null;
+        // A tunnel with no transport session to our next hop cannot carry the send at
+        // all, but it is still better than nothing - see preferSessionGone().
+        TunnelInfo sessionGoneTunnel = null;
         for (int i = 0; i < _tunnels.size(); i++) {
             int idx = (startIdx + i) % _tunnels.size();
             TunnelInfo info = _tunnels.get(idx);
@@ -1906,6 +1909,10 @@ public class TunnelPool {
                 continue;
             }
             if (!passesScanGates(info, now, longTunnelsOnly)) {continue;}
+            if (isLocalHopUnreachable(info)) {
+                if (sessionGoneTunnel == null) {sessionGoneTunnel = info;}
+                continue;
+            }
             if (!_settings.isInbound() && info.getLength() > 1 &&
                 _context.commSystem().isBacklogged(info.getPeer(1))) {
                 backloggedTunnel = info;
@@ -1915,7 +1922,34 @@ public class TunnelPool {
             recordPooledActivity(info);
             return new ScanResult(info, null, lastResortTunnel);
         }
+        TunnelInfo fallback = preferSessionGone(backloggedTunnel, sessionGoneTunnel);
+        if (fallback != null) {
+            recordPooledActivity(fallback);
+            return new ScanResult(fallback, null, lastResortTunnel);
+        }
         return new ScanResult(null, backloggedTunnel, lastResortTunnel);
+    }
+
+    /**
+     * <p>Pure decision: when a scan found no tunnel it liked, which of the two it held
+     * aside does the send get.
+     * <p>A tunnel whose local hop has no transport session cannot carry the send at all
+     * - the bytes are handed to a session that is not there. A tunnel whose next-hop
+     * peer is backlogged can carry it as soon as the backlog drains, and the backlog is
+     * re-checked on every send, so the backlogged tunnel is the better draw and the
+     * session-gone one is only used when the scan found nothing else. Holding the
+     * session-gone tunnel aside rather than rejecting it keeps a pool whose every
+     * tunnel lost its session behaving as it does today instead of reporting no
+     * tunnels at all.
+     *
+     * @param backlogged a tunnel held aside because its next hop is backlogged, or null
+     * @param sessionGone a tunnel held aside because its local hop has no session, or
+     *                    null
+     * @return the session-gone tunnel when nothing better was found, null otherwise
+     * @since 0.9.72+
+     */
+    static TunnelInfo preferSessionGone(TunnelInfo backlogged, TunnelInfo sessionGone) {
+        return backlogged == null && sessionGone != null ? sessionGone : null;
     }
 
     /**
@@ -2878,17 +2912,35 @@ public class TunnelPool {
      * @since 0.9.71+
      */
     private boolean isLocalHopUnreachable(TunnelInfo t) {
-        if (t == null || t.getLength() <= 1) {return false;}
-        // Never excluded unless we are certain the session existed at build time
-        // and is gone now. An unknown snapshot means we cannot attribute the loss,
-        // and wrongly excluding a live tunnel is worse than missing a zombie.
-        if (!t.hadLocalHopSession()) {return false;}
+        if (t == null) {return false;}
+        // The peer index is direction-dependent: outbound getPeer(1) is our next hop,
+        // inbound getPeer(0) is. A null peer means the slot was never assigned, which
+        // the caller's own checks already treat as "not yet usable"; not our signal to
+        // report.
         int idx = t.isInbound() ? 0 : 1;
-        if (idx >= t.getLength()) {return false;}
-        Hash nextHop = t.getPeer(idx);
-        // A null peer means the slot was never assigned, which the caller's own
-        // checks already treat as "not yet usable"; not our signal to report.
-        return nextHop != null && !_context.commSystem().isEstablished(nextHop);
+        Hash nextHop = idx < t.getLength() ? t.getPeer(idx) : null;
+        return localHopSessionGone(t.getLength(), t.hadLocalHopSession(), nextHop != null,
+                                   nextHop != null && _context.commSystem().isEstablished(nextHop));
+    }
+
+    /**
+     * <p>Pure form of the local-hop test, with the transport query already answered.
+     * <p>Never excluded unless we are certain the session existed at build time and is
+     * gone now: an unknown snapshot means we cannot attribute the loss, and wrongly
+     * excluding a live tunnel is worse than missing a zombie. A one-hop tunnel has no
+     * local hop of ours to lose, and an unassigned hop slot is not a lost session.
+     *
+     * @param length the tunnel's hop count
+     * @param hadSession true when a session to the local hop was confirmed when the
+     *                   tunnel was added
+     * @param hopAssigned true when the next-hop slot holds a peer
+     * @param established true when a transport session to that peer is up now
+     * @return true when the tunnel's local path cannot carry anything
+     * @since 0.9.72+
+     */
+    static boolean localHopSessionGone(int length, boolean hadSession, boolean hopAssigned,
+                                       boolean established) {
+        return length > 1 && hadSession && hopAssigned && !established;
     }
 
     /**
