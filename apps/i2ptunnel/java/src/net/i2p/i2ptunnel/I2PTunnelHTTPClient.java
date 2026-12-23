@@ -2191,7 +2191,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                         // the retry loop attempts to make against fresh tunnels
                         // and a fresh pool state.
                         i2ps = createI2PSocket(clientDest, sktOpts,
-                                               attemptDeadlineMs(connectDeadline, attemptStartMs));
+                                               attemptDeadlineMs(connectDeadline, attemptStartMs,
+                                                                 configuredTunnelCount()));
                         break;
                     } catch (IOException ioe) {
                         connectAttempts++;
@@ -3020,7 +3021,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                 // timeout and 48 at the other in a single request - and the longer
                 // leg left room for half as many retries.
                 I2PSocket fresh = createI2PSocket(dest, opts,
-                                                  attemptDeadlineMs(deadlineMs, System.currentTimeMillis()));
+                                                  attemptDeadlineMs(deadlineMs,
+                                                                    System.currentTimeMillis(),
+                                                                    configuredTunnelCount()));
                 if (!quiet && _log.shouldInfo()) {
                     // Shared callback serves both empty-response retry and
                     // mid-body Range resume; the runner already logged which

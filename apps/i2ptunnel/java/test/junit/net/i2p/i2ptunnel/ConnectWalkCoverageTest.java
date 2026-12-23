@@ -136,4 +136,112 @@ public class ConnectWalkCoverageTest {
         assertTrue("and the pool is bigger than one walk",
                    POOL_LEGS > I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT);
     }
+
+    // ---------- the window follows the pool it walks ----------
+
+    /**
+     * <p>A walk to a destination whose pool holds eight tunnels gets a window for
+     * eight legs, and a walk to a smaller pool still gets the four-leg floor. The
+     * window used to be one constant, so the eight-tunnel pool - the one the proxy
+     * is configured with, and the one every live walk row reported as "N/8 tunnel
+     * legs" - was walked four tunnels at a time.
+     */
+    @Test
+    public void testWindowFollowsThePoolItWalks() {
+        long eight = I2PTunnelClientBase.MIN_CONNECT_LEG_MS * POOL_LEGS +
+                     I2PTunnelClientBase.CONNECT_LEG_SLACK_MS;
+        assertEquals(eight, I2PTunnelClientBase.walkWindowMs(POOL_LEGS));
+        assertEquals(I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS,
+                     I2PTunnelClientBase.walkWindowMs(2));
+        assertTrue("a bigger pool must buy a bigger window",
+                   I2PTunnelClientBase.walkWindowMs(POOL_LEGS) >
+                   I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS);
+    }
+
+    /**
+     * <p>The walk deadline is sized from the pool, and the request's own deadline
+     * still wins when it is tighter. A caller that asked for no shared budget gets
+     * no budget, whatever the pool size.
+     */
+    @Test
+    public void testWalkDeadlineFollowsThePool() {
+        assertEquals(I2PTunnelClientBase.NO_DEADLINE,
+                     I2PTunnelClientBase.attemptDeadlineMs(I2PTunnelClientBase.NO_DEADLINE,
+                                                           START, POOL_LEGS));
+        long roomy = START + 10L * 60 * 1000L;
+        assertEquals(START + I2PTunnelClientBase.walkWindowMs(POOL_LEGS),
+                     I2PTunnelClientBase.attemptDeadlineMs(roomy, START, POOL_LEGS));
+        long tight = START + 20 * 1000L;
+        assertEquals(tight,
+                     I2PTunnelClientBase.attemptDeadlineMs(tight, START, POOL_LEGS));
+    }
+
+    /**
+     * <p>The regression, stated as the walk's own arithmetic: under the old
+     * four-leg window, the fifth leg of an eight-tunnel pool is refused outright -
+     * {@link I2PTunnelClientBase#legConnectTimeoutMs} returns -1 once what is left
+     * falls under the floor - and the seconds left over are the 4.1s to 4.9s the
+     * live rows kept reporting. 13 of 13 failing walks stopped that way on
+     * 2026-12-23, and 94 of 101 connects to one hosted destination died with them.
+     */
+    @Test
+    public void testTheFourLegWindowRefusedTheFifthLeg() {
+        long deadline = START + I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
+        long now = START;
+        int legs = 0;
+        long left = 0;
+        for (int leg = 0; leg < POOL_LEGS; leg++) {
+            long share = I2PTunnelClientBase.legConnectTimeoutMs(0, deadline, now,
+                                                                 POOL_LEGS - leg);
+            if (share < 0) {
+                left = deadline - now;
+                break;
+            }
+            legs++;
+            // A leg costs the floor in practice, not the share it was offered:
+            // streaming gives up on the SYN at its own connect floor, measured at
+            // 14.9s median against the 16s floor. That is why the rows report a
+            // few seconds left over rather than none.
+            now += I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        }
+        assertEquals("legs the old window could start", 4, legs);
+        assertTrue("left over: " + left + "ms",
+                   left > 0 && left < I2PTunnelClientBase.MIN_CONNECT_LEG_MS);
+    }
+
+    /**
+     * <p>With the window sized to the pool, all eight legs are startable and each
+     * still gets at least the connect floor - the property that makes a leg able to
+     * outlive streaming's SYN give-up instead of being cut short by the walk's own
+     * budget.
+     */
+    @Test
+    public void testEveryLegOfAnEightTunnelPoolIsStartable() {
+        long deadline = START + I2PTunnelClientBase.walkWindowMs(POOL_LEGS);
+        long now = START;
+        for (int leg = 0; leg < POOL_LEGS; leg++) {
+            long share = I2PTunnelClientBase.legConnectTimeoutMs(0, deadline, now,
+                                                                 POOL_LEGS - leg);
+            assertTrue("leg " + leg + " refused with " + (deadline - now) + "ms left",
+                       share >= I2PTunnelClientBase.MIN_CONNECT_LEG_MS);
+            now += share;
+        }
+    }
+
+    /**
+     * <p>One walk sized to the pool reaches every tunnel the client is configured
+     * with, and the request's connect deadline still pays for that walk - the
+     * longer window is not a longer request, because the two walks of four legs it
+     * replaces cost the same wall time between them.
+     */
+    @Test
+    public void testOneWalkCoversThePoolWithinTheRequestBudget() {
+        long window = I2PTunnelClientBase.walkWindowMs(POOL_LEGS);
+        long floor = I2PTunnelClientBase.MIN_CONNECT_LEG_MS;
+        assertTrue("the window holds " + (window / floor) + " legs at the floor",
+                   window / floor >= POOL_LEGS);
+        assertTrue("request deadline " + I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS +
+                   " cannot pay for one pool-sized walk",
+                   I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS >= window);
+    }
 }

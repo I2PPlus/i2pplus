@@ -89,6 +89,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * live router on 2026-12-23, nine of sixteen eepget attempts to a destination
      * this router hosts failed that way while the legs themselves ran 14.9s at the
      * median against the 16s floor.
+     * <p>A walk sized to the pool it walks changes the split, not the budget: the
+     * proxy's eight-tunnel pool now gets one 132s window inside this deadline, and
+     * one walk of eight legs costs the same wall time as the two walks of four it
+     * replaces while reaching twice as many of the pool's tunnels.
      *
      * @since 0.9.71+ (sized against two walk windows on 0.9.72+)
      */
@@ -899,6 +903,30 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     }
 
     /**
+     * <p>How many failover legs one walk to this tunnel's destination has, taken
+     * from the larger of the tunnel's configured inbound and outbound pool
+     * quantities - the router picks a tunnel per attempt, so the walk cannot know
+     * which tunnels it will get, and it has to be long enough to try as many as
+     * the pool is configured to hold.
+     * <p>One when the tunnel is not available or the options do not say. A
+     * malformed quantity falls back to one rather than to zero, which would make
+     * the walk attempt nothing.
+     *
+     * @return the configured leg count, 1 or more
+     * @since 0.9.72+
+     */
+    int configuredTunnelCount() {
+        I2PTunnel t = getTunnel();
+        if (t == null) {return 1;}
+        String inQ = t.getClientOptions().getProperty("inbound.quantity");
+        String outQ = t.getClientOptions().getProperty("outbound.quantity");
+        int inCount = 1, outCount = 1;
+        if (inQ != null) { try { inCount = Math.max(1, Integer.parseInt(inQ)); } catch (NumberFormatException nfe) { /* use 1 */ } }
+        if (outQ != null) { try { outCount = Math.max(1, Integer.parseInt(outQ)); } catch (NumberFormatException nfe) { /* use 1 */ } }
+        return Math.max(inCount, outCount);
+    }
+
+    /**
      * <p>Create a new I2PSocket with retry/failover across the session's tunnel pool.
      * <p>
      * With multiple inbound or outbound tunnels configured, the session's
@@ -932,16 +960,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             throws I2PException, ConnectException, NoRouteToHostException, InterruptedIOException {
         // Determine number of tunnels from both inbound and outbound config
         // for retry count — both pools can have dead tunnels
-        int tunnelCount = 1;
-        I2PTunnel t = getTunnel();
-        if (t != null) {
-            String inQ = t.getClientOptions().getProperty("inbound.quantity");
-            String outQ = t.getClientOptions().getProperty("outbound.quantity");
-            int inCount = 1, outCount = 1;
-            if (inQ != null) { try { inCount = Math.max(1, Integer.parseInt(inQ)); } catch (NumberFormatException nfe) { /* use 1 */ } }
-            if (outQ != null) { try { outCount = Math.max(1, Integer.parseInt(outQ)); } catch (NumberFormatException nfe) { /* use 1 */ } }
-            tunnelCount = Math.max(inCount, outCount);
-        }
+        int tunnelCount = configuredTunnelCount();
         NoRouteToHostException lastEx = null;
         int timeoutFailures = 0;
         int legsFailed = 0;
@@ -1646,8 +1665,13 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * as a 504. Measured on a live router on 2026-12-22: 142 of 142 failing walks
      * ended with "No time left for another leg", 114 of them after the first leg of
      * eight, and none past the second, while the legs ran 14.9s at the median and
-     * 17.2s at the worst of 182 measured legs. Four legs with the window the
-     * request deadline now pays for covers the configured pool.
+     * 17.2s at the worst of 182 measured legs.
+     * <p>This is the floor, not the window. A walk sized only to it still covers
+     * half of an eight-tunnel pool: measured on 2026-12-23, 13 of 13 failing walks
+     * ended at "failed after 4/8 tunnel legs" with 4.1s to 4.9s left, under the leg
+     * floor, and 94 of 101 connects to one hosted destination died that way. The
+     * window a walk actually gets comes from {@link #walkWindowMs(int)}, which
+     * follows the configured pool.
      *
      * @since 0.9.72+ (four legs on 2026-12-23)
      */
@@ -1671,6 +1695,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     /**
      * <p>Wall time one failover walk may take, capped out of the request's
      * {@link #MAX_CONNECT_SPEND_MS} budget by {@link #attemptDeadlineMs(long, long)}.
+     * <p>This is the <b>minimum</b> window. The window a walk to a given
+     * destination actually gets is {@link #walkWindowMs(int)}, which holds a leg
+     * for every tunnel that destination's pool is configured with - a walk sized
+     * only to this constant tries four of an eight-tunnel pool's tunnels and stops.
      * <p>Sized from the leg floor, not picked: it has to hold
      * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS}
      * plus {@link #CONNECT_LEG_SLACK_MS}, and it stays inside
@@ -1865,8 +1893,51 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @since 0.9.72+
      */
     static long attemptDeadlineMs(long requestDeadlineMs, long attemptStartMs) {
+        return attemptDeadlineMs(requestDeadlineMs, attemptStartMs,
+                                 MIN_FAILOVER_LEGS_PER_ATTEMPT);
+    }
+
+    /**
+     * <p>The walk deadline for a destination whose pool holds {@code tunnelCount}
+     * tunnels. Pure decision, no clock access.
+     * <p>The window has to hold a leg for every tunnel the walk will try. Measured
+     * on a live router on 2026-12-23: against the proxy's eight-tunnel client pool
+     * with the four-leg window, 13 of 13 failing walks ended at "failed after 4/8
+     * tunnel legs" with 4.1s to 4.9s left - under the 16s floor, so the fifth leg
+     * was refused rather than skipped for want of time - and 94 of 101 connects to
+     * one hosted destination died that way. The walk loop already iterates the full
+     * configured count; only the window was sized for half of it.
+     * <p>Two walks of four legs and one walk of eight cost the same wall time out
+     * of the request's {@link #REQUEST_CONNECT_DEADLINE_MS}, and the single walk
+     * reaches twice as many tunnels, so the longer window trades nothing away.
+     *
+     * @param requestDeadlineMs the request's absolute deadline, or
+     *                          {@link #NO_DEADLINE}
+     * @param attemptStartMs wall clock at which this attempt started
+     * @param tunnelCount legs this walk has to hold, from {@link
+     *                    #configuredTunnelCount()}
+     * @return the absolute deadline for this attempt
+     * @since 0.9.72+
+     */
+    static long attemptDeadlineMs(long requestDeadlineMs, long attemptStartMs, int tunnelCount) {
         if (requestDeadlineMs == NO_DEADLINE) {return NO_DEADLINE;}
-        return Math.min(requestDeadlineMs, attemptStartMs + MAX_CONNECT_ATTEMPT_MS);
+        return Math.min(requestDeadlineMs, attemptStartMs + walkWindowMs(tunnelCount));
+    }
+
+    /**
+     * <p>Wall time (ms) one failover walk needs to hold {@code tunnelCount} legs -
+     * each leg at {@link #MIN_CONNECT_LEG_MS}, plus {@link #CONNECT_LEG_SLACK_MS}
+     * for what a leg costs around its own connect timeout. Never less than
+     * {@link #MAX_CONNECT_ATTEMPT_MS}, the window a walk holds even for a pool
+     * configured with fewer tunnels than {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT}.
+     *
+     * @param tunnelCount legs the walk has to hold
+     * @return the walk window in ms
+     * @since 0.9.72+
+     */
+    static long walkWindowMs(int tunnelCount) {
+        int legs = Math.max(MIN_FAILOVER_LEGS_PER_ATTEMPT, tunnelCount);
+        return legs * MIN_CONNECT_LEG_MS + CONNECT_LEG_SLACK_MS;
     }
 
     /**
