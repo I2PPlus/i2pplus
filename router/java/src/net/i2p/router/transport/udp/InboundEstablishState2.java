@@ -500,7 +500,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             String caps = addr.getOption(UDPAddress.PROP_CAPACITY);
             if (caps == null) {caps = "";}
             if (isIPv6 && !host.contains(":") && !caps.contains(TransportImpl.CAP_IPV6)) {continue;}
-            else if (!host.contains(".") && !caps.contains(TransportImpl.CAP_IPV4)) {continue;}
+            else if (!isIPv6 && !host.contains(".") && !caps.contains(TransportImpl.CAP_IPV4)) {continue;}
             String mismatchMessage = null;
             byte[] infoIP = addr.getIP();
             if (infoIP != null && infoIP.length == aliceIP.length) {

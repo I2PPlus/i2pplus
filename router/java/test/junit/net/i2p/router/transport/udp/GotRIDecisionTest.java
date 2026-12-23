@@ -126,6 +126,50 @@ public class GotRIDecisionTest {
     }
 
     /**
+     * <p>An IPv6 session is served by an IPv6 host literal. The family test is a
+     * choice between two branches, not a chain: an address that has already passed
+     * the IPv6 test must not then be asked to look like an IPv4 host, or every
+     * IPv6-only peer is refused with "no SSU2 address for the IPv6 family".
+     * @since 0.9.72+
+     */
+    @Test
+    public void selectsIpv6HostForIpv6Session() {
+        RouterAddress a = addr(UDPTransport.STYLE2, "2001:db8:1:1:0:0:0:1");
+        InboundEstablishState2.AddressSelection sel =
+            InboundEstablishState2.selectSessionAddress(Arrays.asList(a), true, ip6("2001:db8:0:0:0:0:0:1"));
+        assertSame(a, sel.ra);
+    }
+
+    /**
+     * <p>The same with the peer's own caps option naming both families - the address
+     * is chosen on the IPv6 test alone, and the IPv4 shape test never runs against
+     * it.
+     * @since 0.9.72+
+     */
+    @Test
+    public void selectsIpv6HostWhenCapsCoverBothFamilies() {
+        RouterAddress a = addr(UDPTransport.STYLE2, "2001:db8:1:1:0:0:0:1",
+                               UDPAddress.PROP_CAPACITY, TransportImpl.CAP_IPV4_IPV6);
+        InboundEstablishState2.AddressSelection sel =
+            InboundEstablishState2.selectSessionAddress(Arrays.asList(a), true, ip6("2001:db8:0:0:0:0:0:1"));
+        assertSame(a, sel.ra);
+    }
+
+    /**
+     * <p>An IPv6 host with no IPv6 capability and an IPv4-only session is still
+     * refused - the fix above must not let the IPv6 branch accept the wrong family.
+     * @since 0.9.72+
+     */
+    @Test
+    public void stillRefusesIpv6HostForIpv4Session() {
+        RouterAddress a = addr(UDPTransport.STYLE2, "2001:db8:1:1:0:0:0:1",
+                               UDPAddress.PROP_CAPACITY, TransportImpl.CAP_IPV6);
+        InboundEstablishState2.AddressSelection sel =
+            InboundEstablishState2.selectSessionAddress(Arrays.asList(a), false, ip4("9.9.9.9"));
+        assertNull(sel.ra);
+    }
+
+    /**
      * <p>The address equal to the source the packet arrived on is the peer's own
      * local address, so it is skipped without a complaint, and the next one is
      * chosen and marked as a mismatch.
