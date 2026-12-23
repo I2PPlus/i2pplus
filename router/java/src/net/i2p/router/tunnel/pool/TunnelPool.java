@@ -6243,8 +6243,8 @@ public class TunnelPool {
      * <p>Take a tunnel out of the rejection tally because the assembled LeaseSet
      * publishes it after all.
      * <p>The tally counts tunnels the pool turned away, and two paths publish a
-     * tunnel the collection pass had already counted: the traffic-proven UNTESTED
-     * top-up, and the emergency degraded fallback. Without this the shortfall line
+     * tunnel the collection pass had already counted: the traffic-proven top-up,
+     * and the emergency degraded fallback. Without this the shortfall line
      * reports the same tunnel twice - once inside "Have N" and once under the
      * reason that withheld it - and the arithmetic that lets a reader check the
      * tally stops adding up.
@@ -6267,27 +6267,30 @@ public class TunnelPool {
     }
 
     /**
-     * <p>UNTESTED tunnels that have verified delivering real inbound data
-     * recently.  Inbound delivery through InboundEndpointProcessor is
-     * end-to-end proof the tunnel works, so these are safe to publish as
-     * leases even though they never ran an explicit TestJob.  They top up
-     * the configured LeaseSet target when GOOD tunnels alone don't fill it,
-     * keeping a hosted destination reachable instead of exposing a thin
-     * LeaseSet.  Inbound-only: dispatcing bytes outbound proves only that
-     * the gateway accepted them, not delivery.
+     * <p>Tunnels that have verified delivering real inbound data recently.
+     * Inbound delivery through InboundEndpointProcessor is end-to-end proof the
+     * tunnel works, so these are safe to publish as leases even though they never
+     * passed an explicit TestJob.  They top up the configured LeaseSet target when
+     * GOOD tunnels alone don't fill it, keeping a hosted destination reachable
+     * instead of exposing a thin LeaseSet.  Inbound-only: dispatcing bytes outbound
+     * proves only that the gateway accepted them, not delivery.
+     * <p>A mid-test tunnel counts here too, because the proof is the delivery and
+     * not the absence of a test: a round that started and then deferred for want of
+     * a partner leg leaves the tunnel TESTING while it carries data, and ranking it
+     * behind tunnels that have never carried a byte puts the weaker evidence first.
      *
      * @param tunnels candidate tunnels to inspect
      * @param expireAfter don't return tunnels that near their expiry so the
      *                    LeaseSet can propagate before the lease lapses
-     * @return the traffic-proven UNTESTED inbound tunnels, quality-sorted
+     * @return the traffic-proven inbound tunnels, quality-sorted
      * @since 0.9.71+
      */
-    private List<TunnelInfo> collectTrafficProvenUntested(List<TunnelInfo> tunnels, long expireAfter) {
+    private List<TunnelInfo> collectTrafficProvenTunnels(List<TunnelInfo> tunnels, long expireAfter) {
         List<TunnelInfo> proven = new ArrayList<>();
         long now = System.currentTimeMillis();
         for (TunnelInfo tunnel : tunnels) {
             if (!_settings.isInbound()) {continue;}
-            if (isTrafficProvenUntestedLeaseCandidate(tunnel, expireAfter, now)) {
+            if (isTrafficProvenTopUpCandidate(tunnel, expireAfter, now)) {
                 proven.add(tunnel);
             }
         }
@@ -6296,23 +6299,30 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Whether an inbound UNTESTED tunnel has verified delivering real data
-     * recently enough to be published as a lease.  Inbound delivery through
+     * <p>Whether an inbound tunnel has verified delivering real data recently
+     * enough to be published as a lease.  Inbound delivery through
      * InboundEndpointProcessor is end-to-end proof the tunnel works, so it
-     * is safe to publish even though it never ran an explicit TestJob.  The
+     * is safe to publish even though it never passed an explicit TestJob.  The
      * traffic must be fresh (within {@link TestJob#TRAFFIC_PROOF_MS}) and
      * backed by verified bytes, not merely recent activity.
+     * <p>UNTESTED or TESTING - a round in flight is not evidence against the
+     * tunnel, and the delivery already answers the question the round would ask.
+     * A recorded result (FAILING, TOO_SLOW, OVER_BUDGET) or a hard failure is a
+     * result against it and stays out of this tier.
      *
      * @param tunnel the tunnel to inspect (must be inbound)
      * @param expireAfter don't accept tunnels that near expiry so the
      *                    LeaseSet can propagate before the lease lapses
      * @param now wall-clock timestamp for the freshness check
      * @return true if the tunnel is eligible to publish as a traffic-proven lease
-     * @since 0.9.71+
+     * @since 0.9.71+ widened to a mid-test tunnel
      */
-    static boolean isTrafficProvenUntestedLeaseCandidate(TunnelInfo tunnel, long expireAfter, long now) {
+    static boolean isTrafficProvenTopUpCandidate(TunnelInfo tunnel, long expireAfter, long now) {
         if (tunnel.getTunnelFailed()) {return false;}
-        if (tunnel.getTestStatus() != TunnelTestStatus.UNTESTED) {return false;}
+        TunnelTestStatus status = tunnel.getTestStatus();
+        if (status != TunnelTestStatus.UNTESTED && status != TunnelTestStatus.TESTING) {
+            return false;
+        }
         if (tunnel.getExpiration() <= expireAfter) {return false;}
         if (leaseSessionLost(tunnel, now, LOST_SESSION_GRACE_MS)) {return false;}
         long lastTraffic = tunnel.getLastRealTraffic();
@@ -6325,7 +6335,7 @@ public class TunnelPool {
      * <p>Fill a short LeaseSet from tunnels the pool holds but did not offer, best
      * evidence first.
      * <p>Tier one is the tunnels that have provably carried real inbound traffic
-     * ({@link #collectTrafficProvenUntested}) - arrival through the endpoint is
+     * ({@link #collectTrafficProvenTunnels}) - arrival through the endpoint is
      * end-to-end proof the tunnel works. Tier two is tunnels that are fully built
      * and never tested at all ({@link #collectUntestedTunnels}), and tier three is
      * tunnels whose test round was started and then excused without an answer
@@ -6380,7 +6390,7 @@ public class TunnelPool {
             selected.add(leaseKeyOf(tunnel));
         }
         int room = wantedLeases - rv.size();
-        int provenAdded = addTopUp(rv, selected, collectTrafficProvenUntested(tunnels, expireAfter),
+        int provenAdded = addTopUp(rv, selected, collectTrafficProvenTunnels(tunnels, expireAfter),
                                    room);
         int untestedAdded = 0;
         room -= provenAdded;
@@ -6530,13 +6540,13 @@ public class TunnelPool {
      * {@code TestJob} flips the status before it looks for the partner leg, and
      * when that leg is missing it defers the round without resetting the status,
      * so the tunnel sits mid-test until a partner frees. Meanwhile the collection
-     * pass withholds TESTING whenever the pool holds one GOOD tunnel, and tiers
-     * one and two both refuse it - tier one also requires traffic that can only
-     * arrive through a published lease. A short pool therefore cannot test its
-     * tunnels and cannot advertise them: over 7 minutes of a live router's log,
-     * 10 rounds deferred on an unusable partner leg and 5 first tests were denied
-     * by the pool budget, while pools published sets short of their target while
-     * holding {@code Not GOOD} tunnels they never offered.
+     * pass withholds TESTING whenever the pool holds one GOOD tunnel, and a
+     * mid-test tunnel reaches the first tier only while it is carrying verified
+     * data, so a short pool cannot test its tunnels and cannot advertise them.
+     * Measured over 7 minutes of a live router's log, 10 rounds deferred on an
+     * unusable partner leg and 5 first tests were denied by the pool budget,
+     * while pools published sets short of their target holding {@code Not GOOD}
+     * tunnels they never offered.
      *
      * @param tunnels candidate tunnels to inspect
      * @param expireAfter skip tunnels near enough to expiry that the LeaseSet
@@ -10183,8 +10193,18 @@ public class TunnelPool {
      * such a tunnel has never passed an explicit test, so its only proof is
      * actual data arrival.
      * <p>
+     * TESTING is promoted on the same proof.  A round that started and then
+     * deferred for want of a usable partner leg leaves the tunnel TESTING with
+     * nothing recorded for it or against it, which is the same evidentiary
+     * position as UNTESTED, and it is a position a short pool cannot leave on its
+     * own - the test needs a partner from the direction that is short.  A mid-test
+     * tunnel delivering verified bytes has already answered the question that
+     * round was going to ask, so it is promoted and an expedited round is
+     * requested; the round still overwrites the status when it answers.
+     * Verified-bytes is required here for the same reason as for UNTESTED.
+     * <p>
      * Called from the periodic pool maintenance sweep (~15s).
-     * @since 0.9.71+
+     * @since 0.9.71+ widened to a mid-test tunnel
      */
     public void clearFailingOnTraffic() {
         long now = System.currentTimeMillis();
@@ -10194,11 +10214,10 @@ public class TunnelPool {
                 TunnelInfo info = _tunnels.get(i);
                 if (!(info instanceof PooledTunnelCreatorConfig)) {continue;}
                 TunnelTestStatus ts = info.getTestStatus();
-                if (ts != TunnelTestStatus.FAILING && ts != TunnelTestStatus.UNTESTED) {continue;}
+                if (!promotesOnTraffic(ts, info.getVerifiedBytesTransferred())) {continue;}
                 PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
                 long lastTraffic = cfg.getLastRealTraffic();
                 if (lastTraffic <= 0 || now - lastTraffic >= TestJob.TRAFFIC_PROOF_MS) {continue;}
-                if (ts == TunnelTestStatus.UNTESTED && cfg.getVerifiedBytesTransferred() <= 0) {continue;}
                 long age = now - lastTraffic;
                 cfg.clearTestFailures();
                 // Traffic is an inference from data that arrived; the test is the
@@ -10214,6 +10233,30 @@ public class TunnelPool {
                 }
             }
         } finally {_tunnelsLock.unlock();}
+    }
+
+    /**
+     * <p>Pure decision: does a fresh proof of delivery clear this tunnel's test
+     * standing and promote it to GOOD?
+     * <p>FAILING is transient by definition (1-2 failures) and one proof outweighs
+     * it. UNTESTED and TESTING have no result recorded either way, so they are
+     * promoted on the same terms and both need verified bytes, not a recent stamp -
+     * a stamp alone says a packet was sent, verified bytes say data arrived and was
+     * decrypted. FAILED (3+ consecutive failures) is dead and is never revived here:
+     * one packet through is no answer to three failed rounds, and only a passing
+     * test or a rebuild returns it.
+     *
+     * @param status the tunnel's current test standing
+     * @param verifiedBytes bytes the endpoint confirmed arriving, 0 when none
+     * @return true if the traffic proof promotes the tunnel
+     * @since 0.9.72+
+     */
+    static boolean promotesOnTraffic(TunnelTestStatus status, long verifiedBytes) {
+        if (status == TunnelTestStatus.FAILING) {return true;}
+        if (status != TunnelTestStatus.UNTESTED && status != TunnelTestStatus.TESTING) {
+            return false;
+        }
+        return verifiedBytes > 0;
     }
 
     /**

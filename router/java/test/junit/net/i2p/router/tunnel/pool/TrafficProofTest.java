@@ -29,8 +29,19 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
  */
 public class TrafficProofTest {
 
+    /**
+     * <p>JUnit fixture object; each test builds its own pool and configs, so the
+     * instance itself carries no state.
+     */
+    public TrafficProofTest() {
+    }
+
+    /** <p>Shared router context for the pools and tunnels this test builds. */
     private static RouterContext _ctx;
 
+    /**
+     * <p>Builds the router context every test in this class reads.
+     */
     @BeforeClass
     public static void setUp() {
         _ctx = RouterTestHelper.newContext();
@@ -359,6 +370,68 @@ public class TrafficProofTest {
     }
 
     /**
+     * <p>An inbound mid-test tunnel with verified inbound bytes + fresh traffic is
+     * promoted like its UNTESTED sibling. The round that left it TESTING may never
+     * answer — it deferred for want of a partner leg, and a short pool cannot supply
+     * one — while the delivery has already proven the tunnel works.
+     *
+     * @throws Exception on reflection failure reading the pool's private tunnel list
+     */
+    @Test
+    public void testInboundMidTestPromotedOnVerifiedTraffic() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool(true);
+        PooledTunnelCreatorConfig cfg = config(0, true, true, pool);
+        cfg.incrementVerifiedBytesTransferred(1024);
+        cfg.setTestStarted();
+        assertEquals(TunnelTestStatus.TESTING, cfg.getTestStatus());
+        injectTunnel(pool, cfg);
+
+        pool.clearFailingOnTraffic();
+
+        assertEquals("a tunnel delivering verified data stayed mid-test",
+                     TunnelTestStatus.GOOD, cfg.getTestStatus());
+    }
+
+    /**
+     * <p>A mid-test tunnel with fresh traffic but no verified bytes is not promoted —
+     * a stamp says a packet was sent, and the round in flight is the thing that would
+     * say it arrived.
+     *
+     * @throws Exception on reflection failure reading the pool's private tunnel list
+     */
+    @Test
+    public void testInboundMidTestNotPromotedWithoutVerifiedBytes() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool(true);
+        PooledTunnelCreatorConfig cfg = config(0, true, true, pool);
+        cfg.setTestStarted();
+        injectTunnel(pool, cfg);
+
+        pool.clearFailingOnTraffic();
+
+        assertEquals(TunnelTestStatus.TESTING, cfg.getTestStatus());
+    }
+
+    /**
+     * <p>The standing the promotion reads, stated once: a transient FAILING is
+     * outweighed by one proof, UNTESTED and TESTING need verified bytes, and a hard
+     * failure or a GOOD tunnel is not this sweep's business.
+     */
+    @Test
+    public void testPromotionStanding() {
+        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILING, 0));
+        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 1024));
+        assertTrue(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 1024));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.UNTESTED, 0));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TESTING, 0));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.FAILED, 1024));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.GOOD, 1024));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.TOO_SLOW, 1024));
+        assertFalse(TunnelPool.promotesOnTraffic(TunnelTestStatus.OVER_BUDGET, 1024));
+    }
+
+    /**
      * <p>An inbound UNTESTED tunnel with fresh traffic but no verified bytes is NOT
      * promoted — without proof of arrival it must wait for a real test.
      *
@@ -392,7 +465,46 @@ public class TrafficProofTest {
         long now = System.currentTimeMillis();
         cfg.setExpiration(now + 600_000L);
         long expireAfter = now - TestJob.TRAFFIC_PROOF_MS - 1; // far future expiry
-        assertTrue(TunnelPool.isTrafficProvenUntestedLeaseCandidate(cfg, expireAfter, now));
+        assertTrue(TunnelPool.isTrafficProvenTopUpCandidate(cfg, expireAfter, now));
+    }
+
+    /**
+     * <p>A mid-test tunnel that is delivering data is a top-up candidate too: the
+     * proof is the delivery, and a round that started and then deferred for want of
+     * a partner leg leaves the tunnel TESTING while it carries verified bytes.
+     *
+     * @throws Exception not expected; the body only builds the config and asserts
+     */
+    @Test
+    public void testTrafficProvenMidTestIsLeaseCandidate() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool(true);
+        PooledTunnelCreatorConfig cfg = config(0, true, true, pool);
+        cfg.incrementVerifiedBytesTransferred(1024);
+        cfg.setTestStarted();
+        long now = System.currentTimeMillis();
+        cfg.setExpiration(now + 600_000L);
+        long expireAfter = now - TestJob.TRAFFIC_PROOF_MS - 1;
+        assertTrue(TunnelPool.isTrafficProvenTopUpCandidate(cfg, expireAfter, now));
+    }
+
+    /**
+     * <p>A recorded result against the tunnel outranks the delivery evidence and
+     * keeps it out of the first tier, whatever it carried.
+     *
+     * @throws Exception not expected; the body only builds the config and asserts
+     */
+    @Test
+    public void testTrafficProvenFailingIsNotLeaseCandidate() throws Exception {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        TunnelPool pool = createPool(true);
+        PooledTunnelCreatorConfig cfg = config(0, true, true, pool);
+        cfg.incrementVerifiedBytesTransferred(1024);
+        cfg.setTestFailing();
+        long now = System.currentTimeMillis();
+        cfg.setExpiration(now + 600_000L);
+        long expireAfter = now - TestJob.TRAFFIC_PROOF_MS - 1;
+        assertFalse(TunnelPool.isTrafficProvenTopUpCandidate(cfg, expireAfter, now));
     }
 
     /**
@@ -408,7 +520,7 @@ public class TrafficProofTest {
         long now = System.currentTimeMillis();
         cfg.setExpiration(now + 600_000L);
         long expireAfter = now - TestJob.TRAFFIC_PROOF_MS - 1;
-        assertFalse(TunnelPool.isTrafficProvenUntestedLeaseCandidate(cfg, expireAfter, now));
+        assertFalse(TunnelPool.isTrafficProvenTopUpCandidate(cfg, expireAfter, now));
     }
 
     /**
@@ -426,7 +538,7 @@ public class TrafficProofTest {
         long now = System.currentTimeMillis();
         cfg.setExpiration(now + 600_000L);
         long expireAfter = now - TestJob.TRAFFIC_PROOF_MS - 1;
-        assertFalse(TunnelPool.isTrafficProvenUntestedLeaseCandidate(cfg, expireAfter, now));
+        assertFalse(TunnelPool.isTrafficProvenTopUpCandidate(cfg, expireAfter, now));
     }
 
     /**
@@ -443,6 +555,6 @@ public class TrafficProofTest {
         long now = System.currentTimeMillis();
         cfg.setExpiration(now); // tunnel expires now, before the propagation deadline
         long expireAfter = now;
-        assertFalse(TunnelPool.isTrafficProvenUntestedLeaseCandidate(cfg, expireAfter, now));
+        assertFalse(TunnelPool.isTrafficProvenTopUpCandidate(cfg, expireAfter, now));
     }
 }

@@ -409,10 +409,10 @@ public class TunnelPoolDeadLeaseTest {
     public void theTrafficProvenTierSkipsATunnelWithNoSession() {
         long now = _ctx.clock().now();
         PooledTunnelCreatorConfig proven = trafficProven(tunnel(pool(3), 1000, 1));
-        assertTrue(TunnelPool.isTrafficProvenUntestedLeaseCandidate(proven, now + EXPIRE_AFTER,
+        assertTrue(TunnelPool.isTrafficProvenTopUpCandidate(proven, now + EXPIRE_AFTER,
                                                                     now));
         sessionGoneSince(proven, now - 60 * 1000L);
-        assertFalse(TunnelPool.isTrafficProvenUntestedLeaseCandidate(proven, now + EXPIRE_AFTER,
+        assertFalse(TunnelPool.isTrafficProvenTopUpCandidate(proven, now + EXPIRE_AFTER,
                                                                      now));
     }
 

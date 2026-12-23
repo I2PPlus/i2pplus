@@ -27,15 +27,16 @@ import net.i2p.router.TunnelTestStatus;
  * mid-test.
  *
  * <p>A pool whose LeaseSet came out short fills it from tunnels it holds but did not
- * offer - traffic-proven UNTESTED ones first, then never-tested ones, and since this
- * change, tunnels whose test round was started and then excused without an answer.
+ * offer - tunnels that provably carried inbound traffic first, whatever their test
+ * status, then never-tested ones, and since this change, tunnels whose test round
+ * was started and then excused without an answer.
  * The last tier closes a state a short pool cannot leave on its own: {@code TestJob}
  * flips a tunnel to TESTING before it looks for the partner leg, and when that leg is
  * missing it defers the round without resetting the status. The collection pass
- * withholds TESTING whenever the pool holds one GOOD tunnel, and both earlier tiers
- * refuse that status - the first of them requires inbound traffic that can only
- * arrive through a published lease. So the tunnel is never tested, never advertised,
- * and the set stays short behind tunnels that exist. Over 7 minutes of a live
+ * withholds TESTING whenever the pool holds one GOOD tunnel, and unless the tunnel is
+ * carrying verified data at that moment, both earlier tiers refuse the status too.
+ * So the tunnel is never tested, never advertised, and the set stays short behind
+ * tunnels that exist. Over 7 minutes of a live
  * router's log, 10 test rounds deferred on an unusable partner leg and 5 first tests
  * were denied by the pool budget, while pools reported short sets carrying
  * {@code Not GOOD} tunnels they never offered.
@@ -145,6 +146,20 @@ public class TunnelPoolTestingLeaseTest {
     }
 
     /**
+     * <p>A tunnel with verified inbound delivery inside the proof window - the
+     * evidence that puts a mid-test tunnel in the first tier, ahead of one that
+     * has never carried a byte.
+     *
+     * @param cfg the fixture tunnel to mark, modified in place
+     * @return the same config, carrying fresh verified traffic
+     */
+    private static PooledTunnelCreatorConfig trafficProven(PooledTunnelCreatorConfig cfg) {
+        cfg.recordRealTraffic();
+        cfg.incrementVerifiedBytesTransferred(1024);
+        return cfg;
+    }
+
+    /**
      * <p>The rejection tally a collection pass would hold for the tunnels it withheld.
      *
      * @param notGood how many tunnels were turned away for a non-GOOD test status
@@ -213,6 +228,29 @@ public class TunnelPoolTestingLeaseTest {
         assertTrue("the mid-test tunnel took the last lease ahead of an untested one",
                    idsOf(rv).contains(Long.valueOf(1001)));
         assertFalse(idsOf(rv).contains(Long.valueOf(1002)));
+    }
+
+    /**
+     * <p>A mid-test tunnel that is delivering verified data goes in ahead of a
+     * never-tested one, because delivery is evidence and an untested tunnel is the
+     * absence of it. Without this the proven tunnel is ranked by its status alone
+     * and lands in the last tier, behind tunnels that have never carried a byte.
+     */
+    @Test
+    public void aProvenMidTestTunnelOutranksAnUntestedOne() {
+        PooledTunnelCreatorConfig good = good(tunnel(1000, 1, 60 * MINUTE));
+        PooledTunnelCreatorConfig untested = tunnel(1001, 2, 60 * MINUTE);
+        PooledTunnelCreatorConfig proven = trafficProven(midTest(tunnel(1002, 3, 60 * MINUTE)));
+        List<TunnelInfo> held = new ArrayList<>();
+        held.add(untested);
+        held.add(proven);
+        List<TunnelInfo> rv = pool(2).topUpLeaseTunnels(Arrays.asList(good), held,
+                                                        _ctx.clock().now() + EXPIRE_AFTER, 2,
+                                                        true, tally(2));
+        assertEquals(2, rv.size());
+        assertTrue("the never-tested tunnel took the last lease ahead of a tunnel " +
+                   "carrying verified data", idsOf(rv).contains(Long.valueOf(1002)));
+        assertFalse(idsOf(rv).contains(Long.valueOf(1001)));
     }
 
     /**
