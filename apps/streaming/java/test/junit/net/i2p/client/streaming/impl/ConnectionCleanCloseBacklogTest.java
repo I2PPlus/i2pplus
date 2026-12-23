@@ -17,7 +17,7 @@ import org.junit.Test;
  * "the caller stopped reading" could not be measured.
  *
  * <p>These pin which closes count as truncated
- * ({@link Connection#cleanCloseEndsWithBacklog(boolean, int)}) and what the row says
+ * ({@link Connection#closeEndsWithBacklog(boolean, int)}) and what the row says
  * about them - how much was outstanding, how much was sent, whether the peer had gone
  * silent, and whether a path rotation was in flight
  * ({@link Connection#cleanCloseBacklogLine(String, int, long, long, boolean)}).
@@ -54,12 +54,12 @@ public class ConnectionCleanCloseBacklogTest {
      */
     @Test
     public void testOnlyEstablishedWithBacklogCounts() {
-        assertTrue(Connection.cleanCloseEndsWithBacklog(true, OUTSTANDING));
-        assertFalse("never established", Connection.cleanCloseEndsWithBacklog(false, OUTSTANDING));
-        assertFalse("everything acknowledged", Connection.cleanCloseEndsWithBacklog(true, 0));
-        assertFalse("no window to read", Connection.cleanCloseEndsWithBacklog(true, -1));
+        assertTrue(Connection.closeEndsWithBacklog(true, OUTSTANDING));
+        assertFalse("never established", Connection.closeEndsWithBacklog(false, OUTSTANDING));
+        assertFalse("everything acknowledged", Connection.closeEndsWithBacklog(true, 0));
+        assertFalse("no window to read", Connection.closeEndsWithBacklog(true, -1));
         assertFalse("nothing established and nothing outstanding",
-                    Connection.cleanCloseEndsWithBacklog(false, 0));
+                    Connection.closeEndsWithBacklog(false, 0));
     }
 
     /**
@@ -69,7 +69,7 @@ public class ConnectionCleanCloseBacklogTest {
      */
     @Test
     public void testOnePacketOutstandingCounts() {
-        assertTrue(Connection.cleanCloseEndsWithBacklog(true, 1));
+        assertTrue(Connection.closeEndsWithBacklog(true, 1));
     }
 
     // ---------- the row ----------

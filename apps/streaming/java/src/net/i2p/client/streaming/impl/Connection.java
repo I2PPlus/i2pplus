@@ -451,6 +451,20 @@ class Connection {
      */
     static final String STAT_CLEAN_CLOSE_BACKLOG = "stream.con.closedWithBacklog";
 
+    /**
+     * <p>Stat name for an established stream cut short by a hard disconnect while
+     * data we had sent was still unacknowledged.
+     * <p>The other half of the same measurement. A transfer that stops mid-body ends
+     * on a RESET, not a clean close, so {@link #STAT_CLEAN_CLOSE_BACKLOG} stays at 0
+     * for it: measured on a live router on 2026-12-23 a 151 MB fetch delivered 21.8 MB
+     * and then died on a read timeout, and the backlog row never fired. Counting both
+     * exits is what makes the two close paths comparable; one of them alone reads as
+     * "transfers do not end with a backlog".
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_HARD_CLOSE_BACKLOG = "stream.con.hardClosedWithBacklog";
+
     /** <p>Held streams that marked their destination for outbound tunnel rotation. */
     static final String STAT_STALL_HOLD_MARK = "stream.con.stallHoldMark";
 
@@ -6433,7 +6447,7 @@ class Connection {
             // backlog this row is about is no longer distinguishable from the close
             // handshake.
             int outstanding = getUnackedPacketsSent();
-            if (cleanCloseEndsWithBacklog(_highestAckedThrough.get() >= 0, outstanding)) {
+            if (closeEndsWithBacklog(_highestAckedThrough.get() >= 0, outstanding)) {
                 _context.statManager().addRateData(STAT_CLEAN_CLOSE_BACKLOG, 1);
                 // INFO, not debug: this router runs streaming at INFO, and this is the
                 // only row that says a transfer ended with the router still carrying
@@ -6459,10 +6473,29 @@ class Connection {
             // manager clause is written only for the caller that kept it and owes
             // disconnectComplete(). The cause is the whole finding, and with the
             // tally this now reads as one line.
-            _log.warnThrottled(sendReset ? "connHardDisconnectReset" : "connHardDisconnect",
-                               hardDisconnectLine(getRemotePeerString(),
-                                                  hardDisconnectCause(_disconnectCause, _connectionError),
-                                                  removeFromConMgr));
+            // Read the outstanding window before streamErrorOccurred() tears the
+            // output side down, or the backlog this row is about is gone.
+            int outstanding = getUnackedPacketsSent();
+            String hardCause = hardDisconnectCause(_disconnectCause, _connectionError);
+            boolean withBacklog = closeEndsWithBacklog(_highestAckedThrough.get() >= 0,
+                                                       outstanding);
+            if (withBacklog) {
+                _context.statManager().addRateData(STAT_HARD_CLOSE_BACKLOG, 1);
+            }
+            // A backlog gets its own throttle key so the ordinary hard disconnects,
+            // which run thousands an hour, cannot collapse the rows that carry a
+            // truncated transfer.
+            _log.warnThrottled(withBacklog ? "connHardDisconnectBacklog"
+                                           : sendReset ? "connHardDisconnectReset"
+                                                       : "connHardDisconnect",
+                               withBacklog
+                                   ? hardDisconnectBacklogLine(getRemotePeerString(), hardCause,
+                                                               removeFromConMgr, outstanding,
+                                                               _lifetimeBytesSent.get(),
+                                                               Math.max(0, _context.clock().now() - _lastReceivedOn),
+                                                               stallOpenAtClose)
+                                   : hardDisconnectLine(getRemotePeerString(), hardCause,
+                                                        removeFromConMgr));
             if (sendReset) {sendReset();}
             _outputStream.streamErrorOccurred(new IOException("Hard disconnect"));
         }
@@ -7546,6 +7579,42 @@ class Connection {
     }
 
     /**
+     * <p>The entry for a hard disconnect that cut a transfer short with data still
+     * unacknowledged.
+     * <p>The cause alone is not enough to act on. {@code Retransmission limit reached}
+     * says the give-up fired but not how much of the entity was served or whether the
+     * router was mid-recovery when it fired, and those are the two facts that decide
+     * whether the next step is a longer budget or a different path. A mid-body stall
+     * ends here rather than on the clean-close path, which is why the clean-close row
+     * never described the fetches that actually failed.
+     *
+     * @param peerTag the remote peer as {@link #getRemotePeerString()} renders it
+     * @param cause the reason from {@link #hardDisconnectCause(String, String)}
+     * @param removeFromConMgr true if the connection manager drops this connection, in
+     *                         which case no clause is written
+     * @param outstanding packets sent and not acknowledged, 1 or more
+     * @param bytesSent bytes the stream sent over its lifetime, including resends
+     * @param peerSilentMs ms since the last packet came from the peer
+     * @param stallOpen true when a retransmit-stall episode was open at the close
+     * @return the entry, with the cause on the first line and the values on one
+     *         continuation line
+     * @since 0.9.72+
+     */
+    static String hardDisconnectBacklogLine(String peerTag, String cause,
+                                            boolean removeFromConMgr, int outstanding,
+                                            long bytesSent, long peerSilentMs,
+                                            boolean stallOpen) {
+        return "Hard disconnect from " + peerTag + " -> " + cause +
+               "\n* Outstanding: " + outstanding + " packets * Sent: " +
+               DataHelper.formatSize(bytesSent) + " * Peer silent: " +
+               DataHelper.formatDuration(peerSilentMs) +
+               " * Retransmit stall: " + (stallOpen ? "open" : "none") +
+               // The four values already fill the line; the manager clause is only
+               // owed by the one caller that kept the connection, so it gets its own.
+               (removeFromConMgr ? "" : "\n* " + disconnectManagerClause(false));
+    }
+
+    /**
      * <p>The connection-manager half of a disconnect entry. The clean-disconnect
      * path reports both halves; the hard-disconnect path writes it only for the
      * caller that kept the connection, since every other caller drops it.
@@ -7564,13 +7633,14 @@ class Connection {
     }
 
     /**
-     * <p>Whether a clean close ended a transfer early.
-     * <p>A clean close is the normal end of a two-CLOSE handshake, and on a router
-     * doing short proxied fetches it happens thousands of times an hour. It is only a
-     * finding when the stream was established - something was acknowledged, so there
-     * was a transfer to end - and packets we had sent were still unacknowledged when
-     * it closed. A connect that was never established and is then closed cleanly is a
-     * caller changing its mind, not a truncated transfer.
+     * <p>Whether a close ended a transfer with data still unacknowledged.
+     * <p>A close happens thousands of times an hour on a router doing short proxied
+     * fetches, and it is only a finding when the stream was established - something was
+     * acknowledged, so there was a transfer to end - and packets we had sent were still
+     * unacknowledged when it closed. A connect that was never established and is then
+     * closed cleanly is a caller changing its mind, not a truncated transfer.
+     * <p>Both close exits use this one guard, so the clean-close count and the
+     * hard-disconnect count describe the same condition and can be added.
      *
      * @param established true when at least one outbound packet has been acknowledged
      * @param outstanding packets sent and not yet acknowledged at the moment of the
@@ -7578,7 +7648,7 @@ class Connection {
      * @return true when the close ended a transfer with data still on the wire
      * @since 0.9.72+
      */
-    static boolean cleanCloseEndsWithBacklog(boolean established, int outstanding) {
+    static boolean closeEndsWithBacklog(boolean established, int outstanding) {
         return established && outstanding > 0;
     }
 
