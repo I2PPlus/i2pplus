@@ -4,6 +4,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import net.i2p.data.Hash;
+import net.i2p.data.Lease;
+import net.i2p.data.LeaseSet;
+import net.i2p.data.TunnelId;
+
 import org.junit.Test;
 
 /**
@@ -23,6 +33,12 @@ import org.junit.Test;
  * LeaseSet has to reach the floodfills and be re-fetched by the peers that will
  * carry a connection before the old one stops working, so a republish triggered
  * when the advertised set is already empty buys nothing.
+ * <p>
+ * The counts are taken the way the send path takes them - a lease is matched by
+ * its gateway <em>and</em> its tunnel id. Matched by gateway alone, the pool
+ * above reported no churn at all: it had rebuilt its tunnels behind the same
+ * gateways, so all five advertised leases named gateways it still held and none
+ * of them named a tunnel it still held.
  *
  * @since 0.9.72+
  */
@@ -167,5 +183,118 @@ public class TunnelPoolStaleAdvertisedTest {
     @Test
     public void theChurnFloorIsAThird() {
         assertEquals(0.30D, TunnelPool.ADVERTISED_CHURN_FLOOR, 0.0001D);
+    }
+
+    // ---- advertisedCarryCounts ----
+
+    /** <p>Any two gateways; the tests name which leases we still hold. */
+    private static final Hash GW_A = hashOf("stale-advertised-gateway-a");
+
+    /** <p>The second gateway. */
+    private static final Hash GW_B = hashOf("stale-advertised-gateway-b");
+
+    /** <p>The third gateway, one the pool may have dropped. */
+    private static final Hash GW_C = hashOf("stale-advertised-gateway-c");
+
+    /** <p>A Hash from a short label, zero-padded to the 32 bytes a Hash requires. */
+    private static Hash hashOf(String label) {
+        byte[] data = new byte[32];
+        byte[] seed = label.getBytes();
+        System.arraycopy(seed, 0, data, 0, Math.min(seed.length, data.length));
+        return new Hash(data);
+    }
+
+    /** <p>An advertised LeaseSet with one lease per gateway/id pair, all in date. */
+    private static LeaseSet advertised(Hash[] gateways, long[] tunnelIds) {
+        LeaseSet ls = new LeaseSet();
+        for (int i = 0; i < gateways.length; i++) {
+            Lease lease = new Lease();
+            lease.setGateway(gateways[i]);
+            lease.setTunnelId(new TunnelId(tunnelIds[i]));
+            lease.setEndDate(NOW + 5L * 60 * 1000L);
+            ls.addLease(lease);
+        }
+        return ls;
+    }
+
+    /** <p>The tunnel ids this pool holds under one gateway. */
+    private static Map<Hash, Set<TunnelId>> held(Hash gateway, long... tunnelIds) {
+        Map<Hash, Set<TunnelId>> rv = new HashMap<>(4);
+        rv.put(gateway, ids(tunnelIds));
+        return rv;
+    }
+
+    /** <p>A set of tunnel ids, for adding a second gateway to a held map. */
+    private static Set<TunnelId> ids(long... tunnelIds) {
+        Set<TunnelId> rv = new HashSet<>(tunnelIds.length + 1);
+        for (long id : tunnelIds) {
+            rv.add(new TunnelId(id));
+        }
+        return rv;
+    }
+
+    /**
+     * <p>A pool that rebuilds its tunnels keeps its gateways in the rotation, so an
+     * advertisement whose every tunnel id has been replaced still names gateways we
+     * hold. Matched by gateway alone it looks untouched; matched the way the send
+     * path matches it, it carries nothing.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void replacedTunnelIdsAtOurOwnGatewaysCarryNothing() {
+        LeaseSet ls = advertised(new Hash[] {GW_A, GW_A, GW_B, GW_B}, new long[] {1, 2, 3, 4});
+        Map<Hash, Set<TunnelId>> live = held(GW_A, 5, 6);
+        live.put(GW_B, ids(7));
+        int[] counts = TunnelPool.advertisedCarryCounts(ls, live);
+        assertEquals(4, counts[0]);
+        assertEquals("none of the advertised tunnel ids is one we hold", 0, counts[1]);
+        assertEquals("every advertised gateway is still one of ours", 4, counts[2]);
+    }
+
+    /**
+     * <p>The same tunnel ids under the same gateways carry, whatever else the pool
+     * has built since.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void theSameTunnelIdsStillCarry() {
+        LeaseSet ls = advertised(new Hash[] {GW_A, GW_A, GW_B}, new long[] {1, 2, 3});
+        Map<Hash, Set<TunnelId>> live = held(GW_A, 1, 2, 9);
+        live.put(GW_B, ids(3));
+        int[] counts = TunnelPool.advertisedCarryCounts(ls, live);
+        assertEquals(3, counts[0]);
+        assertEquals(3, counts[1]);
+        assertEquals(3, counts[2]);
+    }
+
+    /**
+     * <p>A lease at a gateway this pool no longer holds is gone, and is not counted
+     * as one of ours even though the advertised set still names it.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void aGatewayWeNoLongerHoldIsNotCountedAsOurs() {
+        LeaseSet ls = advertised(new Hash[] {GW_A, GW_B, GW_C}, new long[] {1, 2, 3});
+        int[] counts = TunnelPool.advertisedCarryCounts(ls, held(GW_A, 1));
+        assertEquals(3, counts[0]);
+        assertEquals(1, counts[1]);
+        assertEquals(1, counts[2]);
+    }
+
+    /**
+     * <p>No advertised set counts nothing, so the decision is not forced on a pool
+     * that has never published.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void noAdvertisedSetCountsNothing() {
+        int[] counts = TunnelPool.advertisedCarryCounts(null, held(GW_A, 1));
+        assertEquals(0, counts[0]);
+        assertEquals(0, counts[1]);
+        assertEquals(0, counts[2]);
     }
 }

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -8334,11 +8335,14 @@ public class TunnelPool {
      * <p>Pure decision: has this pool's churn taken the advertised LeaseSet past
      * {@link #ADVERTISED_CHURN_FLOOR}, and is the last publish old enough that
      * another one is not a storm?
-     * <p>Counted in gateways, the identity a lease is written in and the same one
-     * the non-published prune matches pool tunnels against. A pool with no live
-     * tunnel is not handled here - the below-quantity path owns that case, and
-     * publishing an empty LeaseSet would make the destination unreachable rather
-     * than early.
+     * <p>Counted per advertised lease, matched by the gateway <em>and</em> the tunnel
+     * id it names - the identity {@link #holdsLeaseTunnel(Hash, TunnelId, long)} and
+     * the send path use. Gateway identity alone is not enough: a pool that rebuilds
+     * its tunnels keeps its gateways in the rotation, so a set whose every tunnel id
+     * has been replaced still looks untouched when only the gateways are compared.
+     * <p>A pool with no live tunnel is not handled here - the below-quantity path
+     * owns that case, and publishing an empty LeaseSet would make the destination
+     * unreachable rather than early.
      *
      * @param advertisedCount leases in the LeaseSet the network holds for us
      * @param liveCount advertised leases that still name a live tunnel of this pool
@@ -8381,24 +8385,50 @@ public class TunnelPool {
         // null means the set has already expired, and the expiring-set path
         // above forces for that; an absent set is not a churn signal.
         if (published == null) {return false;}
-        Set<Hash> advertised = collectPublishedGateways(published);
-        if (advertised == null || advertised.isEmpty()) {return false;}
-        Set<Hash> live = liveTunnelGateways(now);
-        if (live.isEmpty()) {return false;}
-        int still = 0;
-        for (Hash gw : advertised) {
-            if (live.contains(gw)) {still++;}
-        }
-        if (!advertisedSetIsStale(advertised.size(), still, _lastLeaseSetPublishTime, now,
+        int[] counts = advertisedCarryCounts(published, liveTunnelIds(now));
+        int advertised = counts[0];
+        if (advertised <= 0) {return false;}
+        int still = counts[1];
+        if (!advertisedSetIsStale(advertised, still, _lastLeaseSetPublishTime, now,
                                   STALE_ADVERTISED_REPUBLISH_MS)) {
             return false;
         }
         if (_log.shouldInfo()) {
             _log.info(toString() + " -> Advertised LeaseSet names tunnels we dropped, republishing"
-                      + "\n* Advertised: " + advertised.size() + " leases * Still live: " + still +
-                      stalePublishAge(now));
+                      + "\n* Advertised: " + advertised + " leases * Still carrying: " + still +
+                      " * Same gateway: " + counts[2] + stalePublishAge(now));
         }
         return true;
+    }
+
+    /**
+     * <p>Counts how much of the LeaseSet the network holds for us still names a
+     * tunnel this pool holds. A lease is matched by its gateway <em>and</em> its
+     * tunnel id, the pair {@link #holdsLeaseTunnel(Hash, TunnelId, long)} answers
+     * with and the pair the send path asks about before it rides a lease, so the
+     * pool cannot believe an advertisement is live that every sender it hands out
+     * is about to find dead.
+     *
+     * @param published the LeaseSet the network holds for us, null when we have none
+     * @param live this pool's live tunnel ids by gateway, from {@link
+     *             #liveTunnelIds(long)}
+     * @return three counts in an array: the advertised leases, those still carrying,
+     *         and those at a gateway this pool still holds - a superset of the
+     *         second, whose gap is the churn that gateway identity alone hides
+     * @since 0.9.72+
+     */
+    static int[] advertisedCarryCounts(LeaseSet published, Map<Hash, Set<TunnelId>> live) {
+        int advertised = published == null ? 0 : published.getLeaseCount();
+        int still = 0;
+        int atLiveGateway = 0;
+        for (int i = 0; i < advertised; i++) {
+            Lease lease = published.getLease(i);
+            Set<TunnelId> ids = live.get(lease.getGateway());
+            if (ids == null) {continue;}
+            atLiveGateway++;
+            if (ids.contains(lease.getTunnelId())) {still++;}
+        }
+        return new int[] {advertised, still, atLiveGateway};
     }
 
     /**
@@ -8416,22 +8446,30 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Gateways of this pool's tunnels that are still usable: unexpired and not
-     * failed. This is the set an advertised lease has to match to still carry a
-     * connection to us.
+     * <p>This pool's tunnels that are still usable, keyed by gateway and holding the
+     * tunnel ids they were built with. This is the set an advertised lease has to
+     * match, gateway <em>and</em> id, to still carry a connection to us - the same
+     * pair {@link #holdsLeaseTunnel(Hash, TunnelId, long)} answers with.
      *
      * @param now current time in ms
-     * @return the gateway hashes, empty when the pool holds no live tunnel
+     * @return the live tunnel ids by gateway, empty when the pool holds no live tunnel
      * @since 0.9.72+
      */
-    private Set<Hash> liveTunnelGateways(long now) {
-        Set<Hash> rv = new HashSet<>(4);
+    private Map<Hash, Set<TunnelId>> liveTunnelIds(long now) {
+        Map<Hash, Set<TunnelId>> rv = new HashMap<>(4);
         _tunnelsLock.lock();
         try {
             for (TunnelInfo t : _tunnels) {
                 if (t.getExpiration() <= now || t.getTunnelFailed()) {continue;}
                 Hash gw = t.getPeer(0);
-                if (gw != null) {rv.add(gw);}
+                TunnelId id = t.getReceiveTunnelId(0);
+                if (gw == null || id == null) {continue;}
+                Set<TunnelId> ids = rv.get(gw);
+                if (ids == null) {
+                    ids = new HashSet<>(2);
+                    rv.put(gw, ids);
+                }
+                ids.add(id);
             }
         } finally {_tunnelsLock.unlock();}
         return rv;
