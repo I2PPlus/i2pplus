@@ -92,6 +92,15 @@ public class TestJob extends JobImpl {
      * @since 0.9.71+
      */
     private TunnelInfo _excludedPartner;
+
+    /**
+     * <p>The tunnel's test standing as it was before this round claimed it, kept so
+     * a round that gives up before sending anything can hand the standing back
+     * rather than leave the tunnel mid-test. Null once the round has dispatched or
+     * restored it, so the restore happens at most once per round.
+     * @since 0.9.72+
+     */
+    private TunnelTestStatus _standingBeforeRound;
     /** <p>Session tag for the ElGamal test message. */
     private SessionTag _encryptTag;
     /** <p>Session tag for the ratchet test message. */
@@ -3980,7 +3989,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         // the next cycle starts with a clean budget.
         _cfg.clearTrafficDeferrals();
 
-        // Set test status to TESTING
+        // Set test status to TESTING, keeping what it was so a round that never
+        // dispatches a test message can put it back - see undoRoundStart().
+        _standingBeforeRound = _cfg.getTestStatus();
         _cfg.setTestStarted();
         _partnerFallback = false;
         // The deferral budgets are deliberately NOT reset here.  They bound
@@ -4054,6 +4065,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 if (_log.shouldDebug()) {
                     _log.debug("Skipping test on " + _cfg + " -> Data recently received");
                 }
+                undoRoundStart();
                 if (!scheduleRetest(false)) {
                     cleanupTunnelTracking();
                     decrementIfCounted();
@@ -4112,6 +4124,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 _log.warn("Insufficient tunnels to test " + _cfg + " with: " + _replyTunnel + " / " + _outTunnel);
             }
             ctx.statManager().addRateData("tunnel.testDeferred", _cfg.getLength());
+            undoRoundStart();
             if (!scheduleRetest(false)) {
                 cleanupTunnelTracking();
                 decrementIfCounted();
@@ -4156,6 +4169,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // belong to this round and nothing will ever use them.
             ctx.messageRegistry().unregisterPending(msg);
             clearTestTags();
+            undoRoundStart();
             // Try to reschedule - if it fails, clean up tunnel tracking and total counter
             if (!scheduleRetest(_cfg.needsExpeditedTest())) {
                 cleanupTunnelTracking();
@@ -5967,6 +5981,31 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     private boolean scheduleRetest(boolean asap) {return scheduleRetest(asap, false);}
 
     /**
+     * <p>Hand the tunnel's test standing back when this round never sent anything.
+     * <p>{@link TunnelCreatorConfig#setTestStarted()} flips the standing to
+     * TESTING before the partner legs are chosen, and nothing resets it on the
+     * paths that then give the round up, so the tunnel is left mid-test having
+     * proven nothing. The pool reads TESTING as a round in progress - it protects
+     * the tunnel from replacement and the traffic sweep leaves it alone - so the
+     * phantom round holds the standing for the tunnel's whole life. Measured on a
+     * live router over 21 minutes: 9 rounds deferred for want of a usable partner
+     * leg and 9 more with no partner at all, with 3-7 tunnels per pool parked in
+     * TESTING and none of them ever verified.
+     * <p>Restoring the earlier standing records no verdict, it records the absence
+     * of one, which is what the tunnel was before this round claimed it. The
+     * failure counters are untouched, and the retest the caller schedules re-arms
+     * the round, which stamps TESTING again when it actually dispatches.
+     *
+     * @since 0.9.72+
+     */
+    private void undoRoundStart() {
+        TunnelTestStatus prior = _standingBeforeRound;
+        if (prior == null) {return;}
+        _standingBeforeRound = null;
+        _cfg.restoreTestStanding(prior);
+    }
+
+    /**
      * <p>Handle a test round whose paired pool had no tunnel to pair with.
      * <p>
      * A partner shortage is a property of the pools, not of this tunnel, so
@@ -6055,6 +6094,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                           " -> No " + direction + " tunnel");
             }
         }
+        // The round gave up before sending anything, so the TESTING standing it
+        // claimed is not describing a round in progress.
+        undoRoundStart();
         if (!scheduleRetest(false)) {
             cleanupTunnelTracking();
             decrementIfCounted();

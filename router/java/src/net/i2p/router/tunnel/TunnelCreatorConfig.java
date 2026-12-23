@@ -1513,6 +1513,21 @@ public abstract class TunnelCreatorConfig implements TunnelInfo {
     }
 
     /**
+     * <p>Return the standing to what it was before a round claimed the tunnel.
+     * <p>A round flips the standing to TESTING and may then give up - no partner
+     * leg, no test slot, nothing dispatched - and TESTING left behind reads as a
+     * verdict on its way when none exists. This records no verdict of its own: it
+     * only undoes {@link #setTestStarted()}. The failure counters are deliberately
+     * untouched, so a tunnel that has been failing rounds keeps its ladder.
+     *
+     * @param prior the standing to return to, ignored if null
+     * @since 0.9.72+
+     */
+    public void restoreTestStanding(TunnelTestStatus prior) {
+        if (prior != null) {_testStatus = prior;}
+    }
+
+    /**
      * <p>Called when a test fails.
      * Updates the test status based on consecutive failure count.
      * Only mark as FAILED after MAX_CONSECUTIVE_TEST_FAILURES (3) failures -
