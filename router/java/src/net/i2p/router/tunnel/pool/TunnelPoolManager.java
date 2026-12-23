@@ -2647,7 +2647,9 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     /**
      * <p>Rate-limited log of the participation share limit actually in force, so a
      * surprising exclusion count can be read against the reason for it instead
-     * of guessed at.
+     * of guessed at. Nothing is logged when the adjustments leave the share at its
+     * base: a row that reports the same percentage on both sides of the arrow is
+     * noise, and on a live router two of five rows read that way.
      *
      * @param now the current time in ms, for the log rate limit
      * @param basePct the base participation share, percent
@@ -2660,15 +2662,15 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      */
     private void logShareLimit(long now, int basePct, int max, double buildSuccess,
                                boolean firewalled, boolean incompleteLeaseSet, int excluded) {
-        if (!_log.shouldInfo()) {return;}
+        if (!_log.shouldInfo() || max <= basePct) {return;}
         long last = _lastShareLimitLog;
         if (now - last < SHARE_LIMIT_LOG_INTERVAL_MS) {return;}
         _lastShareLimitLog = now;
         _log.info("Participation share limit raised -> From " + basePct + "% to " + max + "%"
+                  + " * Excluded peers: " + excluded
                   + "\n* Build success: " + Math.round(buildSuccess * 100) + "%"
                   + " * Firewalled: " + firewalled
-                  + " * Incomplete LeaseSet: " + incompleteLeaseSet
-                  + " * Excluded peers: " + excluded);
+                  + " * Incomplete LeaseSet: " + incompleteLeaseSet);
     }
 
     /**
