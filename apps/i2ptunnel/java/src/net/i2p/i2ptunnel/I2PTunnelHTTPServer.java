@@ -18,6 +18,7 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.HashSet;
 import java.util.concurrent.ConcurrentHashMap;
@@ -3487,7 +3488,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
                 try {serverin = new BufferedInputStream(_webserver.getInputStream(), BUF_SIZE);}
                 catch (NullPointerException npe) {throw new IOException("getInputStream NPE");}
-                String modifiedHeaders = readAndRewriteServerResponse(serverin, timeout, _ctx);
+                String modifiedHeaders = readAndRewriteServerResponse(serverin, timeout, _ctx, isHead);
                 // After the headers, the body gets the same base window the
                 // I2P-side watchdogs use (floor 60s, raisable by the Tuner),
                 // and the Sender raises it further as the body crosses bulk
@@ -3690,20 +3691,37 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         /**
          * <p>Read the server response headers, filter them for security,
          * and re-format them for the client.
+         * <p>
+         * The backend's own {@code Connection} header is dropped rather than
+         * forwarded: it describes the backend hop, which this tunnel closes after
+         * every request on purpose, and a client that reads it as this tunnel's
+         * verdict on the I2P hop opens a fresh eight-hop stream for the next
+         * asset. Six assets fetched over one browser connection cost 36
+         * connections and one reused request that way. When this tunnel really
+         * is ending the I2P hop - the client asked for it, or the body's end is
+         * not marked - the close is said here instead, and {@link #_keepalive} is
+         * cleared so both ends agree on where the connection stops.
          *
          * @param serverin stream from the webserver
          * @param timeout timeout for the header read
          * @param ctx the I2P app context
+         * @param isHead true when the request was a HEAD, so no body follows
          * @return the formatted, filtered headers
          * @throws IOException if the webserver stream fails
          */
-        static String readAndRewriteServerResponse(InputStream serverin, int timeout, I2PAppContext ctx) throws IOException {
+        String readAndRewriteServerResponse(InputStream serverin, int timeout, I2PAppContext ctx,
+                                            boolean isHead) throws IOException {
             StringBuilder command = new StringBuilder(512);
             // Change headers to protect server identity
             Map<String, List<String>> headers = readHeaders(null, serverin, command, SERVER_SKIPHEADERS, ctx, timeout);
 
             SecurityHeaderBuilder.filterCacheControlHeaders(headers);
             SecurityHeaderBuilder.filterSetCookieHeaders(headers);
+
+            // The backend's own verdict on its hop says nothing about the I2P hop;
+            // applyHopByHop() replaces it with ours.
+            if (applyHopByHop(headers, _keepalive, statusCode(command.toString()), isHead))
+                _keepalive = false;
 
             List<String> contentTypeList = headers.get("Content-Type");
             String mimeType = "application/octet-stream";
@@ -4472,6 +4490,108 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
       List<String> entries = headers.get(key);
       if (entries == null || entries.isEmpty()) {return null;}
       else {return entries.get(0);}
+    }
+
+    /**
+     * <p>Drop a header whatever spelling it arrived with. The header reader
+     * canonicalises the handful of names it knows and passes the rest through as
+     * the peer wrote them, so removing one spelling leaves the others behind.
+     *
+     * @param headers the header multimap to modify
+     * @param name the header name, matched case-insensitively
+     * @since 0.9.72+
+     */
+    static void removeHeader(Map<String, List<String>> headers, String name) {
+        headers.remove(name);
+        for (Iterator<String> it = headers.keySet().iterator(); it.hasNext();) {
+            if (name.equalsIgnoreCase(it.next())) {it.remove();}
+        }
+    }
+
+    /**
+     * <p>The status code out of a response line, {@code HTTP/1.1 200 OK}.
+     *
+     * @param responseLine the response line as read, without the line break
+     * @return the three-digit code, or 0 when the line carries none
+     * @since 0.9.72+
+     */
+    static int statusCode(String responseLine) {
+        int sp = responseLine.indexOf(' ');
+        if (sp <= 0 || responseLine.length() < sp + 4) {return 0;}
+        try {
+            return Integer.parseInt(responseLine.substring(sp + 1, sp + 4));
+        } catch (NumberFormatException nfe) {
+            return 0;
+        }
+    }
+
+    /**
+     * <p>Say what the I2P hop is told about persistence. The backend's Connection
+     * header describes the backend hop, which this tunnel closes after every
+     * request on purpose; forwarded, a client reads it as this tunnel's verdict on
+     * the I2P hop and opens a fresh eight-hop stream for the next asset - six
+     * assets fetched over one browser connection cost 36 connections and one
+     * reused request that way. So the backend's Connection and Proxy-Connection
+     * are dropped, and a close is written back only when this connection really
+     * does end here: the client asked for it, or nothing marks the end of the body
+     * and a second request could not be told from the first one's answer.
+     *
+     * @param headers the response headers, modified in place
+     * @param keepalive whether the connection was still meant to outlive this response
+     * @param statusCode the response's status code, or 0 when it did not parse
+     * @param isHead true when the request was a HEAD, so no body follows
+     * @return true when this response ends the connection
+     * @since 0.9.72+
+     */
+    static boolean applyHopByHop(Map<String, List<String>> headers, boolean keepalive,
+                                 int statusCode, boolean isHead) {
+        removeHeader(headers, "Connection");
+        removeHeader(headers, "Proxy-Connection");
+        if (keepalive && bodyEndIsMarked(headers, statusCode, isHead)) {return false;}
+        setEntry(headers, "Connection", "close");
+        return true;
+    }
+
+    /**
+     * <p>Does something mark the end of this response's body, so a second request
+     * can follow it on the same connection? Exactly one of a Content-Length or a
+     * chunked transfer does; both together, or neither, leaves the next request's
+     * first byte indistinguishable from the body's last. A response with no body
+     * at all is marked by having nothing to end: 1xx, 204, 304, and the empty
+     * answer to a HEAD.
+     *
+     * @param headers the response headers, as read from the backend
+     * @param statusCode the response's status code, or 0 when it did not parse
+     * @param isHead true when the request was a HEAD, so no body follows
+     * @return true when the connection may outlive this response
+     * @since 0.9.72+
+     */
+    static boolean bodyEndIsMarked(Map<String, List<String>> headers, int statusCode, boolean isHead) {
+        if (isHead || (statusCode >= 100 && statusCode < 200) || statusCode == 204 || statusCode == 304)
+            return true;
+        boolean chunked = false;
+        boolean length = false;
+        for (Map.Entry<String, List<String>> e : headers.entrySet()) {
+            String name = e.getKey();
+            List<String> values = e.getValue();
+            if ("transfer-encoding".equalsIgnoreCase(name)) {
+                for (String v : values) {
+                    if (v != null && v.toLowerCase(Locale.US).contains("chunked")) {
+                        chunked = true;
+                        break;
+                    }
+                }
+            } else if ("content-length".equalsIgnoreCase(name)) {
+                for (String v : values) {
+                    try {
+                        Long.parseLong(v.trim());
+                        length = true;
+                        break;
+                    } catch (NumberFormatException nfe) { /* not a length we can count */ }
+                }
+            }
+        }
+        return chunked ^ length;
     }
 
     /**
