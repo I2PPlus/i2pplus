@@ -577,11 +577,8 @@ class ConnectionPacketHandler {
             // The labels do not say "inbound": shortLabel() already reads
             // `From: [peer] * To: [us]`, and the extra word pushed the longest of
             // these lines, a duplicate with a payload, to 101 characters.
-            String what;
-            if (!allowAck) {what = "Non-SYN packet before the SYN";}
-            else if (isNew) {what = "New packet";}
-            else if (packet.getPayloadSize() <= 0) {what = "ACK-only packet";}
-            else {what = "Duplicate packet";}
+            String what = inboundPacketLabel(allowAck, isNew, seqNum, isSYN,
+                                             packet.getPayloadSize());
             // streamTag() carries the sequence number as well as the stream
             // pair, so neither is spelled out here. The pair used to be missing,
             // and an ACK-only packet was then written a second time further down
@@ -716,6 +713,35 @@ class ConnectionPacketHandler {
             // non-ack message payloads are queued in the MessageInputStream
             packet.releasePayload();
         }
+    }
+
+    /**
+     * <p>What the inbound-packet row calls a packet, given what the handler did with it.
+     * <p>Pure decision - no connection access, safe for unit tests. The last three cases
+     * follow the same test the ACK scheduling below uses, so the row cannot name a state
+     * the packet did not take. It used to: the label was chosen on payload size alone, so
+     * a packet that carried a sequence number and no bytes - a retransmitted CLOSE, for
+     * one, which is a legal and routine packet - read as an ACK while the handler had
+     * already counted it as a duplicate and scheduled an ACK for it. A reader comparing
+     * the row against the duplicate counters found a row that did not belong to them.
+     *
+     * @param allowAck false when the packet arrived before the SYN and cannot be ACKed
+     * @param isNew true when the input stream took the block as new
+     * @param seqNum the sequence number off the wire, 0 meaning "ack-only"
+     * @param isSYN true when the SYN flag is set, a SYN being a block of its own
+     * @param payloadSize payload bytes carried, 0 for a packet that holds nothing
+     * @return the label to print, capitalized, never null
+     * @since 0.9.72+
+     */
+    static String inboundPacketLabel(boolean allowAck, boolean isNew, long seqNum,
+                                     boolean isSYN, int payloadSize) {
+        if (!allowAck) {return "Non-SYN packet before the SYN";}
+        if (isNew) {return "New packet";}
+        boolean carriesBlock = seqNum > 0 || isSYN;
+        if (payloadSize > 0) {return "Duplicate packet";}
+        // A sequence number means the packet named a block, so it is not an ACK even
+        // with nothing in it - say what it is instead of what it is missing.
+        return carriesBlock ? "Duplicate empty packet" : "ACK-only packet";
     }
 
     /**
