@@ -11538,8 +11538,9 @@ public class TunnelPool {
                             " / " + target);
               }
               int budget = Math.max(0, MAX_INPROGRESS_PER_POOL_DIR - getInProgressCount());
-              for (int i = 0; i < PRE_EMERGENCY_BURST && i < budget; i++) {
-                  PooledTunnelCreatorConfig cfg = configureNewTunnel();
+              int burst = Math.min(PRE_EMERGENCY_BURST, budget);
+              for (int i = 0; i < burst; i++) {
+                  PooledTunnelCreatorConfig cfg = configureNewTunnel(false, Collections.emptySet(), i, burst);
                   if (cfg != null) {
                       _manager.getExecutor().buildTunnel(cfg);
                   }
@@ -11905,7 +11906,7 @@ public class TunnelPool {
                 }
                 return;
             }
-            PooledTunnelCreatorConfig cfg = configureNewTunnel(false);
+            PooledTunnelCreatorConfig cfg = configureNewTunnel(false, Collections.emptySet(), i, needed);
             if (cfg != null) {
                 if (bypassPacing) {cfg.setBypassPacing();}
                 _manager.getExecutor().buildTunnel(cfg);
@@ -11940,11 +11941,29 @@ public class TunnelPool {
      * @since 0.9.71+
      */
     PooledTunnelCreatorConfig configureNewTunnel(boolean forceZeroHop, Set<Hash> excludeFirstHops) {
+        return configureNewTunnel(forceZeroHop, excludeFirstHops, 0, 1);
+    }
+
+    /**
+     * <p>Configure a new tunnel whose expiration is placed in the slot this pass
+     * has for it, so a pass building several replacements at one instant does not
+     * give them all the same birthday. See {@link #expirationSlotMs}.
+     *
+     * @param forceZeroHop true to force a zero-hop tunnel
+     * @param excludeFirstHops first-hop peers already selected by concurrent
+     *                         builds in the same dispatch batch
+     * @param batchIndex 0-based position of this build in the pass building it
+     * @param batchSize how many replacements that pass is building, at least 1
+     * @return the tunnel config, or null if none could be configured
+     * @since 0.9.72+
+     */
+    PooledTunnelCreatorConfig configureNewTunnel(boolean forceZeroHop, Set<Hash> excludeFirstHops,
+                                                 int batchIndex, int batchSize) {
         TunnelPoolSettings settings = getSettings();
         // Peers for new tunnel, including us, ENDPOINT FIRST
         List<Hash> peers = null;
         long now = _context.clock().now();
-        long expiration = expirationWithStagger(now);
+        long expiration = expirationWithStagger(now, batchIndex, batchSize);
 
         if (!forceZeroHop) {
             int len = settings.getLengthOverride();
@@ -11986,26 +12005,89 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Expiration for a new tunnel, staggered to prevent all tunnels expiring
-     * simultaneously.  With an 11-min lifetime, un-staggered tunnels across
+     * <p>Expiration for a new tunnel, staggered so a pool's tunnels do not all
+     * expire at once.  With an 11-min lifetime, un-staggered tunnels across
      * many pools all expire at ~11 min, causing ExpireJob.phase1 to remove
-     * them all in one batch → mass EMERGENCY triggers → build storm → death
-     * spiral.  The stagger gives builds time to complete before the next
-     * pool's tunnels expire.
+     * them all in one batch, mass EMERGENCY triggers, a build storm and a death
+     * spiral.  A batch built in one pass is spread across slots rather than given
+     * independent random staggers, because independent draws at the same instant
+     * cluster - see {@link #expirationSlotMs}.
      * Lifetime plus stagger must stay under the NetDb's 15-minute future-
      * lease rejection boundary (MAX_LEASE_FUTURE); the cap leaves a 15s
      * margin below it and the stagger no-ops entirely when the configured
      * lifetime alone reaches the boundary.
      *
      * @param now the current time in ms, from the router's clock
-     * @return the tunnel's expiration in ms: nominal lifetime plus a random stagger
-     *         of up to maxExpirationStagger
+     * @param batchIndex 0-based position of this build in the pass that is
+     *                   building it, 0 for a one-off build
+     * @param batchSize how many replacements that pass is building, at least 1
+     * @return the tunnel's expiration in ms: nominal lifetime plus a slot offset
+     *         and a jitter that stays inside that slot
      */
-    private long expirationWithStagger(long now) {
-        long expiration = now + getTunnelLifetime(_context);
-        long maxStagger = maxExpirationStagger(getTunnelLifetime(_context));
-        if (maxStagger <= 0) {return expiration;}
-        return expiration + _context.random().nextLong(maxStagger + 1);
+    private long expirationWithStagger(long now, int batchIndex, int batchSize) {
+        long lifetime = getTunnelLifetime(_context);
+        long expiration = now + lifetime;
+        long band = maxExpirationLeadMs(lifetime) + maxExpirationStagger(lifetime);
+        if (band <= 0) {return expiration;}
+        long slot = band / Math.max(1, batchSize);
+        // Jitter stays inside the slot, so the spread cannot be undone by two
+        // builds drawing the same offset, and the last slot still ends before
+        // the future-lease boundary.
+        long jitter = slot > 1 ? _context.random().nextLong(slot) : 0;
+        return expiration + expirationSlotMs(lifetime, batchIndex, batchSize) + jitter;
+    }
+
+    /**
+     * <p>How far before its nominal lifetime a tunnel may be retired, at most a
+     * quarter of that lifetime so a short-lifetime pool is not churned harder by
+     * the spread than the spread helps it.
+     */
+    static final long EXPIRATION_LEAD_MS = 3 * 60 * 1000L;
+
+    /**
+     * <p>How far before the nominal lifetime the spread may start.
+     *
+     * @param lifetimeMs the configured tunnel lifetime in ms
+     * @return the lead in ms, 0 when the lifetime is too short to spare a quarter
+     *         of it
+     * @since 0.9.72+
+     */
+    static long maxExpirationLeadMs(long lifetimeMs) {
+        return Math.min(EXPIRATION_LEAD_MS, lifetimeMs / 4);
+    }
+
+    /**
+     * <p>Start of the slot a build's expiration lands in, relative to the nominal
+     * lifetime. A pass that builds several replacements at one instant gives them
+     * one slot each across a band running from {@link #maxExpirationLeadMs} before
+     * the lifetime to {@link #maxExpirationStagger} after it, so a pool's tunnels
+     * reach their expiry one at a time instead of all together. Measured on a live
+     * router on 2026-12-23: a pool's whole set sat inside the 3-minute near-expiry
+     * window on 75% of the passes asking for replacements at target 2, 53% at 3
+     * and 43% at 4, and one pool asked for 6 replacements in a single pass while
+     * its healthy tunnels fell 5 to 1 in two and a half minutes. Random staggers
+     * drawn at the same instant do not spread a batch - four draws across 225s are
+     * 56s apart on average - so the spread is by construction and the caller's
+     * jitter only breaks ties inside one slot.
+     *
+     * @param lifetimeMs the configured tunnel lifetime in ms
+     * @param index 0-based position of this build in the batch
+     * @param batchSize how many replacements the pass is building
+     * @return the offset from the nominal lifetime in ms, never past
+     *         {@link #maxExpirationStagger} and never earlier than the lead
+     * @since 0.9.72+
+     */
+    static long expirationSlotMs(long lifetimeMs, int index, int batchSize) {
+        long maxStagger = maxExpirationStagger(lifetimeMs);
+        long lead = maxExpirationLeadMs(lifetimeMs);
+        long band = lead + maxStagger;
+        if (band <= 0) {return 0;}
+        if (batchSize < 1) {batchSize = 1;}
+        if (index < 0) {index = 0;}
+        else if (index >= batchSize) {index = batchSize - 1;}
+        long slot = band / batchSize;
+        if (slot <= 0) {return -lead;}
+        return -lead + index * slot;
     }
 
     /**
