@@ -1230,12 +1230,17 @@ public class BuildExecutor implements Runnable {
     /**
      * <p>Stat name for each {@link PathVerdict} worth a counter, in the enum's own
      * order, so a verdict added to the enum cannot skip its counter.
+     * <p>Named for the unanswered build, not for the timeout: the console's
+     * Prometheus exporter names a metric family after a unit token in the stat name,
+     * so a count whose name holds "Timeout" is exported as a duration. These four
+     * were first exported that way on 2026-12-23, one day after they landed, while
+     * /stats showed them as event counts.
      *
      * @since 0.9.72+
      */
     static final String[] PATH_VERDICT_STATS = {
-        "tunnel.buildTimeoutSessionDropped", "tunnel.buildTimeoutSessionHeld",
-        "tunnel.buildTimeoutDuringHandshake", "tunnel.buildTimeoutViaTunnel"
+        "tunnel.buildUnansweredSessionDropped", "tunnel.buildUnansweredSessionHeld",
+        "tunnel.buildUnansweredDuringHandshake", "tunnel.buildUnansweredViaTunnel"
     };
 
     /**

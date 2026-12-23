@@ -175,6 +175,23 @@ public class BuildExecutorTimeoutRowTest {
     }
 
     /**
+     * <p>The counter names carry no unit token. The console's Prometheus exporter
+     * names a metric family after the unit token in the stat name, so these four
+     * event counts were exported as <code>..._60s_seconds</code> on 2026-12-23, one
+     * day after they landed, while /stats showed them as counts - and a reader
+     * joining the two surfaces adds seconds to a number of builds.
+     */
+    @Test
+    public void theVerdictCountersAreNotExportedAsDurations() {
+        for (String name : BuildExecutor.PATH_VERDICT_STATS) {
+            assertTrue(name, name.startsWith("tunnel.buildUnanswered"));
+            for (String token : new String[] {"Time", "Duration", "Seconds", "Ms"}) {
+                assertFalse(name + " holds " + token, name.contains(token));
+            }
+        }
+    }
+
+    /**
      * <p>The verdict rides beside the peer it describes, on the same continuation
      * line, and a build with no verdict at all carries no session segment.
      */
