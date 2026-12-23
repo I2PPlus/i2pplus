@@ -246,7 +246,10 @@ public class TestJobConfirmTest {
         assertArrayEquals(new String[] {
             "ConfirmPassed", "ConfirmFailed", "GraceDeferred", "Condemned",
             "FarEndEstablished", "FarEndUnreachable", "FarEndUnknown",
-            "PartnerSuspect", "PartnerPairedShort", "PartnerCharged", "DataDropHeld"
+            "PartnerSuspect", "PartnerPairedShort", "PartnerCharged", "DataDropHeld",
+            "LegDispatchExpired", "LegDispatchBorrowed", "LegDispatchNoSession",
+            "LegDispatchSound", "LegReplyExpired", "LegReplyBorrowed",
+            "LegReplyUntested", "LegReplySound"
         }, TestJob.DIRECTION_EVENTS);
     }
 
