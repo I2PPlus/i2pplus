@@ -772,6 +772,21 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static final String STAT_LEASE_GATEWAY_HELD_BACK = "client.leaseGatewayHeldBack";
 
     /**
+     * <p>Counts the sends that had no usable lease at all - every live lease in the
+     * destination's LeaseSet named a gateway this router holds no session to, or a
+     * tunnel this pool no longer holds - so the send rode a lease known to be dead.
+     * <p>
+     * Kept apart from {@link #STAT_LEASE_GATEWAY_HELD_BACK}, which counts leases held
+     * out of a draw that still had something better to draw: a narrowing costs one
+     * send a few options, this costs the connect. It is the count that separates a
+     * destination that is slow from one this router cannot reach through its own
+     * advertised leases.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_LEASE_NOTHING_CARRIES = "client.leaseNothingCarries";
+
+    /**
      * <p>Called once at router startup.
      *
      * @param ctx router context whose stat manager receives the statistics
@@ -830,6 +845,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 "ClientMessages", RATES);
         sm.createRequiredRateStat(STAT_LEASE_GATEWAY_HELD_BACK,
                 "Leases held out of a send, the gateway holds no session (count)",
+                "ClientMessages", RATES);
+        // Required, not createRateStat(): the plain form registers nothing unless
+        // stat.full is set, and this is the only count of the sends that had no
+        // carrying lease at all - the row beside it is throttled per destination, so
+        // on a churning pool it cannot be summed back into a rate.
+        sm.createRequiredRateStat(STAT_LEASE_NOTHING_CARRIES,
+                "Sends that rode a lease known not to carry, none was usable (count)",
                 "ClientMessages", RATES);
     }
 
@@ -1855,23 +1877,52 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         // naming a tunnel the pool has already replaced loses the handshake - the SYN
         // leaves over a healthy outbound leg and the reply has nowhere to land.
         final boolean hosted = isLocallyHostedDestination(_to);
-        List<Lease> carrying = leasesWithLivingGateways(leases,
-                                                        l -> gatewayCarriesBytes(pools != null &&
-                                                                                 pools.isOurTunnelHop(l.getGateway()),
-                                                                                 comm.isEstablished(l.getGateway())) &&
-                                                             leaseStillReturnsToUs(l, hosted, pools, now));
-        if (!carrying.isEmpty()) {
-            if (carrying.size() < leases.size()) {
-                int held = leases.size() - carrying.size();
-                getContext().statManager().addRateData(STAT_LEASE_GATEWAY_HELD_BACK, held);
-                if (_log.shouldDebug()) {
-                    _log.debugThrottled(debugKey(_toString, "lease-gateway-dead"),
-                                        "Holding leases for " + _toString +
-                                        " -> Gateways of ours with no session: " + held +
-                                        " * Leases kept: " + carrying.size());
-                }
+        // One pass, two questions per lease, and the answers kept: the draw below and
+        // the row for the case where nothing is left both need them, and re-asking the
+        // pool manager and the transport a second time would double a per-send scan of
+        // every inbound pool on this router.
+        int[] gates = leaseGateFlags(leases,
+                                     l -> gatewayCarriesBytes(pools != null &&
+                                                              pools.isOurTunnelHop(l.getGateway()),
+                                                              comm.isEstablished(l.getGateway())),
+                                     l -> leaseStillReturnsToUs(l, hosted, pools, now));
+        List<Lease> carrying = new ArrayList<>(leases.size());
+        int noSession = 0;
+        int tunnelGone = 0;
+        for (int i = 0; i < leases.size(); i++) {
+            if ((gates[i] & (GATEWAY_REACHABLE | TUNNEL_HELD)) == (GATEWAY_REACHABLE | TUNNEL_HELD)) {
+                carrying.add(leases.get(i));
+            } else if ((gates[i] & TUNNEL_HELD) == 0) {
+                tunnelGone++;
+            } else {
+                noSession++;
             }
-            leases = carrying;
+        }
+        if (carrying.size() < leases.size()) {
+            int held = leases.size() - carrying.size();
+            getContext().statManager().addRateData(STAT_LEASE_GATEWAY_HELD_BACK, held);
+            if (carrying.isEmpty()) {
+                // Nothing is left to draw, so the send rides a lease this router already
+                // knows cannot deliver. That is the whole finding of a self-connect that
+                // spends its connect floor and never gets a SYN-ACK, and until now it
+                // wrote no row at all: the partial case above is throttled debug, and the
+                // send itself reports only as a reply timeout some 16s later.
+                getContext().statManager().addRateData(STAT_LEASE_NOTHING_CARRIES, held);
+                if (_log.shouldInfo()) {
+                    _log.infoThrottled(debugKey(_toString, "lease-nothing-carries"),
+                                       nothingCarriesLine(_toString, leases.size(), noSession,
+                                                          tunnelGone));
+                }
+            } else if (_log.shouldDebug()) {
+                _log.debugThrottled(debugKey(_toString, "lease-gateway-dead"),
+                                    "Holding leases for " + _toString +
+                                    " -> Gateways of ours with no session: " + held +
+                                    " * Leases kept: " + carrying.size());
+            }
+            // Only a narrowing. When nothing carries, the draw keeps the full list: the
+            // send still has to ride some lease, and failing the message because our own
+            // evidence is pessimistic would be worse than a send that may still land.
+            if (!carrying.isEmpty()) {leases = carrying;}
         }
 
         // Avoid a lease on a gateway we think is unreachable, if possible
@@ -2005,24 +2056,77 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * <p>The leases whose gateways can still carry the message, in the order they were
-     * given.
-     * <p>
-     * Pure decision: reachability is a parameter, so the narrowing and the empty
-     * result are unit-testable without a transport.
+     * <p>{@link #leaseGateFlags} bit for a lease whose gateway can still take
+     * bytes from us - see {@link #gatewayCarriesBytes(boolean, boolean)}.
      *
-     * @param leases live leases, already shuffled by the caller
-     * @param leaseCarries whether one lease can carry the message, judged on the lease
-     * @return the usable leases, empty when none of them is - which the caller reads
-     *         as "no evidence" and handles by keeping the full draw
      * @since 0.9.72+
      */
-    static List<Lease> leasesWithLivingGateways(List<Lease> leases, Predicate<Lease> leaseCarries) {
-        List<Lease> rv = new ArrayList<>(leases.size());
-        for (Lease lease : leases) {
-            if (leaseCarries.test(lease)) {rv.add(lease);}
+    static final int GATEWAY_REACHABLE = 1;
+
+    /**
+     * <p>{@link #leaseGateFlags} bit for a lease whose tunnel still leads back
+     * to us - see {@link #leaseReturnsToUs(boolean, boolean)}.
+     *
+     * @since 0.9.72+
+     */
+    static final int TUNNEL_HELD = 2;
+
+    /**
+     * <p>Asks both carrying questions of every live lease, once each, and returns the
+     * answers as one bit set per lease.
+     * <p>
+     * One pass rather than a filter and then a recount: the two questions are a
+     * transport session lookup and, for a destination we host, a scan of this router's
+     * inbound pools, and this runs on every client message. The caller needs the
+     * per-lease answers anyway - the draw wants the leases that passed both, and the
+     * row for the case where none did has to say <em>why</em> none did.
+     *
+     * @param leases live leases, already shuffled by the caller
+     * @param gatewayReachable whether one lease's gateway can still take bytes from us
+     * @param tunnelHeld whether one lease's tunnel still leads back to us
+     * @return one bit set per lease, in the caller's order, {@link #GATEWAY_REACHABLE}
+     *         and {@link #TUNNEL_HELD} as each question is answered yes
+     * @since 0.9.72+
+     */
+    static int[] leaseGateFlags(List<Lease> leases, Predicate<Lease> gatewayReachable,
+                                Predicate<Lease> tunnelHeld) {
+        int[] rv = new int[leases.size()];
+        for (int i = 0; i < leases.size(); i++) {
+            Lease lease = leases.get(i);
+            int flags = 0;
+            if (gatewayReachable.test(lease)) {flags |= GATEWAY_REACHABLE;}
+            if (tunnelHeld.test(lease)) {flags |= TUNNEL_HELD;}
+            rv[i] = flags;
         }
         return rv;
+    }
+
+    /**
+     * <p>The row for a send that had to ride a lease this router already knows cannot
+     * deliver: every live lease in the destination's LeaseSet failed one of the two
+     * carrying questions.
+     * <p>
+     * This is the finding a failed self-connect leaves nowhere else. The send itself
+     * reports only as a reply timeout some 16s later, and the streaming side that gives
+     * up on the SYN cannot see leases at all - so without this row, a destination whose
+     * advertised leases all name a gateway we hold no session to, or a tunnel the pool
+     * replaced, is indistinguishable from one that is simply slow. Measured on a live
+     * router on 2026-12-23: 31 of 33 connects to a destination this router hosts gave up
+     * with an unanswered SYN while its published LeaseSet named gateways the router held
+     * no session to, and nothing in the log said so.
+     *
+     * @param dest the destination as its bracketed base32 hash
+     * @param leaseCount live leases the send had to choose among
+     * @param noSession how many of them name one of our hops the transport holds no
+     *                  session to
+     * @param tunnelGone how many name a tunnel this pool no longer holds
+     * @return the log entry, never null, wrapped onto one continuation line
+     * @since 0.9.72+
+     */
+    static String nothingCarriesLine(String dest, int leaseCount, int noSession, int tunnelGone) {
+        return "No live lease for " + dest + " can carry this send -> Riding one we know is dead" +
+               "\n* Leases: " + leaseCount + " * No session to gateway: " + noSession +
+               " * Tunnel no longer ours: " + tunnelGone;
     }
 
     /**

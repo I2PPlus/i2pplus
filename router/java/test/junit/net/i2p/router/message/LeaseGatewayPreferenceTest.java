@@ -3,7 +3,6 @@ package net.i2p.router.message;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -26,7 +25,7 @@ import net.i2p.stat.StatManager;
  * <p>Unit tests for how a send chooses among the live leases of a LeaseSet when one
  * of their gateways cannot carry it:
  * {@link OutboundClientMessageOneShotJob#gatewayCarriesBytes(boolean, boolean)} and
- * {@link OutboundClientMessageOneShotJob#leasesWithLivingGateways(List, Predicate)}.
+ * {@link OutboundClientMessageOneShotJob#leaseGateFlags(List, Predicate, Predicate)}.
  * <p>A lease is an instruction to reach the destination through its gateway, and when
  * that gateway carries one of our own tunnels the transport knows whether it is
  * reachable: with no session, the bytes handed to it never arrive and the send comes
@@ -80,7 +79,7 @@ public class LeaseGatewayPreferenceTest {
     }
 
     /**
-     * <p>The unusable lease is held out of the draw and the rest keep the order they
+     * <p>The unusable lease is flagged out of the draw and the rest keep the order they
      * were given in, which is the caller's shuffled order - so the choice among what is
      * left stays random.
      */
@@ -89,11 +88,12 @@ public class LeaseGatewayPreferenceTest {
         Lease live = lease(1, 0, END);
         Lease dead = lease(2, 1, END);
         Lease other = lease(3, 2, END);
-        List<Lease> kept = OutboundClientMessageOneShotJob.leasesWithLivingGateways(
-                Arrays.asList(live, dead, other), carriesExcept(1));
-        assertEquals(2, kept.size());
-        assertSame(live, kept.get(0));
-        assertSame(other, kept.get(1));
+        int[] flags = OutboundClientMessageOneShotJob.leaseGateFlags(
+                Arrays.asList(live, dead, other), carriesExcept(1), always());
+        assertEquals(3, flags.length);
+        assertTrue(carries(flags[0]));
+        assertFalse(carries(flags[1]));
+        assertTrue(carries(flags[2]));
     }
 
     /**
@@ -103,22 +103,110 @@ public class LeaseGatewayPreferenceTest {
     @Test
     public void aDrawOfStrangersIsLeftAlone() {
         List<Lease> leases = Arrays.asList(lease(1, 0, END), lease(2, 1, END));
-        List<Lease> kept = OutboundClientMessageOneShotJob.leasesWithLivingGateways(leases,
-                                                                                   l -> true);
-        assertEquals(leases.size(), kept.size());
+        int[] flags = OutboundClientMessageOneShotJob.leaseGateFlags(leases, always(), always());
+        for (int flag : flags) {
+            assertTrue(carries(flag));
+        }
     }
 
     /**
-     * <p>When every gateway is dead the helper answers with nothing, which is how the
-     * caller is told there is no evidence for a better choice: it keeps the full draw
-     * rather than failing the send. A destination with one lease is the common case for
-     * that answer, and failing there would make an unreachable destination unsendable.
+     * <p>When every gateway is dead nothing carries, which is how the caller is told
+     * there is no better choice to make: it keeps the full draw rather than failing the
+     * send. A destination with one lease is the common case for that answer, and failing
+     * there would make an unreachable destination unsendable.
      */
     @Test
     public void nothingIsKeptWhenEveryGatewayIsDead() {
         List<Lease> leases = Arrays.asList(lease(1, 0, END), lease(2, 1, END));
-        assertTrue(OutboundClientMessageOneShotJob.leasesWithLivingGateways(leases,
-                                                                           l -> false).isEmpty());
+        int[] flags = OutboundClientMessageOneShotJob.leaseGateFlags(leases, never(), never());
+        for (int flag : flags) {
+            assertFalse(carries(flag));
+        }
+    }
+
+    /**
+     * <p>The two questions are answered apart, because the row for "nothing carries"
+     * has to say which of the two made a lease unusable: a gateway we hold no session to
+     * is a peer problem, a tunnel the pool replaced is our own churn, and the fixes are
+     * different. A lease that fails both is attributed to the tunnel, the nearer cause.
+     */
+    @Test
+    public void theTwoReasonsAreRecordedApart() {
+        Lease noSession = lease(1, 0, END);
+        Lease tunnelGone = lease(2, 1, END);
+        List<Lease> leases = Arrays.asList(noSession, tunnelGone);
+        int[] flags = OutboundClientMessageOneShotJob.leaseGateFlags(
+                leases, carriesExcept(0), carriesExcept(1));
+        // The first lease's gateway is the dead one, so it keeps only the tunnel answer;
+        // the second names a tunnel we no longer hold, so it keeps only the gateway one.
+        assertEquals(OutboundClientMessageOneShotJob.TUNNEL_HELD, flags[0]);
+        assertEquals(OutboundClientMessageOneShotJob.GATEWAY_REACHABLE, flags[1]);
+    }
+
+    /** <p>A lease that fails both questions is counted once, as the tunnel being gone. */
+    @Test
+    public void aLeaseFailingBothQuestionsIsAttributedToTheTunnel() {
+        int[] flags = OutboundClientMessageOneShotJob.leaseGateFlags(
+                Arrays.asList(lease(1, 0, END)), never(), never());
+        assertEquals(0, flags[0]);
+    }
+
+    /**
+     * <p>The row names the destination, how many leases the send had, and the two
+     * reasons split - the counts are the finding, and a reader at 3am has no source
+     * open to work out which of the two failures this is.
+     */
+    @Test
+    public void theRowSplitsTheReasons() {
+        String line = OutboundClientMessageOneShotJob.nothingCarriesLine("[zcdqsi32]", 5, 3, 2);
+        assertTrue(line, line.contains("[zcdqsi32]"));
+        assertTrue(line, line.contains("Leases: 5"));
+        assertTrue(line, line.contains("No session to gateway: 3"));
+        assertTrue(line, line.contains("Tunnel no longer ours: 2"));
+        assertTrue("an event with no outcome is not a finding", line.contains(" -> "));
+    }
+
+    /**
+     * <p>Both counters are required, not plain: the plain form registers nothing unless
+     * {@code stat.full} is set, and these are the only measurement of the narrowing and
+     * of the sends that had nothing to draw - the rows beside them are throttled, and a
+     * send that rides a dead gateway reports itself only as a reply timeout.
+     */
+    @Test
+    public void theCountersAreRegisteredWithoutStatFull() {
+        RouterContext ctx = RouterTestHelper.newContext();
+        Assume.assumeTrue("No RouterContext available", ctx != null);
+        assertFalse("a router context hides plain stats unless stat.full is set",
+                    ctx.getBooleanProperty(StatManager.PROP_STAT_FULL));
+        OutboundClientMessageOneShotJob.registerRateStats(ctx.statManager());
+        String name = OutboundClientMessageOneShotJob.STAT_LEASE_GATEWAY_HELD_BACK;
+        assertNotNull("registered on a stock router", ctx.statManager().getRate(name));
+        String nothing = OutboundClientMessageOneShotJob.STAT_LEASE_NOTHING_CARRIES;
+        assertNotNull("registered on a stock router", ctx.statManager().getRate(nothing));
+    }
+
+    /** <p>A predicate that answers yes for every lease. */
+    private static Predicate<Lease> always() {
+        return l -> true;
+    }
+
+    /** <p>A predicate that answers no for every lease. */
+    private static Predicate<Lease> never() {
+        return l -> false;
+    }
+
+    /**
+     * <p>Whether one {@link OutboundClientMessageOneShotJob#leaseGateFlags} answer means
+     * the lease can carry the message - both questions yes.
+     *
+     * @param flags the flags for one lease
+     * @return true if the lease passed both carrying questions
+     */
+    private static boolean carries(int flags) {
+        return (flags & (OutboundClientMessageOneShotJob.GATEWAY_REACHABLE |
+                         OutboundClientMessageOneShotJob.TUNNEL_HELD)) ==
+               (OutboundClientMessageOneShotJob.GATEWAY_REACHABLE |
+                OutboundClientMessageOneShotJob.TUNNEL_HELD);
     }
 
     /**
