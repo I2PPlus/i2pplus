@@ -7317,9 +7317,13 @@ class Connection {
           long start = _context.clock().now();
           long expiry = hasTimeout ? start + totalTimeout : 0;
           String peerName = getRemotePeerString();
-          if (_log.shouldInfo()) {
-              _log.info(connectWaitLine(peerName, hasTimeout ? totalTimeout : 0));
-          }
+          // Throttled per destination, not per attempt: a blocking connect to a peer
+          // that never answers writes this row once per attempt, and the attempt count
+          // is not the finding - the give-up row below is. Measured on a live router on
+          // 2026-12-23, one unreachable peer wrote 294 of these in 20 minutes while
+          // every one of its connects ended the same way.
+          _log.infoThrottled(connectWaitKey(remoteTag()),
+                             connectWaitLine(peerName, hasTimeout ? totalTimeout : 0));
           while (true) {
               if (_connected.get() && (_receiveStreamId.get() > 0) && (_sendStreamId.get() > 0)) {
                   // DEBUG, not INFO: waitForConnect() is only ever called from
@@ -7389,6 +7393,22 @@ class Connection {
         return "Waiting for the connection to open " + peer + " -> " +
                (timeoutMs > 0 ? "Timeout: " + DataHelper.formatDuration(timeoutMs)
                               : "No timeout");
+    }
+
+    /**
+     * <p>The throttle key for the blocking-connect wait entry: one per remote
+     * destination, so a peer that never answers writes one row and counts the rest.
+     * <p>The key must not carry anything that varies per attempt - the wait budget is
+     * recomputed from the Tuner multiplier on every call, so a key built from it would
+     * never repeat and the throttle would be a no-op.
+     *
+     * @param remoteTag the remote peer's truncated hash from {@link #remoteTag()}
+     * @return a key that does not vary per occurrence, as {@link Log#infoThrottled}
+     *         requires
+     * @since 0.9.72+
+     */
+    static String connectWaitKey(String remoteTag) {
+        return "connect-wait-" + remoteTag;
     }
 
     /**

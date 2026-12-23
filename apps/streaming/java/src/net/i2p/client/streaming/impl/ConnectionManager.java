@@ -704,6 +704,22 @@ class ConnectionManager {
     }
 
     /**
+     * <p>The throttle key for the connect result entry: one per remote destination, so
+     * a peer that never answers writes one row and counts the rest.
+     * <p>Keyed on the destination alone. The elapsed time and the error both vary per
+     * attempt, and a key carrying either would never repeat, which is how a throttle
+     * becomes a no-op while still looking like a throttle in the source.
+     *
+     * @param destBase32 the destination as {@code Hash.toShortBase32()} renders it
+     * @return a key that does not vary per occurrence, as {@link Log#infoThrottled}
+     *         requires
+     * @since 0.9.72+
+     */
+    static String connectResultKey(String destBase32) {
+        return "connect-result-" + destBase32;
+    }
+
+    /**
      * <p>Pure decision: how long the handshake of a connect attempt took, with the
      * destination's cooldown wait taken back out.
      * <p>The attempt is timed from the moment the caller entered {@code connect()}
@@ -3652,9 +3668,14 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
           // The refusal is already reported, at WARN, by backoffRefusal(); a second
           // line here would say the same connect twice, and "failed in 0ms" would
           // read as a measurement when nothing was attempted.
-          if (_log.shouldInfo() && !refused) {
-              _log.info(connectResultLine(destHash.toShortBase32(), con.getConnectionError(),
-                                          handshakeMs));
+          if (!refused) {
+              // Throttled per destination, not per attempt: a peer that never answers
+              // repeats this row once per connect, and the repeats carry no fact the
+              // cooldown row does not already state - one unreachable destination
+              // wrote 116 of them in 20 minutes on a live router on 2026-12-23.
+              _log.infoThrottled(connectResultKey(destHash.toShortBase32()),
+                                 connectResultLine(destHash.toShortBase32(),
+                                                   con.getConnectionError(), handshakeMs));
           }
            // Record failure for cooldown; a success forgets the record only if the
            // failure was a connect that never established - see forgetsOnConnectSuccess()
