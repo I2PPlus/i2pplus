@@ -8265,6 +8265,11 @@ public class TunnelPool {
      * to the republish queue immediately.  lookupLeaseSetLocally() returns
      * null once the published LeaseSet expires, so null means it is stale.
      * <p>
+     * A set that is current by date but has lost a third of its tunnels to
+     * this pool's churn is forced the same way, by {@link
+     * #advertisedSetIsStale(long)} - see that method for why waiting for the
+     * date leaves the destination unreachable through the propagation window.
+     * <p>
      * Note: {@link #shouldDeferRefresh(long)} has the side effect of
      * scheduling a deferred refresh, so it must only run when throttled
      * and not already forced.
@@ -8279,6 +8284,14 @@ public class TunnelPool {
         if (!force && !hasPublishedBefore) {
             force = true;
         }
+        // A LeaseSet can be current by date and still advertise tunnels this pool
+        // has dropped - pruned non-GOOD, expired zombies, scheduled early expiry.
+        // Force past the throttle as soon as a third of the advertised leases are
+        // gone, so the replacement is on the floodfills while the old set can
+        // still carry a connection.
+        if (!force && advertisedSetIsStale(now)) {
+            force = true;
+        }
         if (isRefreshThrottled(now) && !force) {
             if (shouldDeferRefresh(now)) {
                 return null;
@@ -8290,6 +8303,138 @@ public class TunnelPool {
             force = true;
         }
         return force;
+    }
+
+    /**
+     * <p>Fraction of the advertised LeaseSet's leases that may name tunnels this
+     * pool has already dropped before the pool republishes to replace it.
+     * <p>Thirty percent, deliberately well short of "none of them left": a
+     * published LeaseSet has to be re-flooded to the floodfills and re-fetched by
+     * the peers that will carry a connection to us, and that propagation is only
+     * covered while the old set still works. Republishing once the advertised set
+     * has already lost every tunnel means the network routes to dead tunnels for
+     * the whole propagation window - the hosted destination is unreachable, not
+     * merely advertised late.
+     *
+     * @since 0.9.72+
+     */
+    static final double ADVERTISED_CHURN_FLOOR = 0.30D;
+
+    /**
+     * <p>Shortest wall time (ms) between two republishes forced by
+     * {@link #advertisedSetIsStale(long)}. A server pool turns over roughly one
+     * tunnel every couple of minutes, so without a floor the churn threshold
+     * would be crossed again within a minute of each publish.
+     *
+     * @since 0.9.72+
+     */
+    static final long STALE_ADVERTISED_REPUBLISH_MS = 60 * 1000L;
+
+    /**
+     * <p>Pure decision: has this pool's churn taken the advertised LeaseSet past
+     * {@link #ADVERTISED_CHURN_FLOOR}, and is the last publish old enough that
+     * another one is not a storm?
+     * <p>Counted in gateways, the identity a lease is written in and the same one
+     * the non-published prune matches pool tunnels against. A pool with no live
+     * tunnel is not handled here - the below-quantity path owns that case, and
+     * publishing an empty LeaseSet would make the destination unreachable rather
+     * than early.
+     *
+     * @param advertisedCount leases in the LeaseSet the network holds for us
+     * @param liveCount advertised leases that still name a live tunnel of this pool
+     * @param lastPublishMs when this pool last published, 0 when it never has
+     * @param nowMs current time in ms
+     * @param boundMs the floor between forced republishes, {@link
+     *                #STALE_ADVERTISED_REPUBLISH_MS}
+     * @return true to republish now rather than wait for the throttle
+     * @since 0.9.72+
+     */
+    static boolean advertisedSetIsStale(int advertisedCount, int liveCount, long lastPublishMs,
+                                        long nowMs, long boundMs) {
+        if (advertisedCount <= 0 || liveCount <= 0) {return false;}
+        if (lastPublishMs > 0 && nowMs - lastPublishMs < boundMs) {return false;}
+        int gone = advertisedCount - liveCount;
+        return gone >= advertisedCount * ADVERTISED_CHURN_FLOOR;
+    }
+
+    /**
+     * <p>Whether the LeaseSet the network holds for this destination has lost more
+     * than {@link #ADVERTISED_CHURN_FLOOR} of its tunnels to this pool's churn.
+     * <p>Nothing else notices this. The throttle forces on a LeaseSet that is
+     * missing or expiring by <i>date</i>, and the prune keeps tunnels that are
+     * published - so a set whose leases were pruned, zombied or scheduled for
+     * early expiry stays "valid" for minutes after the tunnels behind it are gone.
+     * Measured on a live router on 2026-12-23: one hosted pool published at
+     * 14:11, 14:20, 14:21 and 14:33 while about ten of its tunnels were pruned or
+     * cleaned up as expired zombies in the same window, nothing published for the
+     * next 17 minutes, and 94 of 101 connects to that destination died with an
+     * unanswered SYN.
+     *
+     * @param now current time in ms
+     * @return true to force the refresh past the throttle
+     * @since 0.9.72+
+     */
+    private boolean advertisedSetIsStale(long now) {
+        Hash dest = _settings.getDestination();
+        if (dest == null) {return false;}
+        LeaseSet published = _context.netDb().lookupLeaseSetLocally(dest);
+        // null means the set has already expired, and the expiring-set path
+        // above forces for that; an absent set is not a churn signal.
+        if (published == null) {return false;}
+        Set<Hash> advertised = collectPublishedGateways(published);
+        if (advertised == null || advertised.isEmpty()) {return false;}
+        Set<Hash> live = liveTunnelGateways(now);
+        if (live.isEmpty()) {return false;}
+        int still = 0;
+        for (Hash gw : advertised) {
+            if (live.contains(gw)) {still++;}
+        }
+        if (!advertisedSetIsStale(advertised.size(), still, _lastLeaseSetPublishTime, now,
+                                  STALE_ADVERTISED_REPUBLISH_MS)) {
+            return false;
+        }
+        if (_log.shouldInfo()) {
+            _log.info(toString() + " -> Advertised LeaseSet names tunnels we dropped, republishing"
+                      + "\n* Advertised: " + advertised.size() + " leases * Still live: " + still +
+                      stalePublishAge(now));
+        }
+        return true;
+    }
+
+    /**
+     * <p>The publish-age segment of the stale-advertised log row, omitted when
+     * this pool has never published - an unpublished pool has no age to report
+     * and a raw timestamp reads as nothing.
+     *
+     * @param now current time in ms
+     * @return a {@code " * Since publish: 17m"} segment, or an empty string
+     * @since 0.9.72+
+     */
+    private String stalePublishAge(long now) {
+        if (_lastLeaseSetPublishTime <= 0) {return "";}
+        return " * Since publish: " + DataHelper.formatDuration(now - _lastLeaseSetPublishTime);
+    }
+
+    /**
+     * <p>Gateways of this pool's tunnels that are still usable: unexpired and not
+     * failed. This is the set an advertised lease has to match to still carry a
+     * connection to us.
+     *
+     * @param now current time in ms
+     * @return the gateway hashes, empty when the pool holds no live tunnel
+     * @since 0.9.72+
+     */
+    private Set<Hash> liveTunnelGateways(long now) {
+        Set<Hash> rv = new HashSet<>(4);
+        _tunnelsLock.lock();
+        try {
+            for (TunnelInfo t : _tunnels) {
+                if (t.getExpiration() <= now || t.getTunnelFailed()) {continue;}
+                Hash gw = t.getPeer(0);
+                if (gw != null) {rv.add(gw);}
+            }
+        } finally {_tunnelsLock.unlock();}
+        return rv;
     }
 
     /**
