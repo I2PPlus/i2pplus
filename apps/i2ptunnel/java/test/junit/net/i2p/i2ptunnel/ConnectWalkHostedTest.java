@@ -36,18 +36,21 @@ public class ConnectWalkHostedTest {
      */
     private static boolean continues(int tunnelCount, int attemptsMade, int timeoutFailures,
                                      boolean poolDown, boolean building, boolean coolingDown,
-                                     boolean hostedInboundDead) {
+                                     boolean hostedInboundDead, boolean hostedLeasesDead) {
         return I2PTunnelClientBase.shouldContinueFailover(tunnelCount, attemptsMade,
                                                           timeoutFailures, poolDown, building,
-                                                          coolingDown, hostedInboundDead);
+                                                          coolingDown, hostedInboundDead,
+                                                          hostedLeasesDead);
     }
 
     /** <p>The stop reason, called through a name short enough to keep the cases flat. */
-    private static String stopReason(boolean hostedDead, boolean poolDown, boolean cooling,
+    private static String stopReason(boolean hostedDead, boolean hostedLeasesDead,
+                                     boolean poolDown, boolean cooling,
                                      boolean expired, boolean tooSmall, int legsTried,
                                      int tunnelCount) {
-        return I2PTunnelClientBase.walkStopReason(hostedDead, poolDown, cooling,
-                                                  expired, tooSmall, legsTried, tunnelCount);
+        return I2PTunnelClientBase.walkStopReason(hostedDead, hostedLeasesDead, poolDown,
+                                                  cooling, expired, tooSmall,
+                                                  legsTried, tunnelCount);
     }
 
     // ---------- hostedInboundIsDead ----------
@@ -159,23 +162,38 @@ public class ConnectWalkHostedTest {
      */
     @Test
     public void testFailFast_StopsWhenHostedInboundIsDead() {
-        assertFalse(continues(8, 1, 1, false, false, false, true));
-        assertFalse(continues(8, 2, 0, false, false, false, true));
+        assertFalse(continues(8, 1, 1, false, false, false, true, false));
+        assertFalse(continues(8, 2, 0, false, false, false, true, false));
         // It outranks a healthy outbound pool, because the client's own tunnels are
         // not the part that is missing.
-        assertFalse(continues(8, 1, 0, false, true, false, true));
+        assertFalse(continues(8, 1, 0, false, true, false, true, false));
     }
 
     /** <p>A hosted destination with tunnels, or builds under way, is walked normally. */
     @Test
     public void testFailFast_KeepsWalkingWhenRecoverable() {
-        assertTrue(continues(8, 1, 1, false, false, false, false));
+        assertTrue(continues(8, 1, 1, false, false, false, false, false));
         // Not ours at all (counts null) is not dead, and a pool that is rebuilding is
         // not dead either - both are walked to the end.
         assertFalse(I2PTunnelClientBase.hostedInboundIsDead(null));
         boolean buildingOnly = I2PTunnelClientBase.hostedInboundIsDead(new int[] {0, 3});
         assertFalse(buildingOnly);
-        assertTrue(continues(8, 1, 1, false, false, false, buildingOnly));
+        assertTrue(continues(8, 1, 1, false, false, false, buildingOnly, false));
+    }
+
+    /**
+     * <p>Live leases that none of them can carry ends the walk too. The tunnels exist,
+     * so the inbound-pool check passes, but every published lease names a gateway this
+     * router holds no session to - the state 31 of 33 failed connects to one hosted
+     * destination were in on a live router on 2026-12-23, each of them walking all eight
+     * legs first.
+     */
+    @Test
+    public void testFailFast_StopsWhenNoAdvertisedLeaseReachesUs() {
+        assertFalse(continues(8, 1, 1, false, false, false, false, true));
+        // A destination that has published nothing yet is a different case: the pool is
+        // still rebuilding and a later leg may land on the new publish.
+        assertTrue(continues(8, 1, 1, false, false, false, false, false));
     }
 
     /** <p>The six-argument form carries no hosted flag and is unchanged. */
@@ -189,20 +207,79 @@ public class ConnectWalkHostedTest {
     @Test
     public void testStopReason_NamesTheHostedSide() {
         assertEquals("No inbound tunnel for a destination we host",
-                     stopReason(true, true, false, false, false, 1, 8));
+                     stopReason(true, false, true, false, false, false, 1, 8));
         assertEquals("No inbound tunnel for a destination we host",
-                     stopReason(true, false, false, false, false, 1, 8));
-        // Without the flag, the older reasons still read the same.
-        String poolDownReason = stopReason(false, true, false, false, false, 1, 8);
+                     stopReason(true, false, false, false, false, false, 1, 8));
+        // Without the flags, the older reasons still read the same.
+        String poolDownReason = stopReason(false, false, true, false, false, false, 1, 8);
         assertEquals("Outbound pool down", poolDownReason);
         assertEquals("All configured legs tried",
-                     stopReason(false, false, false, false, false, 8, 8));
+                     stopReason(false, false, false, false, false, false, 8, 8));
+    }
+
+    /**
+     * <p>A hosted destination whose leases are all unreachable is named apart from one
+     * with no tunnels: the tunnels are there and this router cannot reach the gateways
+     * they are advertised through, which is a different thing to fix and a different
+     * thing to read at 3am.
+     */
+    @Test
+    public void testStopReason_NamesTheAdvertisedLeases() {
+        assertEquals("No advertised lease reaches us",
+                     stopReason(false, true, false, false, false, false, 1, 8));
+        // No tunnels at all is the nearer cause and still wins.
+        assertEquals("No inbound tunnel for a destination we host",
+                     stopReason(true, true, false, false, false, false, 1, 8));
+    }
+
+    // ---------- hostedLeasesUnreachable ----------
+
+    /** <p>Live leases, none carrying, is the state failover cannot fix. */
+    @Test
+    public void testHostedLeases_UnreachableOnlyWhenSomeLiveNoneCarrying() {
+        assertTrue(I2PTunnelClientBase.hostedLeasesUnreachable(new int[] {5, 0}));
+        assertFalse(I2PTunnelClientBase.hostedLeasesUnreachable(new int[] {5, 3}));
+        // Nothing published yet: the pool is rebuilding and a later leg may land.
+        assertFalse(I2PTunnelClientBase.hostedLeasesUnreachable(new int[] {0, 0}));
+        // Unknown is not unreachable.
+        assertFalse(I2PTunnelClientBase.hostedLeasesUnreachable(null));
+    }
+
+    /** <p>The row segment names both counts, and says plainly when none can carry. */
+    @Test
+    public void testHostedLeaseSegment_NamesBothCounts() {
+        assertEquals("Our advertised leases: 5, 3 reachable",
+                     I2PTunnelClientBase.hostedLeaseSegment(new int[] {5, 3}));
+        assertEquals("Our advertised leases: 5, none reachable",
+                     I2PTunnelClientBase.hostedLeaseSegment(new int[] {5, 0}));
+        assertEquals("Our advertised leases: 0",
+                     I2PTunnelClientBase.hostedLeaseSegment(new int[] {0, 0}));
+        assertEquals(null, I2PTunnelClientBase.hostedLeaseSegment(null));
+    }
+
+    /**
+     * <p>The lease segment rides the row beside the inbound-tunnel segment, and the
+     * entry still wraps inside the house line length - the two together are what make a
+     * self-connect failure readable: tunnels present, gateways unreachable.
+     */
+    @Test
+    public void testHostedLeaseSegment_RidesTheRow() {
+        String row = I2PTunnelClientBase.walkFailureLine(
+                DEST, 8, 0, 8, 8, SYN_TIMEOUT, "No advertised lease reaches us",
+                6_000, 132_000, "Our inbound tunnels: 7",
+                I2PTunnelClientBase.hostedLeaseSegment(new int[] {5, 0}));
+        assertTrue(row, row.contains("Our inbound tunnels: 7"));
+        assertTrue(row, row.contains("Our advertised leases: 5, none reachable"));
+        assertTrue(row, row.contains("Stopped: No advertised lease reaches us"));
+        for (String line : row.split("\n")) {
+            assertTrue("line over 100: " + line, line.length() <= 100);
+        }
     }
 
     /** <p>The reason rides the row, and the row stays within the house line length. */
     @Test
     public void testStopReason_RidesTheRow() {
-        String reason = stopReason(true, false, false, false, false, 1, 8);
+        String reason = stopReason(true, false, false, false, false, false, 1, 8);
         String row = I2PTunnelClientBase.walkFailureLine(
                 DEST, 1, 0, 1, 8, SYN_TIMEOUT, reason, 4_000, 36_000,
                 I2PTunnelClientBase.hostedInboundSegment(new int[] {0, 0}));

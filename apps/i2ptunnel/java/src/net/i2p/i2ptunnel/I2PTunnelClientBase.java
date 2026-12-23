@@ -991,13 +991,14 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // and a hosted destination with no inbound tunnel answers on none of them.
         // Null means "not ours, or we cannot tell".
         int[] hostedInbound = null;
+        int[] hostedLeases = null;
         boolean hostedChecked = false;
         try {
             for (int i = 0; i < tunnelCount; i++) {
                 long now = System.currentTimeMillis();
                 if (isDeadlineExpired(deadlineMs, now)) {
                     if (lastEx != null) {
-                        stopReason = walkStopReason(false, false, true, false,
+                        stopReason = walkStopReason(false, false, false, false, true, false,
                                                     legsFailed + legsRefused, tunnelCount);
                         break;
                     }
@@ -1012,7 +1013,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                                         tunnelCount - i);
                 if (legTimeoutMs < 0 && deadlineMs != NO_DEADLINE) {
                     if (lastEx != null) {
-                        stopReason = walkStopReason(false, false, false, true,
+                        stopReason = walkStopReason(false, false, false, false, false, true,
                                                     legsFailed + legsRefused, tunnelCount);
                         break;
                     }
@@ -1064,15 +1065,20 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                     if (!hostedChecked) {
                         hostedChecked = true;
                         hostedInbound = hostedInboundCounts(dest);
+                        hostedLeases = hostedLeaseCarryCounts(dest);
                     }
                     // Nothing on the other side of a self-connect to answer on: the
                     // hosted destination's inbound pool is the one leg the client's own
                     // failover cannot replace, so the remaining legs would each spend
                     // the connect floor delivering a SYN into nothing.
                     boolean hostedDead = hostedInboundIsDead(hostedInbound);
+                    // ...or something to answer on, but no way in to it: the pool has
+                    // tunnels and the published leases name gateways this router holds no
+                    // session to, so every leg delivers into a lease already known dead.
+                    boolean hostedLeasesDead = hostedLeasesUnreachable(hostedLeases);
                     boolean more = shouldContinueFailover(tunnelCount, i + 1, timeoutFailures,
                                                           poolDown, poolBuilding, coolingDown,
-                                                          hostedDead);
+                                                          hostedDead, hostedLeasesDead);
                     // Per-leg detail is an intermediate step within one logical
                     // connect, so it belongs at DEBUG: at WARN it fanned a single
                     // failure out into one line per configured leg. The overall
@@ -1082,7 +1088,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                    e.getMessage() + (more ? ", retrying" : ", giving up"));
                     }
                     if (!more) {
-                        stopReason = walkStopReason(hostedDead, poolDown, coolingDown, false, false,
+                        stopReason = walkStopReason(hostedDead, hostedLeasesDead, poolDown,
+                                                    coolingDown, false, false,
                                                     i + 1, tunnelCount);
                         break;
                     }
@@ -1090,7 +1097,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             }
             if (stopReason == null && (legsFailed > 0 || legsRefused > 0)) {
                 // the for-loop ran out of legs without a break
-                stopReason = walkStopReason(false, false, false, false,
+                stopReason = walkStopReason(false, false, false, false, false, false,
                                             legsFailed + legsRefused, tunnelCount);
             }
         } finally {
@@ -1110,7 +1117,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                           timeoutFailures, tunnelCount,
                                           lastEx != null ? lastEx.getMessage() : null, stopReason,
                                           remainingMs, windowMs,
-                                          hostedInboundSegment(hostedInbound)));
+                                          hostedInboundSegment(hostedInbound),
+                                          hostedLeaseSegment(hostedLeases)));
             }
         }
         throw (lastEx != null) ? lastEx :
@@ -1144,8 +1152,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      */
     static String walkStopReason(boolean poolDown, boolean coolingDown, boolean deadlineExpired,
                                  boolean legBudgetTooSmall, int legsTried, int tunnelCount) {
-        return walkStopReason(false, poolDown, coolingDown, deadlineExpired, legBudgetTooSmall,
-                              legsTried, tunnelCount);
+        return walkStopReason(false, false, poolDown, coolingDown, deadlineExpired,
+                              legBudgetTooSmall, legsTried, tunnelCount);
     }
 
     /**
@@ -1160,6 +1168,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @param hostedInboundDead true when the destination is hosted here and its
      *                          inbound pool holds nothing usable and nothing building
      *                          ({@link #hostedInboundIsDead(int[])})
+     * @param hostedLeasesDead true when the destination is hosted here and none of its
+     *                         live published leases can carry the message
+     *                         ({@link #hostedLeasesUnreachable(int[])}) - the tunnels
+     *                         exist, the gateways the leases name do not answer
      * @param poolDown true if {@link #poolState} reported the pool provably dead
      * @param coolingDown true if the last leg was streaming's cooldown refusal
      * @param deadlineExpired true if the attempt window expired before a leg ran
@@ -1170,10 +1182,12 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @return the reason, capitalized as a log segment value, never null
      * @since 0.9.72+
      */
-    static String walkStopReason(boolean hostedInboundDead, boolean poolDown, boolean coolingDown,
+    static String walkStopReason(boolean hostedInboundDead, boolean hostedLeasesDead,
+                                 boolean poolDown, boolean coolingDown,
                                  boolean deadlineExpired, boolean legBudgetTooSmall,
                                  int legsTried, int tunnelCount) {
         if (hostedInboundDead) {return "No inbound tunnel for a destination we host";}
+        if (hostedLeasesDead) {return "No advertised lease reaches us";}
         if (poolDown) {return "Outbound pool down";}
         if (coolingDown) {return "Destination in connect cooldown";}
         if (deadlineExpired) {return "Connect deadline expired";}
@@ -1284,6 +1298,48 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                   int timeoutFailures, int tunnelCount, String reason,
                                   String stopReason, long remainingMs, long windowMs,
                                   String hostedSegment) {
+        return walkFailureLine(destHash, legsFailed, legsRefused, timeoutFailures, tunnelCount,
+                               reason, stopReason, remainingMs, windowMs, hostedSegment, null);
+    }
+
+    /**
+     * <p>The same row, additionally carrying the advertised leases of a destination this
+     * router hosts.
+     * <p>The inbound-pool count and the lease count answer different questions and both
+     * are needed to read a failed self-connect: the first says whether the destination has
+     * tunnels to answer on, the second says whether this router can reach the gateways
+     * those tunnels are advertised through. A pool holding seven GOOD inbound tunnels
+     * alongside five advertised leases, none of them reachable, is the state 31 of 33
+     * failed connects to one hosted destination were in on a live router on 2026-12-23,
+     * and only the second number makes the row say so.
+     *
+     * @param destHash the destination the walk was connecting to, as 8 characters of
+     *                 base32 without brackets; null leaves it out of the subject
+     * @param legsFailed legs that ran and failed, having used an outbound tunnel
+     * @param legsRefused legs streaming refused before a SYN was sent
+     * @param timeoutFailures legs that failed as a connect timeout
+     * @param tunnelCount legs configured for the walk
+     * @param reason the last leg's failure message, may be null
+     * @param stopReason why the walk stopped, from {@link #walkStopReason};
+     *                   null or empty leaves the segment off
+     * @param remainingMs what the request's connect deadline still held when the
+     *                    walk ended, or a negative value when the request ran with
+     *                    no deadline
+     * @param windowMs the walk window it was given, or a negative value with no
+     *                 deadline
+     * @param hostedSegment what the inbound pool of a destination we host had, from
+     *                      {@link #hostedInboundSegment(int[])}; null leaves the
+     *                      segment off
+     * @param leaseSegment what those advertised leases could carry, from
+     *                     {@link #hostedLeaseSegment(int[])}; null leaves the segment
+     *                     off, which is the case for every destination we do not host
+     * @return the line to log, never null
+     * @since 0.9.72+
+     */
+    static String walkFailureLine(String destHash, int legsFailed, int legsRefused,
+                                  int timeoutFailures, int tunnelCount, String reason,
+                                  String stopReason, long remainingMs, long windowMs,
+                                  String hostedSegment, String leaseSegment) {
         StringBuilder sb = new StringBuilder(128);
         String target = destHash != null ? "Connect to [" + destHash + "] " : "Connect ";
         if (legsFailed == 0 && legsRefused > 0) {
@@ -1330,6 +1386,9 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         // because this says what it was walking into.
         if (hostedSegment != null && !hostedSegment.isEmpty()) {
             segments.add(hostedSegment);
+        }
+        if (leaseSegment != null && !leaseSegment.isEmpty()) {
+            segments.add(leaseSegment);
         }
         // Length of the line being built, not of the whole entry, so a wrapped
         // entry packs its segments onto the continuation line instead of spending
@@ -1420,7 +1479,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                           boolean poolDown, boolean poolBuilding,
                                           boolean coolingDown) {
         return shouldContinueFailover(tunnelCount, attemptsMade, timeoutFailures, poolDown,
-                                      poolBuilding, coolingDown, false);
+                                      poolBuilding, coolingDown, false, false);
     }
 
     /**
@@ -1446,13 +1505,19 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * @param hostedInboundDead true when the destination is hosted here and its
      *                          inbound pool holds nothing usable and nothing building
      *                          ({@link #hostedInboundIsDead(int[])})
+     * @param hostedLeasesDead true when the destination is hosted here, publishes live
+     *                         leases, and none of them can carry the message
+     *                         ({@link #hostedLeasesUnreachable(int[])}) - the pool has
+     *                         tunnels, but this router cannot reach the gateways the
+     *                         published leases name
      * @return true to try the next tunnel leg
      * @since 0.9.72+
      */
     static boolean shouldContinueFailover(int tunnelCount, int attemptsMade, int timeoutFailures,
                                           boolean poolDown, boolean poolBuilding,
-                                          boolean coolingDown, boolean hostedInboundDead) {
-        if (poolDown || coolingDown || hostedInboundDead) {return false;}
+                                          boolean coolingDown, boolean hostedInboundDead,
+                                          boolean hostedLeasesDead) {
+        if (poolDown || coolingDown || hostedInboundDead || hostedLeasesDead) {return false;}
         // Walk every configured leg: a timeout on leg 1 must not prevent
         // trying legs 2..N when the pool still has capacity.
         return attemptsMade < tunnelCount;
@@ -2210,6 +2275,86 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             return "Our inbound tunnels: 0, " + counts[1] + " building";
         }
         return "Our inbound tunnels: 0";
+    }
+
+    /**
+     * <p>How many of a hosted destination's advertised leases this router could deliver
+     * to, when the destination is one it hosts itself.
+     * <p>The inbound pool being healthy is not enough. A self-connect is delivered
+     * through the leases the hosted destination publishes, and a lease names a gateway
+     * this router may hold no transport session to, or a tunnel the pool replaced after
+     * the publish. Either way the SYN leaves over a healthy outbound leg and never
+     * arrives: measured on a live router on 2026-12-23, 31 of 33 connects to one hosted
+     * destination gave up with an unanswered SYN, 22 of them after walking all eight
+     * configured legs, while that destination's pool held seven GOOD inbound tunnels and
+     * its published leases named gateways this router held no session to.
+     * <p>Router-context only, best-effort, like {@link #hostedInboundCounts(Destination)}
+     * - reflection keeps i2ptunnel compiling against core alone, and anything unexpected
+     * is reported as unknown rather than as zero.
+     *
+     * @param dest the destination the walk is connecting to, may be null
+     * @return two counts, live leases then carrying leases; null when the destination is
+     *         null, is not hosted by this router, or cannot be told
+     * @since 0.9.72+
+     */
+    protected int[] hostedLeaseCarryCounts(Destination dest) {
+        I2PAppContext ctx = getTunnel() != null ? getTunnel().getContext() : null;
+        if (ctx == null || !ctx.isRouterContext() || dest == null) {return null;}
+        Hash destHash;
+        try {
+            destHash = dest.getHash();
+        } catch (IllegalStateException ise) {
+            // Keys and cert not initialized: there is no hash to look the leases up by.
+            return null;
+        }
+        try {
+            Object tm = ctx.getClass().getMethod("tunnelManager").invoke(ctx);
+            if (tm == null) {return null;}
+            Object rv = tm.getClass().getMethod("hostedLeaseCarryCounts", Hash.class).invoke(tm,
+                                                                                            destHash);
+            return rv instanceof int[] ? (int[]) rv : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * <p>Whether a hosted destination publishes leases this router cannot use at all.
+     * <p>Pure decision - no context access, safe for unit tests. The distinction from a
+     * destination that has published nothing is deliberate: with no live leases the pool
+     * is still rebuilding and a later leg may land, so the walk keeps going. With live
+     * leases that none of them can carry, the failure is this router's own sessions to
+     * its advertised gateways, and no further leg of a client-side walk changes that.
+     *
+     * @param counts the counts from {@link #hostedLeaseCarryCounts(Destination)}, may be
+     *               null when the destination is not ours or cannot be told
+     * @return true only when the destination is hosted here, has live leases, and none of
+     *         them can carry the message; null counts are not dead, they are unknown
+     * @since 0.9.72+
+     */
+    static boolean hostedLeasesUnreachable(int[] counts) {
+        return counts != null && counts[0] > 0 && counts[1] <= 0;
+    }
+
+    /**
+     * <p>How the walk row reports a hosted destination's advertised leases.
+     * <p>Pure formatting - no context access, safe for unit tests.
+     *
+     * @param counts the counts from {@link #hostedLeaseCarryCounts(Destination)}, may be
+     *               null
+     * @return the segment to print, or null to leave it off the row entirely for a
+     *         destination we do not host
+     * @since 0.9.72+
+     */
+    static String hostedLeaseSegment(int[] counts) {
+        if (counts == null) {return null;}
+        if (counts[0] <= 0) {
+            return "Our advertised leases: 0";
+        }
+        if (counts[1] <= 0) {
+            return "Our advertised leases: " + counts[0] + ", none reachable";
+        }
+        return "Our advertised leases: " + counts[0] + ", " + counts[1] + " reachable";
     }
 
     /**

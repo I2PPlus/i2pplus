@@ -17,9 +17,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.data.Lease;
+import net.i2p.data.LeaseSet;
 import net.i2p.data.TunnelId;
 import net.i2p.router.ClientTunnelSettings;
+import net.i2p.router.CommSystemFacade;
 import net.i2p.router.JobImpl;
+import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
 import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelManagerFacade;
@@ -2085,6 +2089,62 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             if (pool.holdsLeaseTunnel(gateway, id, now)) {return true;}
         }
         return false;
+    }
+
+    /**
+     * <p>Clock-skew allowance used when asking whether a hosted destination's advertised
+     * lease is still live - the same quarter of {@link Router#LEASE_FUDGE_FACTOR} the
+     * send path allows, so the two cannot disagree about which leases count.
+     *
+     * @since 0.9.72+
+     */
+    static final long LEASE_LIVE_FUDGE_MS = Router.LEASE_FUDGE_FACTOR / 4;
+
+    /**
+     * <p>How many of a destination hosted on this router's advertised leases this router
+     * could actually deliver to right now.
+     * <p>A connect walk needs this before it spends its budget. A self-connect delivers
+     * through the hosted destination's own inbound tunnels, and the leases it publishes
+     * are what name them: when every live lease names a gateway this router holds no
+     * transport session to, or a tunnel the pool has already replaced, no leg of the walk
+     * can land, and each one costs streaming's connect floor anyway. Measured on a live
+     * router on 2026-12-23: 31 of 33 connects to a destination hosted here gave up with an
+     * unanswered SYN, 22 of them after walking all eight configured legs, while the
+     * published LeaseSet named gateways this router held no session to.
+     * <p>The two counts are returned apart because they mean different things: zero live
+     * leases is a destination that has published nothing, and the walk should keep trying
+     * while the pool rebuilds; live leases with none carrying is the router itself being
+     * unable to reach its own advertised gateways, which no amount of client failover
+     * fixes.
+     * <p>Cost is one netdb lookup plus a bounded inbound-pool scan per lease, and the
+     * caller asks once per walk, at the first failure.
+     *
+     * @param dest the destination the caller is connecting to, null never matches
+     * @return two counts, live leases then carrying leases; null when this router does not
+     *         host the destination or holds no LeaseSet for it, which the caller reads as
+     *         "not ours, or cannot tell" rather than as zero
+     * @since 0.9.72+
+     */
+    public int[] hostedLeaseCarryCounts(Hash dest) {
+        if (dest == null || !_clientInboundPools.containsKey(dest)) {return null;}
+        LeaseSet ls = _context.netDb().lookupLeaseSetLocally(dest);
+        if (ls == null) {return null;}
+        long now = _context.clock().now();
+        CommSystemFacade comm = _context.commSystem();
+        int live = 0;
+        int carrying = 0;
+        for (int i = 0; i < ls.getLeaseCount(); i++) {
+            Lease lease = ls.getLease(i);
+            if (lease.getEndTime() + LEASE_LIVE_FUDGE_MS < now) {continue;}
+            live++;
+            // A gateway that is not one of our hops is reached through the destination's
+            // own path, so we hold no evidence against it - the same rule the send path
+            // applies, kept identical so the walk and the send cannot disagree.
+            Hash gw = lease.getGateway();
+            if (isOurTunnelHop(gw) && !comm.isEstablished(gw)) {continue;}
+            if (holdsAdvertisedTunnel(gw, lease.getTunnelId(), now)) {carrying++;}
+        }
+        return new int[] {live, carrying};
     }
 
     /**
