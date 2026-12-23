@@ -376,9 +376,25 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      * @since 0.9.71+
      */
     public TunnelInfo selectInboundTunnelForTest(Hash destination) {
+        return selectInboundTunnelForTest(destination, null);
+    }
+
+    /**
+     * <p>Pick a tunnel from a destination's inbound pool to receive a test
+     * round's reply, preferring one whose gateway the round's far end can reach
+     * without a new session. Test cycle only; see {@link
+     * TunnelPool#selectTunnelForTest(Set)} for why that hop matters.
+     *
+     * @param destination if null, an exploratory tunnel is used
+     * @param adjacentHops routers holding a session the reply can travel on, null
+     *                     for no preference
+     * @return null if none
+     * @since 0.9.72+
+     */
+    public TunnelInfo selectInboundTunnelForTest(Hash destination, Set<Hash> adjacentHops) {
         if (destination == null) {return selectInboundTunnel();}
         TunnelPool pool = _clientInboundPools.get(destination);
-        if (pool != null) {return pool.selectTunnelForTest();}
+        if (pool != null) {return pool.selectTunnelForTest(adjacentHops);}
         if (_log.shouldInfo()) {_log.info(noPoolLine(true, destination));}
         return null;
     }

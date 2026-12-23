@@ -1796,8 +1796,21 @@ public class TunnelPool {
     }
 
     /**
+     * <p>Select a tunnel to serve as a test round's partner, with no preference
+     * for which gateway the round's far end can reach. See {@link
+     * #selectTunnelForTest(Set)} for the preference and why a round wants one.
+     *
+     * @return the chosen tunnel, or null if none passes the scan gates
+     * @since 0.9.71+
+     */
+    TunnelInfo selectTunnelForTest() {
+        return selectTunnelForTest(null);
+    }
+
+    /**
      * <p>Select a tunnel to serve as a test round's partner, preferring partners
-     * that have demonstrated they work.
+     * that have demonstrated they work, and among partners of equal quality one
+     * whose gateway the round's far end can hand a reply to directly.
      * <p>Distinct from {@link #selectTunnel}, which serves the live data
      * path and must keep its uniform-random choice: changing that would alter
      * which tunnel carries real traffic, which is well outside what a
@@ -1825,11 +1838,28 @@ public class TunnelPool {
      * gateway is a peer we may hold no session with, or an established but
      * idle one, so treating "not established" as disqualifying would discard
      * good partners and could make the round trip worse.
+     * <p>An outbound round's reply is injected into the partner tunnel by the far
+     * end of the tunnel under test, at that partner's gateway - a router the far
+     * end may hold no session with at all.  That hop is where the two directions
+     * of the test cycle part company: measured on a live router on 2026-12-23,
+     * inbound rounds, whose reply is delivered by our own gateway, answered 1,141
+     * times against 59 failures, while outbound rounds answered 354 against 292,
+     * with both of our own legs sound in 97% of the silent ones and no partner
+     * carrying more than 6% of the failures.  Naming a partner whose gateway is
+     * the far end itself, or the hop that carried the request to it a moment ago,
+     * removes the hop - that router is already holding the session it needs.  It
+     * was available for 11 of 57 outbound tunnels at the time, so this fires
+     * sometimes rather than always, and when it cannot the choice is exactly what
+     * it was before.
      *
+     * @param adjacentHops routers that can hand this round's reply to us without
+     *                     needing a session - the far end of the tunnel under
+     *                     test and the hop that delivered the request to it; null
+     *                     for no preference
      * @return the chosen tunnel, or null if none passes the scan gates
-     * @since 0.9.71+
+     * @since 0.9.72+
      */
-    TunnelInfo selectTunnelForTest() {
+    TunnelInfo selectTunnelForTest(Set<Hash> adjacentHops) {
         long now = _context.clock().now();
         boolean avoidZeroHop = !_settings.getAllowZeroHop();
         _tunnelsLock.lock();
@@ -1841,7 +1871,7 @@ public class TunnelPool {
                 TunnelInfo info = _tunnels.get((i + _context.random().nextInt(_tunnels.size())) % _tunnels.size());
                 if (!passesScanGates(info, now, avoidZeroHop)) {continue;}
                 if (info instanceof PooledTunnelCreatorConfig && ((PooledTunnelCreatorConfig) info).isLastResort()) {continue;}
-                int tier = partnerPreferenceTier(info);
+                int tier = partnerPreferenceTier(info, adjacentHops);
                 long traffic = info.getLastRealTraffic();
                 // Strictly better tier wins; within a tier, more recent real
                 // traffic wins.  Scanning in random order means no candidate
@@ -1863,21 +1893,62 @@ public class TunnelPool {
 
     /**
      * <p>Rank a candidate test partner; lower is better.  See
-     * {@link #selectTunnelForTest} for why this is a preference.
+     * {@link #selectTunnelForTest()} for why this is a preference.
      *
      * @param info a tunnel that already passed the scan gates
      * @return the preference tier, 0 best
      * @since 0.9.71+
      */
     static int partnerPreferenceTier(TunnelInfo info) {
+        return partnerPreferenceTier(info, null);
+    }
+
+    /** <p>Tested GOOD and carrying real traffic - the best test partner. */
+    static final int TIER_GOOD_LIVE = 0;
+
+    /** <p>Tested GOOD, no recent real traffic. */
+    static final int TIER_GOOD = 1;
+
+    /** <p>Carrying real traffic, test status not yet known. */
+    static final int TIER_LIVE = 2;
+
+    /** <p>Everything else that passed the scan gates. */
+    static final int TIER_OTHER = 3;
+
+    /**
+     * <p>Tier discount for a partner whose gateway the round's far end can reach
+     * without a new session.  Larger than the whole tier range, so it decides the
+     * choice, but applied only to a partner already tested GOOD - an untested
+     * partner is never preferred over a working one on adjacency alone.
+     */
+    static final int ADJACENT_GATEWAY_BONUS = 4;
+
+    /**
+     * <p>Rank a candidate test partner, discounting one whose gateway the round's
+     * far end can hand the reply to directly.  See {@link
+     * #selectTunnelForTest(Set)} for why that hop is worth skipping.
+     *
+     * @param info a tunnel that already passed the scan gates
+     * @param adjacentHops routers holding a session the reply can travel on, null
+     *                     for no preference
+     * @return the preference tier, lower is better, possibly negative for an
+     *         adjacent GOOD partner
+     * @since 0.9.72+
+     */
+    static int partnerPreferenceTier(TunnelInfo info, Set<Hash> adjacentHops) {
         boolean good = info.getTestStatus() == TunnelTestStatus.GOOD;
         // Receiving real data proves the whole tunnel delivers, gateway
         // included, so it outranks a bare status.
         boolean live = info.getLastRealTraffic() > 0 || info.getVerifiedBytesTransferred() > 0;
-        if (good && live) {return 0;}
-        if (good) {return 1;}
-        if (live) {return 2;}
-        return 3;
+        int tier;
+        if (good && live) {tier = TIER_GOOD_LIVE;}
+        else if (good) {tier = TIER_GOOD;}
+        else if (live) {tier = TIER_LIVE;}
+        else {tier = TIER_OTHER;}
+        if (tier <= TIER_GOOD && adjacentHops != null && adjacentHops.contains(info.getPeer(0))) {
+            tier -= ADJACENT_GATEWAY_BONUS;
+        }
+        return tier;
     }
 
     /**
