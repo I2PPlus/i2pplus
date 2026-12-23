@@ -5923,6 +5923,15 @@ class Connection {
         // so the stall counter in timeReached() can reset.
         if (_highestAckedThrough.get() > oldHighest) {
             _ackProgress = true;
+            // Proof of life for the handshake cooldown: an ACK says this peer's return
+            // path is carrying our packets right now, which outranks a handshake that
+            // failed earlier. Stamped on every forward progress, not only the first,
+            // because the cooldown refuses the very handshakes that would produce a
+            // first one.
+            Destination peer = _remotePeer;
+            if (peer != null) {
+                _connectionManager.notePeerAcked(peer.getHash());
+            }
             // The first ACK is the handshake completing: the peer's SYN-ACK on a
             // connection we opened, its ACK of our SYN-ACK on one it opened. Either
             // way it settles the one question the rotation cost is measured against -
@@ -5934,12 +5943,10 @@ class Connection {
             // a minute.
             if (oldHighest < 0) {
                 noteSynRotationOpened();
-                // Proof of life for the handshake cooldown: this peer has ACKed
-                // the first packet we sent it, so its return path works and the
-                // record saying otherwise has done its job. Without this the
-                // strike count only ever grows, and each later stall walks a
-                // healthy peer up to the cooldown ceiling.
-                Destination peer = _remotePeer;
+                // The handshake completed, so the record that said this peer could not
+                // carry our SYN-ACK back has done its job. Without this the strike
+                // count only ever grows, and each later stall walks a healthy peer up
+                // to the cooldown ceiling.
                 if (peer != null) {
                     _connectionManager.forgetSynAckFailure(peer.getHash());
                 }

@@ -2539,6 +2539,7 @@ class ConnectionManager {
           // out. Read beside the refusals above, it is the share of a peer's
           // refusals that crossed the limit and became a ban.
           sm.createRequiredRateStat("stream.synAckAbuseBanned", "Peers banned for repeated handshakes refused at the door (count)", "Stream", RATES);
+          sm.createRequiredRateStat("stream.synAckCooldownProofOfLife", "SYNs allowed through the handshake cooldown because the peer is acknowledging on a live stream (count)", "Stream", RATES);
           // A SYN that named no sender cannot be keyed, gated or answered - it is
           // dropped before any SYN-ACK is sent - and until now the only trace was
           // a DEBUG line, so "is anyone still sending us the old handshake form?"
@@ -3752,6 +3753,26 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     private final ConcurrentHashMap<Hash, long[]> _synAckRefusals = new ConcurrentHashMap<>(4);
 
     /**
+     * <p>The last clock reading at which each destination acknowledged data on a
+     * stream it has with us, whatever the state of its handshakes.
+     * <p>This is the exit the handshake cooldown never had. The cooldown prices one
+     * question - can this peer carry our SYN-ACK back - and answers it from the last
+     * handshake that failed. But the only event that proves the answer is now yes is
+     * a completed handshake, and the cooldown refuses the SYNs that would complete
+     * one: measured live on 2026-12-23, the two busiest visitors of one of this
+     * router's own sites, at 495 and 180 requests a minute, each accumulated two
+     * give-ups, were refused 200 times inside the hour, and were then held out for
+     * 60 minutes by the refusal tally the gate itself produced. A peer with a live
+     * stream that keeps acknowledging is a peer whose return path works, and no
+     * number of failed handshakes says otherwise.
+     * <p>Written on ack progress, so it costs one map put per ACK that advances the
+     * window, and pruned with the failure records by {@link #trimSynAckFailures}.
+     *
+     * @since 0.9.72+
+     */
+    private final ConcurrentHashMap<Hash, Long> _peerAckedOn = new ConcurrentHashMap<>(4);
+
+    /**
      * <p>The destination hashes of the local destinations this JVM runs a streaming
      * manager for - our own client and server tunnel destinations.
      * <p>Static because the question is asked by the manager serving one of our
@@ -3778,6 +3799,18 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * @since 0.9.72+
      */
     private final Hash _myDestHash;
+
+    /**
+     * <p>This manager's own destination hash, for a row that has to say which hosted
+     * destination it is about. The rate guard and the handshake gates are per listener,
+     * and a row that names neither the listener nor the peer cannot be acted on.
+     *
+     * @return the hash of the destination this manager listens for, never null
+     * @since 0.9.72+
+     */
+    Hash localDestHash() {
+        return _myDestHash;
+    }
 
     /**
      * <p>Whether this destination is one of ours - a local tunnel destination this
@@ -3876,21 +3909,99 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
     /**
      * <p>Whether a new SYN from this peer should be refused because its last
      * handshake was never completed. A destination of our own is never refused -
-     * see {@link #_localDests}.
+     * see {@link #_localDests} - and neither is a peer that is carrying bytes for us
+     * right now - see {@link #notePeerAcked(Hash)}.
+     * <p>Clearing the record on that proof is what keeps the refusal tally honest:
+     * the tally counts SYNs refused by this gate, and a peer that is refused while
+     * its own streams are healthy is not being refused for abuse.
      *
-     * @param peer the destination that sent the SYN, null to allow the SYN
+     * @param peerDest the destination that sent the SYN, null to allow the SYN
      * @param now current time in ms
      * @return true to refuse this peer's handshake for now
      * @since 0.9.72+
      */
-    boolean inSynAckCooldown(Hash peer, long now) {
-        if (peer == null || isLocalDestination(peer))
+    boolean inSynAckCooldown(Hash peerDest, long now) {
+        if (peerDest == null || isLocalDestination(peerDest))
             return false;
-        long[] record = _synAckFailures.get(peer);
+        long[] record = _synAckFailures.get(peerDest);
+        if (record == null)
+            return false;
+        Long ackedOn = _peerAckedOn.get(peerDest);
+        if (proofOfLifeAlive(ackedOn == null ? 0L : ackedOn.longValue(), now,
+                             getSynAckProofWindowMs())) {
+            // The peer has acknowledged data on a live stream inside the window, so
+            // the return path the cooldown prices is working. Drop the record and the
+            // refusals it caused; the next give-up starts from one strike again.
+            _synAckFailures.remove(peerDest, record);
+            _synAckRefusals.remove(peerDest);
+            _context.statManager().addRateData("stream.synAckCooldownProofOfLife", 1);
+            if (_log.shouldDebug())
+                _log.debug("Handshake cooldown lifted for [" + peerDest.toShortBase32() +
+                           "] -> Streams acknowledged recently * Last ack: " +
+                           DataHelper.formatDuration(now - ackedOn.longValue()));
+            return false;
+        }
         return synAckCooldownActive(record, now,
-                                    destCooldownMs(record != null ? (int) record[1] : 0,
+                                    destCooldownMs((int) record[1],
                                                    getSynAckCooldownMs(),
                                                    getSynAckCooldownMaxMs()));
+    }
+
+    /**
+     * <p>How long an acknowledgement on a live stream keeps a destination out of the
+     * handshake cooldown.
+     * <p>One minute: the cooldown it overrides is 30s escalating to 2 minutes, so a
+     * proof shorter than the window it replaces would let the gate re-arm on the next
+     * SYN and the peer would oscillate. A peer whose streams are healthy acknowledges
+     * every round trip, so one minute is many proofs for it and none at all for a
+     * peer that has lost the path.
+     *
+     * @return ms, non-positive to stop honouring the proof
+     * @since 0.9.72+
+     */
+    long getSynAckProofWindowMs() {
+        return _context.getProperty("i2p.streaming.synAckProofWindowMs", SYN_ACK_PROOF_WINDOW_MS);
+    }
+
+    /**
+     * <p>The window an acknowledgement on a live stream is honoured for, when no
+     * property overrides it.
+     *
+     * @since 0.9.72+
+     */
+    static final long SYN_ACK_PROOF_WINDOW_MS = 60 * 1000L;
+
+    /**
+     * <p>Pure decision: does an acknowledgement this old still prove the peer can
+     * carry our SYN-ACK back?
+     *
+     * @param ackedOnMs the clock reading of the peer's last acknowledgement, 0 when
+     *                  it has never acknowledged one to this manager
+     * @param now current time in ms
+     * @param windowMs how long the proof stands, 0 or less to ignore it
+     * @return true to let the peer's SYNs through
+     * @since 0.9.72+
+     */
+    static boolean proofOfLifeAlive(long ackedOnMs, long now, long windowMs) {
+        // A stamp ahead of the clock (a skew or a step) counts as proof: the way this
+        // gate fails safe is by answering a SYN it need not have answered, not by
+        // refusing one from a peer the clock says is acking in the future.
+        return ackedOnMs > 0 && windowMs > 0 && now - ackedOnMs < windowMs;
+    }
+
+    /**
+     * <p>Record that this destination acknowledged data on a stream it has with us.
+     * <p>Called from the ack path of any connection, inbound or outbound, so the
+     * proof keeps refreshing for as long as the stream is carrying data and not only
+     * when a handshake completes - the handshakes are what the cooldown is refusing.
+     *
+     * @param peer the destination that acknowledged, ignored when null
+     * @since 0.9.72+
+     */
+    void notePeerAcked(Hash peer) {
+        if (peer != null) {
+            _peerAckedOn.put(peer, _context.clock().now());
+        }
     }
 
     /**
@@ -4029,6 +4140,15 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         for (Iterator<Map.Entry<Hash, long[]>> it = _synAckRefusals.entrySet().iterator();
              it.hasNext(); ) {
             if (now - it.next().getValue()[1] >= SYN_ACK_REFUSAL_WINDOW_MS)
+                it.remove();
+        }
+        // A proof older than the window proves nothing, and a peer that has gone
+        // away entirely stops refreshing it, so the map stays bounded by the same
+        // sweep as the records it overrides.
+        long proofMs = getSynAckProofWindowMs();
+        for (Iterator<Map.Entry<Hash, Long>> it = _peerAckedOn.entrySet().iterator();
+             it.hasNext(); ) {
+            if (!proofOfLifeAlive(it.next().getValue().longValue(), now, proofMs))
                 it.remove();
         }
     }

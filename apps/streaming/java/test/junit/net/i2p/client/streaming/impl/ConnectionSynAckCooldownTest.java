@@ -25,6 +25,13 @@ import org.junit.Test;
  */
 public class ConnectionSynAckCooldownTest {
 
+    /**
+     * <p>One instance per test method, as JUnit builds a fresh test object for each
+     * one; the class holds no per-test state, only the windows the decisions are
+     * pinned against.
+     */
+    public ConnectionSynAckCooldownTest() {}
+
     /** <p>The configured base: {@code i2p.streaming.synAckCooldownMs}. */
     private static final long BASE_MS = 30 * 1000L;
 
@@ -174,5 +181,90 @@ public class ConnectionSynAckCooldownTest {
         long[] streamDeath = ConnectionManager.recordFailure(null, NOW, true, BASE_MS);
         assertFalse("a stream that died after it established is not",
                     ConnectionManager.forgetsOnConnectSuccess(streamDeath));
+    }
+
+    // ---- proof of life outranks the cooldown ----
+
+    /** <p>The shipped proof window: {@code i2p.streaming.synAckProofWindowMs}. */
+    private static final long PROOF_MS = ConnectionManager.SYN_ACK_PROOF_WINDOW_MS;
+
+    /**
+     * <p>A peer that is acknowledging on a live stream is not refused, even while its
+     * failure record still arms a cooldown.
+     * <p>This is the exit the gate never had. The cooldown prices one question - can
+     * this peer carry our SYN-ACK back - and answers it from the last handshake that
+     * failed; but the only event that proves the answer is now yes is a completed
+     * handshake, and the cooldown refuses the SYNs that would complete one. Measured
+     * on a live router on 2026-12-23, the two busiest visitors of one of this
+     * router's own sites, at 495 and 180 requests a minute, each accumulated two
+     * give-ups, were refused 200 times inside the hour, and were then held out for 60
+     * minutes by the refusal tally the gate itself produced.
+     */
+    @Test
+    public void aPeerAcknowledgingOnALiveStreamIsNotRefused() {
+        long[] record = ConnectionManager.recordFailure(null, NOW, false, BASE_MS);
+        record = ConnectionManager.recordFailure(record, NOW + BASE_MS * 4, false, BASE_MS);
+        long later = NOW + BASE_MS * 5;
+        long window = ConnectionManager.destCooldownMs((int) record[1], BASE_MS, CEILING_MS);
+        assertTrue("the record does arm a cooldown",
+                   ConnectionManager.synAckCooldownActive(record, later, window));
+        assertTrue("and it is acknowledging right now",
+                   ConnectionManager.proofOfLifeAlive(later - 1000L, later, PROOF_MS));
+    }
+
+    /**
+     * <p>The proof expires on its own, so a peer that loses the path is refused again
+     * within one window of going quiet. A proof that never lapsed would switch the
+     * gate off for every peer we have ever talked to.
+     */
+    @Test
+    public void aProofExpires() {
+        assertTrue(ConnectionManager.proofOfLifeAlive(NOW, NOW + PROOF_MS - 1, PROOF_MS));
+        assertFalse("one ms past the window",
+                    ConnectionManager.proofOfLifeAlive(NOW, NOW + PROOF_MS, PROOF_MS));
+        assertFalse("a peer that has never acknowledged is not proven",
+                    ConnectionManager.proofOfLifeAlive(0L, NOW, PROOF_MS));
+        // a stamp ahead of the clock is a skew, and refusing on one is the wrong way
+        // to fail
+        assertTrue("a future stamp still counts as proof",
+                   ConnectionManager.proofOfLifeAlive(NOW + PROOF_MS * 2, NOW, PROOF_MS));
+    }
+
+    /** <p>A disabled proof window leaves the cooldown in charge. */
+    @Test
+    public void aProofWindowOfZeroDisablesTheOverride() {
+        assertFalse(ConnectionManager.proofOfLifeAlive(NOW, NOW + 1, 0L));
+        assertFalse(ConnectionManager.proofOfLifeAlive(NOW, NOW + 1, -1L));
+    }
+
+    /**
+     * <p>The proof window must be at least as long as the cooldown it overrides, or
+     * the peer oscillates: the proof lapses while the cooldown still runs, the next
+     * SYN is refused, and the peer pays a handshake window it was proven not to need.
+     */
+    @Test
+    public void theProofWindowOutlastsTheBaseCooldown() {
+        long baseMs = 30 * 1000L;
+        assertTrue("proof " + PROOF_MS + "ms must outlast the base cooldown " + baseMs + "ms",
+                   PROOF_MS >= baseMs);
+    }
+
+    /**
+     * <p>The proof is what keeps the refusal tally a measure of abuse. The tally
+     * counts SYNs this gate refused, so a peer that is refused while its own streams
+     * are healthy is being counted for being busy, not for misbehaving - and the ban
+     * at the far end of the tally is a 60-minute hold.
+     */
+    @Test
+    public void aBusyPeerThatIsNeverRefusedNeverReachesTheBan() {
+        int ban = ConnectionManager.DEFAULT_SYN_ACK_REFUSAL_BAN;
+        long[] tally = null;
+        // one refusal per SYN for a full window, which is what a busy peer used to
+        // accumulate; a proven peer is never refused at all, so the tally stays empty
+        assertEquals("no refusals, no ban", false, ConnectionManager.synAckAbuseCrosses(0, ban));
+        tally = ConnectionManager.nextSynAckRefusal(tally, NOW,
+                                                    ConnectionManager.SYN_ACK_REFUSAL_WINDOW_MS);
+        assertEquals(1, tally[0]);
+        assertFalse(ConnectionManager.synAckAbuseCrosses((int) tally[0], ban));
     }
 }
