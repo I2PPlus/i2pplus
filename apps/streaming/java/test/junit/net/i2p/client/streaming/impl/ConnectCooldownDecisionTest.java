@@ -242,6 +242,92 @@ public class ConnectCooldownDecisionTest {
         assertEquals(0, ConnectionManager.recordFailure(path, 2000L, false, ANY_SPACING)[2]);
     }
 
+    // ---- failureSpacingMs - the spacing a record can actually satisfy ----
+
+    /**
+     * <p>A destination that has never failed is spaced by the configured base, and a
+     * disabled cooldown (base 0 or less) is spaced by 0 so that every failure stays
+     * its own event and the caller's own escalation still runs.
+     */
+    @Test
+    public void testNoRecordUsesTheBase() {
+        assertEquals(BASE, ConnectionManager.failureSpacingMs(null, BASE, MAX, REFUSE_AFTER));
+        assertEquals(0L, ConnectionManager.failureSpacingMs(null, 0L, MAX, REFUSE_AFTER));
+        assertEquals(-1L, ConnectionManager.failureSpacingMs(new long[] {0L, 3, 0}, -1L, MAX,
+                                                             REFUSE_AFTER));
+    }
+
+    /**
+     * <p>The spacing must be the window the record has armed, not the base. The base
+     * is the wrong spacing as soon as the record has escalated, because the wait the
+     * record arms spaces the next attempt past it: every retry then lands outside the
+     * merge window and buys a strike of its own, so the ladder can only climb and the
+     * merge rule can never fire again.
+     * <p>Measured on a live router on 2026-12-23 against a destination hosted here:
+     * 21 consecutive failures, each one parked 11s by the window the previous failure
+     * had armed, against a 5s merge window - so all 21 were counted apart.
+     */
+    @Test
+    public void testSpacingFollowsTheArmedWindow() {
+        long[] rec = new long[] {0L, 21, 0};
+        long ceiling = ConnectionManager.destCooldownCeiling(rec, MAX, REFUSE_AFTER);
+        long armed = ConnectionManager.destCooldownMs(21, BASE, ceiling);
+        long spacing = ConnectionManager.failureSpacingMs(rec, BASE, MAX, REFUSE_AFTER);
+        assertEquals(armed, spacing);
+        assertTrue("the spacing must be past the base: " + armed, armed > BASE);
+        // the measured 11s retry is inside that window, so it is the same stall
+        assertEquals(21, ConnectionManager.recordFailure(rec, armed - 1, false, spacing)[1]);
+    }
+
+    /**
+     * <p>A caller that waits the whole window and then fails is spaced exactly the
+     * window apart, and that is a separate event: the escalation still runs at the
+     * boundary, so a destination that keeps failing every window is still pushed
+     * further out each time.
+     */
+    @Test
+    public void testWaitingTheWholeWindowStillEscalates() {
+        long[] rec = ConnectionManager.recordFailure(null, 0L, false, BASE);
+        for (int i = 1; i <= 5; i++) {
+            long spacing = ConnectionManager.failureSpacingMs(rec, BASE, MAX, REFUSE_AFTER);
+            rec = ConnectionManager.recordFailure(rec, rec[0] + spacing, false, spacing);
+            assertEquals(i + 1, rec[1]);
+        }
+    }
+
+    /**
+     * <p>The spacing is capped by the same ceiling the window is capped by, so the
+     * merge rule cannot be pushed past the point where the cooldown stops pacing the
+     * caller. A path death keeps the full configured ceiling; a connect failure keeps
+     * the one doubling past the refuse threshold.
+     */
+    @Test
+    public void testSpacingStaysUnderTheRecordCeiling() {
+        long[] connect = new long[] {0L, 60, 0};
+        long connectCeiling = ConnectionManager.destCooldownCeiling(connect, MAX, REFUSE_AFTER);
+        assertEquals(connectCeiling,
+                     ConnectionManager.failureSpacingMs(connect, BASE, MAX, REFUSE_AFTER));
+        long[] path = new long[] {0L, 60, 1};
+        assertEquals(MAX, ConnectionManager.failureSpacingMs(path, BASE, MAX, REFUSE_AFTER));
+        // no refuse threshold, as the SYN-ACK cooldown passes it: the ceiling is the
+        // configured one, not the one-past-threshold clamp
+        assertEquals(MAX, ConnectionManager.failureSpacingMs(connect, BASE, MAX, -1));
+    }
+
+    /**
+     * <p>The spacing never falls below the base, whatever the record says, so a
+     * corrupt record with a huge or negative strike count cannot make failures merge
+     * more aggressively than the operator configured.
+     */
+    @Test
+    public void testSpacingNeverBelowTheBase() {
+        for (long strikes : new long[] {0L, -9L, 1L}) {
+            long spacing = ConnectionManager.failureSpacingMs(new long[] {0L, strikes, 0}, BASE,
+                                                              MAX, REFUSE_AFTER);
+            assertTrue("[" + strikes + " -> " + spacing + "]", spacing >= BASE);
+        }
+    }
+
     // ---- forgetsOnConnectSuccess ----
 
     /** <p>No record at all has nothing to forget. */

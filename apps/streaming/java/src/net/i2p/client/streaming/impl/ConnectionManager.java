@@ -231,6 +231,38 @@ class ConnectionManager {
     }
 
     /**
+     * <p>Pure decision: the spacing two failures against this record must have to be
+     * separate events.
+     * <p>The configured base window is the wrong spacing as soon as the record has
+     * escalated, and the escalation is what breaks it: the wait the record arms
+     * spaces the next attempt past the base, so every retry lands outside the merge
+     * window and buys a strike of its own - the ladder can only climb. Measured on a
+     * live router on 2026-12-23 against a destination hosted here: 21 consecutive
+     * failures, each one parked 11s by the window the previous failure had armed, so
+     * each arrived 11s after the last against a 5s merge window.
+     * <p>A failure that arrives inside the wait its own record caused is the same
+     * stall, not a new one. The escalation still runs at the boundary: an attempt
+     * that waits the whole window and then fails is spaced exactly the window apart,
+     * which counts.
+     *
+     * @param record the destination's existing record, or null when it has never failed
+     * @param baseMs the configured base window, 0 or less when the cooldown is off
+     * @param maxMs the configured ceiling on the window
+     * @param refuseAfterMs the cooldown left past which a connect is refused, as
+     *                      {@link #destCooldownCeiling(long[], long, long)} takes it
+     * @return the spacing that counts a failure as its own event, never below
+     *         {@code baseMs}
+     * @since 0.9.72+
+     */
+    static long failureSpacingMs(long[] record, long baseMs, long maxMs, long refuseAfterMs) {
+        if (record == null || baseMs <= 0)
+            return baseMs;
+        int strikes = (int) Math.max(1, record[1]);
+        return Math.max(baseMs, destCooldownMs(strikes, baseMs,
+                                               destCooldownCeiling(record, maxMs, refuseAfterMs)));
+    }
+
+    /**
      * <p>Pure decision: may a connect that succeeded forget this destination's
      * failure record?
      * <p>A connect that failed and a connect that then worked says the path was
@@ -3640,7 +3672,9 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
               if (!isLocalDestination(destHash)) {
                   _destFailures.compute(destHash,
                                         (k, prior) -> recordFailure(prior, _context.clock().now(), false,
-                                                                    getDestCooldownMs()));
+                                                                    failureSpacingMs(prior, getDestCooldownMs(),
+                                                                                   getDestCooldownMaxMs(),
+                                                                                   getDestCooldownRefuseMs())));
                   // Opportunistic trim: prevent unbounded growth from abandoned destinations
                   trimDestFailures();
               }
@@ -3686,7 +3720,9 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
             return;
         _destFailures.compute(dest,
                               (k, prior) -> recordFailure(prior, _context.clock().now(), true,
-                                                          getDestCooldownMs()));
+                                                          failureSpacingMs(prior, getDestCooldownMs(),
+                                                                           getDestCooldownMaxMs(),
+                                                                           getDestCooldownRefuseMs())));
         trimDestFailures();
     }
 
@@ -3816,11 +3852,12 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
      * its next SYN is refused at the door rather than answered another full
      * handshake window.
      * <p>The first give-up is recorded but refuses nothing on its own - see
-     * {@link #SYN_ACK_ARM_STRIKES}. Failures closer together than the cooldown
-     * base are one event, not two - see {@link #recordFailure(long[], long, boolean, long)}
-     * - so a browser opening six assets from one page cannot escalate a peer into
-     * minutes of refusal on a single stall. A destination of our own is not
-     * recorded at all - see {@link #_localDests}.
+     * {@link #SYN_ACK_ARM_STRIKES}. A give-up that arrives inside the window the
+     * record has already armed is the same event, not a new one - see
+     * {@link #failureSpacingMs(long[], long, long, long)} - so a browser opening
+     * six assets from one page cannot escalate a peer into minutes of refusal on a
+     * single stall. A destination of our own is not recorded at all - see
+     * {@link #isLocalDestination(Hash)}.
      *
      * @param peer the destination whose handshake we gave up on, ignored when null
      * @since 0.9.72+
@@ -3831,7 +3868,8 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         long now = _context.clock().now();
         _synAckFailures.compute(peer,
                                 (k, prior) -> recordFailure(prior, now, false,
-                                                            getSynAckCooldownMs()));
+                                                            failureSpacingMs(prior, getSynAckCooldownMs(),
+                                                                             getSynAckCooldownMaxMs(), -1)));
         trimSynAckFailures(now);
     }
 
