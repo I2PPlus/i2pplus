@@ -11,10 +11,10 @@ import org.junit.Test;
  * <p>Two bounds end a head-of-line hole: a send count and a wall clock
  * ({@link Connection#HOL_DEADLINE_MS}). The count bound was already progress-aware -
  * {@link Connection#establishedCapClosesConnection(long, long, int)} holds the stream
- * while the remote keeps sending - but the clock bound closed the stream outright,
- * and unlike the liveness backstop it never restarts when the path changes: the
- * backstop re-anchors itself when a stall is published and gives a replacement path
- * its own budget, while the clock keeps running from the packet's first send.
+ * while the remote keeps sending - but the clock bound closed the stream outright, and
+ * it did not restart when the path changed: the liveness backstop re-anchors itself
+ * when a stall is published and gives a replacement path its own budget, while the
+ * clock kept running from the packet's first send.
  *
  * <p>Measured on a live router on 2026-12-22, during a 158 MB download that died at
  * 53 MB: 13 established streams closed at the clock bound in 19 minutes, at a mean
@@ -26,7 +26,11 @@ import org.junit.Test;
  * <p>These pin the replacement rule: while the remote is audible, the deadline is
  * answered by changing the path, once per trial the backstop already allows
  * ({@link Connection#STALL_PATH_TRIALS}), and a stream that has spent them is closed
- * as it was before.
+ * as it was before. The clock is re-anchored by each change
+ * ({@link Connection#headOfLineTrialAnchorMs(long, long)}), because a deadline that is
+ * already spent when the pass ends spends the next trial in the same pass: measured on
+ * a live router on 2026-12-23, on the stream carrying a 151.3 MB fetch, the escalation
+ * row and the give-up row were written in the same millisecond.
  *
  * @since 0.9.72+
  */
@@ -157,7 +161,7 @@ public class ConnectionHeadOfLineEscalationTest {
         }
         assertTrue(line.contains("Head-of-line deadline reached, changing the path"));
         assertTrue(line.contains("Sends: 57"));
-        assertTrue(line.contains("Held: 122s"));
+        assertTrue(line.contains("Held on this path: 122s"));
         assertTrue(line.contains("Peer silent: 8s"));
         assertTrue(line.contains("Paths tried: 1 of 2"));
     }
@@ -172,8 +176,90 @@ public class ConnectionHeadOfLineEscalationTest {
         String esc = Connection.holEscalationLine("[Stream 7]", 57, HELD_MS, PEER_SILENT_MS,
                                                   1, Connection.STALL_PATH_TRIALS);
         String close = Connection.establishedCloseLine("[Stream 7]", 57, 120, HELD_MS,
-                                                       PEER_SILENT_MS);
+                                                       PEER_SILENT_MS, 1,
+                                                       Connection.STALL_PATH_TRIALS);
         assertFalse(esc.contains("given up"));
         assertTrue(close.contains("given up, closing"));
+    }
+
+    // ---- headOfLineTrialAnchorMs ----
+
+    /**
+     * <p>Before the first path change of an episode the clock runs from the packet's
+     * creation, as it always did.
+     */
+    @Test
+    public void testNoPathChangeKeepsThePacketAnchor() {
+        long created = NOW - HELD_MS;
+        assertEquals(created, Connection.headOfLineTrialAnchorMs(created, 0));
+        assertEquals(created, Connection.headOfLineTrialAnchorMs(created, -1));
+    }
+
+    /**
+     * <p>After a path change the clock runs from the change, so the replacement path
+     * is judged on the time it was given. The later of the two wins, which is also
+     * what makes a packet created after the change keep its own clock.
+     */
+    @Test
+    public void testPathChangeReAnchorsTheClock() {
+        long created = NOW - 200_000L;
+        long changedPathOn = NOW - 30_000L;
+        assertEquals(changedPathOn, Connection.headOfLineTrialAnchorMs(created, changedPathOn));
+        long createdAfter = NOW - 5_000L;
+        assertEquals(createdAfter, Connection.headOfLineTrialAnchorMs(createdAfter, changedPathOn));
+    }
+
+    /**
+     * <p>A packet with no clock of its own and no path change still has no clock - the
+     * deadline must not fire on an anchor of 0, which would read as 1970.
+     */
+    @Test
+    public void testNoAnchorOnEitherSideStaysNoClock() {
+        assertEquals(0, Connection.headOfLineTrialAnchorMs(0, 0));
+        assertEquals(-1, Connection.headOfLineTrialAnchorMs(-1, 0));
+        assertFalse(Connection.headOfLineDeadlineExceeded(
+                        Connection.headOfLineTrialAnchorMs(0, 0), NOW, Connection.HOL_DEADLINE_MS));
+    }
+
+    /**
+     * <p>The measured defect, end to end. On the stream carrying a 151.3 MB fetch, the
+     * row that changed the path and the row that gave up were written in the same
+     * millisecond of the same retransmit pass: the packet that escalated left the
+     * deadline already spent, so the next packet in that pass read it as spent too and
+     * closed the stream with a trial still in hand and no send on the new path.
+     * <p>With the anchor re-anchored by the escalation, the second packet of the same
+     * pass is not past the deadline and the stream is held instead of closed.
+     */
+    @Test
+    public void testSecondPacketOfTheSamePassIsNotAlreadyExpired() {
+        long escalatedOn = NOW;
+        long firstPacketCreated = NOW - 120_000L;
+        long secondPacketCreated = NOW - 120_000L;
+        // The first packet: past the deadline on the packet's own clock, so it
+        // escalates and re-anchors.
+        assertTrue(Connection.headOfLineDeadlineExceeded(
+                       Connection.headOfLineTrialAnchorMs(firstPacketCreated, 0),
+                       NOW, Connection.HOL_DEADLINE_MS));
+        // The second packet, judged in the same pass, after the anchor was written.
+        long anchor = Connection.headOfLineTrialAnchorMs(secondPacketCreated, escalatedOn);
+        assertFalse("the new path has not been judged yet",
+                    Connection.headOfLineDeadlineExceeded(anchor, NOW, Connection.HOL_DEADLINE_MS));
+        // And a full deadline later it is judged, so the escalation cannot run forever.
+        long later = escalatedOn + Connection.HOL_DEADLINE_MS;
+        assertTrue(Connection.headOfLineDeadlineExceeded(anchor, later,
+                                                        Connection.HOL_DEADLINE_MS));
+    }
+
+    /**
+     * <p>Re-anchoring does not remove the trial bound: two escalations is still the
+     * whole allowance, so the most a hole can cost is the deadline once per trial, and
+     * the liveness backstop still ends the stream.
+     */
+    @Test
+    public void testReAnchoringKeepsTheTrialBound() {
+        int trials = Connection.STALL_PATH_TRIALS;
+        assertTrue(Connection.headOfLineEscalationRoom(0, trials));
+        assertTrue(Connection.headOfLineEscalationRoom(1, trials));
+        assertFalse(Connection.headOfLineEscalationRoom(2, trials));
     }
 }

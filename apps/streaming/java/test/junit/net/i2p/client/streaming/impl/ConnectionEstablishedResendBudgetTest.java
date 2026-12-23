@@ -251,9 +251,9 @@ public class ConnectionEstablishedResendBudgetTest {
 
     /**
      * <p>The hold row says what was passed, how deep the hole is, how long the
-     * packet has held the head of line, how long the remote has been silent and how
-     * much longer that silence may run - and stays inside the log's width on every
-     * line it renders.
+     * packet has held the head of line on the path being tried, how long the remote
+     * has been silent and how much longer that silence may run - and stays inside the
+     * log's width on every line it renders.
      */
     @Test
     public void testHoldLineStatesTheHoldAndFitsTheLog() {
@@ -261,7 +261,7 @@ public class ConnectionEstablishedResendBudgetTest {
                                                      121, 120, 4000, 95_000, 60_000);
         assertTrue("[" + line + "]", line.contains("held past its bounds"));
         assertTrue("[" + line + "]", line.contains("Sends: 121 * Cap: 120"));
-        assertTrue("[" + line + "]", line.contains("Held: 95s"));
+        assertTrue("[" + line + "]", line.contains("Held on this path: 95s"));
         assertTrue("[" + line + "]", line.contains("Peer silent: 4000ms"));
         assertTrue("[" + line + "]", line.contains("Silence bound: 60s"));
         for (String seg : line.split("\n")) {
@@ -273,16 +273,20 @@ public class ConnectionEstablishedResendBudgetTest {
      * <p>The close row prints all three bounds' measurements, so the reader can
      * tell which one ended the stream: sends past the cap is the count bound,
      * held past the deadline is the clock bound, and peer silence past the
-     * silence bound is the third.
+     * silence bound is the third. The trial tally is printed beside them because
+     * it says whether the escalation was still available when the stream died.
      */
     @Test
     public void testCloseLineShowsWhichBoundFired() {
         String line = Connection.establishedCloseLine("From: [by7luzwh] * To: [hswsavpm]",
-                                                      513, 512, 121_000, 91_000);
+                                                      513, 512, 121_000, 91_000, 2,
+                                                      Connection.STALL_PATH_TRIALS);
         assertTrue("[" + line + "]", line.contains("given up, closing"));
         assertTrue("[" + line + "]", line.contains("Sends: 513 * Cap: 512"));
-        assertTrue("[" + line + "]", line.contains("Held: 121s"));
+        assertTrue("[" + line + "]", line.contains("Held on this path: 121s"));
         assertTrue("[" + line + "]", line.contains("Peer silent: 91s"));
+        assertTrue("[" + line + "]",
+                   line.contains("Paths tried: 2 of " + Connection.STALL_PATH_TRIALS));
         for (String seg : line.split("\n")) {
             assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
         }

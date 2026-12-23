@@ -257,6 +257,15 @@ class Connection {
      */
     private int _holEscalations;
     /**
+     * <p>Clock value at which the head-of-line clock was last re-anchored by a path
+     * change, or 0 before the first change of the episode. The deadline is measured
+     * from the later of this and the packet's creation, so a replacement path is
+     * judged on the time it was given rather than on how long the packet has existed.
+     * Cleared with {@link #_holEscalations} when forward ACK progress resumes. See
+     * {@link #headOfLineTrialAnchorMs(long, long)}.
+     */
+    private long _holTrialFromMs;
+    /**
      * <p>Firing count at which this stall episode last asked for a new outbound
      * tunnel, so the next ask is spaced by {@link #STALL_ROTATION_PASSES}
      * firings instead of landing on the pass that follows it.
@@ -4626,35 +4635,63 @@ class Connection {
     static final long HOL_DEADLINE_MS = 120_000;
 
     /**
-     * <p>Pure decision: has one packet held the head of an established stream's send
-     * window past the point where waiting longer can help?
-     * <p>The clock runs from the packet's creation, the same anchor the SYN-phase
-     * budget uses, so route lookup and the delayed-SYN wait are not charged to it.
-     * A packet with no clock (0 or less) is never expired by this bound - the
-     * count bound still applies to it.
+     * <p>Pure decision: which clock does the head-of-line deadline run from right now?
+     * <p>The later of the packet's creation and the moment the stream last changed
+     * path for this hole. A path change has to restart the clock or it buys nothing:
+     * the deadline is already spent when the pass that changed the path finishes, so
+     * the next firing of the same pass re-reads it as expired and spends the next
+     * trial immediately. Measured on a live router on 2026-12-23, on the stream
+     * carrying a 151.3 MB fetch: the row that changed the path and the row that gave
+     * up on the stream were written in the same millisecond of the same retransmit
+     * pass, so both path trials were spent without either one being given a send.
+     * <p>The trials are still bounded by {@link #STALL_PATH_TRIALS} and the stream by
+     * the liveness backstop, so re-anchoring cannot turn a hole into an unbounded wait.
      *
      * @param packetCreatedOnMs {@link
      *                          net.i2p.client.streaming.impl.PacketLocal#getCreatedOn()}
-     *                          of the head-of-line packet; &lt;= 0 means no clock
+     *                          of the head-of-line packet; {@code <= 0} means it has
+     *                          no clock of its own
+     * @param trialFromMs when this episode last changed path, from
+     *                    {@link #_holTrialFromMs}; {@code <= 0} before the first change
+     * @return the anchor to measure the hold from, {@code <= 0} when neither side has a
+     *         value, which leaves the deadline unable to fire
+     * @since 0.9.72+
+     */
+    static long headOfLineTrialAnchorMs(long packetCreatedOnMs, long trialFromMs) {
+        if (trialFromMs <= 0) {return packetCreatedOnMs;}
+        return Math.max(packetCreatedOnMs, trialFromMs);
+    }
+
+    /**
+     * <p>Pure decision: has one packet held the head of an established stream's send
+     * window past the point where waiting longer can help?
+     * <p>The anchor is the packet's creation until the stream changes path for this
+     * hole, and the time of the change afterwards - see
+     * {@link #headOfLineTrialAnchorMs(long, long)}. An anchor of 0 or less, meaning a
+     * packet with no clock of its own, is never expired by this bound; the count
+     * bound still applies to it.
+     *
+     * @param anchorMs the anchor, from
+     *                 {@link #headOfLineTrialAnchorMs(long, long)}; &lt;= 0 means no clock
      * @param nowMs the current clock reading
      * @param deadlineMs the bound, {@link #HOL_DEADLINE_MS}; &lt;= 0 disables it
      * @return true if the packet has held the head of line for the whole bound
      * @since 0.9.72+
      */
-    static boolean headOfLineDeadlineExceeded(long packetCreatedOnMs, long nowMs, long deadlineMs) {
-        if (deadlineMs <= 0 || packetCreatedOnMs <= 0) {return false;}
-        return nowMs - packetCreatedOnMs >= deadlineMs;
+    static boolean headOfLineDeadlineExceeded(long anchorMs, long nowMs, long deadlineMs) {
+        if (deadlineMs <= 0 || anchorMs <= 0) {return false;}
+        return nowMs - anchorMs >= deadlineMs;
     }
 
     /**
      * <p>Pure decision: the head-of-line clock has run out on an established stream
      * whose remote is still answering - is there a path trial left to spend, or is
      * this the one that ends the stream?
-     * <p>The clock is anchored to the packet's creation and is the only bound here
-     * that does not restart when the path changes: the liveness backstop re-anchors
-     * itself when a stall is published ({@link #stuckLifetimeAnchor(long, long)}) and
-     * gives the replacement path its own budget, {@link #STALL_PATH_TRIALS} times,
-     * while this one keeps running from the original send. Measured on a live router
+     * <p>The deadline runs from the packet's creation until the stream changes path for
+     * the hole, and from the change afterwards - see
+     * {@link #headOfLineTrialAnchorMs(long, long)} - so each trial is judged on the time
+     * that path was given, the way the liveness backstop re-anchors itself when a stall
+     * is published ({@link #stuckLifetimeAnchor(long, long)}). Measured on a live router
      * on 2026-12-22: 13 established streams closed at this bound in 19 minutes, at a
      * mean of 57 sends of a cap of 120 and a mean hold of 122s, with the peer last
      * heard from 8s earlier and 59 packets still queued - the count bound was reached
@@ -4663,8 +4700,7 @@ class Connection {
      * <p>So the deadline is answered the way the count bound already is: change the
      * path and keep the stream, once per trial the backstop allows. A stream whose
      * remote has gone silent is not making progress in either direction and the
-     * deadline ends it, as does a stream that has already spent its trials - the
-     * replacement path gets a full deadline of its own, not the remainder.
+     * deadline ends it, as does a stream that has already spent its trials.
      *
      * @param escalations path changes this stall episode has already answered the
      *                    deadline with
@@ -4685,7 +4721,7 @@ class Connection {
      *
      * @param label the stream's short label from {@link #shortLabel()}
      * @param sends how many times the head-of-line packet has been sent
-     * @param heldMs how long it has held the head of line, in ms
+     * @param heldMs how long it has held the head of line on the path being tried, in ms
      * @param peerSilentMs how long since the remote last sent anything, in ms
      * @param trials path trials this episode has spent, including this one
      * @param maxTrials the allowance, {@link #STALL_PATH_TRIALS}
@@ -4695,7 +4731,7 @@ class Connection {
     static String holEscalationLine(String label, int sends, long heldMs, long peerSilentMs,
                                     int trials, int maxTrials) {
         return label + " -> Head-of-line deadline reached, changing the path" +
-               "\n* Sends: " + sends + " * Held: " + DataHelper.formatDuration(heldMs) +
+               "\n* Sends: " + sends + " * Held on this path: " + DataHelper.formatDuration(heldMs) +
                " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
                " * Paths tried: " + trials + " of " + maxTrials;
     }
@@ -4791,15 +4827,16 @@ class Connection {
     /**
      * <p>The row for an established stream held past its bounds because the remote is
      * still sending. The send count and the cap say how deep the hole is; how long
-     * the packet has held the head of line says how close this stream is to the
-     * deadline that ends it, how long the remote has been audible for says why it
-     * was not closed, and the silence bound says how much longer it will be held.
+     * the packet has held the head of line on the path being tried says how close this
+     * stream is to the deadline that ends it, how long the remote has been audible for
+     * says why it was not closed, and the silence bound says how much longer it will be
+     * held.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param sends times this packet has been sent
      * @param cap the send budget those sends have passed
      * @param peerSilentMs how long ago the remote last sent us a packet
-     * @param heldMs how long this packet has been unacknowledged
+     * @param heldMs how long this packet has been unacknowledged on the path being tried
      * @param silenceBoundMs how long that silence may run before the hold ends,
      *                       from {@link #holdSilenceBoundMs(long, int, long, long)}
      * @return the log row, with the values on a continuation line
@@ -4809,7 +4846,7 @@ class Connection {
                                       long heldMs, long silenceBoundMs) {
         return label + " -> Established stream held past its bounds" +
                "\n* Sends: " + sends + " * Cap: " + cap +
-               " * Held: " + DataHelper.formatDuration(heldMs) +
+               " * Held on this path: " + DataHelper.formatDuration(heldMs) +
                " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
                " * Silence bound: " + DataHelper.formatDuration(silenceBoundMs);
     }
@@ -4819,22 +4856,27 @@ class Connection {
      * measurements are printed so the reader can see which one fired: sends past
      * the cap is the count bound, held past {@link #HOL_DEADLINE_MS} is the clock
      * bound, and remote silence past
-     * {@link #holdSilenceBoundMs(long, int, long, long)} is the silence bound.
+     * {@link #holdSilenceBoundMs(long, int, long, long)} is the silence bound. The
+     * trial tally says whether the stream still had paths left to try, which is what
+     * separates a give-up the escalation could not help from one it never could.
      *
      * @param label the connection's {@link #shortLabel()} prefix
      * @param sends times this packet has been sent
      * @param cap the send budget, printed even when the clock ended the stream
-     * @param heldMs how long the packet has held the head of line
+     * @param heldMs how long the packet has held the head of line on the last path tried
      * @param peerSilentMs how long ago the remote last sent us a packet
+     * @param trials path trials this episode spent, {@code 0} if it never changed path
+     * @param maxTrials the allowance, {@link #STALL_PATH_TRIALS}
      * @return the log row, with the values on a continuation line
      * @since 0.9.72+
      */
     static String establishedCloseLine(String label, int sends, int cap, long heldMs,
-                                       long peerSilentMs) {
+                                       long peerSilentMs, int trials, int maxTrials) {
         return label + " -> Established stream given up, closing" +
                "\n* Sends: " + sends + " * Cap: " + cap +
-               " * Held: " + DataHelper.formatDuration(heldMs) +
-               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs);
+               " * Held on this path: " + DataHelper.formatDuration(heldMs) +
+               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
+               " * Paths tried: " + trials + " of " + maxTrials;
     }
 
     /**
@@ -8147,6 +8189,7 @@ class Connection {
                 _stallRotationAtMs = 0;
                 _stallExhaustedReported = false;
                 _holEscalations = 0;
+                _holTrialFromMs = 0;
                 if (_log.shouldInfo()) {
                     _log.info(shortLabel() + " -> Forward ACK progress resumed");
                 }
@@ -8369,9 +8412,9 @@ class Connection {
                 // count bound ends the stream only once the remote has gone silent
                 // as well - see establishedCapClosesConnection() below - and since
                 // 0.9.72 the clock bound is answered the same way while the remote
-                // is still answering, by changing the path, because the clock is
-                // anchored to the packet and does not restart when the path does
-                // (see headOfLineEscalationRoom()). The third bound is the remote's
+                // is still answering, by changing the path, and the clock restarts
+                // with the new path so the trial is judged on the time it was given
+                // (see headOfLineTrialAnchorMs()). The third bound is the remote's
                 // own silence past the recovery envelope the hold waits on: by then
                 // the stall rotation has been offered, so nothing is left to wait
                 // for but a packet that has not come, and the caller stays blocked
@@ -8382,8 +8425,10 @@ class Connection {
                 // Throttled with no shouldWarn() guard, like the stall backstop:
                 // the suppressor has to see every occurrence for its count.
                 final long capNow = _context.clock().now();
-                final long heldMs = Math.max(0, capNow - packet.getCreatedOn());
-                final boolean heldPastDeadline = headOfLineDeadlineExceeded(packet.getCreatedOn(),
+                final long holAnchorMs = headOfLineTrialAnchorMs(packet.getCreatedOn(),
+                                                                 _holTrialFromMs);
+                final long heldMs = Math.max(0, capNow - holAnchorMs);
+                final boolean heldPastDeadline = headOfLineDeadlineExceeded(holAnchorMs,
                                                                            capNow, HOL_DEADLINE_MS);
                 if (forwardProgress &&
                     (heldPastDeadline ||
@@ -8412,6 +8457,12 @@ class Connection {
                         // the next send leaves on another outbound tunnel and, since
                         // the router honours that flag, on another lease.
                         _holEscalations++;
+                        // Re-anchor the clock for the path we are moving onto. Without
+                        // this the deadline is already spent when the next packet in
+                        // the same pass is judged, so every remaining trial burns in
+                        // that pass and the stream closes without a send on any of the
+                        // new paths.
+                        _holTrialFromMs = capNow;
                         markStalledForRotation();
                         setNextSendFreshConnection();
                         _context.statManager().addRateData("stream.con.holEscalated", 1);
@@ -8422,7 +8473,8 @@ class Connection {
                     } else if (!peerAudible || heldPastDeadline) {
                         _log.warnThrottled("streaming-established-cap",
                                            establishedCloseLine(shortLabel(), nResends, cap, heldMs,
-                                                                peerSilentMs));
+                                                                peerSilentMs, _holEscalations,
+                                                                STALL_PATH_TRIALS));
                         packet.cancelled();
                         if (_connectionError == null) {setConnectionError(ERR_RETRANSMIT_LIMIT);}
                         recordPathFailure();
