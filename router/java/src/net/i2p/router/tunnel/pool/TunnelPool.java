@@ -5546,9 +5546,14 @@ public class TunnelPool {
                     return true;
                 }
                 if (_log.shouldDebug()) {
+                    // The builds still arriving behind this one. A pool at its ceiling
+                    // with builds in flight is refusing the surplus it started while it
+                    // had room - the only way to tell that waste from a pool that is
+                    // simply being asked for more tunnels than it can hold.
                     _log.debug(toString() + " -> Pool at capacity, all tunnels GOOD (" +
                               usable + " >= max " + maxUsable + ", target: " + target + ")" +
-                              "\n* Expiring: " + dying + "\n* " + info);
+                              "\n* Expiring: " + dying + " * In flight: " + getInProgressCount() +
+                              "\n* " + info);
                 }
                 return false;
             }
