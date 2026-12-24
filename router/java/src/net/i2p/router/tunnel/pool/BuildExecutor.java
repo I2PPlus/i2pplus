@@ -6931,8 +6931,13 @@ public class BuildExecutor implements Runnable {
                 /* At capacity — skip proactive building, addTunnel() would reject.
                  Only deficit builds (above) bypass this check since they fill
                  an actual shortage and the cap handles overflow.
+                 The ceiling is the pool's own, not this pass's target plus a
+                 hard-coded 2: the pass's target carries a Tuner-set buffer of its
+                 own, while the door's ceiling moves with the replacement buffer the
+                 build success rate sets and the spare sustained timeouts earn. A
+                 pool the pass thought had room filled up and refused what landed.
                  */
-                if (usableCount >= Math.max(target + 2, 2)) {
+                if (usableCount >= pool.getMaxUsableTunnels()) {
                     continue;
                 }
                 /* Sufficient count — proactively replace GOOD tunnels approaching expiry.

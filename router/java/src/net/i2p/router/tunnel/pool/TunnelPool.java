@@ -5545,6 +5545,25 @@ public class TunnelPool {
     }
 
     /**
+     * <p>The ceiling this pool enforces at its own door right now: how many usable
+     * tunnels {@link #addTunnel(TunnelInfo)} will hold, from {@link
+     * #maxPoolCapacity(int, double, int)} with this pool's current target, build
+     * success and difficulty spare.
+     * <p>Package-visible so {@link BuildExecutor}'s demand pass compares its own
+     * count against the same number the add path will compare against. That pass
+     * used to test the pool against its own target plus a hard-coded 2, a figure
+     * that tracks neither the replacement buffer the build-success rate sets nor
+     * the spare sustained timeouts earn, so the pass asked for builds the door then
+     * refused.
+     *
+     * @return the pool's current capacity ceiling, never below 2
+     * @since 0.9.72+
+     */
+    int getMaxUsableTunnels() {
+        return maxPoolCapacity(getEffectiveTarget(), getBuildSuccessRate(), getDifficultySpare());
+    }
+
+    /**
      * <p>At capacity, swap the new tunnel in for the first replaceable one — a
      * tunnel the test rounds failed outright, a FAILED tunnel, or a FAILING one
      * in a non-server pool.  UNTESTED and TESTING tunnels keep their slot so
@@ -11034,8 +11053,7 @@ public class TunnelPool {
         // tunnels it throws away at the door and starves the builds it needs. The
         // cap also moves (the replacement buffer and the difficulty spare both
         // change it), so a pool can sit above the cap it has now and keep asking.
-        int maxUsable = maxPoolCapacity(getEffectiveTarget(), getBuildSuccessRate(),
-                                        getDifficultySpare());
+        int maxUsable = getMaxUsableTunnels();
         int usable = countUsableTunnels();
         int room = capacityRoom(usable, maxUsable, currentInProgress, stats.nearExpiry);
         int replaceable = replaceableTunnels(stats.failedCount, stats.failingCount,
