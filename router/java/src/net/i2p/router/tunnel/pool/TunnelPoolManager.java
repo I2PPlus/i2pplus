@@ -336,6 +336,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         // can be compared with the latency that caused it.
         ctx.statManager().createRequiredRateStat("tunnel.slowTunnelAvgLatency", "Average latency of the tunnels the slow-tunnel pass may replace (ms)", "Tunnels", RATES);
         ctx.statManager().createRequiredRateStat("tunnel.slowTunnelsReplaced", "Tunnels the slow-tunnel pass scheduled for early expiry (count)", "Tunnels", RATES);
+        ctx.statManager().createRequiredRateStat("tunnel.slowTunnelsInUseKept", "Tunnels the slow-tunnel pass found slow and left in place for a transfer (count)", "Tunnels", RATES);
         // The batch-dispatch counters TestJob writes, registered alongside the
         // rest so addRateData() records them instead of reporting invalid names.
         TestJob.registerBatchStats(ctx.statManager(), RATES);
@@ -1840,6 +1841,33 @@ public class TunnelPoolManager implements TunnelManagerFacade {
     }
 
     /**
+     * <p>Whether a tunnel moved real traffic inside the window in which the slow-tunnel
+     * pass is about to cut it off.
+     * <p>A streaming connection is bound to one tunnel for its whole life: expiring that
+     * tunnel does not hand the transfer to a faster one, it ends the transfer, and the
+     * bytes in flight are retransmitted or lost. The window is the pass's own early
+     * expiry delay, so the rule is self-consistent - a tunnel that has carried bytes
+     * since the pass would have cut it is a tunnel still carrying them when the cut
+     * lands. Measured on a live router during one 46 MB proxy fetch: 24 tunnels were
+     * scheduled for early expiry while the fetch ran, 2 of them in the HTTP proxy's own
+     * pool, and the same fetch retransmitted 46.7% of its bytes.
+     * <p>This is the same proof the pool already accepts elsewhere - traffic that
+     * actually moved is stronger evidence than a test round - as {@link
+     * TunnelPool#clearFailingOnTraffic()} and the in-use protection in the prune sweep
+     * both decide on.
+     *
+     * @param lastTrafficMs when the tunnel last carried verified traffic, 0 if never
+     * @param now the current time in ms, from the router's clock
+     * @param windowMs the early-expiry delay this pass schedules, in ms, from {@link
+     *                 TunnelPool#getPruneEarlyExpiry(net.i2p.router.RouterContext)}
+     * @return true to leave the tunnel in place for this pass
+     * @since 0.9.72+
+     */
+    static boolean carriesTrafficInsideExpiryWindow(long lastTrafficMs, long now, long windowMs) {
+        return lastTrafficMs > 0 && now - lastTrafficMs < Math.max(0, windowMs);
+    }
+
+    /**
      * <p>Find and remove tunnels exceeding the latency threshold.
      * Does not blame peers for the removal.
      * Removes all such tunnels per pool if pool has more tunnels than configured quantity,
@@ -1859,6 +1887,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         // Tunnels this pass scheduled for early expiry, across every pool - the
         // other half of the measurement, beside the latency that caused it.
         int scheduled = 0;
+        // Tunnels this pass found slow and left alone because a transfer is riding
+        // them, counted apart because it is the other decision the pass makes.
+        int keptInUse = 0;
+        // How far ahead this pass schedules an expiry. A tunnel that has moved bytes
+        // inside that window is in the middle of a transfer, and cutting it is not a
+        // reroute - see carriesTrafficInsideExpiryWindow().
+        long pruneDelay = TunnelPool.getPruneEarlyExpiry(_context);
 
         // First pass: measure the latency of the pools this pass may modify - per pool
         // as well as across them. The shared figure is the backstop every pool is
@@ -1920,6 +1955,10 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         // Phase B: Remove them OUTSIDE the lock to prevent ABBA deadlock
         int minOverride = _context.getProperty(PROP_SLOW_TUNNEL_MIN, 0);
         for (TunnelPool pool : pools) {
+            // Read per pool, not once for the pass: phase B stamps the expiry from
+            // this value, and a pass that walks twenty pools must not schedule an
+            // expiry from a clock it read before the first one.
+            long now = _context.clock().now();
             if (pool == null) continue;
 
             // Skip server (inbound client) pools — their latency doesn't affect our sends,
@@ -1975,6 +2014,22 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                         found++;
                         continue;
                     }
+                    // A tunnel that has moved bytes inside the window this pass is
+                    // about to cut it off in is in the middle of a transfer, and the
+                    // stream riding it cannot take the faster tunnel this pass wants -
+                    // a stream is bound to one tunnel for its life. Expiring it early
+                    // does not speed that transfer up, it ends it.
+                    if (carriesTrafficInsideExpiryWindow(info.getLastRealTraffic(), now, pruneDelay)) {
+                        keptInUse++;
+                        if (_log.shouldDebug()) {
+                            _log.debug("Replacing slow tunnels -> Kept a slow tunnel in place for its transfer"
+                                       + "\n* Pool: " + pool + " * Tunnel ID: " + info.getReceiveTunnelId(0)
+                                       + "\n* Last traffic: " +
+                                       DataHelper.formatDuration(now - info.getLastRealTraffic()) +
+                                       " ago * Latency: " + tunnelLatencyMs(info) + "ms");
+                        }
+                        continue;
+                    }
                     // Use average latency, require at least 3 tests before removal
                     if (info instanceof PooledTunnelCreatorConfig) {
                         PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
@@ -2001,8 +2056,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             if (!toRemove.isEmpty() && pool.getInProgressCount() <= 0) {
                 pool.ensureSufficientTunnels();
             }
-            long now = _context.clock().now();
-            long pruneDelay = TunnelPool.getPruneEarlyExpiry(_context);
+            now = _context.clock().now();
             int staggerIdx = 0;
             // Candidates found but not acted on, counted apart because they are two
             // different facts: gone means the tunnel is no longer in the pool, doomed
@@ -2079,6 +2133,17 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
         if (scheduled > 0) {
             _context.statManager().addRateData("tunnel.slowTunnelsReplaced", scheduled);
+        }
+        // Reported beside what the pass did cut, because the pass that cuts nothing is
+        // the interesting one: it says the pool is slow and every slow tunnel in it is
+        // busy, which is a transfer problem, not a tunnel problem.
+        if (keptInUse > 0) {
+            _context.statManager().addRateData("tunnel.slowTunnelsInUseKept", keptInUse);
+            if (_log.shouldInfo()) {
+                _log.info("Replacing slow tunnels -> Kept " + keptInUse + " slow " +
+                          (keptInUse == 1 ? "tunnel" : "tunnels") + " in place for a transfer" +
+                          "\n* Window: " + DataHelper.formatDuration(pruneDelay));
+            }
         }
         return didRemove;
     }
