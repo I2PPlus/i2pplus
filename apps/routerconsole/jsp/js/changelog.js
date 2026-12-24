@@ -21,25 +21,34 @@
  * house's star and bullet icons come from CSS rather than from counted spaces,
  * and the only thing left to decide is where to cut. That is decided here:
  *
- *   1. an entry is never cut unless it is taller than the box itself, and then
- *      first between its sub-list items, which are never cut themselves. Only an
- *      entry still too tall after that - a single paragraph longer than the box -
- *      is broken at a word boundary, its pieces marked as continuations;
+ *   1. an entry and its whole sub-list are one unit and are never split across
+ *      columns. An entry taller than a column is opened between its sub-list
+ *      items, which are never cut themselves; only an item that is by itself
+ *      taller than a column - which needs a column shorter than any this theme
+ *      draws - is broken at a word boundary, its pieces marked as continuations;
  *   2. a dated header is never a cut point and never stands alone - it heads the
- *      block's entries in every column they appear in;
- *   3. the columns are the theme's own - the same count, width and gap its
- *      multi-column box would have used, which is two columns at the widths the
- *      theme splits the page and one below them. Two columns cap every column at
- *      the box's height and continue the log into as many more columns as that
- *      needs, so the box scrolls sideways and never up and down; one column runs
- *      down past the box instead, so it scrolls down. Either way the sequence is
- *      cut into contiguous runs of near-equal height: minimising the tallest run
- *      minimises how far the box scrolls, and contiguous runs keep the log
- *      reading down one column and then the next.
+ *      block's entries in every column they appear in - and a dated block is kept
+ *      whole whenever it fits in one column;
+ *   3. every column is exactly as tall as the box, and the log continues into as
+ *      many more columns as that needs. The box never scrolls up and down: the
+ *      whole point of the multi-column box is that the log is scrolled sideways,
+ *      and a vertical scroll bar means the cut came out too tall;
+ *   4. those columns are grouped into pages of the count the theme asks for -
+ *      two at the widths the theme splits the page, one below them - each page
+ *      exactly as wide as the box's content area, so the CSS scroll snapping on
+ *      the box always lands with a full set of columns on screen and the scroll
+ *      steps a page at a time rather than stopping with half a column cut off at
+ *      the left edge.
+ *
+ * The count is therefore what the box's height forces, never what its width
+ * would prefer: a long change log in a short box needs many columns, and nothing
+ * about that is a defect to be minimised - it is the only layout that keeps every
+ * line of the log inside the viewport.
  *
  * Heights are measured from the rendered elements, so the balance holds at any
- * font size and in any theme. The parsing, the column count and the cut are
- * exported and DOM-free, so the rules can be pinned without a browser.
+ * font size and in any theme. The parsing, the column count, the cut and the page
+ * grouping are exported and DOM-free, so the rules can be pinned without a
+ * browser.
  * @author dr|z3d
  * @license AGPL3 or later
  */
@@ -143,6 +152,44 @@ export function parseBlock(section) {
 }
 
 /**
+ * Where a column may begin. A dated block that fits in one column is not cut
+ * open to make the columns even: the log would then show one block's entries
+ * under a repeated header in one column and the rest of them in the next, which
+ * is the thing the dated header is there to prevent. So a cut is legal only at a
+ * block boundary, or inside a block too tall for any column - and a block too
+ * tall for one is opened between its entries by the unit cut, never here.
+ *
+ * @param {number[]} heights - the units' heights, in document order
+ * @param {number[]} starts - 1 on the first unit of every dated block, 0 on the
+ *                            rest
+ * @param {number} chrome - what one dated block's wrapper costs
+ * @param {number} cap - the height one column holds, 0 for no limit
+ * @returns {boolean[]} true where a run may start, index 0 always true
+ */
+export function cutPoints(heights, starts, chrome, cap) {
+  const count = heights.length;
+  const legal = new Array(count).fill(true);
+  if (!(cap > 0) || !starts || starts.length !== count) {return legal;}
+  const wrap = chrome > 0 ? chrome : 0;
+  let begin = 0;
+  let total = heights[0];
+  for (let i = 1; i < count; i++) {
+    if (starts[i] !== 1) {total += heights[i]; continue;}
+    // Closing the block that ended at i - 1: it may be cut open only if it never
+    // fitted in one column to begin with.
+    if (total + wrap <= cap) {
+      for (let x = begin + 1; x < i; x++) {legal[x] = false;}
+    }
+    begin = i;
+    total = heights[i];
+  }
+  if (total + wrap <= cap) {
+    for (let x = begin + 1; x < count; x++) {legal[x] = false;}
+  }
+  return legal;
+}
+
+/**
  * How many columns to lay the log out in. The theme's box has a fixed height and
  * scrolls sideways, so a column is never taller than the box, and the answer is
  * the fewest columns that hold the log inside it: fewer would overflow the box,
@@ -160,36 +207,57 @@ export function parseBlock(section) {
  *                              as tall as its units plus one wrapper per block it
  *                              holds - including a block continued from the
  *                              column before it, whose header is drawn again
+ * @param {boolean[]} [cuts] - where a run may start, from {@link #cutPoints}: a
+ *                             block that fits in one column is carried whole
+ *                             into the next column rather than split
  * @returns {number} the column count, at least the minimum
  */
-export function columnCount(heights, boxHeight, minimum, chrome, starts) {
+export function columnCount(heights, boxHeight, minimum, chrome, starts, cuts) {
   const floor = Math.max(1, Math.floor(minimum) || 1);
   const wrap = chrome > 0 && starts && starts.length === heights.length ? chrome : 0;
   if (heights.length === 0 || !(boxHeight > 0)) {return floor;}
+  const legal = cuts && cuts.length === heights.length ? cuts : heights.map(() => true);
   let tallest = 0;
   for (let i = 0; i < heights.length; i++) {
     // Every unit stands in some block's wrapper, its own or one carried over.
     tallest = Math.max(tallest, heights[i] + wrap);
   }
   const limit = Math.max(boxHeight, tallest);
-  // Taking every unit that still fits is the fewest runs a sequence of fixed
-  // order can be cut into: a run that stops short of the limit gives up room the
-  // next run could have used, so no other cut needs more runs than this one.
-  let runs = 1;
-  let used = 0;
-  let open = false;
+  // Prefix sums, so a run's height can be asked for at any span: once the count
+  // has to be cut somewhere other than where a run ran over, the run it opens is
+  // measured from that cut, not from where the previous run happened to end.
+  const firsts = wrap > 0 ? starts : heights.map(() => 0);
+  const prefix = new Array(heights.length + 1).fill(0);
+  const wrappers = new Array(heights.length + 1).fill(0);
   for (let i = 0; i < heights.length; i++) {
-    // A wrapper is charged where a block starts, and again where a block that
-    // started in another column is carried into this one.
-    let extra = wrap > 0 && (starts[i] || !open) ? wrap : 0;
-    if (used > 0 && used + extra + heights[i] > limit) {
+    prefix[i + 1] = prefix[i] + heights[i];
+    wrappers[i + 1] = wrappers[i] + (firsts[i] ? 1 : 0);
+  }
+  // What the units from..to take in one run: the units themselves, and one wrapper
+  // for every dated block the run shows, including a block carried over from the
+  // run before it, whose header is drawn again.
+  const span = (from, to) => prefix[to + 1] - prefix[from] +
+      wrap * (wrappers[to + 1] - wrappers[from] + (firsts[from] ? 0 : 1));
+  // Taking the longest run that still fits, then the next, is the fewest runs a
+  // sequence of fixed order can be cut into: a run that stops short of the limit
+  // gives up room the next run could have used, so no other cut needs more.
+  let runs = 1;
+  let start = 0;
+  for (let i = 0; i < heights.length; i++) {
+    // When a run no longer fits, it closes at the last point where a run may
+    // start, not at the unit that ran over: that unit is usually inside a block
+    // that fits a column on its own and may not be opened, and the block beside
+    // it is what made the run too tall. Cutting there is the only cut there is.
+    while (span(start, i) > limit) {
+      let at = -1;
+      for (let x = i; x > start; x--) {
+        if (legal[x]) {at = x; break;}
+      }
+      // One block taller than the box: no cut can help, and the run carries it.
+      if (at < 0) {break;}
       runs++;
-      used = 0;
-      open = false;
-      extra = wrap;
+      start = at;
     }
-    used += extra + heights[i];
-    open = true;
   }
   return Math.max(floor, runs);
 }
@@ -213,17 +281,30 @@ export function columnCount(heights, boxHeight, minimum, chrome, starts) {
  *                              rest: a run holds one wrapper for every block it
  *                              shows, including a block carried over from the
  *                              column before it, whose header is drawn again
+ * @param {boolean[]} [cuts] - where a run may start, from {@link #cutPoints}: a
+ *                             block that fits in one column is never split to
+ *                             even the columns out
  * @returns {number[][]} the unit indices of each run, in document order, no run
  *                       empty
  */
-export function partition(heights, columns, limit, chrome, starts) {
+export function partition(heights, columns, limit, chrome, starts, cuts) {
   const count = heights.length;
-  const runs = Math.min(Math.max(1, Math.floor(columns)), count);
+  let runs = Math.min(Math.max(1, Math.floor(columns)), count);
   const cap = limit > 0 ? limit : 0;
   const wrap = chrome > 0 && starts && starts.length === count ? chrome : 0;
   // The block flags are optional. Without them no column repeats a header, so
   // they all read as 0 and the two reads below need no guard of their own.
   const firsts = wrap > 0 ? starts : new Array(count).fill(0);
+  const legal = cuts && cuts.length === count ? cuts : new Array(count).fill(true);
+  // Every run opens at a place a run may open, so asking for more runs than there
+  // are such places cannot be met: the extra columns would have to split a block
+  // that fits in one. Taking the first `runs` of them is always a valid cut, so
+  // this leaves no state of the table below unreachable.
+  let points = 0;
+  for (let i = 0; i < count; i++) {
+    if (legal[i]) {points++;}
+  }
+  runs = Math.min(runs, points);
   const index = [];
   for (let i = 0; i < count; i++) {index.push(i);}
   if (runs <= 1) {return [index];}
@@ -253,13 +334,15 @@ export function partition(heights, columns, limit, chrome, starts) {
     tallest[i] = height(0, i);
     best[i] = (tallest[i] > cap ? tallest[i] - cap : 0) * scale + tallest[i];
   }
-  const cuts = [];
+  const breaks = [];
   for (let run = 2; run <= runs; run++) {
     const next = new Array(count + 1).fill(Infinity);
     const nextTall = new Array(count + 1).fill(0);
     const nextCut = new Array(count + 1).fill(0);
     for (let i = run; i <= count; i++) {
       for (let j = run - 1; j < i; j++) {
+        // A run cannot open in the middle of a block that fits in one column.
+        if (!legal[j]) {continue;}
         const height2 = height(j, i);
         const over = height2 > cap ? height2 - cap : 0;
         const tall = Math.max(tallest[j], height2);
@@ -273,14 +356,14 @@ export function partition(heights, columns, limit, chrome, starts) {
     }
     best = next;
     tallest = nextTall;
-    cuts.push(nextCut);
+    breaks.push(nextCut);
   }
   // Walk the recorded breaks back from the end to get each run's start, and
   // close the sequence at the start of the first run.
   const bounds = [count];
   let end = count;
   for (let run = runs - 1; run >= 1; run--) {
-    end = cuts[run - 1][end];
+    end = breaks[run - 1][end];
     bounds.push(end);
   }
   bounds.push(0);
@@ -292,6 +375,24 @@ export function partition(heights, columns, limit, chrome, starts) {
     grouped.push(run);
   }
   return grouped;
+}
+
+/**
+ * Groups columns into pages. A page holds `per` columns - the count the theme
+ * asks for at this width, so a page is one screenful of the log - and the box's
+ * scroll snapping steps a page at a time, which is what keeps a full set of
+ * columns on screen instead of half a column cut off at the edge.
+ *
+ * @param {number[][]} runs - the columns in document order, none empty
+ * @param {number} per - how many columns stand in one page, at least 1
+ * @returns {number[][][]} the columns by page, in document order: every page
+ *                         holds at least one column, the last may hold fewer
+ */
+export function paginate(runs, per) {
+  const each = Math.max(1, Math.floor(per) || 1);
+  const pages = [];
+  for (let i = 0; i < runs.length; i += each) {pages.push(runs.slice(i, i + each));}
+  return pages;
 }
 
 /** The change log as the page first served it, read once. */
@@ -317,7 +418,9 @@ function outerHeight(unit) {
  * The box the theme gives the change log, as the multi-column layout it would
  * have used: the count, the gap and the column width the theme asks for, and the
  * height one column shows at a time. Read from the element, so every theme and
- * every breakpoint's own numbers are used rather than a copy of them here.
+ * every breakpoint's own numbers are used rather than a copy of them here. The
+ * count is also the page size: that many columns is one screenful of the log,
+ * and the box's scroll snapping steps a page at a time.
  *
  * @param {HTMLElement} pre - the element holding the change log
  * @returns {{width: number, height: number, gap: number, columns: number,
@@ -494,14 +597,15 @@ function cutEntry(entry, limit, parent, whole) {
  * @param {number} columns - how many columns to size
  * @param {number} columnWidth - the width each column has, in CSS pixels
  * @param {number} gap - the space between two columns, in CSS pixels
- * @param {number} tallest - the height one column holds, 0 to leave every entry
- *                           whole; an entry taller than it is opened between its
- *                           items, because it, and not the cut, is what makes a
- *                           column overflow the box
- * @returns {HTMLElement[]} the units, in document order, each tagged with the
- *                          block it came from
+ * @param {number} cap - the height one column holds, 0 to leave every entry
+ *                       whole; an entry taller than what is left of it after the
+ *                       block's wrapper is opened between its items, because it,
+ *                       and not the cut, is what makes a column overflow the box
+ * @returns {{units: HTMLElement[], chrome: number}} the units, in document order,
+ *          each tagged with the block it came from, and what one dated block's
+ *          wrapper costs at this width
  */
-function layout(box, columns, columnWidth, gap, tallest) {
+function layout(box, columns, columnWidth, gap, cap) {
   box.textContent = "";
   box.style.gap = "0 " + gap + "px";
   // The gap is what the theme's rule between columns is centred in.
@@ -510,77 +614,161 @@ function layout(box, columns, columnWidth, gap, tallest) {
   first.className = "changelog-col";
   first.style.width = columnWidth + "px";
   box.appendChild(first);
+  // Units are measured inside a dated block, the way the page shows them, because
+  // the block's own side padding narrows them: measured at the column's full width
+  // a long line fits on one line here and wraps onto two in the page, and the
+  // column the cut put it in comes out taller than the box.
+  const probe = document.createElement("div");
+  probe.className = "block";
+  const probeEntries = document.createElement("div");
+  probeEntries.className = "entries";
+  probe.appendChild(probeEntries);
+  first.appendChild(probe);
   for (let i = 1; i < columns; i++) {
     const empty = document.createElement("div");
     empty.className = "changelog-col";
     empty.style.width = columnWidth + "px";
     box.appendChild(empty);
   }
+  // What a dated block costs over the entries it holds, measured here because it
+  // is only a height at the width the column has, and the unit cut below has to
+  // leave room for it.
+  const chrome = wrapperCost(first);
   const units = [];
   for (let b = 0; b < blocks.length; b++) {
     for (const entry of blocks[b].entries) {
       // Measured where it will be shown, because that is the only width at
       // which "taller than the column" means anything.
-      for (const part of unitElements(entry, tallest, first)) {
+      for (const part of unitElements(entry, cap > 0 ? Math.max(1, cap - chrome) : 0, probeEntries)) {
         part.dataset.block = String(b);
         units.push(part);
       }
     }
   }
-  return units;
+  return {units, chrome};
+}
+
+/**
+ * What one dated block's wrapper costs: its header, its padding and its rule, and
+ * the gap under it. Measured, not added up by hand, because it is the theme's own
+ * numbers - and the cut charges it once to every column that shows the block, so
+ * an estimate a few pixels low is a column that picks up a vertical scroll bar.
+ *
+ * @param {HTMLElement} column - a column at the width the block will show in
+ * @returns {number} its height in CSS pixels, margins included
+ */
+function wrapperCost(column) {
+  const block = document.createElement("div");
+  block.className = "block";
+  const date = document.createElement("div");
+  date.className = "date";
+  date.textContent = "2000-01-01 a";
+  block.appendChild(date);
+  const entries = document.createElement("div");
+  entries.className = "entries";
+  block.appendChild(entries);
+  column.appendChild(block);
+  const height = outerHeight(block);
+  column.removeChild(block);
+  return height;
 }
 
 /**
  * Moves the measured units into their columns, each block's entries inside a
  * container that carries the block's dated header, so a block spread over two
  * columns is headed in both rather than once and a half.
+ * <p>The columns are grouped into pages of `per` - the count the theme asks for -
+ * and each page is exactly the box's content area wide, which is what lets the
+ * box's scroll snapping land with a full set of columns on screen. A page with
+ * fewer than `per` columns in it still takes its full width, so the last page of
+ * the log ends at the same edge every other page does.
  *
- * @param {HTMLElement} box - the element holding the columns
+ * @param {HTMLElement} box - the element holding the pages
  * @param {HTMLElement[]} units - the units in document order, tagged by block
  * @param {number[][]} runs - which units go in which column
+ * @param {number} per - how many columns stand in one page, at least 1
+ * @param {number} columnWidth - the width one column has, in CSS pixels
+ * @param {number} pageWidth - the width one page has, the box's content area
+ * @param {number} gap - the space between two columns, in CSS pixels
  * @returns {void}
  */
-function distribute(box, units, runs) {
-  const columns = [...box.children];
-  for (const column of columns) {column.textContent = "";}
-  for (let r = 0; r < runs.length; r++) {
-    const column = columns[r] || columns[columns.length - 1];
-    let block = null;
-    let list = null;
-    for (const index of runs[r]) {
-      const unit = units[index];
-      const id = unit.dataset.block;
-      if (block === null || block.dataset.block !== id) {
-        block = document.createElement("div");
-        block.className = "block";
-        block.dataset.block = id;
-        // The page shows only the head of history.txt, so the last block is cut
-        // off mid-entry. The themes hide it, and this is the rebuilt page's last
-        // block, so it is marked for the same rule.
-        if (Number(id) === blocks.length - 1) {block.classList.add("tail");}
-        const date = document.createElement("div");
-        date.className = "date";
-        date.textContent = blocks[Number(id)].date || "";
-        block.appendChild(date);
-        list = document.createElement("div");
-        list.className = "entries";
-        block.appendChild(list);
-        column.appendChild(block);
+function distribute(box, units, runs, per, columnWidth, pageWidth, gap) {
+  box.textContent = "";
+  // The box's gap separates pages and a page's gap separates its columns, and both
+  // are the same gutter so the theme's rule between columns lands in the middle of
+  // it everywhere. Published here as well as in the measuring pass, because the
+  // page's gap comes from this variable and must not depend on that pass having run.
+  box.style.setProperty("--changelog-gap", gap + "px");
+  for (const columns of paginate(runs, per)) {
+    const page = document.createElement("div");
+    page.className = "changelog-page";
+    page.style.width = pageWidth + "px";
+    for (const run of columns) {
+      const column = document.createElement("div");
+      column.className = "changelog-col";
+      column.style.width = columnWidth + "px";
+      page.appendChild(column);
+      let block = null;
+      let list = null;
+      for (const index of run) {
+        const unit = units[index];
+        const id = unit.dataset.block;
+        if (block === null || block.dataset.block !== id) {
+          block = document.createElement("div");
+          block.className = "block";
+          block.dataset.block = id;
+          // The page shows only the head of history.txt, so the last block is cut
+          // off mid-entry. The themes hide it, and this is the rebuilt page's last
+          // block, so it is marked for the same rule.
+          if (Number(id) === blocks.length - 1) {block.classList.add("tail");}
+          const date = document.createElement("div");
+          date.className = "date";
+          date.textContent = blocks[Number(id)].date || "";
+          block.appendChild(date);
+          list = document.createElement("div");
+          list.className = "entries";
+          block.appendChild(list);
+          column.appendChild(block);
+        }
+        list.appendChild(unit);
       }
-      list.appendChild(unit);
     }
+    box.appendChild(page);
   }
   // A column with nothing in it would still take its share of the scroll width,
   // and the last block in one needs no rule under it: the rule separates two
   // blocks of the same column, and there is nothing below it to separate from.
-  for (const column of columns) {
-    if (column.children.length === 0) {column.remove(); continue;}
+  for (const column of box.querySelectorAll(".changelog-col")) {
+    // Nothing the reader can see, which includes the blocks the theme hides: the
+    // last block of the file is cut off mid-entry and the theme hides it, and a
+    // page spent on a block no one reads is a screenful of empty sideways scroll.
+    if (!hasVisibleContent(column)) {column.remove(); continue;}
     const shown = [...column.querySelectorAll(".block")].filter(function(block) {
       return !block.classList.contains("tail");
     });
     const last = shown[shown.length - 1];
     if (last !== undefined) {last.classList.add("last");}
   }
+  // A page that lost all its columns would still take a full screenful of the
+  // sideways scroll, and the snap would step over an empty one.
+  for (const page of box.querySelectorAll(".changelog-page")) {
+    if (page.children.length === 0) {page.remove();}
+  }
+}
+
+/**
+ * Whether a column holds anything the reader can see. The theme hides the last
+ * block of the file, because the page truncates it mid-entry, and a column of
+ * hidden blocks is a page of sideways scroll with nothing in it.
+ *
+ * @param {HTMLElement} column - the column to look at
+ * @returns {boolean} true if it holds an entry that takes up room on the page
+ */
+function hasVisibleContent(column) {
+  for (const unit of column.querySelectorAll(".unit")) {
+    if (unit.getClientRects().length > 0) {return true;}
+  }
+  return false;
 }
 
 /**
@@ -608,7 +796,7 @@ function contentHeight(column) {
  */
 function tallestColumn(box) {
   let tall = 0;
-  for (const column of box.children) {
+  for (const column of box.querySelectorAll(".changelog-col")) {
     tall = Math.max(tall, contentHeight(column));
   }
   return tall;
@@ -638,22 +826,29 @@ function blockStarts(units) {
  *
  * @param {HTMLElement} pre - the element holding the change log
  * @param {number} columns - how many columns to cut
- * @param {{columnWidth: number, gap: number}} box - the column width and the
- *        space between two columns the theme's box gives
- * @param {number} chrome - what one dated block's wrapper costs, charged to every
- *                          block a run holds
+ * @param {{columnWidth: number, gap: number, width: number, height: number}} box
+ *        - the column width, the space between two columns, the content area and
+ *        the height one column shows, all as the theme's box gives them
  * @param {number} cap - the height one run may reach
- * @returns {{heights: number[], starts: number[]}} the units' heights and which
- *          of them open a block, both in document order
+ * @param {number} per - how many columns stand in one page, at least 1
+ * @returns {{heights: number[], starts: number[], chrome: number}} the units'
+ *          heights, which of them open a block, and what one block's wrapper
+ *          costs, all in document order
  */
-function place(pre, columns, box, chrome, cap) {
-  // The rule between columns is as tall as the box, whatever the columns come to.
-  pre.style.setProperty("--changelog-rule", Math.round(box.height) + "px");
-  const units = layout(pre, columns, box.columnWidth, box.gap, Math.max(1, cap - chrome));
-  const heights = units.map(outerHeight);
-  const starts = blockStarts(units);
-  distribute(pre, units, partition(heights, columns, cap, chrome, starts));
-  return {heights, starts};
+function place(pre, columns, box, cap, per) {
+  const laid = layout(pre, columns, box.columnWidth, box.gap, cap);
+  const heights = laid.units.map(outerHeight);
+  const starts = blockStarts(laid.units);
+  const cuts = cutPoints(heights, starts, laid.chrome, cap);
+  distribute(pre, laid.units, partition(heights, columns, cap, laid.chrome, starts, cuts),
+      per, box.columnWidth, box.width, box.gap);
+  // The rule between columns is as tall as the box, whatever the columns come to -
+  // and the box is only this tall once the columns are in it: the sideways scroll
+  // bar the columns bring takes a few pixels off the height, and a rule measured
+  // before it appeared stands past the box and gives the box a vertical scroll bar
+  // of its own, which is the one thing this layout promises never to do.
+  pre.style.setProperty("--changelog-rule", Math.round(boxMetrics(pre).height) + "px");
+  return {heights, starts, chrome: laid.chrome};
 }
 
 /**
@@ -667,7 +862,7 @@ function place(pre, columns, box, chrome, cap) {
  */
 function overColumns(box, height) {
   let over = 0;
-  for (const column of box.children) {
+  for (const column of box.querySelectorAll(".changelog-col")) {
     if (contentHeight(column) > height + 1) {over++;}
   }
   return over;
@@ -687,35 +882,31 @@ function reflow() {
   if (source === null) {source = pre.textContent;}
   if (blocks.length === 0) {blocks = splitSections(source).map(parseBlock);}
   if (blocks.length === 0) {return;}
-  // The class is what makes the box lay its children out as columns and lets the
-  // prose wrap, so it goes on once the theme's own multi-column numbers have been
-  // read, while the box is still a multi-column box.
+  // The class is what makes the box lay its children out as pages of columns and
+  // lets the prose wrap, so it goes on once the theme's own multi-column numbers
+  // have been read, while the box is still a multi-column box.
   let box = boxMetrics(pre);
   pre.classList.add("reflowed");
-  // A box the theme splits sideways is capped at the box's height and continued
-  // into as many columns as that needs, which is what its sideways scroll is for.
-  // A box the theme leaves single is allowed to run down past the box instead,
-  // which is what its vertical scroll is for, and no entry in it is opened up.
-  const sideways = box.columns > 1;
-  pre.classList.toggle("sideways", sideways);
-  if (!sideways) {
-    place(pre, box.columns, box, 0, box.height);
-    return;
-  }
+  // One page is the count of columns the theme asks for at this width - two where
+  // the theme splits the box, one below that width - and the box snaps its
+  // sideways scroll to a page, so a full screenful of the log is always showing.
+  const per = Math.max(1, box.columns);
+  // Every column is capped at the box's height and the log continues into as many
+  // more columns as that needs, at every width, because the box never scrolls up
+  // and down: a vertical scroll bar means the cut came out too tall.
+  //
   // The count sets the width every unit is measured at, so the layout is settled
   // by cutting, measuring what the cut actually came to, and cutting again with
-  // the count that measurement asks for. What is measured is the column, not the
-  // units in it: a block's dated header, its padding and its rule are repeated in
-  // every column its entries appear in, and they are none of them part of a
-  // unit's height, so what one of them costs is worked out from the difference
-  // and charged to the next cut wherever that cut starts or carries a block over.
+  // the count that measurement asks for. The units are measured in a column of
+  // that width, and what a dated block's wrapper costs is measured there too, so
+  // the next cut charges every column for the headers, padding and rules it will
+  // really draw.
   //
   // The cut is asked for a little inside the box, because the height it models is
   // the units and the wrappers it knows about, and what the browser paints is a
   // pixel or two more: that margin is the difference between a box that only
   // scrolls sideways and one that has picked up a vertical scrollbar.
-  let columns = box.columns;
-  let chrome = 0;
+  let columns = per;
   let cap = box.height - LAYOUT_SLACK_PX;
   let best = null;
   for (let pass = 0; pass < LAYOUT_PASSES; pass++) {
@@ -723,46 +914,65 @@ function reflow() {
     // itself out as columns, and a column that is a few pixels narrower is a
     // column that is a little taller.
     box = boxMetrics(pre);
-    const laid = place(pre, columns, box, chrome, cap);
+    const laid = place(pre, columns, box, cap, per);
     const over = overColumns(pre, box.height);
     const tall = tallestColumn(pre);
     if (best === null || over < best.over || (over === best.over && tall < best.tall)) {
-      best = {columns, chrome, cap, over, tall};
+      best = {columns, cap, over, tall};
     }
     if (over === 0) {return;}
-    let total = 0;
-    for (const height of laid.heights) {total += height;}
-    let measured = 0;
-    for (const column of pre.children) {measured += contentHeight(column);}
-    const instances = pre.querySelectorAll(".block").length;
-    // What one dated block's wrapper costs - its header, its padding and its
-    // rule - charged once to every column that shows part of the block.
-    chrome = instances > 0 ? Math.max(0, (measured - total) / instances) : 0;
-    const next = Math.min(laid.heights.length,
-        columnCount(laid.heights, cap, columns + 1, chrome, laid.starts));
+    const cuts = cutPoints(laid.heights, laid.starts, laid.chrome, cap);
+    const guess = Math.min(laid.heights.length,
+        columnCount(laid.heights, cap, columns + 1, laid.chrome, laid.starts, cuts));
+    // The count is a guess at what the layout above measured, so a guess that has
+    // stopped growing cannot end the search while a column still stands over the
+    // box: ask for one more column and let the measurement answer it.
+    const next = Math.min(laid.heights.length, Math.max(guess, columns + 1));
     if (next === columns) {break;}
     columns = next;
   }
   // The passes only ever guess; keep the layout that overflowed the box least
   // rather than the last guess that got there.
-  if (best !== null && (best.columns !== columns || best.cap !== cap)) {
+  if (best !== null && best.columns !== columns) {
     box = boxMetrics(pre);
-    place(pre, best.columns, box, best.chrome, best.cap);
+    place(pre, best.columns, box, best.cap, per);
   }
 }
 
 /** A pending reflow timer, or 0 when none is queued. */
 let pending = 0;
 
+/**
+ * Queues a reflow, at most one per REFLOW_DEBOUNCE_MS however many things
+ * changed at once.
+ *
+ * @returns {void}
+ */
+function queueReflow() {
+  if (typeof window === "undefined") {return;}
+  if (pending) {window.clearTimeout(pending);}
+  pending = window.setTimeout(function() {
+    pending = 0;
+    reflow();
+  }, REFLOW_DEBOUNCE_MS);
+}
+
 if (typeof document !== "undefined") {
   reflow();
   if (typeof window !== "undefined") {
-    window.addEventListener("resize", function() {
-      if (pending) {window.clearTimeout(pending);}
-      pending = window.setTimeout(function() {
-        pending = 0;
-        reflow();
-      }, REFLOW_DEBOUNCE_MS);
-    });
+    window.addEventListener("resize", queueReflow);
+    // The box's own size is what the layout is cut against, and it changes for
+    // reasons that never fire a window resize: the sidebar opening, the page
+    // zooming, a scroll bar coming or going. Watch the box as well as the
+    // window, and ignore the call observing itself makes, which the reflow above
+    // has already answered.
+    const box = document.querySelector("#changelog pre");
+    if (box !== null && typeof ResizeObserver !== "undefined") {
+      let seen = false;
+      new ResizeObserver(function() {
+        if (seen) {queueReflow();}
+        seen = true;
+      }).observe(box);
+    }
   }
 }

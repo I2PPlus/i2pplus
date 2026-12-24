@@ -19,7 +19,11 @@
  *      between its sub-list items, which are never cut themselves;
  *   3. the columns are filled: the cut minimises the tallest run, since every
  *      column is as tall as its tallest run, and the runs stay contiguous so the
- *      log reads down one column and then the next.
+ *      log reads down one column and then the next;
+ *   4. a dated block that fits in one column is never opened, so its entries are
+ *      never split between two columns and its header is never drawn again;
+ *   5. the columns are grouped into pages of the count the theme asks for, which
+ *      is what the box's sideways scroll steps through, one screenful at a time.
  *
  * @license AGPL3 or later
  */
@@ -30,6 +34,8 @@ import { readFileSync } from "node:fs";
 
 import {
   columnCount,
+  cutPoints,
+  paginate,
   parseBlock,
   partition,
   splitSections
@@ -246,4 +252,153 @@ test("asking for more columns than there are units gives one unit each", () => {
   assert.deepEqual(partition([5, 6], 4), [[0], [1]]);
   assert.deepEqual(partition([], 3), [[]]);
   assert.deepEqual(partition([5, 6, 7], 1), [[0, 1, 2]]);
+});
+
+test("a block that fits in one column is never opened, and one that does not may be", () => {
+  // One block of three 100px units and a 20px wrapper stands 320px in a 400px
+  // column, so the only place a column may begin is in front of the block.
+  assert.deepEqual(cutPoints([100, 100, 100], [1, 0, 0], 20, 400),
+      [true, false, false]);
+  // The same block in a 250px column cannot stand whole, so cutting inside it is
+  // legal again: a column that cannot hold it has to hold part of it.
+  assert.deepEqual(cutPoints([100, 100, 100], [1, 0, 0], 20, 250), [true, true, true]);
+  // Two blocks that each fit: the boundary between them is a legal cut, and the
+  // interior of each is not.
+  assert.deepEqual(cutPoints([100, 100, 50, 50], [1, 0, 1, 0], 20, 400),
+      [true, false, true, false]);
+  // A box with no limit cuts nothing away, and a sequence with no block flags is
+  // read as one block, kept whole like any other.
+  assert.deepEqual(cutPoints([100, 100], [1, 0], 20, 0), [true, true]);
+  assert.deepEqual(cutPoints([100, 100], [0, 0], 20, 400), [true, false]);
+  // The first unit opens the first column whatever the flags say, so a cut always
+  // has somewhere to start.
+  assert.equal(cutPoints([100, 100, 100], [1, 0, 0], 20, 400)[0], true);
+});
+
+test("a block too tall for a column is opened between its entries", () => {
+  // 500px of entries plus a 20px wrapper will not stand in a 400px column, so the
+  // cut may fall inside it - and must, or the column overflows.
+  const heights = [200, 150, 150];
+  const starts = [1, 0, 0];
+  const chrome = 20;
+  const cap = 400;
+  const cuts = cutPoints(heights, starts, chrome, cap);
+  assert.deepEqual(cuts, [true, true, true]);
+  const runs = partition(heights, columnCount(heights, cap, 1, chrome, starts, cuts),
+      cap, chrome, starts, cuts);
+  assert.equal(runs.length, 2);
+  for (const run of runs) {
+    const height = run.reduce((sum, i) => sum + heights[i], 0);
+    assert.ok(height + chrome <= cap, `a column of ${height} overflows the box`);
+  }
+});
+
+test("the cut moves a whole block to the next column rather than splitting it", () => {
+  // Two blocks of 320px each in a 400px column: three columns were asked for, but
+  // only two places exist to open one, so the third is dropped rather than
+  // splitting a block that fits.
+  const heights = [100, 100, 100, 100, 100, 100];
+  const starts = [1, 0, 0, 1, 0, 0];
+  const cuts = cutPoints(heights, starts, 20, 400);
+  const runs = partition(heights, 3, 400, 20, starts, cuts);
+  assert.deepEqual(runs, [[0, 1, 2], [3, 4, 5]]);
+  // The count asked for on its own reaches the same two columns, because a run
+  // cannot open inside either block.
+  assert.equal(columnCount(heights, 400, 1, 20, starts, cuts), 2);
+});
+
+test("a count is asked for when a block that fits will not stand beside its neighbour", () => {
+  // Measured on a live router at 1920x1080: one dated block holding a 325px entry,
+  // then a block of 87 + 275 + 87, in a column that holds 778px with a 57px header.
+  // The second block fits a column on its own, so it may not be opened, and the
+  // count answered "one column" for both - the run it modelled came to 888px, the
+  // column it cut stood over the box, and the box picked up a vertical scroll bar.
+  const heights = [325, 87, 275, 87];
+  const starts = [1, 1, 0, 0];
+  const chrome = 57;
+  const cap = 778;
+  const cuts = cutPoints(heights, starts, chrome, cap);
+  assert.deepEqual(cuts, [true, true, false, false], "the second block may not be opened");
+  assert.equal(columnCount(heights, cap, 1, chrome, starts, cuts), 2);
+  const runs = partition(heights, 2, cap, chrome, starts, cuts);
+  assert.deepEqual(runs, [[0], [1, 2, 3]], "the only cut there is, between the blocks");
+  for (const run of runs) {
+    const blocks = run.filter((i) => starts[i] === 1).length + (starts[run[0]] === 1 ? 0 : 1);
+    const height = run.reduce((sum, i) => sum + heights[i], 0);
+    assert.ok(height + chrome * blocks <= cap, `a column of ${height} overflows the box`);
+  }
+});
+
+test("a block taller than the column is carried whole, not counted as two runs", () => {
+  const heights = [900, 100];
+  const starts = [1, 1];
+  const cuts = cutPoints(heights, starts, 20, 600);
+  // The 900px block is over the box on its own and cannot be opened, so the count
+  // puts it alone in a column and starts the next run after it.
+  assert.equal(columnCount(heights, 600, 1, 20, starts, cuts), 2);
+  assert.deepEqual(partition(heights, 2, 600, 20, starts, cuts), [[0], [1]]);
+});
+
+test("the real log is only cut inside a block too tall for the column", () => {
+  const blocks = splitSections(REAL).map(parseBlock);
+  const heights = [];
+  const starts = [];
+  for (const block of blocks) {
+    block.entries.forEach((entry, i) => {
+      heights.push(40 + 18 * (entry.items.length + 1));
+      starts.push(i === 0 ? 1 : 0);
+    });
+  }
+  const chrome = 60;
+  const cap = 500;
+  const cuts = cutPoints(heights, starts, chrome, cap);
+  const runs = partition(heights, columnCount(heights, cap, 2, chrome, starts, cuts),
+      cap, chrome, starts, cuts);
+  assert.deepEqual(runs.flat(), heights.map((x, i) => i), "no unit lost");
+  // What the rule is for: a boundary in the middle of a block means that block
+  // could not stand in one column, and nothing else may be split.
+  const total = (from, to) => heights.slice(from, to).reduce((s, x) => s + x, 0);
+  for (const run of runs) {
+    const next = run[run.length - 1] + 1;
+    if (next >= heights.length || starts[next] === 1) {continue;}
+    let end = next;
+    while (end < heights.length && starts[end] !== 1) {end++;}
+    let begin = next;
+    while (begin > 0 && starts[begin] !== 1) {begin--;}
+    assert.ok(total(begin, end) + chrome > cap,
+        `a block of ${total(begin, end) + chrome} was split though it fits ${cap}`);
+  }
+  // And a column that holds nothing but blocks which each fit a column, fits the
+  // box itself: the only way over it is a block that had to be carried over.
+  const ranges = [];
+  for (let i = 0; i < heights.length; i++) {
+    if (starts[i] === 1) {ranges.push([i, i]);}
+    else if (ranges.length > 0) {ranges[ranges.length - 1][1] = i;}
+  }
+  for (const run of runs) {
+    const from = run[0];
+    const to = run[run.length - 1] + 1;
+    const touched = ranges.filter(([b, e]) => e >= from && b < to);
+    const height = run.reduce((sum, i) => sum + heights[i], 0);
+    if (touched.every(([b, e]) => total(b, e + 1) + chrome <= cap)) {
+      assert.ok(height + chrome * touched.length <= cap,
+          `a column of ${height} in ${touched.length} blocks overflows the box`);
+    }
+  }
+});
+
+test("columns are grouped into pages of the count the theme asks for", () => {
+  assert.deepEqual(paginate([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
+  assert.deepEqual(paginate([1, 2, 3], 3), [[1, 2, 3]]);
+  // More columns than a page holds: the last page is short, and still a page.
+  assert.deepEqual(paginate([1, 2], 5), [[1, 2]]);
+  // One column per page is what a window the theme does not split gets.
+  assert.deepEqual(paginate([1, 2, 3], 1), [[1], [2], [3]]);
+  // A page holds at least one column, so a count below one is read as one.
+  assert.deepEqual(paginate([1, 2], 0), [[1], [2]]);
+  assert.deepEqual(paginate([1, 2], -3), [[1], [2]]);
+  assert.deepEqual(paginate([], 2), []);
+  // No column is lost or repeated, and the pages stay in document order.
+  const runs = [1, 2, 3, 4, 5, 6, 7].map((x) => [x]);
+  assert.deepEqual(paginate(runs, 3).flat(), runs);
 });
