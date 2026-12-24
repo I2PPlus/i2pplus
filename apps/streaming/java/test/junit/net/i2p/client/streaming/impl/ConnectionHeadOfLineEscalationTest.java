@@ -154,7 +154,7 @@ public class ConnectionHeadOfLineEscalationTest {
     public void testEscalationRowCarriesTheMeasurements() {
         String line = Connection.holEscalationLine("[Stream 7 for [abc123]]", 57, HELD_MS,
                                                    PEER_SILENT_MS, 1,
-                                                   Connection.STALL_PATH_TRIALS);
+                                                   Connection.STALL_PATH_TRIALS, false);
         for (String part : line.split("\n")) {
             assertTrue("no emitted line over 100 chars: " + part, part.length() <= 100);
             assertFalse("no line ends on a dangling arrow: " + part, part.trim().endsWith("->"));
@@ -174,12 +174,101 @@ public class ConnectionHeadOfLineEscalationTest {
     @Test
     public void testEscalationRowIsNotTheCloseRow() {
         String esc = Connection.holEscalationLine("[Stream 7]", 57, HELD_MS, PEER_SILENT_MS,
-                                                  1, Connection.STALL_PATH_TRIALS);
+                                                  1, Connection.STALL_PATH_TRIALS, false);
         String close = Connection.establishedCloseLine("[Stream 7]", 57, 120, HELD_MS,
                                                        PEER_SILENT_MS, 1,
                                                        Connection.STALL_PATH_TRIALS);
         assertFalse(esc.contains("given up"));
         assertTrue(close.contains("given up, closing"));
+    }
+
+    // ---- headOfLineSilenceTrialRoom ----
+
+    /**
+     * <p>A remote that has gone silent still gets a path trial. Measured on a live
+     * router on 2026-12-24, 33 of 34 established streams were given up with 0 of 2
+     * paths tried, the remote silent for 2 to 4 minutes in most of them - silence was
+     * read only as a dead destination, never as the acknowledgements that keep the
+     * remote sending.
+     */
+    @Test
+    public void testSilentRemoteStillGetsATrial() {
+        assertTrue(Connection.headOfLineSilenceTrialRoom(0, Connection.STALL_PATH_TRIALS));
+    }
+
+    /**
+     * <p>The silent case is bounded below the audible one, so a destination that is
+     * really gone pays one extra trial window rather than the whole allowance. The
+     * second trial stays available to a remote that is still answering.
+     */
+    @Test
+    public void testSilentRemoteGetsFewerTrialsThanAnAudibleOne() {
+        assertTrue(Connection.SILENCE_STALL_PATH_TRIALS < Connection.STALL_PATH_TRIALS);
+        assertFalse(Connection.headOfLineSilenceTrialRoom(1, Connection.STALL_PATH_TRIALS));
+        assertTrue(Connection.headOfLineEscalationRoom(1, Connection.STALL_PATH_TRIALS));
+    }
+
+    /**
+     * <p>A disabled allowance disables the silent trial with it - a trial allowance of
+     * zero or less means the deadline closes the stream, as it did before the
+     * escalation existed.
+     */
+    @Test
+    public void testSilentTrialRespectsADisabledAllowance() {
+        assertFalse(Connection.headOfLineSilenceTrialRoom(0, 0));
+        assertFalse(Connection.headOfLineSilenceTrialRoom(0, -1));
+    }
+
+    // ---- silenceTrialAnchorMs ----
+
+    /**
+     * <p>A silent trial is judged on a shorter window than an audible one, or a
+     * destination that is really gone buys two more minutes of a blocked caller. On
+     * the live bounds - a 120s deadline, a silence bound floored at twice the 30s
+     * grace - the trial is judged 30s after it starts.
+     */
+    @Test
+    public void testSilentTrialIsJudgedOnTheSilenceBound() {
+        long anchor = Connection.silenceTrialAnchorMs(100_000L, Connection.HOL_DEADLINE_MS,
+                                                      60_000L, Connection.STALL_GRACE_MS);
+        assertEquals(10_000L, anchor);
+        assertFalse(Connection.headOfLineDeadlineExceeded(anchor, 129_000L,
+                                                         Connection.HOL_DEADLINE_MS));
+        assertTrue(Connection.headOfLineDeadlineExceeded(anchor, 130_000L,
+                                                        Connection.HOL_DEADLINE_MS));
+    }
+
+    /**
+     * <p>The window is floored however tight the silence bound, and capped by the
+     * deadline itself - a silent trial is never judged instantly and never outlives
+     * the deadline an audible trial gets.
+     */
+    @Test
+    public void testSilentTrialWindowIsFlooredAndCapped() {
+        long tight = Connection.silenceTrialAnchorMs(0L, Connection.HOL_DEADLINE_MS, 1_000L,
+                                                     Connection.STALL_GRACE_MS);
+        assertEquals(-(Connection.HOL_DEADLINE_MS - Connection.MIN_SILENCE_TRIAL_MS), tight);
+        assertEquals(0L, Connection.silenceTrialAnchorMs(0L, Connection.HOL_DEADLINE_MS,
+                                                         300_000L, Connection.STALL_GRACE_MS));
+        assertEquals(0L, Connection.silenceTrialAnchorMs(0L, 0L, 60_000L,
+                                                         Connection.STALL_GRACE_MS));
+    }
+
+    /**
+     * <p>The row for a silent trial says so: a reader comparing it against the close
+     * row has to be able to tell a path change taken on a quiet remote from one taken
+     * on a remote that is still answering, and no emitted line may run long.
+     */
+    @Test
+    public void testSilentTrialRowNamesTheSilence() {
+        String line = Connection.holEscalationLine("[Stream 7 for [abc123]]", 62, HELD_MS,
+                                                   180_000L, 1, Connection.STALL_PATH_TRIALS,
+                                                   true);
+        assertTrue(line.contains("with the remote silent, changing the path"));
+        assertTrue(line.contains("Peer silent: 3m"));
+        for (String part : line.split("\n")) {
+            assertTrue("no emitted line over 100 chars: " + part, part.length() <= 100);
+        }
     }
 
     // ---- headOfLineTrialAnchorMs ----

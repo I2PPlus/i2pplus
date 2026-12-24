@@ -422,6 +422,22 @@ class Connection {
     static final int STALL_PATH_TRIALS = 2;
 
     /**
+     * <p>Path trials a stream whose remote has gone silent is given, fewer than
+     * {@link #STALL_PATH_TRIALS}.
+     * <p>Silence used to be taken as proof the destination is gone, so a silent
+     * stream was closed with its trials unspent. Measured on a live router on
+     * 2026-12-24: 33 of 34 established streams were given up that way, every one of
+     * them with 0 of 2 paths tried, and the remote silent for 2 to 4 minutes in most.
+     * Silence is also what a broken forward path looks like from this end - the
+     * remote stops sending once our acknowledgements stop reaching it - so one path
+     * change is tried before the stream is given up. One, not two: a destination that
+     * is really gone pays one extra trial window, not two.
+     *
+     * @since 0.9.72+
+     */
+    static final int SILENCE_STALL_PATH_TRIALS = 1;
+
+    /**
      * <p>How far apart two stall marks for one path have to be to both take effect.
      * <p>The mark is path-level and one browser fetch is a dozen streams, so a path
      * with bad delivery was marked once per stalled stream - 332 marks a minute on a
@@ -4852,6 +4868,58 @@ class Connection {
     }
 
     /**
+     * <p>Whether a stream whose remote has gone silent gets a path trial anyway.
+     * <p>The audible case is the easy one: the remote answers, so the hole is in one
+     * direction on one path. Silence is ambiguous - the destination may be gone, or
+     * our own acknowledgements may have stopped arriving, which stops the remote
+     * sending - and the old code read it only as the first. Bounding the silent case
+     * to fewer trials than the audible one is what keeps a genuinely dead destination
+     * from paying the whole allowance.
+     *
+     * @param escalations path trials this episode has already spent
+     * @param trials the allowance for an audible remote, {@link #STALL_PATH_TRIALS}
+     * @return true if a silent stream still has a trial left
+     * @since 0.9.72+
+     */
+    static boolean headOfLineSilenceTrialRoom(int escalations, int trials) {
+        return headOfLineEscalationRoom(escalations, Math.min(trials, SILENCE_STALL_PATH_TRIALS));
+    }
+
+    /**
+     * <p>The clock anchor for a trial taken while the remote is silent - a trial that
+     * starts part-way through its deadline instead of at the start of one.
+     * <p>Re-anchoring a silent trial at the full deadline, as an audible trial is,
+     * would give a dead destination two more minutes before the next pass judges it.
+     * The trial is worth taking and worth judging quickly, so it gets the silence
+     * bound minus the grace a rotation needs to prove itself, never less than
+     * {@link #MIN_SILENCE_TRIAL_MS} and never more than the deadline itself.
+     *
+     * @param nowMs the current time in ms
+     * @param deadlineMs the full clock bound, {@link #HOL_DEADLINE_MS}
+     * @param silenceBoundMs how long silence the hold tolerates, from
+     *                       {@link #holdSilenceBoundMs(long, int, long, long)}
+     * @param stallGraceMs the grace before a stall rotation, {@link #STALL_GRACE_MS}
+     * @return the anchor time in ms, such that the deadline is reached
+     *         {@link #MIN_SILENCE_TRIAL_MS} to {@code silenceBoundMs - stallGraceMs}
+     *         later
+     * @since 0.9.72+
+     */
+    static long silenceTrialAnchorMs(long nowMs, long deadlineMs, long silenceBoundMs,
+                                     long stallGraceMs) {
+        if (deadlineMs <= 0) {return nowMs;}
+        long budget = silenceBoundMs > stallGraceMs ? silenceBoundMs - stallGraceMs : 0;
+        budget = Math.max(MIN_SILENCE_TRIAL_MS, Math.min(budget, deadlineMs));
+        return nowMs - Math.max(0, deadlineMs - budget);
+    }
+
+    /**
+     * <p>Shortest window a silent-remote trial is given before it is judged, in ms.
+     *
+     * @since 0.9.72+
+     */
+    static final long MIN_SILENCE_TRIAL_MS = 15_000;
+
+    /**
      * <p>The row for an established stream whose head-of-line deadline was answered
      * with a path change rather than a close.
      *
@@ -4861,12 +4929,17 @@ class Connection {
      * @param peerSilentMs how long since the remote last sent anything, in ms
      * @param trials path trials this episode has spent, including this one
      * @param maxTrials the allowance, {@link #STALL_PATH_TRIALS}
+     * @param silentTrial true when the remote had said nothing since the hold began,
+     *                    which is the case that used to close the stream instead of
+     *                    trying another path
      * @return the log line
      * @since 0.9.72+
      */
     static String holEscalationLine(String label, int sends, long heldMs, long peerSilentMs,
-                                    int trials, int maxTrials) {
-        return label + " -> Head-of-line deadline reached, changing the path" +
+                                    int trials, int maxTrials, boolean silentTrial) {
+        return label + " -> Head-of-line deadline reached" +
+               (silentTrial ? " with the remote silent, changing the path"
+                            : ", changing the path") +
                "\n* Sends: " + sends + " * Held on this path: " + DataHelper.formatDuration(heldMs) +
                " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
                " * Paths tried: " + trials + " of " + maxTrials;
@@ -8892,28 +8965,41 @@ class Connection {
                     final boolean peerAudible =
                         !remoteSilentPastHoldBound(capNow, _lastReceivedOn, silenceBoundMs) &&
                         !establishedCapClosesConnection(capNow, _lastReceivedOn, silenceWindowMs());
-                    if (heldPastDeadline && peerAudible &&
-                        headOfLineEscalationRoom(_holEscalations, STALL_PATH_TRIALS)) {
-                        // The remote is still answering, so the hole is in one
-                        // direction on one path, not in the destination. Publish the
-                        // stall (which re-anchors the backstop so the replacement
-                        // path gets its own budget) and arm the fresh-path flag, so
-                        // the next send leaves on another outbound tunnel and, since
-                        // the router honours that flag, on another lease.
+                    boolean silentTrial = !peerAudible;
+                    if (heldPastDeadline &&
+                        (peerAudible
+                         ? headOfLineEscalationRoom(_holEscalations, STALL_PATH_TRIALS)
+                         : headOfLineSilenceTrialRoom(_holEscalations, STALL_PATH_TRIALS))) {
+                        // An audible remote puts the hole in one direction on one
+                        // path. A silent one is ambiguous, and the reading that closed
+                        // the stream here used to be the only one offered - but our
+                        // acknowledgements are what keep the remote sending, so a
+                        // forward path that stops carrying them stops the data too,
+                        // and this end sees that as silence. Either way, publish the
+                        // stall (which re-anchors the backstop so the replacement path
+                        // gets its own budget) and arm the fresh-path flag, so the
+                        // next send leaves on another outbound tunnel and, since the
+                        // router honours that flag, on another lease.
                         _holEscalations++;
                         // Re-anchor the clock for the path we are moving onto. Without
                         // this the deadline is already spent when the next packet in
                         // the same pass is judged, so every remaining trial burns in
                         // that pass and the stream closes without a send on any of the
-                        // new paths.
-                        _holTrialFromMs = capNow;
+                        // new paths. A silent remote is judged on a shorter window:
+                        // the trial is worth taking, but a destination that is really
+                        // gone is not worth two more minutes of a blocked caller.
+                        _holTrialFromMs = peerAudible
+                                          ? capNow
+                                          : silenceTrialAnchorMs(capNow, HOL_DEADLINE_MS,
+                                                                 silenceBoundMs,
+                                                                 STALL_GRACE_MS);
                         markStalledForRotation();
                         setNextSendFreshConnection();
                         _context.statManager().addRateData("stream.con.holEscalated", 1);
                         _log.infoThrottled("streaming-hol-escalate",
                                            holEscalationLine(shortLabel(), nResends, heldMs,
                                                              peerSilentMs, _holEscalations,
-                                                             STALL_PATH_TRIALS));
+                                                             STALL_PATH_TRIALS, silentTrial));
                     } else if (!peerAudible || heldPastDeadline) {
                         _log.warnThrottled("streaming-established-cap",
                                            establishedCloseLine(shortLabel(), nResends, cap, heldMs,
