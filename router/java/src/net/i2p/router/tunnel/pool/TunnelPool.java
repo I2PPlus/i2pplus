@@ -161,10 +161,10 @@ public class TunnelPool {
     private final ByteRateSampler _byteRates = new ByteRateSampler();
     /** <p>When the pool was started. */
     private long _started;
-    /** <p>When the pool's rates were last recomputed. */
+    /** <p>When the pool's bandwidth rate stat last got an event. */
     private long _lastRateUpdate;
-    /** <p>Lifetime total at the last rate update. */
-    private long _lastLifetimeProcessed;
+    /** <p>The pool's own-direction byte counter at that event. */
+    private long _lastRateBytes;
     /** <p>Stat name prefix for this pool's rates. */
     private final String _rateName;
     /** <p>When the pool was first installed. */
@@ -1522,7 +1522,10 @@ public class TunnelPool {
         _alive = true;
         _started = System.currentTimeMillis();
         _lastRateUpdate = _started;
-        _lastLifetimeProcessed = 0;
+        // A restarted pool keeps the bytes its earlier tunnels carried, and the stat
+        // created below starts empty - snapshot the counters rather than letting the
+        // first event report the whole previous run.
+        _lastRateBytes = _settings.isInbound() ? getLifetimeBytesIn() : getLifetimeBytesOut();
         _manager.tunnelFailed();
         publishInitialLeaseSet();
         createRateStatForName(computeStartupName());
@@ -1557,6 +1560,27 @@ public class TunnelPool {
     }
 
     /**
+     * <p>The rate buckets this pool's bandwidth stat carries.
+     * <p>The one-minute bucket is what the stats page graphs; the five-minute one is
+     * what {@link #getAvgBWPerTunnel()} reads, and a stat registered without it makes
+     * that method answer 0 for every build forever - which is what it did, since
+     * {@code BuildRequestor} only uses the answer to decide whether to widen a short
+     * build message's bandwidth hint.
+     */
+    static final long[] BW_STAT_RATES = new long[] {RateConstants.ONE_MINUTE,
+                                                    RateConstants.FIVE_MINUTES};
+
+    /**
+     * <p>Shortest gap between two events on this pool's bandwidth stat, in ms. It sits
+     * just under the router's 50s coalesce interval so that pass always records an
+     * event, and well above zero so a burst of tunnel removals cannot fill the
+     * one-minute bucket with rates measured over a couple of seconds.
+     *
+     * @since 0.9.72+
+     */
+    static final long RATE_SAMPLE_MIN_MS = 45 * 1000L;
+
+    /**
      * <p>Register the pool's bandwidth rate stat.
      *
      * @param name display name the stat is labelled with, from computeStartupName()
@@ -1564,7 +1588,7 @@ public class TunnelPool {
     private void createRateStatForName(String name) {
         _context.statManager().createRequiredRateStat(_rateName, (_settings.isInbound() ? "In " : "Out ") +
                                "(B/s) for " + name, _settings.isExploratory() ? "Tunnels [Exploratory]" : "Tunnels [Services]",
-                               new long[] {60*1000L });
+                               BW_STAT_RATES);
     }
 
     /**
@@ -5693,12 +5717,21 @@ public class TunnelPool {
      * <p>Record this pool's byte counters now, so the window between two of these
      * samples is a measured period rather than an assumed one. Called on the
      * router's coalesce interval by {@code CoalesceStatsEvent}, which is what makes
-     * a rate available to a page that nobody had open beforehand.
+     * a rate available to a page that nobody had open beforehand - and what gives
+     * this pool's own {@code [name] InBps}/{@code OutBps} stat its event, so a
+     * destination's bandwidth shows up whether or not the pool happened to replace a
+     * tunnel while nobody was looking.
      *
      * @since 0.9.72+
      */
     public void sampleByteRates() {
-        _byteRates.sample(_context.clock().now(), getLifetimeBytesIn(), getLifetimeBytesOut());
+        long now = _context.clock().now();
+        long in = getLifetimeBytesIn();
+        long out = getLifetimeBytesOut();
+        _byteRates.sample(now, in, out);
+        // One walk of the tunnels feeds both: the ring for a page that asks later, and
+        // the stat event for the graph that is drawn from it.
+        recordByteRate(now, in, out);
     }
 
     /**
@@ -7526,7 +7559,9 @@ public class TunnelPool {
                 _context.profileManager().tunnelLifetimePushed(info.getPeer(i), lifetime, lifetimeConfirmed);
             }
         }
-        updateRate();
+        // The tunnels that just left were credited to the pool's byte totals above,
+        // so this is the first moment their traffic is visible in the pool's counters.
+        recordByteRate(_context.clock().now(), getLifetimeBytesIn(), getLifetimeBytesOut());
     }
 
     /**
@@ -8343,16 +8378,52 @@ public class TunnelPool {
         }
     }
 
-    /** <p>Recomputes the pool's bandwidth and lifetime rates. */
-    private void updateRate() {
-        long now = _context.clock().now();
+    /**
+     * <p>Give this pool's bandwidth stat an event: what it moved per second in its own
+     * direction since the last one.
+     * <p>Measured from the pool's byte counters, which is what the stat is labelled
+     * "(B/s)" with. The number written here used to be processed messages times 1024 -
+     * an approximation from when a message was assumed to be a kilobyte - and it was
+     * only written when a tunnel left the pool, so measured over one boot every hosted
+     * destination's stat reported no events at all, including a pool that carried
+     * 1.1&nbsp;GB, and {@link #getAvgBWPerTunnel()} had nothing to read.
+     * <p>Sampled on the coalesce interval beside {@link #sampleByteRates()}, and again
+     * when tunnels leave, so a pool reports on a schedule rather than only when it
+     * happens to replace a tunnel.
+     *
+     * @param now the current time in ms, from the router's clock
+     * @param bytesIn the pool's received-byte total now, as
+     *                {@link #getLifetimeBytesIn()} returns it
+     * @param bytesOut the pool's sent-byte total now, as
+     *                 {@link #getLifetimeBytesOut()} returns it
+     */
+    private void recordByteRate(long now, long bytesIn, long bytesOut) {
         long et = now - _lastRateUpdate;
-        if (et > 2L * 60 * 1000) {
-            long bw = 1024L * (_lifetimeProcessed - _lastLifetimeProcessed) * 1000 / et;   // Bps
-            _context.statManager().addRateData(_rateName, bw);
-            _lastRateUpdate = now;
-            _lastLifetimeProcessed = _lifetimeProcessed;
+        if (et < RATE_SAMPLE_MIN_MS) {
+            return;
         }
+        long bytes = _settings.isInbound() ? bytesIn : bytesOut;
+        _context.statManager().addRateData(_rateName,
+                                          byteRatePerSecond(bytes, _lastRateBytes, et));
+        _lastRateUpdate = now;
+        _lastRateBytes = bytes;
+    }
+
+    /**
+     * <p>Pure decision: the rate to record for one direction of one pool.
+     *
+     * @param bytesNow the direction's byte total at this sample
+     * @param bytesAtEvent the same total at the previous stat event
+     * @param elapsedMs ms between the two
+     * @return bytes per second; 0 for an idle pool, a non-positive interval, or
+     *         counters that went backwards on a pool rebuilt under them
+     */
+    static long byteRatePerSecond(long bytesNow, long bytesAtEvent, long elapsedMs) {
+        long delta = bytesNow - bytesAtEvent;
+        if (elapsedMs <= 0 || delta <= 0) {
+            return 0;
+        }
+        return delta * 1000 / elapsedMs;
     }
 
             /** <p>No-op for outbound and exploratory pools. */
