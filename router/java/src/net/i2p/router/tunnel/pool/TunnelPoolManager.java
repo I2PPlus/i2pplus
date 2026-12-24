@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -176,25 +177,56 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      * <p>The derived threshold never falls below this, in ms. Below it the difference
      * between two tunnels is jitter in the latency test, not a slower path, and
      * replacing on it is pool churn bought for nothing.
+     * <p>It is the same number the non-published prune already calls too slow -
+     * {@code router.latencyBuildThreshold}, 1,500ms - because one router cannot hold
+     * two answers to "is this tunnel slow". The 2,500ms this carried before sat above
+     * every tunnel on a router whose fastest measured 145-186ms, so a 2.2s tunnel was
+     * never slow while the streams riding it paid that round trip.
      *
      * @since 0.9.72+
      */
-    static final int SLOW_THRESHOLD_FLOOR_MS = 2500;
+    static final int SLOW_THRESHOLD_FLOOR_MS = 1500;
     /**
-     * <p>How much slower than the fastest tunnel in the pools this pass may modify
-     * makes a tunnel slow, in ms. This is the term that works when every tunnel is
-     * slow: an average over a uniformly bad set is high, and a threshold keyed to the
-     * average alone then sits above every candidate in it.
+     * <p>How much slower than the fastest tunnel in a pool makes a tunnel slow, in ms,
+     * when that pool's fastest tunnel is fast. This is the term that works when every
+     * tunnel is not slow but some are: a pool with a 145ms tunnel and a 2.2s one has a
+     * slower path in it, whatever its average says.
+     * <p>The spread is a floor, not the whole rule - see
+     * {@link #SLOW_THRESHOLD_SPREAD_MULTIPLIER} for why it also grows with the pool.
      *
      * @since 0.9.72+
      */
-    static final int SLOW_THRESHOLD_SPREAD_MS = 3000;
+    static final int SLOW_THRESHOLD_SPREAD_MIN_MS = 800;
+    /**
+     * <p>Ceiling on that spread, in ms. Past it a pool whose fastest tunnel is itself
+     * slow is being asked to replace tunnels that a replacement is unlikely to beat.
+     *
+     * @since 0.9.72+
+     */
+    static final int SLOW_THRESHOLD_SPREAD_MAX_MS = 3000;
+    /**
+     * <p>The spread grows to this multiple of the pool's fastest tunnel, between the
+     * two spread bounds. A fixed spread is wrong at both ends: 3s above a 145ms tunnel
+     * calls a 2.2s tunnel normal, while 800ms above a 2s tunnel replaces a tunnel that
+     * is within the jitter of the path the whole pool is on.
+     *
+     * @since 0.9.72+
+     */
+    static final int SLOW_THRESHOLD_SPREAD_MULTIPLIER = 2;
     /**
      * <p>Multiple of the average latency at which a tunnel counts as slow.
      *
      * @since 0.9.72+
      */
     static final int SLOW_THRESHOLD_AVG_MULTIPLIER = 2;
+    /**
+     * <p>Measured tunnels a pool needs before its own latency may set its threshold.
+     * Below this the pool's average and minimum are one or two test results, and the
+     * pass falls back to the figure measured across every pool it may modify.
+     *
+     * @since 0.9.72+
+     */
+    static final int SLOW_THRESHOLD_POOL_SAMPLES = 3;
     /** <p>Slow tunnels are checked every 60 seconds. */
     private static final int DEFAULT_RUN_INTERVAL_MS = (int) ((long) 60 * 1000); // 60s — throttled to reduce RemoveSlowTunnelsJob CPU (was 15s, burned 97% on ArraySet.remove)
     /** <p>Replacement tunnels get 15 seconds to build before a refresh. */
@@ -1688,13 +1720,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      * window. A fixed floor says what a slow tunnel is on a router built in 2011, not
      * on this path today.
      * <p>Derive it from the pool instead: a tunnel is slow when it is
-     * {@link #SLOW_THRESHOLD_AVG_MULTIPLIER}x the average of the pools this pass may
-     * modify, or {@link #SLOW_THRESHOLD_SPREAD_MS} slower than the fastest tunnel in
-     * them - the second term is what works when the whole set is slow, because an
-     * average over a uniformly bad set is itself high and would sit above every
-     * candidate. Both are floored at {@link #SLOW_THRESHOLD_FLOOR_MS}, under which
-     * the gap between two tunnels is test jitter rather than a slower path and
-     * replacing is churn bought for nothing.
+     * {@link #SLOW_THRESHOLD_AVG_MULTIPLIER}x the average, or
+     * {@link #slowTunnelSpreadMs(int)} slower than the fastest tunnel in the set. The
+     * two are alternatives, so the threshold is the lower of them - taking the higher
+     * made the spread test unreachable whenever the average was high, which is the
+     * uniformly-slow case the spread exists to cover. Both are floored at
+     * {@link #SLOW_THRESHOLD_FLOOR_MS}, under which the gap between two tunnels is
+     * test jitter rather than a slower path and replacing is churn bought for nothing.
      *
      * @param avgLatencyMs average latency of the pools this pass may modify, ms, &gt; 0
      * @param minLatencyMs fastest tunnel latency in them, ms, 0 when unmeasured
@@ -1703,8 +1735,108 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      */
     static long derivedSlowTunnelThresholdMs(double avgLatencyMs, int minLatencyMs) {
         long fromAvg = Math.round(Math.max(0, avgLatencyMs) * SLOW_THRESHOLD_AVG_MULTIPLIER);
-        long fromSpread = minLatencyMs > 0 ? minLatencyMs + (long) SLOW_THRESHOLD_SPREAD_MS : 0;
-        return Math.max(SLOW_THRESHOLD_FLOOR_MS, Math.max(fromAvg, fromSpread));
+        long fromSpread = slowTunnelSpreadMs(minLatencyMs);
+        // An unmeasured minimum contributes no spread, and a threshold must not be
+        // invented out of the zero that stands in for it.
+        long either = fromSpread > 0 ? Math.min(fromAvg, fromSpread) : fromAvg;
+        return Math.max(SLOW_THRESHOLD_FLOOR_MS, either);
+    }
+
+    /**
+     * <p>Pure decision: the latency at which a tunnel counts as slow inside one pool,
+     * measured against that pool's own fastest tunnel.
+     * <p>The spread grows with the pool's fastest tunnel, between
+     * {@link #SLOW_THRESHOLD_SPREAD_MIN_MS} and {@link #SLOW_THRESHOLD_SPREAD_MAX_MS}.
+     * A fixed spread is wrong at both ends: 3s above a 145ms tunnel calls a 2.2s
+     * tunnel normal, while a small spread above a 2s tunnel replaces tunnels that are
+     * inside the jitter of a path the whole pool is on.
+     *
+     * @param minLatencyMs fastest tunnel latency in the set, ms, 0 or less when
+     *                     nothing in it is measured
+     * @return the absolute latency that counts as slow, 0 when there is no minimum to
+     *         measure a spread from
+     * @since 0.9.72+
+     */
+    static long slowTunnelSpreadMs(int minLatencyMs) {
+        if (minLatencyMs <= 0) {
+            return 0;
+        }
+        long spread = Math.max(SLOW_THRESHOLD_SPREAD_MIN_MS,
+                               Math.min(SLOW_THRESHOLD_SPREAD_MAX_MS,
+                                        (long) SLOW_THRESHOLD_SPREAD_MULTIPLIER * minLatencyMs));
+        return minLatencyMs + spread;
+    }
+
+    /**
+     * <p>Pure decision: the threshold one pool is judged against.
+     * <p>The pass used to measure one average and one minimum across every pool it may
+     * modify and apply the resulting number to every tunnel in every one of them. That
+     * compares a candidate against tunnels it is not an alternative to: a pool whose
+     * own fastest tunnel answers in 170ms carries a slower path at 2.2s even when
+     * another pool, uniformly slow, drags the shared average up until the shared
+     * threshold sits above it.
+     * <p>So a pool is judged by whichever bar is lower, its own or the shared one. Its
+     * own can only tighten the pass - a pool with nothing fast in it derives a
+     * threshold at or above the shared one and keeps it - and a pool too thinly
+     * measured to have an average of its own keeps the shared one rather than being
+     * judged on one test result.
+     *
+     * @param globalThresholdMs the threshold measured across every pool, ms
+     * @param poolAvgMs average latency of this pool's measured tunnels, ms, or -1 when
+     *                  it has none
+     * @param poolMinMs fastest measured tunnel in this pool, ms, 0 when unmeasured
+     * @param measured how many of this pool's tunnels carry a latency measurement
+     * @return the threshold for this pool, ms, never above the shared one
+     * @since 0.9.72+
+     */
+    static long poolSlowTunnelThresholdMs(long globalThresholdMs, double poolAvgMs,
+                                          int poolMinMs, int measured) {
+        if (measured < SLOW_THRESHOLD_POOL_SAMPLES || poolAvgMs <= 0) {
+            return globalThresholdMs;
+        }
+        return Math.min(globalThresholdMs, derivedSlowTunnelThresholdMs(poolAvgMs, poolMinMs));
+    }
+
+    /**
+     * <p>Walk one pool's tunnels once and report what was measured: how many carry a
+     * latency, their sum, and the fastest of them. The sum and the count are returned
+     * apart from the average so the caller can add pools together instead of averaging
+     * each pool's average, which weights a pool by nothing but its existence.
+     *
+     * @param pool the pool to measure
+     * @return {@code {count, sum, fastest}}, with a count of 0 and a fastest of
+     *         {@link Integer#MAX_VALUE} when nothing in the pool is measured
+     */
+    private static long[] latencyStats(TunnelPool pool) {
+        long sum = 0;
+        int count = 0;
+        int fastest = Integer.MAX_VALUE;
+        for (TunnelInfo info : pool.listTunnels()) {
+            int lat = tunnelLatencyMs(info);
+            if (lat > 0) {
+                sum += lat;
+                count++;
+                if (lat < fastest) fastest = lat;
+            }
+        }
+        return new long[] {count, sum, fastest};
+    }
+
+    /**
+     * <p>A tunnel's latency as this pass judges it: the average of its tests once it
+     * has enough of them, its most recent result before that. One test is all a
+     * freshly built tunnel offers; the pass uses it only to ask for a faster test,
+     * never to schedule an expiry.
+     *
+     * @param info the tunnel to read
+     * @return the latency in ms, or -1 when unmeasured
+     */
+    private static int tunnelLatencyMs(TunnelInfo info) {
+        if (info instanceof PooledTunnelCreatorConfig) {
+            PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
+            return cfg.hasEnoughLatencyTests() ? cfg.getAverageLatency() : cfg.getLastLatency();
+        }
+        return info.getLastLatency();
     }
 
     /**
@@ -1728,7 +1860,11 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         // other half of the measurement, beside the latency that caused it.
         int scheduled = 0;
 
-        // First pass: calculate global average and minimum latency using average of last 3 tests
+        // First pass: measure the latency of the pools this pass may modify - per pool
+        // as well as across them. The shared figure is the backstop every pool is
+        // capped by; the per-pool figure is the bar a candidate is actually compared
+        // against, because a tunnel is only slow relative to what it could be.
+        Map<TunnelPool, long[]> statsByPool = new IdentityHashMap<>(pools.size() * 2);
         long totalLatency = 0;
         int latencyCount = 0;
         int minLatency = Integer.MAX_VALUE;
@@ -1742,25 +1878,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 continue;
             }
             try {
-                for (TunnelInfo info : pool.listTunnels()) {
-                    // Use average latency when available (requires 3+ tests), fall back to last latency
-                    int lat = -1;
-                    if (info instanceof PooledTunnelCreatorConfig) {
-                        PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
-                        if (cfg.hasEnoughLatencyTests()) {
-                            lat = cfg.getAverageLatency();
-                        } else {
-                            lat = cfg.getLastLatency();
-                        }
-                    } else {
-                        lat = info.getLastLatency();
-                    }
-                    if (lat > 0) {
-                        totalLatency += lat;
-                        latencyCount++;
-                        if (lat < minLatency) minLatency = lat;
-                    }
-                }
+                long[] stats = latencyStats(pool);
+                int count = (int) stats[0];
+                if (count == 0) continue;
+                statsByPool.put(pool, stats);
+                totalLatency += stats[1];
+                latencyCount += count;
+                if (stats[2] < minLatency) minLatency = (int) stats[2];
             } catch (Exception e) {
                 // Pool might have been shut down between listPools() and now
             }
@@ -1780,13 +1904,13 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         if (minLatency == Integer.MAX_VALUE) minLatency = 0;
 
         int configuredThreshold = _context.getProperty(PROP_SLOW_TUNNEL_THRESHOLD, DEFAULT_SLOW_THRESHOLD_MS);
-        double threshold = configuredThreshold > 0
-                           ? configuredThreshold
-                           : derivedSlowTunnelThresholdMs(avg, minLatency);
+        long globalThreshold = configuredThreshold > 0
+                               ? configuredThreshold
+                               : derivedSlowTunnelThresholdMs(avg, minLatency);
         if (_log.shouldInfo()) {
             _log.info("Replacing slow tunnels -> Average latency: " + String.format(Locale.ROOT, "%.0f", avg) + "ms"
                       + " * Minimum latency: " + minLatency + "ms"
-                      + "\n* Threshold: " + String.format(Locale.ROOT, "%.0f", threshold) + "ms"
+                      + "\n* Threshold: " + globalThreshold + "ms"
                       + (configuredThreshold > 0 ? " (configured)" : " (derived)"));
         }
 
@@ -1805,6 +1929,15 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 continue;
             }
 
+            // Judge this pool against its own tunnels when it has enough of them
+            // measured, never against a bar looser than the one measured across every
+            // pool - see poolSlowTunnelThresholdMs().
+            long[] stats = statsByPool.get(pool);
+            long poolThreshold = stats == null ? globalThreshold
+                               : poolSlowTunnelThresholdMs(globalThreshold,
+                                                           (double) stats[1] / stats[0],
+                                                           (int) stats[2], (int) stats[0]);
+
             List<TunnelInfo> toRemove = new ArrayList<>();
 
             // PHASE A: Snapshot decision under lock
@@ -1818,7 +1951,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 if (_log.shouldDebug()) {
                     _log.debug("Replacing slow tunnels -> Checking a pool for slow tunnels"
                                + "\n* Pool: " + pool + " * Tunnels: " + currentCount
-                               + " * Keeping at least: " + minToKeep);
+                               + " * Keeping at least: " + minToKeep
+                               + " * Threshold: " + poolThreshold + "ms");
                 }
 
                 // Create snapshot WHILE HOLDING THE LOCK
@@ -1846,11 +1980,11 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                         PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
                         if (cfg.hasEnoughLatencyTests()) {
                             int avgLatency = cfg.getAverageLatency();
-                            if (avgLatency > threshold) {
+                            if (avgLatency > poolThreshold) {
                                 toRemove.add(info);
                                 found++;
                             }
-                        } else if (cfg.getLastLatency() > threshold * 1.5) {
+                        } else if (cfg.getLastLatency() > poolThreshold * 1.5d) {
                             // Only mark for expedited test if significantly over threshold AND no 3 tests yet
                             cfg.requestExpeditedTest();
                         }
