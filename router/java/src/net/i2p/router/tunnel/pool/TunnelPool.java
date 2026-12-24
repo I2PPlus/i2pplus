@@ -8848,11 +8848,22 @@ public class TunnelPool {
             return false;
         }
 
+        // Configure before reporting: the row and the return value both claim a
+        // build was started, and peer selection can return nothing at all. Handing
+        // that null straight to buildTunnel() dereferences it.
+        PooledTunnelCreatorConfig cfg = configureNewTunnel(true);
+        if (cfg == null) {
+            if (_log.shouldDebug()) {
+                _log.debug(toString() + " -> No fallback tunnel built," +
+                           " peer selection returned nothing");
+            }
+            return false;
+        }
         if (_log.shouldInfo()) {
             _log.info(toString() + " -> Building a fallback tunnel (usable: " + usable + ")");
         }
         // runs inline, since its 0hop
-        _manager.getExecutor().buildTunnel(configureNewTunnel(true));
+        _manager.getExecutor().buildTunnel(cfg);
         return true;
     }
 
