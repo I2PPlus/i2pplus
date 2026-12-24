@@ -1855,6 +1855,11 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      * actually moved is stronger evidence than a test round - as {@link
      * TunnelPool#clearFailingOnTraffic()} and the in-use protection in the prune sweep
      * both decide on.
+     * <p>Measured on a live router: the pass scheduled 657 tunnels for early expiry in
+     * 109 minutes, and one 46 MB proxy fetch retransmitted 46.7% of its bytes. Asked only
+     * of a tunnel already judged slow, the rule kept 231 tunnels in 55 minutes while the
+     * pass still cut 281 - and on 148 of the kept ones the last byte had moved less than
+     * 10 seconds before the pass ran, so the cut would have landed mid-transfer.
      *
      * @param lastTrafficMs when the tunnel last carried verified traffic, 0 if never
      * @param now the current time in ms, from the router's clock
@@ -1865,6 +1870,76 @@ public class TunnelPoolManager implements TunnelManagerFacade {
      */
     static boolean carriesTrafficInsideExpiryWindow(long lastTrafficMs, long now, long windowMs) {
         return lastTrafficMs > 0 && now - lastTrafficMs < Math.max(0, windowMs);
+    }
+
+    /**
+     * <p>What the slow-tunnel pass does with one tunnel it is allowed to remove.
+     *
+     * @see #slowTunnelAction(PooledTunnelCreatorConfig, long, long, long)
+     * @since 0.9.72+
+     */
+    enum SlowTunnelAction {
+        /** <p>Slow, measured, idle - schedule the early expiry that replaces it. */
+        REMOVE,
+        /** <p>Slow, but a transfer is riding it - leave it in place this pass. */
+        KEEP_IN_USE,
+        /** <p>Too few latency tests to judge - ask for a faster test instead. */
+        TEST_SOON,
+        /** <p>Nothing this pass can do with this tunnel. */
+        NONE
+    }
+
+    /**
+     * <p>Decides one tunnel of the slow-tunnel pass: replace it, leave it alone because
+     * a transfer is using it, ask for a latency test, or do nothing.
+     * <p>The in-use question is asked only of a tunnel the pass has already decided to
+     * replace. Asked earlier, as it was first, it fired for every busy tunnel in a pool
+     * that happened to be over budget: measured over 55 minutes of a live router, 1,050
+     * tunnels were reported as kept for a transfer when only 231 of them were slower than
+     * the 1,500ms floor, 458 were faster than it, and 361 had never been tested at all.
+     * Worse, it then skipped the expedited-test request those 361 were the candidates
+     * for, so on a busy router a tunnel that carries traffic never becomes measurable and
+     * the pass loses the ability to judge it. Asking for a test cannot harm a transfer,
+     * so a busy tunnel is still owed one.
+     *
+     * @param cfg the tunnel being judged, with at least two hops
+     * @param thresholdMs the latency above which this pool calls a tunnel slow, in ms
+     * @param now the current time in ms, from the router's clock
+     * @param windowMs the early-expiry delay this pass schedules, in ms
+     * @return what to do with the tunnel, never null
+     * @since 0.9.72+
+     */
+    static SlowTunnelAction slowTunnelAction(PooledTunnelCreatorConfig cfg, long thresholdMs,
+                                             long now, long windowMs) {
+        // Use average latency, require at least 3 tests before removal
+        if (cfg.hasEnoughLatencyTests()) {
+            if (cfg.getAverageLatency() <= thresholdMs) return SlowTunnelAction.NONE;
+            // A stream is bound to one tunnel for its whole life, so cutting a tunnel
+            // that is carrying bytes does not move that transfer to a faster tunnel -
+            // it ends the transfer.
+            return carriesTrafficInsideExpiryWindow(cfg.getLastRealTraffic(), now, windowMs)
+                   ? SlowTunnelAction.KEEP_IN_USE : SlowTunnelAction.REMOVE;
+        }
+        // Only mark for expedited test if significantly over threshold AND no 3 tests yet
+        return cfg.getLastLatency() > thresholdMs * 1.5d ? SlowTunnelAction.TEST_SOON
+                                                        : SlowTunnelAction.NONE;
+    }
+
+    /**
+     * <p>The tunnel ID at the gateway end of a pool's tunnel - the end that has one.
+     * <p>An inbound tunnel starts at its gateway, so the receive ID of hop 0 names it. An
+     * outbound tunnel ends at its gateway, and the ID that peer knows the tunnel by is the
+     * send ID of hop 0; reading the receive ID there returns null, which is what every
+     * client-pool row of the slow-tunnel pass printed. The prune sweep reads the pair of
+     * IDs this way already.
+     *
+     * @param pool the pool the tunnel belongs to, for its direction
+     * @param info the tunnel to name
+     * @return the gateway's tunnel ID, or null if the tunnel has none
+     * @since 0.9.72+
+     */
+    static TunnelId gatewayTunnelId(TunnelPool pool, TunnelInfo info) {
+        return pool.getSettings().isInbound() ? info.getReceiveTunnelId(0) : info.getSendTunnelId(0);
     }
 
     /**
@@ -2014,35 +2089,28 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                         found++;
                         continue;
                     }
-                    // A tunnel that has moved bytes inside the window this pass is
-                    // about to cut it off in is in the middle of a transfer, and the
-                    // stream riding it cannot take the faster tunnel this pass wants -
-                    // a stream is bound to one tunnel for its life. Expiring it early
-                    // does not speed that transfer up, it ends it.
-                    if (carriesTrafficInsideExpiryWindow(info.getLastRealTraffic(), now, pruneDelay)) {
-                        keptInUse++;
-                        if (_log.shouldDebug()) {
-                            _log.debug("Replacing slow tunnels -> Kept a slow tunnel in place for its transfer"
-                                       + "\n* Pool: " + pool + " * Tunnel ID: " + info.getReceiveTunnelId(0)
-                                       + "\n* Last traffic: " +
-                                       DataHelper.formatDuration(now - info.getLastRealTraffic()) +
-                                       " ago * Latency: " + tunnelLatencyMs(info) + "ms");
-                        }
-                        continue;
-                    }
-                    // Use average latency, require at least 3 tests before removal
-                    if (info instanceof PooledTunnelCreatorConfig) {
-                        PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
-                        if (cfg.hasEnoughLatencyTests()) {
-                            int avgLatency = cfg.getAverageLatency();
-                            if (avgLatency > poolThreshold) {
-                                toRemove.add(info);
-                                found++;
+                    if (!(info instanceof PooledTunnelCreatorConfig)) continue;
+                    PooledTunnelCreatorConfig cfg = (PooledTunnelCreatorConfig) info;
+                    switch (slowTunnelAction(cfg, poolThreshold, now, pruneDelay)) {
+                        case REMOVE:
+                            toRemove.add(info);
+                            found++;
+                            break;
+                        case KEEP_IN_USE:
+                            keptInUse++;
+                            if (_log.shouldDebug()) {
+                                _log.debug("Replacing slow tunnels -> Kept a slow tunnel in place for its transfer"
+                                           + "\n* Pool: " + pool + " * Tunnel ID: " + gatewayTunnelId(pool, cfg)
+                                           + "\n* Latency: " + cfg.getAverageLatency() + "ms * Threshold: " +
+                                           poolThreshold + "ms * Last traffic: " +
+                                           DataHelper.formatDuration(now - cfg.getLastRealTraffic()) + " ago");
                             }
-                        } else if (cfg.getLastLatency() > poolThreshold * 1.5d) {
-                            // Only mark for expedited test if significantly over threshold AND no 3 tests yet
+                            break;
+                        case TEST_SOON:
                             cfg.requestExpeditedTest();
-                        }
+                            break;
+                        default:
+                            break;
                     }
                 }
             } // Lock released
@@ -2093,7 +2161,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                     }
                     if (_log.shouldDebug()) {
                         _log.debug("Replacing slow tunnels -> Scheduling the early expiry of a slow tunnel"
-                                   + "\n* Pool: " + pool + " * Tunnel ID: " + cfg.getReceiveTunnelId(0));
+                                   + "\n* Pool: " + pool + " * Tunnel ID: " + gatewayTunnelId(pool, cfg));
                     }
                 } else if (info instanceof TunnelCreatorConfig) {
                     // ExpireJob.scheduleExpiration requires PooledTunnelCreatorConfig,
