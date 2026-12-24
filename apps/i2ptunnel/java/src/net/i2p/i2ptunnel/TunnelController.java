@@ -171,12 +171,22 @@ public class TunnelController implements Logging {
     /**
      * <p>Configuration property for the minimum shutdown delay in seconds.
      * Only applies to server tunnels.
+     * <p>The delay is measured backwards from the router leaving: on a graceful
+     * restart the server is stopped this many seconds at least <em>before</em> the
+     * router begins its shutdown, so the site is already offline when its tunnels
+     * go away. The router defers its own shutdown until every delayed server has
+     * stopped.
      */
     public static final String PROP_SHUTDOWN_DELAY_MIN = "shutdownDelayMin";
 
     /**
      * <p>Configuration property for the maximum shutdown delay in seconds.
      * Only applies to server tunnels.
+     * <p>The delay actually used is drawn between this and the minimum, so a site
+     * does not go offline at the same offset of every restart. A server with no
+     * range - min equal to max - is not delayed at all and stops with the shutdown
+     * itself. On a shutdown that has to finish, such as a SIGTERM, the schedule is
+     * cut to the time that shutdown is willing to wait.
      */
     public static final String PROP_SHUTDOWN_DELAY_MAX = "shutdownDelayMax";
 
@@ -1054,8 +1064,9 @@ public class TunnelController implements Logging {
     }
 
     /**
-     * <p>When combined with a greater shutdownDelayMax, the tunnel will stop
-     * with a random delay between min and max seconds during router shutdown.
+     * <p>With a shutdownDelayMax above this value, the server is stopped on a delay
+     * drawn between the two, counted backwards from the router leaving: the tunnel is
+     * already offline that many seconds before the router begins its shutdown.
      * @return the minimum shutdown delay in seconds for server tunnels.
      */
     public int getShutdownDelayMin() {
@@ -1063,8 +1074,10 @@ public class TunnelController implements Logging {
     }
 
      /**
-      * <p>When combined with a positive shutdownDelayMin less than this value,
-      * the tunnel will stop with a random delay between min and max seconds during router shutdown.
+      * <p>With a shutdownDelayMin below this value, the server is stopped on a delay
+      * drawn between the two, counted backwards from the router leaving, so a site does
+      * not go offline at the same offset of every restart. A server with no range stops
+      * with the shutdown itself.
       * @return the maximum shutdown delay in seconds for server tunnels.
       */
      public int getShutdownDelayMax() {
