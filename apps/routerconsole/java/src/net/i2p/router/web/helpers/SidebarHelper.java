@@ -1305,18 +1305,36 @@ public class SidebarHelper extends HelperBase {
             String brtavg = DataHelper.formatDuration2((long)buildRequestTime.getAvgOrLifetimeAvg());
             Router router = _context.router();
             if (router.getUptime() < 15 * 1000) {result = "0 / 0";}
-            else {
-                DecimalFormat fmt = ZERO_ONE_DECIMAL;
-                if (cbavg < 0.1 || cbavg > 10) {
-                    if (cbavg < 0.1) {fmt = ZERO_TWO_DECIMALS;}
-                    if (cbavg > 10) {fmt = ZERO_DECIMAL;}
-                    result = String.valueOf(fmt.format(cbavg).replace(".00", "")) + " / " + brtavg;
-                } else {result = String.valueOf(fmt.format(cbavg).replace(".0", "")) + " / " + brtavg;}
-            }
+            else {result = concurrencyCount(cbavg) + " / " + brtavg;}
         }
         _concurrencyCachedUntil = _context.clock().now() + statsCacheMs();
         _cachedConcurrency = result;
         return result;
+    }
+
+    /**
+     * <p>How many tunnels are being built right now, as a whole number of tunnels.
+     * <p>The stat is a 1-minute average of a count, and the old readout printed it with
+     * a decimal place - "7.4" beside a label that means tunnels. No router has 0.4 of a
+     * tunnel in flight, and the fraction asked the reader to divide a count of whole
+     * things by the window. Rounding to the nearest tunnel is the honest reading of the
+     * same average: a router with one build in flight every few seconds reads 0, which
+     * is what "nothing is being built right now" means.
+     * <p>Rounded and printed apart from the stat so the reading can be pinned without a
+     * running router.
+     *
+     * @param averageBuilds the 1-minute average of {@code tunnel.concurrentBuilds}, in
+     *                      tunnels; NaN, infinite and negative all read as nothing
+     *                      building
+     * @return the count of tunnels to show, as digits, never negative
+     * @since 0.9.72+
+     */
+    static String concurrencyCount(double averageBuilds) {
+        // Not Math.round on its own: NaN rounds to 0 but -Infinity rounds to
+        // Long.MIN_VALUE, and a negative count would print as a minus sign.
+        long tunnels = averageBuilds > 0 && !Double.isInfinite(averageBuilds) ?
+                       Math.round(averageBuilds) : 0;
+        return String.valueOf(tunnels);
     }
 
     /**
