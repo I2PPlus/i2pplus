@@ -9,19 +9,17 @@ import org.junit.Test;
  * a pool can hold. They used to disagree: the deficit excludes every tunnel inside the
  * pre-build window, so a pool full of ageing-but-usable tunnels read as empty and
  * asked for a full target's worth, while addTunnel() counts those same tunnels against
- * its capacity ceiling and refuses the addition. Measured on a live router on
- * 2026-12-24 that cost 280 refused builds a minute against 295 completed ones - the
- * pool's whole build allowance spent on tunnels it threw away at the door, while 635
- * builds a minute it actually needed went starved for want of the same slot. These pin
- * the room calculation, the swap set the add path performs, and the bound the deficit
- * is now capped by.
+ * its capacity ceiling and refuses the addition. The pool then spends its build
+ * allowance on tunnels it throws away at the door and starves the builds it needs.
+ * These pin the room calculation, the swap set the add path performs, and the bound
+ * the deficit is now capped by.
  *
  * @since 0.9.72+
  */
 public class TunnelPoolCapacityRoomTest {
 
-    /** <p>The configured lifetime on a live router, so the buffer rules are the ones
-     * that were actually in force when the refusals were counted. */
+    /** <p>A pool whose configured tunnel count is large enough that the replacement
+     * buffer and the difficulty spare both move its ceiling. */
     private static final int TARGET = 4;
 
     /** <p>Build success high enough to take the tight replacement buffer. */
@@ -34,8 +32,7 @@ public class TunnelPoolCapacityRoomTest {
 
     /**
      * <p>A pool holding its ceiling has no room, and the deficit must not start a
-     * build at all. This is the live shape: 7 usable tunnels against a ceiling of 6
-     * at target 4, repeated 366 times a minute.
+     * build at all - the shape that repeats on every pass while the pool sits full.
      */
     @Test
     public void testNoRoomAtTheCeiling() {
@@ -90,10 +87,9 @@ public class TunnelPoolCapacityRoomTest {
     }
 
     /**
-     * <p>A pool at its ceiling whose tunnels are all GOOD starts nothing at all.
-     * This is the live shape behind 280 refusals a minute: the pool holds its cap of
-     * GOOD tunnels, the pre-build window makes the deficit read non-zero, and every
-     * build that lands is refused.
+     * <p>A pool at its ceiling whose tunnels are all GOOD starts nothing at all: the
+     * pool holds its cap of GOOD tunnels, the pre-build window makes the deficit read
+     * non-zero, and every build that lands is refused.
      */
     @Test
     public void testFullPoolOfGoodTunnelsStartsNothing() {

@@ -4674,11 +4674,10 @@ public class TunnelPool {
      * <p>Below the ceiling the free room is the limit. At the ceiling the limit is
      * what the add path would displace, so a pool holding dead tunnels still rebuilds
      * them and a pool of GOOD ones starts nothing. Leaving the deficit unbounded at
-     * the ceiling is what cost a live router 280 refused builds a minute against 295
-     * completed ones: each one paid for a peer selection, the build crypto, a request
-     * on the wire and a build slot held for the whole flight, and was then thrown away
-     * at the door - while 635 builds a minute that the pool did need went starved for
-     * want of that same slot.
+     * the ceiling spends the pool's whole build allowance on tunnels it throws away
+     * at the door - each one paid for with a peer selection, the build crypto, a
+     * request on the wire and a build slot held for the whole flight - while the
+     * builds the pool genuinely needs go starved for want of that same slot.
      *
      * @param room free slots, from {@link #capacityRoom(int, int, int)}
      * @param replaceable tunnels the add path would swap out, from
@@ -10974,12 +10973,10 @@ public class TunnelPool {
         // pre-build window, so a pool full of ageing-but-usable tunnels reads as
         // empty, while addTunnel() counts those same tunnels against
         // maxPoolCapacity() and refuses the addition as "Pool at capacity, all
-        // tunnels GOOD". A live router measured 280 of those refusals a minute
-        // against 295 completed builds - the pool's whole build allowance going into
-        // tunnels it threw away at the door, while 635 builds a minute it did need
-        // went starved. The cap also moves (the replacement buffer and the difficulty
-        // spare both change it), so a pool can sit above the cap it has now and keep
-        // asking.
+        // tunnels GOOD". Left alone, the pool spends its whole build allowance on
+        // tunnels it throws away at the door and starves the builds it needs. The
+        // cap also moves (the replacement buffer and the difficulty spare both
+        // change it), so a pool can sit above the cap it has now and keep asking.
         int maxUsable = maxPoolCapacity(getEffectiveTarget(), getBuildSuccessRate(),
                                         getDifficultySpare());
         int usable = countUsableTunnels();
