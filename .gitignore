@@ -250,6 +250,19 @@ tools/appimage/version.txt
 !tools/appimage/plus.png
 
 # ---------------------------------------------------------------------------
+# The JDK install fallback
+#
+# The driver, the tags it pins and its notes are tracked. What it installs is a
+# JDK unpacked under the runner's temp directory, never here.
+# ---------------------------------------------------------------------------
+!tools/jdk/
+tools/jdk/*
+!tools/jdk/README.md
+!tools/jdk/install-jdk.sh
+!tools/jdk/temurin8-version.txt
+!tools/jdk/temurin27-version.txt
+
+# ---------------------------------------------------------------------------
 # The javadoc and jsdoc generators
 #
 # The doclet fork, its driver and gate scripts, the assets the documentation
@@ -308,6 +321,7 @@ tools/scripts/tests/*
 !tools/scripts/tests/check-runtime-artifacts-test.sh
 !tools/scripts/tests/check-runtime-artifacts.sh
 !tools/scripts/tests/checkappimagetool.sh
+!tools/scripts/tests/checkjdk.sh
 !tools/scripts/tests/checkservicepackage.sh
 !tools/scripts/tests/checkdockerconfig.sh
 !tools/scripts/tests/checkpackagelists.sh

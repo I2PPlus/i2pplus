@@ -106,11 +106,32 @@ jobs:
                  "workflow manually to test" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
+      # setup-java resolves every Temurin version through api.adoptium.net before
+      # it downloads anything, which makes that one host a single point of failure
+      # for the whole build: on 2026-12-24 Adoptium took the API offline as a
+      # precaution while it investigated a security incident, both setup steps
+      # here answered the outage HTML page where a version was expected, and the
+      # job died before compiling a line - while the binaries themselves, release
+      # assets on github.com, were reachable the whole time. So the step is
+      # allowed to fail, and the next one installs the same JDK from those assets.
       - name: Set up JDK 8
+        id: jdk8
         uses: actions/setup-java@v5
+        continue-on-error: true
         with:
           java-version: '8'
           distribution: 'temurin'
+
+      # Only reached when setup-java could not do its job. It asks for the newest
+      # Temurin 8 release of the same line the action would have used - from
+      # api.github.com, then the releases web page, then the tag pinned in
+      # tools/jdk/temurin8-version.txt - and it fails the build when the JDK it
+      # installs does not report major 8. An Adoptium outage cannot take the build
+      # down, and a JDK of the wrong line still cannot slip through: the updater,
+      # the installer and every jar are Java 8 bytecode.
+      - name: Install JDK 8 from the Adoptium release assets
+        if: steps.jdk8.outcome == 'failure'
+        run: bash tools/jdk/install-jdk.sh 8
 
       - name: Create tmpfs for build output
         run: |
@@ -145,6 +166,15 @@ jobs:
       # in a second rather than at the pack.
       - name: Check the appimagetool lookup
         run: bash tools/scripts/tests/checkappimagetool.sh
+
+      # The same treatment for the JDK install fallback: the chain that finds a
+      # Temurin release when api.adoptium.net will not answer, the release-asset
+      # address it builds, and the checks that refuse a JDK reporting the wrong
+      # major. Driven against fixtures, no network. The --online variant, which
+      # HEADs the pinned assets on GitHub and so catches a pin that has moved, is
+      # a maintainer's command, not a build step.
+      - name: Check the JDK install fallback
+        run: bash tools/scripts/tests/checkjdk.sh
 
       # The AppImage ships its own JVM: the jars are Java 8 bytecode (classfile major
       # 52) compiled on Temurin 8, and buildAppImage copies the openjdk-17 installed
@@ -199,10 +229,21 @@ jobs:
           distribution: 'temurin'
           set-default: false
 
+      # The same fallback as the build JDK's, for the same reason. This step is
+      # optional - with no such JDK the fork is skipped and javadoc falls back to
+      # the build JDK's own generator - but an Adoptium API outage is no reason to
+      # ship documentation unthemed. --no-default is what keeps this JVM off
+      # JAVA_HOME, which has to stay on Temurin 8 for every later step; the path
+      # reaches the next step as a step output instead.
+      - name: Install the doclet fork's JDK from the Adoptium release assets
+        id: doclet-jdk-fallback
+        if: steps.doclet-jdk.outcome == 'failure'
+        run: bash tools/jdk/install-jdk.sh 27 --no-default
+
       - name: Compile the doclet fork
         continue-on-error: true
         env:
-          JAVADOC_FORK_JDK: ${{ steps.doclet-jdk.outputs.path }}
+          JAVADOC_FORK_JDK: ${{ steps.doclet-jdk.outputs.path || steps.doclet-jdk-fallback.outputs.java-home }}
         run: python3 tools/javadoc/scripts/javadoc-fork.py --build-only --verbose
 
       # A list that no longer matches its doc site costs nothing at build time -
