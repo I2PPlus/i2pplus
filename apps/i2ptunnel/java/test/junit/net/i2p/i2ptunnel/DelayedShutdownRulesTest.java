@@ -4,6 +4,8 @@ import static org.junit.Assert.*;
 
 import org.junit.Test;
 
+import net.i2p.util.RandomSource;
+
 /**
  * <p>Pins the two rules that decide how long a graceful restart defers, and for
  * which servers.
@@ -17,10 +19,11 @@ import org.junit.Test;
  * too small stops measuring the deferral before the servers have stopped, and
  * the countdown the user is watching lies.
  *
- * <p>The wait bound also has to stay finite. It is applied on a worker thread
- * now, so the restart request returns at once, but the shutdown sequence that
- * follows still waits for the delayed tunnels, and a misconfigured delay of
- * hours must not stall a router that is trying to restart.
+ * <p>The wait bound also has to stay finite. It applies to the shutdown path that has
+ * to finish - the one already inside a shutdown - where a misconfigured delay of hours
+ * must not stall a router that is trying to restart. The graceful path has no such
+ * bound: it holds the shutdown open until every server has stopped, which is the whole
+ * point of the delay.
  */
 public class DelayedShutdownRulesTest {
 
@@ -101,5 +104,59 @@ public class DelayedShutdownRulesTest {
         assertTrue(TunnelControllerGroup.maxWaitMs(0) > 0);
         assertEquals(0L, TunnelControllerGroup.maxWaitMs(-30));
         assertEquals(0L, TunnelControllerGroup.maxWaitMs(Integer.MIN_VALUE));
+    }
+
+    // ---------- what delay one server actually draws ----------
+
+    /**
+     * <p>A draw lands inside the configured range: at least the minimum, below the
+     * maximum. A draw outside it either stops a site too early for the operator's
+     * configuration or holds the router open longer than they allowed for.
+     */
+    @Test
+    public void testADrawStaysInsideTheConfiguredRange() {
+        RandomSource rnd = RandomSource.getInstance();
+        for (int i = 0; i < 500; i++) {
+            int drawn = TunnelControllerGroup.drawnShutdownDelay(90, 600, rnd);
+            assertTrue("draw " + drawn + " is below the minimum", drawn >= 90);
+            assertTrue("draw " + drawn + " is at or above the maximum", drawn < 600);
+        }
+    }
+
+    /** <p>A range one second wide has exactly one thing it can draw. */
+    @Test
+    public void testANarrowRangeDrawsItsMinimum() {
+        assertEquals(45, TunnelControllerGroup.drawnShutdownDelay(45, 46,
+                                                                  RandomSource.getInstance()));
+    }
+
+    /**
+     * <p>A zero minimum is a legitimate draw. The range exists so the offline time is
+     * not a fixed offset of the restart, so a server configured to stop somewhere in
+     * the next minute may stop at once.
+     */
+    @Test
+    public void testAZeroMinimumIsAValidDraw() {
+        RandomSource rnd = RandomSource.getInstance();
+        boolean sawZero = false;
+        for (int i = 0; i < 2000; i++) {
+            int drawn = TunnelControllerGroup.drawnShutdownDelay(0, 60, rnd);
+            assertTrue(drawn >= 0 && drawn < 60);
+            if (drawn == 0) {sawZero = true;}
+        }
+        assertTrue("a 0-60 range should reach 0 eventually", sawZero);
+    }
+
+    /**
+     * <p>No range means no wait: the server stops as part of the shutdown itself, and
+     * the router does not hold the shutdown open for it.
+     */
+    @Test
+    public void testNoRangeDrawsNoDelay() {
+        RandomSource rnd = RandomSource.getInstance();
+        assertEquals(0, TunnelControllerGroup.drawnShutdownDelay(0, 0, rnd));
+        assertEquals(0, TunnelControllerGroup.drawnShutdownDelay(45, 45, rnd));
+        assertEquals(0, TunnelControllerGroup.drawnShutdownDelay(60, 30, rnd));
+        assertEquals(0, TunnelControllerGroup.drawnShutdownDelay(-1, -1, rnd));
     }
 }

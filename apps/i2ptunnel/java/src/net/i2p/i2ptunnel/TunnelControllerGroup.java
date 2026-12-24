@@ -13,13 +13,14 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -97,14 +98,26 @@ public class TunnelControllerGroup implements ClientApp {
     private static volatile boolean cancelDelayedShutdown = false;
 
     /**
-     * <p>Executor service for delayed shutdown tasks, used for cancellation.
-     * Volatile: it is assigned on the worker thread
-     * {@link #prepareGracefulShutdown()} starts, and read by
-     * {@link #cancelDelayedShutdown()} on the caller's, which is not inside the
-     * lock that guards the assignment.
-     * @since 0.9.68+
+     * <p>The timer threads sleeping out a configured shutdown delay, one per server.
+     * <p>This replaces the shared executor these tasks ran on. An executor has to be
+     * waited on with a bound, and a bound shorter than the longest configured delay
+     * abandons that server with its tunnel still running, so it goes offline when the
+     * process exits - the one correlation with router downtime the delay exists to
+     * break. A thread per server needs no wait and abandons nothing.
+     * <p>Guarded by {@code this} while being started; {@link #cancelDelayedShutdown()}
+     * reads it under the same lock to interrupt the sleepers.
+     *
+     * @since 0.9.72+
      */
-    private volatile ExecutorService _delayedShutdownExecutor;
+    private final List<Thread> _delayedShutdownThreads = new ArrayList<>();
+
+    /**
+     * <p>Servers stopped during a delayed shutdown, restarted if the shutdown is
+     * cancelled before the router goes down. Guarded by {@code this}.
+     *
+     * @since 0.9.72+
+     */
+    private final List<TunnelController> _stoppedDelayedServers = new ArrayList<>();
 
     /** <p>Session ownership map for preventing premature session close. */
     private final Map<I2PSession, Set<TunnelController>> _sessions;
@@ -844,39 +857,47 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * <p>Prepare for graceful shutdown by stopping delayed server tunnels.
-     * This should be called during graceful shutdown period, before
-     * final shutdown is triggered. It stops server tunnels with delays
-     * but does not unload controllers or release resources.
+     * <p>Begin the delayed-server phase of a graceful shutdown, with nobody waiting on
+     * its completion.
+     *
+     * @return true if at least one server will be stopped on a timer, false if there
+     *         was nothing to defer
+     * @since 0.9.68+
+     */
+    public boolean prepareGracefulShutdown() {
+        return prepareGracefulShutdown(null);
+    }
+
+    /**
+     * <p>Begin the delayed-server phase of a graceful shutdown: stop the hosted server
+     * tunnels on their configured delays, then run {@code onComplete} once the last of
+     * them has stopped.
      * <p>
      * This returns without waiting for the servers to stop. It is called by
      * {@link net.i2p.router.Router#shutdownGracefully}, whose contract is that it
      * does not block, and the caller is the console's restart action running on a
-     * web-server request thread: stopping the delayed servers takes as long as the
-     * longest configured shutdown delay, so waiting for them there hangs the
-     * restart request for minutes with nothing rendered, which reads as a restart
-     * button that does nothing. The deferral state the console renders its
-     * countdown from is published here, synchronously, before returning, so the
-     * page shows the countdown as soon as the request returns.
+     * web-server request thread: the servers take as long as the longest configured
+     * shutdown delay, so waiting for them there hangs the restart request for minutes
+     * with nothing rendered, which reads as a restart button that does nothing. The
+     * deferral state the console renders its countdown from is published here,
+     * synchronously, before returning, so the page shows the countdown as soon as the
+     * request returns.
+     * <p>
+     * The point of the phase is what happens to the router meanwhile: it keeps running
+     * normally - accepting transit, rebuilding its own tunnels, testing them - while
+     * its servers go away one at a time at drawn times, and only then does it announce
+     * that it is leaving. A shutdown that announces first puts every server's offline
+     * time inside the router's own downtime, which is the correlation the delay exists
+     * to break.
      *
-     * @since 0.9.68+
+     * @param onComplete run once, on the last timer's thread, when every delayed
+     *                   server has stopped; null if nobody is waiting
+     * @return true if at least one server will be stopped on a timer, false if there
+     *         was nothing to defer and the caller should proceed at once
+     * @since 0.9.72+
      */
-    public void prepareGracefulShutdown() {
-        List<TunnelController> delayedServers = getDelayedServers();
-        if (delayedServers.isEmpty()) {
-            return;
-        }
-        // Published before the worker starts, so a render that races the thread
-        // start still sees the deferral in progress and counts it down.
-        delayedShutdownInProgress = true;
-        delayedShutdownStartTime = System.currentTimeMillis();
-        cancelDelayedShutdown = false;
-        I2PAppThread waiter = new I2PAppThread(new Runnable() {
-            public void run() {
-                shutdownDelayedServers(delayedServers);
-            }
-        }, "TunGrShutdn", true);
-        waiter.start();
+    public boolean prepareGracefulShutdown(Runnable onComplete) {
+        return startDelayedShutdowns(getDelayedServers(), onComplete);
     }
 
     /**
@@ -940,91 +961,48 @@ public class TunnelControllerGroup implements ClientApp {
             return;
         }
         cancelDelayedShutdown = true;
-        if (_delayedShutdownExecutor != null) {
-            _delayedShutdownExecutor.shutdownNow();
+        synchronized (this) {
+            for (Thread t : _delayedShutdownThreads) {
+                t.interrupt();
+            }
         }
     }
 
     /**
-     * <p>Stop the delayed server tunnels and wait for them, collecting the servers to
-     * stop first. This is the form the router's own shutdown path uses, where
-     * waiting for the delayed tunnels is the point of the call; the graceful
-     * shutdown path hands the wait to a worker thread, see
-     * {@link #prepareGracefulShutdown()}.
+     * <p>Stop the delayed server tunnels and wait for them.
+     * <p>This is the form the router's final shutdown path uses, where waiting for the
+     * delayed tunnels is the point of the call. The graceful shutdown path does not
+     * wait - it defers the whole sequence until the servers have stopped, see
+     * {@link #prepareGracefulShutdown(Runnable)}.
+     * <p>The wait is bounded by {@link #maxWaitMs(int)}. A timer that outlives the
+     * bound is left running here, because this path is already inside a shutdown that
+     * has to finish; the graceful path has no such bound, which is where honouring the
+     * configured delay actually matters.
      *
      * @since 0.9.68+
      */
     private void shutdownDelayedServers() {
-        shutdownDelayedServers(getDelayedServers());
-    }
-
-    /**
-     * <p>Stop server tunnels with shutdown delays independently.
-     * Each server with a delay gets its own timer and stops independently.
-     * <p>synchronized so concurrent invocations, e.g. a cancel racing a repeated
-     * graceful-shutdown, cannot both create and tear down the shared
-     * {@code _delayedShutdownExecutor}; otherwise one thread's cleanup can null
-     * the field while another is still dereferencing it.
-     * <p>This waits for the delayed servers, for up to {@link #maxWaitMs(int)},
-     * so it runs on the worker thread {@link #prepareGracefulShutdown} starts and
-     * never on a request thread.
-     *
-     * @param delayedServers the running server tunnels to stop, as collected by
-     *                       {@link #getDelayedServers()}
-     * @since 0.9.68+
-     */
-    private synchronized void shutdownDelayedServers(List<TunnelController> delayedServers) {
+        List<TunnelController> delayedServers = getDelayedServers();
         if (delayedServers.isEmpty()) {
             return;
         }
-        if (cancelDelayedShutdown) {
-            // Cancelled between prepareGracefulShutdown() publishing the deferral
-            // state and this thread getting to the work. Nothing has been stopped,
-            // so unwind the state and leave the servers running.
-            delayedShutdownInProgress = false;
-            delayedShutdownStartTime = 0;
-            cancelDelayedShutdown = false;
+        final long started = System.currentTimeMillis();
+        final CountDownLatch allStopped = new CountDownLatch(delayedServers.size());
+        if (!startDelayedShutdowns(delayedServers, new Runnable() {
+            public void run() {allStopped.countDown();}
+        })) {
             return;
         }
-
-        int maxDelay = 0;
-        for (TunnelController controller : delayedServers) {
-            int delayMax = controller.getShutdownDelayMax();
-            if (delayMax > maxDelay) {
-                maxDelay = delayMax;
-            }
-        }
-
-        if (!delayedShutdownInProgress) {
-            delayedShutdownInProgress = true;
-            delayedShutdownStartTime = System.currentTimeMillis();
-            cancelDelayedShutdown = false;
-        }
-        List<TunnelController> stoppedServers = Collections.synchronizedList(new ArrayList<>());
-        _delayedShutdownExecutor = Executors.newCachedThreadPool(r -> {
-            Thread t = new Thread(r, "TunShutdown");
-            t.setDaemon(true);
-            return t;
-        });
-
-        scheduleDelayedShutdowns(delayedServers, stoppedServers);
-
-        _delayedShutdownExecutor.shutdown();
         try {
-            long maxWait = maxWaitMs(maxDelay);
-            boolean completed = _delayedShutdownExecutor.awaitTermination(maxWait, TimeUnit.MILLISECONDS);
-            long elapsed = (System.currentTimeMillis() - delayedShutdownStartTime) / 1000;
-            if (completed) {
+            if (allStopped.await(maxWaitMs(getMaxShutdownDelay()), TimeUnit.MILLISECONDS)) {
                 if (_log.shouldInfo())
-                    _log.info("All delayed servers stopped in " + elapsed + "s");
-            } else {
-                if (_log.shouldWarn())
-                    _log.warn("Timeout waiting for servers to stop after " + elapsed + "s");
+                    _log.info("All delayed servers stopped in " +
+                              ((System.currentTimeMillis() - started) / 1000) + 's');
+            } else if (_log.shouldWarn()) {
+                _log.warn("Ending the shutdown wait while servers are still running");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        } finally {
-            cleanupShutdown(stoppedServers);
         }
     }
 
@@ -1087,70 +1065,143 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * <p>Submit one shutdown task per delayed server, each waiting a
-     * random delay in the configured range before stopping its tunnel.
+     * <p>Start one timer thread per delayed server, each sleeping the delay it drew
+     * and then stopping its tunnel, and run {@code onAllDone} once the last timer
+     * finishes - whether it stopped its server or was cancelled.
+     * <p>One thread per server rather than a shared pool: a pool has to be waited on
+     * with a bound, and a bound shorter than the longest configured delay abandons
+     * that server with its tunnel still running, so the site goes offline when the
+     * process exits - the very correlation with router downtime the delay exists to
+     * remove. A thread per server needs no wait and abandons nothing.
+     * <p>synchronized so a cancel racing a repeated graceful shutdown cannot see a
+     * half-built thread list.
      *
-     * @param delayedServers the servers to stop
-     * @param stoppedServers the list to record the stopped servers in
+     * @param delayedServers the running server tunnels to stop, as collected by
+     *                       {@link #getDelayedServers()}
+     * @param onAllDone run once, on the last timer's thread, when no timer is left;
+     *                  null if nobody is waiting on the deferral
+     * @return true if at least one timer was started
+     * @since 0.9.72+
      */
-    private void scheduleDelayedShutdowns(List<TunnelController> delayedServers, List<TunnelController> stoppedServers) {
+    private synchronized boolean startDelayedShutdowns(List<TunnelController> delayedServers,
+                                                       Runnable onAllDone) {
+        if (delayedServers.isEmpty()) {
+            return false;
+        }
+        // Published before any timer starts, so a render that races the threads still
+        // sees the deferral in progress and counts it down.
+        delayedShutdownInProgress = true;
+        delayedShutdownStartTime = System.currentTimeMillis();
+        cancelDelayedShutdown = false;
+        _delayedShutdownThreads.clear();
+        _stoppedDelayedServers.clear();
+        AtomicInteger pending = new AtomicInteger(delayedServers.size());
         for (TunnelController controller : delayedServers) {
-            int delayMin = controller.getShutdownDelayMin();
-            int delayMax = controller.getShutdownDelayMax();
-            int delay = delayMin + RandomSource.getInstance().nextInt(Math.max(1, delayMax - delayMin));
+            int delay = drawnShutdownDelay(controller.getShutdownDelayMin(),
+                                           controller.getShutdownDelayMax(),
+                                           RandomSource.getInstance());
             final TunnelController tc = controller;
             final String name = controller.getName();
-            final int actualDelay = delay;
-            final List<TunnelController> stoppedList = stoppedServers;
-            _delayedShutdownExecutor.submit(new I2PAppThread(new Runnable() {
+            // The plan is the finding, stated before the wait: which server stops when.
+            // A draw longer than the shutdown is prepared to wait used to be visible
+            // only as a timeout afterwards, and only if the operator noticed it.
+            tc.log("‣ Delaying shutdown of " + name + " for " + delay + "s...");
+            if (_log.shouldInfo()) {
+                _log.info("Deferring the router shutdown -> Stopping " + name +
+                          " in " + delay + "s");
+            }
+            I2PAppThread timer = new I2PAppThread(new Runnable() {
                 public void run() {
-                    if (actualDelay > 0) {
-                        for (int i = 0; i < actualDelay; i++) {
-                            if (cancelDelayedShutdown) {
-                                return;
-                            }
-                            try {
-                                Thread.sleep(1000);
-                            } catch (InterruptedException e) {
-                                Thread.currentThread().interrupt();
-                                return;
-                            }
-                        }
-                    }
-                    if (cancelDelayedShutdown) {
-                        return;
-                    }
-                    tc.stopTunnel();
-                    stoppedList.add(tc);
+                    stopServerAfterDelay(tc, delay, pending, onAllDone);
                 }
-            }, "Shutdown timer for " + name));
+            }, "TunShutdn " + name, true);
+            _delayedShutdownThreads.add(timer);
+            timer.start();
+        }
+        return true;
+    }
+
+    /**
+     * <p>The delay one server draws from its configured range.
+     * <p>Uniform over {@code [min, max)} so the offline time is not a fixed offset of
+     * the restart: a fixed delay would line the server up with the router going down
+     * again, which is what the range is there to avoid.
+     *
+     * @param delayMin the configured minimum, in seconds
+     * @param delayMax the configured maximum, in seconds
+     * @param random the source to draw from
+     * @return the delay in seconds, at least {@code delayMin} and less than
+     *         {@code delayMax}, or 0 when the range is not a range at all
+     * @since 0.9.72+
+     */
+    static int drawnShutdownDelay(int delayMin, int delayMax, RandomSource random) {
+        if (!isDelayedServer(delayMin, delayMax)) {return 0;}
+        return delayMin + random.nextInt(delayMax - delayMin);
+    }
+
+    /**
+     * <p>Waits out one server's drawn delay, stops it, and runs the completion hook on
+     * whichever timer finishes last.
+     * <p>A single {@code sleep()} for the whole window, not a one-second loop: the
+     * loop could only notice a cancel by polling, and the interrupt the cancel sends
+     * does the same job without a wake-up per server per second.
+     *
+     * @param tc the server tunnel to stop
+     * @param delaySeconds how long to wait first, as drawn from the configured range
+     * @param pending the timers still running, decremented when this one finishes
+     * @param onAllDone run once when the last timer finishes, null if nobody waits
+     * @since 0.9.72+
+     */
+    private void stopServerAfterDelay(TunnelController tc, int delaySeconds,
+                                      AtomicInteger pending, Runnable onAllDone) {
+        try {
+            Thread.sleep(delaySeconds * 1000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if (!cancelDelayedShutdown) {
+            tc.stopTunnel();
+            synchronized (_stoppedDelayedServers) {
+                _stoppedDelayedServers.add(tc);
+            }
+            if (_log.shouldInfo())
+                _log.info("Stopped the server tunnel " + tc.getName() +
+                          " -> Delayed shutdown honoured its configured delay");
+        }
+        if (pending.decrementAndGet() == 0) {
+            finishDelayedShutdown(onAllDone);
         }
     }
 
     /**
-     * <p>Stop the shutdown executor, restarting any servers that were
-     * stopped if the shutdown was cancelled.
+     * <p>Clear the deferral state, restarting the stopped servers if the shutdown was
+     * cancelled, then hand control back to whoever deferred the shutdown - the router,
+     * for whom the point of the deferral was to keep the servers' offline time away
+     * from its own.
      *
-     * @param stoppedServers the servers stopped by the shutdown tasks
+     * @param onAllDone the hook to run, null if nobody is waiting
+     * @since 0.9.72+
      */
-    private void cleanupShutdown(List<TunnelController> stoppedServers) {
-        ExecutorService ex = _delayedShutdownExecutor;
-        _delayedShutdownExecutor = null;
-        if (ex != null) {
-            ex.shutdownNow();
-        }
-        if (cancelDelayedShutdown) {
-            synchronized(stoppedServers) {
-                for (TunnelController tc : stoppedServers) {
+    private void finishDelayedShutdown(Runnable onAllDone) {
+        synchronized (_stoppedDelayedServers) {
+            if (cancelDelayedShutdown) {
+                for (TunnelController tc : _stoppedDelayedServers) {
                     tc.startTunnelBackground();
                     if (_log.shouldInfo())
                         _log.info("Restarted " + tc.getName() + " after shutdown cancelled");
                 }
             }
+            _stoppedDelayedServers.clear();
+        }
+        synchronized (this) {
+            _delayedShutdownThreads.clear();
         }
         delayedShutdownInProgress = false;
         delayedShutdownStartTime = 0;
         cancelDelayedShutdown = false;
+        if (onAllDone != null) {
+            onAllDone.run();
+        }
     }
 
     /**

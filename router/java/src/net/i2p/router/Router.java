@@ -116,6 +116,23 @@ public class Router implements RouterClock.ClockShiftListener {
     private volatile boolean _killVMOnEnd;
     /** <p>Exit code set before a graceful shutdown. */
     private int _gracefulExitCode;
+    /**
+     * <p>Whether the graceful shutdown is on hold while the hosted server tunnels stop
+     * on their configured delays. Set before the first timer starts and cleared when
+     * the last one finishes, so a second shutdown request cannot start a second round.
+     * Guarded by {@code _stateLock}.
+     *
+     * @since 0.9.72+
+     */
+    private boolean _gracefulShutdownDeferred;
+    /**
+     * <p>Counts shutdown requests, so a completion hook from a deferral that has been
+     * cancelled or superseded can be recognised and dropped. Guarded by
+     * {@code _stateLock}.
+     *
+     * @since 0.9.72+
+     */
+    private int _shutdownGeneration;
     /** <p>Listener notified on out-of-memory errors. */
     private I2PThread.OOMEventListener _oomListener;
     /** <p>Hook run when the JVM exits. */
@@ -2126,16 +2143,73 @@ public class Router implements RouterClock.ClockShiftListener {
      */
     public void shutdownGracefully(int exitCode) {
         if (exitCode < 0) {throw new IllegalArgumentException();}
+        boolean defer;
+        final int generation;
         synchronized(_stateLock) {
             if (isFinalShutdownInProgress()) {return;} // too late
+            if (_gracefulShutdownDeferred) {return;}   // the servers are already being stopped
+            defer = defersForDelayedServers(exitCode);
+            _gracefulShutdownDeferred = defer;
+            generation = ++_shutdownGeneration;
+        }
+        if (defer) {
+            net.i2p.i2ptunnel.TunnelControllerGroup tcg = net.i2p.i2ptunnel.TunnelControllerGroup.getInstance();
+            // Stop the hosted servers first, on their configured delays, and begin the
+            // shutdown proper only once they are all down. Announcing first would put
+            // every server's offline time inside the router's own downtime, which is
+            // the correlation the delay exists to break.
+            if (tcg != null && tcg.prepareGracefulShutdown(new Runnable() {
+                public void run() {beginGracefulShutdown(exitCode, generation);}
+            })) {
+                if (_log.shouldInfo()) {
+                    _log.info("Holding the graceful shutdown -> Stopping the hosted servers first");
+                }
+                return;
+            }
+            synchronized(_stateLock) {_gracefulShutdownDeferred = false;}
+        }
+        beginGracefulShutdown(exitCode, generation);
+    }
+
+    /**
+     * <p>Whether a shutdown request stops the hosted server tunnels on their
+     * configured delays before the router announces anything.
+     * <p>Only the graceful codes. The console's Shutdown immediately and Restart
+     * immediately actions arrive here as {@link #EXIT_HARD} and
+     * {@link #EXIT_HARD_RESTART}, and a request that says immediately must not be held
+     * for the length of a configured server delay, which runs to minutes.
+     *
+     * @param exitCode one of the EXIT_* values
+     * @return true to stop the delayed servers first and begin the shutdown afterwards
+     * @since 0.9.72+
+     */
+    static boolean defersForDelayedServers(int exitCode) {
+        return exitCode == EXIT_GRACEFUL || exitCode == EXIT_GRACEFUL_RESTART;
+    }
+
+    /**
+     * <p>The graceful shutdown sequence itself: tell the network we are leaving, stop
+     * accepting transit tunnels, and wake the shutdown monitor so it can finish the job
+     * once participation drains.
+     * <p>Run at once when there is nothing to wait for, and from the delayed-server
+     * completion hook when there was - see {@link #shutdownGracefully(int)}. The
+     * generation is the one that request carried: a shutdown cancelled while the
+     * servers were still stopping must not be started by the last server's timer, so a
+     * hook from a superseded generation does nothing.
+     *
+     * @param exitCode one of the EXIT_* values, non-negative
+     * @param generation the shutdown request this call belongs to
+     * @since 0.9.72+
+     */
+    private void beginGracefulShutdown(int exitCode, int generation) {
+        synchronized(_stateLock) {
+            if (isFinalShutdownInProgress()) {return;} // too late
+            if (generation != _shutdownGeneration) {return;} // cancelled or superseded
+            _gracefulShutdownDeferred = false;
             changeState(State.GRACEFUL_SHUTDOWN);
             _gracefulExitCode = exitCode;
         }
         _context.throttle().setShutdownStatus();
-        net.i2p.i2ptunnel.TunnelControllerGroup tcg = net.i2p.i2ptunnel.TunnelControllerGroup.getInstance();
-        if (tcg != null) {
-            tcg.prepareGracefulShutdown();
-        }
         synchronized (_gracefulShutdownLock) {_gracefulShutdownLock.notifyAll();}
     }
 
@@ -2149,6 +2223,10 @@ public class Router implements RouterClock.ClockShiftListener {
             if (isFinalShutdownInProgress()) {return;} // too late
             changeState(State.RUNNING);
             _gracefulExitCode = -1;
+            // Supersedes any deferral still counting down, so the last server's timer
+            // does not start the shutdown this caller just cancelled.
+            _shutdownGeneration++;
+            _gracefulShutdownDeferred = false;
         }
         _context.throttle().cancelShutdownStatus();
         net.i2p.i2ptunnel.TunnelControllerGroup tcg = net.i2p.i2ptunnel.TunnelControllerGroup.getInstance();
