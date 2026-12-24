@@ -127,7 +127,8 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #changelog pre.reflowed .block.last{border-bottom:0}
 #changelog pre.reflowed .block{margin:0 0 14px;padding:0 10px 12px;border-bottom:var(--dotted)}
 #changelog pre.reflowed .changelog-col{box-sizing:border-box;flex:0 0 auto;min-width:0;min-height:100%;position:relative}
-#changelog pre.reflowed .changelog-col+.changelog-col::before{position:absolute;top:0;height:var(--changelog-rule, 100%);left:calc(var(--changelog-gap, 60px)/-2);border-left:var(--dotted);content:""}
+#changelog pre.reflowed .changelog-col+.changelog-col::before,#changelog pre.reflowed .changelog-page+.changelog-page::before{position:absolute;top:0;height:var(--changelog-rule, 100%);left:calc(var(--changelog-gap, 60px)/-2);border-left:var(--dotted);content:""}
+#changelog pre.reflowed .changelog-page{box-sizing:border-box;flex:0 0 auto;min-width:0;min-height:100%;display:flex;align-items:stretch;gap:0 var(--changelog-gap, 60px);position:relative;scroll-snap-align:start}
 #changelog pre.reflowed .cont{margin:0;padding-left:18px;line-height:1.5;text-align:left;overflow-wrap:break-word}
 #changelog pre.reflowed .date{margin:0 0 4px;font-size:105%;font-weight:700;line-height:1.75}
 #changelog pre.reflowed .head::before{position:absolute;left:2px;top:.35em;width:11px;height:11px;background:var(--star) no-repeat center center/contain;content:""}
@@ -182,8 +183,7 @@ svg.spark{padding:6px 4px;width:100%;max-width:140px;vertical-align:middle;borde
 #gform .nowrap.disabled{pointer-events:none}
 #gform .nowrap.disabled>*{opacity:.5}
 #health{padding-bottom:14px}
-#help #changelog pre.reflowed.sideways{overflow-y:hidden}
-#help #changelog pre.reflowed{display:flex;align-items:flex-start;white-space:normal;overflow:auto;font-family:var(--bodyfont)}
+#help #changelog pre.reflowed{display:flex;align-items:flex-start;white-space:normal;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;font-family:var(--bodyfont)}
 #hsNetwork+h2:not(.expanded){margin-bottom:-2px}
 #jobstats #statCount #init td{padding:24px;display:table-cell;font-size:0;box-shadow:none;background:var(--update) no-repeat center center/20px;transform:rotate(0);animation:linear spin 3s forwards infinite}
 #lsWrapper{columns:2 500px;margin-bottom:10px}
