@@ -5897,28 +5897,37 @@ class Connection {
      * <p>The destination is named because the throttle key is per destination: a row
      * that did not say which stream it closed would be the only way to tell, and the
      * suppressor writes one row per destination per minute.
+     * <p>The stream IDs go beside it because the destination alone does not identify
+     * the stream. Measured over 36 minutes on a live router, one destination a hosted
+     * server was serving took 951 requests and appeared in 5 of these rows, and nothing
+     * in any of them said which of its streams was closed - so the rows could not be
+     * counted per stream, which is the only way to tell a hold that bought a recovery
+     * from one that only spent time.
      *
      * @param peer the remote destination, in its bracketed hash form
      * @param stalledMs how long the path has been stuck, measured from the anchor
      * @param packetAgeMs how long the head packet itself has been unacked, equal to
      *                    {@code stalledMs} unless the path was re-anchored
-     * @return the row, with the packet age on a continuation line only where it
-     *         differs from the path age
+     * @param streamIds this connection's receive and send stream IDs, as
+     *                  {@link #streamIds()} prints them
+     * @return the row on two lines - the finding with the stream it closes, then the
+     *         ages - with the packet age only where it differs from the path age
      * @since 0.9.72+
      */
-    static String stallForcingRow(String peer, long stalledMs, long packetAgeMs) {
+    static String stallForcingRow(String peer, long stalledMs, long packetAgeMs, String streamIds) {
         return "Oldest unacked packet stalled -> Forcing disconnect for " + peer +
-               " * Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               " on stream " + streamIds +
+               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
                (packetAgeMs == stalledMs
                 ? ""
-                : "\n* Packet unacked for: " + DataHelper.formatDuration(packetAgeMs));
+                : " * Packet unacked for: " + DataHelper.formatDuration(packetAgeMs));
     }
 
     /**
      * <p>The row for a stream closed because its hold ran out: the oldest unacked
      * packet is still stuck, the replacement path its stall mark bought is spent as
      * well, and the peer is still answering.
-     * <p>Distinct from {@link #stallForcingRow(String, long, long)} because the two
+     * <p>Distinct from {@link #stallForcingRow(String, long, long, String)} because the two
      * closes mean different things to whoever reads them at 3am. That row is a dead
      * session - nothing came back at all. This one is a live session on a destination
      * that will not take our data, which is why the hold length is printed beside the
@@ -5929,13 +5938,18 @@ class Connection {
      * @param packetAgeMs how long the head packet itself has been unacked, equal to
      *                    {@code stalledMs} unless the path was re-anchored
      * @param holdMs how long the stream was held open on a peer that kept answering
-     * @return the row, with the hold and the packet age on a continuation line
+     * @param streamIds this connection's receive and send stream IDs, as
+     *                  {@link #streamIds()} prints them
+     * @return the row on two lines - the finding with the stream it closes, then the
+     *         hold and the two ages
      * @since 0.9.72+
      */
-    static String stallHoldSpentRow(String peer, long stalledMs, long packetAgeMs, long holdMs) {
+    static String stallHoldSpentRow(String peer, long stalledMs, long packetAgeMs, long holdMs,
+                                    String streamIds) {
         return "Oldest unacked packet stalled -> Forcing disconnect for " + peer +
-               " * Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
-               "\n* Held for a live peer: " + DataHelper.formatDuration(holdMs) +
+               " on stream " + streamIds +
+               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               " * Held for a live peer: " + DataHelper.formatDuration(holdMs) +
                (packetAgeMs == stalledMs
                 ? ""
                 : " * Packet unacked for: " + DataHelper.formatDuration(packetAgeMs));
@@ -5962,15 +5976,18 @@ class Connection {
      * @param progressAgeMs how long since the highest acked byte advanced, or a negative
      *                      value when it never has - the age of the hole itself, which
      *                      the path anchor cannot give, because a path change resets it
-     * @return the row on three lines - the finding, then its two ages, then its two
-     *         counts - never null
+     * @param streamIds this connection's receive and send stream IDs, as
+     *                  {@link #streamIds()} prints them - the destination is not enough
+     *                  to identify the stream, because one destination holds many
+     * @return the row on three lines - the finding, then the stream with its two ages,
+     *         then its two counts - never null
      * @since 0.9.72+
      */
     static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends,
-                               long progressAgeMs) {
+                               long progressAgeMs, String streamIds) {
         return "Oldest unacked packet stalled -> Peer still answering, holding the stream for " + peer +
-               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
-               " * Last progress: " +
+               "\n* Stream: " + streamIds + " * Stalled on this path: " +
+               DataHelper.formatDuration(stalledMs) + " * Last progress: " +
                (progressAgeMs >= 0 ? DataHelper.formatDuration(progressAgeMs) : "never") +
                "\n* Last received: " + DataHelper.formatDuration(lastReceivedMs) +
                " * Resends: " + resends;
@@ -9354,7 +9371,7 @@ synchronized boolean checkRetransmitStall() {
                     if (peerGone) {
                         _log.warnThrottled("connStalled-" + tag,
                                            stallForcingRow(getRemotePeerString(), now - anchor,
-                                                           now - createdOn));
+                                                           now - createdOn, streamIds()));
                     } else {
                         // The peer never stopped answering, so the only thing that
                         // changed is that the replacement path spent its own budget.
@@ -9364,7 +9381,8 @@ synchronized boolean checkRetransmitStall() {
                         _log.warnThrottled("connStalled-" + tag,
                                            stallHoldSpentRow(getRemotePeerString(), now - anchor,
                                                              now - createdOn,
-                                                             now - anchor - stallBudget));
+                                                             now - anchor - stallBudget,
+                                                             streamIds()));
                     }
                     return ERR_RETRANSMIT_LIMIT;
                 }
@@ -9392,7 +9410,8 @@ synchronized boolean checkRetransmitStall() {
                                                 now - _lastReceivedOn,
                                                 first.getValue().getNumSends(),
                                                 _lastAckProgressOn > 0 ?
-                                                now - _lastAckProgressOn : -1));
+                                                now - _lastAckProgressOn : -1,
+                                                streamIds()));
             }
             // No row of its own. The caller records this cause and disconnects, and the
             // disconnect row already names the peer and maps this cause to words - a row

@@ -36,6 +36,12 @@ public class ConnectionStallRowTest {
     private static final String LABEL = "From: [us3xk7q] * To: " + PEER;
 
     /**
+     * <p>A stream-ID pair in the form {@link Connection#streamIds()} prints - the
+     * only thing that tells one of a destination's streams from another.
+     */
+    private static final String STREAM = "PgHS5g/XXZWXQ";
+
+    /**
      * <p>Builds nothing - every row under test is a static of {@link Connection}
      * and its inputs are passed in as arguments.
      */
@@ -53,7 +59,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowNamesTheStreamItHolds() {
-        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 92_000L);
+        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 92_000L, STREAM);
         String first = row.split("\n")[0];
         assertTrue("the destination is on the first line: " + first, first.contains(PEER));
         assertTrue("the outcome follows the arrow: " + first,
@@ -64,25 +70,32 @@ public class ConnectionStallRowTest {
     /** <p>The forcing row names the stream it closed and carries the path age. */
     @Test
     public void forcingRowNamesTheStreamItCloses() {
-        String row = Connection.stallForcingRow(PEER, 120_000L, 120_000L);
+        String row = Connection.stallForcingRow(PEER, 120_000L, 120_000L, STREAM);
         String first = row.split("\n")[0];
         assertTrue(first.contains(PEER));
-        assertTrue(first.contains("Forcing disconnect for " + PEER));
-        assertTrue(first.contains("Stalled on this path: "));
+        assertTrue("the stream is named beside the destination: " + first,
+                   first.contains("Forcing disconnect for " + PEER + " on stream " + STREAM));
+        assertTrue("the path age follows on the continuation line: " + row,
+                   row.split("\n")[1].startsWith("* Stalled on this path: "));
     }
 
     /**
      * <p>A re-anchored path ages from the re-anchor, not from the packet, and the
      * two ages differ: the shorter one is what the decision measured, so both are
-     * printed - on a continuation line, never wrapped inside a value.
+     * printed - on the continuation line with the path age, never wrapped inside a
+     * value. There is still a second line when the ages match, because the path age
+     * moved off the finding line to keep that line inside the log page once the
+     * stream IDs joined it.
      */
     @Test
     public void forcingRowSplitsTheAgesOnlyWhenTheyDiffer() {
-        assertFalse("one age needs no second line",
-                    Connection.stallForcingRow(PEER, 120_000L, 120_000L).contains("\n"));
-        String[] lines = Connection.stallForcingRow(PEER, 120_000L, 45_000L).split("\n");
+        String[] same = Connection.stallForcingRow(PEER, 120_000L, 120_000L, STREAM).split("\n");
+        assertEquals(2, same.length);
+        assertFalse("one age earns no second segment", same[1].contains("Packet unacked for"));
+        String[] lines = Connection.stallForcingRow(PEER, 120_000L, 45_000L, STREAM).split("\n");
         assertEquals(2, lines.length);
-        assertTrue(lines[1].startsWith("* Packet unacked for: "));
+        assertTrue(lines[1].startsWith("* Stalled on this path: "));
+        assertTrue(lines[1].contains(" * Packet unacked for: "));
     }
 
     /**
@@ -111,8 +124,8 @@ public class ConnectionStallRowTest {
     @Test
     public void everyRowFitsTheLogPage() {
         String[] rows = {
-            Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345, 3_600_000L),
-            Connection.stallForcingRow(PEER, 3_600_000L, 61_000L),
+            Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345, 3_600_000L, STREAM),
+            Connection.stallForcingRow(PEER, 3_600_000L, 61_000L, STREAM),
             Connection.stallExhaustedLine(LABEL, 3_600_000L, 6, 12345),
             silentDisconnectRow(true),
         };
@@ -134,7 +147,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowKeepsTheFourMeasurementsApart() {
-        String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30, 600_000L);
+        String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30, 600_000L, STREAM);
         String[] lines = row.split("\n");
         assertEquals("the finding, then the ages, then the counts", 3, lines.length);
         assertTrue(lines[1], lines[1].contains("Stalled on this path: 92s"));
@@ -152,7 +165,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowShowsTheGrindThePathAgeHides() {
-        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 120, 600_000L);
+        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 120, 600_000L, STREAM);
         assertTrue(row, row.contains("Stalled on this path: 30s"));
         assertTrue(row, row.contains("Last progress: 10m"));
     }
@@ -163,7 +176,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowSaysNeverWhenNothingWasAcked() {
-        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 12, -1L);
+        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 12, -1L, STREAM);
         assertTrue(row, row.contains("Last progress: never"));
         assertFalse(row, row.contains("-1"));
     }
@@ -212,14 +225,17 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void holdSpentRowNamesTheHoldItRanOut() {
-        String row = Connection.stallHoldSpentRow(PEER, 181_000L, 181_000L, 91_000L);
+        String row = Connection.stallHoldSpentRow(PEER, 181_000L, 181_000L, 91_000L, STREAM);
         String first = row.split("\n")[0];
         assertTrue("the destination is on the first line: " + first, first.contains(PEER));
+        assertTrue("the stream is named beside the destination: " + first,
+                   first.contains(" on stream " + STREAM));
         assertTrue("the outcome follows the arrow: " + first,
                    first.startsWith("Oldest unacked packet stalled -> Forcing disconnect for "));
-        assertTrue(first.contains("Stalled on this path: 3m"));
+        assertTrue(row.contains("Stalled on this path: 3m"));
         assertTrue(row.contains("Held for a live peer: 91s"));
-        assertFalse("one age needs no second line: " + row, row.contains("Packet unacked for"));
+        assertFalse("one age needs no second segment: " + row,
+                    row.contains("Packet unacked for"));
     }
 
     /**
@@ -231,9 +247,10 @@ public class ConnectionStallRowTest {
     @Test
     public void holdSpentRowSplitsTheAgesOnlyWhenTheyDiffer() {
         String[] lines = Connection.stallHoldSpentRow(PEER, 181_000L, 240_000L,
-                                                      91_000L).split("\n");
+                                                      91_000L, STREAM).split("\n");
         assertEquals(2, lines.length);
-        assertTrue(lines[1].startsWith("* Held for a live peer: "));
+        assertTrue(lines[1].startsWith("* Stalled on this path: "));
+        assertTrue(lines[1].contains(" * Held for a live peer: "));
         assertTrue(lines[1].contains(" * Packet unacked for: 4m"));
     }
 
@@ -241,7 +258,7 @@ public class ConnectionStallRowTest {
     @Test
     public void holdSpentRowFitsTheLogPage() {
         String[] lines = (Connection.stallHoldSpentRow(PEER, 3_600_000L, 61_000L,
-                                                       3_600_000L) + TALLY).split("\n");
+                                                       3_600_000L, STREAM) + TALLY).split("\n");
         for (String line : lines) {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
