@@ -138,6 +138,58 @@ public class TunnelPoolCapacityRoomTest {
     }
 
     /**
+     * <p>A build in flight that is replacing a tunnel inside the pre-build window
+     * charges the pool once, not twice. Without the credit the window and the ceiling
+     * cancel out: the deficit reads the pool as empty because everything in it is
+     * ageing, the room reads it as full because nothing has left yet, and the pool
+     * never starts the replacement the window exists to begin.
+     */
+    @Test
+    public void testAReplacementInFlightPaysForTheTunnelItIsReplacing() {
+        // Cap 10, holding 9, three builds on the way, four tunnels inside the window.
+        assertEquals(0, TunnelPool.capacityRoom(9, 10, 3));
+        assertEquals(1, TunnelPool.capacityRoom(9, 10, 3, 4));
+        // The credit is capped at the builds in flight, and the ceiling still binds.
+        assertEquals(0, TunnelPool.capacityRoom(10, 10, 3, 4));
+    }
+
+    /**
+     * <p>The credit is capped at the tunnels actually inside the window, so a pool
+     * whose builds are replacing GOOD tunnels still pays for them in full.
+     */
+    @Test
+    public void testTheCreditIsCappedAtTunnelsInsideTheWindow() {
+        assertEquals(1, TunnelPool.capacityRoom(7, 10, 3, 1));
+        assertEquals(3, TunnelPool.capacityRoom(7, 10, 3, 3));
+        assertEquals(0, TunnelPool.capacityRoom(7, 10, 3, 0));
+        assertEquals(TunnelPool.capacityRoom(7, 10, 3),
+                     TunnelPool.capacityRoom(7, 10, 3, 0));
+    }
+
+    /**
+     * <p>The window-aware room is still never negative, and a pool far over its
+     * ceiling with nothing in the window asks for nothing.
+     */
+    @Test
+    public void testWindowAwareRoomIsNeverNegative() {
+        assertEquals(0, TunnelPool.capacityRoom(50, 6, 0, 50));
+        assertEquals(0, TunnelPool.capacityRoom(0, 2, 50, 1));
+        assertEquals(0, TunnelPool.capacityRoom(10, 10, 0, 10));
+    }
+
+    /**
+     * <p>The two bounds compose: a pool with room freed by the window credit uses it,
+     * and a pool with nothing to displace and no credit still starts nothing.
+     */
+    @Test
+    public void testWindowCreditFeedsTheBuildBound() {
+        int room = TunnelPool.capacityRoom(9, 10, 3, 4);
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(room, 0, 4));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(
+                     TunnelPool.capacityRoom(10, 10, 0, 10), 0, 4));
+    }
+
+    /**
      * <p>The swap set is exactly what {@code findReplacee()} accepts: a FAILED tunnel
      * in any pool, a FAILING one only in a pool that does not host a destination. A
      * hosted pool that counted FAILING tunnels as swappable would start builds it

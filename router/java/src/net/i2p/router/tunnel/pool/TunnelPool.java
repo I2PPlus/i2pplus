@@ -4622,7 +4622,32 @@ public class TunnelPool {
      * @since 0.9.72+
      */
     static int capacityRoom(int usable, int maxUsable, int inProgress) {
-        return Math.max(0, maxUsable - usable - inProgress);
+        return capacityRoom(usable, maxUsable, inProgress, 0);
+    }
+
+    /**
+     * <p>Free slots at the capacity ceiling, with the pre-build window taken into
+     * account: a build already in flight is replacing one of the tunnels that is
+     * inside the window and about to free its slot, so counting both the dying
+     * tunnel and its replacement against the ceiling charges the pool twice.
+     * <p>Without that credit the window and the ceiling cancel each other out - the
+     * deficit says the pool is empty because everything in it is ageing, the room
+     * says it is full because nothing has left yet, and the pool stops building the
+     * replacement the window exists to start. The credit is capped at the tunnels
+     * actually inside the window, so a pool whose builds are replacing GOOD tunnels
+     * still pays for them.
+     *
+     * @param usable tunnels that are neither FAILED nor FAILING, from
+     *               {@link #countUsableTunnels()}
+     * @param maxUsable the ceiling from {@link #maxPoolCapacity(int, double, int)}
+     * @param inProgress builds currently in flight
+     * @param nearExpiry tunnels inside the pre-build window, {@code stats.nearExpiry}
+     * @return slots still free, never negative
+     * @since 0.9.72+
+     */
+    static int capacityRoom(int usable, int maxUsable, int inProgress, int nearExpiry) {
+        int covered = Math.min(Math.max(0, nearExpiry), Math.max(0, inProgress));
+        return Math.max(0, maxUsable - usable - inProgress + covered);
     }
 
     /**
@@ -10958,7 +10983,7 @@ public class TunnelPool {
         int maxUsable = maxPoolCapacity(getEffectiveTarget(), getBuildSuccessRate(),
                                         getDifficultySpare());
         int usable = countUsableTunnels();
-        int room = capacityRoom(usable, maxUsable, currentInProgress);
+        int room = capacityRoom(usable, maxUsable, currentInProgress, stats.nearExpiry);
         int replaceable = replaceableTunnels(stats.failedCount, stats.failingCount,
                                              isServerPool());
         int allowed = buildsAllowedAtCap(room, replaceable, deficit);
