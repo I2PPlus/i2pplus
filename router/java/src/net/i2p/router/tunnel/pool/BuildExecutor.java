@@ -6914,13 +6914,11 @@ public class BuildExecutor implements Runnable {
                     isCritical = false;
                 }
             }
-            // Count usable tunnels matching addTunnel() cap: exclude FAILED/FAILING
+            // Count usable tunnels the same way the add path enforces its cap, so
+            // this pass cannot ask for a build the door will refuse.
             int usableCount = 0;
             for (TunnelInfo ti : tunnels) {
-                TunnelTestStatus ts = ti.getTestStatus();
-                if (ts != TunnelTestStatus.FAILED && ts != TunnelTestStatus.FAILING && !ti.getTunnelFailed()) {
-                    usableCount++;
-                }
+                if (TunnelPool.isUsableTunnel(ti)) {usableCount++;}
             }
 
             if (remainingWanted > 0) {

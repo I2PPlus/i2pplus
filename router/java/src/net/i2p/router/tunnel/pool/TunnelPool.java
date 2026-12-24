@@ -2498,7 +2498,7 @@ public class TunnelPool {
         try {
             for (TunnelInfo t : _tunnels) {
                 if (t.getExpiration() <= now) continue;
-                if (t.getTunnelFailed() || t.getTestStatus().isUnusable()) continue;
+                if (!isUsableTunnel(t)) continue;
                 // Denominator population: everything this walk could see. Collected
                 // here only so the netdb read can happen after the lock is released.
                 if (considered == null) {considered = new ArrayList<>(16);}
@@ -2557,7 +2557,7 @@ public class TunnelPool {
         try {
             for (TunnelInfo t : _tunnels) {
                 if (t.getExpiration() <= now) continue;
-                if (t.getTunnelFailed() || t.getTestStatus().isUnusable()) continue;
+                if (!isUsableTunnel(t)) continue;
                 if (t.getSoftFailures() >= SOFT_DEGRADED_FOR_ENSURE) continue;
                 if (isBackloggedNextHop(t)) continue;
                 // Denominator population for this walk: its own filters applied
@@ -3376,7 +3376,7 @@ public class TunnelPool {
         int count = 0;
         for (TunnelInfo t : _tunnels) {
             if (t.getExpiration() <= now) {continue;}
-            if (t.getTunnelFailed() || t.getTestStatus().isUnusable()) {continue;}
+            if (!isUsableTunnel(t)) {continue;}
             if (t.getLocalHopMissingSince() > 0) {continue;}
             count++;
         }
@@ -5503,20 +5503,44 @@ public class TunnelPool {
     int countUsableTunnels() {
         int usable = 0;
         for (TunnelInfo t : _tunnels) {
-            TunnelTestStatus ts = t.getTestStatus();
-            if (ts != TunnelTestStatus.FAILED && ts != TunnelTestStatus.FAILING) {
-                usable++;
-            }
+            if (isUsableTunnel(t)) {usable++;}
         }
         return usable;
     }
 
     /**
-     * <p>At capacity, swap the new tunnel in for the first replaceable one —
-     * only FAILED tunnels (or FAILING for non-server pools).  UNTESTED and
-     * TESTING tunnels keep their slot so TestJob can score them. Replacing
-     * them before testing creates a build→replace→build churn cycle where
-     * the pool never accumulates GOOD tunnels.
+     * <p>Whether this tunnel still holds a slot the pool can put traffic on.
+     * <p>One definition, used by every tally that decides how full a pool is: the
+     * capacity ceiling the add path enforces, the deficit the build pass asks for,
+     * and the urgency score that orders the build queue. They used to disagree -
+     * the add path ignored {@link TunnelInfo#getTunnelFailed()} while the build
+     * pass and the pool sweep both honoured it - so a tunnel the test rounds had
+     * failed outright still filled a slot at the door: the build pass saw room,
+     * started a build, and the add path refused the finished tunnel as "pool at
+     * capacity, all tunnels GOOD". Measured live on 2026-12-24, 162 refused builds
+     * a minute against 210 that reached the door at all.
+     * <p>A FAILED or FAILING status and the outright-failed flag all mean the same
+     * thing here: the tunnel is not carrying anything, and its slot is the one the
+     * pool needs back. UNTESTED and TESTING tunnels do hold their slot - the test
+     * round has to be able to score them - so they count as usable.
+     * <p>Package-visible so {@link BuildExecutor} asks the same question with the
+     * same answer.
+     *
+     * @param t the tunnel to classify, not null
+     * @return true while the tunnel still holds a usable slot
+     * @since 0.9.72+
+     */
+    static boolean isUsableTunnel(TunnelInfo t) {
+        return !t.getTunnelFailed() && !t.getTestStatus().isUnusable();
+    }
+
+    /**
+     * <p>At capacity, swap the new tunnel in for the first replaceable one — a
+     * tunnel the test rounds failed outright, a FAILED tunnel, or a FAILING one
+     * in a non-server pool.  UNTESTED and TESTING tunnels keep their slot so
+     * TestJob can score them. Replacing them before testing creates a
+     * build→replace→build churn cycle where the pool never accumulates GOOD
+     * tunnels.
      *
      * @param info the tunnel to swap in
      * @param gatewayId its gateway tunnel ID, recorded as recently added
@@ -5534,21 +5558,30 @@ public class TunnelPool {
         if (_log.shouldWarn()) {
             _log.warn(toString() + " -> Replaced a non-GOOD tunnel at the cap" +
                       " (usable " + usable + ", maximum " + maxUsable + ", target " + target + ")" +
-                      "\n* Removed: " + replacee.getTestStatus() + " * Added: " + info.getTestStatus());
+                      "\n* Removed: " + replaceeReason(replacee) + " * Added: " + info.getTestStatus());
         }
         return true;
     }
 
     /**
-     * <p>Find a tunnel that can be replaced: FAILED, or FAILING for non-server
-     * pools.  UNTESTED and TESTING tunnels keep their slot so TestJob can
-     * score them; replacing them before testing creates a build→replace→build
-     * churn cycle where the pool never accumulates GOOD tunnels.
+     * <p>Find a tunnel that can be replaced: one the test rounds failed outright,
+     * a FAILED tunnel, or a FAILING one in a non-server pool.  UNTESTED and
+     * TESTING tunnels keep their slot so TestJob can score them; replacing them
+     * before testing creates a build→replace→build churn cycle where the pool
+     * never accumulates GOOD tunnels.
+     * <p>The outright-failed flag is checked first and on its own. A tunnel can
+     * carry a GOOD status from its last test round and still be flagged failed by
+     * the accumulated round count, and every other tally in the pool already calls
+     * that tunnel unusable - {@link #isUsableTunnel()} excludes it, so the pool
+     * counts the slot as free and starts a replacement. If this walk then refused
+     * it because its status read GOOD, the replacement would be built, reach the
+     * door, and find nothing to displace.
      *
      * @return a tunnel that may be swapped out, or null if every tunnel is GOOD
      */
     private TunnelInfo findReplacee() {
         for (TunnelInfo t : _tunnels) {
+            if (t.getTunnelFailed()) {return t;}
             TunnelTestStatus ts = t.getTestStatus();
             if (ts == TunnelTestStatus.GOOD) {continue;}
             if (isServerPool() && ts == TunnelTestStatus.FAILING) {continue;}
@@ -5557,6 +5590,19 @@ public class TunnelPool {
             return t;
         }
         return null;
+    }
+
+    /**
+     * <p>Why a swapped-out tunnel was eligible, for the replacement row.
+     * <p>The status alone is not enough: the flag that makes a GOOD-status tunnel
+     * replaceable is not visible in it, and a row reading "Removed: GOOD" asks the
+     * reader what was good about removing it.
+     *
+     * @param replacee the tunnel taken out of the pool
+     * @return the reason, as prose with a capital first letter
+     */
+    static String replaceeReason(TunnelInfo replacee) {
+        return replacee.getTunnelFailed() ? "Failed outright" : replacee.getTestStatus().toString();
     }
 
     /**
