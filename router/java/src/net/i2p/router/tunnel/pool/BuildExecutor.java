@@ -5919,6 +5919,29 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>A fresh set of the first hops a new build should not target right now,
+     * seeded from the live building map and the dispatch stamps.
+     * <p>The dispatch pass seeds its own batch this way; the pool-initiated batches -
+     * the deficit pass, the pre-emergency burst - did not, so those builds paid for a
+     * peer selection, then hit the dispatch guard and were re-rolled or thrown away.
+     * Measured live on 2026-12-24: 387 first-hop re-picks a minute and 156 builds
+     * dropped without ever reaching the network, against 253 builds actually sent,
+     * and 96% of the gate hits read "Busy hop" - a hop already carrying
+     * {@link #MAX_BUILDS_PER_FIRST_HOP} of our builds. Seeding costs one pass over
+     * two small maps and lets the first selection return a free hop.
+     *
+     * @return the hops at the sharing cap or inside the dispatch spacing window,
+     *         never null, safe for the caller to add to as its batch chooses hops
+     * @since 0.9.72+
+     */
+    Set<Hash> busyFirstHops() {
+        Set<Hash> hops = new HashSet<>(128);
+        collectBusyFirstHops(hops, _currentlyBuildingMap.values(), _lastDispatchTime,
+                             System.currentTimeMillis());
+        return hops;
+    }
+
+    /**
      * <p>How many of the builds in flight are riding the same first hop, excluding
      * the build being decided on.
      *

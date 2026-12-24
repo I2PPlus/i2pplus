@@ -11539,9 +11539,15 @@ public class TunnelPool {
               }
               int budget = Math.max(0, MAX_INPROGRESS_PER_POOL_DIR - getInProgressCount());
               int burst = Math.min(PRE_EMERGENCY_BURST, budget);
+              // Same seeding as the deficit batch: a burst of builds that all pick
+              // the same busy hop spends the pool's whole in-progress budget on
+              // builds the dispatch guard then throws away.
+              Set<Hash> busyHops = busyFirstHops();
               for (int i = 0; i < burst; i++) {
-                  PooledTunnelCreatorConfig cfg = configureNewTunnel(false, Collections.emptySet(), i, burst);
+                  PooledTunnelCreatorConfig cfg = configureNewTunnel(false, busyHops, i, burst);
                   if (cfg != null) {
+                      Hash hop = BuildRequestor.getBuildRequestPeer(cfg);
+                      if (hop != null) {busyHops.add(hop);}
                       _manager.getExecutor().buildTunnel(cfg);
                   }
               }
@@ -11869,6 +11875,22 @@ public class TunnelPool {
     }
 
     /**
+     * <p>The first hops the build executor would hold a new build back for anyway:
+     * peers already carrying their share of our builds, and idle peers sent a request
+     * inside the dispatch spacing window. Seed a batch with this set and add each hop
+     * the batch takes, so the first peer selection returns a free hop instead of one
+     * the dispatch guard re-rolls after the selection has already been paid for.
+     * See {@link BuildExecutor#busyFirstHops()}.
+     *
+     * @return a mutable set of hops to exclude, empty when no executor is reachable
+     * @since 0.9.72+
+     */
+    private Set<Hash> busyFirstHops() {
+        BuildExecutor exec = _manager != null ? _manager.getExecutor() : null;
+        return exec != null ? exec.busyFirstHops() : new HashSet<Hash>(8);
+    }
+
+    /**
      * <p>Build the requested number of replacement tunnels, skipping any
      * configuration failures.  Capped at {@link #MAX_BUILD_PER_POOL_DIR}
      * in-flight builds to prevent the feedback loop where failed builds
@@ -11897,6 +11919,14 @@ public class TunnelPool {
                           "priority build under executor saturation");
             }
         }
+        // Seed the batch with the hops the dispatch guard would hold back anyway, so
+        // the first selection returns a free hop instead of one re-rolled after the
+        // selection has been paid for. The dispatch pass seeds its own batch this way
+        // (see BuildExecutor#collectBusyFirstHops); this one did not, and it is the
+        // larger of the two. Measured live 2026-12-24: 387 first-hop re-picks a
+        // minute and 156 builds dropped without reaching the network, 96% of the
+        // gate hits reading "Busy hop".
+        Set<Hash> busyHops = busyFirstHops();
         for (int i = 0; i < needed; i++) {
             int inProgress = getInProgressCount();
             if (inProgress >= cap) {
@@ -11906,8 +11936,13 @@ public class TunnelPool {
                 }
                 return;
             }
-            PooledTunnelCreatorConfig cfg = configureNewTunnel(false, Collections.emptySet(), i, needed);
+            PooledTunnelCreatorConfig cfg = configureNewTunnel(false, busyHops, i, needed);
             if (cfg != null) {
+                // Keep the batch diverse: a hop this batch has just taken is not
+                // available to the next build in it, whether or not the dispatch has
+                // reached the building map yet.
+                Hash hop = BuildRequestor.getBuildRequestPeer(cfg);
+                if (hop != null) {busyHops.add(hop);}
                 if (bypassPacing) {cfg.setBypassPacing();}
                 _manager.getExecutor().buildTunnel(cfg);
             }
