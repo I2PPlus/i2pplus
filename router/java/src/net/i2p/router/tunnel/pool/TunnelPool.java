@@ -4726,6 +4726,54 @@ public class TunnelPool {
     }
 
     /**
+     * <p>How far past its ceiling a pool may go while the tunnels that pushed it there
+     * are still inside the pre-build window. Two - the same buffer {@link
+     * #maxPoolCapacity(int, double, int)} grants a pool that lost a tunnel, so the
+     * over-ceiling state cannot outlast the window that caused it.
+     *
+     * @see #admitsBuildForDyingTunnels(int, int, int)
+     * @since 0.9.72+
+     */
+    static final int OVER_CAP_DYING_SLOTS = 2;
+
+    /**
+     * <p>Whether a finished build may enter a pool that is already at its ceiling,
+     * because usable tunnels inside the pre-build window are about to free their slots.
+     * <p>The two sides of a replacement disagree today. The build pass credits the room
+     * a dying tunnel will free - {@link #capacityRoom(int, int, int, int)} subtracts
+     * {@code nearExpiry} from the charge for builds in flight - so an ageing pool starts
+     * the replacements the window exists to start; then {@link #addOrReplaceTunnel}
+     * counts that same dying tunnel against the ceiling and {@link #findReplacee()}
+     * will not swap out a GOOD one, and the build is refused at the door. Measured on a
+     * live router across one 46 MB proxy fetch (4m 45s): 1,289 of 1,441 finished builds
+     * were refused as "Pool at capacity, all tunnels GOOD" - 271 a minute - and 277 of
+     * those refusals were pools sitting <b>above</b> the ceiling they had now. Each one
+     * was still paid for with a peer selection, the build crypto, a request on the wire
+     * and a build slot held for the whole flight.
+     * <p>The tunnel is admitted rather than swapped in for a dying one. For a hosted
+     * destination the dying tunnel still carries leases in the published LeaseSet, and
+     * cutting a lease early to make room for an unproven tunnel is the worse bet - the
+     * same reasoning {@link #replaceableTunnels(int, int, boolean)} applies to FAILING
+     * tunnels in a server pool. The pool drops back to its ceiling when the window
+     * closes and the dying tunnels expire on their own.
+     *
+     * @param usable usable tunnels in the pool before the add, from {@link
+     *               #countUsableTunnels()}
+     * @param maxUsable the ceiling, from {@link #maxPoolCapacity(int, double, int)}
+     * @param dying usable tunnels expiring inside the pre-build window, from {@link
+     *              #countDyingUsableTunnels(long, long)}
+     * @return true to admit the tunnel until the dying ones leave
+     * @since 0.9.72+
+     */
+    static boolean admitsBuildForDyingTunnels(int usable, int maxUsable, int dying) {
+        if (dying <= 0) {return false;}
+        int over = Math.max(0, usable) - Math.max(0, maxUsable);
+        // A pool already past the ceiling for any other reason - a cap that moved
+        // under it, tunnels the prune pass has not reached - is not owed more room.
+        return over < OVER_CAP_DYING_SLOTS && Math.max(0, usable) - dying < Math.max(0, maxUsable);
+    }
+
+    /**
      * <p>Prune threshold: the tunnel count the pool is allowed to hold, relaxed
      * further when build success is poor - killing spare tunnels you cannot
      * rebuild just makes pool collapse more likely.  80%+ success prunes at the
@@ -5465,8 +5513,10 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Add the tunnel unless the pool is at capacity; at capacity try
-     * replacing a non-GOOD tunnel instead of dropping the new build.
+     * <p>Add the tunnel unless the pool is at capacity; at capacity try replacing a
+     * non-GOOD tunnel, then admit the build outright if usable tunnels inside the
+     * pre-build window are about to free a slot - see {@link
+     * #admitsBuildForDyingTunnels(int, int, int)}.
      *
      * @param info the tunnel just built
      * @param gatewayId its gateway tunnel ID, recorded as recently added
@@ -5474,16 +5524,31 @@ public class TunnelPool {
      * @param usable usable tunnels in the pool before this add
      * @param maxUsable capacity ceiling above which the add is refused
      * @param target the ordinary active-count target, named in the at-capacity log
-     * @return false if the tunnel was dropped (pool full of GOOD tunnels)
+     * @return false if the tunnel was dropped (pool full of GOOD tunnels, none dying)
      */
     private boolean addOrReplaceTunnel(TunnelInfo info, TunnelId gatewayId, long now,
                                        int usable, int maxUsable, int target) {
         if (usable >= maxUsable) {
             if (!replaceNonGoodTunnel(info, gatewayId, now, usable, maxUsable, target)) {
+                // The window this pool is building inside, without the lease-aware
+                // widening: a narrower window only admits fewer builds past the cap.
+                int dying = countDyingUsableTunnels(computePreBuildWindowMs(getBuildTimeoutRate()),
+                                                    now);
+                if (admitsBuildForDyingTunnels(usable, maxUsable, dying)) {
+                    _tunnels.add(info);
+                    _recentlyAddedTunnels.put(gatewayId, now);
+                    if (_log.shouldWarn()) {
+                        _log.warn(toString() + " -> Accepted a build past the cap for " +
+                                  "tunnels that expire soon" +
+                                  "\n* Expiring: " + dying + " * Usable: " + usable +
+                                  " * Maximum: " + maxUsable);
+                    }
+                    return true;
+                }
                 if (_log.shouldDebug()) {
                     _log.debug(toString() + " -> Pool at capacity, all tunnels GOOD (" +
-                              usable + " >= max " + maxUsable + ", target: " + target +
-                              ")\n* " + info);
+                              usable + " >= max " + maxUsable + ", target: " + target + ")" +
+                              "\n* Expiring: " + dying + "\n* " + info);
                 }
                 return false;
             }
@@ -5492,6 +5557,32 @@ public class TunnelPool {
         _tunnels.add(info);
         _recentlyAddedTunnels.put(gatewayId, now);
         return true;
+    }
+
+    /**
+     * <p>Usable tunnels whose remaining life ends inside the pre-build window - the
+     * tunnels this pool is already replacing, and whose slots are about to be free.
+     * <p>Counted at the door rather than read from the build pass's {@code
+     * TunnelStats}, because the add happens on a build reply, up to a build flight
+     * after that pass ran, and the pool may have lost or gained tunnels since.
+     * <p>Caller must hold {@link #_tunnelsLock}.
+     *
+     * @param windowMs the pre-build window in ms, from {@link
+     *                 #computePreBuildWindowMs(double)}
+     * @param now current time in ms, from the router's clock
+     * @return usable tunnels expiring inside the window, never negative
+     * @since 0.9.72+
+     */
+    private int countDyingUsableTunnels(long windowMs, long now) {
+        long until = now + Math.max(0, windowMs);
+        int n = 0;
+        for (TunnelInfo t : _tunnels) {
+            long exp = t.getExpiration();
+            if (exp > now && exp <= until && isUsableTunnel(t)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /**
