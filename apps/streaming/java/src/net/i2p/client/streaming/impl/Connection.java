@@ -116,6 +116,16 @@ class Connection {
     private long _congestionWindowEnd;
     /** <p>Highest throughput byte acked so far, -1 when none. */
     private final AtomicLong _highestAckedThrough = new AtomicLong(-1);
+    /**
+     * <p>When the highest acked byte last advanced, 0 when it never has.
+     * <p>This is the age of the hole itself, and no other measurement on this
+     * connection gives it: the stall episode's own anchor moves when the path changes, so
+     * a stream that rotates its outbound tunnel every 30s reports a 30s stall forever
+     * while nothing it sends is ever acknowledged. Measured on a live router, one
+     * loopback transfer ran 10 minutes at 485 bytes a second with the head packet
+     * retransmitted 120 times and no row saying the stream had not advanced once.
+     */
+    private volatile long _lastAckProgressOn;
     /** <p>Duplicate ACK tracking for fast retransmit (accessed inside _outboundPacketsLock). */
     private int _dupAckCount;
     /** <p>Timestamp of the last duplicate ACK. */
@@ -5949,14 +5959,20 @@ class Connection {
      * @param lastReceivedMs how long since anything was received from the peer
      * @param resends how many times the head packet has been sent, the depth of the
      *                hole that separates a stall which closes from one that does not
-     * @return the row on two lines - the finding, then its three measurements - never
-     *         null
+     * @param progressAgeMs how long since the highest acked byte advanced, or a negative
+     *                      value when it never has - the age of the hole itself, which
+     *                      the path anchor cannot give, because a path change resets it
+     * @return the row on three lines - the finding, then its two ages, then its two
+     *         counts - never null
      * @since 0.9.72+
      */
-    static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends) {
+    static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends,
+                               long progressAgeMs) {
         return "Oldest unacked packet stalled -> Peer still answering, holding the stream for " + peer +
                "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
-               " * Last received: " + DataHelper.formatDuration(lastReceivedMs) +
+               " * Last progress: " +
+               (progressAgeMs >= 0 ? DataHelper.formatDuration(progressAgeMs) : "never") +
+               "\n* Last received: " + DataHelper.formatDuration(lastReceivedMs) +
                " * Resends: " + resends;
     }
 
@@ -6116,6 +6132,10 @@ class Connection {
         // so the stall counter in timeReached() can reset.
         if (_highestAckedThrough.get() > oldHighest) {
             _ackProgress = true;
+            // The hole's own age starts here. The stall episode's anchor moves when the
+            // path changes, so only this stamp can tell a stream that stalled 30s ago
+            // from one that has not advanced a byte in ten minutes across six paths.
+            _lastAckProgressOn = _context.clock().now();
             // The stall episode ends here, on the progress itself, not on the next
             // retransmit pass: a stream that recovers and finishes its transfer drains
             // the window, an empty window does not re-arm the timer, and the pass that
@@ -9370,7 +9390,9 @@ synchronized boolean checkRetransmitStall() {
                 _log.warnThrottled("connStallHeld-" + tag,
                                    stallHeldRow(getRemotePeerString(), now - anchor,
                                                 now - _lastReceivedOn,
-                                                first.getValue().getNumSends()));
+                                                first.getValue().getNumSends(),
+                                                _lastAckProgressOn > 0 ?
+                                                now - _lastAckProgressOn : -1));
             }
             // No row of its own. The caller records this cause and disconnects, and the
             // disconnect row already names the peer and maps this cause to words - a row

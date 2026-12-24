@@ -53,7 +53,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowNamesTheStreamItHolds() {
-        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30);
+        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 92_000L);
         String first = row.split("\n")[0];
         assertTrue("the destination is on the first line: " + first, first.contains(PEER));
         assertTrue("the outcome follows the arrow: " + first,
@@ -111,7 +111,7 @@ public class ConnectionStallRowTest {
     @Test
     public void everyRowFitsTheLogPage() {
         String[] rows = {
-            Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345),
+            Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345, 3_600_000L),
             Connection.stallForcingRow(PEER, 3_600_000L, 61_000L),
             Connection.stallExhaustedLine(LABEL, 3_600_000L, 6, 12345),
             silentDisconnectRow(true),
@@ -126,18 +126,46 @@ public class ConnectionStallRowTest {
     }
 
     /**
-     * <p>The held row keeps its three measurements apart: the age of the path, the
-     * silence that made holding the right call, and how deep the unacked hole is.
-     * All three are segments of one continuation line - a finding on the first line
-     * earns one line of numbers, not two.
+     * <p>The held row keeps its measurements apart: the age of the path, the age of the
+     * hole, the silence that made holding the right call, and how many times the head
+     * packet has gone out. The two ages share a line and the two counts share the next, so
+     * the pair a reader compares - what this path has seen and what the stream has
+     * advanced - is side by side.
      */
     @Test
-    public void heldRowKeepsTheThreeMeasurementsApart() {
-        String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30);
-        assertTrue(row.contains("Stalled on this path: 92s"));
-        assertTrue(row.contains("Last received: 45s"));
-        assertTrue(row.contains("Resends: 30"));
-        assertEquals("one line for the finding, one for the numbers", 2, row.split("\n").length);
+    public void heldRowKeepsTheFourMeasurementsApart() {
+        String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30, 600_000L);
+        String[] lines = row.split("\n");
+        assertEquals("the finding, then the ages, then the counts", 3, lines.length);
+        assertTrue(lines[1], lines[1].contains("Stalled on this path: 92s"));
+        assertTrue(lines[1], lines[1].contains("Last progress: 10m"));
+        assertTrue(lines[2], lines[2].contains("Last received: 45s"));
+        assertTrue(lines[2], lines[2].contains("Resends: 30"));
+    }
+
+    /**
+     * <p>The path age and the progress age answer different questions, and only the
+     * second one can show a grind: a stream that rotates its outbound tunnel every
+     * stall window reports a fresh path age forever. Measured on a live router, one
+     * loopback transfer ran 10 minutes at 485 bytes a second with the head packet
+     * retransmitted 120 times, and no row said the stream had never advanced.
+     */
+    @Test
+    public void heldRowShowsTheGrindThePathAgeHides() {
+        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 120, 600_000L);
+        assertTrue(row, row.contains("Stalled on this path: 30s"));
+        assertTrue(row, row.contains("Last progress: 10m"));
+    }
+
+    /**
+     * <p>A stream that has never had a byte acknowledged has no progress age to print,
+     * and a negative age would read as a clock error rather than as nothing acked.
+     */
+    @Test
+    public void heldRowSaysNeverWhenNothingWasAcked() {
+        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 12, -1L);
+        assertTrue(row, row.contains("Last progress: never"));
+        assertFalse(row, row.contains("-1"));
     }
 
     /**
