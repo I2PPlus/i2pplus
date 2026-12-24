@@ -1096,19 +1096,29 @@ public class TunnelControllerGroup implements ClientApp {
         _delayedShutdownThreads.clear();
         _stoppedDelayedServers.clear();
         AtomicInteger pending = new AtomicInteger(delayedServers.size());
-        for (TunnelController controller : delayedServers) {
-            int delay = drawnShutdownDelay(controller.getShutdownDelayMin(),
-                                           controller.getShutdownDelayMax(),
+        // Draw every delay before any of them is announced: the longest draw is when
+        // the router's shutdown actually begins, and that figure belongs on every row,
+        // not only on the one that happens to be longest.
+        List<TunnelController> servers = new ArrayList<>(delayedServers);
+        int[] delays = new int[servers.size()];
+        int restartInSecs = 0;
+        for (int i = 0; i < servers.size(); i++) {
+            delays[i] = drawnShutdownDelay(servers.get(i).getShutdownDelayMin(),
+                                           servers.get(i).getShutdownDelayMax(),
                                            RandomSource.getInstance());
-            final TunnelController tc = controller;
-            final String name = controller.getName();
-            // The plan is the finding, stated before the wait: which server stops when.
-            // A draw longer than the shutdown is prepared to wait used to be visible
-            // only as a timeout afterwards, and only if the operator noticed it.
-            tc.log("‣ Delaying shutdown of " + name + " for " + delay + "s...");
+            if (delays[i] > restartInSecs) {restartInSecs = delays[i];}
+        }
+        for (int i = 0; i < servers.size(); i++) {
+            final TunnelController tc = servers.get(i);
+            final int delay = delays[i];
+            final String name = tc.getName();
+            // The plan is the finding, stated before the wait: which server stops when,
+            // and when the router itself starts leaving. A draw longer than the shutdown
+            // is prepared to wait used to be visible only as a timeout afterwards, and
+            // only if the operator noticed it.
+            tc.log(delayedStopConsoleLine(name, delay));
             if (_log.shouldInfo()) {
-                _log.info("Deferring the router shutdown -> Stopping " + name +
-                          " in " + delay + "s");
+                _log.info(deferralLine(name, delay, restartInSecs));
             }
             I2PAppThread timer = new I2PAppThread(new Runnable() {
                 public void run() {
@@ -1119,6 +1129,56 @@ public class TunnelControllerGroup implements ClientApp {
             timer.start();
         }
         return true;
+    }
+
+    /**
+     * <p>The per-tunnel line the tunnel manager shows when a server's stop is scheduled.
+     * <p>It says when the server stops, not that its shutdown is "delayed": the server
+     * is the thing going away first, and it is the router's shutdown that waits for it.
+     * The startup line this one sits beside can say "delaying" honestly, because there
+     * the router stays up and only the tunnel's start is put off.
+     *
+     * @param name the server tunnel's name, as the tunnel manager lists it
+     * @param delaySeconds seconds from now until this server is stopped
+     * @return the line, no trailing ellipsis
+     * @since 0.9.72+
+     */
+    static String delayedStopConsoleLine(String name, int delaySeconds) {
+        return "‣ Stopping " + name + " in " + delaySeconds + "s";
+    }
+
+    /**
+     * <p>The router-level row for one scheduled server stop, carrying both clocks the
+     * operator needs: when this server goes away, and when the router begins its
+     * shutdown - the longest draw of the set, which is what the restart is waiting on.
+     * <p>Without the second figure a restart that defers for minutes reads as a button
+     * that did nothing: the log says a server stops in 70s and never says the router is
+     * still running for another 272s after that.
+     *
+     * @param name the server tunnel's name
+     * @param delaySeconds seconds until this server is stopped
+     * @param restartInSecs seconds until the router begins its shutdown, the longest
+     *                      draw among the servers being stopped
+     * @return the line, one arrow, the values after it
+     * @since 0.9.72+
+     */
+    static String deferralLine(String name, int delaySeconds, int restartInSecs) {
+        return "Deferring router shutdown -> Stopping " + name + " in " + delaySeconds + "s" +
+               " * Restart begins in " + restartInSecs + "s";
+    }
+
+    /**
+     * <p>The row for a server that stopped on its scheduled delay, carrying the delay it
+     * was given so the row can be matched to the plan written when the deferral began.
+     *
+     * @param name the server tunnel's name
+     * @param delaySeconds the delay it was scheduled on, in seconds
+     * @return the line, one arrow, the delay after it
+     * @since 0.9.72+
+     */
+    static String serverStoppedLine(String name, int delaySeconds) {
+        return "Stopped server tunnel " + name + " -> Scheduled delay honoured (" +
+               delaySeconds + "s)";
     }
 
     /**
@@ -1165,8 +1225,7 @@ public class TunnelControllerGroup implements ClientApp {
                 _stoppedDelayedServers.add(tc);
             }
             if (_log.shouldInfo())
-                _log.info("Stopped the server tunnel " + tc.getName() +
-                          " -> Delayed shutdown honoured its configured delay");
+                _log.info(serverStoppedLine(tc.getName(), delaySeconds));
         }
         if (pending.decrementAndGet() == 0) {
             finishDelayedShutdown(onAllDone);

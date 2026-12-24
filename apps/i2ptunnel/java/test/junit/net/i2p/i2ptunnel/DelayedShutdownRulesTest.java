@@ -159,4 +159,97 @@ public class DelayedShutdownRulesTest {
         assertEquals(0, TunnelControllerGroup.drawnShutdownDelay(60, 30, rnd));
         assertEquals(0, TunnelControllerGroup.drawnShutdownDelay(-1, -1, rnd));
     }
+
+    // ---------- what the operator is told about the schedule ----------
+
+    /** <p>A live deferral: four servers, draws as they were drawn on a running router. */
+    private static final int MEASURED_HARRY = 70;
+    private static final int MEASURED_RETRO = 112;
+    private static final int MEASURED_WALL = 296;
+    private static final int MEASURED_UPDATE = 342;
+
+    /**
+     * <p>The per-tunnel line says when the server stops. It does not call that a
+     * delayed shutdown: the server is the thing that goes away first, and the router's
+     * shutdown is what waits for it - the mirror of the startup line, where "delaying"
+     * is honest because the router stays up.
+     */
+    @Test
+    public void theScheduledStopLineSaysWhenTheServerStops() {
+        String line = TunnelControllerGroup.delayedStopConsoleLine("harry.i2p", MEASURED_HARRY);
+        assertEquals("‣ Stopping harry.i2p in 70s", line);
+        assertFalse("not a delay: " + line, line.contains("Delaying"));
+        assertFalse("no ellipsis: " + line, line.contains("...") || line.contains("…"));
+    }
+
+    /**
+     * <p>The router-level row carries both clocks. Measured on a live router on
+     * 2026-12-24, a deferral announced "Stopping harry.i2p in 70s" and then ran the
+     * router for another 272s before its shutdown began at all; an operator watching
+     * the restart button had no way to know the restart was 342s away.
+     */
+    @Test
+    public void theDeferralLineCarriesBothClocks() {
+        String line = TunnelControllerGroup.deferralLine("harry.i2p", MEASURED_HARRY,
+                                                        MEASURED_UPDATE);
+        assertTrue(line, line.contains("Deferring router shutdown -> Stopping harry.i2p in 70s"));
+        assertTrue(line, line.contains("Restart begins in 342s"));
+        assertEquals("one arrow: " + line, 1, line.split("->").length - 1);
+    }
+
+    /**
+     * <p>No definite article in the subject: the row names an event, not a thing the
+     * reader and the router both already know about.
+     */
+    @Test
+    public void theDeferralLineCarriesNoDefiniteArticle() {
+        String line = TunnelControllerGroup.deferralLine("wall.i2p", MEASURED_WALL,
+                                                        MEASURED_UPDATE);
+        assertFalse("no article: " + line, line.contains(" the "));
+        assertTrue(line, line.startsWith("Deferring router shutdown ->"));
+    }
+
+    /**
+     * <p>Every row of one deferral states the same restart figure, so the plan reads
+     * the same from any of them - the longest draw decides, whichever server it
+     * belongs to.
+     */
+    @Test
+    public void everyRowOfADeferralStatesTheSameRestartTime() {
+        int[] draws = new int[] {MEASURED_HARRY, MEASURED_RETRO, MEASURED_WALL, MEASURED_UPDATE};
+        int longest = 0;
+        for (int draw : draws) {
+            longest = Math.max(longest, draw);
+        }
+        for (int draw : draws) {
+            String line = TunnelControllerGroup.deferralLine("srv", draw, longest);
+            assertTrue(line, line.contains("Restart begins in " + longest + "s"));
+            assertTrue(line, line.contains(" in " + draw + "s * Restart begins"));
+        }
+    }
+
+    /**
+     * <p>The stop row carries the delay that was honoured, so it can be matched to the
+     * row written when the deferral began - the old row said a delay was honoured
+     * without saying which, and a deferral of four servers wrote four identical rows.
+     */
+    @Test
+    public void theStoppedLineCarriesTheDelayItHonoured() {
+        String line = TunnelControllerGroup.serverStoppedLine("update.skank", MEASURED_UPDATE);
+        assertEquals("Stopped server tunnel update.skank -> Scheduled delay honoured (342s)",
+                     line);
+        assertEquals("one arrow: " + line, 1, line.split("->").length - 1);
+    }
+
+    /**
+     * <p>Every line of a deferral stays inside the house width, so the tunnel manager
+     * and the log page show a schedule without wrapping a server name across two lines.
+     */
+    @Test
+    public void theDeferralLinesFitOneLine() {
+        String name = "update.skank";
+        assertTrue(TunnelControllerGroup.delayedStopConsoleLine(name, MEASURED_UPDATE).length() <= 90);
+        assertTrue(TunnelControllerGroup.deferralLine(name, MEASURED_UPDATE, MEASURED_UPDATE).length() <= 90);
+        assertTrue(TunnelControllerGroup.serverStoppedLine(name, MEASURED_UPDATE).length() <= 90);
+    }
 }
