@@ -424,14 +424,12 @@ class Connection {
     /**
      * <p>Path trials a stream whose remote has gone silent is given, fewer than
      * {@link #STALL_PATH_TRIALS}.
-     * <p>Silence used to be taken as proof the destination is gone, so a silent
-     * stream was closed with its trials unspent. Measured on a live router on
-     * 2026-12-24: 33 of 34 established streams were given up that way, every one of
-     * them with 0 of 2 paths tried, and the remote silent for 2 to 4 minutes in most.
-     * Silence is also what a broken forward path looks like from this end - the
-     * remote stops sending once our acknowledgements stop reaching it - so one path
-     * change is tried before the stream is given up. One, not two: a destination that
-     * is really gone pays one extra trial window, not two.
+     * <p>Silence used to be read only as proof the destination is gone, so a silent
+     * stream was closed with its path trials unspent. Silence is also what a broken
+     * forward path looks like from this end - the remote stops sending once our
+     * acknowledgements stop reaching it - so one path change is tried before the
+     * stream is given up. One, not two: a destination that is really gone pays one
+     * extra trial window, not two.
      *
      * @since 0.9.72+
      */

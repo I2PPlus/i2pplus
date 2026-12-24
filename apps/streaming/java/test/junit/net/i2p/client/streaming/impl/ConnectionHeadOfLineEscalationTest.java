@@ -185,11 +185,9 @@ public class ConnectionHeadOfLineEscalationTest {
     // ---- headOfLineSilenceTrialRoom ----
 
     /**
-     * <p>A remote that has gone silent still gets a path trial. Measured on a live
-     * router on 2026-12-24, 33 of 34 established streams were given up with 0 of 2
-     * paths tried, the remote silent for 2 to 4 minutes in most of them - silence was
+     * <p>A remote that has gone silent still gets a path trial. Silence used to be
      * read only as a dead destination, never as the acknowledgements that keep the
-     * remote sending.
+     * remote sending, so streams were given up with their path trials unspent.
      */
     @Test
     public void testSilentRemoteStillGetsATrial() {
