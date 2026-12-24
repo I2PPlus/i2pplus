@@ -12186,8 +12186,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (manyPeers && deepBacklog && cpuFree)
                 return Math.max(_min, current - _step);
 
-            // Clean backlog resolved, ease up to save CPU
-            if (!deepBacklog && !manyPeers && current < _defaultValue)
+            // Clean backlog resolved, ease up to save CPU. The gate is the backlog,
+            // not the peer count - see canWalkBackToDefault().
+            if (canWalkBackToDefault(deepBacklog, current, _defaultValue))
                 return Math.min(_defaultValue, current + _step);
 
             // Deep backlog but CPU pressure — can't clean faster without harming sends
@@ -12255,12 +12256,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (highExpiry && cpuFree)
                 return Math.max(_min, current - _step);
 
-            // Back to normal: restore default
-            if (!manyPeers && !deepSent && current < _defaultValue)
+            // Back to normal: restore default. The gate is the load that justified the
+            // short expiration, not the peer count - see canWalkBackToDefault().
+            if (canWalkBackToDefault(deepSent || highExpiry, current, _defaultValue))
                 return Math.min(_defaultValue, current + _step);
 
             return current;
         }
+    }
+
+    /**
+     * <p>Whether a load-driven reduction may be walked back toward the default this
+     * pass.
+     * <p>The gate is the load that justified the reduction, never the router's steady
+     * state. A peer count over the "many peers" bar is permanent on an ordinary
+     * router, so a restore that also required few peers latched the reduced value for
+     * the life of the process: the backlog cleared, nothing justified the floor any
+     * more, and the parameter never moved again - leaving an SSU message lifetime
+     * pinned at its floor on a router whose send backlog was zero.
+     *
+     * @param loadPresent true when a condition that justifies the reduced value still
+     *                    holds, such as a deep send backlog or a high expiry rate
+     * @param current the value now in force, in the parameter's units
+     * @param defaultValue the value to walk back to
+     * @return true to move one step back toward the default
+     * @since 0.9.72+
+     */
+    static boolean canWalkBackToDefault(boolean loadPresent, int current, int defaultValue) {
+        return !loadPresent && current < defaultValue;
     }
 
     /**
