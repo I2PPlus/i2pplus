@@ -10,9 +10,11 @@ import org.junit.Test;
  * pre-build window, so a pool full of ageing-but-usable tunnels read as empty and
  * asked for a full target's worth, while addTunnel() counts those same tunnels against
  * its capacity ceiling and refuses the addition. Measured on a live router on
- * 2026-12-24 that produced 366 refused builds a minute, each one paid for with a peer
- * selection, the build crypto, a request on the wire and a first-hop slot held for its
- * whole deadline. These pin the room calculation the deficit is now bounded by.
+ * 2026-12-24 that cost 280 refused builds a minute against 295 completed ones - the
+ * pool's whole build allowance spent on tunnels it threw away at the door, while 635
+ * builds a minute it actually needed went starved for want of the same slot. These pin
+ * the room calculation, the swap set the add path performs, and the bound the deficit
+ * is now capped by.
  *
  * @since 0.9.72+
  */
@@ -85,5 +87,81 @@ public class TunnelPoolCapacityRoomTest {
     public void testRoomIsNeverNegative() {
         assertEquals(0, TunnelPool.capacityRoom(50, 6, 0));
         assertEquals(0, TunnelPool.capacityRoom(0, 2, 50));
+    }
+
+    /**
+     * <p>A pool at its ceiling whose tunnels are all GOOD starts nothing at all.
+     * This is the live shape behind 280 refusals a minute: the pool holds its cap of
+     * GOOD tunnels, the pre-build window makes the deficit read non-zero, and every
+     * build that lands is refused.
+     */
+    @Test
+    public void testFullPoolOfGoodTunnelsStartsNothing() {
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 0, 4));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 0, 1));
+    }
+
+    /**
+     * <p>At the ceiling a pool may still rebuild what it could displace, and no more.
+     * The old code let the whole deficit through whenever the pool held any failing
+     * tunnel, which under a constant trickle of data-phase failures is nearly always,
+     * so the bound has to be the swap set rather than "is anything bad".
+     */
+    @Test
+    public void testFullPoolReplacesOnlyWhatItCanDisplace() {
+        assertEquals(2, TunnelPool.buildsAllowedAtCap(0, 2, 4));
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(0, 1, 4));
+        // More tunnels could be displaced than were asked for.
+        assertEquals(3, TunnelPool.buildsAllowedAtCap(0, 5, 3));
+    }
+
+    /**
+     * <p>Below the ceiling the free room is the limit, and the swap set does not
+     * license a build the pool has no slot for.
+     */
+    @Test
+    public void testRoomStillBoundsBuildsBelowTheCap() {
+        assertEquals(3, TunnelPool.buildsAllowedAtCap(3, 0, 4));
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(1, 4, 4));
+        assertEquals(2, TunnelPool.buildsAllowedAtCap(3, 5, 2));
+    }
+
+    /**
+     * <p>No deficit means no builds, whatever the room, and a negative room from a
+     * caller that forgot to clamp cannot produce a negative build count.
+     */
+    @Test
+    public void testNoDeficitStartsNothing() {
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(4, 4, 0));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(4, 4, -2));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(-1, 0, 3));
+    }
+
+    /**
+     * <p>The swap set is exactly what {@code findReplacee()} accepts: a FAILED tunnel
+     * in any pool, a FAILING one only in a pool that does not host a destination. A
+     * hosted pool that counted FAILING tunnels as swappable would start builds it
+     * then refused, because taking a published lease out to make room for an
+     * unproven tunnel is the bet the add path declines.
+     */
+    @Test
+    public void testReplaceableMatchesTheSwapTheAddPathPerforms() {
+        // failingCount already includes failedCount, as the sweep counts them.
+        assertEquals(4, TunnelPool.replaceableTunnels(4, 4, false));
+        assertEquals(2, TunnelPool.replaceableTunnels(2, 4, true));
+        assertEquals(0, TunnelPool.replaceableTunnels(0, 4, true));
+        assertEquals(0, TunnelPool.replaceableTunnels(0, 0, false));
+        assertEquals(0, TunnelPool.replaceableTunnels(-1, -3, false));
+    }
+
+    /**
+     * <p>The two bounds compose: a hosted pool at its cap holding two FAILED and two
+     * FAILING tunnels may start two builds, not four, because the add path will only
+     * displace the FAILED pair.
+     */
+    @Test
+    public void testServerPoolAtCapIsBoundByItsFailedTunnelsOnly() {
+        int replaceable = TunnelPool.replaceableTunnels(2, 4, true);
+        assertEquals(2, TunnelPool.buildsAllowedAtCap(0, replaceable, 4));
     }
 }

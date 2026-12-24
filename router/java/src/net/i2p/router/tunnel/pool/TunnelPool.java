@@ -4626,6 +4626,48 @@ public class TunnelPool {
     }
 
     /**
+     * <p>How many tunnels a full pool would actually swap out for a completed build -
+     * the set {@link #findReplacee()} accepts.
+     * <p>A FAILED tunnel is swappable in every pool. A FAILING one is left alone in a
+     * server pool, because taking a hosted destination's lease out of the published
+     * LeaseSet to make room for an unproven tunnel is the worse bet. Everything else
+     * keeps its slot, so for a pool of GOOD tunnels the answer is zero and the pool
+     * should not have been building at all.
+     *
+     * @param failed tunnels marked FAILED, {@link TunnelStats#failedCount}
+     * @param failing tunnels marked FAILED or FAILING, {@link TunnelStats#failingCount}
+     * @param serverPool true for a pool that hosts a destination
+     * @return tunnels a completed build could displace, never negative
+     * @since 0.9.72+
+     */
+    static int replaceableTunnels(int failed, int failing, boolean serverPool) {
+        return Math.max(0, serverPool ? failed : failing);
+    }
+
+    /**
+     * <p>How many builds to start once the pool's own capacity ceiling is applied.
+     * <p>Below the ceiling the free room is the limit. At the ceiling the limit is
+     * what the add path would displace, so a pool holding dead tunnels still rebuilds
+     * them and a pool of GOOD ones starts nothing. Leaving the deficit unbounded at
+     * the ceiling is what cost a live router 280 refused builds a minute against 295
+     * completed ones: each one paid for a peer selection, the build crypto, a request
+     * on the wire and a build slot held for the whole flight, and was then thrown away
+     * at the door - while 635 builds a minute that the pool did need went starved for
+     * want of that same slot.
+     *
+     * @param room free slots, from {@link #capacityRoom(int, int, int)}
+     * @param replaceable tunnels the add path would swap out, from
+     *                    {@link #replaceableTunnels(int, int, boolean)}
+     * @param deficit the shortfall the pool asked for
+     * @return builds to start, never negative and never more than the deficit
+     * @since 0.9.72+
+     */
+    static int buildsAllowedAtCap(int room, int replaceable, int deficit) {
+        if (deficit <= 0) {return 0;}
+        return Math.max(0, room > 0 ? Math.min(deficit, room) : Math.min(deficit, replaceable));
+    }
+
+    /**
      * <p>Prune threshold: the tunnel count the pool is allowed to hold, relaxed
      * further when build success is poor - killing spare tunnels you cannot
      * rebuild just makes pool collapse more likely.  80%+ success prunes at the
@@ -9772,6 +9814,16 @@ public class TunnelPool {
         private int staleUntestedCount;  // UNTESTED tunnels the test queue never reached
         /** <p>Tunnels that failed tests and are likely to be dropped. */
         private int failingCount;     // tunnels that have failed tests — likely to die soon
+        /**
+         * <p>Tunnels marked FAILED outright, a subset of {@link #failingCount}.
+         * <p>The add path swaps a FAILED tunnel out of a full pool in every case and
+         * a FAILING one only for a non-server pool, so the two have to be counted
+         * apart or a hosted pool cannot tell a build it could keep from one it will
+         * refuse at the door.
+         *
+         * @since 0.9.72+
+         */
+        private int failedCount;      // tunnels marked FAILED — always swappable by addTunnel()
         /** <p>Live tunnels whose soft failures reach the ensure threshold. */
         private int softDegraded;     // live tunnels with soft failures >= SOFT_DEGRADED_FOR_ENSURE
         /**
@@ -10215,8 +10267,15 @@ public class TunnelPool {
                     continue;
                 }
                 // Count FAILING/FAILED tunnels separately — they can't route traffic
-                // but their slots need replacement builds.
-                if (t.getTunnelFailed() || t.getTestStatus() == TunnelTestStatus.FAILING) {stats.failingCount++; continue;}
+                // but their slots need replacement builds. FAILED is tracked apart
+                // from FAILING because addTunnel() will swap a FAILED tunnel out of a
+                // full pool and a FAILING one only when the pool is not a server pool.
+                if (t.getTunnelFailed()) {
+                    stats.failedCount++;
+                    stats.failingCount++;
+                    continue;
+                }
+                if (t.getTestStatus() == TunnelTestStatus.FAILING) {stats.failingCount++; continue;}
                 // A tunnel with no session to its local hop is a slot the network
                 // is still being told to use and that we cannot use for a rotated
                 // send. It stays in the pool until the lost-session drop retires it
@@ -10890,23 +10949,28 @@ public class TunnelPool {
         // pre-build window, so a pool full of ageing-but-usable tunnels reads as
         // empty, while addTunnel() counts those same tunnels against
         // maxPoolCapacity() and refuses the addition as "Pool at capacity, all
-        // tunnels GOOD". With the window at half the lifetime that is half of every
-        // tunnel's life, and a live router measured 366 of those refusals a minute -
-        // each one paid for with a peer selection, the build crypto, a request on the
-        // wire and a first-hop slot held for its whole 15-20s deadline. The cap also
-        // moves (the replacement buffer and the difficulty spare both change it), so a
-        // pool can sit above the cap it has now and keep asking.
+        // tunnels GOOD". A live router measured 280 of those refusals a minute
+        // against 295 completed builds - the pool's whole build allowance going into
+        // tunnels it threw away at the door, while 635 builds a minute it did need
+        // went starved. The cap also moves (the replacement buffer and the difficulty
+        // spare both change it), so a pool can sit above the cap it has now and keep
+        // asking.
         int maxUsable = maxPoolCapacity(getEffectiveTarget(), getBuildSuccessRate(),
                                         getDifficultySpare());
-        int room = capacityRoom(countUsableTunnels(), maxUsable, currentInProgress);
-        if (room == 0 && stats.failingCount == 0 && stats.softDegraded == 0) {
+        int usable = countUsableTunnels();
+        int room = capacityRoom(usable, maxUsable, currentInProgress);
+        int replaceable = replaceableTunnels(stats.failedCount, stats.failingCount,
+                                             isServerPool());
+        int allowed = buildsAllowedAtCap(room, replaceable, deficit);
+        if (allowed == 0) {
             if (_log.shouldDebug()) {
                 _log.debug(toString() + " -> Skipping the deficit build, pool at capacity" +
-                           " * Usable: " + countUsableTunnels() + " * Cap: " + maxUsable);
+                           "\n* Usable: " + usable + " * Cap: " + maxUsable +
+                           " * Replaceable: " + replaceable);
             }
             return;
         }
-        if (room > 0) {deficit = Math.min(deficit, room);}
+        deficit = allowed;
         if (deficit > 0) {
             // Cap per-cycle builds at base target — scale up gradually
             int needed = Math.min(deficit, target);
