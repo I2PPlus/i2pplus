@@ -251,5 +251,67 @@ public class DelayedShutdownRulesTest {
         assertTrue(TunnelControllerGroup.delayedStopConsoleLine(name, MEASURED_UPDATE).length() <= 90);
         assertTrue(TunnelControllerGroup.deferralLine(name, MEASURED_UPDATE, MEASURED_UPDATE).length() <= 90);
         assertTrue(TunnelControllerGroup.serverStoppedLine(name, MEASURED_UPDATE).length() <= 90);
+        String capped = TunnelControllerGroup.deferralLine(name, 300, 300, 500);
+        for (String line : capped.split("\n")) {
+            assertTrue("line " + line.length() + ": " + line, line.length() <= 90);
+        }
+        assertTrue(capped, capped.contains("\n* Capped from 500s by the shutdown wait"));
+    }
+
+    // ---------- the schedule never outruns the wait ----------
+
+    /** <p>The wait a shutdown that has to finish offers a 90-600s server. */
+    private static final long MEASURED_WAIT_MS = TunnelControllerGroup.maxWaitMs(600);
+
+    /**
+     * <p>A draw past the wait is cut to it. The bound on the wait exists so a delay
+     * configured in hours cannot stall a shutdown that has to finish; without the clamp
+     * it abandons the server instead, and a timer still sleeping at process exit takes
+     * the site offline at exit rather than through a stop.
+     */
+    @Test
+    public void aDrawPastTheWaitIsCutToIt() {
+        assertEquals(300, TunnelControllerGroup.clampedShutdownDelay(500, MEASURED_WAIT_MS));
+        assertEquals(200, TunnelControllerGroup.clampedShutdownDelay(200, MEASURED_WAIT_MS));
+        assertEquals(500, TunnelControllerGroup.clampedShutdownDelay(500, Long.MAX_VALUE));
+    }
+
+    /**
+     * <p>No server of a real configuration is ever scheduled past the wait: across the
+     * whole configured range of the live router's most-delayed server, every draw fits.
+     */
+    @Test
+    public void noServerIsScheduledPastTheWait() {
+        for (int drawn = 90; drawn <= 600; drawn++) {
+            int scheduled = TunnelControllerGroup.clampedShutdownDelay(drawn, MEASURED_WAIT_MS);
+            assertTrue("scheduled " + scheduled + " for draw " + drawn,
+                       scheduled >= 0 && scheduled * 1000L <= MEASURED_WAIT_MS);
+        }
+    }
+
+    /**
+     * <p>A cut schedule says it was cut, and by what: an operator who configured
+     * 90-600s needs to know the router decided on 300s, not the draw.
+     */
+    @Test
+    public void aCappedScheduleSaysItWasCapped() {
+        String capped = TunnelControllerGroup.deferralLine("update.skank", 300, 300, 500);
+        assertTrue(capped, capped.contains("Stopping update.skank in 300s"));
+        assertTrue(capped, capped.contains("Capped from 500s by the shutdown wait"));
+        String plain = TunnelControllerGroup.deferralLine("update.skank", 300, 300, 300);
+        assertFalse("no cap claim when nothing was capped: " + plain, plain.contains("Capped"));
+    }
+
+    /**
+     * <p>A zero or negative draw is not a delay, and a zero wait schedules nothing
+     * negative - a negative sleep is an {@link IllegalThreadStateException} on the
+     * timer's own thread, and the server would never be stopped at all.
+     */
+    @Test
+    public void aZeroWaitSchedulesNothingNegative() {
+        assertEquals(0, TunnelControllerGroup.clampedShutdownDelay(0, MEASURED_WAIT_MS));
+        assertEquals(0, TunnelControllerGroup.clampedShutdownDelay(-5, MEASURED_WAIT_MS));
+        assertEquals(0, TunnelControllerGroup.clampedShutdownDelay(120, 0));
+        assertEquals(0, TunnelControllerGroup.clampedShutdownDelay(120, -1));
     }
 }

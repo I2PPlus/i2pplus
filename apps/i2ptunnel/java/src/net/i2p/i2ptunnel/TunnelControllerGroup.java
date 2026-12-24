@@ -897,7 +897,9 @@ public class TunnelControllerGroup implements ClientApp {
      * @since 0.9.72+
      */
     public boolean prepareGracefulShutdown(Runnable onComplete) {
-        return startDelayedShutdowns(getDelayedServers(), onComplete);
+        // No wait budget: the graceful path holds the router's shutdown open until
+        // every server has stopped, so every draw is one the router will honour.
+        return startDelayedShutdowns(getDelayedServers(), onComplete, Long.MAX_VALUE);
     }
 
     /**
@@ -988,13 +990,14 @@ public class TunnelControllerGroup implements ClientApp {
         }
         final long started = System.currentTimeMillis();
         final CountDownLatch allStopped = new CountDownLatch(delayedServers.size());
+        final long waitMs = maxWaitMs(getMaxShutdownDelay());
         if (!startDelayedShutdowns(delayedServers, new Runnable() {
             public void run() {allStopped.countDown();}
-        })) {
+        }, waitMs)) {
             return;
         }
         try {
-            if (allStopped.await(maxWaitMs(getMaxShutdownDelay()), TimeUnit.MILLISECONDS)) {
+            if (allStopped.await(waitMs, TimeUnit.MILLISECONDS)) {
                 if (_log.shouldInfo())
                     _log.info("All delayed servers stopped in " +
                               ((System.currentTimeMillis() - started) / 1000) + 's');
@@ -1008,10 +1011,12 @@ public class TunnelControllerGroup implements ClientApp {
 
     /**
      * <p>How long to wait for the delayed servers to stop before giving up on the
-     * wait. The delay is what the user configured for their servers, so it is
-     * honoured in full, plus a grace margin for a stop that started at the end of
-     * the window; the cap keeps a misconfigured delay from stalling the shutdown
-     * sequence that follows.
+     * wait. The delay is what the user configured for their servers, so the wait
+     * covers it in full up to the cap, plus a grace margin for a stop that started at
+     * the end of the window; the cap keeps a misconfigured delay from stalling the
+     * shutdown sequence that follows. Past the cap the schedule is cut to the wait by
+     * {@link #clampedShutdownDelay(int, long)} and the row says so, so the cap bounds
+     * the wait without abandoning a server whose timer is still sleeping.
      *
      * @param maxDelaySeconds the longest shutdown delay configured among the
      *                        servers being stopped, in seconds
@@ -1080,11 +1085,17 @@ public class TunnelControllerGroup implements ClientApp {
      *                       {@link #getDelayedServers()}
      * @param onAllDone run once, on the last timer's thread, when no timer is left;
      *                  null if nobody is waiting on the deferral
+     * @param waitBudgetMs how long the caller will actually wait for the timers,
+     *                     {@code Long.MAX_VALUE} when it waits for as long as they run
+     *                     (the graceful path). A draw longer than this is cut to it: a
+     *                     server scheduled past the wait is promised a schedule the
+     *                     router then abandons, and its tunnel dies at process exit
+     *                     instead of being stopped
      * @return true if at least one timer was started
      * @since 0.9.72+
      */
     private synchronized boolean startDelayedShutdowns(List<TunnelController> delayedServers,
-                                                       Runnable onAllDone) {
+                                                       Runnable onAllDone, long waitBudgetMs) {
         if (delayedServers.isEmpty()) {
             return false;
         }
@@ -1101,11 +1112,13 @@ public class TunnelControllerGroup implements ClientApp {
         // not only on the one that happens to be longest.
         List<TunnelController> servers = new ArrayList<>(delayedServers);
         int[] delays = new int[servers.size()];
+        int[] drawn = new int[servers.size()];
         int restartInSecs = 0;
         for (int i = 0; i < servers.size(); i++) {
-            delays[i] = drawnShutdownDelay(servers.get(i).getShutdownDelayMin(),
-                                           servers.get(i).getShutdownDelayMax(),
-                                           RandomSource.getInstance());
+            drawn[i] = drawnShutdownDelay(servers.get(i).getShutdownDelayMin(),
+                                          servers.get(i).getShutdownDelayMax(),
+                                          RandomSource.getInstance());
+            delays[i] = clampedShutdownDelay(drawn[i], waitBudgetMs);
             if (delays[i] > restartInSecs) {restartInSecs = delays[i];}
         }
         for (int i = 0; i < servers.size(); i++) {
@@ -1118,7 +1131,7 @@ public class TunnelControllerGroup implements ClientApp {
             // only if the operator noticed it.
             tc.log(delayedStopConsoleLine(name, delay));
             if (_log.shouldInfo()) {
-                _log.info(deferralLine(name, delay, restartInSecs));
+                _log.info(deferralLine(name, delay, restartInSecs, drawn[i]));
             }
             I2PAppThread timer = new I2PAppThread(new Runnable() {
                 public void run() {
@@ -1163,8 +1176,60 @@ public class TunnelControllerGroup implements ClientApp {
      * @since 0.9.72+
      */
     static String deferralLine(String name, int delaySeconds, int restartInSecs) {
-        return "Deferring router shutdown -> Stopping " + name + " in " + delaySeconds + "s" +
-               " * Restart begins in " + restartInSecs + "s";
+        return deferralLine(name, delaySeconds, restartInSecs, delaySeconds);
+    }
+
+    /**
+     * <p>The same row, additionally saying when the schedule was cut to fit the wait the
+     * caller can offer. A server configured 90-600s and scheduled at 300s because that
+     * is all the shutdown will wait is a different fact from one scheduled at 300s by
+     * the draw, and the operator needs to know which of the two the router decided.
+     *
+     * @param name the server tunnel's name
+     * @param delaySeconds seconds until this server is stopped, after any cap
+     * @param restartInSecs seconds until the router begins its shutdown, the longest
+     *                      scheduled stop among the servers being stopped
+     * @param drawnSeconds the delay as drawn from the configured range; above
+     *                     {@code delaySeconds} it says the schedule was capped
+     * @return the line, one arrow, the values after it
+     * @since 0.9.72+
+     */
+    static String deferralLine(String name, int delaySeconds, int restartInSecs,
+                               int drawnSeconds) {
+        StringBuilder sb = new StringBuilder(96);
+        sb.append("Deferring router shutdown -> Stopping ").append(name).append(" in ")
+          .append(delaySeconds).append("s * Restart begins in ").append(restartInSecs)
+          .append("s");
+        if (drawnSeconds > delaySeconds) {
+            // The cap is a second finding, and the row is already at the house width
+            // with both clocks on it, so it goes on a continuation line of its own
+            // rather than past it.
+            sb.append("\n* Capped from ").append(drawnSeconds)
+              .append("s by the shutdown wait");
+        }
+        return sb.toString();
+    }
+
+    /**
+     * <p>Cut a drawn delay to the window the caller will actually wait for the timers.
+     * <p>The bound exists to stop a shutdown that has to finish from waiting on a delay
+     * configured in hours; without the clamp, that bound silently abandons the server
+     * instead. A timer still sleeping when the process exits takes the site offline at
+     * exit rather than through a stop, which is the exact outcome the delay exists to
+     * avoid. The graceful path passes no bound and clamps nothing.
+     *
+     * @param drawnSeconds the delay drawn from the server's configured range, in seconds
+     * @param waitBudgetMs how long the caller will wait, ms; {@link Long#MAX_VALUE} for
+     *                     an unbounded wait
+     * @return the delay to schedule, never above the budget and never negative
+     * @since 0.9.72+
+     */
+    static int clampedShutdownDelay(int drawnSeconds, long waitBudgetMs) {
+        if (drawnSeconds <= 0) {
+            return 0;
+        }
+        long capSecs = waitBudgetMs <= 0 ? 0 : waitBudgetMs / 1000L;
+        return drawnSeconds <= capSecs ? drawnSeconds : (int) Math.min((long) drawnSeconds, capSecs);
     }
 
     /**
