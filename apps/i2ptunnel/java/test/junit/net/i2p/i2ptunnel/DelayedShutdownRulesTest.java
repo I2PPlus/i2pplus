@@ -314,4 +314,48 @@ public class DelayedShutdownRulesTest {
         assertEquals(0, TunnelControllerGroup.clampedShutdownDelay(120, 0));
         assertEquals(0, TunnelControllerGroup.clampedShutdownDelay(120, -1));
     }
+
+    // ---------- the console's restart countdown ----------
+
+    /** <p>The top of the range the live router's most-delayed server is configured with. */
+    private static final int MEASURED_CONFIGURED_MAX = 600;
+
+    /**
+     * <p>The countdown runs on the schedule the router drew, not the configured maximum.
+     * Measured on a live router on 2026-12-24: a server configured 90-600s drew 342s, so
+     * a countdown from 600 still showed 258s of restart left after the router had already
+     * begun leaving.
+     */
+    @Test
+    public void theCountdownRunsOnTheScheduleNotTheConfiguredMaximum() {
+        assertEquals(MEASURED_UPDATE,
+                     TunnelControllerGroup.remainingShutdownDelay(MEASURED_UPDATE, 0));
+        assertTrue("the draw, not the range top",
+                   TunnelControllerGroup.remainingShutdownDelay(MEASURED_UPDATE, 0) <
+                   TunnelControllerGroup.remainingShutdownDelay(MEASURED_CONFIGURED_MAX, 0));
+    }
+
+    /**
+     * <p>The countdown ends exactly when the router starts its shutdown, and never goes
+     * negative while the page is being redrawn - a negative figure renders as a
+     * countdown counting up.
+     */
+    @Test
+    public void theCountdownEndsWhenTheShutdownBegins() {
+        assertEquals(70, TunnelControllerGroup.remainingShutdownDelay(MEASURED_UPDATE, 272));
+        assertEquals(0, TunnelControllerGroup.remainingShutdownDelay(MEASURED_UPDATE, MEASURED_UPDATE));
+        assertEquals(0, TunnelControllerGroup.remainingShutdownDelay(MEASURED_UPDATE, 400));
+    }
+
+    /**
+     * <p>A schedule cut to fit a shutdown wait counts down the cut figure, so the
+     * console does not promise a minute and a half of a deferral the router will not
+     * offer.
+     */
+    @Test
+    public void aCappedScheduleCountsDownTheCap() {
+        int scheduled = TunnelControllerGroup.clampedShutdownDelay(500, MEASURED_WAIT_MS);
+        assertEquals(300, scheduled);
+        assertEquals(scheduled, TunnelControllerGroup.remainingShutdownDelay(scheduled, 0));
+    }
 }

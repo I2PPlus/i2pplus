@@ -91,6 +91,20 @@ public class TunnelControllerGroup implements ClientApp {
     private static volatile long delayedShutdownStartTime = 0;
 
     /**
+     * <p>Seconds from {@link #delayedShutdownStartTime} until the router begins its
+     * shutdown - the longest stop scheduled by the deferral in progress.
+     * <p>The countdown used to run from the longest <em>configured</em> delay, which is
+     * only the top of the range the router draws from: for a server configured 90-600s
+     * the console reached zero while the router still had minutes to run, and a schedule
+     * cut to a shutdown wait is shorter again. This is the figure the router actually
+     * waits for, so the countdown ends when the shutdown begins.
+     * <p>Published with {@link #delayedShutdownInProgress}, before any timer starts.
+     *
+     * @since 0.9.72+
+     */
+    private static volatile long scheduledStopSecs = 0;
+
+    /**
      * <p>Flag to signal that delayed shutdown should be cancelled.
      * Set by {@link #cancelDelayedShutdown()} and checked by shutdown tasks.
      * @since 0.9.68+
@@ -935,7 +949,12 @@ public class TunnelControllerGroup implements ClientApp {
     }
 
     /**
-     * <p>Get the remaining time until the longest-delayed server tunnel will stop.
+     * <p>Get the remaining time until the router begins its shutdown, as scheduled by
+     * the delayed-server deferral in progress.
+     * <p>Counts down the schedule the router drew, not the configured maximum: a server
+     * configured 90-600s that drew 342s leaves the console counting 258s of a restart
+     * that will never happen.
+     *
      * @return remaining delay in seconds, or 0 if shutdown not in progress or delay has passed
      * @since 0.9.68+
      */
@@ -943,14 +962,34 @@ public class TunnelControllerGroup implements ClientApp {
         if (!delayedShutdownInProgress || delayedShutdownStartTime <= 0) {
             return 0;
         }
-        TunnelControllerGroup tcg = getInstance();
-        if (tcg == null) {
-            return 0;
-        }
         long elapsed = (System.currentTimeMillis() - delayedShutdownStartTime) / 1000;
-        int maxDelay = tcg.getMaxShutdownDelay();
-        int remaining = (int) (maxDelay - elapsed);
-        return Math.max(0, remaining);
+        long scheduled = scheduledStopSecs;
+        if (scheduled <= 0) {
+            // A render that beat the draws: fall back to the configured maximum rather
+            // than tell the operator the restart is already due.
+            TunnelControllerGroup tcg = getInstance();
+            if (tcg == null) {
+                return 0;
+            }
+            scheduled = tcg.getMaxShutdownDelay();
+        }
+        return remainingShutdownDelay(scheduled, elapsed);
+    }
+
+    /**
+     * <p>The arithmetic of the restart countdown: how much of a scheduled stop is left
+     * after some time has passed.
+     * <p>Kept separate so the rule can be pinned without a running tunnel group: the
+     * countdown is what the console's restart button renders, and the defect it used to
+     * have was which number went in, not the subtraction.
+     *
+     * @param scheduledSecs seconds the deferral scheduled until the router leaves
+     * @param elapsedSecs seconds since the deferral began
+     * @return seconds remaining, never negative
+     * @since 0.9.72+
+     */
+    static int remainingShutdownDelay(long scheduledSecs, long elapsedSecs) {
+        return (int) Math.max(0, scheduledSecs - elapsedSecs);
     }
 
     /**
@@ -1103,6 +1142,10 @@ public class TunnelControllerGroup implements ClientApp {
         // sees the deferral in progress and counts it down.
         delayedShutdownInProgress = true;
         delayedShutdownStartTime = System.currentTimeMillis();
+        // An upper bound until the draws are made a few lines below: a render that
+        // races the draws must not see a countdown of zero for a deferral it can
+        // already tell is in progress.
+        scheduledStopSecs = getMaxShutdownDelay();
         cancelDelayedShutdown = false;
         _delayedShutdownThreads.clear();
         _stoppedDelayedServers.clear();
@@ -1121,6 +1164,9 @@ public class TunnelControllerGroup implements ClientApp {
             delays[i] = clampedShutdownDelay(drawn[i], waitBudgetMs);
             if (delays[i] > restartInSecs) {restartInSecs = delays[i];}
         }
+        // Now the schedule is known, the countdown runs on it: the configured maximum
+        // above is only the top of the range these draws came from.
+        scheduledStopSecs = restartInSecs;
         for (int i = 0; i < servers.size(); i++) {
             final TunnelController tc = servers.get(i);
             final int delay = delays[i];
@@ -1322,6 +1368,7 @@ public class TunnelControllerGroup implements ClientApp {
         }
         delayedShutdownInProgress = false;
         delayedShutdownStartTime = 0;
+        scheduledStopSecs = 0;
         cancelDelayedShutdown = false;
         if (onAllDone != null) {
             onAllDone.run();
