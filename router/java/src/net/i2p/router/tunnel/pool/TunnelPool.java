@@ -4678,17 +4678,27 @@ public class TunnelPool {
      * at the door - each one paid for with a peer selection, the build crypto, a
      * request on the wire and a build slot held for the whole flight - while the
      * builds the pool genuinely needs go starved for want of that same slot.
+     * <p>At the ceiling the builds already in flight are charged against that
+     * displacement allowance as well. A pool with one dead tunnel and room for one
+     * replacement used to answer "one" to every pass that asked, so five passes in a
+     * row each started a build for the same slot and four of them were refused when
+     * they landed - measured live on 2026-12-24 at 162 refused builds a minute. The
+     * in-flight builds are the ones that will take the swappable slots, so they are
+     * the allowance until they land.
      *
      * @param room free slots, from {@link #capacityRoom(int, int, int)}
      * @param replaceable tunnels the add path would swap out, from
      *                    {@link #replaceableTunnels(int, int, boolean)}
+     * @param inProgress builds currently in flight, charged against the allowance
+     *                   once the pool is at its ceiling
      * @param deficit the shortfall the pool asked for
      * @return builds to start, never negative and never more than the deficit
      * @since 0.9.72+
      */
-    static int buildsAllowedAtCap(int room, int replaceable, int deficit) {
+    static int buildsAllowedAtCap(int room, int replaceable, int inProgress, int deficit) {
         if (deficit <= 0) {return 0;}
-        return Math.max(0, room > 0 ? Math.min(deficit, room) : Math.min(deficit, replaceable));
+        if (room > 0) {return Math.min(deficit, room);}
+        return Math.max(0, Math.min(deficit, replaceable - Math.max(0, inProgress)));
     }
 
     /**
@@ -11030,7 +11040,7 @@ public class TunnelPool {
         int room = capacityRoom(usable, maxUsable, currentInProgress, stats.nearExpiry);
         int replaceable = replaceableTunnels(stats.failedCount, stats.failingCount,
                                              isServerPool());
-        int allowed = buildsAllowedAtCap(room, replaceable, deficit);
+        int allowed = buildsAllowedAtCap(room, replaceable, currentInProgress, deficit);
         if (allowed == 0) {
             if (_log.shouldDebug()) {
                 _log.debug(toString() + " -> Skipping the deficit build, pool at capacity" +

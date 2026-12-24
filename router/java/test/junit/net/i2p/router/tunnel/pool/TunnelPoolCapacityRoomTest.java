@@ -93,8 +93,8 @@ public class TunnelPoolCapacityRoomTest {
      */
     @Test
     public void testFullPoolOfGoodTunnelsStartsNothing() {
-        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 0, 4));
-        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 0, 1));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 0, 0, 4));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 0, 0, 1));
     }
 
     /**
@@ -105,21 +105,44 @@ public class TunnelPoolCapacityRoomTest {
      */
     @Test
     public void testFullPoolReplacesOnlyWhatItCanDisplace() {
-        assertEquals(2, TunnelPool.buildsAllowedAtCap(0, 2, 4));
-        assertEquals(1, TunnelPool.buildsAllowedAtCap(0, 1, 4));
+        assertEquals(2, TunnelPool.buildsAllowedAtCap(0, 2, 0, 4));
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(0, 1, 0, 4));
         // More tunnels could be displaced than were asked for.
-        assertEquals(3, TunnelPool.buildsAllowedAtCap(0, 5, 3));
+        assertEquals(3, TunnelPool.buildsAllowedAtCap(0, 5, 0, 3));
+    }
+
+    /**
+     * <p>A build already in flight for a swappable slot has claimed that slot, so the
+     * next pass may not claim it again. One dead tunnel and five passes used to mean
+     * five builds, four of them refused at the door - measured live on 2026-12-24 at
+     * 162 refused builds a minute against 210 that reached the door at all.
+     */
+    @Test
+    public void testBuildsInFlightClaimTheSwapAllowance() {
+        // One dead tunnel, one build already flying: nothing left to start.
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 1, 1, 4));
+        // Two dead tunnels, one build flying: only the second slot is still free.
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(0, 2, 1, 4));
+        // More builds flying than there are slots to displace starts nothing, and
+        // the surplus does not turn into a negative count.
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, 2, 5, 4));
+        // The charge is capped at the allowance, so a pool with builds flying for
+        // other reasons can still replace what it can displace.
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(0, 3, 2, 4));
     }
 
     /**
      * <p>Below the ceiling the free room is the limit, and the swap set does not
-     * license a build the pool has no slot for.
+     * license a build the pool has no slot for. Builds in flight are already charged
+     * against the room by {@link TunnelPool#capacityRoom}, so they are not taken off
+     * a second time here.
      */
     @Test
     public void testRoomStillBoundsBuildsBelowTheCap() {
-        assertEquals(3, TunnelPool.buildsAllowedAtCap(3, 0, 4));
-        assertEquals(1, TunnelPool.buildsAllowedAtCap(1, 4, 4));
-        assertEquals(2, TunnelPool.buildsAllowedAtCap(3, 5, 2));
+        assertEquals(3, TunnelPool.buildsAllowedAtCap(3, 0, 0, 4));
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(1, 4, 0, 4));
+        assertEquals(2, TunnelPool.buildsAllowedAtCap(3, 5, 0, 2));
+        assertEquals(3, TunnelPool.buildsAllowedAtCap(3, 0, 9, 4));
     }
 
     /**
@@ -128,9 +151,9 @@ public class TunnelPoolCapacityRoomTest {
      */
     @Test
     public void testNoDeficitStartsNothing() {
-        assertEquals(0, TunnelPool.buildsAllowedAtCap(4, 4, 0));
-        assertEquals(0, TunnelPool.buildsAllowedAtCap(4, 4, -2));
-        assertEquals(0, TunnelPool.buildsAllowedAtCap(-1, 0, 3));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(4, 4, 0, 0));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(4, 4, 0, -2));
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(-1, 0, 0, 3));
     }
 
     /**
@@ -180,9 +203,9 @@ public class TunnelPoolCapacityRoomTest {
     @Test
     public void testWindowCreditFeedsTheBuildBound() {
         int room = TunnelPool.capacityRoom(9, 10, 3, 4);
-        assertEquals(1, TunnelPool.buildsAllowedAtCap(room, 0, 4));
+        assertEquals(1, TunnelPool.buildsAllowedAtCap(room, 0, 0, 4));
         assertEquals(0, TunnelPool.buildsAllowedAtCap(
-                     TunnelPool.capacityRoom(10, 10, 0, 10), 0, 4));
+                     TunnelPool.capacityRoom(10, 10, 0, 10), 0, 0, 4));
     }
 
     /**
@@ -210,6 +233,8 @@ public class TunnelPoolCapacityRoomTest {
     @Test
     public void testServerPoolAtCapIsBoundByItsFailedTunnelsOnly() {
         int replaceable = TunnelPool.replaceableTunnels(2, 4, true);
-        assertEquals(2, TunnelPool.buildsAllowedAtCap(0, replaceable, 4));
+        assertEquals(2, TunnelPool.buildsAllowedAtCap(0, replaceable, 0, 4));
+        // And once both replacements are flying, the pool starts no more.
+        assertEquals(0, TunnelPool.buildsAllowedAtCap(0, replaceable, 2, 4));
     }
 }
