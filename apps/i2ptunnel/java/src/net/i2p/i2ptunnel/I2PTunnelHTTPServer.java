@@ -2196,6 +2196,11 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 Runnable t = new CompressedRequestor(s, socket, modifiedHeader, getTunnel().getContext(),
                                                      _log, compress, upgrade, _clientExecutor, keepalive, waiter,
                                                      this::getIOExecutor, tunnelId, peerB32);
+                // Timed before the two paths below, not after them: a persistent
+                // connection runs its whole request inline right here, so a span
+                // measured across the call reports the transfer, not the dispatch
+                // cost — see recordInitialTiming().
+                long beforeRun = getTunnel().getContext().clock().now();
                 // Persistent connections run inline so the waiter can gate the
                 // next request on this connection. Non-keepalive requests
                 // (including GET/HEAD with keepalive off or Connection: close)
@@ -2232,7 +2237,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 }
 
                 long afterHandle = getTunnel().getContext().clock().now();
-                recordInitialTiming(afterAccept, afterHeaders, afterSocket, afterHandle, requestCount, peerB32);
+                recordInitialTiming(afterAccept, afterHeaders, afterSocket, beforeRun, afterHandle,
+                                    requestCount, peerB32, keepalive);
                 if (keepalive && !shouldKeepalive(waiter, afterAccept, requestCount, peerB32))
                     break;
 
@@ -3063,26 +3069,64 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
 
     /**
      * <p>Record timing stats for the first request in a keepalive cycle.
+     * <p>The row names four spans, because those are the four things a first
+     * request can be slow at: waiting for the client's headers, opening the
+     * backend socket, our own work on the headers, and handing the request to a
+     * runner. A persistent connection runs its request inline, so that span is
+     * labelled as the handling it is - the response transfer is not a scheduling
+     * stall, and reporting it as one sent a search for a stall that was not there.
      *
      * @param afterAccept clock time right after accept
      * @param afterHeaders clock time after reading headers
      * @param afterSocket clock time after creating the server socket
-     * @param afterHandle clock time after dispatching the request
+     * @param beforeRun clock time before the request is run or handed to a runner
+     * @param afterHandle clock time after the request is run or handed off
      * @param requestCount the request number (only logs for 0)
      * @param peerB32 the peer's base32 address for logging
+     * @param inline true if the request ran on this thread, false if it went to
+     *               the runner pool
      */
     private void recordInitialTiming(long afterAccept, long afterHeaders, long afterSocket,
-                                     long afterHandle, int requestCount, String peerB32) {
+                                     long beforeRun, long afterHandle, int requestCount,
+                                     String peerB32, boolean inline) {
         if (requestCount != 0)
             return;
         long timeToHandle = afterHandle - afterAccept;
         getTunnel().getContext().statManager().addRateData("i2ptunnel.httpserver.blockingHandleTime", timeToHandle);
         if ((timeToHandle > 1500) && (_log.shouldInfo())) {
-            _log.info("[HTTPServer] Slow first request (" + timeToHandle + "ms) from " + HttpHeaderFormatter.shortB32(peerB32) +
-                      "\n* Socket create: " + (afterSocket-afterHeaders) +
-                      "ms * Start runners: " + (afterHandle-afterSocket) +
-                      "ms * Read headers: " + (afterHeaders-afterAccept) + "ms");
+            _log.info(slowFirstRequestRow(timeToHandle, afterSocket - afterHeaders,
+                                          beforeRun - afterSocket, afterHandle - beforeRun,
+                                          afterHeaders - afterAccept,
+                                          HttpHeaderFormatter.shortB32(peerB32), inline));
         }
+    }
+
+    /**
+     * <p>The row for one slow first request, each span labelled for what it
+     * measures.
+     * <p>Package-visible and pure so the labels can be pinned without a running
+     * tunnel. The two hand-off labels are the whole point: a request run inline on
+     * the handler thread spends this span transferring its response, and a request
+     * handed to the runner pool spends it queueing for a thread. Printing either as
+     * "Start runners" made a 151 MB download read as a 227-second scheduling stall.
+     *
+     * @param totalMs the whole time from accept to hand-off, in ms
+     * @param socketMs ms spent opening the backend socket
+     * @param prepMs ms spent rewriting and logging the headers
+     * @param handoffMs ms spent running the request inline or handing it to a runner
+     * @param readMs ms spent waiting for the client's request headers
+     * @param peer the client, in its bracketed base32 form
+     * @param inline true if the request ran on this thread, false if it went to
+     *               the runner pool
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String slowFirstRequestRow(long totalMs, long socketMs, long prepMs, long handoffMs,
+                                      long readMs, String peer, boolean inline) {
+        return "[HTTPServer] Slow first request (" + totalMs + "ms) from " + peer +
+               "\n* Read headers: " + readMs + "ms * Socket create: " + socketMs + "ms" +
+               " * Header prep: " + prepMs + "ms * " +
+               (inline ? "Handled inline: " : "Runner hand-off: ") + handoffMs + "ms";
     }
 
     /**
