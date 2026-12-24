@@ -4606,6 +4606,26 @@ public class TunnelPool {
     }
 
     /**
+     * <p>How many more usable tunnels the pool could keep, measured the same way
+     * {@link #addTunnel(TunnelInfo)} refuses one: the capacity ceiling minus what it
+     * already holds and what is already on its way.
+     * <p>The deficit calculation and the add path must agree or the pool builds
+     * tunnels it then throws away at the door - see
+     * {@link #buildDeficitReplacements}. A build in flight counts against the room
+     * because it will occupy a slot the moment it lands.
+     *
+     * @param usable tunnels that are neither FAILED nor FAILING, from
+     *               {@link #countUsableTunnels()}
+     * @param maxUsable the ceiling from {@link #maxPoolCapacity(int, double, int)}
+     * @param inProgress builds currently in flight
+     * @return slots still free, never negative
+     * @since 0.9.72+
+     */
+    static int capacityRoom(int usable, int maxUsable, int inProgress) {
+        return Math.max(0, maxUsable - usable - inProgress);
+    }
+
+    /**
      * <p>Prune threshold: the tunnel count the pool is allowed to hold, relaxed
      * further when build success is poor - killing spare tunnels you cannot
      * rebuild just makes pool collapse more likely.  80%+ success prunes at the
@@ -10865,6 +10885,28 @@ public class TunnelPool {
             return;
         }
         int deficit = computeDeficit(stats, target, effectiveTarget, currentInProgress);
+        // Do not start a build the pool cannot keep. The deficit and the add path
+        // count tunnels differently: the deficit excludes anything inside the
+        // pre-build window, so a pool full of ageing-but-usable tunnels reads as
+        // empty, while addTunnel() counts those same tunnels against
+        // maxPoolCapacity() and refuses the addition as "Pool at capacity, all
+        // tunnels GOOD". With the window at half the lifetime that is half of every
+        // tunnel's life, and a live router measured 366 of those refusals a minute -
+        // each one paid for with a peer selection, the build crypto, a request on the
+        // wire and a first-hop slot held for its whole 15-20s deadline. The cap also
+        // moves (the replacement buffer and the difficulty spare both change it), so a
+        // pool can sit above the cap it has now and keep asking.
+        int maxUsable = maxPoolCapacity(getEffectiveTarget(), getBuildSuccessRate(),
+                                        getDifficultySpare());
+        int room = capacityRoom(countUsableTunnels(), maxUsable, currentInProgress);
+        if (room == 0 && stats.failingCount == 0 && stats.softDegraded == 0) {
+            if (_log.shouldDebug()) {
+                _log.debug(toString() + " -> Skipping the deficit build, pool at capacity" +
+                           " * Usable: " + countUsableTunnels() + " * Cap: " + maxUsable);
+            }
+            return;
+        }
+        if (room > 0) {deficit = Math.min(deficit, room);}
         if (deficit > 0) {
             // Cap per-cycle builds at base target — scale up gradually
             int needed = Math.min(deficit, target);
