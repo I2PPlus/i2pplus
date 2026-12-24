@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -18,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 import net.i2p.data.DataHelper;
 import net.i2p.router.message.HandleGarlicMessageJob;
@@ -231,6 +233,50 @@ public class JobQueue {
     private final AtomicInteger _droppedJobsCount = new AtomicInteger();
 
     /**
+     * <p>Job classes dropped since the last aggregated backlog row, so that row can
+     * name what was thrown away instead of one job at a time. Bounded by the number of
+     * job classes the router has.
+     */
+    private final Map<String, AtomicInteger> _dropTally = new ConcurrentHashMap<>();
+
+    /** <p>When the aggregated backlog row last went out, for the interval gate. */
+    private final AtomicLong _lastDropLogTime = new AtomicLong();
+
+    /**
+     * <p>Shortest gap between two aggregated backlog rows, in ms. A backlog that
+     * starts dropping jobs drops them by the thousand: measured over one boot the
+     * queue wrote one row per dropped job - 1,135 rows in the single minute its
+     * backlog peaked, 2,574 over the boot - and the finding that mattered, which
+     * classes went and how many of each, was spread across all of them.
+     *
+     * @since 0.9.72+
+     */
+    static final long DROP_LOG_INTERVAL_MS = 60 * 1000L;
+
+    /**
+     * <p>Job classes an aggregated row names, busiest first, before the rest are
+     * folded into one segment.
+     *
+     * @since 0.9.72+
+     */
+    static final int DROP_LOG_CLASSES = 6;
+
+    /**
+     * <p>Widest emitted line of an aggregated row, in characters. Job class names are
+     * long, so the breakdown is packed onto as many lines as it needs rather than run
+     * out to one long row.
+     *
+     * @since 0.9.72+
+     */
+    static final int DROP_LOG_LINE_CHARS = 90;
+
+    /** <p>Busiest job class first, then by name, so the row reads the same way twice. */
+    private static final Comparator<Map.Entry<String, Integer>> BUSIEST_CLASS_FIRST = (a, b) -> {
+        int byCount = Integer.compare(b.getValue(), a.getValue());
+        return byCount != 0 ? byCount : a.getKey().compareTo(b.getKey());
+    };
+
+    /**
      * <p>Does not start the pumper. Caller MUST call startup.
      *
      * @param context the router context supplying properties, logs and stat manager
@@ -400,10 +446,6 @@ public class JobQueue {
                     }
                 }
             } else if (shouldDrop(job, numReady)) {
-                if (_log.shouldWarn() && job.getName().contains("Remove Slow")) {
-                    _log.warn("Dropping RemoveSlowTunnelsJob -> Ready jobs: " + numReady
-                              + " * Max lag: " + DataHelper.formatDuration(getMaxLag()));
-                }
                 job.dropped();
                 dropped = true;
             } else {
@@ -446,9 +488,8 @@ public class JobQueue {
         if (dropped) {
             _context.statManager().addRateData("jobQueue.droppedJobs", 1);
             _droppedJobsCount.incrementAndGet();
-            if (_log.shouldWarn()) {
-                _log.warn("Dropped " + job + " due to backlog -> "
-                          + numReady + " jobs already queued");
+            if (_log.shouldDebug()) {
+                _log.debug("Dropped " + job + " due to backlog -> Ready jobs: " + numReady);
             }
             String key = job.getName();
             JobStats stats = _jobStats.get(key);
@@ -458,6 +499,125 @@ public class JobQueue {
                 if (old != null) {stats = old;}
             }
             stats.jobDropped();
+            recordDropForLog(key, numReady);
+        }
+    }
+
+    /**
+     * <p>Count a dropped job against its class and, at most once an interval, write one
+     * row for everything dropped since the last one.
+     * <p>The compare-and-set claims the window before the row is built, so a backlog
+     * dropping jobs on twenty threads still produces one row per interval rather than
+     * one row per job. A drop counted after the snapshot waits for the next row; the
+     * per-job detail is still available at DEBUG.
+     *
+     * @param name the dropped job's class, as {@link Job#getName()} reports it
+     * @param readyJobs how many jobs were ready when this one was dropped
+     */
+    private void recordDropForLog(String name, int readyJobs) {
+        _dropTally.computeIfAbsent(name, k -> new AtomicInteger()).incrementAndGet();
+        long now = _context.clock().now();
+        long last = _lastDropLogTime.get();
+        if (!dropRowDue(now, last) || !_lastDropLogTime.compareAndSet(last, now)) {
+            return;
+        }
+        if (!_log.shouldWarn()) {
+            return;
+        }
+        // getAndSet, not remove: a drop landing on another thread while the row is
+        // being built belongs to the next row, not to a lost count.
+        Map<String, Integer> since = new HashMap<>(_dropTally.size() * 2);
+        for (Map.Entry<String, AtomicInteger> entry : _dropTally.entrySet()) {
+            int count = entry.getValue().getAndSet(0);
+            if (count > 0) {
+                since.put(entry.getKey(), count);
+            }
+        }
+        if (since.isEmpty()) {
+            return;
+        }
+        _log.warn(dropSummaryLine(since, readyJobs, getMaxLag(), DROP_LOG_CLASSES));
+    }
+
+    /**
+     * <p>Pure decision: whether an aggregated backlog row may go out now.
+     * <p>The first drop after a quiet queue logs at once - a router that starts
+     * dropping jobs is worth a row immediately - and after that no more than one row
+     * per {@link #DROP_LOG_INTERVAL_MS}.
+     *
+     * @param now the current time in ms
+     * @param lastEmittedMs when the last row went out, 0 if none has
+     * @return true to write a row now
+     * @since 0.9.72+
+     */
+    static boolean dropRowDue(long now, long lastEmittedMs) {
+        return lastEmittedMs <= 0 || now - lastEmittedMs >= DROP_LOG_INTERVAL_MS;
+    }
+
+    /**
+     * <p>Build the aggregated backlog row: how many jobs went, which classes they were,
+     * and the queue state that dropped them. Built apart from the queue so the wording
+     * and the folding can be pinned without a running router.
+     *
+     * @param byClass how many of each class went since the last row, never empty
+     * @param readyJobs how many jobs were ready when the last one was dropped
+     * @param maxLagMs how far behind the earliest queued job is, ms
+     * @param classesShown classes named before the rest are folded into one segment
+     * @return the row, one arrow, the breakdown on continuation lines
+     * @since 0.9.72+
+     */
+    static String dropSummaryLine(Map<String, Integer> byClass, int readyJobs, long maxLagMs,
+                                  int classesShown) {
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(byClass.entrySet());
+        entries.sort(BUSIEST_CLASS_FIRST);
+        int total = 0;
+        for (Map.Entry<String, Integer> entry : entries) {
+            total += entry.getValue();
+        }
+        List<String> segments = new ArrayList<>(classesShown + 1);
+        int folded = 0;
+        for (Map.Entry<String, Integer> entry : entries) {
+            if (segments.size() < classesShown) {
+                segments.add(entry.getKey() + ": " + entry.getValue());
+            } else {
+                folded += entry.getValue();
+            }
+        }
+        if (folded > 0) {
+            segments.add("Other classes: " + folded);
+        }
+        StringBuilder sb = new StringBuilder(192);
+        sb.append("Dropped jobs due to backlog -> ").append(total)
+          .append(total == 1 ? " job" : " jobs");
+        appendSegments(sb, segments, DROP_LOG_LINE_CHARS);
+        List<String> state = new ArrayList<>(2);
+        state.add("Ready jobs: " + readyJobs);
+        state.add("Max lag: " + DataHelper.formatDuration(maxLagMs));
+        appendSegments(sb, state, DROP_LOG_LINE_CHARS);
+        return sb.toString();
+    }
+
+    /**
+     * <p>Append the segments as continuation lines, packing as many as fit and starting
+     * a new line when the next one would pass the width. A segment is never split - a
+     * job class name or a duration broken across two lines is unreadable and ungreppable.
+     *
+     * @param sb the row being built
+     * @param segments the {@code key: value} segments to place, in the order to show them
+     * @param lineWidth widest emitted line, in characters
+     */
+    private static void appendSegments(StringBuilder sb, List<String> segments, int lineWidth) {
+        int nl = sb.lastIndexOf("\n");
+        int lineStart = nl < 0 ? 0 : nl + 1;
+        for (String segment : segments) {
+            if (sb.length() - lineStart + segment.length() + 3 > lineWidth) {
+                sb.append("\n* ");
+                // the line begins after the newline we just wrote
+                lineStart = sb.length() - 2;
+            } else {
+                sb.append(" * ");
+            }
+            sb.append(segment);
         }
     }
 
