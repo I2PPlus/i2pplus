@@ -9164,7 +9164,8 @@ public class TunnelPool {
     /**
      * <p>Whether the cached LeaseSet may be reused instead of re-minting one.
      * <p>Two gates. The copy must be older than the pool's minimum build interval
-     * ({@link #getLeaseSetBuildMinInterval()}, 2 minutes) and the last mint must have
+     * ({@link #getLeaseSetBuildMinInterval(RouterContext)}, 2 minutes) and the last
+     * mint must have
      * filled its target, so a short set is re-minted promptly and new GOOD tunnels get
      * advertised. And its shortest lease must still carry {@link
      * #LEASE_CACHE_MIN_LIFE_MS} of life - the copy is what gets published, so one about
