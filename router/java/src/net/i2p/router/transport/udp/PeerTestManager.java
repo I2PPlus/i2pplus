@@ -171,6 +171,12 @@ class PeerTestManager {
     /** <p>Relays allowed per test for Alice. */
     private static final int MAX_RELAYED_PER_TEST_ALICE = 9;
 
+    /**
+     * <p>Relays allowed per test for Charlie: message #5 and its retransmits, plus
+     * one message #7 for each message #6 we accept.
+     */
+    private static final int MAX_RELAYED_PER_TEST_CHARLIE = 9;
+
     /** <p>Longest we will keep track of a Charlie nonce for. */
     private static final int MAX_CHARLIE_LIFETIME = 15*1000;
     /** <p>Longest we will keep track of the test as Bob to forward the response from Charlie. */
@@ -1850,6 +1856,18 @@ class PeerTestManager {
                 if (state == null) return;
                 state.setReceiveAliceTime(now);
                 state.setLastSendTime(now);
+                // Message 6 arrives on the introduction key and its long header
+                // carries no MAC, so a source that knows the nonce can replay it
+                // and we answer every replay with a message #7. Bounded per test,
+                // as the Alice role bounds its own retransmits.
+                int relayed = state.incrementPacketsRelayed();
+                if (relayed > MAX_RELAYED_PER_TEST_CHARLIE) {
+                    _log.warnThrottled("peertest-relay-limit",
+                                       "Peer test message #6 exceeds the relay budget -> Dropping it"
+                                       + "\n* " + state.toShortString()
+                                       + " * Packets relayed: " + relayed);
+                    return;
+                }
                 // send msg 7
                 long sendId = (nonce << 32) | nonce;
                 long rcvId = ~sendId;
@@ -1878,7 +1896,6 @@ class PeerTestManager {
                                                                         state.getAliceIntroKey(), false,
                                                                         sendId, rcvId, data);
                 _transport.send(packet);
-                state.incrementPacketsRelayed();
                 // we should be done, but stick around in case we get a retransmitted msg 6
                 //_activeTests.remove(lNonce);
                 if (addrBlockIP != null) {
