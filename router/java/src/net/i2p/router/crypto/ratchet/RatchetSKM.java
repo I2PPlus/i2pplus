@@ -578,11 +578,44 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     boolean registerTimer(PublicKey target, Destination d, SimpleTimer2.TimedEvent timer) {
         OutboundSession sess = getSession(target);
         if (sess == null) {
-            if (_log.shouldWarn())
-                _log.warn("Cannot register timer, no session found for " + target);
+            if (_log.shouldWarn()) {
+                Object type = target.getType();
+                _log.warn(ackTimerMissRow(type != null ? type.toString()
+                                                       : "unknown type " +
+                                                         target.getUnknownTypeCode(),
+                                          target.fingerprint(),
+                                          d != null ?
+                                          "[" + d.calculateHash().toBase32().substring(0, 8) + "]" :
+                                          null));
+            }
             return false;
         }
         return sess.registerTimer(d, timer);
+    }
+
+    /**
+     * <p>The row for an ACK timer that found no session to attach to.
+     * <p>The key is written as its type and an eight-character tag rather than as
+     * {@link PublicKey#toString()}: that form carries its own arrow and brackets, so
+     * concatenating it wrote a second arrow into the middle of the row and put a
+     * public key in the bracketed form the console log viewer reads as a lease-set
+     * link. The tag is left unbracketed for the same reason.
+     * <p>The destination goes with it when one is known, because a missed timer is a
+     * finding about one peer: the delayed reply that timer was going to send is not
+     * sent at all.
+     *
+     * @param typeTag the key's encryption type, as its own name
+     * @param keyTag the key's eight-character tag, unbracketed - it is not a hash
+     * @param peerTag the far-end destination in its bracketed eight-character base32
+     *                form, or null when no destination is known for the key
+     * @return the row on two lines - the finding, then the key and the peer
+     * @since 0.9.72+
+     */
+    static String ackTimerMissRow(String typeTag, String keyTag, String peerTag) {
+        return "Cannot register the ratchet ACK timer -> No outbound session," +
+               " the delayed reply is not sent" +
+               "\n* Key type: " + typeTag + " * Key: " + keyTag +
+               (peerTag != null ? " * Peer: " + peerTag : "");
     }
 
     /**
