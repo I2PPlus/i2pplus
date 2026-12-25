@@ -1556,7 +1556,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                             }
 
                             _transport.changePeerAddress(this, from);
-                            _mtu = MIN_MTU;
+                            // The new path has not been probed, and the write
+                            // belongs under the MTU lock, not the migration one
+                            resetMTU();
 
                             // Send NewToken if applicable
                             if (isIPv6() || !_transport.isSymNatted()) {

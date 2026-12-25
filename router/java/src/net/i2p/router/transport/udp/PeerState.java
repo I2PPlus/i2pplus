@@ -2288,6 +2288,20 @@ public class PeerState {
     }
 
     /**
+     * <p>Drop back to the minimum MTU because the path to this peer changed. The
+     * probing that raised it measured the old path, so its result says nothing
+     * about the new one. Under {@code _outboundLock}, the monitor every other
+     * MTU change takes, or a concurrent probe can overwrite this one.
+     *
+     * @since 0.9.72+
+     */
+    void resetMTU() {
+        synchronized (_outboundLock) {
+            _mtu = _minMTU;
+        }
+    }
+
+    /**
      * <p>Handle a message retransmission.
      *
      * @param packets the number of packets retransmitted
