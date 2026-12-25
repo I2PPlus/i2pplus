@@ -2196,19 +2196,36 @@ class PeerTestManager {
                 return;
             }
 
-            // retransmit at 4/8/12 sec, no backoff
-            if (_log.shouldDebug())
-                _log.debug("Resending message #5 to Alice on " + state);
-            long nonce = _nonce.longValue();
-            long sendId = (nonce << 32) | nonce;
-            long rcvId = ~sendId;
-            // send the same data we sent to Bob
-            UDPPacket packet = _packetBuilder2.buildPeerTestToAlice(state.getAliceIP(), state.getAlicePort(),
-                                                                    state.getAliceIntroKey(), true,
-                                                                    sendId, rcvId, state.getTestData());
-            _transport.send(packet);
-            state.incrementPacketsRelayed();
-            state.setLastSendTime(now);
+            // Every path re-arms, including a pass that throws. Nothing else
+            // expires a Charlie entry - RemoveTest is armed for Bob only - so a
+            // timer that stops here would strand the test, the peer states it
+            // holds and its signed data until shutdown
+            byte[] testData = state.getTestData();
+            if (testData == null) {
+                // Message 3 has not been handled far enough to have anything to
+                // relay, and a block built around a null payload throws
+                reschedule(Math.min(RESEND_TIMEOUT, remaining));
+                return;
+            }
+            try {
+                // retransmit at 4/8/12 sec, no backoff
+                if (_log.shouldDebug())
+                    _log.debug("Resending message #5 to Alice on " + state);
+                long nonce = _nonce.longValue();
+                long sendId = (nonce << 32) | nonce;
+                long rcvId = ~sendId;
+                // send the same data we sent to Bob
+                UDPPacket packet = _packetBuilder2.buildPeerTestToAlice(state.getAliceIP(), state.getAlicePort(),
+                                                                        state.getAliceIntroKey(), true,
+                                                                        sendId, rcvId, testData);
+                _transport.send(packet);
+                state.incrementPacketsRelayed();
+                state.setLastSendTime(now);
+            } catch (RuntimeException re) {
+                if (_log.shouldWarn())
+                    _log.warn("Retransmitting the peer test as Charlie failed -> Trying again later"
+                              + "\n* Error: " + DataHelper.messageOf(re));
+            }
             reschedule(Math.min(RESEND_TIMEOUT, remaining));
         }
     }
