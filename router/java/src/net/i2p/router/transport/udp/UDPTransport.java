@@ -496,6 +496,20 @@ public class UDPTransport extends TransportImpl {
                                                                       Status.IPV4_SNAT_IPV6_OK,
                                                                       Status.IPV4_SNAT_IPV6_UNKNOWN);
 
+    /**
+     * <p>Peers below which a reachability test is unlikely to find a Bob at all.
+     * Deliberately not {@link #MIN_PEERS} - that is the peer target this transport
+     * maintains, far above the count needed to run one test.
+     */
+    private static final int MIN_PEERS_FOR_TEST = 10;
+
+    /**
+     * <p>How long the router must have been up, and how long nothing may have
+     * arrived inbound, before a peer test that found nobody to test with is taken
+     * as evidence that the family is firewalled - 10 minutes for each.
+     */
+    private static final long NO_PEER_EVIDENCE_MS = 10*60*1000L;
+
     /** <p>Statuses in which we cannot be a v6 Charlie. */
     private static final Set<Status> STATUS_IPV6_NO_TEST = EnumSet.of(Status.DIFFERENT,
                                                                       Status.DISCONNECTED,
@@ -505,6 +519,43 @@ public class UDPTransport extends TransportImpl {
                                                                       Status.IPV4_FIREWALLED_IPV6_UNKNOWN,
                                                                       Status.IPV4_DISABLED_IPV6_UNKNOWN,
                                                                       Status.IPV4_SNAT_IPV6_UNKNOWN);
+
+    /**
+     * <p>Statuses in which an IPv4 family that finds no test peer at all is taken
+     * to be firewalled. The symmetric-NAT, disconnected and hosed group is left
+     * out: there "no test peer" is the expected state, not evidence.
+     */
+    private static final Set<Status> STATUS_IPV4_NO_PEER_FW = EnumSet.of(Status.OK,
+                                                                        Status.UNKNOWN,
+                                                                        Status.REJECT_UNSOLICITED,
+                                                                        Status.IPV4_OK_IPV6_UNKNOWN,
+                                                                        Status.IPV4_OK_IPV6_FIREWALLED,
+                                                                        Status.IPV4_UNKNOWN_IPV6_OK,
+                                                                        Status.IPV4_UNKNOWN_IPV6_FIREWALLED,
+                                                                        Status.IPV4_FIREWALLED_IPV6_OK,
+                                                                        Status.IPV4_FIREWALLED_IPV6_UNKNOWN,
+                                                                        Status.IPV4_DISABLED_IPV6_OK,
+                                                                        Status.IPV4_DISABLED_IPV6_UNKNOWN,
+                                                                        Status.IPV4_DISABLED_IPV6_FIREWALLED);
+
+    /**
+     * <p>The same for IPv6. It differs from the IPv4 group in two places: a router
+     * that rejects unsolicited connections cannot act as an IPv6 Charlie at all, so
+     * a missing IPv6 test there says nothing new, and the symmetric-NAT status whose
+     * IPv6 is unknown does count as evidence there.
+     */
+    private static final Set<Status> STATUS_IPV6_NO_PEER_FW = EnumSet.of(Status.OK,
+                                                                        Status.UNKNOWN,
+                                                                        Status.IPV4_OK_IPV6_UNKNOWN,
+                                                                        Status.IPV4_OK_IPV6_FIREWALLED,
+                                                                        Status.IPV4_UNKNOWN_IPV6_OK,
+                                                                        Status.IPV4_UNKNOWN_IPV6_FIREWALLED,
+                                                                        Status.IPV4_FIREWALLED_IPV6_OK,
+                                                                        Status.IPV4_FIREWALLED_IPV6_UNKNOWN,
+                                                                        Status.IPV4_SNAT_IPV6_UNKNOWN,
+                                                                        Status.IPV4_DISABLED_IPV6_OK,
+                                                                        Status.IPV4_DISABLED_IPV6_UNKNOWN,
+                                                                        Status.IPV4_DISABLED_IPV6_FIREWALLED);
 
     /**
      * <p>Create the counters this transport writes.
@@ -1584,10 +1635,66 @@ public class UDPTransport extends TransportImpl {
         } else {
             // Introduced connections are still inbound, this is not evidence
             // that we are not firewalled.
-            // use OS clock since its an ordering thing, not a time thing
-            _lastInboundReceivedOn = System.currentTimeMillis();
+            // Router clock, not the OS clock: the reachability inference compares
+            // this against clock().now(), and an OS clock running hours ahead
+            // reads as an inbound connection we never had
+            _lastInboundReceivedOn = _context.clock().now();
             _context.statManager().addRateData("udp.inboundIPv4Conn", 1);
         }
+    }
+
+    /**
+     * <p>When an inbound connection last arrived on that family.
+     *
+     * @param isIPv6 true for the IPv6 family
+     * @return the time on the router clock, or 0 or less if there has been none
+     * @since 0.9.72+
+     */
+    long getInboundConnectionLastReceived(boolean isIPv6) {
+        return isIPv6 ? _lastInboundIPv6 : _lastInboundReceivedOn;
+    }
+
+    /**
+     * <p>Whether a reachability test that found no peer to test with is evidence
+     * that this family is firewalled rather than that we are merely short of peers.
+     * It is, when the router has been up for ten minutes, has fewer than
+     * {@value #MIN_PEERS_FOR_TEST} peers, has received nothing inbound on that
+     * family for that long, and its current status is one in which a failed
+     * test says something - see {@code STATUS_IPV4_NO_PEER_FW} and
+     * {@code STATUS_IPV6_NO_PEER_FW}. A router that can be reached still gets inbound
+     * connections even with few peers, so the silence is what makes "nobody to test"
+     * meaningful; it is how a completely broken IPv6 gets caught.
+     *
+     * @param isIPv6 true for the family the test was run on
+     * @return true to report that family as firewalled
+     * @since 0.9.72+
+     */
+    boolean noPeersMeansFirewalled(boolean isIPv6) {
+        return noPeersMeansFirewalled(getReachabilityStatus(), isIPv6, countPeers(), _context.router().getUptime(),
+                                      getInboundConnectionLastReceived(isIPv6), _context.clock().now());
+    }
+
+    /**
+     * <p>The decision behind {@link #noPeersMeansFirewalled(boolean)}, with every
+     * input passed in so it can be tested without a transport.
+     *
+     * @param current the current reachability status
+     * @param isIPv6 true for the family the test was run on
+     * @param peerCount peers this transport currently has
+     * @param uptime how long the router has been up, in ms
+     * @param lastInbound when an inbound connection last arrived on that family,
+     *                    or 0 or less if none ever has
+     * @param now the current time on the router clock
+     * @return true to report that family as firewalled
+     * @since 0.9.72+
+     */
+    static boolean noPeersMeansFirewalled(Status current, boolean isIPv6, int peerCount, long uptime,
+                                          long lastInbound, long now) {
+        Set<Status> group = isIPv6 ? STATUS_IPV6_NO_PEER_FW : STATUS_IPV4_NO_PEER_FW;
+        return group.contains(current) &&
+               peerCount < MIN_PEERS_FOR_TEST &&
+               uptime > NO_PEER_EVIDENCE_MS &&
+               lastInbound + NO_PEER_EVIDENCE_MS < now;
     }
 
     /** <p>True once the IPv4 address has been reported, to stop repeats. */
@@ -1741,7 +1848,7 @@ public class UDPTransport extends TransportImpl {
         if (ourIP == null) return;
         boolean isIPv6 = ourIP.length == 16;
         if (!isIPv6)
-            inboundRecent = _lastInboundReceivedOn + ALLOW_IP_CHANGE_INTERVAL > System.currentTimeMillis();
+            inboundRecent = _lastInboundReceivedOn + ALLOW_IP_CHANGE_INTERVAL > _context.clock().now();
         else
             inboundRecent = _lastInboundIPv6 + ALLOW_IP_CHANGE_INTERVAL > _context.clock().now();
         if (_log.shouldInfo())
@@ -1777,7 +1884,6 @@ public class UDPTransport extends TransportImpl {
 
         RouterAddress addr = getCurrentExternalAddress(isIPv6);
         if (inboundRecent && addr != null && addr.getPort() > 0 && addr.getHost() != null) {
-            // use OS clock since its an ordering thing, not a time thing
             // Note that this fails us if we switch from one IP to a second, then back to the first,
             // as some routers still have the first IP and will successfully connect,
             // leaving us thinking the second IP is still good.

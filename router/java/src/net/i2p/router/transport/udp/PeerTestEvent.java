@@ -5,6 +5,7 @@ import static net.i2p.router.transport.udp.PeerTestState.Role.*;
 
 import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.data.DataHelper;
+import net.i2p.router.CommSystemFacade.Status;
 import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
@@ -252,6 +253,11 @@ import net.i2p.util.SimpleTimer2;
     /**
      * <p>Run a test with Bob. Takes no lock: the manager's monitor is taken by
      * its runTest(), and must not be nested inside ours.
+     * <p>When there is no Bob to test with, that is usually just a shortage of
+     * peers and nothing is reported. When the family is also silent inbound and
+     * the router has been up a while, the test cannot fail for any other reason
+     * and the family is reported firewalled - otherwise a broken IPv6 sits at
+     * UNKNOWN forever, with no test ever able to say what is wrong with it.
      *
      * @param isIPv6 true for IPv6
      */
@@ -263,6 +269,15 @@ import net.i2p.util.SimpleTimer2;
             boolean started = _testManager.runTest(bob);
             if (started)
                 setLastTested(isIPv6);
+        } else if (_transport.noPeersMeansFirewalled(isIPv6)) {
+            // Only the family under test is asserted; Status.merge() carries the
+            // other half of the status over from the current one.
+            Status status = isIPv6 ? Status.IPV4_UNKNOWN_IPV6_FIREWALLED
+                                   : Status.IPV4_FIREWALLED_IPV6_UNKNOWN;
+            if (_log.shouldWarn())
+                _log.warn("Peer test found no peer to test with -> Reporting " +
+                          (isIPv6 ? "IPv6" : "IPv4") + " as firewalled");
+            _transport.setReachabilityStatus(status, isIPv6);
         } else if (_log.shouldWarn()) {
             _log.warn("Peer test skipped -> No peer available to act as Bob * IPv6: " + isIPv6);
         }
