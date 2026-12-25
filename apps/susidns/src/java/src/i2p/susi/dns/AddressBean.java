@@ -203,7 +203,12 @@ public class AddressBean {
      * @since 0.8.7
      */
     public String getSource() {
-        String rv = getProp("s");
+        // The source is the name of an imported hosts.txt file or an address-helper URL,
+        // and a subscription's host.txt may set it itself as an entry property, so it is
+        // somebody else's text. details.jsp writes the result straight into the page as
+        // markup, so escape it first - escaping leaves a scheme alone, the test below
+        // still sees http:// - or a quote or angle bracket in it opens a tag of its own.
+        String rv = DataHelper.escapeHTML(getProp("s"));
         if (rv.startsWith("http://")) {rv = "<a href=\"" + rv + "\" target=_top>" + rv + "</a>";}
         return rv;
     }
@@ -218,11 +223,16 @@ public class AddressBean {
         if (rv.startsWith("http://") || rv.startsWith("https://")) {
             try {
                 java.net.URL url = new java.net.URL(rv);
-                String hostname = url.getHost();
-                rv = "<a href=\"" + rv + "\" target=_blank title=\"" + _t("Source") + ": " + hostname + "\">" + hostname + "</a>";
+                // Escaped for the page - the URL is an entry property a subscription may
+                // have set itself, and the host name is read out of it, so either can
+                // carry markup that would otherwise open a tag or break out of the title
+                String href = DataHelper.escapeHTML(rv);
+                String hostname = DataHelper.escapeHTML(url.getHost());
+                rv = "<a href=\"" + href + "\" target=_blank title=\"" + _t("Source") + ": " + hostname + "\">" + hostname + "</a>";
             } catch (java.net.MalformedURLException e) {
                 // If URL parsing fails, fall back to original behavior
-                rv = "<a href=\"" + rv + "\" target=_blank title=\"" + _t("Source") + ": " + rv + "\">" + rv + "</a>";
+                String esc = DataHelper.escapeHTML(rv);
+                rv = "<a href=\"" + esc + "\" target=_blank title=\"" + _t("Source") + ": " + esc + "\">" + esc + "</a>";
             }
         } else if (rv.startsWith(_t("Imported from"))) {
            rv = "<a class=hostsImport title=\"" + _t("Imported from file") + "\"></a>";
@@ -239,20 +249,20 @@ public class AddressBean {
                 String urlPart = remaining.substring(hrefStart, hrefEnd);
                 try {
                     java.net.URL url = new java.net.URL(urlPart);
-                    String hostname = url.getHost();
+                    String hostname = DataHelper.escapeHTML(url.getHost());
                     rv = "<a class=viaHelper title=\"" + _t("Via helper from") + ' ' + hostname + "\"></a>";
                 } catch (java.net.MalformedURLException e) {
                     // If URL parsing fails, fall back to original behavior
-                    rv = "<a class=viaHelper title=\"" + _t("Via helper from") + ' ' + remaining + "\"></a>";
+                    rv = "<a class=viaHelper title=\"" + _t("Via helper from") + ' ' + DataHelper.escapeHTML(remaining) + "\"></a>";
                 }
             } else if (remaining.startsWith("http://") || remaining.startsWith("https://")) {
                 try {
                     java.net.URL url = new java.net.URL(remaining);
-                    String hostname = url.getHost();
+                    String hostname = DataHelper.escapeHTML(url.getHost());
                     rv = "<a class=viaHelper title=\"" + _t("Via helper from") + ' ' + hostname + "\"></a>";
                 } catch (java.net.MalformedURLException e) {
                     // If URL parsing fails, fall back to original behavior
-                     rv = "<a class=viaHelper title=\"" + _t("Via helper from") + ' ' + remaining + "\"></a>";
+                     rv = "<a class=viaHelper title=\"" + _t("Via helper from") + ' ' + DataHelper.escapeHTML(remaining) + "\"></a>";
                 }
             }
         }
