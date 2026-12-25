@@ -151,6 +151,21 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
     }
 
     /**
+     * <p>Returns the current estimate without taking the sample. The estimate is
+     * built from the bytes acknowledged since it was last read, and reading it
+     * clears that count and injects decay for the idle interval, so a caller that
+     * only displays the number spends a sample the congestion window never
+     * got. The peers page reads one row per peer and the bps sorter twice per
+     * comparison.
+     *
+     * @return the last filtered estimate, in bytes per millisecond
+     * @since 0.9.72+
+     */
+    public synchronized float peekBandwidthEstimate() {
+        return _bKFiltered;
+    }
+
+    /**
      * <p>Synchronized version of the bandwidth computation method.
      *
      * @param now current time in milliseconds

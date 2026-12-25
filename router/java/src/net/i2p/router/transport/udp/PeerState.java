@@ -1584,11 +1584,15 @@ public class PeerState {
 
     /**
      * <p>The Westwood+ bandwidth estimate.
+     * <p>A display read: it does not consume the acknowledged-bytes sample, which
+     * the congestion window is built from. Reading it here would spend that
+     * sample once per peer row on the peers page, and twice per comparison when
+     * the list is sorted by rate.
      *
-     * @param now the current time
+     * @param now the current time, unused - the estimate is not recomputed
      * @return the smoothed send transfer rate
      */
-    public int getSendBps(long now) {return (int) (_bwEstimator.getBandwidthEstimate(now) * 1000);}
+    public int getSendBps(long now) {return (int) (_bwEstimator.peekBandwidthEstimate() * 1000);}
 
     /**
      * <p>Receive Bps estimate.
