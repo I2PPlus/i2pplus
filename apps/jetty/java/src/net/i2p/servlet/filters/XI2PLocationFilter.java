@@ -195,10 +195,20 @@ public class XI2PLocationFilter extends HandlerWrapper {
 
         if (hashHeader == null) {
             if (shouldRecheck()) {
-                String xi2plocation = getXI2PLocation(request.getLocalAddr(), String.valueOf(request.getLocalPort()));
-                if (_log.shouldInfo())
-                   _log.info("Checking X-I2P-Location header for " + request.getLocalAddr() + ":" + request.getLocalPort() + " (Prefix: " + xi2plocation + ")");
-                setLocation(xi2plocation);
+                // Jetty has no local address for some requests - one read after its
+                // socket is gone, or a held async request. The lookup below matches that
+                // address against the tunnel configs, so a null there matches nothing, and
+                // it throws before the request is ever handed on.
+                String localAddr = request.getLocalAddr();
+                if (localAddr == null) {
+                    if (_log.shouldDebug())
+                        _log.debug("No local address for the request -> Skipping the X-I2P-Location lookup");
+                } else {
+                    String xi2plocation = getXI2PLocation(localAddr, String.valueOf(request.getLocalPort()));
+                    if (_log.shouldInfo())
+                       _log.info("Checking X-I2P-Location header for " + localAddr + ":" + request.getLocalPort() + " (Prefix: " + xi2plocation + ")");
+                    setLocation(xi2plocation);
+                }
             }
             String headerURL = headerContents(httpRequest);
             if (headerURL != null) {
