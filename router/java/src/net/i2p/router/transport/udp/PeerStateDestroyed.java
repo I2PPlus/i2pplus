@@ -76,9 +76,16 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     protected volatile long _wantACKSendSince;
     /** <p>Reason code for the destroy. */
     private volatile int _destroyReason;
+    /**
+     * <p>When the kill timer fires, as an absolute time, fixed by the first
+     * TERMINATION we get back from the peer. Zero until then.
+     */
+    private volatile long _killAt;
 
     /** <p>Maximum lifetime of a destroyed state. */
     private static final long MAX_LIFETIME = 2*60*1000L;
+    /** <p>How long after the peer's TERMINATION we remove the state. */
+    private static final long KILL_AFTER_TERMINATION = 15*1000L;
     /** <p>Interval between Destroyed packet retransmits. */
     private static final long TERMINATION_RETX_TIME = 7*1000L;
 
@@ -519,12 +526,17 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
                       + " * Our reason: " + SSU2Util.terminationCodeToString(_destroyReason));
         }
         if (reason == SSU2Util.REASON_TERMINATION) {
+            long now = _context.clock().now();
             // prevent any additional tranmissions if other packets come in
             // i2pd has a bug and may send I2NP after termination ack
-            _wantACKSendSince = _context.clock().now() + 9999999;
-            // cancel termination retx, fire kill timer sooner
+            _wantACKSendSince = now + 9999999;
+            // cancel termination retx, fire kill timer sooner. The deadline is
+            // fixed by the first reply: receivePacket deliberately does no
+            // duplicate check, so a peer that replays TERMINATION must not be
+            // able to keep pushing the removal out
+            _killAt = killDeadline(_killAt, now);
             _ackTimer.cancel();
-            _killTimer.reschedule(15*1000L);
+            _killTimer.reschedule(Math.max(0, _killAt - now));
 
         } else {
             // If we received a destroy besides reason_termination, send reason_termination
@@ -532,6 +544,21 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
             _destroyReason = SSU2Util.REASON_TERMINATION;
             messagePartiallyReceived();
         }
+    }
+
+    /**
+     * <p>When a destroyed state is removed after the peer's TERMINATION reply.
+     * The first reply fixes the deadline at one window from then; a replay keeps
+     * that deadline rather than starting a new one, so the wait cannot be pushed
+     * out without bound by a peer that keeps repeating itself.
+     *
+     * @param killAt the deadline from an earlier reply, {@code 0} if this is the first
+     * @param now the current time in ms
+     * @return the absolute time to remove the state, in ms since the epoch
+     * @since 0.9.72+
+     */
+    static long killDeadline(long killAt, long now) {
+        return killAt > 0 ? killAt : now + KILL_AFTER_TERMINATION;
     }
 
     /**
