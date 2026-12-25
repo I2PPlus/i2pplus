@@ -776,8 +776,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                     // This was probably a retransmitted session created, sent with k_header_1 = bob's intro key,
                     // and we're attempting to decrypt with our intro key. Resend SessionConfirmed in response
                     checkRetransmitSessionConfirmed(_context.clock().now(), true);
-                    // Alternatively, the session closed and we didn't get the termination, and this is a
-                    // new inbound session request? TODO
+                    // Or the session closed and we never got its termination, and this
+                    // is a new session request from the same peer. Not untangled here:
+                    // the packet is dropped, and the peer's own retransmit runs against
+                    // a session we are already tearing down
                 }
                 return;
             }
@@ -803,11 +805,15 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                         _context.banlist().badPacket(_remotePeer, null, badStr);
                     }
                 }
-                // TODO if it's early:
-                // If inbound, could be a retransmitted Session Confirmed, ack it again.
-                // If outbound, and Session Confirmed is not acked yet, could be a retransmitted SessionCreated,
-                // retransmit Session Confirmed. Alternatively, could be a new Session Request or Token Request,
-                // we didn't know the session has disconnected yet.
+                // Not recovered. A non-data header on a session already in the data
+                // phase is a stale or forged packet, so it is dropped and the peer's
+                // own handshake timers catch up. What a recovery would have to tell
+                // apart, if one is ever added: inbound, a retransmitted
+                // SessionConfirmed, whose ACK could be sent again; outbound with the
+                // SessionConfirmed still unacked, a retransmitted SessionCreated,
+                // answered by resending the SessionConfirmed; or a session that closed
+                // without our seeing its Termination and this is a fresh Session
+                // Request or Token Request
                 return;
             }
             long n = header.getPacketNumber();
@@ -1907,9 +1913,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         }
         List<PacketBuilder2.Fragment> fragments = _sentMessages.remove(Long.valueOf(pktNum));
         if (fragments == null) {
-            // TODO
-            // peer test, relay, path challenge/response
-            // We don't track these and route the acks anywhere
+            // Not tracked: peer test, relay and path challenge/response packets get a
+            // packet number but no entry in _sentMessages, so their ACKs arrive here
+            // as unknown and are ignored. Each of those protocols resends on its own
+            // timer, so nothing is waiting on the missing route
             if (shouldLogDebug()) {_log.debug("[SSU] New ACK of packet " + pktNum + " not found " + this);}
             return;
         }
