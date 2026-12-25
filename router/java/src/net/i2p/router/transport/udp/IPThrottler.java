@@ -19,6 +19,8 @@ class IPThrottler {
     private final int _max;
     /** <p>How often the counts are decayed, in ms. */
     private final long _cleanTime;
+    /** <p>The decay timer, cancelled by {@link #shutdown()}. */
+    private Cleaner _cleaner;
 
     /**
      * <p>Create an IP throttler.
@@ -30,7 +32,24 @@ class IPThrottler {
         _max = max;
         _cleanTime = time;
         _counter = new ObjectCounter<>();
-        new Cleaner().schedule(time);
+        _cleaner = new Cleaner();
+        _cleaner.schedule(time);
+    }
+
+    /**
+     * <p>Stops the decay timer and drops the counts. The timer re-arms
+     * itself on every pass, so nothing else ends it, and an owner that
+     * shuts down while the process keeps running would otherwise hold the
+     * timer and its counters for the rest of the process.
+     *
+     * @since 0.9.72+
+     */
+    public void shutdown() {
+        if (_cleaner != null) {
+            _cleaner.cancel();
+            _cleaner = null;
+        }
+        _counter.clear();
     }
 
     /**

@@ -761,6 +761,10 @@ public class UDPTransport extends TransportImpl {
         if (_establisher != null)
             _establisher.shutdown();
 
+        // the peer-test throttle's decay timer re-arms itself, and this is the
+        // only place that ends it
+        _testManager.shutdown();
+
         _inboundFragments.shutdown();
         _introManager.reset();
         UDPPacket.clearCache();

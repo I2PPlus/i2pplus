@@ -291,6 +291,16 @@ class PeerTestManager {
     }
 
     /**
+     * <p>Stop the per-IP throttle's decay timer when the transport shuts down.
+     * The timer re-arms itself on every pass, so nothing else ends it.
+     *
+     * @since 0.9.72+
+     */
+    void shutdown() {
+        _throttle.shutdown();
+    }
+
+    /**
      * <p>The next few methods are for when we are Alice.
      *
      * @param bob IPv4 only
