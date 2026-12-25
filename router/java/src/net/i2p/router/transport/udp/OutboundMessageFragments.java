@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.i2p.data.DataHelper;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.stat.RateConstants;
 import net.i2p.router.OutNetMessage;
@@ -785,12 +786,19 @@ class OutboundMessageFragments {
 
             if (!sendNext.isEmpty()) {
                 UDPPacket pkt = null;
+                // Why the packet did not get built, if it did not - the two ways
+                // it can fail are different facts, and the row below used to
+                // report both of them as a build failure
+                String why;
                 if (peer instanceof PeerState2) {
                     try {
                         pkt = _builder2.buildPacket(sendNext, (PeerState2) peer);
+                        why = null;
                     } catch (IOException ioe) {
-                        pkt = null;
+                        why = DataHelper.messageOf(ioe);
                     }
+                } else {
+                    why = "the peer is not an SSU2 session";
                 }
 
                 if (pkt != null) {
@@ -801,9 +809,10 @@ class OutboundMessageFragments {
                         // DataHelper.toString() of the fragment list renders one
                         // line per fragment and leaves a bracket open; the counts
                         // are the fact, and the volley is retried below.
-                        _log.warn("Failed to build a UDP packet to " + peer.toShortString() +
-                                  "\n* Dropping the volley, " + sendNext.size() + " fragments, " +
-                                  curTotalDataSize + " bytes");
+                        _log.warn("Building a UDP packet to " + peer.toShortString() + " failed -> " + why +
+                                  "\n* Dropping the volley" +
+                                  " * Fragments: " + sendNext.size() +
+                                  " * Size: " + curTotalDataSize + " bytes");
                     }
                     // Don't retry in this volley — peer session is dead/invalid.
                     // Fragments remain in OutboundMessageState and will be
