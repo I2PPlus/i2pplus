@@ -315,6 +315,7 @@ tools/scripts/*
 !tools/scripts/jsp-audit.py
 !tools/scripts/jsp-security-audit.py
 !tools/scripts/pkg-common.sh
+!tools/scripts/tabs-to-spaces.py
 !tools/scripts/update-tomcat.sh
 !tools/scripts/tests/
 tools/scripts/tests/*
