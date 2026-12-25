@@ -838,14 +838,27 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 // Any failures will have thrown or returned before here.
                 // Path Response callback is before this and will reset the state if successful.
 
-                boolean limitSending = false;
+                // Decided under the migration lock, sent outside it: the build
+                // allocates a packet number and runs ChaCha20Poly1305, and the send
+                // blocks when the endpoint queue is full, so a second receive thread
+                // for this peer must not queue behind either
+                UDPPacket challenge;
+                boolean limitSending;
                 synchronized(_migrationLock) {
                     if (_migrationState == MigrationState.MIGRATION_STATE_NONE) {
-                        limitSending = handleMigrationNone(from, n, packet);
+                        challenge = handleMigrationNone(from, n, packet);
                     } else if (_migrationState == MigrationState.MIGRATION_STATE_PENDING) {
-                        limitSending = handleMigrationPending(from, packet);
+                        challenge = handleMigrationPending(from, packet);
+                    } else {
+                        challenge = null;
                     }
+                    // A challenge is outstanding exactly while the state is pending -
+                    // every handler that gives up resets it to none, and a refused
+                    // migration must not freeze the verified path
+                    limitSending = _migrationState == MigrationState.MIGRATION_STATE_PENDING;
                 }
+                if (challenge != null)
+                    _transport.send(challenge);
                 if (limitSending) {pathUnverified();}
             } //// !_dead
 
@@ -908,11 +921,11 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      * @param from source address of the received packet, or null
      * @param n packet (sequence) number of the received packet
      * @param packet the received packet (source address used for the challenge)
-     * @return true if sending must be limited while the connection is migrating
+     * @return the challenge the caller must send after releasing the lock, or null
+     *         if no migration started or the packet could not be built
      * @since 0.9.71+
      */
-    private boolean handleMigrationNone(RemoteHostId from, long n, UDPPacket packet) {
-        boolean limitSending = false;
+    private UDPPacket handleMigrationNone(RemoteHostId from, long n, UDPPacket packet) {
         if (from != null && !from.equals(_remoteHostId)) {
             // QUIC: Must be highest set to protect against reordered packets
             boolean ipFamilyMatch = from.getIP().length == _remoteHostId.getIP().length;
@@ -942,17 +955,15 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 _context.random().nextBytes(_pathChallengeData);
                 _pathChallengeSendCount = 1;
                 _pendingRemoteHostId = from;
-                sendPathChallenge(packet.getPacket().getAddress(), from.getPort());
+                UDPPacket challenge = buildPathChallenge(packet.getPacket().getAddress(), from.getPort());
                 setLastSendTime(_migrationStarted);
-                // Limit growth only while a challenge is actually outstanding;
-                // a refused migration must not freeze the verified path.
-                limitSending = true;
+                return challenge;
             } else {
                 // don't attempt to switch
                 if (shouldLogDebug()) {_log.debug("[SSU] Not migrating connection to " + from + ' ' + this);}
             }
         }
-        return limitSending;
+        return null;
     }
 
     /**
@@ -966,11 +977,11 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      *
      * @param from source address of the received packet, or null
      * @param packet the received packet (source address used for retransmission)
-     * @return true if sending must be limited while the connection is migrating
+     * @return the challenge the caller must send after releasing the lock, or null
+     *         if this packet earns no retransmission
      * @since 0.9.71+
      */
-    private boolean handleMigrationPending(RemoteHostId from, UDPPacket packet) {
-        boolean limitSending = false;
+    private UDPPacket handleMigrationPending(RemoteHostId from, UDPPacket packet) {
         boolean shouldLog = shouldLogDebug() || _log.shouldWarn();
         long now = _context.clock().now();
         switch (decidePendingMigration(now,
@@ -1004,26 +1015,22 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 }
                 _migrationNextSendTime = now + (PATH_CHALLENGE_DELAY << _pathChallengeSendCount);
                 _pathChallengeSendCount++;
-                sendPathChallenge(packet.getPacket().getAddress(), from.getPort());
                 setLastSendTime(now);
-                limitSending = true;
-                break;
+                return buildPathChallenge(packet.getPacket().getAddress(), from.getPort());
             case STILL_WAITING:
                 if (shouldLogDebug()) {
                     _log.debug("[SSU] Connection migration pending, received another packet from " + from + ' ' + this);
                 }
-                limitSending = true;
                 break;
             case THIRD_ADDRESS:
                 if (shouldLogDebug()) {
                     _log.debug("[SSU] Connection migration pending, received packet from 3rd address " + from + ' ' + this);
                 }
-                limitSending = true;
                 break;
             default:
                 break;
         }
-        return limitSending;
+        return null;
     }
 
     /**
@@ -1095,13 +1102,20 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * <p>Caller must synch on _migrationState.
+     * <p>Builds the path challenge for the migration in progress, or null if it
+     * could not be built.
+     * <p>Built here and sent by the caller once it has released
+     * {@code _migrationLock}. The build allocates a packet number and runs
+     * ChaCha20Poly1305, and the send blocks when the endpoint queue is full, so
+     * neither belongs in the lock another receive thread for this peer waits on.
+     * <p>Called with {@code _migrationLock} held - it reads the challenge data
+     * that lock guards.
      *
-     * @param toIP the address to send the path challenge to
-     * @param toPort the port to send the path challenge to
-     * @since 0.9.56
+     * @param toIP the address to probe
+     * @param toPort the port to probe
+     * @return the packet to send, or null if it could not be built
      */
-    private void sendPathChallenge(InetAddress toIP, int toPort) {
+    private UDPPacket buildPathChallenge(InetAddress toIP, int toPort) {
         if (shouldLogDebug()) {
             _log.debug("[SSU] Sending path challenge to " + toIP.getHostAddress() + ':' + toPort + this);
         }
@@ -1109,15 +1123,19 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         blocks.add(new SSU2Payload.DateTimeBlock(_context));
         blocks.add(new SSU2Payload.AddressBlock(toIP.getAddress(), toPort));
         blocks.add(new SSU2Payload.PathChallengeBlock(_pathChallengeData));
-        UDPPacket packet = null;
         try {
-            packet = _transport.getBuilder2().buildPacket(Collections.<Fragment>emptyList(), blocks, this);
+            UDPPacket packet = _transport.getBuilder2().buildPacket(Collections.<Fragment>emptyList(),
+                                                                     blocks, this);
             // fix up IP/port
             DatagramPacket pkt = packet.getPacket();
             pkt.setAddress(toIP);
             pkt.setPort(toPort);
-            _transport.send(packet);
-        } catch (IOException ioe) { /* build failed */ }
+            return packet;
+        } catch (IOException ioe) {
+            // Build failure: the caller sends nothing, and the next packet from
+            // that address starts the probe again
+            return null;
+        }
     }
 
     /**
@@ -1540,6 +1558,11 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         // ban threshold. The session is ended outside the migration lock, so the
         // establisher's teardown cannot be reached through it.
         boolean banned = false;
+        // A successful migration hands the peer a token for the new path. Looked
+        // up under the lock, built and sent after it - the build allocates a
+        // packet number and the send blocks when the endpoint queue is full
+        boolean sendToken = false;
+        EstablishmentManager.Token token = null;
         synchronized (_migrationLock) {
             switch (_migrationState) {
                 case MIGRATION_STATE_PENDING:
@@ -1562,26 +1585,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
 
                             // Send NewToken if applicable
                             if (isIPv6() || !_transport.isSymNatted()) {
-                                EstablishmentManager.Token token = _transport.getEstablisher().getInboundToken(from);
-                                SSU2Payload.Block block = new SSU2Payload.NewTokenBlock(token);
-                                UDPPacket pkt = null;
-                                try {
-                                    pkt = _transport.getBuilder2().buildPacket(
-                                        Collections.<Fragment>emptyList(),
-                                        Collections.singletonList(block),
-                                        this
-                                    );
-                                    _transport.send(pkt);
-                                    long now = _context.clock().now();
-                                    setLastSendTime(now);
-                                    setLastReceiveTime(now);
-                                } catch (IOException ioe) {
-                                    if (_log.shouldWarn()) {
-                                        _log.warn("[SSU] Failed to send NewToken after successful migration to "
-                                                  + from + " -> " + ioe.getMessage()
-                                                  + "\n* " + toShortString());
-                                    }
-                                }
+                                token = _transport.getEstablisher().getInboundToken(from);
+                                sendToken = true;
                             } else {
                                 messagePartiallyReceived(); // still ACK-eliciting
                             }
@@ -1688,8 +1693,37 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                     break;
             }
         }
+        if (sendToken)
+            sendNewToken(from, token);
         if (banned) {
             destroyBannedSession();
+        }
+    }
+
+    /**
+     * <p>Sends the NewToken block that follows a successful migration, so the peer
+     * can establish a second session over the new path. Sent after the migration
+     * lock is released - the build allocates a packet number and runs
+     * ChaCha20Poly1305, and the send blocks when the endpoint queue is full.
+     *
+     * @param from the address that answered the challenge
+     * @param token the token issued for that address, or null if none was issued
+     */
+    private void sendNewToken(RemoteHostId from, EstablishmentManager.Token token) {
+        SSU2Payload.Block block = new SSU2Payload.NewTokenBlock(token);
+        try {
+            UDPPacket pkt = _transport.getBuilder2().buildPacket(Collections.<Fragment>emptyList(),
+                                                                 Collections.singletonList(block), this);
+            _transport.send(pkt);
+            long now = _context.clock().now();
+            setLastSendTime(now);
+            setLastReceiveTime(now);
+        } catch (IOException ioe) {
+            if (_log.shouldWarn()) {
+                _log.warn("[SSU] Failed to send NewToken after successful migration to "
+                          + from + " -> " + ioe.getMessage()
+                          + "\n* " + toShortString());
+            }
         }
     }
 
