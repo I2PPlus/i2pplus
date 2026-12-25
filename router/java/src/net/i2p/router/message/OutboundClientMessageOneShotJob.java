@@ -1266,7 +1266,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * duration of the send itself, and a reader comparing it against the reply
      * timeout could not tell which side of the timeout the 90s sat on.
      * <p>The destination is named because a late reply is a per-destination finding:
-     * 655 of these rows in 73 minutes on a live router carried no destination at all,
+     * 654 of these rows in 73 minutes on a live router carried no destination at all,
      * so nothing could be said about which peer answers a guaranteed send a minute
      * late. A message with no ID prints no ID segment - {@code -1} is that absence,
      * not a value a reader can use.

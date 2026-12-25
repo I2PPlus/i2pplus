@@ -14,8 +14,8 @@ import org.junit.Test;
  * {@code Cannot register timer, no session found for [ECIES_X25519] -> [uK8RTNRR...]} -
  * a second arrow with no finding behind it, and a 52-character public key in the one
  * bracket form the console log viewer parses as a link, so the key rendered as a link to
- * a lease set that does not exist. 1,110 of these rows in 73 minutes on a live router
- * named no peer, which is the only thing a reader could act on.
+ * a lease set that does not exist. 84 of these rows in 73 minutes on a live router named
+ * no peer, which is the only thing a reader could act on.
  *
  * @since 0.9.72+
  */
