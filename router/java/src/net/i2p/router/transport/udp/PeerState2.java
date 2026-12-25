@@ -1784,8 +1784,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      * @param length including ip/udp header, for logging only
      */
     public void fragmentsSent(long pktNum, int length, List<PacketBuilder2.Fragment> fragments) {
-        List<PacketBuilder2.Fragment> old = _sentMessages.putIfAbsent(Long.valueOf(pktNum), fragments);
-        if (old != null) {
+        List<PacketBuilder2.Fragment> tracked =
+            _sentMessages.merge(Long.valueOf(pktNum), fragments, PeerState2::mergeFragments);
+        if (tracked != fragments) {
             // shouldn't happen
             if (shouldLogDebug()) {_log.debug("[SSU] Duplicate data packet [#" + pktNum + "] sent" + this);}
         } else {
@@ -1793,6 +1794,28 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 _log.debug("[SSU] New " + length + " byte data packet [#" + pktNum + "] sent with " + fragments.size() + " fragments" + this);
             }
         }
+    }
+
+    /**
+     * <p>Combines the fragments already tracked for a packet number with those of
+     * a retransmit that reused it. Keeping only the first list would leave the
+     * new fragments unACKed and unNACKed - nothing would free them until the
+     * message itself expired - so both sets are tracked together. The result is a
+     * new list: a reader that has already taken the old one out of the map, an ACK
+     * or an expiry sweep, never sees a list it is walking change under it.
+     *
+     * @param existing the fragments tracked for that packet number
+     * @param added the fragments of the retransmit
+     * @return both sets in send order, in a list neither caller holds
+     * @since 0.9.72+
+     */
+    static List<PacketBuilder2.Fragment> mergeFragments(List<PacketBuilder2.Fragment> existing,
+                                                        List<PacketBuilder2.Fragment> added) {
+        List<PacketBuilder2.Fragment> all =
+            new ArrayList<PacketBuilder2.Fragment>(existing.size() + added.size());
+        all.addAll(existing);
+        all.addAll(added);
+        return all;
     }
 
     /**
