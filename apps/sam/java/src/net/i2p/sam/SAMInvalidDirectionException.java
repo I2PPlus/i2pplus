@@ -21,7 +21,7 @@ class SAMInvalidDirectionException extends Exception {
      * <p>Signals that the session's direction forbids the requested operation.
      */
     public SAMInvalidDirectionException() {
-	super();
+    super();
     }
 
     /**
@@ -29,6 +29,6 @@ class SAMInvalidDirectionException extends Exception {
      * @param s the detail message naming the direction the session cannot be used in
      */
     public SAMInvalidDirectionException(String s) {
-	super(s);
+    super(s);
     }
 }

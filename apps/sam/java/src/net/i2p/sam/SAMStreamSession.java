@@ -196,7 +196,6 @@ class SAMStreamSession implements SAMMessageSess {
         listenProtocol = I2PSession.PROTO_STREAMING;
         listenPort = I2PSession.PORT_ANY;
 
-
         if (startAcceptor) {
             server = new SAMStreamSessionServer();
         } else {
@@ -327,13 +326,13 @@ class SAMStreamSession implements SAMMessageSess {
         if (_log.shouldDebug())
             _log.debug("Connecting new I2PSocket");
 
-	// blocking connection (SAMv1)
+    // blocking connection (SAMv1)
 
         I2PSocket i2ps = socketMgr.connect(d, opts);
 
         createSocketHandler(i2ps, id);
 
-	recv.notifyStreamOutgoingConnection ( id, "OK", null );
+    recv.notifyStreamOutgoingConnection ( id, "OK", null );
 
         return true;
     }
@@ -661,7 +660,6 @@ class SAMStreamSession implements SAMMessageSess {
 
     }
 
-
     /**
      * <p>Set a receive limit for a stream.
      * Protocol v1 does not support this.
@@ -674,7 +672,7 @@ class SAMStreamSession implements SAMMessageSess {
     boolean setReceiveLimit ( int id, long limit, boolean nolimit ) {
         if (_log.shouldDebug())
             _log.debug ( "Protocol v1 does not support a receive limit for streams" );
-	return false;
+    return false;
     }
 
     /**
@@ -706,7 +704,7 @@ class SAMStreamSession implements SAMMessageSess {
         public SAMStreamSessionSocketReader ( I2PSocket s, int id ) {
             i2pSocket = s;
             this.id = id;
-	}
+    }
 
         /**
          * <p>Stop a SAM STREAM session socket reader thread immediately.
@@ -825,10 +823,9 @@ class SAMStreamSession implements SAMMessageSess {
         }
     }
 
-
         /**
-         * <p>Lets us push data through the stream without blocking, (even after exceeding
-         * the I2PSocket's buffer).
+         * <p>Lets us push data through the stream without blocking, even after
+         * exceeding the I2PSocket's buffer.
          */
         protected static abstract class StreamSender implements Runnable {
 
@@ -851,7 +848,7 @@ class SAMStreamSession implements SAMMessageSess {
             public StreamSender ( I2PSocket s, int id ) throws IOException {
             _id = id;
             i2pSocket = s;
-	}
+    }
 
         /**
          * <p>Send bytes through the SAM STREAM session socket sender.
@@ -861,7 +858,6 @@ class SAMStreamSession implements SAMMessageSess {
          * @throws IOException if the client didnt provide enough data
          */
         public abstract void sendBytes ( InputStream in, int size ) throws IOException;
-
 
         /**
          * <p>Stop a SAM STREAM session socket sender thread immediately.
@@ -908,15 +904,15 @@ class SAMStreamSession implements SAMMessageSess {
         /** <p>Lock for sender running state. */
         private final Object runningLock = new Object();
 
-	/**
-	 * <p>V1StreamSender.
-	 *
-	 * @param s the socket to send stream data over
-	 * @param id the connection's handler id
-	 * @throws IOException if the socket's output stream cannot be opened
-	 */
-	public V1StreamSender ( I2PSocket s, int id ) throws IOException {
-	    super ( s, id );
+    /**
+     * <p>V1StreamSender.
+     *
+     * @param s the socket to send stream data over
+     * @param id the connection's handler id
+     * @throws IOException if the socket's output stream cannot be opened
+     */
+    public V1StreamSender ( I2PSocket s, int id ) throws IOException {
+        super ( s, id );
             _data = new ArrayList<>(1);
             _cache = ByteCache.getInstance(4, 32*1024);
             _out = s.getOutputStream();

@@ -7,7 +7,6 @@ package net.i2p.sam;
  * your children, but it might.  Use at your own risk.
  */
 
-
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -32,301 +31,301 @@ import net.i2p.util.PortMapper;
  */
 class SAMv3DatagramServer implements Handler {
 
-	/** <p>The UDP socket the clients connect to. */
-	private final DatagramChannel _server;
-	/** <p>Thread reading from the socket. */
-	private final Thread _listener;
-	/** <p>The bridge serving the destination. */
-	private final SAMBridge _parent;
-	/** <p>The host the socket is bound to. */
-	private final String _host;
-	/** <p>The port the socket is bound to. */
-	private final int _port;
+    /** <p>The UDP socket the clients connect to. */
+    private final DatagramChannel _server;
+    /** <p>Thread reading from the socket. */
+    private final Thread _listener;
+    /** <p>The bridge serving the destination. */
+    private final SAMBridge _parent;
+    /** <p>The host the socket is bound to. */
+    private final String _host;
+    /** <p>The port the socket is bound to. */
+    private final int _port;
 
-	/**
-	 * <p>Does not start listener.
-	 * Caller must call {@link #start()}.
-	 *
-	 * @param parent may be null
-	 * @param host the local address to bind the datagram channel to
-	 * @param port the local port to bind, 0 to let the system choose
-	 * @param props configuration properties (reserved for future use)
-	 * @throws IOException if the channel cannot be opened or the local address cannot be bound
-	 */
-	public SAMv3DatagramServer(SAMBridge parent, String host, int port, Properties props) throws IOException {
-		_parent = parent;
-		_server = DatagramChannel.open();
+    /**
+     * <p>Does not start listener.
+     * Caller must call {@link #start()}.
+     *
+     * @param parent may be null
+     * @param host the local address to bind the datagram channel to
+     * @param port the local port to bind, 0 to let the system choose
+     * @param props configuration properties (reserved for future use)
+     * @throws IOException if the channel cannot be opened or the local address cannot be bound
+     */
+    public SAMv3DatagramServer(SAMBridge parent, String host, int port, Properties props) throws IOException {
+        _parent = parent;
+        _server = DatagramChannel.open();
 
-		_server.socket().bind(new InetSocketAddress(host, port));
-		_listener = new I2PAppThread(new Listener(_server), "SAMDG" + port);
-		_host = host;
-		_port = port;
-	}
+        _server.socket().bind(new InetSocketAddress(host, port));
+        _listener = new I2PAppThread(new Listener(_server), "SAMDG" + port);
+        _host = host;
+        _port = port;
+    }
 
-	/**
-	 * <p>Only call once.
-	 * @since 0.9.22
-	 */
-	public synchronized void start() {
-		_listener.start();
-		if (_parent != null)
-			_parent.register(this);
-	}
+    /**
+     * <p>Only call once.
+     * @since 0.9.22
+     */
+    public synchronized void start() {
+        _listener.start();
+        if (_parent != null)
+            _parent.register(this);
+    }
 
-	/**
-	 * <p>Cannot be restarted.
-	 * @since 0.9.22
-	 */
-	public synchronized void stopHandling() {
-		try {
-			_server.close();
-		} catch (IOException ioe) { /* ignored */ }
-		_listener.interrupt();
-		if (_parent != null)
-			_parent.unregister(this);
-	}
+    /**
+     * <p>Cannot be restarted.
+     * @since 0.9.22
+     */
+    public synchronized void stopHandling() {
+        try {
+            _server.close();
+        } catch (IOException ioe) { /* ignored */ }
+        _listener.interrupt();
+        if (_parent != null)
+            _parent.unregister(this);
+    }
 
-	/**
-	 * <p>Writes one datagram to the channel at the given address.
-	 *
-	 * @param addr the destination to deliver the datagram to
-	 * @param msg the datagram to send, positioned at its first byte and consumed by this call
-	 * @throws IOException if the datagram cannot be written to the channel
-	 */
-	public void send(SocketAddress addr, ByteBuffer msg) throws IOException {
-		_server.send(msg, addr);
-	}
+    /**
+     * <p>Writes one datagram to the channel at the given address.
+     *
+     * @param addr the destination to deliver the datagram to
+     * @param msg the datagram to send, positioned at its first byte and consumed by this call
+     * @throws IOException if the datagram cannot be written to the channel
+     */
+    public void send(SocketAddress addr, ByteBuffer msg) throws IOException {
+        _server.send(msg, addr);
+    }
 
-	/**
-	 * <p>The host this server listens on, as passed to the constructor and registered
-	 * with the port mapper so clients can find it.
-	 *
-	 * @return the local host address this server was bound to
-	 * @since 0.9.24
-	 */
-	public String getHost() { return _host; }
+    /**
+     * <p>The host this server listens on, as passed to the constructor and registered
+     * with the port mapper so clients can find it.
+     *
+     * @return the local host address this server was bound to
+     * @since 0.9.24
+     */
+    public String getHost() { return _host; }
 
-	/**
-	 * <p>The port this server listens on, as passed to the constructor and registered
-	 * with the port mapper so clients can find it.
-	 *
-	 * @return the local port this server was bound to
-	 * @since 0.9.24
-	 */
-	public int getPort() { return _port; }
+    /**
+     * <p>The port this server listens on, as passed to the constructor and registered
+     * with the port mapper so clients can find it.
+     *
+     * @return the local port this server was bound to
+     * @since 0.9.24
+     */
+    public int getPort() { return _port; }
 
-	/** <p>Thread reading the datagrams from the clients. */
-	private class Listener implements Runnable {
+    /** <p>Thread reading the datagrams from the clients. */
+    private class Listener implements Runnable {
 
-		/** <p>The socket being read. */
-		private final DatagramChannel server;
+        /** <p>The socket being read. */
+        private final DatagramChannel server;
 
-		/**
-		 * <p>Holds the channel this listener receives the SAM datagrams on.
-		 *
-		 * @param server the channel to receive on
-		 */
-		public Listener(DatagramChannel server) {
-			this.server = server;
-		}
+        /**
+         * <p>Holds the channel this listener receives the SAM datagrams on.
+         *
+         * @param server the channel to receive on
+         */
+        public Listener(DatagramChannel server) {
+            this.server = server;
+        }
 
-		/**
-		 * <p>Registers the service port, then receives datagrams until interrupted.
-		 */
-		public void run() {
-			I2PAppContext.getGlobalContext().portMapper().register(PortMapper.SVC_SAM_UDP, _host, _port);
-			try {
-				run2();
-			} finally {
-				I2PAppContext.getGlobalContext().portMapper().unregister(PortMapper.SVC_SAM_UDP);
-			}
-		}
+        /**
+         * <p>Registers the service port, then receives datagrams until interrupted.
+         */
+        public void run() {
+            I2PAppContext.getGlobalContext().portMapper().register(PortMapper.SVC_SAM_UDP, _host, _port);
+            try {
+                run2();
+            } finally {
+                I2PAppContext.getGlobalContext().portMapper().unregister(PortMapper.SVC_SAM_UDP);
+            }
+        }
 
-		/** <p>Reads and dispatches the datagrams. */
-		private void run2() {
-			ByteBuffer inBuf = ByteBuffer.allocateDirect(SAMRawSession.RAW_SIZE_MAX+1024);
+        /** <p>Reads and dispatches the datagrams. */
+        private void run2() {
+            ByteBuffer inBuf = ByteBuffer.allocateDirect(SAMRawSession.RAW_SIZE_MAX+1024);
 
-			while (!Thread.interrupted()) {
-				// not ByteBuffer to avoid Java 8/9 issues
-				(inBuf).clear();
-				try {
-					server.receive(inBuf);
-				} catch (IOException e) {
-					break;
-				}
-				(inBuf).flip();
-				ByteBuffer outBuf = ByteBuffer.wrap(new byte[inBuf.remaining()]);
-				outBuf.put(inBuf);
-				(outBuf).flip();
-				// inline
-				// Even though we could be sending messages through multiple sessions,
-				// that isn't a common use case, and blocking should be rare.
-				// Inside router context, I2CP drops on overflow.
-				(new MessageDispatcher(outBuf.array())).run();
-			}
-		}
-	}
+            while (!Thread.interrupted()) {
+                // not ByteBuffer to avoid Java 8/9 issues
+                (inBuf).clear();
+                try {
+                    server.receive(inBuf);
+                } catch (IOException e) {
+                    break;
+                }
+                (inBuf).flip();
+                ByteBuffer outBuf = ByteBuffer.wrap(new byte[inBuf.remaining()]);
+                outBuf.put(inBuf);
+                (outBuf).flip();
+                // inline
+                // Even though we could be sending messages through multiple sessions,
+                // that isn't a common use case, and blocking should be rare.
+                // Inside router context, I2CP drops on overflow.
+                (new MessageDispatcher(outBuf.array())).run();
+            }
+        }
+    }
 
-	/** <p>Thread handling one received datagram. */
-	private static class MessageDispatcher implements Runnable {
-		/** <p>Stream reading the received message lines. */
-		private final ByteArrayInputStream is;
-		/** <p>Longest message line accepted. */
-		private static final int MAX_LINE_LENGTH = 2*1024;
+    /** <p>Thread handling one received datagram. */
+    private static class MessageDispatcher implements Runnable {
+        /** <p>Stream reading the received message lines. */
+        private final ByteArrayInputStream is;
+        /** <p>Longest message line accepted. */
+        private static final int MAX_LINE_LENGTH = 2*1024;
 
-		/**
-		 * <p>Holds one received datagram for parsing and dispatch.
-		 *
-		 * @param buf the bytes of the received datagram
-		 */
-		public MessageDispatcher(byte[] buf) {
-			this.is = new ByteArrayInputStream(buf);
-		}
+        /**
+         * <p>Holds one received datagram for parsing and dispatch.
+         *
+         * @param buf the bytes of the received datagram
+         */
+        public MessageDispatcher(byte[] buf) {
+            this.is = new ByteArrayInputStream(buf);
+        }
 
-		/**
-		 * <p>Parses one datagram's SAM header and hands the packet to its session.
-		 */
-		public void run() {
-			try {
-				// we cannot use SAMUtils.parseParams() here
-				final UTF8Reader reader = new UTF8Reader(is);
-				final StringBuilder buf = new StringBuilder(MAX_LINE_LENGTH);
-				int c;
-				int i = 0;
-				while ((c = reader.read()) != -1) {
-					if (++i > MAX_LINE_LENGTH)
-						throw new IOException("Line too long - max " + MAX_LINE_LENGTH);
-					if (c == '\n')
-						break;
-					buf.append((char)c);
-				}
-				String header = buf.toString();
-				StringTokenizer tok = new StringTokenizer(header, " ");
-				if (tok.countTokens() < 3) {
-					// This is not a correct message, for sure
-					warn("Bad datagram header received");
-					return;
-				}
-				String version = tok.nextToken();
-				if (!version.startsWith("3.")) {
-					warn("Bad datagram header received");
-					return;
-				}
-				String nick = tok.nextToken();
-				String dest = tok.nextToken();
+        /**
+         * <p>Parses one datagram's SAM header and hands the packet to its session.
+         */
+        public void run() {
+            try {
+                // we cannot use SAMUtils.parseParams() here
+                final UTF8Reader reader = new UTF8Reader(is);
+                final StringBuilder buf = new StringBuilder(MAX_LINE_LENGTH);
+                int c;
+                int i = 0;
+                while ((c = reader.read()) != -1) {
+                    if (++i > MAX_LINE_LENGTH)
+                        throw new IOException("Line too long - max " + MAX_LINE_LENGTH);
+                    if (c == '\n')
+                        break;
+                    buf.append((char)c);
+                }
+                String header = buf.toString();
+                StringTokenizer tok = new StringTokenizer(header, " ");
+                if (tok.countTokens() < 3) {
+                    // This is not a correct message, for sure
+                    warn("Bad datagram header received");
+                    return;
+                }
+                String version = tok.nextToken();
+                if (!version.startsWith("3.")) {
+                    warn("Bad datagram header received");
+                    return;
+                }
+                String nick = tok.nextToken();
+                String dest = tok.nextToken();
 
-				SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
-				if (rec!=null) {
-					Properties sprops = rec.getProps();
-					// 3.2 props
-					String pr = sprops.getProperty("PROTOCOL");
-					String fp = sprops.getProperty("FROM_PORT");
-					String tp = sprops.getProperty("TO_PORT");
-					// 3.3 props
-					// If this is a straight DATAGRAM or RAW session, we
-					// don't need to send these, the router already got them in
-					// the options, but if a subsession, we must, so just
-					// do it all the time.
-					String st = sprops.getProperty("crypto.tagsToSend");
-					String tt = sprops.getProperty("crypto.lowTagThreshold");
-					String sl = sprops.getProperty("shouldBundleReplyInfo");
-					String exms = sprops.getProperty("clientMessageTimeout");  // ms
-					String exs = null;                                         // seconds
-					while (tok.hasMoreTokens()) {
-						String t = tok.nextToken();
-						// 3.2 props
-						if (t.startsWith("PROTOCOL="))
-							pr = t.substring("PROTOCOL=".length());
-						else if (t.startsWith("FROM_PORT="))
-							fp = t.substring("FROM_PORT=".length());
-						else if (t.startsWith("TO_PORT="))
-							tp = t.substring("TO_PORT=".length());
-						// 3.3 props
-						else if (t.startsWith("SEND_TAGS="))
-							st = t.substring("SEND_TAGS=".length());
-						else if (t.startsWith("TAG_THRESHOLD="))
-							tt = t.substring("TAG_THRESHOLD=".length());
-						else if (t.startsWith("EXPIRES="))
-							exs = t.substring("EXPIRES=".length());
-						else if (t.startsWith("SEND_LEASESET="))
-							sl = t.substring("SEND_LEASESET=".length());
-					}
+                SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
+                if (rec!=null) {
+                    Properties sprops = rec.getProps();
+                    // 3.2 props
+                    String pr = sprops.getProperty("PROTOCOL");
+                    String fp = sprops.getProperty("FROM_PORT");
+                    String tp = sprops.getProperty("TO_PORT");
+                    // 3.3 props
+                    // If this is a straight DATAGRAM or RAW session, we
+                    // don't need to send these, the router already got them in
+                    // the options, but if a subsession, we must, so just
+                    // do it all the time.
+                    String st = sprops.getProperty("crypto.tagsToSend");
+                    String tt = sprops.getProperty("crypto.lowTagThreshold");
+                    String sl = sprops.getProperty("shouldBundleReplyInfo");
+                    String exms = sprops.getProperty("clientMessageTimeout");  // ms
+                    String exs = null;                                         // seconds
+                    while (tok.hasMoreTokens()) {
+                        String t = tok.nextToken();
+                        // 3.2 props
+                        if (t.startsWith("PROTOCOL="))
+                            pr = t.substring("PROTOCOL=".length());
+                        else if (t.startsWith("FROM_PORT="))
+                            fp = t.substring("FROM_PORT=".length());
+                        else if (t.startsWith("TO_PORT="))
+                            tp = t.substring("TO_PORT=".length());
+                        // 3.3 props
+                        else if (t.startsWith("SEND_TAGS="))
+                            st = t.substring("SEND_TAGS=".length());
+                        else if (t.startsWith("TAG_THRESHOLD="))
+                            tt = t.substring("TAG_THRESHOLD=".length());
+                        else if (t.startsWith("EXPIRES="))
+                            exs = t.substring("EXPIRES=".length());
+                        else if (t.startsWith("SEND_LEASESET="))
+                            sl = t.substring("SEND_LEASESET=".length());
+                    }
 
-					// 3.2 props
-					int proto = I2PSession.PROTO_UNSPECIFIED;
-					int fromPort = I2PSession.PORT_UNSPECIFIED;
-					int toPort = I2PSession.PORT_UNSPECIFIED;
-					// 3.3 props
-					int sendTags = 0;
-					int tagThreshold = 0;
-					int expires = 0; // seconds
-					boolean sendLeaseSet = true;
-					try {
-						// 3.2 props
-						if (pr != null)
-							proto = Integer.parseInt(pr);
-						if (fp != null)
-							fromPort = Integer.parseInt(fp);
-						if (tp != null)
-							toPort = Integer.parseInt(tp);
-						// 3.3 props
-						if (st != null)
-							sendTags = Integer.parseInt(st);
-						if (tt != null)
-							tagThreshold = Integer.parseInt(tt);
-						if (exs != null)
-							expires = Integer.parseInt(exs);
-						else if (exms != null)
-							expires = Integer.parseInt(exms) / 1000;
-						if (sl != null)
-							sendLeaseSet = Boolean.parseBoolean(sl);
-					} catch (NumberFormatException nfe) {
-						warn("Bad datagram header received");
-						return;
-					}
-					// TODO too many allocations and copies. One here and one in Listener above.
-					byte[] data = new byte[is.available()];
-					DataHelper.read(is, data);
-					Session sess = rec.getHandler().getSession();
-					if (sess != null) {
-						if (sendTags > 0 || tagThreshold > 0 || expires > 0 || !sendLeaseSet) {
-							sess.sendBytes(dest, data, proto, fromPort, toPort,
-							               sendLeaseSet, sendTags, tagThreshold, expires);
-						} else {
-							sess.sendBytes(dest, data, proto, fromPort, toPort);
-						}
-					} else {
-						warn("Dropping datagram, no session for " + nick);
-					}
-				} else {
-					warn("Dropping datagram, no session for " + nick);
-				}
-			} catch (Exception e) {
-				warn("Error handling datagram", e);
-			}
-		}
+                    // 3.2 props
+                    int proto = I2PSession.PROTO_UNSPECIFIED;
+                    int fromPort = I2PSession.PORT_UNSPECIFIED;
+                    int toPort = I2PSession.PORT_UNSPECIFIED;
+                    // 3.3 props
+                    int sendTags = 0;
+                    int tagThreshold = 0;
+                    int expires = 0; // seconds
+                    boolean sendLeaseSet = true;
+                    try {
+                        // 3.2 props
+                        if (pr != null)
+                            proto = Integer.parseInt(pr);
+                        if (fp != null)
+                            fromPort = Integer.parseInt(fp);
+                        if (tp != null)
+                            toPort = Integer.parseInt(tp);
+                        // 3.3 props
+                        if (st != null)
+                            sendTags = Integer.parseInt(st);
+                        if (tt != null)
+                            tagThreshold = Integer.parseInt(tt);
+                        if (exs != null)
+                            expires = Integer.parseInt(exs);
+                        else if (exms != null)
+                            expires = Integer.parseInt(exms) / 1000;
+                        if (sl != null)
+                            sendLeaseSet = Boolean.parseBoolean(sl);
+                    } catch (NumberFormatException nfe) {
+                        warn("Bad datagram header received");
+                        return;
+                    }
+                    // TODO too many allocations and copies. One here and one in Listener above.
+                    byte[] data = new byte[is.available()];
+                    DataHelper.read(is, data);
+                    Session sess = rec.getHandler().getSession();
+                    if (sess != null) {
+                        if (sendTags > 0 || tagThreshold > 0 || expires > 0 || !sendLeaseSet) {
+                            sess.sendBytes(dest, data, proto, fromPort, toPort,
+                                           sendLeaseSet, sendTags, tagThreshold, expires);
+                        } else {
+                            sess.sendBytes(dest, data, proto, fromPort, toPort);
+                        }
+                    } else {
+                        warn("Dropping datagram, no session for " + nick);
+                    }
+                } else {
+                    warn("Dropping datagram, no session for " + nick);
+                }
+            } catch (Exception e) {
+                warn("Error handling datagram", e);
+            }
+        }
 
-		/**
-		 * <p>Logs a warning to the router log.
-		 *
-		 * @param s the message to log
-		 * @since 0.9.22
-		 */
-		private static void warn(String s) {
-			warn(s, null);
-		}
+        /**
+         * <p>Logs a warning to the router log.
+         *
+         * @param s the message to log
+         * @since 0.9.22
+         */
+        private static void warn(String s) {
+            warn(s, null);
+        }
 
-		/**
-		 * <p>Log a warning with its cause.
-		 *
-		 * @param s the message to log
-		 * @param t the cause, null if none
-		 * @since 0.9.22
-		 */
-		private static void warn(String s, Throwable t) {
-			Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMv3DatagramServer.class);
-			if (log.shouldWarn())
-				log.warn(s, t);
-		}
-	}
+        /**
+         * <p>Log a warning with its cause.
+         *
+         * @param s the message to log
+         * @param t the cause, null if none
+         * @since 0.9.22
+         */
+        private static void warn(String s, Throwable t) {
+            Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMv3DatagramServer.class);
+            if (log.shouldWarn())
+                log.warn(s, t);
+        }
+    }
 }
