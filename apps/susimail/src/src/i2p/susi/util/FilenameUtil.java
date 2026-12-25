@@ -13,161 +13,161 @@ import net.i2p.data.DataHelper;
  */
 public class FilenameUtil {
 
-	/**
-	 * <p>Constructor. The sanitizers below are static functions of the name they
-	 * are given, so an instance carries no state.
-	 */
-	public FilenameUtil() {}
+    /**
+     * <p>Constructor. The sanitizers below are static functions of the name they
+     * are given, so an instance carries no state.
+     */
+    public FilenameUtil() {}
 
-	/**
-	 * <p>Convert the UTF-8 to ASCII suitable for inclusion in a header
-	 * and for use as a cross-platform filename.
-	 * Replace chars likely to be illegal in filenames,
-	 * and non-ASCII chars, with _.
-	 *
-	 * Ref: RFC 6266, RFC 5987, i2psnark Storage.ILLEGAL
-	 *
-	 * @param name filename to make ASCII-safe; trimmed, then illegal and non-ASCII chars become _
-	 * @return the sanitized name, suitable for a header or a cross-platform file
-	 * @since 0.9.18
-	 */
-	public static String sanitizeFilename(String name) {
-		name = name.trim();
-		StringBuilder buf = new StringBuilder(name.length());
-		for (int i = 0; i < name.length(); i++) {
-			char c = name.charAt(i);
-			// illegal filename chars
-			if (c <= 32 || c >= 0x7f ||
-			    c == '<' || c == '>' || c == ':' || c == '"' ||
-			    c == '/' || c == '\\' || c == '|' || c == '?' ||
-			    c == '*')
-				buf.append('_');
-			else
-				buf.append(c);
-		}
-		return buf.toString();
-	}
+    /**
+     * <p>Convert the UTF-8 to ASCII suitable for inclusion in a header
+     * and for use as a cross-platform filename.
+     * Replace chars likely to be illegal in filenames,
+     * and non-ASCII chars, with _.
+     *
+     * Ref: RFC 6266, RFC 5987, i2psnark Storage.ILLEGAL
+     *
+     * @param name filename to make ASCII-safe; trimmed, then illegal and non-ASCII chars become _
+     * @return the sanitized name, suitable for a header or a cross-platform file
+     * @since 0.9.18
+     */
+    public static String sanitizeFilename(String name) {
+        name = name.trim();
+        StringBuilder buf = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            // illegal filename chars
+            if (c <= 32 || c >= 0x7f ||
+                c == '<' || c == '>' || c == ':' || c == '"' ||
+                c == '/' || c == '\\' || c == '|' || c == '?' ||
+                c == '*')
+                buf.append('_');
+            else
+                buf.append(c);
+        }
+        return buf.toString();
+    }
 
-	/**
-	 * <p>Encode the UTF-8 suitable for inclusion in a header
-	 * as a RFC 5987/6266 filename* value, and for use as a cross-platform filename.
-	 * Replace chars likely to be illegal in filenames with _.
-	 *
-	 * Ref: RFC 6266, RFC 5987, i2psnark Storage.ILLEGAL
-	 *
-	 * This does NOT do multiline, e.g. filename*0* (RFC 2231)
-	 *
-	 * ref: https://blog.nodemailer.com/2017/01/27/the-mess-that-is-attachment-filenames/
-	 * ref: RFC 2231
-	 *
-	 * @param name filename to encode, including any non-ASCII characters
-	 * @return the RFC 5987 encoded value, prefixed with the "utf-8''" charset
-	 * @since 0.9.33
-	 */
-	public static String encodeFilenameRFC5987(String name) {
-		name = name.trim();
-		StringBuilder buf = new StringBuilder(name.length());
-		buf.append("utf-8''");
-		for (int i = 0; i < name.length(); i++) {
-			char c = name.charAt(i);
-			// illegal filename chars
-			if (c < 32 || (c >= 0x7f && c <= 0x9f) ||
-			    c == '<' || c == '>' || c == ':' || c == '"' ||
-			    c == '/' || c == '\\' || c == '|' || c == '?' ||
-			    c == '*' ||
-			    // unicode newlines
-			    c == 0x2028 || c == 0x2029) {
-				buf.append('_');
-			} else if (c == ' ' || c == '\'' || c == '%' ||          // not in 5987 attr-char
-			           c == '(' || c == ')' || c == '@' ||           // 2616 separators
-			           c == ',' || c == ';' || c == '[' || c == ']' ||
-			           c == '=' || c == '{' || c == '}') {
-				// single byte encoding
-				buf.append(HexTable.table[c].replace('=', '%'));
-			} else if (c < 0x7f) {
-				// single byte char, as-is
-				buf.append(c);
-			} else {
-				// multi-byte encoding
-				byte[] utf = DataHelper.getUTF8(String.valueOf(c));
-				for (int j = 0; j < utf.length; j++) {
-					int b = utf[j] & 0xff;
-					buf.append(HexTable.table[b].replace('=', '%'));
-				}
-			}
-		}
-		return buf.toString();
-	}
+    /**
+     * <p>Encode the UTF-8 suitable for inclusion in a header
+     * as a RFC 5987/6266 filename* value, and for use as a cross-platform filename.
+     * Replace chars likely to be illegal in filenames with _.
+     *
+     * Ref: RFC 6266, RFC 5987, i2psnark Storage.ILLEGAL
+     *
+     * This does NOT do multiline, e.g. filename*0* (RFC 2231)
+     *
+     * ref: https://blog.nodemailer.com/2017/01/27/the-mess-that-is-attachment-filenames/
+     * ref: RFC 2231
+     *
+     * @param name filename to encode, including any non-ASCII characters
+     * @return the RFC 5987 encoded value, prefixed with the "utf-8''" charset
+     * @since 0.9.33
+     */
+    public static String encodeFilenameRFC5987(String name) {
+        name = name.trim();
+        StringBuilder buf = new StringBuilder(name.length());
+        buf.append("utf-8''");
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            // illegal filename chars
+            if (c < 32 || (c >= 0x7f && c <= 0x9f) ||
+                c == '<' || c == '>' || c == ':' || c == '"' ||
+                c == '/' || c == '\\' || c == '|' || c == '?' ||
+                c == '*' ||
+                // unicode newlines
+                c == 0x2028 || c == 0x2029) {
+                buf.append('_');
+            } else if (c == ' ' || c == '\'' || c == '%' ||          // not in 5987 attr-char
+                       c == '(' || c == ')' || c == '@' ||           // 2616 separators
+                       c == ',' || c == ';' || c == '[' || c == ']' ||
+                       c == '=' || c == '{' || c == '}') {
+                // single byte encoding
+                buf.append(HexTable.table[c].replace('=', '%'));
+            } else if (c < 0x7f) {
+                // single byte char, as-is
+                buf.append(c);
+            } else {
+                // multi-byte encoding
+                byte[] utf = DataHelper.getUTF8(String.valueOf(c));
+                for (int j = 0; j < utf.length; j++) {
+                    int b = utf[j] & 0xff;
+                    buf.append(HexTable.table[b].replace('=', '%'));
+                }
+            }
+        }
+        return buf.toString();
+    }
 
-	/**
-	 * <p>Decode an RFC 5987 encoded filename back to a string.
-	 *
-	 * @param name the RFC 5987 encoded filename
-	 * @return the decoded filename, or name on error
-	 * @since 0.9.34
-	 */
-	public static String decodeFilenameRFC5987(String name) {
-		int idx = name.indexOf('\'');
-		if (idx <= 0)
-			return name;
-		String enc = name.substring(0, idx).toUpperCase(Locale.US);
-		idx = name.indexOf('\'', idx + 1);
-		if (idx <= 0)
-			return name;
-		String n = name.substring(idx + 1);
-		try (StringReader in = new StringReader(n);
-		     ByteArrayOutputStream out = new ByteArrayOutputStream(n.length())) {
-			while (true) {
-				int c = in.read();
-				if (c < 0)
-					break;
-				if( c == '%' ) {
-						int a = in.read();
-						if (a < 0) {
-							out.write(c);
-							break;
-						}
-						int b = in.read();
-						if (b < 0) {
-							out.write(c);
-							out.write(a);
-							break;
-						}
-						if (((a >= '0' && a <= '9') || (a >= 'A' && a <= 'F') || (a >= 'a' && a <= 'f')) &&
-						    ((b >= '0' && b <= '9') || (b >= 'A' && b <= 'F') || (b >= 'a' && b <= 'f'))) {
-							if( a >= '0' && a <= '9' )
-								a -= '0';
-							else if( a >= 'A' && a <= 'F' )
-								a = (byte) (a - 'A' + 10);
-							else if(a >= 'a' && a <= 'f')
-								a = (byte) (a - 'a' + 10);
+    /**
+     * <p>Decode an RFC 5987 encoded filename back to a string.
+     *
+     * @param name the RFC 5987 encoded filename
+     * @return the decoded filename, or name on error
+     * @since 0.9.34
+     */
+    public static String decodeFilenameRFC5987(String name) {
+        int idx = name.indexOf('\'');
+        if (idx <= 0)
+            return name;
+        String enc = name.substring(0, idx).toUpperCase(Locale.US);
+        idx = name.indexOf('\'', idx + 1);
+        if (idx <= 0)
+            return name;
+        String n = name.substring(idx + 1);
+        try (StringReader in = new StringReader(n);
+             ByteArrayOutputStream out = new ByteArrayOutputStream(n.length())) {
+            while (true) {
+                int c = in.read();
+                if (c < 0)
+                    break;
+                if( c == '%' ) {
+                        int a = in.read();
+                        if (a < 0) {
+                            out.write(c);
+                            break;
+                        }
+                        int b = in.read();
+                        if (b < 0) {
+                            out.write(c);
+                            out.write(a);
+                            break;
+                        }
+                        if (((a >= '0' && a <= '9') || (a >= 'A' && a <= 'F') || (a >= 'a' && a <= 'f')) &&
+                            ((b >= '0' && b <= '9') || (b >= 'A' && b <= 'F') || (b >= 'a' && b <= 'f'))) {
+                            if( a >= '0' && a <= '9' )
+                                a -= '0';
+                            else if( a >= 'A' && a <= 'F' )
+                                a = (byte) (a - 'A' + 10);
+                            else if(a >= 'a' && a <= 'f')
+                                a = (byte) (a - 'a' + 10);
 
-							if( b >= '0' && b <= '9' )
-								b -= '0';
-							else if( b >= 'A' && b <= 'F' )
-								b = (byte) (b - 'A' + 10);
-							else if(b >= 'a' && b <= 'f')
-								b = (byte) (b - 'a' + 10);
+                            if( b >= '0' && b <= '9' )
+                                b -= '0';
+                            else if( b >= 'A' && b <= 'F' )
+                                b = (byte) (b - 'A' + 10);
+                            else if(b >= 'a' && b <= 'f')
+                                b = (byte) (b - 'a' + 10);
 
-							out.write(a*16 + b);
-						}
-						else if( a == '\r' && b == '\n' ) {
-							// ignore, shouldn't happen
-						} else {
-							// FAIL
-							out.write(c);
-							out.write(a);
-							out.write(b);
-						}
-				} else {
-					// print out everything else literally
-					out.write(c);
-				}
-			}
-			return new String(out.toByteArray(), enc);
-		} catch (IOException ioe) {
-			ioe.printStackTrace();
-			return n;
-		}
-	}
+                            out.write(a*16 + b);
+                        }
+                        else if( a == '\r' && b == '\n' ) {
+                            // ignore, shouldn't happen
+                        } else {
+                            // FAIL
+                            out.write(c);
+                            out.write(a);
+                            out.write(b);
+                        }
+                } else {
+                    // print out everything else literally
+                    out.write(c);
+                }
+            }
+            return new String(out.toByteArray(), enc);
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+            return n;
+        }
+    }
 }
