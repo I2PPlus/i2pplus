@@ -4573,7 +4573,11 @@ public class EstablishmentManager {
                                " * Tracked by hash: " + hash);
                 }
             }
-            _activity = 0;
+            // notifyActivity() increments under this monitor and the wait below
+            // reads it under the monitor, so resetting it outside loses both
+            synchronized (_activityLock) {
+                _activity = 0;
+            }
             // A deferred establishment needs a free slot to be admitted and a
             // pass like this one to age out the messages nobody is waiting for
             // any more; nothing else does either, so a queue left by a full slot
