@@ -1791,18 +1791,6 @@ public class PeerState {
     }
 
     /**
-     * <p>Fetch the internal id (Long) to InboundMessageState for incomplete inbound messages.
-     * Access to this map must be synchronized explicitly!
-     *
-     * @return a map of message IDs to inbound message states
-     */
-    Map<Long, InboundMessageState> getInboundMessages() {
-        synchronized (_inboundLock) {
-            return new HashMap<>(_inboundMessages); // safe copy
-        }
-    }
-
-    /**
      * <p>Expire partially received inbound messages, returning how many are still pending.
      * This should probably be fired periodically, in case a peer goes silent and we don't
      * try to send them any messages (and don't receive any messages from them either).

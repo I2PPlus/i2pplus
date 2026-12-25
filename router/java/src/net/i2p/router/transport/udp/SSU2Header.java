@@ -44,10 +44,7 @@ final class SSU2Header {
         final Header longHdr = new Header(LONG_HEADER_SIZE);
         /** <p>Reusable buffer for a short header. */
         final Header shortHdr = new Header(SHORT_HEADER_SIZE);
-        /**
-         * <p>Reused by {@link #decryptDestConnID(DatagramPacket, byte[])},
-         * decryptShortHeader(), encryptShortHeader().
-         */
+        /** <p>Reused by decryptShortHeader(), encryptShortHeader(). */
         final byte[] xor = new byte[HEADER_PROT_DATA_LEN];
     }
 
@@ -124,28 +121,6 @@ final class SSU2Header {
         Header header = scratch.shortHdr;
         decryptShortHeader(pkt, key1, key2, header, scratch);
         return header;
-    }
-
-    /**
-     * <p>Decrypt bytes 0-7 in header.
-     * Packet is unmodified.
-     *
-     * @param pkt must be 8 bytes min
-     * @param key1 the 32-byte ChaCha20 key protecting header bytes 0-7
-     * @return the destination connection ID
-     * @throws IndexOutOfBoundsException if too short
-     */
-    public static long decryptDestConnID(DatagramPacket pkt, byte[] key1) {
-        byte[] data = pkt.getData();
-        int off = pkt.getOffset();
-        int len = pkt.getLength();
-        byte[] xor = SCRATCH.get().xor;
-
-        ChaCha20.decrypt(key1, data, off + len - HEADER_PROT_SAMPLE_1_OFFSET, HEADER_PROT_DATA, 0, xor, 0, HEADER_PROT_DATA_LEN);
-        for (int i = 0; i < HEADER_PROT_DATA_LEN; i++) {
-            xor[i] ^= data[i + off + HEADER_PROT_1_OFFSET];
-        }
-        return DataHelper.fromLong8(xor, 0);
     }
 
     /**

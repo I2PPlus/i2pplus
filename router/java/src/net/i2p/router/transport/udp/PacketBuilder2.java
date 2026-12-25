@@ -609,12 +609,10 @@ class PacketBuilder2 {
         packet.setPriority(dataPacketPriority(priority));
         if (fragments.isEmpty()) {
             SSU2Bitfield acked = peer.getAckedMessages();
-            if (acked != null) {     // null for PeerStateDestroyed
-                try {
-                    acked.set(pktNum); // not ack-eliciting
-                } catch (IndexOutOfBoundsException e) {
-                    // shift too big, ignore, we're dead or about to be
-                }
+            try {
+                acked.set(pktNum); // not ack-eliciting
+            } catch (IndexOutOfBoundsException e) {
+                // shift too big, ignore, we're dead or about to be
             }
             packet.markType(1);
             packet.setFragmentCount(-1);

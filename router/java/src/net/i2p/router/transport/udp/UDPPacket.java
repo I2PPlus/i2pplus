@@ -346,16 +346,6 @@ class UDPPacket implements CDPQEntry {
         return _enqueueTime;
     }
 
-    /**
-     * <p>Returns the amount of time elapsed since the packet was received.
-     *
-     * @return milliseconds since received, or 0 if never received
-     */
-    long getTimeSinceReceived() {
-        long received = _receivedTime;
-        return (received > 0) ? _context.clock().now() - received : 0;
-    }
-
     /** <p>Request outbound bandwidth. */
     public void requestOutboundBandwidth() {
         verifyNotReleased();
@@ -401,16 +391,6 @@ class UDPPacket implements CDPQEntry {
     public static void clearCache() {
         if (CACHE)
             _packetCache.clear();
-    }
-
-    /** <p>Reduce cache size. */
-    public static void reduceCacheSize() {
-        if (CACHE && _packetCache.size() > MIN_CACHE_SIZE) {
-            int targetSize = Math.max(MIN_CACHE_SIZE, _packetCache.size() / 2);
-            while (_packetCache.size() > targetSize) {
-                _packetCache.acquire().release();
-            }
-        }
     }
 
     /**

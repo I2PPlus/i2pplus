@@ -11,9 +11,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.LinkedBlockingQueue;
 import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
@@ -167,8 +165,6 @@ class PeerTestManager {
     private volatile PeerTestState _currentTest;
     /** <p>True when the current test round is done. */
     private volatile boolean _currentTestComplete;
-    /** <p>Test being run as Alice. */
-    private final Queue<Long> _recentTests;
     /** <p>Throttles the rate of peer tests. */
     private final IPThrottler _throttle;
 
@@ -182,8 +178,6 @@ class PeerTestManager {
 
     /** <p>Tests running as Bob/Charlie. */
     private static final int MAX_ACTIVE_TESTS = 20;
-    /** <p>Recent test records kept. */
-    private static final int MAX_RECENT_TESTS = 40;
 
     /** <p>For the throttler. */
     private static final int MAX_PER_IP = 12;
@@ -291,7 +285,6 @@ class PeerTestManager {
         _transport = transport;
         _log = context.logManager().getLog(PeerTestManager.class);
         _activeTests = new ConcurrentHashMap<>();
-        _recentTests = new LinkedBlockingQueue<>();
         _packetBuilder2 = transport.getBuilder2();
         _throttle = new IPThrottler(MAX_PER_IP, THROTTLE_CLEAN_TIME);
         _context.statManager().createRateStat("udp.testBadIP", "Received IP or port was bad", "Transport [UDP]", UDPTransport.RATES);
@@ -365,9 +358,6 @@ class PeerTestManager {
 
         if (_log.shouldDebug())
             _log.debug("Start new test: " + test);
-        while (_recentTests.size() > MAX_RECENT_TESTS)
-            _recentTests.poll();
-        _recentTests.offer(Long.valueOf(test.getNonce()));
 
         // Arm the timer before the first send. The timer is the only thing that
         // ever releases _currentTest for a test that gets no reply, and runTest()

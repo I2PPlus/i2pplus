@@ -569,7 +569,7 @@ class IntroductionManager {
             }
         }
         if (rcode == SSU2Util.RELAY_ACCEPT) {
-            if (charlie == null || aliceRI == null) {return;}
+            // RELAY_ACCEPT above is set only with a Charlie and Alice's RI in hand.
             // Send Alice RI and forward data in a Relay Intro to Charlie
             if (_log.shouldDebug())
                 _log.debug("Relay request accepted -> Relaying with Charlie"
@@ -1043,21 +1043,6 @@ class IntroductionManager {
                            " as Alice, nonce " + nonce + " from " + peer);
             _transport.getEstablisher().receiveRelayResponse(peer, nonce, status, data);
         }
-    }
-
-    /**
-     * <p>We are Alice and we got this from Charlie.
-     * Send a SessionRequest to Charlie, whether or not we got the Relay Response already.
-     * <p>
-     * SSU 2 only, out-of-session.
-     *
-     * @param charlie the peer we were relaying to
-     * @param data the encrypted response, with the nonce and timestamp first
-     * @since 0.9.55
-     *
-         */
-    void receiveHolePunch(RemoteHostId charlie, byte[] data) {
-    // TODO: implement when needed
     }
 
     /**
