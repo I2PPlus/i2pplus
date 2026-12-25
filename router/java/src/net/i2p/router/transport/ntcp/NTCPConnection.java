@@ -225,8 +225,6 @@ public class NTCPConnection implements Closeable {
     private long _nextInfoTime;
     /** <p>True once either side may disconnect. */
     private volatile boolean _mayDisconnect;
-    /** <p>True while a write-interest change awaits the selector. */
-    private final AtomicBoolean _writeInterestPending = new AtomicBoolean(false);
     /** <p>Time of the last read or write. */
     private volatile long _lastActiveTime = System.currentTimeMillis();
     /** <p>Time of the last zero-length read. */
@@ -2961,26 +2959,6 @@ void noteEstablishmentRtt(int rttMs) {
             target[i] = (byte) value;
             value >>= 8;
         }
-    }
-
-    /**
-     * <p>Whether the pumper has registered write interest.
-     *
-     * @return true if write interest is pending
-     */
-    public boolean hasWriteInterestPending() {
-        return _writeInterestPending.get();
-    }
-
-    /**
-     * <p>Atomically updates the write-interest-pending flag.
-     *
-     * @param expected the flag value currently stored, compared against for equality
-     * @param update the flag value to store if the comparison succeeds
-     * @return true if CAS succeeded
-     */
-    public boolean compareAndSetWriteInterestPending(boolean expected, boolean update) {
-        return _writeInterestPending.compareAndSet(expected, update);
     }
 
     /** <p>Update last active time to now. */

@@ -107,8 +107,6 @@ class EventPumper implements Runnable {
     private int _consecutiveFastSelects;
     /** <p>After this many consecutive immediate select returns, yield briefly. */
     private static final int MAX_CONSECUTIVE_FAST_SELECTS = 100;
-    /** <p>Whether socket buffers use direct byte buffers. */
-    private static final boolean USE_DIRECT = false;
     /** <p>Whether TCP_NODELAY is set on connections. */
     private final boolean _nodelay;
 
@@ -161,15 +159,11 @@ class EventPumper implements Runnable {
         private BufferFactory() {}
 
         /**
-         * <p>Create a new buffer of BUF_SIZE, direct or heap.
+         * <p>Create a new heap buffer of BUF_SIZE.
          */
         @Override
         public ByteBuffer newInstance() {
-            if (USE_DIRECT) {
-                return ByteBuffer.allocateDirect(BUF_SIZE);
-            } else {
-                return ByteBuffer.allocate(BUF_SIZE);
-            }
+            return ByteBuffer.allocate(BUF_SIZE);
         }
     }
 
@@ -257,12 +251,12 @@ class EventPumper implements Runnable {
     private static final long RI_STORE_INTERVAL = 29 * 60 * 1000L;
 
     /**
-     * <p>Do we use direct buffers for reading? Default false.
-     * NOT recommended as we don't keep good track of them so they will leak.
-     * <p>
-     * Unsupported, set USE_DIRECT above.
+     * <p>Whether to disable Nagle on every NTCP2 socket we accept or dial.
+     * Default true, and the only setting that has ever shipped: an I2P frame is
+     * a full-mtu write in almost every case, so Nagle's wait to coalesce a
+     * second frame only adds delay to the next one.
      *
-     * @see java.nio.ByteBuffer
+     * @see java.net.SocketOptions#TCP_NODELAY
      */
     private static final String PROP_NODELAY = "i2np.ntcp.nodelay";
     /** <p>Lowest minimum buffer count. */
@@ -1067,12 +1061,12 @@ class EventPumper implements Runnable {
     /**
      * <p>High-frequency path in thread.
      *
-     * @return a cleared buffer of BUF_SIZE capacity, direct or heap as configured
+     * @return a cleared heap buffer of BUF_SIZE capacity
      */
     public static ByteBuffer acquireBuf() {
         ByteBuffer buf = _bufferCache.acquire();
         if (buf == null)
-            return USE_DIRECT ? ByteBuffer.allocateDirect(BUF_SIZE) : ByteBuffer.allocate(BUF_SIZE);
+            return ByteBuffer.allocate(BUF_SIZE);
         buf.clear();
         return buf;
     }
@@ -1838,9 +1832,7 @@ class EventPumper implements Runnable {
             do {
                 state = writeOneBuffer(con, chan);
             } while (state == WriteState.DRAIN);
-            if (state == WriteState.DONE) {
-                rv = true;
-            } else if (state == WriteState.EMPTY && key.isValid()) {
+            if (state == WriteState.EMPTY && key.isValid()) {
                 rv = true;
             }
             if (rv) {
@@ -1872,22 +1864,13 @@ class EventPumper implements Runnable {
         /** <p>No more queued buffers; the queue is exhausted. */
         EMPTY,
         /** <p>Socket would block or a partial write remains; stay write-interested. */
-        BLOCKED,
-        /**
-         * <p>Everything is flushed. Retained for structural parity with the original
-         * drain loop; the zero-write path reports BLOCKED in practice because a write
-         * of zero bytes cannot consume the head buffer, and empty buffers are drained
-         * before any write, so this state is not reachable.
-         * @since 0.9.71+
-         */
-        DONE
+        BLOCKED
     }
 
     /**
      * <p>Write one queued buffer to the socket. Empty head buffers are discarded and
      * the drain continues; a zero-byte write means the socket buffer is full and the
-     * caller must keep OP_WRITE interest, unless the queue is empty and fully drained,
-     * in which case interest can be dropped.
+     * caller must keep OP_WRITE interest.
      * <p>Buffers are returned to the pool once their frame is fully flushed. Only
      * the fixed-size NTCP2 frame class re-enters the pool; smaller handshake and
      * termination buffers are left alone. The release happens on the pumper thread
@@ -1912,10 +1895,9 @@ class EventPumper implements Runnable {
         }
         int written = chan.write(buf);
         if (written == 0) {
-            if (buf.remaining() > 0 || !con.isWriteBufEmpty()) {
-                return WriteState.BLOCKED;
-            }
-            return WriteState.DONE;
+            // The buffer still holds the whole frame - an empty head buffer is
+            // drained above, before any write - so the socket buffer is full.
+            return WriteState.BLOCKED;
         }
         if (buf.remaining() > 0) {
             return WriteState.BLOCKED;

@@ -2,7 +2,6 @@ package net.i2p.router.transport.ntcp;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -201,7 +200,9 @@ class NTCPSendFinisher {
 
     /**
      * <p>Adds a message to the finishing queue to call afterSend asynchronously.
-     * If the executor is stopped or saturated, falls back to caller running the task.
+     * If the pool is stopped, the send is finished on the calling thread. If it is
+     * merely saturated, its CallerRunsPolicy runs the task on this thread as the
+     * backpressure, so a queued send is never dropped and no rejection is thrown.
      *
      * @param msg the message to process after sending
      */
@@ -217,16 +218,8 @@ class NTCPSendFinisher {
             _transport.afterSend(msg, true, false, msg.getSendTime());
             return;
         }
-        try {
-            executor.execute(new RunnableEvent(msg));
-            _context.statManager().addRateData("ntcp.sendFinisher.queueSize", executor.getQueue().size());
-        } catch (RejectedExecutionException ree) {
-            // Pool saturated or shutdown, fallback to caller thread for backpressure
-            // Throttled: one per sent message while the pool is saturated.
-            _log.warnThrottled("ntcp-send-finisher-saturated",
-                               "NTCP Send Finisher saturated -> Running the send completion inline");
-            _transport.afterSend(msg, true, false, msg.getSendTime());
-        }
+        executor.execute(new RunnableEvent(msg));
+        _context.statManager().addRateData("ntcp.sendFinisher.queueSize", executor.getQueue().size());
     }
 
     /** <p>Executor growing and shrinking the finisher pool. */
