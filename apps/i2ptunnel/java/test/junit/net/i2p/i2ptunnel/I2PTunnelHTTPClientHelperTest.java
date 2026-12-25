@@ -400,7 +400,9 @@ public class I2PTunnelHTTPClientHelperTest {
     // ---------- reconnectRetryDelayMs ----------
 
     /** <p>The reconnect loop's own wall-clock bound, as the decision sees it. */
-    private static final long LOOP_DEADLINE_MS = I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS;
+    private static final long LOOP_DEADLINE_MS =
+            I2PTunnelHTTPClient.emptyReconnectDeadlineMs(
+                    0, I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT);
 
     /**
      * <p>A pool with tunnels, one still building, or an unknown state keeps the

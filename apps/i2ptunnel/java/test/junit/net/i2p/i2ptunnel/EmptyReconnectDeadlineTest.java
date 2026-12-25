@@ -45,16 +45,18 @@ public class EmptyReconnectDeadlineTest {
      */
     @Test
     public void aResumeWithBodyBytesGetsTheRequestConnectDeadline() {
+        int tunnels = I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT;
+        long window = I2PTunnelClientBase.walkWindowMs(tunnels);
         assertTrue("the window floor is the binding term at these sizes",
-                   I2PTunnelHTTPClient.RESUME_RECONNECT_DEADLINE_MS >=
+                   I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS * window >=
                    I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
-        assertEquals(I2PTunnelHTTPClient.RESUME_RECONNECT_DEADLINE_MS,
-                     I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1));
+        assertEquals(I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS * window,
+                     I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1, tunnels));
         assertTrue("a resume must be able to spend more than an empty-response retry, got " +
-                   I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1) + "ms against " +
-                   I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS + "ms",
-                   I2PTunnelHTTPClient.emptyReconnectDeadlineMs(15_793_362L) >
-                   I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS);
+                   I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1, tunnels) + "ms against " +
+                   I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0, tunnels) + "ms",
+                   I2PTunnelHTTPClient.emptyReconnectDeadlineMs(15_793_362L, tunnels) >
+                   I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0, tunnels));
     }
 
     /**
@@ -64,43 +66,60 @@ public class EmptyReconnectDeadlineTest {
      */
     @Test
     public void anEmptyResponseRetryKeepsTheShortCeiling() {
-        assertEquals(I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS,
-                     I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0));
-        assertEquals(I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS,
-                     I2PTunnelHTTPClient.emptyReconnectDeadlineMs(-1));
+        int tunnels = I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT;
+        long expected = I2PTunnelHTTPClient.EMPTY_RECONNECT_WALK_WINDOWS *
+                        I2PTunnelClientBase.walkWindowMs(tunnels);
+        assertEquals(expected, I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0, tunnels));
+        assertEquals(expected, I2PTunnelHTTPClient.emptyReconnectDeadlineMs(-1, tunnels));
     }
 
     /**
-     * <p>The scaled ceiling has to buy attempts, not just seconds: at the per-attempt walk
-     * window the loop is given, a resume must be able to make at least three handshakes,
-     * where the fixed ceiling pays for two and the loop then spins on attempts that send no
-     * SYN. The attempt count the caller passes is 81 for a large entity, so the time
-     * ceiling, not the count, is what decides.
+     * <p>The ceiling has to buy handshakes at the window the walk actually holds, not at
+     * the four-leg minimum. That was the bug: the walk tries every tunnel in the pool, so
+     * on an eight-tunnel client pool one attempt spent 121s of its 132s window, and a
+     * ceiling of three four-leg windows (204s) bought 1.55 handshakes - three body resumes
+     * of 158.6 MB, 131.2 MB and 84.5 MB each ended at attempt 3 of an 81-attempt budget
+     * with 4-10s left. The attempt count was never the limit.
      */
     @Test
     public void theCeilingPaysForMoreHandshakesThanTheLoopSpent() {
-        long resume = I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1);
-        long empty = I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0);
-        assertTrue("a resume fits " + (resume / I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS) +
-                   " walk windows, need at least 3",
-                   resume / I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS >= 3);
-        assertEquals("the empty-response ceiling still buys exactly two walk windows",
-                     2, empty / I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS);
+        int tunnels = 8;
+        long window = I2PTunnelClientBase.walkWindowMs(tunnels);
+        long resume = I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1, tunnels);
+        long empty = I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0, tunnels);
+        assertTrue("a resume on an " + tunnels + "-tunnel pool fits " + (resume / window) +
+                   " walks of " + window + "ms, need at least " +
+                   I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS,
+                   resume / window >= I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS);
+        assertTrue("an empty retry fits " + (empty / window) + " walks, need at least " +
+                   I2PTunnelHTTPClient.EMPTY_RECONNECT_WALK_WINDOWS,
+                   empty / window >= I2PTunnelHTTPClient.EMPTY_RECONNECT_WALK_WINDOWS);
     }
 
     /**
-     * <p>The resume ceiling is written in walk windows, not seconds, so widening the
-     * window - more failover legs, a wider budget - cannot silently take handshakes
-     * away from the loop that is resuming a half-finished transfer.
+     * <p>The ceilings are written in walk windows, not seconds, so widening the pool -
+     * more failover legs, a wider window - cannot silently take handshakes away from the
+     * loop that is resuming a half-finished transfer. Swept across the pool sizes a client
+     * tunnel is configured with, at both window counts, so a ceiling that multiplies the
+     * four-leg constant instead of the real window fails here.
      */
     @Test
-    public void theResumeCeilingIsWrittenInWalkWindows() {
-        long windows = I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS *
-                       I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
-        assertTrue("the window floor has to be the binding term, not the request budget",
-                   windows > I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS);
-        assertEquals(windows, I2PTunnelHTTPClient.RESUME_RECONNECT_DEADLINE_MS);
-        assertEquals(windows, I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1));
+    public void theCeilingsAreWrittenInWalkWindows() {
+        for (int tunnels = 1; tunnels <= 16; tunnels++) {
+            long window = I2PTunnelClientBase.walkWindowMs(tunnels);
+            long resume = I2PTunnelHTTPClient.emptyReconnectDeadlineMs(1, tunnels);
+            long empty = I2PTunnelHTTPClient.emptyReconnectDeadlineMs(0, tunnels);
+            assertEquals("tunnels " + tunnels,
+                         Math.max(I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS,
+                                  I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS * window),
+                         resume);
+            assertEquals("tunnels " + tunnels,
+                         I2PTunnelHTTPClient.EMPTY_RECONNECT_WALK_WINDOWS * window, empty);
+            assertEquals("a wider window still buys " + tunnels + " handshakes",
+                         I2PTunnelHTTPClient.MIN_RESUME_WALK_WINDOWS, resume / window);
+            assertEquals("a wider window still buys the empty retry its windows",
+                         I2PTunnelHTTPClient.EMPTY_RECONNECT_WALK_WINDOWS, empty / window);
+        }
     }
 
     /**

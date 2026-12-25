@@ -133,66 +133,61 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * deadline is checked between attempts — never mid-connect, which has
      * its own failover deadline — so a wedged pool surfaces the
      * empty-response error to the caller instead of outliving its patience.
-     * <p>Sized to hold two attempt windows, derived from
-     * {@link I2PTunnelClientBase#MAX_CONNECT_ATTEMPT_MS} rather than picked: an
-     * attempt window is {@link I2PTunnelClientBase#MIN_FAILOVER_LEGS_PER_ATTEMPT}
-     * legs at streaming's connect-window floor plus the overhead around them, and a
-     * loop that fits one attempt plus a remainder cannot retry at all — it surfaces
-     * the error of a single handshake.
+     * <p>Sized to hold two attempt windows rather than a duration, and a loop that
+     * fits one attempt plus a remainder cannot retry at all — it surfaces the error of
+     * a single handshake.
      *
      * @since 0.9.72+
      */
-    static final long EMPTY_RECONNECT_DEADLINE_MS = 2 * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS;
+    static final int EMPTY_RECONNECT_WALK_WINDOWS = 2;
 
     /**
      * <p>Walk windows one reconnect loop that already holds body bytes has to be able
      * to make.
      * <p>Three. The loop is bounded by a wall clock and the gate that ends it is the
-     * walk's leg floor: a ceiling that covers only two windows spends itself on two
-     * handshakes and then spins on attempts that start no leg at all, which is how a
-     * 151.3 MB resume ended at 15.8 MB on attempt 3 of an 81-attempt budget.
+     * walk's leg floor: a ceiling that covers fewer windows spends itself on the
+     * handshakes it fits and then stops, which is how a 151.3 MB resume ended at
+     * 15.8 MB on attempt 3 of an 81-attempt budget.
      * <p>A count, not a duration, so widening the walk window cannot silently shrink
-     * the handshakes a resume gets.
+     * the handshakes a resume gets — and the count is of the window the walk actually
+     * holds, see {@link #emptyReconnectDeadlineMs(long, int)}.
      *
      * @since 0.9.72+
      */
     static final int MIN_RESUME_WALK_WINDOWS = 3;
 
     /**
-     * <p>Wall-clock ceiling on one reconnect loop that has already delivered body
-     * bytes: the budget the request's first connect was given, but never less than
-     * {@link #MIN_RESUME_WALK_WINDOWS} walk windows.
-     * <p>Derived rather than picked, and floored on the windows rather than on a
-     * duration: the walk window is itself derived from the leg floor and the failover
-     * leg count, so a ceiling written in seconds would buy fewer handshakes every time
-     * the leg count went up.
-     *
-     * @since 0.9.72+
-     */
-    static final long RESUME_RECONNECT_DEADLINE_MS =
-            Math.max(I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS,
-                     MIN_RESUME_WALK_WINDOWS * I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS);
-
-    /**
-     * <p>The wall-clock ceiling for one reconnect loop, scaled to what is at stake.
-     * <p>A loop with no body bytes yet is a browser waiting on a first response, and the
-     * ceiling above is the right bound for it. A loop resuming an entity that has already
-     * delivered bytes is a different trade: the server has served them, the browser is
-     * holding them, and giving up truncates the transfer. The resume that ended a 151.3 MB
-     * download at 15.8 MB was refused at attempt 3 of an 81-attempt budget because the
-     * fixed ceiling had already paid for two handshakes at the 14-15s SYN give-up, with
-     * two thirds of the request's own connect deadline unspent. Scale that loop to the
-     * budget the request's first connect was given, {@link #REQUEST_CONNECT_DEADLINE_MS},
-     * and floor it on {@link #MIN_RESUME_WALK_WINDOWS} walk windows, so a resume gets at
-     * least as much of the fabric as the connect that started it however wide the walk
-     * window is.
+     * <p>The wall-clock ceiling for one reconnect loop, scaled to what is at stake and
+     * counted in the windows the walk actually holds.
+     * <p>A loop with no body bytes yet is a browser waiting on a first response, and
+     * {@link #EMPTY_RECONNECT_WALK_WINDOWS} windows is the right bound for it. A loop
+     * resuming an entity that has already delivered bytes is a different trade: the
+     * server has served them, the browser is holding them, and giving up truncates the
+     * transfer, so that loop also gets the budget the request's first connect was
+     * given, {@link I2PTunnelClientBase#REQUEST_CONNECT_DEADLINE_MS}, whichever is
+     * larger.
+     * <p>The window comes from {@link I2PTunnelClientBase#walkWindowMs(int)} for this
+     * tunnel's configured count, not from
+     * {@link I2PTunnelClientBase#MAX_CONNECT_ATTEMPT_MS}. That constant is the window
+     * for the four-leg minimum, and a walk tries every tunnel in the pool: measured on
+     * a live router on 2026-12-24 against an eight-tunnel client pool, one attempt
+     * spent 121s of its 132s window, so a ceiling of three four-leg windows (204s)
+     * bought 1.55 handshakes and three separate body resumes of 158.6 MB, 131.2 MB and
+     * 84.5 MB each ended at attempt 3 of an 81-attempt budget with 4-10s left. The
+     * attempt count was never the limit - the ceiling was, at a unit the ceiling did
+     * not account for.
      *
      * @param bodyReceived bytes of the entity already delivered on this request
+     * @param tunnelCount legs the walk has to hold, from {@link #configuredTunnelCount()}
      * @return the ceiling for one reconnect loop, in ms
      * @since 0.9.72+
      */
-    static long emptyReconnectDeadlineMs(long bodyReceived) {
-        return bodyReceived > 0 ? RESUME_RECONNECT_DEADLINE_MS : EMPTY_RECONNECT_DEADLINE_MS;
+    static long emptyReconnectDeadlineMs(long bodyReceived, int tunnelCount) {
+        long windowMs = I2PTunnelClientBase.walkWindowMs(tunnelCount);
+        return bodyReceived > 0
+               ? Math.max(I2PTunnelClientBase.REQUEST_CONNECT_DEADLINE_MS,
+                          MIN_RESUME_WALK_WINDOWS * windowMs)
+               : EMPTY_RECONNECT_WALK_WINDOWS * windowMs;
     }
 
     /**
@@ -2959,7 +2954,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      * Shared by the {@code reconnect()} and {@code reconnectPair()} legs of
      * the callback so both paths get identical backoff and stop conditions.
      * <p>The whole loop is additionally bounded by
-     * {@link #EMPTY_RECONNECT_DEADLINE_MS}, checked between attempts, so a
+     * {@link #emptyReconnectDeadlineMs(long, int)}, checked between attempts, so a
      * slow-but-alive pool cannot stretch one reconnect cycle past the
      * caller's patience.
      *
@@ -2997,7 +2992,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
      */
     private I2PSocket openEmptyReconnect(Destination dest, int port, int emptyBudget,
                                          long requestId, boolean quiet, long bodyReceived) {
-        long deadlineBudgetMs = emptyReconnectDeadlineMs(bodyReceived);
+        long deadlineBudgetMs = emptyReconnectDeadlineMs(bodyReceived,
+                                                         configuredTunnelCount());
         final long deadlineMs = System.currentTimeMillis() + deadlineBudgetMs;
         for (int attempt = 1; attempt <= emptyBudget; attempt++) {
             long now = System.currentTimeMillis();

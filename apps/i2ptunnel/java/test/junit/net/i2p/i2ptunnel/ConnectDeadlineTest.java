@@ -321,7 +321,8 @@ public class ConnectDeadlineTest {
     @Test
     public void testReconnectAttemptsShareTheFirstConnectWindow() {
         long start = 1_000_000;
-        long loop = start + I2PTunnelHTTPClient.EMPTY_RECONNECT_DEADLINE_MS;
+        long loop = start + I2PTunnelHTTPClient.emptyReconnectDeadlineMs(
+                0, I2PTunnelClientBase.MIN_FAILOVER_LEGS_PER_ATTEMPT);
         long attempt = I2PTunnelClientBase.attemptDeadlineMs(loop, start);
         assertEquals(start + I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS, attempt);
         assertEquals(I2PTunnelClientBase.MAX_CONNECT_ATTEMPT_MS, attempt - start);
