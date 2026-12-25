@@ -5,6 +5,16 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_COMPLETE;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_CONFIRMED_COMPLETELY;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_CONFIRMED_PARTIALLY;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_CREATED_SENT;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_FAILED;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_REQUEST_BAD_TOKEN_RECEIVED;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_REQUEST_RECEIVED;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_RETRY_SENT;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_TOKEN_REQUEST_RECEIVED;
+import static net.i2p.router.transport.udp.InboundEstablishState.InboundState.IB_STATE_UNKNOWN;
 import static net.i2p.router.transport.udp.OutboundEstablishState.OutboundState.OB_STATE_CONFIRMED_COMPLETELY;
 import static net.i2p.router.transport.udp.OutboundEstablishState.OutboundState.OB_STATE_CONFIRMED_PARTIALLY;
 import static net.i2p.router.transport.udp.OutboundEstablishState.OutboundState.OB_STATE_INTRODUCED;
@@ -260,6 +270,27 @@ public class EstablishmentDecisionTest {
         assertTrue(EstablishmentManager.queueAtCapacity(32, 32));
         assertTrue(EstablishmentManager.queueAtCapacity(33, 32));
         assertFalse(EstablishmentManager.queueAtCapacity(0, 32));
+    }
+
+    /**
+     * <p>An inbound attempt that stopped before a cryptographically verified step
+     * has spent no DH work worth defending, so expiring it must not ban the
+     * endpoint. Every state past the token exchange has done the work, and the
+     * ban is what keeps a handshake flood off the CPU.
+     */
+    @Test
+    public void testHandshakeVerified() {
+        assertFalse(EstablishmentManager.handshakeVerified(IB_STATE_TOKEN_REQUEST_RECEIVED));
+        assertFalse(EstablishmentManager.handshakeVerified(IB_STATE_REQUEST_BAD_TOKEN_RECEIVED));
+        assertFalse(EstablishmentManager.handshakeVerified(IB_STATE_RETRY_SENT));
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_REQUEST_RECEIVED));
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_CREATED_SENT));
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_CONFIRMED_PARTIALLY));
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_CONFIRMED_COMPLETELY));
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_COMPLETE));
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_FAILED));
+        // not verified work, but not a token-stage stop either, so the ban stands
+        assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_UNKNOWN));
     }
 
     @Test

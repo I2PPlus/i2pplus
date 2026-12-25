@@ -3604,20 +3604,22 @@ public class EstablishmentManager {
                                                ':' + inboundState.getSentPort());
                             // So next time we will not accept the con, rather than doing the whole handshake
                             _context.blocklist().add(inboundState.getSentIP());
-                            inboundState.fail();
                             processExpired(inboundState);
                         } else {handleCompletelyEstablished(inboundState);}
                     } else {
                         // really shouldn't be this state
                         if (_log.shouldWarn()) {_log.warn("Confirmed with invalid? " + inboundState);}
-                        inboundState.fail();
                         processExpired(inboundState);
                     }
                     break;
 
                   case IB_STATE_COMPLETE: // fall through
-                  case IB_STATE_FAILED: // leak here if fail() was called in IES???
-                    break; // already removed;
+                  case IB_STATE_FAILED:
+                    // Nothing to do: processExpired() and the failure paths in the
+                    // state itself have already released what the attempt held and
+                    // taken it out of the map, so a state picked up in either of
+                    // these two has no packets and no queued messages left.
+                    break;
 
                   case IB_STATE_UNKNOWN:
                     // Can't happen, always call receiveSessionRequest() before putting in map
@@ -3805,12 +3807,20 @@ public class EstablishmentManager {
 
 
     /**
-     * <p>Caller should probably synch on inboundState.
+     * <p>Ends an inbound attempt that ran out of time: the attempt is marked
+     * failed, its queued messages are failed, and its address is added to the
+     * inbound ban map unless the attempt never got past the token exchange.
+     * <p>Marking it failed is what releases the data packets queued for it.
+     * {@link InboundEstablishState2#fail()} returns each one to the packet pool
+     * and aborts the bandwidth request it was holding, and
+     * {@link InboundEstablishState2#queuePossibleDataPacket} refuses to queue
+     * anything once the state is failed. An attempt that timed out with early
+     * data arriving kept up to ten pooled packets, and the limiter kept
+     * accounting for their requests, until the state was collected.
+     * <p>Caller must synch on inboundState: the fail above destroys the Noise
+     * handshake state, and every path that reads it holds that monitor.
      *
-     * @param inboundState the inbound attempt that timed out; its queued
-     *                     messages are failed, and its address is added to the
-     *                     inbound ban map unless the attempt never got past the
-     *                     token exchange
+     * @param inboundState the inbound attempt that timed out
      * @since 0.9.2
      */
     private void processExpired(InboundEstablishState inboundState) {
@@ -3824,17 +3834,9 @@ public class EstablishmentManager {
         // retry - has spent nothing worth defending, and banning the endpoint for
         // IB_BAN_TIME keeps it from reconnecting at all. Anything past that has
         // done the DH work, and the ban is what keeps that work off the CPU.
-        boolean verified;
-        switch (inboundState.getState()) {
-            case IB_STATE_TOKEN_REQUEST_RECEIVED:
-            case IB_STATE_REQUEST_BAD_TOKEN_RECEIVED:
-            case IB_STATE_RETRY_SENT:
-                verified = false;
-                break;
-            default:
-                verified = true;
-                break;
-        }
+        boolean verified = handshakeVerified(inboundState.getState());
+        // after the read above, which this replaces
+        inboundState.fail();
         if (_log.shouldInfo() && fromIP != null && !_context.blocklist().isBlocklisted(fromIP)) {
             _log.info("Expired inbound establish from " + Addresses.toString(fromIP) +
                       (verified ? " -> Endpoint banned" : " -> No ban, no verified handshake"));
@@ -3846,6 +3848,26 @@ public class EstablishmentManager {
         OutNetMessage msg;
         while ((msg = inboundState.getNextQueuedMessage()) != null) {
             _transport.failed(msg, "Expired during failed establish");
+        }
+    }
+
+    /**
+     * <p>Whether an inbound attempt that stopped in this state had completed a
+     * cryptographically verified step, and so has handshake work worth
+     * defending with a ban on the endpoint.
+     *
+     * @param state the state the attempt stopped in
+     * @return true if the attempt got past the token exchange and did the DH work
+     * @since 0.9.72+
+     */
+    static boolean handshakeVerified(InboundEstablishState.InboundState state) {
+        switch (state) {
+            case IB_STATE_TOKEN_REQUEST_RECEIVED:
+            case IB_STATE_REQUEST_BAD_TOKEN_RECEIVED:
+            case IB_STATE_RETRY_SENT:
+                return false;
+            default:
+                return true;
         }
     }
 
