@@ -97,12 +97,14 @@ public class SingleFileNamingService extends NamingService {
     /**
      * <p>Will strip a "www." prefix and retry if lookup fails.
      *
-     * @param hostname case-sensitive; caller should convert to lower case
+     * @param hostname case-sensitive; caller should convert to lower case, null for nothing
      * @param lookupOptions unused, may be null
      * @param storedOptions unused, may be null
+     * @return the destination for that name, null if the file holds no such entry
      */
     @Override
     public Destination lookup(String hostname, Properties lookupOptions, Properties storedOptions) {
+        if (hostname == null) return null;
         if (hostname.endsWith(".i2p.alt")) {
             // RFC 9476
             hostname = hostname.substring(0, hostname.length() - 4);
@@ -123,10 +125,14 @@ public class SingleFileNamingService extends NamingService {
      * <p>Reverse lookup a destination to a hostname.
      *
      * @param options unused, may be null
+     * @return the name that entry is stored under, null if the file holds no entry
+     *         for it
      */
     @Override
     public String reverseLookup(Destination dest, Properties options) {
+        if (dest == null) return null;
         String destkey = dest.toBase64();
+        if (destkey == null) return null;
         getReadLock();
         try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(_file), StandardCharsets.UTF_8), 16 * 1024)) {
             String line = null;
@@ -218,9 +224,16 @@ public class SingleFileNamingService extends NamingService {
      * @param hostname case-sensitive; caller should convert to lower case
      * @param options if non-null, any prefixed with '=' will be appended
      *                in subscription format
+     * @return false if the name could not be read back as it stands, the
+     *         destination has no base64 form, or the file could not be written
      */
     @Override
     public boolean put(String hostname, Destination d, Properties options) {
+        if (!isWritableHostname(hostname)) return false;
+        // An incomplete destination has no base64 form, and write() of a null
+        // string throws rather than returning false
+        String encoded = d == null ? null : d.toBase64();
+        if (encoded == null || encoded.length() == 0) return false;
         // try easy way first, most adds are not replaces
         if (putIfAbsent(hostname, d, options)) return true;
         if (!getWriteLock()) return false;
@@ -242,7 +255,7 @@ public class SingleFileNamingService extends NamingService {
                 }
                 out.write(hostname);
                 out.write('=');
-                out.write(d.toBase64());
+                out.write(encoded);
                 // subscription options
                 if (options != null) writeOptions(options, out);
                 out.newLine();
@@ -269,9 +282,15 @@ public class SingleFileNamingService extends NamingService {
      * @param hostname case-sensitive; caller should convert to lower case
      * @param options if non-null, any prefixed with '=' will be appended
      *                in subscription format
+     * @return false if the name could not be read back as it stands, the
+     *         destination has no base64 form, the name is already there, or the
+     *         file could not be written
      */
     @Override
     public boolean putIfAbsent(String hostname, Destination d, Properties options) {
+        if (!isWritableHostname(hostname)) return false;
+        String encoded = d == null ? null : d.toBase64();
+        if (encoded == null || encoded.length() == 0) return false;
         if (!getWriteLock()) return false;
         try {
             if (_isClosed) return false;
@@ -290,7 +309,7 @@ public class SingleFileNamingService extends NamingService {
                     out.write('\n'); // otherwise the new entry would merge with the last line
                 out.write(hostname);
                 out.write('=');
-                out.write(d.toBase64());
+                out.write(encoded);
                 // subscription options
                 if (options != null) writeOptions(options, out);
                 out.write('\n');
@@ -306,6 +325,30 @@ public class SingleFileNamingService extends NamingService {
         } finally {
             releaseWriteLock();
         }
+    }
+
+    /**
+     * <p>Whether a name can be written to the hosts file and read back as itself.
+     * A reader cuts every line at the first '#' and at the first '=', trims the
+     * ends, and skips a line that starts with '#', so a name carrying either
+     * character or leading or trailing whitespace is stored under something other
+     * than what it was given: '#' also opens the subscription options of a line,
+     * and a line break writes a second, malformed entry from one call.
+     *
+     * @param hostname the name to write, as passed to put() or putIfAbsent()
+     * @return true if the name is non-empty and survives a round trip through the
+     *         file
+     * @since 0.9.72+
+     */
+    static boolean isWritableHostname(String hostname) {
+        if (hostname == null || hostname.isEmpty() || !hostname.equals(hostname.trim()))
+            return false;
+        for (int i = 0; i < hostname.length(); i++) {
+            char c = hostname.charAt(i);
+            if (c == '#' || c == '=' || c == '\n' || c == '\r')
+                return false;
+        }
+        return true;
     }
 
     /**
