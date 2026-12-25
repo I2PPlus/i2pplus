@@ -399,6 +399,42 @@ public class I2PDefaultServlet extends DefaultServlet {
     }
 
     /**
+     * <p>Puts the two response headers an eepsite should not be served without on the
+     * response, then runs the request. Skipped for a response that already carries
+     * them, so a filter or a context that chose its own policy wins.
+     * <p>
+     * Without nosniff, a browser given a file of the wrong type back from an eepsite
+     * guesses, and a text upload beginning with a tag runs as script in that eepsite's
+     * origin. Without no-referrer, a page on an eepsite that links out sends the
+     * eepsite's own address, base32 host included, to the site being linked to.
+     *
+     * @param request the request being served
+     * @param response the response the headers are set on
+     * @throws ServletException if the request cannot be handled
+     * @throws IOException if the response cannot be written
+     * @since 0.9.72+
+     */
+    @Override
+    protected void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        setSecurityHeaders(response);
+        super.service(request, response);
+    }
+
+    /**
+     * <p>Adds the nosniff and no-referrer headers to the response, each only if the
+     * response does not already carry it. Package-visible for testing.
+     *
+     * @param response the response to set the headers on
+     * @since 0.9.72+
+     */
+    static void setSecurityHeaders(HttpServletResponse response) {
+        if (!response.containsHeader("X-Content-Type-Options"))
+            response.setHeader("X-Content-Type-Options", "nosniff");
+        if (!response.containsHeader("Referrer-Policy"))
+            response.setHeader("Referrer-Policy", "no-referrer");
+    }
+
+    /**
      * <p>Handle GET request, set Last-Modified header, delegate to super.
      */
     @Override
