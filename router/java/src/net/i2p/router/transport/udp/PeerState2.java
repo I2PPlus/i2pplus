@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -1522,6 +1523,9 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
 
     /**
      * <p>Process a received PathChallenge block, replying with a PathResponse.
+     *
+     * @param from source address of the challenge, or null
+     * @param data the 8 bytes to echo back
      */
     public void gotPathChallenge(RemoteHostId from, byte[] data) {
         if (shouldLogDebug()) {_log.debug("Received PATH CHALLENGE block, length: " + data.length + " " + this);}
@@ -1531,7 +1535,20 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             pkt = _transport.getBuilder2().buildPacket(Collections.<Fragment>emptyList(),
                                                                  Collections.singletonList(block),
                                                                  this);
-            // TODO send to from address?
+            // Answer on the path being probed. A peer starts the probe from the
+            // address it wants to move to, and this reply is the proof that the
+            // path works - sent to the address we currently use, the peer never
+            // sees it and the migration stalls.
+            byte[] ip = from != null ? from.getIP() : null;
+            if (ip != null) {
+                try {
+                    DatagramPacket dgram = pkt.getPacket();
+                    dgram.setAddress(InetAddress.getByAddress(ip));
+                    dgram.setPort(from.getPort());
+                } catch (UnknownHostException uhe) {
+                    // 4 or 16 bytes always decode; fall back to the current address
+                }
+            }
             _transport.send(pkt);
             long now = _context.clock().now();
             setLastSendTime(now);
