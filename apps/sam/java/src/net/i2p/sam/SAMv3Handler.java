@@ -478,7 +478,23 @@ class SAMv3Handler extends SAMv1Handler
         } finally {
             if (!ok && nick != null) {
                 sSessionsHash.del(nick);
+                // instantiateSession() starts the session before the last of the checks
+                // run, so a start that fails after that point leaves a live session -
+                // destination, streaming connection, threads - filed under a nick that is
+                // no longer in the sessions db, where nothing is ever looking for it again.
+                // A stolen-socket or forwarding handler shares the session with the
+                // control handler and must not close it.
+                if (session != null && !stolenSocket && !streamForwardingSocket) {
+                    try {
+                        session.close();
+                    } catch (RuntimeException e) {
+                        _log.warn("Unable to close a SAM session left by a failed start", e);
+                    }
+                }
                 session = null;
+                streamSession = null;
+                datagramSession = null;
+                rawSession = null;
             }
         }
     }
@@ -571,7 +587,16 @@ class SAMv3Handler extends SAMv1Handler
             return writeString(SESSION_ERROR, "Not a MASTER session");
         String style = (String) props.remove("STYLE");
         MasterSession msess = (MasterSession) session;
-        String msg = opcode.equals("ADD") ? msess.add(nick, style, props) : msess.remove(nick, props);
+        String msg;
+        try {
+            msg = opcode.equals("ADD") ? msess.add(nick, style, props) : msess.remove(nick, props);
+        } catch (RuntimeException e) {
+            // A sub-session that blows up on the way in or out must not take the MASTER
+            // session's connection down with it - every other sub-session on this
+            // connection is live, and its client is still waiting for a status line.
+            _log.warn("Changing a sub-session of a SAM master session failed", e);
+            msg = e.toString();
+        }
         if (msg == null)
             return writeString("SESSION STATUS RESULT=OK ID=\"" + nick + '"', opcode + ' ' + nick);
         return writeString(SESSION_ERROR + " ID=\"" + nick + '"', msg);
