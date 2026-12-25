@@ -4120,10 +4120,10 @@ public class EstablishmentManager {
     public static class Token {
         /** <p>The token value itself. */
         private final long token;
-        /** <p>When the token expires, as an epoch second. */
-        private final int expires;
-        /** <p>When the token was added, as an epoch second. */
-        private final int added;
+        /** <p>When the token expires, in ms since the epoch. */
+        private final long expires;
+        /** <p>When the token was added, in ms since the epoch. */
+        private final long added;
 
         /**
          * <p>Token for the given value and expiration.
@@ -4134,8 +4134,11 @@ public class EstablishmentManager {
          */
         public Token(long tok, long exp, long now) {
             token = tok;
-            expires = (int) (exp >> 10);
-            added = (int) (now >> 10);
+            // kept in ms, not in 1024 ms units to fit an int - an int of those
+            // units runs past its range in 2039, and the unsigned read back
+            // makes every token look later, not expired
+            expires = exp;
+            added = now;
         }
         /**
          * <p>The token value.
@@ -4146,15 +4149,16 @@ public class EstablishmentManager {
         /**
          * <p>The expiration time.
          *
-         * @return the absolute time after which the token is no longer accepted
+         * @return the absolute time in ms since the epoch after which the token
+         *         is no longer accepted
          */
-        public long getExpiration() {return (expires & 0xFFFFFFFFL) << 10;}
+        public long getExpiration() {return expires;}
         /**
          * <p>When this token was added.
          *
-         * @return the absolute time the token was issued
+         * @return the absolute time in ms since the epoch the token was issued
          */
-        public long getWhenAdded() {return (added & 0xFFFFFFFFL) << 10;}
+        public long getWhenAdded() {return added;}
         /** <p>String representation. */
         public String toString() {
             return "Token [" + token + "]\n* Added: " + DataHelper.formatTime(getWhenAdded()) +
