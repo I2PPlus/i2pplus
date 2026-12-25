@@ -1210,9 +1210,28 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * <p>Process a received Address block, updating our external address.
+     * <p>Process a received Address block, recording our external address as this
+     * peer sees it.
+     * <p>Checked before it is stored. The value is the peer's claim about us, and
+     * it is read back as the address to peer-test and compared against the address
+     * we advertise, so a loopback or link-local claim from a misconfigured peer
+     * would otherwise be used as our own public address.
+     *
+     * @param ip the address the peer sees us at, may be null
+     * @param port the port the peer sees us at
      */
-    public void gotAddress(byte[] ip, int port) {_ourIP = ip; _ourPort = port;} // TODO validate
+    public void gotAddress(byte[] ip, int port) {
+        if (ip == null || !_transport.isValid(ip) || !TransportUtil.isValidPort(port)) {
+            if (_log.shouldWarn())
+                _log.warnThrottled("ssu-address-block-" + _remotePeer.toShortBase64(),
+                                   "[SSU] Peer reported an unusable external address -> Ignoring it"
+                                   + "\n* Reported: " + Addresses.toString(ip, port)
+                                   + "\n* " + toShortString());
+            return;
+        }
+        _ourIP = ip;
+        _ourPort = port;
+    }
 
     /**
      * <p>Process a received RelayTagRequest block, offering a relay tag if possible.
