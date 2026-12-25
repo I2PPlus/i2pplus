@@ -397,6 +397,12 @@ public class UDPTransport extends TransportImpl {
     /** <p>Oldest version whose SSU2 peer tests are trusted, SSU2 having become stable then. */
     private static final String MIN_PEER_TEST_VERSION = "0.9.62";
 
+    /**
+     * <p>Oldest version that builds tunnels through a floodfill itself, so that we
+     * no longer have to avoid bidding on one (prop. 165).
+     */
+    private static final String MIN_FLOODFILL_VERSION = "0.9.70";
+
     /** <p>Statuses in which our IPv4 reachability is unknown. */
     private static final Set<Status> STATUS_IPV4_UNK =   EnumSet.of(Status.UNKNOWN,
                                                                     Status.DISCONNECTED,
@@ -2863,7 +2869,9 @@ public class UDPTransport extends TransportImpl {
      * rejected tunnel creation far more often than it has agreed.
      * <p>
      * Be less aggressive about rejecting floodfills when firewalled, as we need more peers.
-     * Temporary - let NTCP2 deal with them (prop. 165).
+     * Temporary - let NTCP2 deal with them (prop. 165), and only with routers old
+     * enough to need it: from {@value #MIN_FLOODFILL_VERSION} on they build through
+     * a floodfill themselves.
      *
      * @param to target identity hash
      * @param toAddress target router info
@@ -2871,6 +2879,8 @@ public class UDPTransport extends TransportImpl {
      */
     private boolean rejectFloodfill(Hash to, RouterInfo toAddress) {
         if (toAddress.getCapabilities().indexOf(FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL) < 0)
+            return false;
+        if (VersionComparator.comp(toAddress.getVersion(), MIN_FLOODFILL_VERSION) >= 0)
             return false;
         PeerProfile prof = _context.profileOrganizer().getProfileNonblocking(to);
         if (prof == null)
