@@ -814,7 +814,6 @@ class OutboundMessageFragments {
 
         int sent = rv.size();
         peer.packetsTransmitted(sent);
-        peer.clearWantedACKSendSince();
         if (_log.shouldDebug()) {
             _log.debug(volleySummary(toSend.size(), states.size(), sent, volleyDataSize,
                                      peer.toShortString()));

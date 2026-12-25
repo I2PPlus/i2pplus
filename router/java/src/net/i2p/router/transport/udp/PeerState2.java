@@ -336,15 +336,6 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * <p>All acks have been sent.
-     */
-    @Override
-    void clearWantedACKSendSince() {
-        // race prevention
-        if (_sentMessages.isEmpty()) {_wantACKSendSince = 0;}
-    }
-
-    /**
      * <p>Overridden to use our version of ACKTimer, and to record that we heard
      * from this peer. A partial message is still evidence of life: the inactivity,
      * expiry and introduction decisions in UDPTransport and IntroductionManager

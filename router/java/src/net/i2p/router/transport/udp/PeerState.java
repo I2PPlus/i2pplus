@@ -2475,14 +2475,6 @@ public class PeerState {
     }
 
     /**
-     * <p>Not implemented here - the SSU2 subclass overrides this to clear the
-     * window of ACK-worthy messages.
-     *
-     * @since 0.9.52
-     */
-    void clearWantedACKSendSince() {throw new UnsupportedOperationException();}
-
-    /**
      * <p>Remote host ID.
      *
      * @return non-null
