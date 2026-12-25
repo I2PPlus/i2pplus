@@ -79,10 +79,15 @@ public class IPThrottlerTest {
         assertTrue(throttler.shouldThrottle(ip));
     }
 
-    @Test(expected = Exception.class)
-    public void testInvalidLengthThrows() {
+    /**
+     * <p>An address that is not an address - neither 4 nor 16 bytes, or none at
+     * all - has no counter to spend, so it is not throttled and does not throw.
+     */
+    @Test
+    public void testInvalidLengthIsNotThrottled() {
         IPThrottler throttler = new IPThrottler(5, 60000);
         byte[] badIp = {10, 0, 0};
-        throttler.shouldThrottle(badIp);
+        assertFalse(throttler.shouldThrottle(badIp));
+        assertFalse(throttler.shouldThrottle(null));
     }
 }

@@ -1,18 +1,20 @@
 package net.i2p.router.transport.udp;
 
+import net.i2p.data.DataHelper;
 import net.i2p.util.ObjectCounter;
 import net.i2p.util.SimpleTimer2;
 
 /**
  * <p>Throttles connection attempts by IP address to prevent abuse.
  * Counts and limits requests from individual IPs within a time window.
- * Supports both IPv4 (direct IP) and IPv6 (hashed first 8 bytes) addresses.
+ * IPv4 counts on the address itself, IPv6 on the /64 - the block a tenant
+ * is handed - so one tenant's traffic cannot spend another's allowance.
  *
  * @since 0.9.3
  */
 class IPThrottler {
-    /** <p>Recent messages counted per IP address. */
-    private ObjectCounter<Integer> _counter;
+    /** <p>Recent counts per address, keyed by {@link #throttleKey}. */
+    private ObjectCounter<Object> _counter;
     /** <p>Most messages allowed from one IP in a window. */
     private final int _max;
     /** <p>How often the counts are decayed, in ms. */
@@ -34,25 +36,40 @@ class IPThrottler {
     /**
      * <p>Increments before checking.
      *
-     * @param ip the IP address bytes
+     * @param ip the IP address bytes, 4 or 16 bytes long, counted unkeyed
+     *           when it is neither
      * @return true if the IP should be throttled
      */
     public boolean shouldThrottle(byte[] ip) {
-        // for IPv4 we simply use the IP;
-        // for IPv6 we use a hash of the first 8 bytes
-        Integer key;
-        if (ip.length == 4)
-            key = toInt(ip);
-        else
-            key = hashCode(ip);
+        Object key = throttleKey(ip);
+        if (key == null) {return false;}
         return _counter.increment(key) > _max;
     }
 
     /**
-     * <p>Reduces an IP address to a map key.
+     * <p>Reduces an address to a map key: the address itself for IPv4, the
+     * first eight bytes for IPv6. Those eight bytes are the /64 an ISP
+     * hands out, so counting on them throttles a tenant rather than one
+     * host of many, and they are used whole - folding them into an int with
+     * 4-bit shifts aliases unrelated addresses onto one counter.
      *
-     * @param ip the address bytes
-     * @return the key for that address
+     * @param ip the raw address bytes, 4 or 16 bytes long
+     * @return the key for that address, or null if the length is neither
+     */
+    static Object throttleKey(byte[] ip) {
+        if (ip == null) {return null;}
+        if (ip.length == 4) {return toInt(ip);}
+        if (ip.length == 16) {
+            return Long.valueOf(DataHelper.fromLong8(ip, 0));
+        }
+        return null;
+    }
+
+    /**
+     * <p>Reduces an IPv4 address to a map key.
+     *
+     * @param ip the address bytes, 4 bytes long
+     * @return the address as an unsigned big-endian int
      */
     private static Integer toInt(byte[] ip) {
         int rv = 0;
@@ -61,24 +78,12 @@ class IPThrottler {
         return Integer.valueOf(rv);
     }
 
-    /**
-     * <p>Hash an IP address for throttling.
-     *
-     * @param ip the raw address bytes, at least 8 bytes long
-     * @return the hash value used as the throttle map key
-     */
-    private static Integer hashCode(byte[] ip) {
-        int rv = 0;
-        for (int i = 0; i < 8; i++) {
-            rv ^= (ip[i] & 0xff) << (i * 4);
-        }
-        return Integer.valueOf(rv);
-    }
-
     /** <p>Decays the per-IP counts on a schedule. */
     private class Cleaner extends SimpleTimer2.TimedEvent {
         /** <p>Starts the cleaning schedule. */
         public Cleaner() { super(SimpleTimer2.getInstance()); }
+
+        /** <p>Clears every counter and re-arms the schedule. */
         public void timeReached() {
             _counter.clear();
             schedule(_cleanTime);
