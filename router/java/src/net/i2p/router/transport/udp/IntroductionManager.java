@@ -143,8 +143,9 @@ class IntroductionManager {
         if (!TransportUtil.isValidPort(peer.getRemotePort()))
             return;
         long id = peer.getWeRelayToThemAs();
-        boolean added = id > 0;
-        if (added)
+        // MAX_OUTBOUND is only a yes/no volunteering gate elsewhere, so this is
+        // the only place the map of tags we relay out is bounded at all
+        if (id > 0 && _outbound.size() < MAX_OUTBOUND)
             _outbound.put(Long.valueOf(id), peer);
         long id2 = peer.getTheyRelayToUsAs();
         if (id2 > 0 && _inbound.size() < MAX_INBOUND) {
