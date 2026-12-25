@@ -160,6 +160,12 @@ public class TunnelPoolSettings {
     private static final int        MAX_PRIORITY = 25;
     /** <p>Priority of the exploratory pools. */
     private static final int        EXPLORATORY_PRIORITY = 30;
+    /** <p>Fewest tunnels a pool may be told to keep up. */
+    private static final int        MIN_QUANTITY = 1;
+    /** <p>Fewest spare tunnels a pool may be told to keep; zero means none. */
+    private static final int        MIN_BACKUP_QUANTITY = 0;
+    /** <p>Most tunnels, spare included, a pool may be told to keep. */
+    private static final int        MAX_QUANTITY = 16;
     /** <p>XOR value randomizing the message id bloom filter. */
     private final long _msgIDBloomXor;
 
@@ -217,10 +223,16 @@ public class TunnelPoolSettings {
     public int getQuantity() { return _quantity; }
     /**
      * <p>How many tunnels should be available at all times.
+     * <p>Clamped to 1-16 tunnels. The number arrives as free text, from the config file
+     * and from the tunnel config page, and every tunnel is four hops of other people's
+     * capacity: read straight through, one typo turns a pool into a request for hundreds
+     * of tunnels the network will never fill. Out of range is read as the near end of
+     * the range, not as the default, so 200 means 16 tunnels, not the two a pool would
+     * have used.
      *
-     * @param quantity the desired quantity
+     * @param quantity the desired quantity, clamped to 1-16 tunnels
      */
-    public void setQuantity(int quantity) { _quantity = quantity; }
+    public void setQuantity(int quantity) { _quantity = clampQuantity(quantity); }
 
     /**
      * <p>How many backup tunnels should be kept waiting in the wings.
@@ -230,10 +242,38 @@ public class TunnelPoolSettings {
     public int getBackupQuantity() { return _backupQuantity; }
     /**
      * <p>How many backup tunnels should be kept waiting in the wings.
+     * <p>Clamped to 0-16 tunnels. Zero is a real answer here - keep no spares - which is
+     * why this floor is one below {@link #setQuantity(int)}'s: a pool always keeps at
+     * least one tunnel up, but it may keep none waiting.
      *
-     * @param quantity the desired backup quantity
+     * @param quantity the desired backup quantity, clamped to 0-16 tunnels
      */
-    public void setBackupQuantity(int quantity) { _backupQuantity = quantity; }
+    public void setBackupQuantity(int quantity) { _backupQuantity = clampBackupQuantity(quantity); }
+
+    /**
+     * <p>The number of tunnels a pool may be told to keep up. Both the config file and
+     * the tunnel config page carry the count as free text, and an unbounded one is a
+     * build request the network has to answer four hops at a time.
+     *
+     * @param quantity the count as configured
+     * @return the count, inside 1 to 16 tunnels
+     * @since 0.9.72+
+     */
+    static int clampQuantity(int quantity) {
+        return Math.min(Math.max(MIN_QUANTITY, quantity), MAX_QUANTITY);
+    }
+
+    /**
+     * <p>The number of spare tunnels a pool may be told to keep. Zero means keep none,
+     * the shipped default, so the range starts one below {@link #clampQuantity(int)}'s.
+     *
+     * @param quantity the count as configured
+     * @return the count, inside 0 to 16 tunnels
+     * @since 0.9.72+
+     */
+    static int clampBackupQuantity(int quantity) {
+        return Math.min(Math.max(MIN_BACKUP_QUANTITY, quantity), MAX_QUANTITY);
+    }
 
     /**
      * <p>Adds the primary and backup quantities into one target total.
@@ -520,7 +560,7 @@ public class TunnelPoolSettings {
                     if (!_isExploratory)
                         _allowZeroHop = getBoolean(value, DEFAULT_ALLOW_ZERO_HOP);
                 } else if (name.equalsIgnoreCase(prefix + PROP_BACKUP_QUANTITY))
-                    _backupQuantity = getInt(value, DEFAULT_BACKUP_QUANTITY);
+                    _backupQuantity = clampBackupQuantity(getInt(value, DEFAULT_BACKUP_QUANTITY));
                 else if (name.equalsIgnoreCase(prefix + PROP_LENGTH))
                     _length = getInt(value, _isInbound ?
                                             (_isExploratory ? DEFAULT_IB_EXPL_LENGTH : DEFAULT_IB_LENGTH) :
@@ -532,7 +572,7 @@ public class TunnelPoolSettings {
                                                              DEFAULT_OB_EXPL_LENGTH_VARIANCE) :
                                                         DEFAULT_LENGTH_VARIANCE);
                 else if (name.equalsIgnoreCase(prefix + PROP_QUANTITY))
-                    _quantity = getInt(value, DEFAULT_QUANTITY);
+                    _quantity = clampQuantity(getInt(value, DEFAULT_QUANTITY));
                 else if (name.equalsIgnoreCase(prefix + PROP_NICKNAME))
                     _destinationNickname = value;
                 else if (name.equalsIgnoreCase(prefix + PROP_IP_RESTRICTION)) {
