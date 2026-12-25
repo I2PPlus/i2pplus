@@ -1962,6 +1962,16 @@ void noteEstablishmentRtt(int rttMs) {
             return;
         }
         _writeBufs.offer(buf);
+        // Book the frame here, not when the pumper removes the buffer. The buffer
+        // is wrapped out of the pooled frame array, so its capacity is the whole
+        // pool class - several times the frame it carries - and by removal time
+        // the position has run to the limit, so this is the one moment that knows
+        // how long the frame was. The bandwidth limiter allocates the same length
+        // when the write is requested, so the two now count the same bytes.
+        synchronized(_statLock) {
+            _bytesSent += buf.remaining();
+            updateStats();
+        }
         // Record the backed-up count at most once per second per connection:
         // a RateStat lookup per frame is measurable on the hot path (see #4 pattern).
         long now = System.currentTimeMillis();
@@ -2032,7 +2042,9 @@ void noteEstablishmentRtt(int rttMs) {
      * buffer is at the head (producers only add, the pumper is the only
      * consumer), replacing the previous O(n) equals()-scan.
      * The completion bookkeeping self-synchronizes on _writeLock; the
-     * _writeBufs queue operations are lock-free.
+     * _writeBufs queue operations are lock-free. The bytes of the frame are
+     * booked in {@link #write} as it is queued, not here - see that method for
+     * why the buffer no longer knows its own length by this point.
      *
      * @param buf the buffer to remove
      * @since 0.9.71+ O(1) head removal (was _writeBufs.remove(buf))
@@ -2040,10 +2052,6 @@ void noteEstablishmentRtt(int rttMs) {
     void removeWriteBuf(ByteBuffer buf) {
         // never clear OutNetMessages during establish phase
         boolean clearMessage = isEstablished();
-        synchronized(_statLock) {
-            _bytesSent += buf.capacity();
-            updateStats();
-        }
         // O(1) removal of the head. Single-writer drain (#5) guarantees buf IS
         // the head: producers only offer(), and the pumper is the only consumer.
         _writeBufs.poll();
