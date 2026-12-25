@@ -306,10 +306,16 @@ public class Analysis extends JobImpl implements RouterApp, Runnable {
         changeState(RUNNING);
         _cmgr.register(this);
         _persister.removeOld();
-        InitJob init = new InitJob();
-        long start = _context.clock().now() + 5*1000;
-        init.getTiming().setStartAfter(start);
-        _context.jobQueue().addJob(init);
+        // The blocklist file is only worth reading when blocking is on: the job below
+        // re-applies every entry it finds as a ban, and with blocking off nothing else
+        // in this class consults the list, so a router that has sybil blocking turned
+        // off would read the file and re-ban peers it has decided not to block.
+        if (_context.getProperty(PROP_BLOCK, DEFAULT_BLOCK)) {
+            InitJob init = new InitJob();
+            long start = _context.clock().now() + 5*1000;
+            init.getTiming().setStartAfter(start);
+            _context.jobQueue().addJob(init);
+        }
         schedule();
     }
 
