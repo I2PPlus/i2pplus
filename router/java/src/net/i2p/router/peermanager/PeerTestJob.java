@@ -430,6 +430,27 @@ public class PeerTestJob extends JobImpl {
     }
 
     /**
+     * <p>The row for a peer test that cannot start because the NetDB holds no RouterInfo
+     * for the gateway of our inbound tunnel.
+     * <p>The gateway is named because it is the one thing this branch knows and the only
+     * thing a reader can check: the old row said "Probably a dead tunnel" and named
+     * neither the tunnel nor its gateway, so 36 rows in 73 minutes on a live router could
+     * not be lined up with the tunnel that had just died. Naming the gateway also splits
+     * the two causes the hedge covered - a gateway whose RouterInfo expired is a dead
+     * tunnel, one the NetDB never held is a lookup gap.
+     *
+     * @param gateway the gateway's hash, from the inbound tunnel's hop list
+     * @param tunnelId our inbound tunnel's receive ID
+     * @return the row on two lines - the finding, then the gateway and the tunnel
+     * @since 0.9.72+
+     */
+    static String noGatewayRow(Hash gateway, TunnelId tunnelId) {
+        return "Cannot start a peer test -> No RouterInfo for our inbound tunnel's gateway" +
+               "\n* Gateway: [" + gateway.toBase64().substring(0, 6) + "]" +
+               " * Tunnel ID: " + tunnelId;
+    }
+
+    /**
      * <p>Fire off the necessary jobs and messages to test the given peer
      * The message is a store of the peer's RI to itself,
      * with a reply token.
@@ -439,7 +460,7 @@ public class PeerTestJob extends JobImpl {
     private void testPeer(RouterInfo peer) {
         TunnelInfo inTunnel = getInboundTunnelId();
         if (inTunnel == null) {
-            _log.warn("No tunnels to get peer test replies through!");
+            _log.warn("Cannot start a peer test -> No inbound tunnel to receive the reply");
             return;
         }
         TunnelId inTunnelId = inTunnel.getReceiveTunnelId(0);
@@ -447,7 +468,7 @@ public class PeerTestJob extends JobImpl {
         RouterInfo inGateway = getContext().netDb().lookupRouterInfoLocally(inTunnel.getPeer(0));
         if (inGateway == null) {
             if (_log.shouldWarn())
-                _log.warn("Gateway to our Inbound tunnel not found -> Probably a dead tunnel");
+                _log.warn(noGatewayRow(inTunnel.getPeer(0), inTunnelId));
             return;
         }
 
