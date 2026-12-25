@@ -1644,7 +1644,15 @@ class EventPumper implements Runnable {
         }
         con.recv(buf);
         if (eof) {
-            con.closeOnTimeout("Peer closed mid-handshake", null);
+            // The peer hung up after sending something. Before the handshake
+            // verifies that is a failed handshake, and the establishment-failure
+            // path is what counts it. On an established session it is an ordinary
+            // hangup: the failure path ignores a verified state anyway, and calling
+            // it a mid-handshake close describes a handshake that finished long ago.
+            if (con.isEstablished())
+                con.close();
+            else
+                con.closeOnTimeout("Peer closed before the handshake finished", null);
             return false;
         }
         if (con.isReadQueueFull()) {
