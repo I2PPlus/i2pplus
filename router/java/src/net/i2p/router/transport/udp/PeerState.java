@@ -2587,6 +2587,9 @@ public class PeerState {
 
     /**
      * <p>Uses cached oldest lifetime from the most recent finishAndAllocate() pass.
+     * <p>No lock: every value read here is a volatile field or an atomic, and the
+     * window lock this used to hold is the one the ACK path takes to grow the
+     * window, so a delay decision on the pusher was queueing behind it.
      *
      * @param now what time it is now
      * @return how long to wait before sending, or Integer.MAX_VALUE if we have nothing to send.
@@ -2594,21 +2597,19 @@ public class PeerState {
      * @since 0.9.48
      */
     int getNextDelay(long now) {
-        synchronized (_sendWindowBytesRemainingLock) {
-            if (_dead) return Integer.MAX_VALUE;
-            if (_retransmitTimer.get() > 0) {
-                return Math.max(0, (int)(_retransmitTimer.get() - now));
-            }
-            long oldestLifetime = _cachedOldestLifetime;
-            if (oldestLifetime > MAX_MESSAGE_LIFETIME) {
-                return 0;
-            }
-            if (oldestLifetime > BACKOFF_START_LIFETIME) {
-                long backoffMs = Math.min(oldestLifetime - BACKOFF_START_LIFETIME, 500);
-                return (int) backoffMs;
-            }
-            return Integer.MAX_VALUE;
+        if (_dead) return Integer.MAX_VALUE;
+        if (_retransmitTimer.get() > 0) {
+            return Math.max(0, (int)(_retransmitTimer.get() - now));
         }
+        long oldestLifetime = _cachedOldestLifetime;
+        if (oldestLifetime > MAX_MESSAGE_LIFETIME) {
+            return 0;
+        }
+        if (oldestLifetime > BACKOFF_START_LIFETIME) {
+            long backoffMs = Math.min(oldestLifetime - BACKOFF_START_LIFETIME, 500);
+            return (int) backoffMs;
+        }
+        return Integer.MAX_VALUE;
     }
 
     /**
