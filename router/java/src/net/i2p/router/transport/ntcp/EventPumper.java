@@ -1143,7 +1143,7 @@ class EventPumper implements Runnable {
         ACCEPT,
         /** <p>Peer IP is visibly blocklisted. */
         BANNED,
-        /** <p>Global NTCP connection limit reached. */
+        /** <p>Global NTCP connection limit nearly reached, with no room left for outbound. */
         LIMIT,
         /** <p>Peer already has connections and is exceeding the per-IP cap. */
         BLOCKED,
@@ -1154,9 +1154,11 @@ class EventPumper implements Runnable {
     /**
      * <p>Screen an inbound connection attempt and decide whether to register it.
      * Blocklisted peers and refused attempts skip the flood/establishment
-     * decision entirely. The cheap hard rejections (bans, global limit) are done
-     * first so the per-IP count and the rate-based flood check run only for
-     * otherwise-eligible peers.
+     * decision entirely. The cheap hard rejections (bans, the connection limit)
+     * are done first so the per-IP count and the rate-based flood check run only
+     * for otherwise-eligible peers. The limit check stops at
+     * {@code INBOUND_CAPACITY_PCT} of the ceiling rather than the ceiling itself,
+     * so the connections we dial always have slots left.
      *
      * @param ip  raw address bytes of the peer
      * @param ba  canonical string form of the peer address
@@ -1170,7 +1172,7 @@ class EventPumper implements Runnable {
         if (_context.commSystem().isExemptIncoming(Addresses.toCanonicalString(ba))) {
             return AcceptVerdict.ACCEPT;
         }
-        if (!_transport.allowConnection()) {
+        if (!_transport.haveCapacity(INBOUND_CAPACITY_PCT)) {
             return AcceptVerdict.LIMIT;
         }
         if (_blockedIPs.count(ba) > 0) {
@@ -1214,7 +1216,8 @@ class EventPumper implements Runnable {
             case LIMIT:
                 if (shouldWarn) {
                     _log.warnThrottled("ntcp-refuse-limit",
-                                       "Refusing a Session Request from [" + ba + "] -> NTCP connection limit reached");
+                                       "Refusing a Session Request from [" + ba + "] ->" +
+                                       " Near the NTCP connection limit");
                 }
                 break;
             default:
@@ -1234,7 +1237,6 @@ class EventPumper implements Runnable {
         refreshInboundRateIfStale();
         InboundFloodDecision verdict = evaluateInboundFlood(_context.clock().now(),
                                                             _inboundCurrentCount, _inboundLastCount, _inboundPeriodStart,
-                                                            _transport.haveCapacity(95),
                                                             _transport.getMaxConnections(), _transport.countPeers(),
                                                             _context.random());
         if (verdict.isDrop()) {
@@ -1281,6 +1283,13 @@ class EventPumper implements Runnable {
     /** <p>Random range for the probabilistic reject decision. */
     private static final int INBOUND_DROP_RANGE = 128;
     /**
+     * <p>Share of the NTCP connection ceiling an inbound connection is refused
+     * above, leaving the rest for the connections we dial. Refusing at the hard
+     * ceiling instead starves outbound: every slot is taken by a peer that asked
+     * first, and a router that cannot dial out cannot publish or look up.
+     */
+    private static final int INBOUND_CAPACITY_PCT = 95;
+    /**
      * <p>How far above the baseline rate the throttle starts dropping at all - a
      * third above it. The drop ramp runs from there to a quarter above the gate,
      * where it becomes total.
@@ -1288,10 +1297,12 @@ class EventPumper implements Runnable {
     private static final float INBOUND_GATE_FACTOR = 5f / 3f;
     /** <p>Ratchet constant: drops are total a quarter past the gate (4 x the range). */
     private static final int INBOUND_DROP_BIAS = 512;
-    /** <p>Flood threshold is relaxed when the transport still has headroom... */
-    private static final float INBOUND_SPARE_CAPACITY_FACTOR = 1.05f;
-    /** <p>...and tightened when it reports saturation. */
-    private static final float INBOUND_SATURATED_FACTOR = 0.95f;
+    /**
+     * <p>The baseline accept rate is scaled up by this before the flood gate is
+     * applied, so a 5% rise over the recent baseline is never a flood. The gate
+     * itself is a further factor above this ({@link #INBOUND_GATE_FACTOR}).
+     */
+    private static final float INBOUND_BASE_FACTOR = 1.05f;
 
     /**
      * <p>Decide whether an inbound NTCP connection should be probabilistically
@@ -1313,8 +1324,6 @@ class EventPumper implements Runnable {
      * @param rawCurrentCount events so far in the current (partial) rate period
      * @param rawLastCount events in the most recent full rate period
      * @param periodStart start time of the current rate period, milliseconds
-     * @param hasCapacity true if the transport reports spare bandwidth, which
-     * relaxes the flood threshold vs. punishing when saturated
      * @param maxConnections the transport connection ceiling
      * @param currentConnections the live peer connection count
      * @param random source of randomness for the probabilistic decision
@@ -1322,7 +1331,7 @@ class EventPumper implements Runnable {
      * @since 0.9.71+
      */
     static InboundFloodDecision evaluateInboundFlood(long now, int rawCurrentCount, int rawLastCount,
-                                                     long periodStart, boolean hasCapacity,
+                                                     long periodStart,
                                                      int maxConnections, int currentConnections,
                                                      RandomSource random) {
         int last = Math.max(rawLastCount, MIN_INBOUND_LAST_EVENTS);
@@ -1334,8 +1343,7 @@ class EventPumper implements Runnable {
         if (currentTime <= INBOUND_WARMUP_MS) return InboundFloodDecision.ALLOW;
         float lastRate = last / (float) INBOUND_LAST_PERIOD_MS;
         float currentRate = (float) (current / (double) currentTime);
-        float factor = hasCapacity ? INBOUND_SPARE_CAPACITY_FACTOR : INBOUND_SATURATED_FACTOR;
-        float minThresh = factor * lastRate;
+        float minThresh = INBOUND_BASE_FACTOR * lastRate;
         // Only engage when the current rate clearly exceeds the baseline AND the
         // router is past two-thirds of its connection ceiling.
         float gate = minThresh * INBOUND_GATE_FACTOR;
@@ -1364,7 +1372,7 @@ class EventPumper implements Runnable {
 
     /**
      * <p>
-     * Outcome of {@link EventPumper#evaluateInboundFlood(long, int, int, long, boolean, int, int, RandomSource)}:
+     * Outcome of {@link EventPumper#evaluateInboundFlood(long, int, int, long, int, int, RandomSource)}:
      * whether to reject the incoming connection plus the numbers used in the log
      * row, so the caller stays side-effect free.
      *

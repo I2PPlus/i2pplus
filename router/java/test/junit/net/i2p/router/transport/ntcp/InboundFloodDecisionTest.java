@@ -9,7 +9,7 @@ import net.i2p.util.RandomSource;
 
 /**
  * <p>
- * Unit tests for {@link EventPumper#evaluateInboundFlood(long, int, int, long, boolean, int, int, RandomSource)},
+ * Unit tests for {@link EventPumper#evaluateInboundFlood(long, int, int, long, int, int, RandomSource)},
  * the pure decision half of the inbound flood throttle. Pins the exact arithmetic so
  * the reasoning that underlies it (accept-rate spike over baseline, warmed-up period,
  * two-thirds connection ceiling) cannot be broken accidentally, and pins the ramp: a
@@ -56,7 +56,7 @@ public class InboundFloodDecisionTest {
      */
     @Test
     public void testNoCurrentActivityAllowed() {
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 0, 100, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 0, 100, 0,
                                                                   MAX_CONNECTIONS, 50, new ScriptedRandom(0));
         assertFalse(d.isDrop());
         assertSame(EventPumper.InboundFloodDecision.ALLOW, d);
@@ -68,7 +68,7 @@ public class InboundFloodDecisionTest {
      */
     @Test
     public void testWarmupPeriodAllowed() {
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(1000, 5000, 100, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(1000, 5000, 100, 0,
                                                                   MAX_CONNECTIONS, 100, new ScriptedRandom(0));
         assertFalse(d.isDrop());
     }
@@ -80,7 +80,7 @@ public class InboundFloodDecisionTest {
     @Test
     public void testBaselineRateAllowed() {
         // currentRate = 90/60s = 1.5/s vs gate of 5/3 * 1.05 * (100/60s) = 2.9/s
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 90, 100, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 90, 100, 0,
                                                                   MAX_CONNECTIONS, 100, new ScriptedRandom(0));
         assertFalse(d.isDrop());
     }
@@ -91,7 +91,7 @@ public class InboundFloodDecisionTest {
      */
     @Test
     public void testBelowConnectionCeilingAllowed() {
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0,
                                                                   MAX_CONNECTIONS, TWO_THIRDS, new ScriptedRandom(0));
         assertFalse(d.isDrop());
     }
@@ -105,7 +105,7 @@ public class InboundFloodDecisionTest {
     @Test
     public void testFloodDropDeterministic() {
         ScriptedRandom never = new ScriptedRandom(0);
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0,
                                                                   MAX_CONNECTIONS, MAX_CONNECTIONS, never);
         assertTrue(d.isDrop());
         assertEquals(0, d.getPercent());
@@ -115,7 +115,7 @@ public class InboundFloodDecisionTest {
 
         // A different random draw must not change the outcome.
         ScriptedRandom always = new ScriptedRandom(999);
-        EventPumper.InboundFloodDecision d2 = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0, true,
+        EventPumper.InboundFloodDecision d2 = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0,
                                                                    MAX_CONNECTIONS, MAX_CONNECTIONS, always);
         assertTrue(d2.isDrop());
         assertEquals(0, always.calls());
@@ -128,7 +128,7 @@ public class InboundFloodDecisionTest {
     @Test
     public void testLastEventFloorApplied() {
         // rawLast = 10 -> floored to 15; current = 10000 + 10 - 15 = 9995
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 10, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 10, 0,
                                                                   MAX_CONNECTIONS, MAX_CONNECTIONS, new ScriptedRandom(0));
         assertTrue(d.isDrop());
         assertEquals(15, d.getLastConnections());
@@ -142,25 +142,27 @@ public class InboundFloodDecisionTest {
      */
     @Test
     public void testLastEventFloorSubtractionShrinksCurrent() {
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 5, 10, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 5, 10, 0,
                                                                   MAX_CONNECTIONS, MAX_CONNECTIONS, new ScriptedRandom(0));
         assertFalse(d.isDrop());
         assertSame(EventPumper.InboundFloodDecision.ALLOW, d);
     }
 
     /**
-     * <p>The saturation factor tightens the flood threshold: when the transport
-     * reports full capacity the same overloaded rate must still be dropped.
+     * <p>The connection count no longer scales the flood gate. Leaving room for
+     * outbound is decided once, by the accept gate refusing above
+     * {@code INBOUND_CAPACITY_PCT}, so a spike is judged on the same arithmetic
+     * whether the transport is at two-thirds of its ceiling or at the ceiling.
      */
     @Test
-    public void testSaturatedTransportStillDrops() {
-        // currentRate = 2/s, gate = 5/3 * 0.95 * (100/60s) = 2.64/s -> rate below gate alone
-        // so this one is allowed...
-        EventPumper.InboundFloodDecision low = EventPumper.evaluateInboundFlood(NOW, 120, 100, 0, false,
+    public void testSpikeAtTheCeilingIsDroppedLikeAnySpike() {
+        // currentRate = 2/s, gate = 5/3 * 1.05 * (100/60s) = 2.78/s -> below the gate
+        // on rate alone, so being at the ceiling must not drop it by itself
+        EventPumper.InboundFloodDecision low = EventPumper.evaluateInboundFlood(NOW, 120, 100, 0,
                                                                     MAX_CONNECTIONS, MAX_CONNECTIONS, new ScriptedRandom(0));
         assertFalse(low.isDrop());
         // ...but a real spike is rejected identically to the spare-capacity case.
-        EventPumper.InboundFloodDecision high = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0, false,
+        EventPumper.InboundFloodDecision high = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0,
                                                                      MAX_CONNECTIONS, MAX_CONNECTIONS, new ScriptedRandom(0));
         assertTrue(high.isDrop());
         assertEquals(0, high.getPercent());
@@ -175,13 +177,13 @@ public class InboundFloodDecisionTest {
      */
     @Test
     public void testRampJustPastTheGateIsProbabilistic() {
-        EventPumper.InboundFloodDecision keep = EventPumper.evaluateInboundFlood(NOW, 197, 100, 0, true,
+        EventPumper.InboundFloodDecision keep = EventPumper.evaluateInboundFlood(NOW, 197, 100, 0,
                                                                     MAX_CONNECTIONS, MAX_CONNECTIONS,
                                                                     new ScriptedRandom(64));
         assertFalse(keep.isDrop());
         assertSame(EventPumper.InboundFloodDecision.ALLOW, keep);
 
-        EventPumper.InboundFloodDecision drop = EventPumper.evaluateInboundFlood(NOW, 197, 100, 0, true,
+        EventPumper.InboundFloodDecision drop = EventPumper.evaluateInboundFlood(NOW, 197, 100, 0,
                                                                     MAX_CONNECTIONS, MAX_CONNECTIONS,
                                                                     new ScriptedRandom(63));
         assertTrue(drop.isDrop());
@@ -196,7 +198,7 @@ public class InboundFloodDecisionTest {
     @Test
     public void testRampTopsOutAtATotalDrop() {
         ScriptedRandom draw = new ScriptedRandom(0);
-        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 219, 100, 0, true,
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 219, 100, 0,
                                                                   MAX_CONNECTIONS, MAX_CONNECTIONS, draw);
         assertTrue(d.isDrop());
         assertEquals(0, d.getPercent());
