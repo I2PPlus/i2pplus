@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
@@ -2655,10 +2656,30 @@ public class EstablishmentManager {
                           + " * Peer: " + peerTag(state.getRemoteHostId()));
             _inboundStates.remove(state.getRemoteHostId());
             state.fail();
+            // Nothing else fails what was queued behind the reply that never got
+            // built: the expiry drain only runs for states still in the map
+            failQueued(state::getNextQueuedMessage, "Failed to build the handshake reply");
             return;
         }
         _transport.send(pkt);
         // PacketBuilder2 told the state
+    }
+
+    /**
+     * <p>Fails every message an establishment attempt was holding. An attempt
+     * that ends without its answer has no session for those messages to go out
+     * on, and once the attempt is out of the map no later pass looks at it again,
+     * so the job that offered each one would wait for nothing at all.
+     *
+     * @param next the attempt's queued-message poller, called until it returns null
+     * @param reason the reason given to each failed message
+     * @since 0.9.72+
+     */
+    private void failQueued(Supplier<OutNetMessage> next, String reason) {
+        OutNetMessage msg;
+        while ((msg = next.get()) != null) {
+            _transport.failed(msg, reason);
+        }
     }
 
     /**
@@ -3325,6 +3346,7 @@ public class EstablishmentManager {
         _banLogger.logBan(h, _context, reason, banDuration);
         _context.banlist().banlistRouter(h, reason, null, null, _context.clock().now() + banDuration);
         state.fail();
+        failQueued(state::getNextQueuedMessage, reason);
     }
 
     /**
@@ -3541,6 +3563,7 @@ public class EstablishmentManager {
         // not isValidPort() because we could be snatted
         if (!_transport.isValid(ip) || port < 1024) {
             state.fail();
+            failQueued(state::getNextQueuedMessage, "Invalid address in the handshake");
             return;
         }
 
@@ -3553,6 +3576,7 @@ public class EstablishmentManager {
         UDPPacket[] packets = _builder2.buildSessionConfirmedPackets(state2, _context.router().getRouterInfo());
         if (packets == null) {
             state.fail();
+            failQueued(state::getNextQueuedMessage, "Failed to build the handshake reply");
             return;
         }
 
