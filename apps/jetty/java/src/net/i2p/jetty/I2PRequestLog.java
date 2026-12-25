@@ -445,7 +445,7 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
         if (referer == null) {writer.write("\"-\" ");}
         else {
             writer.write('"');
-            writer.write(referer);
+            writeQuotedField(writer, referer);
             writer.write("\" ");
         }
 
@@ -453,8 +453,31 @@ public class I2PRequestLog extends AbstractLifeCycle implements RequestLog
         if (agent == null) {writer.write("\"-\" ");}
         else {
             writer.write('"');
-            writer.write(agent);
+            writeQuotedField(writer, agent);
             writer.write('"');
+        }
+    }
+
+    /**
+     * <p>Writes one quoted request-log field, with whatever the peer sent escaped so it
+     * cannot end the field or the line.
+     * <p>Both extended fields are peer-supplied text. A quote closes the quoted field
+     * early and leaves the rest of the line to be parsed as something else, and a
+     * newline writes a second log row whose status and size are whatever the peer typed.
+     * A quote or a backslash is escaped with a backslash; every other control
+     * character, DEL, and the two line separators that are not control characters
+     * become an underscore.
+     *
+     * @param writer where the field goes
+     * @param value the peer-supplied text, non-null
+     * @throws IOException if the writer fails
+     * @since 0.9.72+
+     */
+    static void writeQuotedField(Writer writer, String value) throws IOException {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '"' || c == '\\') {writer.write('\\');}
+            writer.write(c < 0x20 || c == 0x7f || c == 0x2028 || c == 0x2029 ? '_' : c);
         }
     }
 
