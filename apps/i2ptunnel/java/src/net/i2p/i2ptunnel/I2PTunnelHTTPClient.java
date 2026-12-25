@@ -14,6 +14,7 @@ import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
@@ -48,6 +49,7 @@ import net.i2p.util.DNSOverHTTPS;
 import net.i2p.util.EventDispatcher;
 import net.i2p.util.I2PThread;
 import net.i2p.util.InternalSocket;
+import net.i2p.util.LHMCache;
 import net.i2p.util.PortMapper;
 
 import java.nio.charset.StandardCharsets;
@@ -75,10 +77,52 @@ import java.nio.charset.StandardCharsets;
 public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runnable {
 
     /**
+     * <p>Longest address helper this proxy remembers, in characters. A helper is a
+     * base64 destination, optionally padded, and the address book puts the same ceiling
+     * on one: anything longer is not a destination but whatever the eepsite put in its
+     * {@code i2paddresshelper} query parameter, and caching it holds the peer's filler
+     * for the life of the connection.
+     */
+    static final int MAX_AHELPER_LENGTH = 616;
+
+    /**
+     * <p>Most host-name-to-helper pairs one connection remembers. An eepsite chooses
+     * the helper links it sends, so an unbounded map is memory the peer sizes.
+     */
+    static final int MAX_AHELPER_ENTRIES = 256;
+
+    /**
      * <p>Map of host name to base64 destination for destinations collected
      * via address helper links.
+     * <p>Bounded and least-recently-used, so the helpers the links on a page still
+     * point at are kept and the ones from links no longer there are what gets dropped.
      */
-    private final ConcurrentHashMap<String, String> addressHelpers = new ConcurrentHashMap<>(8);
+    private final Map<String, String> addressHelpers = newAddressHelperCache();
+
+    /**
+     * <p>The bounded, least-recently-used map holding the address helpers collected
+     * for one connection. Synchronized because the request loop and the response
+     * rewriting both read and write it.
+     *
+     * @return an empty helper cache holding at most {@link #MAX_AHELPER_ENTRIES} entries
+     * @since 0.9.72+
+     */
+    static Map<String, String> newAddressHelperCache() {
+        return Collections.synchronizedMap(new LHMCache<String, String>(MAX_AHELPER_ENTRIES));
+    }
+
+    /**
+     * <p>Is this helper short enough to be worth remembering? An over-long one is still
+     * used for the request that carried it, and still checked against a trusted
+     * destination, it is only not cached.
+     *
+     * @param helper the helper as the eepsite sent it, non-null
+     * @return true to cache it against the host name
+     * @since 0.9.72+
+     */
+    static boolean cacheableAddressHelper(String helper) {
+        return helper.length() <= MAX_AHELPER_LENGTH;
+    }
 
     /**
      * <p>Used to protect actions via http://proxy.i2p/
@@ -1307,13 +1351,14 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                     // ahelperKey will be validated later
                                     if (host == null || "i2p".equals(host)) {
                                         // Host lookup failed - resolvable only with addresshelper
-                                        // Store in local HashMap unless there is conflict
-                                        String old = addressHelpers.putIfAbsent(destination.toLowerCase(Locale.US), ahelperKey);
-                                        // Opportunistic trim: the map only caches lookup hints,
-                                        // safe to drop; prevents unbounded growth from unique hosts (IT-M1)
-                                        if (old == null && addressHelpers.size() > 1024) {
-                                            addressHelpers.clear();
-                                        }
+                                        // Store in local HashMap unless there is conflict.
+                                        // An over-long helper is not a destination, so it is
+                                        // not cached - but the cached one for this name is
+                                        // still read, so a conflict with a trusted destination
+                                        // is reported either way.
+                                        String old = cacheableAddressHelper(ahelperKey) ?
+                                                     addressHelpers.putIfAbsent(destination.toLowerCase(Locale.US), ahelperKey) :
+                                                     addressHelpers.get(destination.toLowerCase(Locale.US));
                                         ahelperNew = old == null;
                                         // inr address helper links without trailing '=', so omit from comparison
                                         if ((!ahelperNew) && !old.replace("=", "").equals(ahelperKey.replace("=", ""))) {
