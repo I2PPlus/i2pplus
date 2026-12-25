@@ -84,6 +84,12 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
 
     /**
      * <p>Populate the message fields from the byte array, starting at the given offset.
+     * <p>A zero, negative or unparseable arrival time is rejected rather than stored:
+     * the writer below refuses to send one, and a reader that accepted it computed an
+     * age of roughly "the epoch to now" from it - a tunnel test reply with an arrival of
+     * zero reads as a test that succeeded 56 years ago.
+     *
+     * @throws I2NPMessageException if the type, the length, or the arrival time is wrong
      */
     public void readMessage(byte[] data, int offset, int dataSize, int type) throws I2NPMessageException {
         if (type != MESSAGE_TYPE) throw new I2NPMessageException("Message type is incorrect for this message");
@@ -93,7 +99,9 @@ public class DeliveryStatusMessage extends FastI2NPMessageImpl {
 
         _id = DataHelper.fromLong(data, curIndex, 4);
         curIndex += 4;
-        _arrival = DataHelper.fromLong(data, curIndex, DataHelper.DATE_LENGTH);
+        _arrival = DataHelper.fromLong8(data, curIndex);
+        if (_arrival <= 0)
+            throw new I2NPMessageException("Invalid delivery status arrival time");
     }
 
     /** <p>Calculate the message body's length (not including the header and footer). */
