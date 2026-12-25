@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import net.i2p.data.Hash;
+import net.i2p.data.router.RouterIdentity;
 import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleByteCache;
@@ -218,43 +219,53 @@ abstract class EstablishBase implements EstablishState {
 
     /**
      * <p>Change the handshake state and update completion/corruption flags.
+     *
      * @param state the new state
      */
-protected void changeState(State state) {
-          synchronized (_stateLock) {
-              _state = state;
-              _isCorrupt.set(state == State.CORRUPT);
-              _isComplete.set(state == State.VERIFIED);
-          }
-          // Single point at which a handshake becomes usable, and therefore the
-          // single place the transport's latency is captured. Both NTCP2
-          // establishment directions reach VERIFIED through here, so recording
-          // the interval from connection creation - the same interval both
-          // paths already measure for clock skew - gives one sample per
-          // session without either direction having to remember to report.
-          // Guarded against a null connection (the established-from-construction
-          // state) and against a zero-length interval.
-          if (state == State.VERIFIED && _con != null) {
-              long measuredAt = _context.clock().now();
-              int rtt = (int) Math.min(Integer.MAX_VALUE, measuredAt - _con.getCreated());
-              _con.noteEstablishmentRtt(rtt);
-              // Hand the sample straight to the peer profile as well. This is the
-              // one moment a NTCP2 link cost is known, and NTCP2 has no later
-              // measurement to refresh it, so waiting for a periodic sampling pass
-              // means the profile holds nothing until that pass happens to reach
-              // this peer - and even then only stamped with when the pass ran
-              // rather than when the handshake did. Recorded here the sample
-              // carries its own age and the profile can let it expire honestly.
-              //
-              // Recorded through the Organizer rather than the profile so the
-              // calibrated bounds are consulted at one point, and so a transport
-              // is not reaching into peer-management state directly.
-              Hash peer = _con.getRemotePeer().calculateHash();
-              if (!peer.equals(_context.routerHash())) {
-                  _context.profileOrganizer().noteFirstHopRtt(peer, rtt, measuredAt);
-              }
-          }
-      }
+    protected void changeState(State state) {
+        synchronized (_stateLock) {
+            _state = state;
+            _isCorrupt.set(state == State.CORRUPT);
+            _isComplete.set(state == State.VERIFIED);
+        }
+        // The shared VERIFIED singleton below has no connection and no context, so
+        // only a real handshake's completion is measured.
+        if (state == State.VERIFIED && _con != null)
+            noteHandshakeRtt(_context, _con, _context.clock().now());
+    }
+
+    /**
+     * <p>Records the latency of a handshake that just became usable - the one
+     * moment an NTCP2 link cost is known. Both establishment directions call it:
+     * inbound from {@link #changeState(State)}, outbound from
+     * {@link OutboundNTCP2State}, which does not extend this class. The value is
+     * the interval from connection creation to VERIFIED, the same interval both
+     * paths already measure for clock skew, so there is one sample per session
+     * without either direction having to remember to report.
+     * <p>The connection keeps it as the transport's latency reading. The peer
+     * profile gets it through the Organizer so the calibrated bounds are consulted
+     * at one point and a transport does not reach into peer-management state
+     * directly; NTCP2 has no later measurement to refresh it, so recording it here
+     * is what lets the profile carry the sample's age and expire it honestly.
+     *
+     * @param ctx the router context, supplying the profile organizer
+     * @param con the connection whose handshake completed, ignored when null, as
+     *            for the shared VERIFIED singleton that has no connection
+     * @param measuredAt when the handshake reached VERIFIED, on the router clock
+     * @since 0.9.72+
+     */
+    static void noteHandshakeRtt(RouterContext ctx, NTCPConnection con, long measuredAt) {
+        if (con == null)
+            return;
+        int rtt = (int) Math.min(Integer.MAX_VALUE, measuredAt - con.getCreated());
+        con.noteEstablishmentRtt(rtt);
+        RouterIdentity id = con.getRemotePeer();
+        if (id == null)
+            return;
+        Hash peer = id.calculateHash();
+        if (!peer.equals(ctx.routerHash()))
+            ctx.profileOrganizer().noteFirstHopRtt(peer, rtt, measuredAt);
+    }
 
     /**
      * <p>Parse the contents of the buffer as part of the handshake.

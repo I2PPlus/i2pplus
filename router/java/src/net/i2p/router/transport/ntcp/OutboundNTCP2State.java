@@ -432,6 +432,12 @@ class OutboundNTCP2State implements EstablishState {
         synchronized (_stateLock) {
             _state = state;
         }
+        // This is as much a completed handshake as an inbound one, and the only
+        // chance to measure an outbound NTCP2 link's cost. Without it the profile
+        // and the transport only ever hold a latency reading for peers we connected
+        // to, never for peers we reached out to.
+        if (state == State.VERIFIED)
+            EstablishBase.noteHandshakeRtt(_context, _con, _context.clock().now());
     }
 
     /**
@@ -762,13 +768,12 @@ class OutboundNTCP2State implements EstablishState {
         setDataPhase();
     }
 
-/**
- * <p>NTCP 2 only. We are Alice.
- * State machine for establishing outbound NTCP2 connections as Alice.
- * Manages cryptographic handshake, key exchange, and transition to data phase.
- *
- * @since 0.9.35
- */
+    /**
+     * <p>Finishes the handshake: splits the Noise state into the data phase
+     * ChaChaPoly keys, derives the SipHash keys from the handshake hash, hands both
+     * to the connection along with the measured clock skew, then releases the
+     * handshake buffers.
+     */
     private void setDataPhase() {
         // Data phase ChaChaPoly keys
         CipherStatePair ckp = _handshakeState.split();
