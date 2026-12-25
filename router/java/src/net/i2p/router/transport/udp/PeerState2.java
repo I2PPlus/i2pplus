@@ -1587,7 +1587,11 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                             }
                         } else {
                             if (shouldLogDebug()) {
-                                _log.warn("[SSU] Path response data mismatch. Expected: " + HexDump.dump(_pathChallengeData)
+                                // Debug, not warn: the failure re-arms the migration
+                                // against every packet the peer sends from the pending
+                                // address, so this runs at the peer's packet rate, and
+                                // the hex detail is only wanted with the class at DEBUG
+                                _log.debug("[SSU] Path response data mismatch. Expected: " + HexDump.dump(_pathChallengeData)
                                         + " Received: " + HexDump.dump(data) + this);
                             } else if (_log.shouldWarn()) {
                                 // Throttled: the failure re-arms the migration against
