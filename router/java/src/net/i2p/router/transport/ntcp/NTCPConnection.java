@@ -903,6 +903,9 @@ void noteEstablishmentRtt(int rttMs) {
             req.abort();
         }
         _bwInRequests.clear();
+        // Same hand-off as the inbound set above: abort() fires the OutboundListener
+        // synchronously, and the membership check there decides whether this thread or
+        // the limiter thread owns the attached write buffer.
         for (FIFOBandwidthLimiter.Request req :_bwOutRequests) {
             req.abort();
         }
@@ -1746,13 +1749,21 @@ void noteEstablishmentRtt(int rttMs) {
     /**
      * <p>The FifoBandwidthLimiter.CompleteListener callback.
      * Does the delayed write.
+     * <p>
+     * Fires on the limiter thread when the throttled request completes, and
+     * synchronously on the closing thread when {@link #close()} aborts the request.
+     * The ownership hand-off in
+     * {@link #removeOBRequest(FIFOBandwidthLimiter.Request)} is what keeps those two
+     * from writing the same buffer twice.
      */
     private class OutboundListener implements FIFOBandwidthLimiter.CompleteListener {
         /** <p>Runs when the limiter releases write bandwidth. */
         private OutboundListener() {}
         @Override
         public void complete(FIFOBandwidthLimiter.Request req) {
-            removeOBRequest(req);
+            // Lost the hand-off: the other racer owns the attached buffer now.
+            if (!removeOBRequest(req))
+                return;
             ByteBuffer buf = (ByteBuffer)req.attachment();
             if (_closed.get()) {
                 return;
@@ -1788,12 +1799,17 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * <p>Stops tracking an outbound bandwidth request.
+     * <p>Stops tracking an outbound bandwidth request. The removal is the ownership
+     * hand-off for the attached write buffer: exactly one caller - the limiter
+     * thread that allocated the bandwidth, or the closing thread that aborted the
+     * request - may take it, and a caller that loses must leave the buffer alone.
      *
-     * @param req the request to forget
+     * @param req the request to hand off
+     * @return true if this caller won the hand-off and owns the attached buffer
+     * @since 0.9.72+
      */
-    private void removeOBRequest(FIFOBandwidthLimiter.Request req) {
-        _bwOutRequests.remove(req);
+    private boolean removeOBRequest(FIFOBandwidthLimiter.Request req) {
+        return _bwOutRequests.remove(req);
     }
 
     /**
@@ -1865,14 +1881,22 @@ void noteEstablishmentRtt(int rttMs) {
      * <p>Queue a buffer for writing once its bandwidth has been allocated, the
      * outbound counterpart of
      * {@link #queuedRecv(ByteBuffer, FIFOBandwidthLimiter.Request)}.
+     * <p>The request joins the in-flight set before the listener is registered, so
+     * the listener's ownership hand-off always has a member to claim - including
+     * when the limiter allocated the request between the caller's check here and the
+     * listener registration, which makes setCompleteListener() complete synchronously
+     * on this thread. Registering first would have the listener remove a request that
+     * is not in the set yet, and the completed request, with its attached write
+     * buffer, would then stay in the set until the connection closed.
      *
      * @param buf the buffer to queue
      * @param req the bandwidth request that re-triggers the write once satisfied
+     * @since 0.9.72+ listener registration ordered after set membership
      */
     private void queuedWrite(ByteBuffer buf, FIFOBandwidthLimiter.Request req) {
         req.attach(buf);
-        req.setCompleteListener(_outboundListener);
         addOBRequest(req);
+        req.setCompleteListener(_outboundListener);
     }
 
     /**
