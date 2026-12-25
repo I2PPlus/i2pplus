@@ -184,12 +184,24 @@ class OutboundMessageFragments {
         if (target == null) {return;}
 
         PeerState peer = _transport.getPeerState(target.getIdentity().calculateHash());
-        try { // will throw IAE if peer == null
+        if (peer == null) {
+            _transport.failed(msg, "Peer disconnected quickly");
+            return;
+        }
+        try {
             OutboundMessageState state = new OutboundMessageState(_context, msg, peer);
             peer.add(state);
             add(peer, state.getMinSendSize());
         } catch (IllegalArgumentException iae) {
-            _transport.failed(msg, "Peer disconnected quickly");
+            // The peer is here, so this rejection is the message's own: either it
+            // is larger than MAX_MSG_SIZE or it needs more fragments than the
+            // header field holds. Both carry the size in the exception.
+            if (_log.shouldWarn())
+                _log.warn("Cannot fragment a message for sending -> " +
+                          (iae.getMessage() != null ? iae.getMessage() : "No message to fragment") +
+                          "\n* Type: " + msg.getMessageType() + " * Size: " + msg.getMessageSize() +
+                          " bytes * To: [" + target.getIdentity().calculateHash().toShortBase64() + ']');
+            _transport.failed(msg, "Message too large to fragment");
         }
     }
 
