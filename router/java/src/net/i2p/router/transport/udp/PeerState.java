@@ -1327,8 +1327,8 @@ public class PeerState {
         _remotePort = addr.getPort();
         _mtu = PeerState2.MIN_MTU;
         _mtuReceive = PeerState2.MIN_MTU;
-        if (_remoteIP.length == 4) {_largeMTU = transport.getSSU2MTU(false);}
-        else {_largeMTU = transport.getSSU2MTU(true);}
+        boolean ipv6 = _remoteIP.length != 4;
+        _largeMTU = largeMTU(transport.getSSU2MTU(ipv6), ipv6);
         _minMTU = PeerState2.MIN_MTU;
         // RFC 5681 sec. 3.1
         _sendWindowBytes.set(3 * _mtu);
@@ -2214,6 +2214,33 @@ public class PeerState {
      */
     static boolean mtuDecreaseEligible(int mtu, int minMTU, int maxPktSz) {
         return mtu > minMTU && maxPktSz > mtu - (MTU_STEP * 4);
+    }
+
+    /**
+     * <p>The MTU ceiling a session starts with, from the reading taken for the
+     * interface it goes out on.
+     * <p>A reading of zero means there was no reading to take - no interface
+     * carries the local address, the OS or JVM does not report an MTU, or
+     * enumerating the interfaces failed. Kept as the ceiling it stops the session
+     * ever outgrowing the floor it starts at: an increase is only eligible below
+     * the ceiling, and {@link #setHisMTU(int)} returns as soon as the peer's own
+     * MTU reaches it, so the peer's MTU is ignored for the life of the session.
+     * Fall back instead to the largest size this transport uses for the family,
+     * which is what the peer's own advertisement and {@link #adjustMTU} then
+     * reduce.
+     * <p>A reading above that maximum is taken down to it: {@link #LARGE_MTU} and
+     * {@link #MAX_IPV6_MTU} are the sizes the packet padding and the ACK
+     * allowances are sized for.
+     *
+     * @param interfaceMtu MTU of the interface the session goes out on, 0 or less
+     *                     if it could not be read
+     * @param ipv6 whether the session goes out over IPv6
+     * @return the ceiling in bytes, never below {@link PeerState2#MIN_MTU}
+     * @since 0.9.72+
+     */
+    static int largeMTU(int interfaceMtu, boolean ipv6) {
+        int ceiling = ipv6 ? MAX_IPV6_MTU : LARGE_MTU;
+        return interfaceMtu >= PeerState2.MIN_MTU ? Math.min(interfaceMtu, ceiling) : ceiling;
     }
 
     /**
