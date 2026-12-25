@@ -185,6 +185,32 @@ public class Reader {
         }
     }
 
+    /**
+     * <p>Hands back to the pool a connection a runner is giving up before it is
+     * done with it, so another runner takes it up.
+     * <p>A runner stopped by {@link #adjustThreads()} or {@link #stopReading()}
+     * leaves its loop still holding the connection it was reading. That connection
+     * came out of {@link #_pendingConnections} and is in {@link #_liveReads}, so
+     * {@link #wantsRead} parks any later request in {@link #_readAfterLive} rather
+     * than queueing it - and a shrink clears that set, so the intent to keep
+     * reading it is gone as well. Without this the connection is read again only
+     * if it happens to ask after the runner is already gone, and
+     * {@link #_liveReads} keeps an entry no runner owns for the life of the
+     * connection.
+     *
+     * @param con the connection the stopping runner no longer owns
+     * @since 0.9.72+
+     */
+    void handBack(NTCPConnection con) {
+        synchronized (_pendingConnections) {
+            _liveReads.remove(con);
+            _pendingConnections.add(con);
+            // Single wakeup, as in wantsRead(): the awakened runner drains the
+            // queue until it is empty before waiting again.
+            _pendingConnections.notify();
+        }
+    }
+
     /** <p>Thread reading the assigned connections. */
     private class Runner implements Runnable {
         /** <p>True to stop the runner after the current pass. */
@@ -253,6 +279,10 @@ public class Reader {
                     if (_log.shouldDebug()) {_log.debug("End read for " + con);}
                 }
             }
+            // A stop can land while this runner still owns a connection, so hand
+            // it back before the thread ends.
+            if (con != null)
+                handBack(con);
             if (_log.shouldInfo()) {_log.info("Stopping NTCP Reader");}
         }
     }

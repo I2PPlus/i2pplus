@@ -198,6 +198,33 @@ public class Writer {
         }
     }
 
+    /**
+     * <p>Hands back to the pool a connection a runner is giving up before it is
+     * done with it, so another runner takes it up.
+     * <p>A runner stopped by {@link #adjustThreads()} or {@link #stopWriting()}
+     * leaves its loop still holding the connection it was writing. That
+     * connection came out of {@link #_pendingConnections} and is in
+     * {@link #_liveWrites}, so {@link #wantsWrite} parks any later request in
+     * {@link #_writeAfterLive} rather than queueing it - and a shrink clears that
+     * set, so the intent to keep writing it is gone as well. Without this the
+     * connection is written again only if it happens to ask after the runner is
+     * already gone, and {@link #_liveWrites} keeps an entry no runner owns for the
+     * life of the connection. One that closed meanwhile is harmless, as
+     * {@link NTCPConnection#prepareNextWrite} returns at once.
+     *
+     * @param con the connection the stopping runner no longer owns
+     * @since 0.9.72+
+     */
+    void handBack(NTCPConnection con) {
+        synchronized (_pendingConnections) {
+            _liveWrites.remove(con);
+            _pendingConnections.add(con);
+            // Single wakeup, as in wantsWrite(): the awakened runner drains the
+            // queue until it is empty before waiting again.
+            _pendingConnections.notify();
+        }
+    }
+
     /** <p>Thread writing the assigned connections. */
     private class Runner implements Runnable {
 
@@ -266,6 +293,10 @@ public class Writer {
                     }
                 }
             }
+            // A stop can land while this runner still owns a connection, so hand
+            // it back before the thread ends.
+            if (con != null)
+                handBack(con);
             if (_log.shouldInfo()) _log.info("Stopping writer");
         }
     }
