@@ -264,13 +264,10 @@ public class Reader {
                             if (_log.shouldWarn())
                                 _log.warn("Processing the NTCP read failed", ise);
                         } catch (IllegalArgumentException iae) {
-                            // probably a race with a cancelled key
-                            // java.lang.IllegalArgumentException
-                            // at java.nio.Buffer.position(Unknown Source)
-                            // at java.nio.HeapByteBuffer.get(Unknown Source)
-                            // at net.i2p.router.transport.ntcp.NTCPConnection$NTCP2ReadState.receive(NTCPConnection.java:2054)
-                            // at net.i2p.router.transport.ntcp.NTCPConnection.recvEncryptedI2NP(NTCPConnection.java:1383)
-                            // at net.i2p.router.transport.ntcp.Reader.processRead(Reader.java:170)
+                            // Probably a race with a cancelled key: the buffer was
+                            // drained past the position this read asks for, so the
+                            // heap buffer rejects the position. The trace in the
+                            // warning names the frame.
                             if (_log.shouldWarn()) {_log.warn("Processing the NTCP read failed", iae);}
                         } catch (RuntimeException re) {_log.error("Processing the NTCP read failed", re);}
                     } finally {
