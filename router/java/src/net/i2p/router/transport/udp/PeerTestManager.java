@@ -369,10 +369,17 @@ class PeerTestManager {
             _recentTests.poll();
         _recentTests.offer(Long.valueOf(test.getNonce()));
 
+        // Arm the timer before the first send. The timer is the only thing that
+        // ever releases _currentTest for a test that gets no reply, and runTest()
+        // refuses to start while it is set, so installing the test and then
+        // failing between here and the timer - the send builds a packet and can
+        // throw - would leave the slot held with nothing to time it out, and
+        // peer testing would stay disabled for the life of the transport. Armed
+        // first, a failed send is simply a send the timer makes again.
+        new ContinueTimer(test.getNonce());
         test.incrementPacketsRelayed();
         sendTestToBob(test);
 
-        new ContinueTimer(test.getNonce());
         return true;
     }
 
@@ -711,12 +718,21 @@ class PeerTestManager {
      * instance lock to send, and {@link #runTest} can install a new test in
      * that window. Re-reading here would publish a reachability status against
      * the wrong test.
+     * <p>The test also releases {@link #_currentTest}, and only when it is the
+     * test still held there, so a late completion cannot drop its successor and
+     * nothing can leave the slot set.
      *
      * @param test the test being completed, or null to do nothing
      */
     private void testComplete(PeerTestState test) {
         if (test == null) return;
-        _currentTestComplete = true;
+        // Marked complete only when this is the test we are running. A late
+        // completion of an older one must not mark its successor complete: the
+        // successor's ContinueTimer completes it only while the flag is clear,
+        // so the successor would end with no result published at all.
+        boolean current = _currentTest == test;
+        if (current)
+            _currentTestComplete = true;
 
         // Don't do this or we won't call honorStatus()
         // to set the status to UNKNOWN or REJECT_UNSOLICITED
@@ -806,8 +822,20 @@ class PeerTestManager {
         if (_log.shouldInfo())
             _log.info("Peer test complete -> Status: " + status + " * " + test.toShortString());
 
-        honorStatus(status, isIPv6);
-        _currentTest = null;
+        try {
+            honorStatus(status, isIPv6);
+        } finally {
+            // Release only the slot this test holds, and release it even if
+            // honorStatus() threw. runTest() refuses to start a test while
+            // _currentTest is set and nothing else clears it, so a leftover
+            // disables peer testing for the life of the transport; and clearing
+            // it unconditionally dropped the test started while this, older,
+            // completion arrived late, losing that test's result.
+            if (current) {
+                _currentTest = null;
+                _currentTestComplete = false;
+            }
+        }
     }
 
     /**
@@ -1459,6 +1487,18 @@ class PeerTestManager {
             // charlie to bob, in-session
             case 3: {
                 if (state == null) return;
+                // Message 3 belongs to the Bob role. A state we hold as Charlie
+                // sits in the same map, keyed by a nonce the sender chose, and
+                // has no Alice peer state at all - it was built from the address
+                // and hash inside the message - so the two uses below would
+                // dereference null.
+                PeerState2 alice = state.getAlice();
+                if (alice == null) {
+                    if (_log.shouldWarn())
+                        _log.warn("Peer test message #3 for a test we are not Bob on -> Dropping it" +
+                                  " * Nonce: " + lNonce);
+                    return;
+                }
                 state.setReceiveCharlieTime(now);
                 if (status != SSU2Util.TEST_ACCEPT &&
                     now - state.getBeginTime() < MAX_BOB_LIFETIME /  2) {
@@ -1466,13 +1506,13 @@ class PeerTestManager {
                     if (prev.size() < 7) {
                         PeerState charlie = _transport.pickTestPeer(CHARLIE, 2, isIPv6, from);
                         if (charlie != null && charlie != fromPeer && !prev.contains(charlie.getRemotePeer())) {
-                            Hash alice = state.getAlice().getRemotePeer();
-                            RouterInfo aliceRI = _context.netDb().lookupRouterInfoLocally(alice);
+                            Hash aliceHash = alice.getRemotePeer();
+                            RouterInfo aliceRI = _context.netDb().lookupRouterInfoLocally(aliceHash);
                             if (aliceRI != null) {
                                try {
                                     state.setCharlie(charlie.getRemoteIPAddress(), charlie.getRemotePort(), charlie.getRemotePeer());
                                     state.setLastSendTime(now);
-                                    sendRIandPT(aliceRI, -1, alice, state.getTestData(), (PeerState2) charlie, now);
+                                    sendRIandPT(aliceRI, -1, aliceHash, state.getTestData(), (PeerState2) charlie, now);
                                     if (_log.shouldInfo())
                                         _log.info("Charlie response " + SSU2Util.testCodeLabel(status) +
                                                   " -> Picked a new Charlie [" +
@@ -1489,7 +1529,6 @@ class PeerTestManager {
                     _log.warn("Charlie response " + SSU2Util.testCodeLabel(status) +
                               " -> No more Charlie to choose from * " + state.toShortString());
                 state.setLastSendTime(now);
-                PeerState2 alice = state.getAlice();
                 if (fromPeer == null) return;
                 Hash charlie = fromPeer.getRemotePeer();
                 RouterInfo charlieRI = (status == SSU2Util.TEST_ACCEPT) ? _context.netDb().lookupRouterInfoLocally(charlie) : null;
@@ -1922,6 +1961,13 @@ class PeerTestManager {
                     // let any peer ban any other; only the counter is fed.
                     // complete test without setting AliceIPFromCharlie or AlicePortFromCHarlie,
                     // the result will be OK
+                } else if (addrBlockIP == null) {
+                    // Charlie sent no Address block at all - i2pd did not send one
+                    // until 0.9.57 - so the values above are our own, filled in as
+                    // "assume good". There is nothing here to compare them against,
+                    // and comparing the absent block against the test read as both
+                    // IP and port having changed: it marked Charlie unreachable for
+                    // omitting a block that was never required.
                 } else {
                     // More sanity checks here.
                     // we compare to the test address,
@@ -1973,8 +2019,9 @@ class PeerTestManager {
                         }
                     }
                     // We already call externalAddressReceived() for every outbound connection from EstablishmentManager
-                    // but we can use this also to update our address faster
-                    if (!bad && charlieHash != null)
+                    // but we can use this also to update our address faster.
+                    // A message with no address block told us nothing about it.
+                    if (!bad && addrBlockIP != null && charlieHash != null)
                         _transport.externalAddressReceived(charlieHash, fromIP, addrBlockIP, addrBlockPort);
                 }
                 testComplete();
