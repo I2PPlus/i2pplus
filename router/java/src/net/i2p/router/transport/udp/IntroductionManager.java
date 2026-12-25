@@ -50,8 +50,8 @@ class IntroductionManager {
     private final Map<Long, PeerState> _outbound;
     /** <p>Map of relay tag to Bob PeerState who have given us introduction tags (we are Charlie). */
     private final Map<Long, PeerState> _inbound;
-    /** <p>Map of relay nonce to Alice PeerState who requested it. */
-    private final ConcurrentHashMap<Long, PeerState2> _nonceToAlice;
+    /** <p>Map of relay nonce to the request Alice sent, so her reply finds her. */
+    private final ConcurrentHashMap<Long, RelayTag> _nonceToAlice;
     /** <p>Hole punch nonces recently sent. */
     private final Set<Long> _recentHolePunches;
     /** <p>When the hole punch set was last cleaned. */
@@ -85,6 +85,25 @@ class IntroductionManager {
     private static final long PUNCH_CLEAN_TIME = 5*1000L;
     /** <p>Hole punches remembered at once. */
     private static final int MAX_PUNCHES = 20;
+
+    /**
+     * <p>Relay requests accepted and still waiting for the reply from Charlie.
+     * The nonce is Alice's to choose, so one live peer asking repeatedly is
+     * bounded by this rather than by how many peers we have; a relay that works
+     * is answered in a fraction of a second and the entry goes then.
+     *
+     * @since 0.9.72+
+     */
+    private static final int MAX_RELAY_TAGS = 200;
+
+    /**
+     * <p>How long an accepted relay request is kept for a reply that never came.
+     * A peer staying connected says nothing about the relay it asked for, so the
+     * age, not the peer, is what bounds the entry.
+     *
+     * @since 0.9.72+
+     */
+    private static final long RELAY_TAG_EXPIRATION = 60*1000L;
 
     /**
      * <p>Creates the introduction manager.
@@ -519,14 +538,21 @@ class IntroductionManager {
                                          _context.routerHash(), charlie.getRemotePeer(), data, spk)) {
                     // save tag-to-alice mapping so we can forward the reply from charlie
                     Long lnonce = Long.valueOf(nonce);
-                    PeerState2 old = _nonceToAlice.putIfAbsent(lnonce, alice);
-                    if (old != null && !old.equals(alice)) {
-                        // dup tag
-                        rcode = SSU2Util.RELAY_REJECT_BOB_UNSPEC;
+                    if (tooManyRelayTags(_nonceToAlice.size())) {
+                        if (_log.shouldInfo())
+                            _log.info("Relay request rejected -> Too many relays in flight" +
+                                      " * Alice: [" + alice._shortHash + "] * Tags: " + _nonceToAlice.size());
+                        rcode = SSU2Util.RELAY_REJECT_BOB_LIMIT;
                     } else {
-                        rcode = SSU2Util.RELAY_ACCEPT;
+                        RelayTag old = _nonceToAlice.putIfAbsent(lnonce, new RelayTag(alice, now));
+                        if (old != null && !old.isAlice(alice)) {
+                            // dup tag
+                            rcode = SSU2Util.RELAY_REJECT_BOB_UNSPEC;
+                        } else {
+                            rcode = SSU2Util.RELAY_ACCEPT;
+                        }
                     }
-                    // _nonceToAlice entries will be expired by cleanup()
+                    // a tag whose reply never comes is dropped by cleanup()
                 } else {
                     if (_log.shouldWarn())
                         _log.warn("Signature validation failed for relay request from Alice [" +
@@ -970,7 +996,8 @@ class IntroductionManager {
         }
         // Look up nonce to determine if we are Alice or Bob
         Long lnonce = Long.valueOf(nonce);
-        PeerState2 alice = _nonceToAlice.remove(lnonce);
+        RelayTag tag = _nonceToAlice.remove(lnonce);
+        PeerState2 alice = tag != null ? tag._alice : null;
         if (alice != null) {
             // We are Bob, send to Alice
             RouterInfo charlie = _context.netDb().lookupRouterInfoLocally(peer.getRemotePeer());
@@ -1067,18 +1094,92 @@ class IntroductionManager {
     }
 
     /**
-     * <p>Loop and cleanup _nonceToAlice
-     * Called from EstablishmentManager doFailSafe() so we don't need a cleaner timer here.
+     * <p>Drop the relay requests that will not be answered: the Alice that asked
+     * has gone, or the reply from Charlie never came and the request has outlived
+     * {@link #RELAY_TAG_EXPIRATION}. The peer test alone is not enough - a peer
+     * can stay connected for hours while the relay it asked for is long dead, and
+     * the nonce is the peer's to choose, so the entries only age out on their own
+     * age.
+     * <p>Called from {@link EstablishmentManager} on its failsafe interval, so no
+     * cleaner timer of our own is needed; a tag is kept for at most that interval
+     * past its expiry.
+     *
      * @since 0.9.57
      */
     public void cleanup() {
         if (_nonceToAlice == null || _nonceToAlice.isEmpty())
             return;
-        for (Iterator<PeerState2> iter = _nonceToAlice.values().iterator(); iter.hasNext(); ) {
-            PeerState2 state = iter.next();
-            if (state.isDead())
+        long now = _context.clock().now();
+        int dropped = 0;
+        for (Iterator<RelayTag> iter = _nonceToAlice.values().iterator(); iter.hasNext(); ) {
+            RelayTag tag = iter.next();
+            if (tag._alice.isDead() || tag.isExpired(now)) {
                 iter.remove();
+                dropped++;
+            }
         }
+        if (dropped > 0 && _log.shouldDebug())
+            _log.debug("Relay requests dropped -> Their replies will not come" +
+                       "\n* Dropped: " + dropped + " * Left: " + _nonceToAlice.size());
+    }
+
+    /**
+     * <p>Whether the relay requests waiting for a reply have reached the ceiling,
+     * so the next one is refused instead of adding another entry nobody will
+     * remove. The size read here is a moment's estimate - the map is concurrent -
+     * so the ceiling is a bound, not an exact count.
+     *
+     * @param current number of requests now waiting
+     * @return true if the ceiling is reached and the request should be refused
+     * @since 0.9.72+
+     */
+    static boolean tooManyRelayTags(int current) {
+        return current >= MAX_RELAY_TAGS;
+    }
+
+    /**
+     * <p>An accepted relay request: the Alice that asked for the nonce, and when
+     * we accepted it. The time is kept because the entry has to age out on its
+     * own - see {@link #cleanup()}.
+     *
+     * @since 0.9.72+
+     */
+    static class RelayTag {
+
+        /** <p>The peer to send the relay response back to. */
+        final PeerState2 _alice;
+
+        /** <p>When the request was accepted, in ms since the epoch. */
+        final long _addedOn;
+
+        /**
+         * <p>An accepted request from one peer.
+         *
+         * @param alice the peer that asked us to relay
+         * @param addedOn when the request was accepted, in ms since the epoch
+         */
+        RelayTag(PeerState2 alice, long addedOn) {
+            _alice = alice;
+            _addedOn = addedOn;
+        }
+
+        /**
+         * <p>Whether this request came from the given peer, as opposed to another
+         * peer that chose the same nonce.
+         *
+         * @param peer the peer to compare with
+         * @return true if this entry was accepted for that peer
+         */
+        boolean isAlice(PeerState2 peer) { return _alice.equals(peer); }
+
+        /**
+         * <p>Whether the request has waited longer than {@link
+         * #RELAY_TAG_EXPIRATION} for a reply from Charlie.
+         *
+         * @param now the current time in ms since the epoch
+         * @return true if the entry should be dropped
+         */
+        boolean isExpired(long now) { return now - _addedOn > RELAY_TAG_EXPIRATION; }
     }
 
     /**
