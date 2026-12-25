@@ -365,10 +365,16 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * <p>Overridden to use our version of ACKTimer.
+     * <p>Overridden to use our version of ACKTimer, and to record that we heard
+     * from this peer. A partial message is still evidence of life: the inactivity,
+     * expiry and introduction decisions in UDPTransport and IntroductionManager
+     * all read the receive time, and before this they only advanced when a whole
+     * message was reassembled, so a peer whose fragments never completed looked
+     * idle while it was sending.
      */
     @Override
     protected synchronized void messagePartiallyReceived(long now) {
+        setLastReceiveTime(now);
         if (_wantACKSendSince <= 0) {
             _wantACKSendSince = now;
             _ackTimer.schedule();
