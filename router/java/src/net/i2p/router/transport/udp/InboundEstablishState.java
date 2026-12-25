@@ -165,15 +165,6 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
    }
 
     /**
-     * <p>The SSU protocol version of this establishment. The SSU2 subclass
-     * overrides this with the version actually negotiated.
-     *
-     * @return the protocol version
-     * @since 0.9.54
-     */
-    public int getVersion() {return 1;}
-
-    /**
      * <p>Current state of the inbound session establishment.
      *
      * @return the current InboundState

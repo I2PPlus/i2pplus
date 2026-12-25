@@ -495,11 +495,13 @@ public class PeerState {
     public static final int DEFAULT_MTU = 1484;
 
     /**
-     * <p>IPv4 minimum MTU.
+     * <p>IPv4 minimum MTU, the floor {@link MTU#rectify} clamps an interface
+     * reading up to.
      * <p>
      * Sized so a 1044 byte tunnel data message still fits in two packets: that
-     * needs 522 fragment bytes each, plus 46 for SSU, 20 for IP and 8 for UDP,
-     * giving 596. This leaves headroom above that floor (the smallest value
+     * needs 522 fragment bytes each, plus 60 for the IP, UDP, data header and MAC,
+     * and 13 for the ACK allowance, giving 595. This leaves headroom above that
+     * floor (the smallest value
      * meeting the floor and the alignment rule below would be 604) because the
      * ACK allowance has to fit as well.
      * <p>
@@ -510,7 +512,7 @@ public class PeerState {
      * ACKs also have to fit, especially 1 + (4 * MAX_RESEND_ACKS_SMALL), so the
      * max acks are reduced when the small MTU is in use. That is a best effort:
      * a 2646 byte maximum-size message needs about 5 fragments at this MTU
-     * (2646 / (620 - 87)), which the small-MTU ACK allowance does not cover.
+     * (2646 / (620 - 73)), which the small-MTU ACK allowance does not cover.
      */
     public static final int MIN_MTU = 620;
 
@@ -527,18 +529,19 @@ public class PeerState {
     public static final int MAX_IPV6_MTU = 1488;
 
     /**
-     * <p>IPv4 maximum MTU.
-     * <p>The size is set by two constraints.
-     * <p>First, 1480 bytes are needed to carry a maximum-size I2NP message as
-     * two fragments: 2646 / 2 = 1323 data bytes each, plus 157 bytes of
-     * per-packet SSU and datagram overhead (74 + 46 + 1 + 4 * 9, the last term
-     * covering the fragment block header and four nine-byte ACK allowances).
-     * <p>Second, the IPv4 IP and UDP headers are 28 bytes, so the SSU payload
-     * area must be a whole number of 16-byte blocks for
-     * {@link net.i2p.router.transport.udp.PacketBuilder2#buildPacket} to pad correctly. 1480 would leave 1452
-     * bytes, which is not a multiple of 16; the next aligned size is
-     * 1484 - 28 = 1456 = 91 * 16. 1484 is therefore the smallest value that
-     * meets both constraints.
+     * <p>Largest IPv4 MTU this transport uses, and the ceiling an IPv4 session's
+     * MTU is grown up to.
+     * <p>The binding constraint is the padding alignment. The IPv4 IP and UDP
+     * headers are 28 bytes, and
+     * {@link net.i2p.router.transport.udp.PacketBuilder2#buildPacket}
+     * pads the SSU payload area to a whole number of 16-byte blocks, so 1480 would
+     * leave 1452 bytes, not a multiple of 16, and the next aligned size is
+     * 1484 - 28 = 1456 = 91 * 16.
+     * <p>SSU v1 also needed 1480 to carry its largest message as two fragments:
+     * 2646 / 2 = 1323 data bytes each, plus 157 bytes of per-packet overhead. An
+     * SSU2 data packet carries that payload with 81 bytes of overhead - 60 for the
+     * IP, UDP, data header and MAC, 3 + 5 for the fragment block, and 13 for the
+     * ACK allowance - so the alignment rule decides the size.
      * <p>Measurements put most small I2NP messages well below this; messages
      * of 1900 to 4500 bytes do not fit any live network MTU anyway.
      */
@@ -2629,22 +2632,26 @@ public class PeerState {
 
     /**
      * <p>How much payload data can we shove in there?
-     * @return MTU - 87, i.e. 533 or 1397 (IPv4), MTU - 107 (IPv6)
+     * <p>The SSU2 subclass overrides this with the SSU2 fragment block sizes.
+     *
+     * @return MTU - 73 (IPv4), MTU - 93 (IPv6)
      */
     int fragmentSize() {
-        // 46 + 20 + 8 + 13 = 74 + 13 = 87 (IPv4)
-        // 46 + 40 + 8 + 13 = 94 + 13 = 107 (IPv6)
+        // 20 + 8 + 16 + 16 = 60, plus 1 + (4 * 3) = 13 for the ack allowance = 73 (IPv4)
+        // 40 + 8 + 16 + 16 = 80, plus 13 for the ack allowance = 93 (IPv6)
         return _mtu - (_remoteIP.length == 4 ? PacketBuilder2.MIN_DATA_PACKET_OVERHEAD : PacketBuilder2.MIN_IPV6_DATA_PACKET_OVERHEAD) - MIN_ACK_SIZE;
     }
 
     /**
      * <p>Packet overhead plus room for acks.
-     * @return 87 (IPv4), 107 (IPv6)
+     * <p>The SSU2 subclass overrides this with the SSU2 fragment block sizes.
+     *
+     * @return 73 (IPv4), 93 (IPv6)
      * @since 0.9.49
      */
     int fragmentOverhead() {
-        // 46 + 20 + 8 + 13 = 74 + 13 = 87 (IPv4)
-        // 46 + 40 + 8 + 13 = 94 + 13 = 107 (IPv6)
+        // 20 + 8 + 16 + 16 = 60, plus 1 + (4 * 3) = 13 for the ack allowance = 73 (IPv4)
+        // 40 + 8 + 16 + 16 = 80, plus 13 for the ack allowance = 93 (IPv6)
         return (_remoteIP.length == 4 ? PacketBuilder2.MIN_DATA_PACKET_OVERHEAD : PacketBuilder2.MIN_IPV6_DATA_PACKET_OVERHEAD) + MIN_ACK_SIZE;
     }
 

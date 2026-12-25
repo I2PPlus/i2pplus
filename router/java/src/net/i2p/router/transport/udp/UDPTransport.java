@@ -139,8 +139,6 @@ public class UDPTransport extends TransportImpl {
     private long _v6IntroducersSelectedOn;
     /** <p>Time the last inbound packet arrived. */
     private volatile long _lastInboundReceivedOn;
-    /** <p>The MTU in use, in bytes. */
-    private int _mtu = PeerState.MIN_MTU;
     /** <p>The SSU2 MTU in use, in bytes. */
     private int _mtu_ssu2;
     /** <p>The SSU2 IPv6 MTU in use, in bytes. */
@@ -599,7 +597,6 @@ public class UDPTransport extends TransportImpl {
         _v4IntroducersSelectedOn = -1;
         _v6IntroducersSelectedOn = -1;
         _lastInboundReceivedOn = -1;
-        _mtu = PeerState.LARGE_MTU;
         setupPort();
         _needsRebuild = true;
         _min_peers = _context.getProperty("i2np.udp.minpeers", MIN_PEERS);
@@ -1479,29 +1476,27 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * <p>MTU for the socket interface at addr.
+     * <p>Read the MTU of the interface the socket at addr is bound to, and cache it
+     * as the SSU2 MTU for that family. A null address leaves both cached values
+     * alone.
+     * <p>The deprecated i2np.udp.mtu key short-circuits the read. That key sized
+     * the SSU v1 packet builder, which this fork does not have, so setting it now
+     * only skips the interface read: both SSU2 values stay at zero, which
+     * {@link #getSSU2MTU(boolean)} reports as "unavailable" and a session starts at
+     * the largest size this transport uses for the family.
+     *
      * @param addr null ok
-     * @return the MTU in bytes
      * @since 0.9.2
      */
-    private int setMTU(InetAddress addr) {
+    private void setMTU(InetAddress addr) {
         // TODO remove config
         String p = _context.getProperty(PROP_DEFAULT_MTU);
         if (p != null) {
             try {
-                int pmtu = Integer.parseInt(p);
-                _mtu = MTU.rectify(false, pmtu);
-                return _mtu;
+                // parsed, so the key is set and the interface read is skipped
+                Integer.parseInt(p);
+                return;
             } catch (NumberFormatException nfe) { /* ignored */ }
-        }
-        int mtu = MTU.getMTU(addr, false);
-        if (addr != null && addr.getAddress().length == 16) {
-            if (mtu <= 0)
-                mtu = PeerState.MIN_IPV6_MTU;
-        } else {
-            if (mtu <= 0)
-                mtu = PeerState.LARGE_MTU;
-            _mtu = mtu;
         }
         if (addr != null) {
             int mtussu2 = MTU.getMTU(addr, true);
@@ -1515,14 +1510,14 @@ public class UDPTransport extends TransportImpl {
                 _mtu_ssu2 = mtussu2;
             }
         }
-        return mtu;
     }
 
     /**
-     * <p>The MTU for the socket interface.
-     * To be used as the "large" MTU.
+     * <p>The MTU for the socket interface, as read for the SSU2 session sizes.
+     *
      * @param ipv6 true for IPv6, false for IPv4
-     * @return limited to range PeerState.MIN_MTU to PeerState.LARGE_MTU.
+     * @return limited to range PeerState2.MIN_MTU to PeerState2.MAX_MTU, or 0 if
+     *         the interface MTU could not be read
      * @since 0.9.2, public since 0.9.31
      */
     public int getMTU(boolean ipv6) {

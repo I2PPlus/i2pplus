@@ -70,7 +70,7 @@ public class GotRIDecisionTest {
      */
     @Test
     public void toleratesSingleSsu1Address() {
-        RouterAddress a = addr("SSU", "5.6.7.8");
+        RouterAddress a = addr(UDPTransport.STYLE, "5.6.7.8");
         InboundEstablishState2.AddressSelection sel =
             InboundEstablishState2.selectSessionAddress(Arrays.asList(a), false, ip4("9.9.9.9"));
         assertSame(a, sel.ra);
@@ -82,7 +82,7 @@ public class GotRIDecisionTest {
      */
     @Test
     public void skipsSsu1WithoutOptionWhenMultiple() {
-        RouterAddress ssu1 = addr("SSU", "5.6.7.8");
+        RouterAddress ssu1 = addr(UDPTransport.STYLE, "5.6.7.8");
         RouterAddress ssu2 = addr(UDPTransport.STYLE2, "5.6.7.9");
         InboundEstablishState2.AddressSelection sel =
             InboundEstablishState2.selectSessionAddress(Arrays.asList(ssu1, ssu2), false, ip4("9.9.9.9"));
@@ -271,30 +271,32 @@ public class GotRIDecisionTest {
     @Test
     public void mtuDefaultsSsu2() throws Exception {
         RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4");
-        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra, false));
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
-     * <p>An SSU 1 IPv6 address with no "mtu" option gets the SSU 1 IPv6 default,
-     * which is not the SSU2 one.
+     * <p>An SSU 1 IPv6 address with no "mtu" option gets the SSU2 default. The
+     * style of the address does not change the session: the handshake, the packets
+     * and therefore the range are SSU2 either way.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
     @Test
     public void mtuDefaultsSsu1Ipv6() throws Exception {
-        RouterAddress ra = addr("SSU", "2001:db8:0:0:0:0:0:1");
-        assertEquals(PeerState2.DEFAULT_SSU_IPV6_MTU, InboundEstablishState2.parseMTU(ra, true));
+        RouterAddress ra = addr(UDPTransport.STYLE, "2001:db8:0:0:0:0:0:1");
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
-     * <p>An SSU 1 IPv4 address with no "mtu" option gets the SSU 1 IPv4 default.
+     * <p>The same default for an SSU 1 IPv4 address - the range is not per family
+     * either.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
     @Test
     public void mtuDefaultsSsu1Ipv4() throws Exception {
-        RouterAddress ra = addr("SSU", "1.2.3.4");
-        assertEquals(PeerState2.DEFAULT_SSU_IPV4_MTU, InboundEstablishState2.parseMTU(ra, false));
+        RouterAddress ra = addr(UDPTransport.STYLE, "1.2.3.4");
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
@@ -306,7 +308,7 @@ public class GotRIDecisionTest {
     @Test
     public void mtuUnparsableFallsBackToDefault() throws Exception {
         RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "xyz");
-        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra, false));
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
@@ -315,35 +317,42 @@ public class GotRIDecisionTest {
      * rejected. The rejection ran before the RouterInfo was stored, so every peer
      * publishing mtu=-1 was refused a session and never learned about at all - 34
      * distinct ones in one afternoon's live logs.
+     *
+     * @throws Exception on an MTU the helper should have accepted
      * @since 0.9.72+
      */
     @Test
     public void mtuNegativeFallsBackToDefaultSsu2() throws Exception {
         RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "-1");
-        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra, false));
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
-     * <p>The same reading for an SSU 1 address on an IPv6 session, which is what the
-     * SSU 1 path already does when it rectifies an advertised MTU.
+     * <p>The same reading for an SSU 1 address on an IPv6 session - the style does
+     * not change what a negative "mtu" means, and both styles now take the same
+     * default.
+     *
+     * @throws Exception on an MTU the helper should have accepted
      * @since 0.9.72+
      */
     @Test
     public void mtuNegativeFallsBackToDefaultSsu1Ipv6() throws Exception {
-        RouterAddress ra = addr("SSU", "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "-1");
-        assertEquals(PeerState2.DEFAULT_SSU_IPV6_MTU, InboundEstablishState2.parseMTU(ra, true));
+        RouterAddress ra = addr(UDPTransport.STYLE, "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "-1");
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
      * <p>A large negative is unspecified too, not "far below the floor": the sign is
      * what makes it a marker, not the magnitude. A small positive value stays a
      * rejection, pinned by {@link #mtuValueRejectedBelowMin}.
+     *
+     * @throws Exception on an MTU the helper should have accepted
      * @since 0.9.72+
      */
     @Test
     public void mtuLargeNegativeFallsBackToDefault() throws Exception {
         RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "-100000");
-        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra, false));
+        assertEquals(PeerState2.DEFAULT_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
@@ -355,8 +364,8 @@ public class GotRIDecisionTest {
      */
     @Test
     public void mtuWorkaround1890Ssu1() throws Exception {
-        RouterAddress ra = addr("SSU", "1.2.3.4", UDPAddress.PROP_MTU, "1276");
-        assertEquals(PeerState2.MIN_MTU, InboundEstablishState2.parseMTU(ra, false));
+        RouterAddress ra = addr(UDPTransport.STYLE, "1.2.3.4", UDPAddress.PROP_MTU, "1276");
+        assertEquals(PeerState2.MIN_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
@@ -378,7 +387,7 @@ public class GotRIDecisionTest {
     @Test
     public void mtuValueClampsAtMaxSsu2() throws Exception {
         RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "2000");
-        assertEquals(PeerState2.MAX_MTU, InboundEstablishState2.parseMTU(ra, false));
+        assertEquals(PeerState2.MAX_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
@@ -389,7 +398,7 @@ public class GotRIDecisionTest {
     @Test
     public void mtuValueKeptSsu2() throws Exception {
         RouterAddress ra = addr(UDPTransport.STYLE2, "1.2.3.4", UDPAddress.PROP_MTU, "1400");
-        assertEquals(1400, InboundEstablishState2.parseMTU(ra, false));
+        assertEquals(1400, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
@@ -404,54 +413,69 @@ public class GotRIDecisionTest {
     }
 
     /**
-     * <p>SSU 1 IPv4 clamps down to its own floor, not the SSU2 one.
+     * <p>An SSU 1 IPv4 address keeps a declared MTU that SSU v1 would have raised.
+     * 1,290 is above the SSU2 floor, and the session runs SSU2 whatever the address
+     * style, so the v1 floor of 1,292 no longer applies to it.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
     @Test
-    public void mtuValueClampsAtMinSsu1Ipv4() throws Exception {
-        RouterAddress ra = addr("SSU", "1.2.3.4", UDPAddress.PROP_MTU, "1290");
-        assertEquals(PeerState2.MIN_SSU_IPV4_MTU, InboundEstablishState2.parseMTU(ra, false));
+    public void mtuValueKeptAboveSsu2FloorForSsu1Ipv4() throws Exception {
+        RouterAddress ra = addr(UDPTransport.STYLE, "1.2.3.4", UDPAddress.PROP_MTU, "1290");
+        assertEquals(1290, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
-     * <p>SSU 1 IPv4 clamps up to its own ceiling.
+     * <p>An SSU 1 IPv4 address is capped at the SSU2 ceiling, not the v1 one.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
     @Test
     public void mtuValueClampsAtMaxSsu1Ipv4() throws Exception {
-        RouterAddress ra = addr("SSU", "1.2.3.4", UDPAddress.PROP_MTU, "3000");
-        assertEquals(PeerState2.MAX_SSU_IPV4_MTU, InboundEstablishState2.parseMTU(ra, false));
+        RouterAddress ra = addr(UDPTransport.STYLE, "1.2.3.4", UDPAddress.PROP_MTU, "3000");
+        assertEquals(PeerState2.MAX_MTU, InboundEstablishState2.parseMTU(ra));
     }
 
     /**
-     * <p>SSU 1 IPv6 has its own range at both ends, and a value inside it is kept as
-     * declared.
+     * <p>An SSU 1 IPv6 address is bounded by the SSU2 range at both ends, and a
+     * value inside it is kept as declared - the same bounds an SSU2 address of the
+     * same family gets.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
     @Test
     public void mtuValueBoundsSsu1Ipv6() throws Exception {
-        RouterAddress a = addr("SSU", "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "1500");
-        assertEquals(PeerState2.MAX_SSU_IPV6_MTU, InboundEstablishState2.parseMTU(a, true));
-        RouterAddress b = addr("SSU", "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "1280");
-        assertEquals(PeerState2.MIN_SSU_IPV6_MTU, InboundEstablishState2.parseMTU(b, true));
-        RouterAddress c = addr("SSU", "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "1380");
-        assertEquals(1380, InboundEstablishState2.parseMTU(c, true));
+        RouterAddress a = addr(UDPTransport.STYLE, "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "1500");
+        assertEquals(PeerState2.MAX_MTU, InboundEstablishState2.parseMTU(a));
+        RouterAddress b = addr(UDPTransport.STYLE, "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "1280");
+        assertEquals(PeerState2.MIN_MTU, InboundEstablishState2.parseMTU(b));
+        RouterAddress c = addr(UDPTransport.STYLE, "2001:db8:0:0:0:0:0:1", UDPAddress.PROP_MTU, "1380");
+        assertEquals(1380, InboundEstablishState2.parseMTU(c));
     }
 
     /**
-     * <p>SSU 1 IPv4 has its own range at both ends, distinct from the IPv6 one.
+     * <p>An SSU 1 IPv4 address is bounded by the same range as an SSU 1 IPv6 one,
+     * and as an SSU2 address of either family.
      *
      * @throws Exception on an MTU the helper should have accepted
      */
     @Test
     public void mtuValueBoundsSsu1Ipv4() throws Exception {
-        RouterAddress a = addr("SSU", "1.2.3.4", UDPAddress.PROP_MTU, "1292");
-        assertEquals(PeerState2.MIN_SSU_IPV4_MTU, InboundEstablishState2.parseMTU(a, false));
-        RouterAddress b = addr("SSU", "1.2.3.4", UDPAddress.PROP_MTU, "1484");
-        assertEquals(PeerState2.MAX_SSU_IPV4_MTU, InboundEstablishState2.parseMTU(b, false));
+        RouterAddress a = addr(UDPTransport.STYLE, "1.2.3.4", UDPAddress.PROP_MTU, "1280");
+        assertEquals(PeerState2.MIN_MTU, InboundEstablishState2.parseMTU(a));
+        RouterAddress b = addr(UDPTransport.STYLE, "1.2.3.4", UDPAddress.PROP_MTU, "1500");
+        assertEquals(PeerState2.MAX_MTU, InboundEstablishState2.parseMTU(b));
+    }
+
+    /**
+     * <p>An SSU 1 address declaring a frame size below the SSU2 floor is refused
+     * like an SSU2 address is - the session it is offering could not run at that
+     * size either way.
+     */
+    @Test
+    public void mtuValueRejectedBelowMinForSsu1() {
+        RouterAddress ra = addr(UDPTransport.STYLE, "1.2.3.4", UDPAddress.PROP_MTU, "1000");
+        assertRIException(SSU2Util.REASON_OPTIONS, "MTU too small", ra);
     }
 
     // ----- storeFailureReason -----
@@ -746,7 +770,7 @@ public class GotRIDecisionTest {
      */
     private static void assertRIException(int reason, String msgPart, RouterAddress ra) {
         try {
-            InboundEstablishState2.parseMTU(ra, true);
+            InboundEstablishState2.parseMTU(ra);
             fail("expected RIException, got none");
         } catch (InboundEstablishState2.RIException e) {
             assertEquals(reason, e.getReason());
@@ -765,7 +789,7 @@ public class GotRIDecisionTest {
      */
     private static void assertDataFormatException(String msgPart, RouterAddress ra) {
         try {
-            InboundEstablishState2.parseMTU(ra, true);
+            InboundEstablishState2.parseMTU(ra);
             fail("expected DataFormatException, got none");
         } catch (DataFormatException e) {
             assertTrue(e.getMessage().contains(msgPart));

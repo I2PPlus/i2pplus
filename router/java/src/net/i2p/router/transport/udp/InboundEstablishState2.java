@@ -253,9 +253,10 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
 
     /**
      * <p>Report the SSU 2 version negotiated with the peer.
+     *
      * @return the negotiated protocol version number
+     * @since 0.9.54
      */
-    @Override
     public int getVersion() {return _version;}
 
     /**
@@ -380,7 +381,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         Hash h = _receivedUnconfirmedIdentity.calculateHash();
         validateRouterInfo(ri, ra, mismatchMessage);
 
-        _mtu = parseMTU(ra, isIPv6);
+        _mtu = parseMTU(ra);
 
         try {
             RouterInfo old = _context.netDb().store(h, ri);
@@ -525,13 +526,17 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
 
     /**
      * <p>Resolve the session MTU from the peer's "mtu" option. Pure decision logic:
-     * a missing, unparsable or negative value falls back to the per-style/family
-     * default, the 1.9.0 workaround maps 1276 to MIN_MTU for SSU 1, and any other
-     * value is clamped into the legal range for the negotiated style and IP family.
-     * A declared MTU below MIN_MTU (other than the workaround) is rejected.
+     * a missing, unparsable or negative value falls back to the SSU2 default, the
+     * 1.9.0 workaround maps 1276 to MIN_MTU for an SSU 1 address, and any other
+     * value is clamped into the SSU2 range. A declared MTU below MIN_MTU, other
+     * than the workaround, is rejected.
+     * <p>The range does not depend on the address style or the IP family. An SSU 1
+     * style address is still an SSU2 session - this fork has no SSU v1 packet
+     * builder - so the v1 ranges would size a session that never runs v1, and the
+     * two sets differ only by a few bytes at each end.
      * <p>A negative value is not a frame-size claim the way a small positive one is
-     * - it is the "unspecified" marker, and the SSU 1 path already reads it that way
-     * because {@link MTU#rectify} clamps a negative to the floor instead of
+     * - it is the "unspecified" marker, and {@link MTU#rectify} reads a negative
+     * that way for our own interface MTU, clamping it to the floor instead of
      * rejecting it. Refusing it here costs more than it protects: the check runs
      * before the RouterInfo is stored, so a peer that publishes {@code mtu=-1} is
      * never learned about at all. Measured on a live router on 2026-12-23, 34
@@ -539,12 +544,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * session that could never complete.
      *
      * @param ra the negotiated SSU2/SSU address
-     * @param isIPv6 true for an IPv6 session
      * @return the effective MTU
      * @throws RIException with REASON_OPTIONS if a declared MTU is below MIN_MTU
      * @since 0.9.71+
      */
-    static int parseMTU(RouterAddress ra, boolean isIPv6) throws RIException {
+    static int parseMTU(RouterAddress ra) throws RIException {
         String smtu = ra.getOption(UDPAddress.PROP_MTU);
         int mtu = 0;
         try {mtu = Integer.parseInt(smtu);}
@@ -553,17 +557,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             // "unspecified", not "too small" - fall through to the default below
             mtu = 0;
         }
-        if (mtu == 0) {
-            if (ra.getTransportStyle().equals(UDPTransport.STYLE2)) {return PeerState2.DEFAULT_MTU;}
-            if (isIPv6) {return PeerState2.DEFAULT_SSU_IPV6_MTU;}
-            return PeerState2.DEFAULT_SSU_IPV4_MTU;
-        }
-        if (mtu == SSU_V1_MTU_19_BUG && ra.getTransportStyle().equals("SSU")) {return PeerState2.MIN_MTU;} // workaround for bug in 1.9.0
+        if (mtu == 0) {return PeerState2.DEFAULT_MTU;}
+        // workaround for a bug in 1.9.0 - an SSU 1 address publishing this value
+        // meant its own minimum, not a too-small MTU
+        if (mtu == SSU_V1_MTU_19_BUG && ra.getTransportStyle().equals(UDPTransport.STYLE))
+            {return PeerState2.MIN_MTU;}
         // if too small, give up now
         if (mtu < PeerState2.MIN_MTU) {throw new RIException("MTU too small " + mtu, REASON_OPTIONS);}
-        if (ra.getTransportStyle().equals(UDPTransport.STYLE2)) {return Math.min(Math.max(mtu, PeerState2.MIN_MTU), PeerState2.MAX_MTU);}
-        if (isIPv6) {return Math.min(Math.max(mtu, PeerState2.MIN_SSU_IPV6_MTU), PeerState2.MAX_SSU_IPV6_MTU);}
-        return Math.min(Math.max(mtu, PeerState2.MIN_SSU_IPV4_MTU), PeerState2.MAX_SSU_IPV4_MTU);
+        return Math.min(Math.max(mtu, PeerState2.MIN_MTU), PeerState2.MAX_MTU);
     }
 
     /**

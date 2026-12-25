@@ -148,7 +148,8 @@ class OutboundMessageState implements CDPQEntry {
             if (first + ((numFragments - 1) * _fragmentSize) < totalSize)
                 numFragments++;
         }
-        // This should never happen, as 534 bytes * 64 fragments > 32KB, and we won't bid on > 32KB
+        // This should never happen: the smallest SSU2 fragment is 1212 bytes at the
+        // smallest MTU this transport uses, and 32 of them exceed the 32KB cap
         if (numFragments > InboundMessageState.MAX_FRAGMENTS)
             throw new IllegalArgumentException("Fragmenting a " + totalSize + " message into " + numFragments + " fragments - too many!");
         _numFragments = numFragments;

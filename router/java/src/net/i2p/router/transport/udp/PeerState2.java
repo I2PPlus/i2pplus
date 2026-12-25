@@ -178,30 +178,6 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     static final String STAT_RECEIVED_COMPLETE_FRAGMENTS = "udp.receivedCompleteFragments";
 
     /**
-     * <p>MIN_SSU_IPV4_MTU.
-     */
-    public static final int MIN_SSU_IPV4_MTU = 1292;
-    /**
-     * <p>MAX_SSU_IPV4_MTU.
-     */
-    public static final int MAX_SSU_IPV4_MTU = 1484;
-    /**
-     * <p>DEFAULT_SSU_IPV4_MTU.
-     */
-    public static final int DEFAULT_SSU_IPV4_MTU = MAX_SSU_IPV4_MTU;
-    /**
-     * <p>MIN_SSU_IPV6_MTU.
-     */
-    public static final int MIN_SSU_IPV6_MTU = 1280;
-    /**
-     * <p>MAX_SSU_IPV6_MTU.
-     */
-    public static final int MAX_SSU_IPV6_MTU = 1488;
-    /**
-     * <p>DEFAULT_SSU_IPV6_MTU.
-     */
-    public static final int DEFAULT_SSU_IPV6_MTU = MIN_SSU_IPV6_MTU; // should always be published
-    /**
      * <p>Smallest MTU we will advertise to SSU2 peers, in bytes.
      */
     public static final int MIN_MTU = 1280;

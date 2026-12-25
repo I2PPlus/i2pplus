@@ -170,29 +170,18 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
                 throw new IllegalArgumentException("BAD IP", uhe);
             }
         }
-        // We need the MTU so the Session Confirmed can fit the RI in
+        // We need the MTU so the Session Confirmed can fit the RI in.
+        // One range whatever the address style or family: an SSU 1 style address
+        // is still an SSU2 session here, and the v1 ranges differ from these by
+        // only a few bytes at each end.
         int mtu = addr.getMTU();
         if (mtu == 0) {
-            if (ra.getTransportStyle().equals(UDPTransport.STYLE2)) {
-                mtu = PeerState2.DEFAULT_MTU;
-            } else {
-                if (_bobIP != null && _bobIP.length == 16)
-                    mtu = PeerState2.DEFAULT_SSU_IPV6_MTU;
-                else
-                    mtu = PeerState2.DEFAULT_SSU_IPV4_MTU;
-            }
+            mtu = PeerState2.DEFAULT_MTU;
         } else {
             // If too small, give up now
             if (mtu < PeerState2.MIN_MTU)
                 throw new IllegalArgumentException("MTU " + mtu + " too small for " + remotePeer.getHash());
-            if (ra.getTransportStyle().equals(UDPTransport.STYLE2)) {
-                mtu = Math.min(mtu, PeerState2.MAX_MTU);
-            } else {
-                if (_bobIP != null && _bobIP.length == 16)
-                    mtu = Math.min(Math.max(mtu, PeerState2.MIN_SSU_IPV6_MTU), PeerState2.MAX_SSU_IPV6_MTU);
-                else
-                    mtu = Math.min(Math.max(mtu, PeerState2.MIN_SSU_IPV4_MTU), PeerState2.MAX_SSU_IPV4_MTU);
-            }
+            mtu = Math.min(mtu, PeerState2.MAX_MTU);
         }
         _mtu = mtu;
         _routerAddress = ra;
@@ -590,9 +579,13 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         return true;
     }
 
-    // SSU 2 things
-
-    @Override
+    /**
+     * <p>The SSU 2 version negotiated with the peer: 2 for plain SSU2, 3 for the
+     * NTSNTT hybrid, 4 for the MLKEM768 hybrid.
+     *
+     * @return the negotiated protocol version number
+     * @since 0.9.54
+     */
     public int getVersion() { return _version; }
     /**
      * <p>Connection ID we use when sending.
