@@ -13,6 +13,12 @@ import net.i2p.data.SessionKey;
  * Used only by {@link PeerTestManager}.
  */
 class PeerTestState {
+    /**
+     * <p>Most previous Charlies remembered for one test. The list is only used
+     * to avoid re-picking one, so the oldest entries are the least worth keeping.
+     */
+    static final int MAX_PREVIOUS_CHARLIES = 8;
+
     /** <p>Nonce identifying this peer test. */
     private final long _testNonce;
     /** <p>Our role in the test. */
@@ -173,8 +179,14 @@ class PeerTestState {
     public void setCharlie(InetAddress ip, int port, Hash hash) {
         _charlieIP = ip;
         _charliePort = port;
-        if (_charlieHash != null && _previousCharlies != null && !_charlieHash.equals(hash))
+        if (_charlieHash != null && _previousCharlies != null && !_charlieHash.equals(hash)) {
+            // one entry per Charlie change, and a test that keeps changing Charlie
+            // never stops on its own - the oldest are the least useful to avoid,
+            // so drop them to keep the list bounded
+            if (_previousCharlies.size() >= MAX_PREVIOUS_CHARLIES)
+                _previousCharlies.remove(0);
             _previousCharlies.add(_charlieHash);
+        }
         _charlieHash = hash;
     }
 
