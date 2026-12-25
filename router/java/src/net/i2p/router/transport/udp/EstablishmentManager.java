@@ -607,7 +607,7 @@ public class EstablishmentManager {
         _liveIntroductions = new ConcurrentHashMap<>();
         _outboundByClaimedAddress = new ConcurrentHashMap<>();
         _outboundByHash = new ConcurrentHashMap<>();
-        _inboundBans = new LHMCache<>(32);
+        _inboundBans = new LHMCache<>(128);
         // scale based on expected traffic and system capabilities
         int multiplier = SystemVersion.isSlow() ? 1 : 2;  // Double cache for fast systems
         int tokenCacheSize = Math.max(MIN_TOKENS, Math.min(MAX_TOKENS,

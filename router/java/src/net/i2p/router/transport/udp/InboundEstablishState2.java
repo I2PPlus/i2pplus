@@ -658,7 +658,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * - Network ID match
      * - IP match
      * - SSU2 version
-     * - Old/slow router status.
+     * - Old/slow router status
+     * - Floodfill that advertises unlimited bandwidth but takes no tunnels.
      *
      * @param ri the received RouterInfo to validate
      * @param ra the peer's selected RouterAddress for this session
@@ -759,6 +760,44 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             _context.commSystem().forceDisconnect(h, "Old and slow (" + version + ")");
             throw new RIException("Old and slow: " + h, REASON_BANNED);
         }
+
+        if (refusesTunnels(cap, version)) {
+            long duration = _context.netDb().floodfillEnabled() ? 30 * 60 * 1000L : 60 * 60 * 1000L;
+            _context.banlist().banlistRouter(h, "Refuses tunnels", null, null,
+                                             _context.clock().now() + duration);
+            _banLogger.logBan(h, ipPort, "Refuses tunnels", duration, ri);
+            if (ri.verifySignature()) {
+                _context.blocklist().add(_aliceIP);
+            }
+            if (_log.shouldInfo() && !isBanned) {
+                _log.info("Banning for " + DataHelper.formatDuration(duration) +
+                          " and disconnecting from Router [" + h.toShortBase64() +
+                          "] -> Floodfill refusing tunnels");
+            }
+            _context.commSystem().forceDisconnect(h, "Refuses tunnels");
+            throw new RIException("Refuses tunnels: " + h, REASON_BANNED);
+        }
+    }
+
+    /**
+     * <p>True for the capability combination that bans an inbound session: a
+     * floodfill (f) advertising the unlimited bandwidth tier (X) that also takes
+     * no new tunnels (G). Such a peer answers stores, handshakes and lookups and
+     * relays nothing, so the session is worth nothing to us. Only the 0.9.67
+     * population shipped that combination, so the version is part of the test -
+     * on any other release the caps are an unusual but valid configuration.
+     *
+     * @param cap the peer's capability string, null if the router info has none
+     * @param version the peer's version string, as the router info reports it
+     * @return true if the peer is a floodfill refusing tunnels
+     * @since 0.9.72+
+     */
+    static boolean refusesTunnels(String cap, String version) {
+        return cap != null &&
+               cap.indexOf(Router.CAPABILITY_NO_TUNNELS) >= 0 &&
+               cap.indexOf(Router.CAPABILITY_BW_UNLIMITED) >= 0 &&
+               cap.indexOf(FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL) >= 0 &&
+               version.equals("0.9.67");
     }
 
     /** <p>How long a router info with an unusable publication date bans the identity. */

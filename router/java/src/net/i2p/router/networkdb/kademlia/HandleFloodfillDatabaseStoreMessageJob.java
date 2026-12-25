@@ -329,6 +329,9 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     boolean isUnreachable = cap.indexOf(Router.CAPABILITY_REACHABLE) < 0;
                     boolean isSlow = cap.contains("K") || cap.contains("L") || cap.contains("M") || cap.contains("N");
                     boolean isFast = cap.contains("P") || cap.contains("Q") || cap.contains("X");
+                    // G takes no new tunnels, so under store pressure it is the
+                    // least useful RouterInfo to keep
+                    boolean isNoTunnels = cap.indexOf(Router.CAPABILITY_NO_TUNNELS) >= 0;
                     String MIN_VERSION = "0.9.64";
                     String v = ri.getVersion();
                     boolean isOld = VersionComparator.comp(v, MIN_VERSION) < 0;
@@ -426,7 +429,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                                     if (until > FloodfillNetworkDatabaseFacade.NEXT_RKEY_RI_ADVANCE_TIME) {
                                         // appx. 90% max drop rate so even just-reseeded new routers will make it eventually
                                         int pdrop = Math.min(110, (128 * count / LIMIT_ROUTERS) - 128);
-                                        if (isUnreachable || isOld) {pdrop *= 5;}
+                                        if (isUnreachable || isOld || isNoTunnels) {pdrop *= 5;}
                                         else if (notFrom) {pdrop *= 10;}
                                         if (pdrop > 0 && (pdrop >= 128 || getContext().random().nextInt(128) < pdrop)) {
                                             if (_log.shouldDebug() && !logged) {
@@ -450,7 +453,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                                                     ((rkey[1] ^ ourRKey[1]) & 0xff);
                                         if (distance >= 256) {
                                             int pdrop = Math.min(110, (128 * count / LIMIT_ROUTERS) - 128);
-                                            if (isUnreachable || isOld) {pdrop *= 5;}
+                                            if (isUnreachable || isOld || isNoTunnels) {pdrop *= 5;}
                                             else if (notFrom) {pdrop *= 10;}
                                             if (pdrop > 0 && (pdrop >= 128 || getContext().random().nextInt(128) < pdrop)) {
                                                 if (_log.shouldDebug() && !logged) {
@@ -494,7 +497,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                                 }
                                 // non-ff - up to 100% drop rate
                                 int pdrop = (128 * count / LIMIT_ROUTERS) - 128;
-                                if (isUnreachable || isOld) {pdrop *= 5;}
+                                if (isUnreachable || isOld || isNoTunnels) {pdrop *= 5;}
                                 else if (notFrom) {pdrop *= 10;}
                                 if (pdrop > 0 && (pdrop >= 128 || getContext().random().nextInt(128) < pdrop)) {
                                     if (_log.shouldDebug() && !logged) {
