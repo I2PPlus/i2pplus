@@ -1009,11 +1009,14 @@ class IntroductionManager {
                 else
                     signedData = data;
                 SigningPublicKey spk = charlie.getIdentity().getSigningPublicKey();
-                if (SSU2Util.validateSig(_context, SSU2Util.RELAY_RESPONSE_PROLOGUE,
-                                         _context.routerHash(), null, signedData, spk)) { /* ignored */ } else {
-                    if (_log.shouldWarn())
-                        _log.warn("Signature validation failed for relay response as Bob from Charlie [" +
-                                  charlie.getHash().toShortBase64() + ']');
+                // Advisory only: Alice validates the same signature herself, and a
+                // mismatch here is as likely to be Charlie's RouterInfo going stale
+                // as a forgery, so the response is forwarded either way
+                if (!SSU2Util.validateSig(_context, SSU2Util.RELAY_RESPONSE_PROLOGUE,
+                                          _context.routerHash(), null, signedData, spk) &&
+                    _log.shouldWarn()) {
+                    _log.warn("RelayResponse signature does not verify -> Forwarding it anyway" +
+                              " * Charlie: [" + charlie.getHash().toShortBase64() + ']');
                 }
             } else {
                 if (_log.shouldWarn())
