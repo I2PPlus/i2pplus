@@ -666,6 +666,9 @@ public class EstablishmentManager {
         _queuedOutbound.clear();
         _outboundByClaimedAddress.clear();
         _outboundByHash.clear();
+        // each one holds an outbound state with its session key and any messages
+        // queued behind it, and nothing else releases them once the thread is gone
+        _liveIntroductions.clear();
         _limitsBackoff.clear();
     }
 
@@ -4566,6 +4569,9 @@ public class EstablishmentManager {
             _queuedOutbound.clear();
             _outboundByClaimedAddress.clear();
             _outboundByHash.clear();
+            // the relay states the passes above were driving - each holds an
+            // outbound state with its session key and queued messages
+            _liveIntroductions.clear();
         }
 
         /** <p>When the failsafe pass last ran. */
