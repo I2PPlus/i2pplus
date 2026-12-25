@@ -225,4 +225,23 @@ public class PeerState2ExpireSweepTest {
         assertFalse(live.isComplete());
         assertFalse(live.isExpired(now));
     }
+
+    /**
+     * <p>A map of at most 50 entries is swept on the configured interval; past
+     * 50 the interval halves with a 3 s floor, and past 100 it quarters with a
+     * 2 s floor. The tiers are what keep a large backlog from waiting a full
+     * interval for its buffers while a small one is not scanned every tick.
+     */
+    @Test
+    public void testCleanIntervalTiersWithBacklog() {
+        long base = 60_000L;
+        assertEquals(base, PeerState2.sentMessagesCleanInterval(0, base));
+        assertEquals(base, PeerState2.sentMessagesCleanInterval(50, base));
+        assertEquals(30_000L, PeerState2.sentMessagesCleanInterval(51, base));
+        assertEquals(30_000L, PeerState2.sentMessagesCleanInterval(100, base));
+        assertEquals(15_000L, PeerState2.sentMessagesCleanInterval(101, base));
+        // the floors, reached from the smallest configured interval
+        assertEquals(3000L, PeerState2.sentMessagesCleanInterval(51, 2000L));
+        assertEquals(2000L, PeerState2.sentMessagesCleanInterval(101, 2000L));
+    }
 }

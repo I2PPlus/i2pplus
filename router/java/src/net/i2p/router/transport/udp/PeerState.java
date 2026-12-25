@@ -1029,6 +1029,18 @@ public class PeerState {
     }
 
     /**
+     * <p>Release the buffers held by packets we sent that the peer has not
+     * acknowledged yet, at most once per clean interval.
+     * <p>Only SSU2 tracks sent packets this way, so this base implementation does
+     * nothing. {@link PeerState2} overrides it.
+     *
+     * @param now the current clock reading in milliseconds, used to age entries out
+     * @since 0.9.72+
+     */
+    void sweepSentMessages(long now) {
+    }
+
+    /**
      * <p>Replaces the two-pass pattern of finishMessages() + allocateSend() with a single pass
      * through _outboundMessages. Cleans up completed/expired messages and selects messages
      * to send in one iteration.

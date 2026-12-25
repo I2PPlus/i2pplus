@@ -78,8 +78,12 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     /** <p>Timer scheduling acks and retransmits. */
     private final ACKTimer _ackTimer;
 
-    /** <p>When sent messages were last expired. */
-    private long _sentMessagesLastExpired;
+    /**
+     * <p>When sent messages were last expired. Volatile: the PacketPusher thread
+     * and the transport's maintenance timer both read and write it, and the pair
+     * decides which of them sweeps.
+     */
+    private volatile long _sentMessagesLastExpired;
     /** <p>Our IP as the peer sees it. */
     private volatile byte[] _ourIP;
     /** <p>Our port as the peer sees it. */
@@ -389,10 +393,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      * terminated early on a live peer (an in-flight message is neither complete
      * nor expired, so the scan ran to the end of the snapshot on every tick) and
      * only added a copy of the map's entries per tick.
-     * <p>Only called from {@link #finishAndAllocate} on the PacketPusher
-     * thread.  Failure detection is unaffected: that is the "ahead &gt;
-     * BITFIELD_SIZE" check in {@link #finishAndAllocate}, which runs on its own
-     * schedule.
+     * <p>Only called from {@link #sweepSentMessages}, from the PacketPusher
+     * thread or the transport's maintenance timer.  Failure detection is
+     * unaffected: that is the "ahead &gt; BITFIELD_SIZE" check in
+     * {@link #sweepSentMessages}, which runs on the same schedule.
      *
      * @param now current time, for the expiry test
      * @since 0.9.71+
@@ -438,24 +442,25 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
-     * <p>Single-pass combined cleanup + send allocation, overriding the base class
-     * to incorporate SSU2-specific _sentMessages cleanup and SessionConfirmed
-     * retransmit logic.
+     * <p>Sweep {@link #_sentMessages}, at most once per clean interval.
+     * <p>Two callers, because one was not enough. The send path reaches a peer
+     * only while it has outbound work, and a peer that runs out of work is taken
+     * out of the send pool, so an idle peer's unacked entries went unswept for as
+     * long as it stayed idle - each one pins its fragments, their message state
+     * and the message buffer. The transport's maintenance timer sees every peer,
+     * idle or not, so it calls this for them too. That also puts the "too many
+     * unacknowledged packets" check below in front of an idle peer, which it never
+     * reached while only the send path ran it.
+     * <p>The interval shrinks as the map grows, and {@link #_sentMessagesLastExpired}
+     * is written by whichever caller arrives first, so the two never sweep the same
+     * peer twice in one interval.
      *
-     * @param now current time in ms, used as the expiry base for the messages
-     *            that are allocated here
-     * @return messages to send, or null if none ready
-     * @since 0.9.70+
+     * @param now the current clock reading in milliseconds
+     * @since 0.9.72+
      */
     @Override
-    List<OutboundMessageState> finishAndAllocate(long now) {
-        // Clean _sentMessages (from finishMessages override)
-        long cleanTime = _sentMessagesCleanTime;
-        int sentSize = _sentMessages.size();
-        if (sentSize > 100)
-            cleanTime = Math.max(2000L, cleanTime / 4);
-        else if (sentSize > 50)
-            cleanTime = Math.max(3000L, cleanTime / 2);
+    void sweepSentMessages(long now) {
+        long cleanTime = sentMessagesCleanInterval(_sentMessages.size(), _sentMessagesCleanTime);
         if (now >= _sentMessagesLastExpired + cleanTime) {
             _sentMessagesLastExpired = now;
             if (!_sentMessages.isEmpty()) {
@@ -471,6 +476,40 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 expireSentMessages(now);
             }
         }
+    }
+
+    /**
+     * <p>How long to wait before sweeping a sent-message map of this size.
+     * <p>The configured interval is halved above 50 entries and quartered above
+     * 100, each with a floor, so a backlog is cleared promptly without turning the
+     * sweep into a per-tick scan of a large map.
+     *
+     * @param sentSize entries the map holds now
+     * @param baseMs the configured clean interval in ms, from the tuner property
+     * @return the interval to honour before the next sweep, in ms
+     * @since 0.9.72+
+     */
+    static long sentMessagesCleanInterval(int sentSize, long baseMs) {
+        if (sentSize > 100)
+            return Math.max(2000L, baseMs / 4);
+        if (sentSize > 50)
+            return Math.max(3000L, baseMs / 2);
+        return baseMs;
+    }
+
+    /**
+     * <p>Single-pass combined cleanup + send allocation, overriding the base class
+     * to incorporate SSU2-specific _sentMessages cleanup and SessionConfirmed
+     * retransmit logic.
+     *
+     * @param now current time in ms, used as the expiry base for the messages
+     *            that are allocated here
+     * @return messages to send, or null if none ready
+     * @since 0.9.70+
+     */
+    @Override
+    List<OutboundMessageState> finishAndAllocate(long now) {
+        sweepSentMessages(now);
 
         List<OutboundMessageState> rv = super.finishAndAllocate(now);
 

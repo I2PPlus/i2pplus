@@ -4386,6 +4386,9 @@ public class UDPTransport extends TransportImpl {
             _runCount++;
 
                 for (PeerState peer : _peersByIdent.values()) {
+                    // An idle peer is not in the send pool, so nothing else
+                    // releases the packets it sent that were never acknowledged
+                    peer.sweepSentMessages(now);
                     // Hard cap enforcement: drop peers idle >30s when over capacity
                     if (overCapacity &&
                         idleSince(peer.getLastReceiveTime(), peer.getLastSendTime(), overCapCutoff)) {
