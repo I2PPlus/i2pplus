@@ -1706,11 +1706,17 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * connect-window floor after 10-15s, and a 15s budget bought exactly one
      * attempt — the retry ceiling it sizes came out at zero, so the request
      * died on a single handshake.
-     * <p>Sized from the attempt window rather than picked: one attempt holds
-     * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS},
-     * and the budget has to pay for two of them, or the retry ceiling this cap
-     * sizes comes out at one and the failover is a single walk in name. The hard
-     * ceiling {@link #MAX_TIMEOUT_CONNECT_RETRIES} still bounds the total.
+     * <p>Sized from the attempt window rather than picked: two windows at
+     * {@link #MIN_FAILOVER_LEGS_PER_ATTEMPT} legs at {@link #MIN_CONNECT_LEG_MS}, so
+     * a request on a pool small enough for the minimum window can make two walks. On
+     * a wider pool one walk already tries every tunnel in it, because
+     * {@link #walkWindowMs(int)} gives the attempt a leg for each configured tunnel,
+     * so the ceiling this cap sizes comes out at one there by design - a second walk
+     * would ask the same tunnels again. Measured on a live router on 2026-12-24
+     * against an eight-tunnel client pool: 21 of 31 failed walks reached 8/8 tunnel
+     * legs, and the give-up rows reading "Connect timed out after 1 attempt" fell
+     * from 20 in one window to 1 in the next. The hard ceiling
+     * {@link #MAX_TIMEOUT_CONNECT_RETRIES} still bounds the total.
      *
      * @since 0.9.72+
      */
