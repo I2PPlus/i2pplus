@@ -126,6 +126,14 @@ public class UDPTransport extends TransportImpl {
     /** <p>A new reachability awaiting confirmation. */
     private volatile Status _reachabilityStatusPending;
     /**
+     * <p>How many tests in a row have reported {@code _reachabilityStatusPending}.
+     * Guarded the same way as {@code _reachabilityStatusUnchanged} - only
+     * {@code locked_setReachabilityStatus()} writes it, under {@code _rebuildLock}.
+     * Reset when the pending status changes, when it is committed, and when the
+     * reachability is unchanged, so a streak is always consecutive.
+     */
+    private int _reachabilityStatusPendingCount;
+    /**
      * <p>Loops the reachability has been unchanged, logging only.
      * <p>Guarded, not atomic: the only writer is {@code locked_setReachabilityStatus()},
      * and its single caller holds {@code _rebuildLock} across the call, so the
@@ -402,6 +410,15 @@ public class UDPTransport extends TransportImpl {
      * no longer have to avoid bidding on one (prop. 165).
      */
     private static final String MIN_FLOODFILL_VERSION = "0.9.70";
+
+    /** <p>Consecutive test readings needed to commit an IPv4 reachability change. */
+    private static final int REACHABILITY_READS_IPV4 = 2;
+
+    /**
+     * <p>Consecutive test readings needed to commit an IPv6 reachability change -
+     * one more than IPv4 because IPv6 tests report firewalled far too often.
+     */
+    private static final int REACHABILITY_READS_IPV6 = 3;
 
     /** <p>Statuses in which our IPv4 reachability is unknown. */
     private static final Set<Status> STATUS_IPV4_UNK =   EnumSet.of(Status.UNKNOWN,
@@ -4747,8 +4764,9 @@ if (_alive)
             status = applyNoIPv6Address(status, _currentOurV6Address != null || _haveIPv6Address);
 
             if (status != old) {
-                // for the following transitions ONLY, require two in a row
-                // to prevent thrashing
+                // for the following transitions ONLY, require consecutive readings
+                // to prevent thrashing - two for IPv4, three for IPv6, whose tests
+                // report firewalled far too often to be trusted on two
                 if (requiresConfirmation(old, status, isIPv6)) {
                     if (status != _reachabilityStatusPending) {
                         // Info, not warn: a reachability change is a network
@@ -4756,16 +4774,29 @@ if (_alive)
                         // restated line 1 in a different notation, so it is gone.
                         if (_log.shouldInfo())
                             _log.info("Reachability status changed from " + old + " to " + status +
-                                      " -> Awaiting a second reading");
+                                      " -> Awaiting confirmation");
                         _reachabilityStatusPending = status;
+                        _reachabilityStatusPendingCount = 1;
+                        _testEvent.forceRunSoon(isIPv6);
+                        return;
+                    }
+                    int reqd = isIPv6 ? REACHABILITY_READS_IPV6 : REACHABILITY_READS_IPV4;
+                    if (++_reachabilityStatusPendingCount < reqd) {
+                        if (_log.shouldInfo())
+                            _log.info("Reachability status reported again -> Still awaiting confirmation"
+                                      + "\n* Status: " + status
+                                      + " * Readings: " + _reachabilityStatusPendingCount + " of " + reqd
+                                      + " * IPv6: " + isIPv6);
                         _testEvent.forceRunSoon(isIPv6);
                         return;
                     }
                 }
                 _reachabilityStatusUnchanged = 0;
+                _reachabilityStatusPendingCount = 0;
                 _reachabilityStatus = status;
             } else {
                 _reachabilityStatusUnchanged++;
+                _reachabilityStatusPendingCount = 0;
             }
             _reachabilityStatusPending = status;
         }
@@ -4904,8 +4935,10 @@ if (_alive)
     }
 
     /**
-     * <p>Whether the status transition must be confirmed by a second test before
-     * it is committed, to prevent thrashing between OK and firewalled.
+     * <p>Whether the status transition must be confirmed by further consecutive
+     * tests before it is committed, to prevent thrashing between OK and firewalled
+     * - {@value #REACHABILITY_READS_IPV4} readings for IPv4,
+     * {@value #REACHABILITY_READS_IPV6} for IPv6.
      * <p>
      * Any jump into, out of, or between the firewalled group is staged as
      * pending confirmation; for IPv4, leaving the IPv4-unknown group is also
@@ -4914,7 +4947,7 @@ if (_alive)
      * @param old the current reachability status
      * @param status the (possibly adjusted) merged new status
      * @param isIPv6 true if the update concerns IPv6
-     * @return true if the new status must be confirmed by a second test
+     * @return true if the new status must be confirmed by further tests
      * @since 0.9.71+
      */
     static boolean requiresConfirmation(Status old, Status status, boolean isIPv6) {
