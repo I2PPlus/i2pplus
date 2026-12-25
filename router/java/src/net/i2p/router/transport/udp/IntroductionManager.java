@@ -666,12 +666,13 @@ class IntroductionManager {
             if (now > _lastHolePunchClean + PUNCH_CLEAN_TIME) {
                 _recentHolePunches.clear();
                 _lastHolePunchClean = now;
-                _recentHolePunches.add(Long.valueOf(key));
-            } else {
-                tooMany = _recentHolePunches.size() >= MAX_PUNCHES;
-                if (!tooMany)
-                    already = !_recentHolePunches.add(Long.valueOf(key));
             }
+            // A fresh window is not a free pass - the repeat check and the cap
+            // apply to it as well, or the first introduction after each clean
+            // tick was added without either being evaluated
+            tooMany = _recentHolePunches.size() >= MAX_PUNCHES;
+            if (!tooMany)
+                already = !_recentHolePunches.add(Long.valueOf(key));
         }
         if (tooMany) {
             if (_log.shouldLog(Log.WARN))
