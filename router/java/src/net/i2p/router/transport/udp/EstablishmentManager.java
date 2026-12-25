@@ -2420,11 +2420,16 @@ public class EstablishmentManager {
      * <p>Ok, fully received, add it to the established cons and queue up a
      * netDb store to them.
      *
-     * @param state the inbound attempt that just completed, an SSU2 state,
-     *              ignored if it is already marked complete
+     * @param state the inbound attempt that just completed, an SSU2 state; only
+     *              the first caller to claim it gets past the claim, and the
+     *              others return without touching the session
      */
     private void handleCompletelyEstablished(InboundEstablishState state) {
-        if (state.isComplete()) return;
+        // Claimed in one step, not tested then completed: this runs from a packet
+        // thread with no monitor at all, and from the Establisher inside the
+        // state's monitor, and a duplicate SessionConfirmed reaching both means
+        // the second one adds the peer over the first and destroys it.
+        if (!state.claimCompletion()) return;
 
         RouterIdentity remote = state.getConfirmedIdentity();
         PeerState peer;

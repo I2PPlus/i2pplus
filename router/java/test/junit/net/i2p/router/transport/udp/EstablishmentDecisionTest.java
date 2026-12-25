@@ -354,6 +354,23 @@ public class EstablishmentDecisionTest {
         assertTrue(past.getExpiration() < now);
     }
 
+    /**
+     * <p>Only the first claim on an attempt still in flight is granted: once a
+     * caller has taken it, or the attempt has reached a terminal state, every
+     * later caller is turned away. Without that, a duplicate SessionConfirmed and
+     * the Establisher both complete one attempt, and the second adds the peer over
+     * the first and destroys it as the predecessor it replaced.
+     */
+    @Test
+    public void testClaimCompletionIsOnceOnly() {
+        assertTrue(InboundEstablishState.shouldClaimCompletion(false, IB_STATE_CONFIRMED_COMPLETELY));
+        assertTrue(InboundEstablishState.shouldClaimCompletion(false, IB_STATE_TOKEN_REQUEST_RECEIVED));
+        assertFalse(InboundEstablishState.shouldClaimCompletion(true, IB_STATE_CONFIRMED_COMPLETELY));
+        assertFalse(InboundEstablishState.shouldClaimCompletion(false, IB_STATE_COMPLETE));
+        assertFalse(InboundEstablishState.shouldClaimCompletion(false, IB_STATE_FAILED));
+        assertFalse(InboundEstablishState.shouldClaimCompletion(true, IB_STATE_COMPLETE));
+    }
+
     @Test
     public void testNextIntroStateForPeerCheckConnected() {
         OutboundEstablishState2.IntroState next =

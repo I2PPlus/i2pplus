@@ -44,6 +44,13 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     protected final RemoteHostId _remoteHostId;
     /** <p>Current state in the inbound establishment protocol. */
     protected InboundState _currentState;
+    /**
+     * <p>Whether one caller has already claimed the completion of this attempt,
+     * guarded by this object's monitor. Separate from {@link #_currentState}
+     * because {@link InboundEstablishState2#getPeerState()} sets that to complete
+     * part-way through the completion, so it cannot be the claim.
+     */
+    private boolean _completionClaimed;
     /** <p>Messages queued while session was being established. */
     private final Queue<OutNetMessage> _queuedMessages;
     /** <p>Count of SessionCreated packets sent (for exponential backoff). */
@@ -174,19 +181,44 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     public synchronized InboundState getState() {return _currentState;}
 
     /**
-     * <p>Check if the inbound establish state is complete.
-     *
-     * @return true if complete or failed
-     */
-    public synchronized boolean isComplete() {
-        return _currentState == InboundState.IB_STATE_COMPLETE ||
-               _currentState == InboundState.IB_STATE_FAILED;
-   }
-
-    /**
      * <p>Notify successful completion of the inbound session establishment.
      */
     public synchronized void complete() {_currentState = InboundState.IB_STATE_COMPLETE;}
+
+    /**
+     * <p>Claim the completion of this attempt for one caller. The first caller
+     * gets true and drives the completion; every other caller gets false and must
+     * return without touching the session.
+     * <p>Testing the state and then completing it is not enough: the two are each
+     * synchronised but the pair is not, and the caller in
+     * {@code receiveSessionConfirmed()} holds no monitor at all, so a duplicate
+     * SessionConfirmed and the Establisher can both pass the test and both
+     * complete the attempt. The second one then adds the peer it just built over
+     * itself, and the transport destroys that peer as the predecessor it replaced.
+     *
+     * @return true if this caller is the one that completes the attempt
+     * @since 0.9.72+
+     */
+    synchronized boolean claimCompletion() {
+        _completionClaimed = shouldClaimCompletion(_completionClaimed, _currentState);
+        return _completionClaimed;
+    }
+
+    /**
+     * <p>Whether the completion of an inbound attempt may be claimed by the
+     * caller asking, given what has already been claimed and how far the attempt
+     * has got.
+     *
+     * @param claimed true if some caller has already claimed it
+     * @param state the state the attempt is in
+     * @return true if this is the first claim on an attempt still in flight
+     * @since 0.9.72+
+     */
+    static boolean shouldClaimCompletion(boolean claimed, InboundEstablishState.InboundState state) {
+        return !claimed &&
+               state != InboundEstablishState.InboundState.IB_STATE_COMPLETE &&
+               state != InboundEstablishState.InboundState.IB_STATE_FAILED;
+    }
 
     /**
      * <p>Queue a message to be sent after the session is established.
