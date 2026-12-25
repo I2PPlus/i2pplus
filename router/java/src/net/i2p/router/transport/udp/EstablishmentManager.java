@@ -3936,7 +3936,8 @@ public class EstablishmentManager {
         synchronized(_outboundTokens) {
             for (Iterator<Map.Entry<RemoteHostId, Token>> iter = _outboundTokens.entrySet().iterator(); iter.hasNext(); ) {
                 Map.Entry<RemoteHostId, Token> e = iter.next();
-                if (e.getKey().getIP().length == len || e.getValue().expires < now) {
+                if (dropTokenAfterAddressChange(e.getKey().getIP(), len,
+                                                e.getValue().getExpiration(), now)) {
                     iter.remove();
                 }
             }
@@ -3944,10 +3945,31 @@ public class EstablishmentManager {
         synchronized(_inboundTokens) {
             for (Iterator<Map.Entry<RemoteHostId, Token>> iter = _inboundTokens.entrySet().iterator(); iter.hasNext(); ) {
                 Map.Entry<RemoteHostId, Token> e = iter.next();
-                if (e.getKey().getIP().length == len || e.getValue().expires < now)
+                if (dropTokenAfterAddressChange(e.getKey().getIP(), len,
+                                                e.getValue().getExpiration(), now))
                     iter.remove();
             }
         }
+    }
+
+    /**
+     * <p>Whether an address change drops a stored token: the token belongs to the
+     * family whose address changed, or it has run out.
+     * <p>The family test guards the address, which is null for a peer keyed by
+     * hash only, and the expiry test is made on the accessor, not the field -
+     * {@link Token} stores the expiry in 1024 ms units, so the raw field is
+     * smaller than a clock reading by three orders of magnitude and reads as
+     * expired whatever the token is worth.
+     *
+     * @param ip the address the token is keyed by, null if it is keyed by hash
+     * @param ipLen byte length of the family whose address changed, 4 or 16
+     * @param expiration the token's expiry in ms since the epoch
+     * @param now the current time in ms since the epoch
+     * @return true if the token should be dropped
+     * @since 0.9.72+
+     */
+    static boolean dropTokenAfterAddressChange(byte[] ip, int ipLen, long expiration, long now) {
+        return (ip != null && ip.length == ipLen) || expiration < now;
     }
 
     /**

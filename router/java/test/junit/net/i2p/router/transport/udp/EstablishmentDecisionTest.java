@@ -309,6 +309,51 @@ public class EstablishmentDecisionTest {
         assertFalse(EstablishmentManager.queuedMessageExpired(1000L, 60_000L));
     }
 
+    /**
+     * <p>An address change drops the tokens of the family that changed and keeps
+     * the other family's, and a token keyed by hash only - no address at all,
+     * which addOutboundToken() allows - is kept unless it has run out.
+     */
+    @Test
+    public void testDropTokenAfterAddressChange() {
+        byte[] v4 = new byte[] {10, 0, 0, 1};
+        byte[] v6 = new byte[16];
+        long now = 1_700_000_000_000L;
+        long future = now + 60_000L;
+        // the IPv4 family changed
+        assertTrue(EstablishmentManager.dropTokenAfterAddressChange(v4, 4, future, now));
+        assertFalse(EstablishmentManager.dropTokenAfterAddressChange(v6, 4, future, now));
+        assertFalse(EstablishmentManager.dropTokenAfterAddressChange(null, 4, future, now));
+        // the IPv6 family changed
+        assertTrue(EstablishmentManager.dropTokenAfterAddressChange(v6, 16, future, now));
+        assertFalse(EstablishmentManager.dropTokenAfterAddressChange(v4, 16, future, now));
+        // expiry drops a token whatever it is keyed by
+        assertTrue(EstablishmentManager.dropTokenAfterAddressChange(v6, 4, now - 1, now));
+        assertTrue(EstablishmentManager.dropTokenAfterAddressChange(null, 4, now - 1, now));
+        // exactly at the expiry is not yet out
+        assertFalse(EstablishmentManager.dropTokenAfterAddressChange(null, 4, now, now));
+    }
+
+    /**
+     * <p>A token's expiry round-trips through the accessor to within one 1024 ms
+     * storage step. The field itself is that value shifted down, so comparing it
+     * with a clock reading - as ipChanged() used to - is always true and empties
+     * both token caches on every address change.
+     */
+    @Test
+    public void testTokenExpiryUnits() {
+        long now = 1_700_000_000_000L;
+        long exp = now + 60_000L;
+        EstablishmentManager.Token tok = new EstablishmentManager.Token(7L, exp, now);
+        long got = tok.getExpiration();
+        assertTrue("expiry " + got + " should not exceed the value stored", got <= exp);
+        assertTrue("expiry " + got + " lost more than one storage step", exp - got < 1024L);
+        assertTrue("a token expiring in the future must not read as expired", got > now);
+        assertTrue(tok.getWhenAdded() <= now && now - tok.getWhenAdded() < 1024L);
+        EstablishmentManager.Token past = new EstablishmentManager.Token(8L, now - 60_000L, now - 120_000L);
+        assertTrue(past.getExpiration() < now);
+    }
+
     @Test
     public void testNextIntroStateForPeerCheckConnected() {
         OutboundEstablishState2.IntroState next =
