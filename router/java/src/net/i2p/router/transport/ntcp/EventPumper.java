@@ -1545,8 +1545,10 @@ class EventPumper implements Runnable {
             while (true) {
                 buf = acquireBuf();
                 int totalRead = 0;
-                int bytesRead;
-                while ((bytesRead = chan.read(buf)) > 0) {
+                // Zero, not unset: once the buffer is full the loop stops without a
+                // read(), and the code below still reads this for the EOF check.
+                int bytesRead = 0;
+                while (buf.hasRemaining() && (bytesRead = chan.read(buf)) > 0) {
                     totalRead += bytesRead;
                 }
                 if (bytesRead < 0 && totalRead == 0) totalRead = bytesRead;
