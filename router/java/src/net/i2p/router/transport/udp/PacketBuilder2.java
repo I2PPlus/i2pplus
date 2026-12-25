@@ -1054,8 +1054,15 @@ class PacketBuilder2 {
             int len = Math.min(max - SHORT_HEADER_SIZE, total - i);
             System.arraycopy(jumbo, i, data, off + SHORT_HEADER_SIZE, len);
             data[off + SHORT_HEADER_FLAGS_OFFSET] = (byte) (((++pktnum) << 4) | count);  // fragment n of numFragments
-            if (len < 24)
-                _log.error("[SSU] FIXME " + len);
+            // A short-header message must carry at least MIN_DATA_LEN (40) bytes,
+            // so a tail fragment this short may be dropped by the peer. Throttled:
+            // a builder bug here repeats on every fragmented handshake
+            if (len < MIN_DATA_LEN - SHORT_HEADER_SIZE)
+                _log.errorThrottled("ssu-short-confirmed",
+                                    "[SSU] SessionConfirmed fragment is below the minimum -> Sending it anyway"
+                                    + "\n* Payload: " + len + " bytes"
+                                    + "\n* Minimum: " + (MIN_DATA_LEN - SHORT_HEADER_SIZE) + " bytes"
+                                    + "\n* Fragment: " + pktnum + " of " + count);
             pkt.setLength(len + SHORT_HEADER_SIZE);
             SSU2Header.encryptShortHeader(packet, hdrKey1, hdrKey2);
             pkt.setSocketAddress(state.getSentAddress());
