@@ -1530,6 +1530,9 @@ public class EstablishmentManager {
         OutboundEstablishState state = null;
         int deferred = 0;
         boolean rejected = false;
+        // Which cap refused the message - this peer's own queue or the global one.
+        // Different reason, log row and stat, so they are not collapsed.
+        boolean perPeerFull = false;
         int queueCount = 0;
 
         state = lookupOutboundState(to, toHash);
@@ -1545,16 +1548,24 @@ public class EstablishmentManager {
                         k -> new LinkedBlockingQueue<>(MAX_QUEUED_PER_PEER)
                     );
 
-                    // offer() is atomic and returns false if the queue is full
-                    if (queued.offer(msg)) {
+                    // The cap is tested before the message goes in, not after it.
+                    // Testing the size once the offer has landed fails the message
+                    // that is sitting in the queue, and the queue is drained into
+                    // the next state, so that message is both failed and sent.
+                    // offer() is atomic, so a race with another thread that fills
+                    // the queue in between lands in the last arm instead.
+                    if (queueAtCapacity(queued.size(), MAX_QUEUED_PER_PEER)) {
+                        perPeerFull = true;
+                    } else if (queued.offer(msg)) {
                         queueCount = queued.size(); // O(1), safe
                         if (_log.shouldInfo()) {
                             _log.info("[SSU] Queueing an outbound establishment -> Waiting for a free slot" +
                                       "\n* Peer: [" + to + "] * Queued: " + queueCount);
                         }
                     } else {
-                        rejected = true;
+                        perPeerFull = true;
                     }
+                    rejected = perPeerFull;
                     deferred = _queuedOutbound.size();
                 }
             } else {
@@ -1574,15 +1585,18 @@ public class EstablishmentManager {
             }
         }
         if (rejected) {
-            if (_log.shouldWarn())
-                _log.warn("[SSU] Too many pending outbound establishments -> Failing the message * Peer: [" + to + ']');
-            _transport.failed(msg, "Too many pending outbound connections");
-            _context.statManager().addRateData("udp.establishRejected", deferred);
-            return;
-        }
-        if (queueAtCapacity(queueCount, MAX_QUEUED_PER_PEER)) {
-            _transport.failed(msg, "Too many pending messages for the given peer");
-            _context.statManager().addRateData("udp.establishOverflow", queueCount, deferred);
+            if (perPeerFull) {
+                if (_log.shouldWarn())
+                    _log.warn("[SSU] Too many messages queued for one peer -> Failing the message" +
+                              "\n* Peer: [" + to + "] * Queued: " + MAX_QUEUED_PER_PEER);
+                _transport.failed(msg, "Too many pending messages for the given peer");
+                _context.statManager().addRateData("udp.establishOverflow", MAX_QUEUED_PER_PEER, deferred);
+            } else {
+                if (_log.shouldWarn())
+                    _log.warn("[SSU] Too many pending outbound establishments -> Failing the message * Peer: [" + to + ']');
+                _transport.failed(msg, "Too many pending outbound connections");
+                _context.statManager().addRateData("udp.establishRejected", deferred);
+            }
             return;
         }
 
