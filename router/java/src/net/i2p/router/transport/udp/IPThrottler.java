@@ -19,6 +19,8 @@ class IPThrottler {
     private final int _max;
     /** <p>How often the counts are decayed, in ms. */
     private final long _cleanTime;
+    /** <p>What the counts are divided by on each decay pass. */
+    private static final int DECAY_FACTOR = 2;
     /** <p>The decay timer, cancelled by {@link #shutdown()}. */
     private Cleaner _cleaner;
 
@@ -102,9 +104,16 @@ class IPThrottler {
         /** <p>Starts the cleaning schedule. */
         public Cleaner() { super(SimpleTimer2.getInstance()); }
 
-        /** <p>Clears every counter and re-arms the schedule. */
+        /** <p>Halves every counter and re-arms the schedule. */
         public void timeReached() {
-            _counter.clear();
+            // Halved, not cleared. A clear makes the limit a step
+            // function: an address can spend its whole allowance in the
+            // last moment of one window and again in the first of the
+            // next, and one quiet window wipes out what a flood built
+            // up. Halving makes it a sliding window - a burst allowance
+            // of max per window, and about half that sustained before an
+            // address is held off
+            _counter.decay(DECAY_FACTOR);
             schedule(_cleanTime);
         }
     }
