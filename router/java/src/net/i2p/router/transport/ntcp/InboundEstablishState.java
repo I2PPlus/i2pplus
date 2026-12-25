@@ -808,18 +808,12 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         try {
             // encrypt in-place
             _handshakeState.writeMessage(tmp, 0, tmp, off, OPTIONS2_SIZE);
-        } catch (GeneralSecurityException gse) {
-            // buffer length error
-            if (!_log.shouldWarn()) {
-                _log.error("[NTCP] Bad outbound handshake message #2 -> " + gse.getMessage());
-            }
-            fail("Bad handshake message #2 out", gse);
-            return;
-        } catch (RuntimeException re) {
-            if (!_log.shouldWarn()) {
-                _log.error("[NTCP] Bad outbound handshake message #2 -> " + re.getMessage());
-            }
-            fail("Bad handshake message #2 out", re);
+        } catch (GeneralSecurityException | RuntimeException e) {
+            // buffer length error, or a state error out of the noise library
+            if (_log.shouldWarn())
+                _log.warn("[NTCP] Bad outbound handshake message #2 -> The handshake state rejected it"
+                          + "\n* Error: " + e.getMessage());
+            fail("Bad handshake message #2 out", e);
             return;
         }
         if (_log.shouldDebug()) {
