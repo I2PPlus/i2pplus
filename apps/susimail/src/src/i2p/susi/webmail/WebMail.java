@@ -1002,6 +1002,26 @@ public class WebMail extends HttpServlet {
     }
 
     /**
+     * <p>The draft id the compose form carries in its hidden field, taken from the
+     * request parameter of the same name. Anything that is not base64 is replaced with
+     * a fresh id: the value is written into an HTML attribute unescaped, so a
+     * caller-chosen one carrying a quote ends the attribute and puts an event handler
+     * of its own on the form, while a decodable value is limited to the base64
+     * alphabet. A fresh id is also what the send path makes when it cannot decode the
+     * parameter, so the compose round-trip keeps one identity either way.
+     *
+     * @param param the parameter as the request gave it, null or empty for a new draft
+     * @param ctx supplies the random part of a generated id
+     * @return base64 that decodes, never empty
+     * @since 0.9.72+
+     */
+    static String newUIDL(String param, I2PAppContext ctx) {
+        if (param != null && param.length() > 0 && Base64.decode(param) != null)
+            return param;
+        return Base64.encode(ctx.random().nextLong() + "drft");
+    }
+
+    /**
      * <p>Escape a label the correspondent wrote, after taking out the characters that
      * let it hide or reverse text. The list rows, the attachment labels and the
      * compose form's headers all show text from the mail, and a zero-width or
@@ -3108,8 +3128,7 @@ public class WebMail extends HttpServlet {
                 .append("<input type=hidden name=\"" + SUSI_NONCE + "\" value=\"" + nonce + "\">\n")
                 .append("<input type=hidden name=\"" + DEBUG_STATE + "\" value=\"" + state + "\">\n"); // is the user logged in?
             if (state == State.NEW) {
-                String newUIDL = request.getParameter(NEW_UIDL);
-                if (newUIDL == null || newUIDL.length() <= 0) {newUIDL = Base64.encode(ctx.random().nextLong() + "drft");}
+                String newUIDL = newUIDL(request.getParameter(NEW_UIDL), ctx);
                 buf.append("<input type=hidden name=\"").append(NEW_UIDL).append("\" value=\"").append(newUIDL).append("\">\n");
             }
             if (state == State.SHOW || state == State.NEW) {
@@ -4054,12 +4073,9 @@ public class WebMail extends HttpServlet {
         String bcc = "";
         String subject = "";
         String text = "";
-        String b64UIDL = request.getParameter(NEW_UIDL);
-        if (b64UIDL == null || b64UIDL.length() <= 0) {
-            // header set in processRequest()
-            I2PAppContext ctx = I2PAppContext.getGlobalContext();
-            b64UIDL = Base64.encode(ctx.random().nextLong() + "drft");
-        }
+        // Rejected and regenerated if it is not base64, the same rule the hidden field
+        // written by processRequest() uses, so this page and that field agree
+        String b64UIDL = newUIDL(request.getParameter(NEW_UIDL), I2PAppContext.getGlobalContext());
 
         MailCache drafts = sessionObject.caches.get(DIR_DRAFTS);
         if (drafts == null) {
