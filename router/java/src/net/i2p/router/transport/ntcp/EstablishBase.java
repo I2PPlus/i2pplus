@@ -339,7 +339,7 @@ abstract class EstablishBase implements EstablishState {
      * <p>Fail the handshake with exception. Caller must synch.
      * @param reason the text logged with the warning and returned by
      *               {@link #getFailReason}
-     * @param e the exception cause, may be null
+     * @param e the exception cause, may be null, logged with the failure row
      */
     protected void fail(String reason, Exception e) { fail(reason, e, false); }
 
@@ -347,7 +347,7 @@ abstract class EstablishBase implements EstablishState {
      * <p>Fail the handshake optionally suppressing skew stat. Caller must synch.
      * @param reason the text logged with the warning and returned by
      *               {@link #getFailReason}
-     * @param e the exception cause, may be null
+     * @param e the exception cause, may be null, logged with the failure row
      * @param bySkew true to suppress the skew stat, as when we caused the skew ourselves
      */
     protected void fail(String reason, Exception e, boolean bySkew) {
@@ -358,7 +358,7 @@ abstract class EstablishBase implements EstablishState {
             changeState(State.CORRUPT);
         }
         if (_log.shouldDebug()) {
-            _log.debug("[NTCP] Handshake failure " + _con + " -> " + reason);
+            _log.debug("[NTCP] Handshake failure " + _con + " -> " + reason, e);
         }
         if (!bySkew)
             _context.statManager().addRateData("ntcp.receiveCorruptEstablishment", 1);
