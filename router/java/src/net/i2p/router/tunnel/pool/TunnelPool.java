@@ -5721,7 +5721,7 @@ public class TunnelPool {
      * <p>The outright-failed flag is checked first and on its own. A tunnel can
      * carry a GOOD status from its last test round and still be flagged failed by
      * the accumulated round count, and every other tally in the pool already calls
-     * that tunnel unusable - {@link #isUsableTunnel()} excludes it, so the pool
+     * that tunnel unusable - {@link #isUsableTunnel(TunnelInfo)} excludes it, so the pool
      * counts the slot as free and starts a replacement. If this walk then refused
      * it because its status read GOOD, the replacement would be built, reach the
      * door, and find nothing to displace.
