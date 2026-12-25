@@ -199,7 +199,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     public static final int MIN_MLKEM768_IPV6_MTU = 1338;
 
     /** <p>Message numbers tracked in the received bitfield. */
-    private static final int BITFIELD_SIZE = 512;
+    /** <p>Packets the send and receive ACK windows cover. */
+    static final int BITFIELD_SIZE = 512;
     /** <p>Session Confirmed retransmits before giving up. */
     private static final int MAX_SESS_CONF_RETX = 5;
     /** <p>Configurable sent-messages sweep interval. Default 60s, shortened under load. */
@@ -439,7 +440,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         if (now >= _sentMessagesLastExpired + cleanTime) {
             _sentMessagesLastExpired = now;
             if (!_sentMessages.isEmpty()) {
-                long ahead = _packetNumber.get() - _ackedMessages.getHighestSet();
+                long ahead = unackedGap(_packetNumber.get(), _ackedMessages.getHighestSet());
                 if (ahead > BITFIELD_SIZE) {
                     if (_log.shouldWarn())
                         _log.warn("[SSU] Too many unacknowledged packets -> Dropping the peer"
@@ -451,6 +452,24 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 expireSentMessages(now);
             }
         }
+    }
+
+    /**
+     * <p>How far the peer's acknowledgements lag the next packet number we will
+     * send, or -1 when the lag cannot be measured. An empty ACK bitfield reports
+     * its highest acked packet as -1, a sentinel rather than a packet number:
+     * subtracting it counts every packet sent since the session began, not the
+     * distance the bitfield window has fallen behind, and would drop a peer that
+     * has simply not acked anything yet.
+     *
+     * @param packetNumber the next packet number we will send
+     * @param highestAcked the peer's highest acked packet number, -1 if it has
+     *                     acked nothing
+     * @return the packets between the two, or -1 when there is nothing to measure
+     * @since 0.9.72+
+     */
+    static long unackedGap(long packetNumber, long highestAcked) {
+        return highestAcked < 0 ? -1 : packetNumber - highestAcked;
     }
 
     /**
