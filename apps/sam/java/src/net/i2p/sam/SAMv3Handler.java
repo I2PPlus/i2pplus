@@ -781,6 +781,19 @@ class SAMv3Handler extends SAMv1Handler
             try {
                 notifyStreamResult(verbose, "ALREADY_ACCEPTING", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
+        } catch (RuntimeException e) {
+            // No acceptor thread could be started, or the session is half torn down.
+            // Letting this out ends the SAM connection, and with it every other session
+            // the client holds on this handler, for a failure the protocol has a word for.
+            _log.warn("Starting a SAM stream accept failed", e);
+            try {
+                notifyStreamResult(verbose, "I2P_ERROR", e.getMessage());
+            } catch (IOException ioe) { /* client gone */ }
+            // A client retrying the ACCEPT in a loop gets one line per second while the
+            // router is short of threads, instead of a line per attempt.
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ie) { /* the handler ends with the connection */ }
         } catch (IOException e) { /* ignored */ }
         return false;
     }
