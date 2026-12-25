@@ -69,10 +69,6 @@ class PacketHandler {
      * @since 0.9.72+
      */
     public static final String THREAD_NAME_PREFIX = "UDPPktH";
-    /** <p>Oldest SSU version accepted. */
-    private static final int MIN_VERSION = 2;
-    /** <p>Newest SSU version accepted. */
-    private static final int MAX_VERSION = 4;
 
     /**
      * <p>Counter for an inbound packet that did not decrypt as a session request.
@@ -409,8 +405,7 @@ class PacketHandler {
             header = SSU2Header.trialDecryptHandshakeHeader(packet, k1, k2);
             if (header == null ||
                 header.getType() != SSU2Util.SESSION_REQUEST_FLAG_BYTE ||
-                header.getVersion() < MIN_VERSION ||
-                header.getVersion() > MAX_VERSION ||
+                !SSU2Util.isSupportedVersion(header.getVersion()) ||
                 header.getNetID() != _networkID) {
 
                 if (header != null) {
@@ -426,8 +421,7 @@ class PacketHandler {
 
                 header = SSU2Header.trialDecryptLongHeader(packet, k1, k2);
                 if (header == null ||
-                    header.getVersion() < MIN_VERSION ||
-                    header.getVersion() > MAX_VERSION ||
+                    !SSU2Util.isSupportedVersion(header.getVersion()) ||
                     header.getNetID() != _networkID) {
                     if (header != null) {
                         long id = header.getDestConnID();
@@ -468,15 +462,13 @@ class PacketHandler {
                 header = SSU2Header.trialDecryptHandshakeHeader(packet, k1, k2);
                 if (header == null ||
                     header.getType() != SSU2Util.SESSION_REQUEST_FLAG_BYTE ||
-                    header.getVersion() < MIN_VERSION ||
-                    header.getVersion() > MAX_VERSION ||
+                    !SSU2Util.isSupportedVersion(header.getVersion()) ||
                     header.getNetID() != _networkID) {
 
                     header = SSU2Header.trialDecryptLongHeader(packet, k1, k2);
                     if (header == null ||
                         header.getType() != SSU2Util.TOKEN_REQUEST_FLAG_BYTE ||
-                        header.getVersion() < MIN_VERSION ||
-                        header.getVersion() > MAX_VERSION ||
+                        !SSU2Util.isSupportedVersion(header.getVersion()) ||
                         header.getNetID() != _networkID) {
                         if (_log.shouldDebug()) {
                             _log.debug("Undecryptable Session or Token Request -> Tried every key" +
@@ -617,8 +609,7 @@ class PacketHandler {
         int type;
         if (header == null ||
             header.getType() != SSU2Util.SESSION_CREATED_FLAG_BYTE ||
-            header.getVersion() < MIN_VERSION ||
-            header.getVersion() > MAX_VERSION ||
+            !SSU2Util.isSupportedVersion(header.getVersion()) ||
             header.getNetID() != _networkID) {
             if (_log.shouldInfo()) {
                 _log.info("Packet did not decrypt as a Session Created -> Trying the Retry key" +
@@ -627,7 +618,7 @@ class PacketHandler {
             k2 = state.getRcvRetryHeaderEncryptKey2();
             header = SSU2Header.trialDecryptLongHeader(packet, k1, k2);
             if (header == null || header.getType() != SSU2Util.RETRY_FLAG_BYTE ||
-                header.getVersion() < MIN_VERSION || header.getVersion() > MAX_VERSION || header.getNetID() != _networkID) {
+                !SSU2Util.isSupportedVersion(header.getVersion()) || header.getNetID() != _networkID) {
                 if (_log.shouldInfo()) {
                     _log.info("Packet did not decrypt as a Session Created or a Retry -> Giving up on the packet" +
                               "\n* Peer: " + state +
