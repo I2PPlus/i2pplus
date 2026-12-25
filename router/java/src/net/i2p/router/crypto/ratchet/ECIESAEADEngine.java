@@ -127,6 +127,8 @@ public final class ECIESAEADEngine {
     private static final byte[] NULLPK = new byte[KEYLEN];
     /** <p>Maximum padding added to an encrypted payload. */
     private static final int MAXPAD = 16;
+    /** <p>Next-key blocks one ratchet frame may carry - one forward, one reverse. */
+    static final int MAX_NEXT_KEYS = 2;
     /** <p>Maximum age of a New Session request in ms. */
     static final long MAX_NS_AGE = 5*60*1000L;
     /** <p>An NS datetime may be up to 2 minutes in the future. */
@@ -1943,6 +1945,21 @@ public final class ECIESAEADEngine {
     // payload stuff
     /////////////////////////////////////////////////////////
 
+    /**
+     * <p>Does this ratchet frame still have room for another next-key block?
+     * <p>The spec allows two, one forward and one reverse. Each block kept here turns
+     * into a pending inbound session, so a frame padded with more than two is buying
+     * pending sessions without paying for them, and the excess is dropped rather than
+     * installed.
+     *
+     * @param received the next-key blocks already collected for this frame
+     * @return true if one more block may be kept
+     * @since 0.9.72+
+     */
+    static boolean hasRoomForNextKey(int received) {
+        return received < MAX_NEXT_KEYS;
+    }
+
     private class PLCallback implements RatchetPayload.PayloadCallback {
         /** <p>Non-null, may be empty. */
         public final List<GarlicClove> cloveSet = new ArrayList<>(3);
@@ -2020,8 +2037,13 @@ public final class ECIESAEADEngine {
                 _log.debug("Received NEXTKEY block" + next);
             // could have both a forward and reverse.
             // shouldn't have two forwards or two reverses
+            if (nextKeys != null && !hasRoomForNextKey(nextKeys.size())) {
+                if (_log.shouldWarn())
+                    _log.warn("Ignoring an excess next key block -> The frame already carries two");
+                return;
+            }
             if (nextKeys == null)
-                nextKeys = new ArrayList<>(2);
+                nextKeys = new ArrayList<>(MAX_NEXT_KEYS);
             nextKeys.add(next);
         }
         /** <p>Process an ack field from the payload. */
