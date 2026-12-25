@@ -8270,7 +8270,7 @@ class Connection {
      *
      * @return the receive and send stream IDs joined with a slash, never null
      */
-    private String streamIds() {
+    String streamIds() {
         long r = _receiveStreamId.get();
         long s = _sendStreamId.get();
         return (r > 0 ? Packet.toId(r) : "Unknown") + '/' + (s > 0 ? Packet.toId(s) : "Unknown");

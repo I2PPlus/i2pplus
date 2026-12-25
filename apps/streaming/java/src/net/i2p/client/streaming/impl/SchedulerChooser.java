@@ -67,13 +67,35 @@ class SchedulerChooser {
     /** <p>A scheduler that drops every task. */
     private class NullScheduler implements TaskScheduler {
 
-        /** <p>A scheduler that runs nothing, used as a placeholder. */
+        /** <p>Used when no other scheduler accepts the connection. */
         private NullScheduler() {}
         @Override
         public void eventOccurred(Connection con) {
             if (_log.shouldWarn())
-                _log.warn("No scheduler matched connection: " + con);
+                _log.warn(noSchedulerRow("[" + con.remoteTag() + "]",
+                                         con.streamIds()));
         }
         public boolean accept(Connection con) { return true; }
+    }
+
+    /**
+     * <p>The row for a connection no scheduler accepted, so the null scheduler
+     * took it and every task it queues runs nothing - no retransmit, no ack, no
+     * close.
+     * <p>The connection is named by its peer and stream IDs, not by
+     * {@link Connection#toString()}: that opens with a bracketed local tag, and
+     * eight bracketed characters are what the console linkifier parses as a
+     * lease-set link, so the tag linked at a lease set that does not exist.
+     *
+     * @param peer the remote destination, in its bracketed hash form
+     * @param streamIds this connection's receive and send stream IDs, as
+     *                  {@link Connection#streamIds()} prints them
+     * @return the row on two lines - the finding, then the connection
+     * @since 0.9.72+
+     */
+    static String noSchedulerRow(String peer, String streamIds) {
+        return "No streaming scheduler matched this connection ->" +
+               " Every task it queues is dropped" +
+               "\n* Peer: " + peer + " * Stream: " + streamIds;
     }
 }

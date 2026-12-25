@@ -1,0 +1,78 @@
+package net.i2p.client.streaming.impl;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/**
+ * <p>The row written when no streaming scheduler accepts a connection and the null
+ * scheduler takes it instead.
+ *
+ * <p>The row used to be {@code "No scheduler matched connection: " + con}, the
+ * connection's own {@code toString()}. That form opens with a bracketed local tag, and
+ * eight bracketed characters are what the console log viewer parses as a lease-set link,
+ * so the tag linked at a lease set that does not exist; the stream IDs it also printed sat
+ * behind a colon, and nothing on the row said what had happened to the connection. 11 of
+ * them in 73 minutes on a live router read as a note about an object rather than a finding
+ * about a stream whose retransmits, acks and closes had all stopped running.
+ *
+ * @since 0.9.72+
+ */
+public class SchedulerChooserRowTest {
+
+    /** <p>The longest an emitted line may run, per the house logging rules. */
+    private static final int MAX_LINE = 100;
+
+    /** <p>A destination in the form the log linkifier parses. */
+    private static final String PEER = "[clddaaal]";
+
+    /** <p>A stream-ID pair in the form {@link Connection#streamIds()} prints. */
+    private static final String STREAM = "3oAw1g/1rIpTQ";
+
+    /**
+     * <p>Builds nothing - the row is a static that takes its inputs as arguments.
+     */
+    public SchedulerChooserRowTest() {
+    }
+
+    /**
+     * <p>The finding is that the connection's tasks stop running, and it sits after the
+     * arrow: the old row named the object and left the consequence to the reader.
+     */
+    @Test
+    public void theRowSaysWhatStopsRunning() {
+        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM);
+        assertTrue(row, row.startsWith("No streaming scheduler matched this connection -> " +
+                                       "Every task it queues is dropped"));
+        assertEquals("one arrow on the row: " + row, row.indexOf("->"), row.lastIndexOf("->"));
+    }
+
+    /**
+     * <p>The connection is identified by its peer and its stream IDs, not by the local
+     * tag: a bracketed eight-character tag is parsed as a lease-set link, and the stream
+     * IDs are what a reader greps the rest of the log with.
+     */
+    @Test
+    public void theConnectionIsNamedByPeerAndStreamNotByItsTag() {
+        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM);
+        assertTrue("the peer is a bracketed hash: " + row, row.contains("* Peer: " + PEER));
+        assertTrue("the stream IDs ride unbracketed: " + row, row.contains("* Stream: " + STREAM));
+        assertTrue("no toString() tag on the row: " + row, !row.contains("Connection ["));
+    }
+
+    /**
+     * <p>Two rendered lines, both inside the log page, with the widest values this site
+     * can produce.
+     */
+    @Test
+    public void theRowFitsTheLogPage() {
+        String row = SchedulerChooser.noSchedulerRow(PEER, "3oAw1g/1rIpTQ") + " (1/1000 shown)";
+        String[] lines = row.split("\n");
+        assertEquals(row, 2, lines.length);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+    }
+}
