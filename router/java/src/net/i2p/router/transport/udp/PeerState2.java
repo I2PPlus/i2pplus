@@ -723,6 +723,20 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
+     * <p>Whether we owe the peer an ACK block, that is, a message received and not
+     * yet acknowledged.
+     * <p>Read-only, unlike {@link #getReceivedMessages()} - that one cancels the
+     * ACK timer and stamps the send time because it is called as a block goes out,
+     * so asking this question must not quietly drop a pending acknowledgement.
+     *
+     * @return true if there is an ACK block waiting for this peer
+     * @since 0.9.72+
+     */
+    boolean hasAcksToSend() {
+        return _receivedMessages.getHighestSet() >= 0;
+    }
+
+    /**
      * <p>Bitfield of messages acknowledged to the peer.
      * @return the acked messages
      */

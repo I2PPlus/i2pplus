@@ -742,7 +742,7 @@ class OutboundMessageFragments {
         // Greedy fragment grouping logic — index-based to avoid List copy + shift per removal
         _consumed.clear();
         int remaining = toSend.size();
-        int maxPacketSize = PacketBuilder2.getMaxDataSize(peer);
+        int maxPacketSize = volleyBudget(PacketBuilder2.getMaxDataSize(peer), peer);
 
         while (remaining > 0) {
             // Most data packets carry only a few fragments; pre-size to the
@@ -821,6 +821,32 @@ class OutboundMessageFragments {
         }
 
         return rv;
+    }
+
+    /**
+     * <p>How much of one volley packet to fill with fragments.
+     * <p>The builder appends an ACK block only while {@code BLOCK_HEADER_SIZE + 5}
+     * bytes are still free once the fragments are in, so a volley that budgets the
+     * whole packet to payload sends no acknowledgements at all. These packets
+     * carry most of what we send, so the peer keeps retransmitting messages we
+     * already hold until some other packet finally carries the ACK. Take the eight
+     * bytes back when the peer has anything to acknowledge, and leave them for
+     * payload when it has nothing.
+     * <p>Package-private and static so the budget can be checked against the
+     * builder's own room test without a session in progress.
+     *
+     * @param maxDataSize payload of one data packet to this peer, from
+     *                    {@link PacketBuilder2#getMaxDataSize}
+     * @param peer the destination session, SSU v1 or SSU2
+     * @return bytes of that packet to fill with fragments
+     * @since 0.9.72+
+     */
+    static int volleyBudget(int maxDataSize, PeerState peer) {
+        if (!(peer instanceof PeerState2))
+            return maxDataSize;
+        if (!((PeerState2) peer).hasAcksToSend())
+            return maxDataSize;
+        return maxDataSize - (SSU2Payload.BLOCK_HEADER_SIZE + 5);
     }
 
     /**
