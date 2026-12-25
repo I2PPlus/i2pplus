@@ -1265,18 +1265,29 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * written as one. The old key, {@code Send time: 90s}, read as a budget or a
      * duration of the send itself, and a reader comparing it against the reply
      * timeout could not tell which side of the timeout the 90s sat on.
+     * <p>The destination is named because a late reply is a per-destination finding:
+     * 655 of these rows in 73 minutes on a live router carried no destination at all,
+     * so nothing could be said about which peer answers a guaranteed send a minute
+     * late. A message with no ID prints no ID segment - {@code -1} is that absence,
+     * not a value a reader can use.
      *
      * @param afterTimeout true if the reply came in after the send had already been
      *                     written off as failed, false for the ordinary success
-     * @param messageId the message the reply acknowledges, as the ID this job sent
+     * @param peer the destination this job sent to, in the bracketed form this job's
+     *             own label uses
+     * @param messageId the message the reply acknowledges, as the ID this job sent,
+     *                  or a negative value when the message has none
      * @param sendAgeMs how long ago the send went out, in ms
-     * @return the row, on one line
+     * @return the row on two lines - the finding with the destination it acknowledges,
+     *         then the ID (when there is one) and the age
      * @since 0.9.72+
      */
-    static String replyAckedMessage(boolean afterTimeout, long messageId, long sendAgeMs) {
+    static String replyAckedMessage(boolean afterTimeout, String peer, long messageId,
+                                    long sendAgeMs) {
         String finding = afterTimeout ? "Reply arrived after the timeout" : "Reply received";
-        return finding + " -> ACKed by DbStoreMsg * Message ID: " + messageId +
-               " * Sent: " + DataHelper.formatDuration(sendAgeMs) + " ago";
+        return finding + " -> ACKed by DbStoreMsg for " + peer +
+               "\n* " + (messageId >= 0 ? "Message ID: " + messageId + " * " : "") +
+               "Sent: " + DataHelper.formatDuration(sendAgeMs) + " ago";
     }
 
     /**
@@ -3555,7 +3566,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             long sendTime = getContext().clock().now() - _start;
             if (old == Result.FAIL) {
                 if (_log.shouldWarn()) {
-                    _log.warn(replyAckedMessage(true, _clientMessageId.getMessageId(), sendTime));
+                    _log.warn(replyAckedMessage(true, _toString,
+                                                _clientMessageId.getMessageId(), sendTime));
                 }
             } else {
                 // The ordinary success of every guaranteed send - 792 rows in one
@@ -3563,7 +3575,8 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // (client.sendAckTime) and the delivery a history entry, so this
                 // row only matters while tracing one message.
                 _log.debugThrottled(debugKey(_toString, "reply-acked"),
-                                    replyAckedMessage(false, _clientMessageId.getMessageId(),
+                                    replyAckedMessage(false, _toString,
+                                                      _clientMessageId.getMessageId(),
                                                       sendTime));
             }
 

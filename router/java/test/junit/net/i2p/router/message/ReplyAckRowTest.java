@@ -24,6 +24,9 @@ public class ReplyAckRowTest {
     /** <p>The longest an emitted line may run, per the house logging rules. */
     private static final int MAX_LINE = 100;
 
+    /** <p>A destination in the bracketed form this job's own label uses. */
+    private static final String PEER = "[nro2cwb7aaaa]";
+
     /** <p>Builds nothing - the row is a static that takes its inputs as arguments. */
     public ReplyAckRowTest() {}
 
@@ -32,12 +35,14 @@ public class ReplyAckRowTest {
      */
     @Test
     public void theElapsedSendIsWrittenAsAnAge() {
-        assertEquals("Reply arrived after the timeout -> ACKed by DbStoreMsg" +
-                     " * Message ID: 34789852 * Sent: 90s ago",
-                     OutboundClientMessageOneShotJob.replyAckedMessage(true, 34789852L, 90_000L));
-        assertEquals("Reply received -> ACKed by DbStoreMsg" +
-                     " * Message ID: 34789852 * Sent: 57s ago",
-                     OutboundClientMessageOneShotJob.replyAckedMessage(false, 34789852L, 57_000L));
+        assertEquals("Reply arrived after the timeout -> ACKed by DbStoreMsg for " + PEER +
+                     "\n* Message ID: 34789852 * Sent: 90s ago",
+                     OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 34789852L,
+                                                                       90_000L));
+        assertEquals("Reply received -> ACKed by DbStoreMsg for " + PEER +
+                     "\n* Message ID: 34789852 * Sent: 57s ago",
+                     OutboundClientMessageOneShotJob.replyAckedMessage(false, PEER, 34789852L,
+                                                                       57_000L));
     }
 
     /**
@@ -47,23 +52,47 @@ public class ReplyAckRowTest {
      */
     @Test
     public void theTwoCasesNameWhichSideOfTheTimeoutTheySitOn() {
-        String late = OutboundClientMessageOneShotJob.replyAckedMessage(true, 1L, 90_000L);
-        String onTime = OutboundClientMessageOneShotJob.replyAckedMessage(false, 1L, 90_000L);
+        String late = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 1L, 90_000L);
+        String onTime = OutboundClientMessageOneShotJob.replyAckedMessage(false, PEER, 1L,
+                                                                          90_000L);
         assertNotEquals(late, onTime);
         assertTrue(late, late.startsWith("Reply arrived after the timeout -> "));
         assertTrue(onTime, onTime.startsWith("Reply received -> "));
     }
 
     /**
-     * <p>The widest row this site writes - a negative message ID, as the live rows
-     * carry, and a duration long enough to render as hours - stays on one line and
-     * inside the log page.
+     * <p>A late reply is a finding about one peer, so the peer is on the row: 655 of
+     * these rows in 73 minutes on a live router named no destination, which left no
+     * way to say which peer answers a guaranteed send a minute late. A message with
+     * no ID prints no ID segment at all - {@code -1} is that absence, and printing it
+     * as a value asks the reader to know the sentinel.
+     */
+    @Test
+    public void theRowNamesThePeerAndSkipsAnAbsentMessageId() {
+        String row = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 42L, 90_000L);
+        assertTrue("the peer is named beside the reply: " + row,
+                   row.contains("ACKed by DbStoreMsg for " + PEER));
+        String noId = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, -1L,
+                                                                        102_000L);
+        assertTrue("no ID segment for a message that has none: " + noId,
+                   !noId.contains("Message ID"));
+        assertTrue(noId, noId.contains("\n* Sent: 102s ago"));
+    }
+
+    /**
+     * <p>The widest row this site writes - a peer label, a message ID, and a duration
+     * long enough to render as hours - stays inside the log page on both lines.
      */
     @Test
     public void theRowFitsTheLogPage() {
-        String row = OutboundClientMessageOneShotJob.replyAckedMessage(true, -1L, 3_600_000L);
-        assertEquals(row, 1, row.split("\n").length);
-        assertTrue("line runs " + row.length() + " chars: " + row, row.length() <= MAX_LINE);
+        String row = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 3_478_985_212L,
+                                                                       3_600_000L);
+        String[] lines = row.split("\n");
+        assertEquals(row, 2, lines.length);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
     }
 
     /**
@@ -73,7 +102,7 @@ public class ReplyAckRowTest {
      */
     @Test
     public void aSubSecondAgeStillRenders() {
-        String row = OutboundClientMessageOneShotJob.replyAckedMessage(false, 7L, 450L);
+        String row = OutboundClientMessageOneShotJob.replyAckedMessage(false, PEER, 7L, 450L);
         assertTrue(row, row.contains("Sent: 450ms ago"));
     }
 }
