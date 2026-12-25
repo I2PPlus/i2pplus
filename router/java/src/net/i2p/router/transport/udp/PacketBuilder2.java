@@ -1956,7 +1956,13 @@ class PacketBuilder2 {
         len += MAC_LEN;
         pkt.setLength(len);
         if (len < MIN_DATA_LEN)
-            _log.error("Packet too short " + len);
+            // Throttled: this is an invariant of the builder above, so if it ever
+            // breaks it breaks for every data packet we send, at packet rate
+            _log.errorThrottled("ssu-short-packet",
+                                "[SSU] Built data packet is shorter than the minimum -> Sending it anyway"
+                                + "\n* Size: " + len + " bytes"
+                                + "\n* Minimum: " + MIN_DATA_LEN + " bytes"
+                                + "\n* Packet number: " + n);
         SSU2Header.encryptShortHeader(packet, hdrKey1, hdrKey2);
     }
 
