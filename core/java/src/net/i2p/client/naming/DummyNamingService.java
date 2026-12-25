@@ -81,7 +81,7 @@ public class DummyNamingService extends NamingService {
                 if (hostname.length() == BASE32_HASH_LENGTH + 8) {
                     // b32
                     d = LookupDest.lookupBase32Hash(_context, hostname.substring(0, BASE32_HASH_LENGTH));
-                } else {
+                } else if (isBlindedHost(hostname)) {
                     // b33
                     d = LookupDest.lookupHostname(_context, hostname);
                 }

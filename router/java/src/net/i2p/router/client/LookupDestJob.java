@@ -140,6 +140,12 @@ class LookupDestJob extends JobImpl {
                             name = null; // Do NOT lookup as a name, naming service will call us again and infinite loop
                             // h and name both null, runJob will fail immediately
                         }
+                    } else {
+                        // The base32 decoded, but to a length no b32 form uses - neither a
+                        // hash nor a blinded record. It is not a hostname either: sent to
+                        // the naming service as one, it resolves back to this same string
+                        // and asks us to look it up again.
+                        name = null;
                     }
                 } else {name = null;} // base32 decode fail
             }
