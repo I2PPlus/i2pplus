@@ -1026,11 +1026,14 @@ void noteEstablishmentRtt(int rttMs) {
      */
     void enqueueInfoMessage() {
         if (_isInbound) {
-            // TODO or if outbound and it's not right at the beginning
-            // TODO flood
+            // Only an inbound session needs this push: an outbound one already put
+            // our RouterInfo in message 3. A peer that keeps the session long
+            // enough to need a newer copy gets it from the periodic re-store,
+            // which runs for both directions, so there is nothing to send here
+            // for outbound. No flood request either - this reaches a direct peer,
+            // and the routers asked to flood our RouterInfo are stored to by name.
             sendOurRouterInfo(false);
         }
-        // don't need to send for NTCP 2 outbound, it's in msg 3
     }
 
     /**
@@ -1581,7 +1584,10 @@ void noteEstablishmentRtt(int rttMs) {
     private void sendTermination(int reason, int validFramesRcvd) {
         // So we don't get called again by the event pumper idle closer
         _lastSendTime = _context.clock().now();
-        // TODO add param to clear queues?
+        // The termination frame is queued behind whatever is already waiting for
+        // the socket, and the sender is plugged below so nothing follows it. The
+        // queues themselves are cleared by close(), which the delayed closer runs
+        // once this frame has had its window to drain.
         // no synch needed, sendNTCP2() is synched
         if (_log.shouldInfo())
             _log.info("Sending termination, reason: " + reason + "; Valid frames received: " + validFramesRcvd + " on " + this);
@@ -1660,9 +1666,11 @@ void noteEstablishmentRtt(int rttMs) {
             try {
                 _sender.encryptWithAd(null, tmp, 0, enc, 2, payloadlen);
             } catch (GeneralSecurityException gse) {
-                // TODO anything else?
+                // Nothing else to do: the frame bytes go back to the pool and this
+                // message is lost. A local cipher failure has no peer to blame and
+                // no retry path, and the next message may encrypt fine.
                 EventPumper.releaseWriteBuf(enc);
-                _log.error("Data encryption error", gse);
+                _log.error("Encrypting an outbound NTCP2 frame failed", gse);
                 return;
             }
             // siphash ^ len

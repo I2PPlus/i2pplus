@@ -2106,7 +2106,10 @@ public int getEstimatedRTT(Hash peer) {
      * @since 0.9.32
      */
     private String getConfiguredIP() {
-        // Fixme doesn't check PROP_BIND_INTERFACE
+        // What to advertise, decided from i2np.ntcp.host and the IPv6 config alone.
+        // i2np.ntcp.bindInterface is applied later, when the server socket is
+        // created, and nothing here cross-checks the two: a host of one family
+        // bound to an interface of the other is published as configured.
         String name = _context.getProperty(PROP_I2NP_NTCP_HOSTNAME);
         if (isBlankName(name)) {
             return null;

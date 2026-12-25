@@ -800,8 +800,12 @@ class OutboundNTCP2State implements EstablishState {
      * @return rv[0] is sip_ab, rv[1] is sip_ba
      */
     static byte[][] generateSipHashKeys(RouterContext ctx, HandshakeState state) {
-        // TODO use noise HMAC or HKDF method instead?
-        // ask_master = HKDF(ck, zerolen, info="ask")
+        // The two-step HKDF the spec defines for the SipHash keys: ask_master from
+        // the chaining key with an empty input and the "ask" info string, then
+        // sip_master from that with the handshake hash and the spec's fixed label.
+        // The vendored noise library exposes the chaining key and the handshake
+        // hash but no HKDF of its own, so net.i2p.crypto.HKDF is the only HKDF
+        // here to call.
         HKDF hkdf = new HKDF(ctx);
         byte[] ask_master = new byte[32];
         hkdf.calculate(state.getChainingKey(), ZEROLEN, "ask", ask_master);

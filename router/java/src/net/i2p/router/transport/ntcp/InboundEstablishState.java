@@ -656,7 +656,11 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             byte[] payload = _payloadTmp.getData();
             try {_handshakeState.readMessage(tmp, 0, msg3tot, payload, 0);}
             catch (GeneralSecurityException gse) {
-                // TODO delayed failure per spec, as in NTCPConnection.delayedClose()
+                // The spec lets Bob read a random number of extra bytes before
+                // reporting this, as we already do for message 1 above. We do not:
+                // message 3 is the last thing Alice sends, so the wait would be
+                // the establish timeout rather than a few bytes, and a peer who
+                // cannot open the handshake gets the same close either way.
                 fail("Bad handshake message #3, part 1 is:\n" + net.i2p.util.HexDump.dump(tmp, 0, MSG3P1_SIZE), gse);
                 return;
             } catch (RuntimeException re) {
@@ -709,7 +713,9 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             // pass buffer for processing of "extra" data
             setDataPhase(src);
         }
-    // TODO check for remaining data and log/throw
+    // setDataPhase() hands any bytes left in the buffer to the connection as the
+    // first data frames, which is the normal case for an inbound session, so
+    // nothing here reports leftover data as a handshake error.
     }
 
     /**
