@@ -126,8 +126,11 @@ import net.i2p.util.SimpleTimer2;
         synchronized (_stateLock) {
             alive = _alive;
             if (_forceRun != NO_FORCE) {
-                // we still have the other once v4/v6 to test
-                delay = MIN_TEST_FREQUENCY;
+                // we still have the other v4/v6 to test, or the forced family is
+                // not past the minimum interval yet - wake when it becomes
+                // eligible rather than a whole interval later, or the delay the
+                // caller asked for is not kept
+                delay = forceDelay(_forceRun, now - _lastTested.get(), now - _lastTestedV6.get());
             } else {
                 delay = (TEST_FREQUENCY * 3L / 4) + _context.random().nextInt(TEST_FREQUENCY / 4);
                 // if we have 2 addresses, give IPv6 a chance also
@@ -174,6 +177,28 @@ import net.i2p.util.SimpleTimer2;
         if (!preferV4 && !v4Firewalled && sinceV4 >= TEST_FREQUENCY && !ipv6Only)
             return TEST_V4;
         return TEST_NONE;
+    }
+
+    /**
+     * <p>How long to wait before the next pass while a forced test is still
+     * pending. A family forced less than the minimum interval after its last test
+     * is skipped by {@link #selectTest}, and waiting a whole interval from then on
+     * would miss the deadline the caller asked for - so wake as soon as that
+     * family is eligible, and never later than one interval.
+     *
+     * @param forceRun the force flags still pending
+     * @param sinceV4 ms since the last IPv4 test
+     * @param sinceV6 ms since the last IPv6 test
+     * @return the delay in ms, above zero and no more than one minimum interval
+     * @since 0.9.72+
+     */
+    static long forceDelay(int forceRun, long sinceV4, long sinceV6) {
+        long delay = MIN_TEST_FREQUENCY;
+        if ((forceRun & FORCE_IPV4) != 0 && sinceV4 < MIN_TEST_FREQUENCY)
+            delay = Math.min(delay, MIN_TEST_FREQUENCY - sinceV4);
+        if ((forceRun & FORCE_IPV6) != 0 && sinceV6 < MIN_TEST_FREQUENCY)
+            delay = Math.min(delay, MIN_TEST_FREQUENCY - sinceV6);
+        return delay;
     }
 
     /**

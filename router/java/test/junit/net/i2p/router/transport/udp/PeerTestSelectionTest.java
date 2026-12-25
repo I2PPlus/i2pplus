@@ -173,4 +173,35 @@ public class PeerTestSelectionTest {
                      PeerTestEvent.selectTest(PeerTestEvent.NO_FORCE, 0, 0,
                                               false, false, true, true, false));
     }
+
+    /**
+     * <p>A forced family that is not past the minimum interval yet is woken when
+     * it becomes eligible, not a whole interval later - the delay a caller asked
+     * for is a promise, and selectTest skips a forced family it considers too
+     * recent.
+     */
+    @Test
+    public void testAPendingForceWakesWhenTheFamilyIsEligible() {
+        long min = PeerTestEvent.MIN_TEST_FREQUENCY;
+        int v4 = PeerTestEvent.FORCE_IPV4;
+        // forced 40 s after the last test of that family, so eligible in 5 s
+        assertEquals(min - 40_000L, PeerTestEvent.forceDelay(v4, 40_000L, DUE));
+        // already eligible: the next pass is an interval away, not a spin
+        assertEquals(min, PeerTestEvent.forceDelay(v4, min, DUE));
+        // a family never tested at all is eligible now
+        assertEquals(min, PeerTestEvent.forceDelay(v4, 0, DUE));
+    }
+
+    /**
+     * <p>Two families forced at different ages wake for the one that becomes
+     * eligible first, and nothing pending leaves the ordinary interval alone.
+     */
+    @Test
+    public void testTwoPendingForcesWakeForTheSoonest() {
+        long min = PeerTestEvent.MIN_TEST_FREQUENCY;
+        int both = PeerTestEvent.FORCE_IPV4 | PeerTestEvent.FORCE_IPV6;
+        assertEquals(min - 44_000L, PeerTestEvent.forceDelay(both, 44_000L, 10_000L));
+        int none = PeerTestEvent.NO_FORCE;
+        assertEquals(min, PeerTestEvent.forceDelay(none, 10_000L, 10_000L));
+    }
 }
