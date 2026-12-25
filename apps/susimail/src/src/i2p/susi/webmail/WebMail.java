@@ -1785,7 +1785,11 @@ public class WebMail extends HttpServlet {
                     if (in == null) {throw new IOException("no stream");}
                     out = new SecureFileOutputStream(f);
                     DataHelper.copy(in, out);
-                    String contentType = request.getContentType(NEW_FILENAME);
+                    // The browser names the part's type, and that value is stored in the
+                    // draft record and sent as the part's Content-Type, so it has to be a
+                    // type. A null (no part header at all) becomes the default binary type
+                    // rather than a null pointer below.
+                    String contentType = MailPart.sanitizeContentType(request.getContentType(NEW_FILENAME));
                     String encodeTo;
                     String ctlc = contentType.toLowerCase(Locale.US);
                     if (ctlc.startsWith("text/")) {

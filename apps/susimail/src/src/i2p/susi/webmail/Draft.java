@@ -113,7 +113,10 @@ class Draft extends Mail {
 				if (b == null)
 					continue;
 				String name = DataHelper.getUTF8(b);
-				String type = flds[1];
+				// The type in the record is checked because the record may have come from
+				// a mail server's Drafts folder, not from this console, and this value is
+				// sent as the part's Content-Type
+				String type = MailPart.sanitizeContentType(flds[1]);
 				String enc = flds[2];
 				b = Base64.decode(flds[3]);
 				if (b == null)

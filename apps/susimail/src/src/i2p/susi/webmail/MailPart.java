@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
 import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
@@ -276,7 +277,7 @@ class MailPart {
                 }
             }
             else if (hlc.startsWith( "content-type: ")) {
-                x_type = getFirstAttribute( headerLines[i]).toLowerCase(Locale.US);
+                x_type = sanitizeContentType(getFirstAttribute( headerLines[i]).toLowerCase(Locale.US));
                 /*
                  * extract boundary, name and charset from content type
                  */
@@ -422,6 +423,17 @@ class MailPart {
      */
     public int getID() {return intID;}
 
+
+    /**
+     * <p>A content type as one MIME token pair, nothing else. Anything a mail server
+     * or an upload puts in a Content-Type value ends up in a response header of our
+     * own, in the draft record's comma-separated attachment line, and in the
+     * Content-Type of a message we send, so it is only usable if it is a type.
+     */
+    private static final Pattern CONTENT_TYPE_PATTERN = Pattern.compile("[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+");
+
+    /** <p>What a content type that is not a type is treated as. */
+    private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
     /**
      * <p>Swallow "\r\n" or "--\r\n".
@@ -582,6 +594,25 @@ class MailPart {
      * @param line the header line to read
      * @return the value, null if there is none
      */
+    /**
+     * <p>A content type from the network, or from a draft written earlier, reduced to
+     * something usable: a type and a subtype as MIME tokens, or
+     * <code>application/octet-stream</code> for anything else. The value is written
+     * into a response header we generate, into the comma-separated attachment record
+     * of a draft, and into the Content-Type of a message we send, and in each of those
+     * a value that is not a type - a space, a comma, markup, a whole second header
+     * line - is either meaningless or a break in the structure around it.
+     *
+     * @param type the type as parsed, lower case, null for none
+     * @return the type itself if it is one, the default binary type otherwise
+     * @since 0.9.72+
+     */
+    static String sanitizeContentType(String type) {
+        if (type != null && CONTENT_TYPE_PATTERN.matcher(type).matches())
+            return type;
+        return DEFAULT_CONTENT_TYPE;
+    }
+
     private static String getFirstAttribute( String line) {
         String result = null;
         int i = line.indexOf( ": ");
