@@ -27,6 +27,6 @@ public class RouterLaunch {
      * @throws IllegalArgumentException if the arguments are not accepted by Router.main
      */
     public static void main(String[] args) {
-	Router.main(args);
+    Router.main(args);
     }
 }

@@ -66,8 +66,8 @@ class GarlicConfig {
     protected GarlicConfig(List<GarlicConfig> cloveConfigs, Certificate cert, long id,
                            long expiration, DeliveryInstructions di) {
         _cert = cert;
-	_id = id;
-	_expiration = expiration;
+    _id = id;
+    _expiration = expiration;
         _cloveConfigs = cloveConfigs;
         _instructions = di;
     }
@@ -142,9 +142,9 @@ class GarlicConfig {
      * @param config the clove config to add
      */
     public void addClove(GarlicConfig config) {
-	if (config != null) {
-	    _cloveConfigs.add(config);
-	}
+    if (config != null) {
+        _cloveConfigs.add(config);
+    }
     }
 
     /**
@@ -179,20 +179,20 @@ class GarlicConfig {
 
     @Override
     public String toString() {
-	StringBuilder buf = new StringBuilder();
-	buf.append("<garlicConfig>").append(NL);
-	buf.append("<certificate>").append(getCertificate()).append("</certificate>").append(NL);
-	buf.append("<instructions>").append(getDeliveryInstructions()).append("</instructions>").append(NL);
-	buf.append("<expiration>").append(new Date(getExpiration())).append("</expiration>").append(NL);
-	buf.append("<garlicId>").append(getId()).append("</garlicId>").append(NL);
-	buf.append("<recipient>").append(getRecipient()).append("</recipient>").append(NL);
-	buf.append("<recipientPublicKey>").append(getRecipientPublicKey()).append("</recipientPublicKey>").append(NL);
-	buf.append(getSubData());
-	buf.append("<subcloves>").append(NL);
-	for (int i = 0; i < getCloveCount(); i++)
-	    buf.append("<clove>").append(getClove(i)).append("</clove>").append(NL);
-	buf.append("</subcloves>").append(NL);
-	buf.append("</garlicConfig>").append(NL);
-	return buf.toString();
+    StringBuilder buf = new StringBuilder();
+    buf.append("<garlicConfig>").append(NL);
+    buf.append("<certificate>").append(getCertificate()).append("</certificate>").append(NL);
+    buf.append("<instructions>").append(getDeliveryInstructions()).append("</instructions>").append(NL);
+    buf.append("<expiration>").append(new Date(getExpiration())).append("</expiration>").append(NL);
+    buf.append("<garlicId>").append(getId()).append("</garlicId>").append(NL);
+    buf.append("<recipient>").append(getRecipient()).append("</recipient>").append(NL);
+    buf.append("<recipientPublicKey>").append(getRecipientPublicKey()).append("</recipientPublicKey>").append(NL);
+    buf.append(getSubData());
+    buf.append("<subcloves>").append(NL);
+    for (int i = 0; i < getCloveCount(); i++)
+        buf.append("<clove>").append(getClove(i)).append("</clove>").append(NL);
+    buf.append("</subcloves>").append(NL);
+    buf.append("</garlicConfig>").append(NL);
+    return buf.toString();
     }
 }
