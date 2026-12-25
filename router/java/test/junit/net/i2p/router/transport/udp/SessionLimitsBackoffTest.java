@@ -122,6 +122,23 @@ public class SessionLimitsBackoffTest {
     }
 
     /**
+     * <p>A refusal flood fills the map with hold-offs that have not run out, so
+     * there is nothing to prune, and the cap still holds: the hold-off due to
+     * expire first is the one dropped, and the new refusal is recorded.
+     */
+    @Test
+    public void aFullMapOfLivePeersStillHoldsTheCap() {
+        Map<Hash, Long> backoff = new ConcurrentHashMap<>();
+        for (int i = 1; i <= 3; i++)
+            EstablishmentManager.markLimitsBackoff(backoff, hash((byte) i), NOW, i * 1000L, 3);
+        assertEquals(3, backoff.size());
+        EstablishmentManager.markLimitsBackoff(backoff, hash((byte) 4), NOW, 9000L, 3);
+        assertEquals(3, backoff.size());
+        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, hash((byte) 1), NOW));
+        assertEquals(NOW + 9000L, EstablishmentManager.limitsRetryTime(backoff, hash((byte) 4), NOW));
+    }
+
+    /**
      * <p>The shipped window is the five minutes the measurement argued for: long
      * enough to skip several dial attempts, short enough that a peer with free
      * slots is not lost for a tunnel-build cycle.

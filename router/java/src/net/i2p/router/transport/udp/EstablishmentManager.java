@@ -1251,13 +1251,26 @@ public class EstablishmentManager {
      * @param peer the peer that refused us, null to do nothing
      * @param nowMs the current time in ms
      * @param windowMs how long to hold off, in ms, ignored if not positive
-     * @param maxPeers how many entries to keep before pruning expired ones
+     * @param maxPeers how many entries to keep, pruning expired ones first and
+     *                 then the soonest to expire
      * @since 0.9.72+
      */
     static void markLimitsBackoff(Map<Hash, Long> backoff, Hash peer, long nowMs, long windowMs, int maxPeers) {
         if (peer == null || windowMs <= 0) {return;}
         if (backoff.size() >= maxPeers) {
             backoff.values().removeIf(until -> until.longValue() <= nowMs);
+            // A refusal flood leaves every entry live and nothing to prune, so the
+            // cap has to bite on its own: drop the hold-offs that end soonest, the
+            // peers we would dial again first anyway.
+            if (backoff.size() >= maxPeers) {
+                List<Map.Entry<Hash, Long>> live = new ArrayList<Map.Entry<Hash, Long>>(backoff.entrySet());
+                Collections.sort(live, (a, b) -> Long.compare(a.getValue().longValue(), b.getValue().longValue()));
+                int excess = live.size() - maxPeers + 1;
+                for (int i = 0; i < excess; i++) {
+                    Map.Entry<Hash, Long> e = live.get(i);
+                    backoff.remove(e.getKey(), e.getValue());
+                }
+            }
         }
         backoff.put(peer, Long.valueOf(nowMs + windowMs));
     }
