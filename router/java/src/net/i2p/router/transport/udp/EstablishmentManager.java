@@ -1750,8 +1750,16 @@ public class EstablishmentManager {
         boolean isNew = oldState == null;
         if (isNew) {
             if (isIndirect && maybeTo != null) {_outboundByClaimedAddress.put(maybeTo, state);}
-            _outboundByHash.put(toHash, state);
-            if (_log.shouldDebug()) {_log.debug("[SSU] Adding new Outbound connection to: " + state);}
+            // Two attempts to one peer, one direct and one indirect, are keyed
+            // differently in _outboundStates, so this put is the only place that
+            // keeps the first attempt's hash entry from being stolen by the second
+            OutboundEstablishState holder = _outboundByHash.putIfAbsent(toHash, state);
+            if (_log.shouldDebug()) {
+                if (holder != null)
+                    _log.debug("[SSU] Another attempt to this peer holds the hash entry -> Keeping it " + holder);
+                else
+                    _log.debug("[SSU] Adding new Outbound connection to: " + state);
+            }
         } else {
             // whoops, somebody beat us to it, throw out the state we just created
             state = oldState;
