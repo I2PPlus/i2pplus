@@ -416,8 +416,10 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                     break;
                 default:
                     _introductionRequested = false;
-                    if (_log.shouldWarn()) {
-                        _log.warn("[SSU] Not offering to relay to Router version " + ri.getVersion() + " caps " + caps + ": " + this);
+                    // one row per handshake attempt for every old or capped peer,
+                    // and no fault in any of them, so this is a debug row
+                    if (_log.shouldDebug()) {
+                        _log.debug("[SSU] Not offering to relay to Router version " + ri.getVersion() + " caps " + caps + ": " + this);
                     }
                     break;
             }
