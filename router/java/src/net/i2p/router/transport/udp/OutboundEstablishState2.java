@@ -724,7 +724,8 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         DatagramPacket pkt = packet.getPacket();
         SocketAddress from = pkt.getSocketAddress();
         if (!from.equals(_bobSocketAddress))
-            throw new GeneralSecurityException("Address mismatch -> Request: " + _bobSocketAddress + " Configured: " + from);
+            throw new GeneralSecurityException("Retry address mismatch -> Configured: " + _bobSocketAddress +
+                                               " * Received: " + from);
         int off = pkt.getOffset();
         int len = pkt.getLength();
         byte[] data = pkt.getData();
@@ -835,7 +836,8 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         DatagramPacket pkt = packet.getPacket();
         SocketAddress from = pkt.getSocketAddress();
         if (!from.equals(_bobSocketAddress))
-            throw new GeneralSecurityException("Address mismatch -> Request: " + _bobSocketAddress + " Created: " + from);
+            throw new GeneralSecurityException("SessionCreated address mismatch -> Configured: " + _bobSocketAddress +
+                                               " * Received: " + from);
         int off = pkt.getOffset();
         int len = pkt.getLength();
         byte[] data = pkt.getData();
