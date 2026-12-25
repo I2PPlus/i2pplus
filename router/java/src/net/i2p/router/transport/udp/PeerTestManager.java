@@ -325,17 +325,18 @@ class PeerTestManager {
                 _log.warn("Not running test with Bob too close to us [" + bobIP + "]");
             return false;
         }
-        PeerTestState test = new PeerTestState(ALICE, bob, bobIP instanceof Inet6Address,
-                                               _context.random().nextLong(MAX_NONCE),
-                                               _context.clock().now());
-
+        // Checked before anything is spent on the test - the state below consumes
+        // a nonce and stamps the start time, and this path returns without them
         if (!(bob instanceof PeerState2)) {
             if (_log.shouldWarn())
                 _log.warn("Bob is not an instance of PeerState2 -> Cannot run the test");
             return false;
         }
-
         PeerState2 b2 = (PeerState2) bob;
+        PeerTestState test = new PeerTestState(ALICE, bob, bobIP instanceof Inet6Address,
+                                               _context.random().nextLong(MAX_NONCE),
+                                               _context.clock().now());
+
         // We test our current address, NOT the IP we have with Bob, which may have changed since,
         // especially with IPv6 transient addresses,
         // but there also could be a connection migration in progress.
