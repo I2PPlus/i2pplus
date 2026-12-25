@@ -120,8 +120,6 @@ import net.i2p.util.VersionComparator;
  */
 class InboundEstablishState extends EstablishBase implements NTCP2Payload.PayloadCallback {
 
-    /** <p>Current encrypted block we are reading (IB only) or an IV buf used at the end for OB. */
-    private byte[] _curEncrypted;
     /** <p>Alice's RouterIdentity, set after {@link #gotRI(RouterInfo, boolean, boolean)} validation succeeds. */
     private RouterIdentity _aliceIdent; // NOSONAR S1450: set and read in gotRI()
     /** <p>Flag to ensure {@link #releaseBufs(boolean)} is called only once. */
@@ -179,7 +177,6 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         super(ctx, transport, con);
         _state = State.IB_INIT;
         _prevEncrypted = SimpleByteCache.acquire(AES_SIZE);
-        _curEncrypted = SimpleByteCache.acquire(AES_SIZE);
         _payloadTmp = null; // Will be acquired when needed
         _banLogger = BanLogger.get(ctx);
     }
@@ -1232,7 +1229,6 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
      * Caller must hold synchronization.
      * <p>Actions:
      * <ul>
-     * <li>Releases _curEncrypted buffer if verification failed (passed to NTCPConnection on success)</li>
      * <li>Zeros out _X buffer for security</li>
      * <li>Releases _X and _msg3tmp buffers back to caches</li>
      * </ul>
@@ -1245,9 +1241,6 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         if (_released) {return;}
         _released = true;
         super.releaseBufs(isVerified);
-        // Do not release _curEncrypted if verified, it is passed to
-        // NTCPConnection to use as the IV
-        if (!isVerified) {SimpleByteCache.release(_curEncrypted);}
         Arrays.fill(_X, (byte) 0);
         SimpleByteCache.release(_X);
         if (_msg3tmp != null) {

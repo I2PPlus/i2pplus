@@ -53,7 +53,11 @@ abstract class EstablishBase implements EstablishState {
      */
     protected long _peerSkew;
 
-    /** <p>Previously received encrypted block (or the IV). */
+    /**
+     * <p>The CBC IV taken from the tail of the last encrypted block received, and
+     * used as the IV of the block written back to that peer. Inbound message 1
+     * supplies it; the outbound state does not extend this class and never uses it.
+     */
     protected byte[] _prevEncrypted;
 
     /** <p>Bytes received so far. */
