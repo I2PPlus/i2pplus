@@ -987,15 +987,8 @@ class PacketBuilder2 {
         // how much data fits in a packet
         int max = mtu - ipOverhead;
         int remaining = blockSize - first;
-        // ensure last packet isn't too small which would corrupt the header decryption
-        int lastPktSize = remaining % max;
-        int addPadding;
-        if (lastPktSize < 24) {
-            addPadding = 3 + 24 - lastPktSize;
-            remaining += addPadding;
-        } else {
-            addPadding = 0;
-        }
+        int addPadding = sessionConfirmedPadding(remaining, maxAddl);
+        remaining += addPadding;
         int count = 1 + ((remaining + maxAddl - 1) / maxAddl);
 
         // put jumbo into the first packet, we will put data0 back below
@@ -1057,6 +1050,36 @@ class PacketBuilder2 {
         if (rv.size() != count)
             throw new IllegalStateException("Count " + count + " != size " + rv.size());
         return rv.toArray(new UDPPacket[count]);
+    }
+
+    /**
+     * <p>Padding to append to a fragmented SessionConfirmed so that its last
+     * fragment is not too small to decrypt. A short header cannot be decrypted at
+     * all, so every fragment has to carry at least 24 bytes of data - the size the
+     * build loop below checks for.
+     * <p>The remainder is taken against {@code maxAddl}, the payload of a
+     * follow-on packet, because that is what the loop packs the data out at.
+     * Taking it against the larger per-packet figure reports a remainder up to
+     * {@link SSU2Util#SHORT_HEADER_SIZE} bytes away from the fragment actually
+     * sent, so a final fragment of 1 to 15 bytes goes out unguarded - and, at the
+     * other end, a remainder of zero is a full fragment, not an empty one, and
+     * needs no padding at all.
+     * <p>Package-private and static so the sizing rule is testable without a
+     * handshake in progress.
+     *
+     * @param remaining bytes of the RouterInfo block left for the follow-on
+     *                  packets, more than zero
+     * @param maxAddl payload of one follow-on packet, the MTU less the IP, UDP
+     *                and short-header overhead
+     * @return bytes of padding block to append, including its 3-byte header, or 0
+     *         if the last fragment is already large enough
+     * @since 0.9.72+
+     */
+    static int sessionConfirmedPadding(int remaining, int maxAddl) {
+        int lastPktSize = remaining % maxAddl;
+        if (lastPktSize == 0)
+            lastPktSize = maxAddl;
+        return lastPktSize < 24 ? 3 + 24 - lastPktSize : 0;
     }
 
     /**
