@@ -18,6 +18,8 @@ import net.i2p.stat.RateStat;
  * Peers with no recent activity (tooOld) default to 1 tunnel/hour.
  * New peers receive a time-based penalty that ramps from PENALTY_NEW down to 0
  * over the first 2 hours of observed lifetime.
+ * A peer whose last send to us failed is penalised, and penalised further while
+ * that failure is under 30 minutes old.
  */
 class CapacityCalculator {
 
@@ -52,8 +54,12 @@ class CapacityCalculator {
     private static final double PENALTY_NO_R_CAP = 2;
     /** <p>Penalty for a peer with the unreachable flag. */
     private static final double PENALTY_U_CAP = 3;
-    /** <p>Penalty when the last send to the peer failed. */
-    private static final double PENALTY_LAST_SEND_FAIL = 4;
+    /**
+     * <p>Penalty when the peer's last send to us failed - it did not answer something
+     * we sent it, the strongest sign we have that it will not answer a tunnel build
+     * either.
+     */
+    static final double PENALTY_LAST_SEND_FAIL = 4;
     /** <p>Config key for the moderate congestion penalty. */
     private static final String PROP_D_CAP = "router.penaltyCapD";
     /** <p>Default penalty for moderate congestion. */
@@ -62,8 +68,11 @@ class CapacityCalculator {
     private static final String PROP_E_CAP = "router.penaltyCapE";
     /** <p>Default penalty for severe congestion. */
     private static final double PENALTY_CAP_E = 4.75;
-    /** <p>Penalty for a recent send failure. */
-    private static final double PENALTY_RECENT_SEND_FAIL = 4;
+    /**
+     * <p>Extra penalty while a failed send is under 30 minutes old, on top of
+     * {@link #PENALTY_LAST_SEND_FAIL}.
+     */
+    static final double PENALTY_RECENT_SEND_FAIL = 4;
 
     /** <p>Config text the cached D penalty was parsed from. */
     private static String _cachedDcapProp;
@@ -219,8 +228,12 @@ class CapacityCalculator {
         long lastBad = profile.getLastSendFailed();
         if (lastBad > lastGood) {
             capacity -= PENALTY_LAST_SEND_FAIL;
-            if (lastGood > now - 30*60*1000L)
-                capacity += PENALTY_RECENT_SEND_FAIL;
+            // Recency is a property of the failure, not of the last success, and it
+            // deepens the penalty rather than offsetting it: the peer that was answering
+            // us until a minute ago is the one whose failure says most, not the one it
+            // cancels out.
+            if (lastBad > now - 30*60*1000L)
+                capacity -= PENALTY_RECENT_SEND_FAIL;
         } else if (lastGood > 0) {
             capacity += BONUS_LAST_SEND_SUCCESS;
             if (lastGood > now - 30*60*1000L)
