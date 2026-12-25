@@ -13,7 +13,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.data.ByteArray;
 import net.i2p.data.DataFormatException;
@@ -51,8 +50,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     private final AtomicLong _packetNumber = new AtomicLong();
     /** <p>Last usable outbound packet number, see getNextPacketNumber(). @since 0.9.71+ */
     private static final long MAX_PACKET_NUMBER = 0xFFFFFF00L;
-    /** <p>Hash of the last ack sent, to skip duplicates. */
-    private final AtomicInteger _lastAckHashCode = new AtomicInteger(-1);
+    /** <p>Key of the last ACK block received, to skip a duplicate. */
+    private final AtomicLong _lastAckKey = new AtomicLong(-1);
     /** <p>ChaCha20 state for encrypting sent packets. */
     private final CipherState _sendCha;
     /** <p>ChaCha20 state for decrypting received packets. */
@@ -1411,8 +1410,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      * <p>Process a received ACK block.
      */
     public void gotACK(long ackThru, int acks, byte[] ranges) {
-        int hc = (((int) ackThru) << 8) ^ (acks << 24) ^ DataHelper.hashCode(ranges);
-        if (_lastAckHashCode.getAndSet(hc) == hc) {
+        long key = ackKey(ackThru, acks, ranges);
+        if (_lastAckKey.getAndSet(key) == key) {
             return;
         }
         try {
@@ -1438,6 +1437,41 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         }
     }
 
+
+    /**
+     * <p>A key identifying one received ACK block, for the duplicate check in
+     * {@link #gotACK}. Covers the whole block: the through count, the ACK count
+     * and every range byte.
+     * <p>The previous key was an int built from the through count, the count and
+     * {@link DataHelper#hashCode(byte[])} of the ranges. That helper reads only
+     * the first 32 bytes of a longer array, and a range list is longer than that
+     * as soon as the peer reports more than 16 ack/nack pairs, so two blocks
+     * differing only past byte 31 keyed the same and the second was dropped as a
+     * duplicate, leaving the packets only that block acknowledged to be
+     * retransmitted. The through count also contributed only its low eight bits.
+     * <p>FNV-1a over the bytes, as the check runs on the packet path and must not
+     * allocate. A collision costs one extra block processed; a false duplicate
+     * costs a retransmit, which is what the check exists to avoid.
+     *
+     * @param ackThru the packet number the block acknowledges through
+     * @param acks the number of packets acknowledged below {@code ackThru}
+     * @param ranges the ack/nack range pairs, two bytes per range, null if none
+     * @return the key identifying this block
+     * @since 0.9.72+
+     */
+    static long ackKey(long ackThru, int acks, byte[] ranges) {
+        long h = 0xcbf29ce484222325L;
+        for (int i = 0; i < 8; i++) {
+            h = (h ^ ((ackThru >>> (i * 8)) & 0xff)) * 0x100000001b3L;
+        }
+        h = (h ^ (acks & 0xff)) * 0x100000001b3L;
+        if (ranges != null) {
+            for (byte b : ranges) {
+                h = (h ^ (b & 0xff)) * 0x100000001b3L;
+            }
+        }
+        return h;
+    }
 
     /**
      * <p>Process a received Termination block.
