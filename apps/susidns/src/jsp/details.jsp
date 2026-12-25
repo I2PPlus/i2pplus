@@ -70,9 +70,14 @@
             String nonce = book.getSerial();
             boolean showNotes = !book.getBook().equals("published");
             for (i2p.susi.dns.AddressBean addr : addrs) {
-                String b32 = addr.getB32(); %>
+                String b32 = addr.getB32();
+                // A host name is validated when SusiDNS or a subscription writes it, but
+                // a hand-edited hostsdb entry is not, and this page writes the name into
+                // attributes and text - escape once per entry, every site below is safe
+                String escName = net.i2p.data.DataHelper.escapeHTML(addr.getName());
+                String escDisplay = net.i2p.data.DataHelper.escapeHTML(addr.getDisplayName()); %>
 <div class=headline>
-<h3><%=intl._t("Details")%>: <%=addr.getName()%></h3>
+<h3><%=intl._t("Details")%>: <%=escName%></h3>
 </div>
 <div id=book>
 <%              if (showNotes) { %>
@@ -85,13 +90,13 @@
 <table class=book id=host_details>
 <tr>
 <td><%=intl._t("Hostname")%></td>
-<td><a href="http://<%=addr.getName()%>/" target=_blank rel=noreferrer><%=addr.getDisplayName()%></a>
-&nbsp;<b><%=intl._t("Book")%></b>&nbsp;<%=intl._t(book.getBook())%>&nbsp;<b><%=intl._t("Address Helper")%></b>&nbsp;<a href="http://<%=addr.getName()%>/?i2paddresshelper=<%=addr.getDestination()%>" target=_blank rel=noreferrer><%=intl._t("link")%></a></td>
+<td><a href="http://<%=escName%>/" target=_blank rel=noreferrer><%=escDisplay%></a>
+&nbsp;<b><%=intl._t("Book")%></b>&nbsp;<%=intl._t(book.getBook())%>&nbsp;<b><%=intl._t("Address Helper")%></b>&nbsp;<a href="http://<%=escName%>/?i2paddresshelper=<%=addr.getDestination()%>" target=_blank rel=noreferrer><%=intl._t("link")%></a></td>
 </tr>
 <tr>
 <%              if (addr.isIDN()) { %>
 <td><%=intl._t("Encoded Name")%></td>
-<td><a href="http://<%=addr.getName()%>/" target=_blank rel=noreferrer><%=addr.getName()%></a></td>
+<td><a href="http://<%=escName%>/" target=_blank rel=noreferrer><%=escName%></a></td>
 </tr>
 <tr>
 <%              } %>
@@ -150,11 +155,11 @@
 </div><%-- buttons --%>
 <%              if (haveImagegen) { %>
 <div id=visualid>
-<h3><%=intl._t("Visual Identification for")%>&nbsp;<span id=idAddress><%=addr.getName()%></span></h3>
+<h3><%=intl._t("Visual Identification for")%>&nbsp;<span id=idAddress><%=escName%></span></h3>
 <table>
 <tr>
 <td><svg class=jid data-jid="<%=addr.getB32()%>"></svg><noscript><img src="/imagegen/id?s=256&amp;c=<%=addr.getB64().replace("=", "%3d")%>" width=256 height=256></noscript></td>
-<td><img src="/imagegen/qr?s=256&amp;t=<%=addr.getName()%>&amp;c=http%3a%2f%2f<%=addr.getName()%>%2f%3fi2paddresshelper%3d<%=addr.getDestination()%>"></td>
+<td><img src="/imagegen/qr?s=256&amp;t=<%=escName%>&amp;c=http%3a%2f%2f<%=escName%>%2f%3fi2paddresshelper%3d<%=addr.getDestination()%>"></td>
 </tr>
 <tr>
 <td colspan=2><a class=fakebutton href="/imagegen" title="<%=intl._t("Create your own identification images")%>" target=_blank rel=noreferrer><%=intl._t("Launch Image Generator")%></a></td>

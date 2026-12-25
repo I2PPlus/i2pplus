@@ -241,7 +241,7 @@
 <c:forEach items="${book.entries}" var="addr" begin="${book.resultBegin}" end="${book.resultEnd}">
 <tr class=lazy>
 <td class=info>
-<a href="details?h=${addr.name}&amp;book=${book.book}" title="<%=intl._t("More information on this entry")%>"><svg class=jid data-jid="${addr.b32}"></svg>
+<a href="details?h=<c:out value="${addr.name}"/>&amp;book=${book.book}" title="<%=intl._t("More information on this entry")%>"><svg class=jid data-jid="${addr.b32}"></svg>
 <%      boolean haveImagegen = book.haveImagegen();
         if (haveImagegen) {
 %>
@@ -278,7 +278,7 @@
         if (!category.isEmpty()) { %><span class="<%=category%>" title="<%=categoryTooltip.isEmpty() ? category : categoryTooltip%>"><%=categoryTooltip.isEmpty() ? category : categoryTooltip%></span><% }
         else { %><span class=unknown title="<%=categoryTooltip.isEmpty() ? intl._t("unknown") : categoryTooltip%>"><%=intl._t("unknown")%></span><% } %>
 </td>
-<td class=names><a href="http://${addr.name}/" target=_blank>${addr.displayName}</a></td>
+<td class=names><a href="http://<c:out value="${addr.name}"/>" target=_blank><c:out value="${addr.displayName}"/></a></td>
 <td class=encryption>
 <c:set var="hostname" value="${addr.name}"/>
 <%      String encryptionTypes = "";
@@ -315,8 +315,8 @@
 %>
 </td>
 <td class=b32link><span class=addrhlpr><a href="http://${addr.b32}/" target=_blank rel=noreferrer title="<%=intl._t("Base 32 address")%>">b32</a></span></td>
-<td class=helper><a href="http://${addr.name}/?i2paddresshelper=${addr.destination}" target=_blank rel=noreferrer title="<%=intl._t("Helper link to share host address with option to add to addressbook")%>">link</a></td>
-<td class=destinations><div class="destaddress resetScrollLeft" name="dest_${addr.name}" width=200px tabindex=0>${addr.destination}</div></td>
+<td class=helper><a href="http://<c:out value="${addr.name}"/>/?i2paddresshelper=${addr.destination}" target=_blank rel=noreferrer title="<%=intl._t("Helper link to share host address with option to add to addressbook")%>">link</a></td>
+<td class=destinations><div class="destaddress resetScrollLeft" name="dest_<c:out value="${addr.name}"/>" width=200px tabindex=0>${addr.destination}</div></td>
 <td class=source>${addr.sourceHostname}</td>
 <td class=added>${addr.added}</td>
 <td class=status>
@@ -374,7 +374,7 @@
         else if ("down".equals(pingStatus)) { %><span class=down></span><% }
         else { %><span class=untested></span><% } %>
 </td>
-<c:if test="${book.validBook}"><td class=checkbox><input type=checkbox class=optbox name="checked" value="${addr.name}" title="<%=intl._t("Mark for deletion")%>"></td></c:if>
+<c:if test="${book.validBook}"><td class=checkbox><input type=checkbox class=optbox name="checked" value="<c:out value="${addr.name}"/>" title="<%=intl._t("Mark for deletion")%>"></td></c:if>
 </tr>
 </c:forEach>
 <%  } /* book..getEntries().length() > 0 */ %>
