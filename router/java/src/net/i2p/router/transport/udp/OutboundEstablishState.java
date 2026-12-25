@@ -276,8 +276,10 @@ class OutboundEstablishState {
      * <p>Queue a message to be sent after the session is established.
      *
      * @param msg the message to queue
+     * @return false if the message was dropped as redundant, in which case the
+     *         caller fails it so the job holding it learns the answer now
      */
-    public void addMessage(OutNetMessage msg) {
+    public boolean addMessage(OutNetMessage msg) {
         if (_queuedMessages.isEmpty()) {
             I2NPMessage m = msg.getMessage();
             if (m.getType() == DatabaseStoreMessage.MESSAGE_TYPE) {
@@ -285,7 +287,7 @@ class OutboundEstablishState {
                // our RouterInfo goes in the handshake, so our own
                // DatabaseStoreMessage never needs queueing behind it
                if (dsm.getKey().equals(_context.routerHash()))
-                   return;
+                   return false;
             }
         }
         // chance of a duplicate here in a race, that's ok
@@ -293,6 +295,7 @@ class OutboundEstablishState {
             _queuedMessages.offer(msg);
         else if (_log.shouldDebug())
              _log.debug("Attempt to add duplicate message to queue -> Already queued (MsgID " + msg.getMessageId() + ')');
+        return true;
     }
 
     /**

@@ -1575,12 +1575,18 @@ public class EstablishmentManager {
             }
         }
         if (state != null) {
-            state.addMessage(msg);
+            if (!state.addMessage(msg)) {
+                // Redundant - our RouterInfo is in the handshake - but the job
+                // that offered it is still waiting to hear anything at all
+                _transport.failed(msg, "RouterInfo goes in the handshake");
+            }
             LinkedBlockingQueue<OutNetMessage> queued = _queuedOutbound.remove(to);
             if (queued != null) {
                 // Drain all messages safely — no sync needed
                 for (OutNetMessage m : queued) {
-                    state.addMessage(m);
+                    if (!state.addMessage(m)) {
+                        _transport.failed(m, "RouterInfo goes in the handshake");
+                    }
                 }
             }
         }
