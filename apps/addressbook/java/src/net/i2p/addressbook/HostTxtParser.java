@@ -37,6 +37,19 @@ public class HostTxtParser {
     private static final boolean isWindows = SystemVersion.isWindows();
 
     /**
+     * <p>Longest host name one entry may carry, in characters - the naming spec's own
+     * ceiling, the same one {@link AddressBook}'s host pattern enforces.
+     */
+    private static final int MAX_HOSTNAME_LENGTH = 67;
+
+    /**
+     * <p>Longest property string one entry may carry, in characters. The blockfile index
+     * these entries are stored in writes an entry's destination and properties in at
+     * most 65,535 bytes, so an entry well past this cannot be written back at all.
+     */
+    private static final int MAX_PROPS_LENGTH = 4*1024;
+
+    /**
      * <p>Return a Map using the contents of BufferedReader input. input must have
      * a single key, value pair on each line, in the format: key=value. Lines
      * starting with '#' or ';' are considered comments, and ignored. Lines that
@@ -109,12 +122,26 @@ public class HostTxtParser {
                 return null;
             name = splitLine[0].trim().toLowerCase(Locale.US);
             dest = splitLine[1].trim();
-            if (name.isEmpty() || dest.isEmpty())
+            // A subscription file is somebody else's text. Read without a bound, one
+            // line of it is a destination of any length the author likes, held in the
+            // map, written to the blockfile, and handed to every lookup of that name.
+            if (name.isEmpty() || dest.isEmpty() ||
+                name.length() > MAX_HOSTNAME_LENGTH ||
+                dest.length() > AddressBook.MAX_DEST_LENGTH)
                 return null;
         } else {
             // line starts with #!, rv will contain props only
             name = null;
             dest = null;
+        }
+        // Properties past what the store can hold are dropped rather than the entry with
+        // them - the name and destination are still worth having. A command-only line,
+        // with no name and no destination, is nothing once its properties go, so that one
+        // is dropped.
+        if (sprops != null && sprops.length() >= MAX_PROPS_LENGTH) {
+            if (name == null)
+                return null;
+            sprops = null;
         }
         HostTxtEntry he;
         if (sprops != null) {

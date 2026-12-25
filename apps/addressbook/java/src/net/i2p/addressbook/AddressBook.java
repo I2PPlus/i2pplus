@@ -35,8 +35,12 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
 
     /** <p>Shortest a full destination can be in the text, in characters. */
     private static final int MIN_DEST_LENGTH = 516;
-    /** <p>Longest a full destination can be, allowing for any known cert type. */
-    private static final int MAX_DEST_LENGTH = MIN_DEST_LENGTH + 100;  // longer than any known cert type for now
+    /**
+     * <p>Longest a full destination can be, allowing for any known cert type - longer
+     * than any type we have now, and it has to rise again for the post-quantum signing
+     * types. Read by the line parser, which refuses a longer one instead of storing it.
+     */
+    static final int MAX_DEST_LENGTH = MIN_DEST_LENGTH + 100;
 
     /**
      * <p>5-67 chars lower/upper case.
