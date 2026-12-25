@@ -1411,8 +1411,12 @@ class PeerTestManager {
                           !_transport.isValid(testIP) ||
                          _transport.isTooClose(testIP)) {
                     rcode = SSU2Util.TEST_REJECT_CHARLIE_ADDRESS;
-                } else if (_throttle.shouldThrottle(fromIP) ||
-                           _throttle.shouldThrottle(testIP)) {
+                } else if (_throttle.shouldThrottle(fromIP)) {
+                    // Counted on Bob's real address, never on testIP: testIP comes
+                    // out of the payload Bob signed, so it is his to choose, and
+                    // counting it let one peer spend the allowance another router
+                    // needs for its own tests as Alice. Bob's own allowance bounds
+                    // how many relays he can drive either way
                     rcode = SSU2Util.TEST_REJECT_CHARLIE_LIMIT;
                 } else {
                     // bob should have sent it to us. Don't bother to lookup
