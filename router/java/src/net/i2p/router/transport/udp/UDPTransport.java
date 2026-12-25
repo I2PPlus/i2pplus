@@ -12,6 +12,7 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -94,8 +95,12 @@ public class UDPTransport extends TransportImpl {
     private final Map<RemoteHostId, PeerState> _peersByRemoteHost;
     /** <p>Connected peers, by connection id. */
     private final Map<Long, PeerState2> _peersByConnID;
-    /** <p>Recently closed peers, by connection id, for late packets. */
-    private final Map<Long, PeerStateDestroyed> _recentlyClosedConnIDs;
+    /**
+     * <p>Recently closed connections, by receive connection ID, still tracked so
+     * late packets are answered. See {@link RecentlyClosed} for how the read and
+     * write paths differ and why the cache itself is never read directly.
+     */
+    private final RecentlyClosed _recentlyClosed;
     /** <p>Thread reading packets off the sockets. */
     private PacketHandler _handler;
     /** <p>Runs the SSU2 handshakes. */
@@ -572,7 +577,7 @@ public class UDPTransport extends TransportImpl {
         _peersByConnID = (xdh != null) ? new ConcurrentHashMap<>(32) : null;
         // roughly scale based on expected traffic
         int sz = Math.max(16, Math.min(128, getMaxConnections() / 16));
-        _recentlyClosedConnIDs = new DestroyedCache(sz);
+        _recentlyClosed = new RecentlyClosed(sz);
         _dropList = new ConcurrentHashSet<>(2);
         _endpoints = new CopyOnWriteArrayList<>();
 
@@ -1135,14 +1140,8 @@ public class UDPTransport extends TransportImpl {
         _peersByIdent.clear();
         if (_peersByConnID != null)
             _peersByConnID.clear();
-        if (_recentlyClosedConnIDs != null) {
-            synchronized(_addDropLock) {
-                for (PeerStateDestroyed psd : _recentlyClosedConnIDs.values()) {
-                    psd.kill();
-                }
-                _recentlyClosedConnIDs.clear();
-            }
-        }
+        if (_recentlyClosed != null)
+            _recentlyClosed.clear();
         _dropList.clear();
         _introManager.reset();
         UDPPacket.clearCache();
@@ -2209,44 +2208,39 @@ public class UDPTransport extends TransportImpl {
 
     /**
      * <p>Was the state for this SSU2 receive connection ID recently closed?
-     * Lock-free single ConcurrentHashMap read. Hits the per-packet receive path
-     * on a connection-ID miss (attacker-triggerable), so the shared add/drop
-     * lock must not be taken here.
+     * <p>Lock-free, and it does not disturb the LRU order - see
+     * {@link RecentlyClosed}, which is what keeps both of those true of a lookup
+     * reached from the receive path at a rate an attacker sets. A reader that
+     * took the published copy before a change may name a peer that was dropped a
+     * moment earlier; that state's own kill timer and the destroy path both cope
+     * with a packet arriving afterwards.
+     *
      * @param rcvConnID the receive connection ID of the closed session
      * @return the destroyed state, or null if the ID is not in the recent list
      * @since 0.9.56
      */
     PeerStateDestroyed getRecentlyClosed(long rcvConnID) {
-        return _recentlyClosedConnIDs.get(Long.valueOf(rcvConnID));
+        return _recentlyClosed.get(rcvConnID);
     }
 
     /**
      * <p>Start listening for packets on a destroyed connection.
+     *
      * @param peer the destroyed session to keep reachable
      * @since 0.9.57
      */
     void addRecentlyClosed(PeerStateDestroyed peer) {
-        Long id = Long.valueOf(peer.getRcvConnID());
-        PeerStateDestroyed oldPSD;
-        synchronized(_addDropLock) {
-            oldPSD = _recentlyClosedConnIDs.put(id, peer);
-            if (oldPSD != null)
-                _recentlyClosedConnIDs.put(id, oldPSD); // put the old one back
-        }
-        if (oldPSD != null)
-            peer.kill();
+        _recentlyClosed.put(peer.getRcvConnID(), peer);
     }
 
     /**
      * <p>Stop listening for packets on a destroyed connection.
+     *
      * @param peer the destroyed session to stop tracking
      * @since 0.9.57
      */
     void removeRecentlyClosed(PeerStateDestroyed peer) {
-        Long id = Long.valueOf(peer.getRcvConnID());
-        synchronized(_addDropLock) {
-            _recentlyClosedConnIDs.remove(id);
-        }
+        _recentlyClosed.remove(peer.getRcvConnID());
     }
 
     /**
@@ -2379,13 +2373,7 @@ public class UDPTransport extends TransportImpl {
             if (oldPeer != peer) {
                 PeerState2 oldState2 = (PeerState2) oldPeer;
                 Long id = Long.valueOf(oldState2.getRcvConnID());
-                PeerStateDestroyed newPSD = new PeerStateDestroyed(_context, this, oldState2);
-                PeerStateDestroyed oldPSD = _recentlyClosedConnIDs.put(id, newPSD);
-                if (oldPSD != null) {
-                    // put the old one back, kill new one
-                    _recentlyClosedConnIDs.put(id, oldPSD);
-                    newPSD.kill();
-                }
+                _recentlyClosed.put(id, new PeerStateDestroyed(_context, this, oldState2));
                 _peersByConnID.remove(id);
             }
         }
@@ -2628,13 +2616,7 @@ public class UDPTransport extends TransportImpl {
 
         PeerState2 state2 = (PeerState2) peer;
         Long id = Long.valueOf(state2.getRcvConnID());
-        PeerStateDestroyed newPSD = new PeerStateDestroyed(_context, this, state2);
-        PeerStateDestroyed oldPSD = _recentlyClosedConnIDs.put(id, newPSD);
-        if (oldPSD != null) {
-            // put the old one back, kill new one
-            _recentlyClosedConnIDs.put(id, oldPSD);
-            newPSD.kill();
-        }
+        _recentlyClosed.put(id, new PeerStateDestroyed(_context, this, state2));
         _peersByConnID.remove(id);
 
         RemoteHostId remoteId = peer.getRemoteHostId();
@@ -5106,6 +5088,107 @@ if (_alive)
         public void timeReached() {
             if (introducersRequired(false) || introducersRequired(true))
                 _introManager.pingIntroducers();
+        }
+    }
+
+    /**
+     * <p>Connections closed recently enough to still answer late packets, keyed by
+     * the receive connection ID of the session they went silent in.
+     * <p>The two paths that use this want different things, so the contents are
+     * held twice. The receive path looks an ID up on an unauthenticated packet, at
+     * a rate an attacker sets, and must neither take a lock nor re-order anything:
+     * the cache is an LRU map, so reading it re-links the entry read, and a read
+     * that takes no lock races with the adds and drops below into a corrupted
+     * entry list. The write path changes the cache under this object's monitor and
+     * then publishes an immutable copy, so a read is one volatile read and a
+     * lookup, and is at worst a moment stale.
+     *
+     * @since 0.9.72+
+     */
+    static class RecentlyClosed {
+
+        /** <p>The LRU cache, guarded by this object's monitor. */
+        private final DestroyedCache _cache;
+
+        /** <p>An immutable copy of {@link #_cache}, safe to read with no lock. */
+        private volatile Map<Long, PeerStateDestroyed> _published;
+
+        /**
+         * <p>Tracks closed connections for at most max entries.
+         *
+         * @param max entries kept before the least recently used is evicted
+         */
+        RecentlyClosed(int max) {
+            _cache = new DestroyedCache(max);
+            _published = Collections.emptyMap();
+        }
+
+        /**
+         * <p>Looks up a closed connection by the receive connection ID of the
+         * session it went silent in. Takes no lock and leaves the LRU order alone.
+         *
+         * @param rcvConnID the receive connection ID to look up
+         * @return the destroyed state tracking that ID, or null if none does
+         */
+        PeerStateDestroyed get(long rcvConnID) {
+            return _published.get(Long.valueOf(rcvConnID));
+        }
+
+        /**
+         * <p>Starts tracking a destroyed connection. If that ID is already
+         * tracked, the older entry is put back and the state passed in is killed
+         * here, so the older session keeps answering late packets with its timers
+         * still armed.
+         *
+         * @param rcvConnID the receive connection ID to track
+         * @param peer the destroyed state to track if that ID is free
+         */
+        void put(long rcvConnID, PeerStateDestroyed peer) {
+            Long id = Long.valueOf(rcvConnID);
+            synchronized (this) {
+                PeerStateDestroyed old = _cache.put(id, peer);
+                if (old != null) {
+                    _cache.put(id, old);
+                    peer.kill();
+                }
+                publish();
+            }
+        }
+
+        /**
+         * <p>Stops tracking a destroyed connection, when its own lifetime ends.
+         *
+         * @param rcvConnID the receive connection ID to stop tracking
+         */
+        void remove(long rcvConnID) {
+            synchronized (this) {
+                _cache.remove(Long.valueOf(rcvConnID));
+                publish();
+            }
+        }
+
+        /**
+         * <p>Stops tracking every connection, killing each one's timers.
+         */
+        void clear() {
+            synchronized (this) {
+                for (PeerStateDestroyed psd : _cache.values()) {
+                    psd.kill();
+                }
+                _cache.clear();
+                publish();
+            }
+        }
+
+        /**
+         * <p>Publishes the current contents for the lock-free reader. Call with
+         * this object's monitor held, after every change: the copy is bounded by
+         * the cache size, and the cache changes on connection churn, not at
+         * packet rate.
+         */
+        private void publish() {
+            Map<Long, PeerStateDestroyed> copy = new HashMap<Long, PeerStateDestroyed>(_cache);
+            _published = Collections.unmodifiableMap(copy);
         }
     }
 
