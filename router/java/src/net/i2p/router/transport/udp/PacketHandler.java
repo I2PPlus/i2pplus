@@ -558,11 +558,15 @@ class PacketHandler {
                 break;
 
               default:
-                if (_log.shouldWarn()) {
-                    _log.warn("Unknown SSU2 message type -> Dropping the packet" +
-                              "\n* From: " + from +
-                              "\n* Packet header: " + header);
-                }
+                // Preauth: the introduction key is published and the long header
+                // carries no MAC, so this type byte is the sender's to choose.
+                // Counted toward the bad-packet ban, and throttled - a source that
+                // picks a new type per packet would otherwise get one row each time
+                countBadPacket(from);
+                _log.warnThrottled("ssu-unknown-type",
+                                   "Unknown SSU2 message type -> Dropping the packet" +
+                                   "\n* From: " + from +
+                                   "\n* Packet header: " + header);
                 break;
             }
             return true;
