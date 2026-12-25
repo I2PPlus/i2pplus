@@ -31,6 +31,21 @@ class SSU2Bitfield {
      */
     static final int MAX_ACK_SPAN = 8192;
 
+    /**
+     * <p>Message-number span (in bits) of a received ACK block that is applied
+     * without cutting its ranges. A peer with a wide receive window can describe a
+     * span far past {@link #MAX_ACK_SPAN} while the acks it needs are the ones
+     * nearest the through count, so the ranges are cut after the first one that
+     * crosses this limit and what is left is applied. The alternative is dropping
+     * the block whole: one of 249 ranges spanning 63,241 bits, seen live on
+     * 2026-12-25, acks nothing at all that way. The range that crosses the limit is
+     * kept, and it carries at most 255 nacks plus 255 acks, so the span this
+     * bounds is at most about 1.5K bits - a 190 byte bitfield.
+     *
+     * @since 0.9.72+
+     */
+    static final int ACK_BLOCK_SOFT_LIMIT = 1024;
+
     /** <p>Bit storage. */
     private final long[] bitfield;
     /** <p>Bitfield size. */
@@ -234,6 +249,36 @@ class SSU2Bitfield {
     }
 
     /**
+     * <p>How many of a received ACK block's range pairs to apply: all of them, or
+     * the pairs up to and including the first one whose cumulative span crosses
+     * {@link #ACK_BLOCK_SOFT_LIMIT}.
+     * <p>Package-visible and pure, like {@link #calculateAckSpan}, so the cut can be
+     * pinned without building a bitfield. The test is made after each ack count, the
+     * odd index, so a nack/ack pair is never split, and the pair that crosses the
+     * limit is kept.
+     *
+     * @param thru the highest acked message number, an unsigned 32-bit value held
+     *             in a long
+     * @param acnt number of contiguous acks below thru, 0-255
+     * @param ranges non-null, at least rangeCount * 2 bytes
+     * @param rangeCount number of (nack, ack) range pairs, must be non-zero
+     * @return the range pairs to apply, from 1 to rangeCount
+     * @throws IndexOutOfBoundsException if ranges is too short for rangeCount
+     * @since 0.9.72+
+     */
+    static int ackRangeLimit(long thru, int acnt, byte[] ranges, int rangeCount) {
+        // long math throughout, as in calculateAckSpan() - packet numbers are
+        // unsigned 32-bit and a hostile block pushes this below zero
+        long min = thru - acnt;
+        for (int i = 0; i < rangeCount * 2; i++) {
+            min -= ranges[i] & 0xff;
+            if ((i & 1) != 0 && min < thru - ACK_BLOCK_SOFT_LIMIT)
+                return (i + 1) / 2;
+        }
+        return rangeCount;
+    }
+
+    /**
      * <p>Compute the number of message numbers (bits) the bitfield for an ACK block
      * must cover, without allocating one.
      * <p>
@@ -311,16 +356,17 @@ class SSU2Bitfield {
     }
 
     /**
-     * <p>Rebuild a bitfield from a received ACK block, rejecting a block whose
-     * implied span would push the offset below zero or exceed
-     * {@link #MAX_ACK_SPAN}.
+     * <p>Rebuild a bitfield from a received ACK block. Ranges past
+     * {@link #ACK_BLOCK_SOFT_LIMIT} bits below the through count are dropped and the
+     * rest applied; a block whose implied span still exceeds {@link #MAX_ACK_SPAN},
+     * or would push the offset below zero, is rejected.
      *
      * @param thru the highest acked message number, an unsigned 32-bit value
      *             held in a long
      * @param acnt number of contiguous acks below thru, 0-255
      * @param ranges may be null
      * @param rangeCount number of (nack, ack) range pairs
-     * @return a bitfield covering every message the block acks
+     * @return a bitfield covering the messages the block acks, up to the soft limit
      * @throws IllegalArgumentException if the ranges describe a span larger than
      *                                  {@link #MAX_ACK_SPAN}
      */
@@ -334,9 +380,13 @@ class SSU2Bitfield {
             for (long i = thru; i >= thru - acnt; i--) {rv.setNoSync(i);}
             return rv;
         }
-        // Bound the span before allocating: it is derived from unvalidated
-        // attacker-controlled bytes, and the bitfield is size/8 bytes.
-        long span = calculateAckSpan(thru, acnt, ranges, rangeCount);
+        // A wide window is applied near the through count rather than dropped whole,
+        // then the span is bounded before allocating: it is derived from
+        // unvalidated attacker-controlled bytes, and the bitfield is size/8 bytes.
+        int applied = ackRangeLimit(thru, acnt, ranges, rangeCount);
+        long span = calculateAckSpan(thru, acnt, ranges, applied);
+        // Backstop - the soft limit above holds the span near ACK_BLOCK_SOFT_LIMIT,
+        // so this only fires if that limit is ever raised past MAX_ACK_SPAN.
         if (span > MAX_ACK_SPAN)
             throw new IllegalArgumentException("ACK block span too large: " + span);
         // get the minimum acked value
@@ -346,7 +396,7 @@ class SSU2Bitfield {
         for (long i = thru; i >= thru - acnt; i--) {rv.setNoSync(i);}
 
         long j = thru - (acnt + 1);
-        for (int i = 0; i < rangeCount * 2; i += 2) {
+        for (int i = 0; i < applied * 2; i += 2) {
             j -= ranges[i] & 0xff; // nack count
             int toAck = ranges[i + 1] & 0xff; // ack count
             // stop at the bottom of the bitfield, so a range claiming more acked

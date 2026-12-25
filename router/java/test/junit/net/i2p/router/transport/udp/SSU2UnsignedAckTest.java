@@ -95,22 +95,27 @@ public class SSU2UnsignedAckTest {
     }
 
     /**
-     * <p>The span guard is arithmetic on the same numbers, so it has to keep
+     * <p>The span bound is arithmetic on the same numbers, so it has to keep
      * working at the top of the range: a block claiming a 64 KiB span near
-     * 0xffffffff must be refused, not wrapped into a small size.
+     * 0xffffffff must be cut to a bounded size, not wrapped into a small one.
      */
     @Test
-    public void testOversizedSpanStillRefusedAtTheTopOfTheRange() {
+    public void testOversizedSpanStaysBoundedAtTheTopOfTheRange() {
         // 255 nacks in each of 40 ranges is a span of 10200, over MAX_ACK_SPAN
         byte[] ranges = new byte[80];
         Arrays.fill(ranges, (byte) 0xff);
         for (int i = 1; i < ranges.length; i += 2)
             ranges[i] = 0;
-        try {
-            SSU2Bitfield.fromACKBlock(0xffffff00L, 0, ranges, ranges.length / 2);
-            fail("A span over MAX_ACK_SPAN must be refused at any offset");
-        } catch (IllegalArgumentException e) {
-            // expected
-        }
+        long thru = 0xffffff00L;
+        int rangeCount = ranges.length / 2;
+        long uncut = SSU2Bitfield.calculateAckSpan(thru, 0, ranges, rangeCount);
+        assertTrue("uncut span should exceed the cap, was " + uncut,
+                   uncut > SSU2Bitfield.MAX_ACK_SPAN);
+        SSU2Bitfield rv = SSU2Bitfield.fromACKBlock(thru, 0, ranges, rangeCount);
+        assertTrue("applied span should stay near the soft limit, was " + rv.size(),
+                   rv.size() <= SSU2Bitfield.ACK_BLOCK_SOFT_LIMIT + 512);
+        long floor = thru - SSU2Bitfield.ACK_BLOCK_SOFT_LIMIT - 512;
+        assertTrue("the offset must sit just below the through count, not wrap",
+                   rv.getOffset() > floor && rv.getOffset() < thru);
     }
 }

@@ -9,10 +9,11 @@ import org.junit.Test;
 /**
  * <p>Tests the ACK-block to bitfield conversion, in particular that the span derived
  * from unvalidated range bytes is bounded before any bitfield is allocated.
- *
- * The span is attacker-controlled: a ~1.5KB ACK block with 767 ranges of 0xff
+ * <p>The span is attacker-controlled: a ~1.5KB ACK block with 767 ranges of 0xff
  * implies a span of ~391,000 bits, which is a ~48KB long[] allocation per
- * ~1.5KB datagram. {@link SSU2Bitfield#MAX_ACK_SPAN} caps it.
+ * ~1.5KB datagram. {@code SSU2Bitfield.ACK_BLOCK_SOFT_LIMIT} cuts the ranges that
+ * far below the through count, and {@link SSU2Bitfield#MAX_ACK_SPAN} is the
+ * backstop that refuses a block whose span is still too large after the cut.
  *
  * @since 0.9.71+
  */
@@ -23,73 +24,78 @@ public class SSU2BitfieldTest {
 
     /**
      * <p>A hostile ACK block: every range byte is 0xff, so the implied span is
-     * ~391,000 bits. Must be rejected, not turned into a 48KB bitfield.
+     * ~391,000 bits. The ranges below the soft limit are dropped and the rest is
+     * applied, so the acks nearest the through count are kept and the allocation is
+     * bounded at about 1.5K bits instead of 48KB.
      */
     @Test
-    public void testHostileMaxRangesRejected() {
+    public void testHostileMaxRangesCutAtTheSoftLimit() {
         byte[] ranges = new byte[MAX_RANGES_IN_MTU * 2];
         Arrays.fill(ranges, (byte) 0xff);
         int rangeCount = ranges.length / 2;
         long thru = 100000;
         int acnt = 255;
         long span = SSU2Bitfield.calculateAckSpan(thru, acnt, ranges, rangeCount);
-        // the whole point: the unchecked span is enormous
-        assertTrue("hostile span should exceed the cap, was " + span, span > SSU2Bitfield.MAX_ACK_SPAN);
-        try {
-            SSU2Bitfield.fromACKBlock(thru, acnt, ranges, rangeCount);
-            fail("should have rejected an ACK block spanning " + span + " bits");
-        } catch (IllegalArgumentException iae) {
-            // expected
-        }
+        // the whole point: the uncut span is enormous
+        assertTrue("uncut span should exceed the cap, was " + span, span > SSU2Bitfield.MAX_ACK_SPAN);
+        // two (255, 255) pairs cross the limit, and the crossing pair is kept
+        assertEquals(2, SSU2Bitfield.ackRangeLimit(thru, acnt, ranges, rangeCount));
+        SSU2Bitfield rv = SSU2Bitfield.fromACKBlock(thru, acnt, ranges, rangeCount);
+        // a 1,276 bit span, and the bitfield rounds its width up to 1,280
+        assertEquals(1280, rv.size());
+        assertEquals(thru, rv.getHighestSet());
+        assertTrue("the through count itself stays acked", rv.get(thru));
+        assertTrue("the acks just below it stay acked", rv.get(thru - acnt));
     }
 
     /**
      * <p>Same hostile block, but with a negative thru - what a signed-int misread
-     * of the wire produces. The span math must not wrap, or the size check would
-     * be bypassed.
+     * of the wire produces. The span math must not wrap, and the block is refused
+     * rather than turned into a bitfield with a negative offset.
      */
     @Test
-    public void testHostileNegativeAckIDRejected() {
+    public void testHostileNegativeAckIDIsRefused() {
         byte[] ranges = new byte[MAX_RANGES_IN_MTU * 2];
         Arrays.fill(ranges, (byte) 0xff);
         int rangeCount = ranges.length / 2;
         long thru = Integer.MIN_VALUE;
         int acnt = 255;
         long span = SSU2Bitfield.calculateAckSpan(thru, acnt, ranges, rangeCount);
-        assertTrue("span should exceed the cap, was " + span, span > SSU2Bitfield.MAX_ACK_SPAN);
+        assertTrue("uncut span should exceed the cap, was " + span, span > SSU2Bitfield.MAX_ACK_SPAN);
+        // the soft limit bounds the span, so what refuses this block is the offset -
+        // a negative through count is not a packet number at all
         try {
             SSU2Bitfield.fromACKBlock(thru, acnt, ranges, rangeCount);
-            fail("should have rejected an ACK block spanning " + span + " bits");
+            fail("a negative through count must not build a bitfield");
         } catch (IllegalArgumentException iae) {
             // expected
         }
     }
 
     /**
-     * <p>A block whose span is exactly the cap is still accepted; the next range up
-     * (spans are multiples of 256) is rejected. Guards the comparison itself.
+     * <p>A block whose whole range list stays inside the soft limit is applied
+     * uncut; one that crosses it is cut at the crossing pair. A pair of 255 nacked
+     * and 1 acked adds 256 to the span, so three pairs span 1,024 bits - the limit
+     * exactly - and four cross it.
      */
     @Test
-    public void testSpanBoundary() {
+    public void testRangesAreCutAtThePairThatCrossesTheLimit() {
         long thru = 100000;
         int acnt = 255;
-        // span = acnt + 1 + 256 per (255 nack, 1 ack) range
-        int rangesAtCap = (SSU2Bitfield.MAX_ACK_SPAN / 256) - 1;
-        assertEquals(SSU2Bitfield.MAX_ACK_SPAN, spanOf(thru, acnt, rangesAtCap));
-        SSU2Bitfield rv = SSU2Bitfield.fromACKBlock(thru, acnt, ranges(thru, acnt, rangesAtCap), rangesAtCap);
-        assertEquals(SSU2Bitfield.MAX_ACK_SPAN, rv.size());
-        assertEquals(thru, rv.getHighestSet());
-        assertEquals(thru + 1 - SSU2Bitfield.MAX_ACK_SPAN, rv.getOffset());
+        assertEquals(1024, spanOf(thru, acnt, 3));
+        assertEquals(3, SSU2Bitfield.ackRangeLimit(thru, acnt, ranges(thru, acnt, 3), 3));
+        SSU2Bitfield whole = SSU2Bitfield.fromACKBlock(thru, acnt, ranges(thru, acnt, 3), 3);
+        assertEquals(1024, whole.size());
+        assertEquals(thru + 1 - 1024, whole.getOffset());
+        assertTrue("the acked bit of the last pair applied", whole.get(thru - 1023));
 
-        byte[] overCap = ranges(thru, acnt, rangesAtCap + 1);
-        int rcOverCap = rangesAtCap + 1;
-        assertTrue(spanOf(thru, acnt, rcOverCap) > SSU2Bitfield.MAX_ACK_SPAN);
-        try {
-            SSU2Bitfield.fromACKBlock(thru, acnt, overCap, rcOverCap);
-            fail("should have rejected a span one step over the cap");
-        } catch (IllegalArgumentException iae) {
-            // expected
-        }
+        // five pairs would span 1,536 bits; the fourth crosses the limit and is
+        // kept, so the fifth pair's acked bit is the one that is dropped
+        assertEquals(4, SSU2Bitfield.ackRangeLimit(thru, acnt, ranges(thru, acnt, 5), 5));
+        SSU2Bitfield cut = SSU2Bitfield.fromACKBlock(thru, acnt, ranges(thru, acnt, 5), 5);
+        assertEquals(1280, cut.size());
+        assertTrue("the crossing pair's acked bit is kept", cut.get(thru - 1279));
+        assertFalse("the pair past the limit is dropped", cut.get(thru - 1535));
     }
 
     /**
@@ -246,6 +252,8 @@ public class SSU2BitfieldTest {
      * <p>Seeded random patterns - long runs past the 255-bit caps, gaps past
      * word boundaries, alternation - must round-trip through the ACK block.
      * This is the property the per-bit walk had, and the word walk must keep.
+     * <p>The pattern is kept inside {@code SSU2Bitfield.ACK_BLOCK_SOFT_LIMIT} of the
+     * top bit so the decode is not truncated and the comparison is exact.
      */
     @Test
     public void testAckBlockRoundTripsRandomPatterns() {
@@ -254,10 +262,10 @@ public class SSU2BitfieldTest {
             long base = 5000 + trial * 4000L;
             SSU2Bitfield bf = new SSU2Bitfield(4096, base);
             long bit = base;
-            while (bit < base + 3000) {
+            while (bit < base + 900) {
                 // a run of set bits, sometimes longer than the 255 cap
                 int run = 1 + rnd.nextInt(300);
-                for (int k = 0; k < run && bit < base + 3000; k++) {
+                for (int k = 0; k < run && bit < base + 900; k++) {
                     bf.set(bit++);
                 }
                 // then a gap, sometimes longer than a word
@@ -272,7 +280,7 @@ public class SSU2BitfieldTest {
             int rangeCount = (serialized.length - 5) / 2;
             byte[] ranges = Arrays.copyOfRange(serialized, 5, serialized.length);
             SSU2Bitfield back = SSU2Bitfield.fromACKBlock(thru, acnt, ranges, rangeCount);
-            for (long b = base; b < base + 3000; b++) {
+            for (long b = base; b < base + 900; b++) {
                 if (bf.get(b) != back.get(b)) {
                     fail("trial " + trial + " bit " + b + " differs: " + bf.get(b) + " vs " + back.get(b));
                 }
