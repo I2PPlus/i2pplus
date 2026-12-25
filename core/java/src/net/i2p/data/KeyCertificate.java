@@ -139,6 +139,20 @@ public class KeyCertificate extends Certificate {
     public KeyCertificate(byte[] payload) throws DataFormatException {
         super(CERTIFICATE_TYPE_KEY, payload);
         if (payload != null && payload.length < HEADER_LENGTH) throw new DataFormatException("data");
+        // A signing type whose public key is longer than 128 bytes carries the
+        // difference after the four-byte header, so a certificate that stops short of
+        // it cannot hold the key it claims. Accepted here, the shortfall surfaces
+        // somewhere later as an index error, or as a key that parses short and fails to
+        // verify - and the destination that carries it is not re-checked until it is in
+        // the netdb.
+        if (payload != null) {
+            SigType type = getSigType();
+            if (type != null) {
+                int extra = Math.max(0, type.getPubkeyLen() - 128);
+                if (payload.length < HEADER_LENGTH + extra)
+                    throw new DataFormatException("Key certificate too short for " + type);
+            }
+        }
     }
 
     /**

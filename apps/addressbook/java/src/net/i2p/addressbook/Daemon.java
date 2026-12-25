@@ -667,7 +667,11 @@ public class Daemon {
                     } else {
                         old++;
                     }
-                } catch (DataFormatException dfe) {
+                } catch (DataFormatException | RuntimeException dfe) {
+                    // A peer-supplied entry either fails to parse or, for an unknown
+                    // certificate type or a key length that does not match its type,
+                    // throws runtime. Either way it is one bad entry: letting a runtime
+                    // error out of here loses every entry after it in the file.
                     if (log != null)
                         log.append("Invalid b64 for " + key + " [" + addressbook.getLocation() + "]");
                     invalid++;
