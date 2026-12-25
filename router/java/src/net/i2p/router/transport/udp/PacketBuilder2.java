@@ -625,11 +625,10 @@ class PacketBuilder2 {
             packet.setFragmentCount(-1);
             packet.setMessageType(TYPE_ACK);
         } else {
-            // OMF reuses/clears the fragments list, so we must copy it
-            if (fragments.size() == 1)
-                fragments = Collections.singletonList(fragments.get(0));
-            else
-                fragments = new ArrayList<>(fragments);
+            // No copy. The only fragment-carrying caller, OutboundMessageFragments,
+            // builds a fresh list for each packet in the volley and drops it here,
+            // and every other caller passes an empty list - the copy this comment
+            // used to justify was one ArrayList per outbound data packet
             peer.fragmentsSent(pktNum, length, fragments);
         }
         pool.release(blocks);
