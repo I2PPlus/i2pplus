@@ -2274,28 +2274,17 @@ public class BuildHandler implements Runnable {
                 response = TunnelHistory.TUNNEL_REJECT_BANDWIDTH;
             }
         }
-        // BW params - parse and validate the requester's proposal; a malformed
+        // BW params - validate the requester's proposal; a malformed or out-of-range
         // value rejects the build. The proposal itself does not size the tunnel.
         if (response == 0) {
             Properties props = req.readOptions();
             if (props != null && !props.isEmpty()) {
-                String smin = props.getProperty(BuildRequestor.PROP_MIN_BW);
-                if (smin != null) {
-                    try {Integer.parseInt(smin);}
-                    catch (NumberFormatException nfe) {response = TunnelHistory.TUNNEL_REJECT_BANDWIDTH;}
-                }
-                String sreq = props.getProperty(BuildRequestor.PROP_REQ_BW);
-                if (sreq != null) {
-                    try {Integer.parseInt(sreq);}
-                    catch (NumberFormatException nfe) {response = TunnelHistory.TUNNEL_REJECT_BANDWIDTH;}
-                }
-                if (isInGW) {
-                    String smax = props.getProperty(BuildRequestor.PROP_MAX_BW);
-                    if (smax != null) {
-                        try {Integer.parseInt(smax);}
-                        catch (NumberFormatException nfe) {response = TunnelHistory.TUNNEL_REJECT_BANDWIDTH;}
-                    }
-                }
+                if (!validBandwidthOption(props.getProperty(BuildRequestor.PROP_MIN_BW)) ||
+                    !validBandwidthOption(props.getProperty(BuildRequestor.PROP_REQ_BW)))
+                    response = TunnelHistory.TUNNEL_REJECT_BANDWIDTH;
+                else if (isInGW &&
+                         !validBandwidthOption(props.getProperty(BuildRequestor.PROP_MAX_BW)))
+                    response = TunnelHistory.TUNNEL_REJECT_BANDWIDTH;
             }
         }
         HopConfig cfg = null;
@@ -2435,6 +2424,33 @@ public class BuildHandler implements Runnable {
                 _context.outNetMessagePool().add(outMsg);
             }
         }
+    }
+
+    /**
+     * <p>Is this a bandwidth a requester may propose in a build request?
+     * <p>The m, r and l build options are kilobytes per second, and this hop only
+     * decides whether the proposal is well-formed - it does not size the tunnel
+     * from it. A negative floor, or a figure too large to survive conversion to
+     * bytes per second, is not a proposal at all: a stock peer rejects both, so
+     * agreeing to one here only builds a tunnel whose other end keeps rejecting
+     * its own numbers.
+     *
+     * @param value the option's value in KBps, or null when the requester did not
+     *              send the option
+     * @return false only if the value is present and is not a KBps figure that
+     *         still fits an int when multiplied by 1000
+     * @since 0.9.72+
+     */
+    static boolean validBandwidthOption(String value) {
+        if (value == null)
+            return true;
+        int kbps;
+        try {
+            kbps = Integer.parseInt(value);
+        } catch (NumberFormatException nfe) {
+            return false;
+        }
+        return kbps >= 0 && kbps <= Integer.MAX_VALUE / 1000;
     }
 
     /**
