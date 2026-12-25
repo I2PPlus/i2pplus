@@ -3715,7 +3715,12 @@ public class EstablishmentManager {
 
         if (outboundState != null) {
             synchronized (outboundState) {
-                boolean expired = outboundState.getLifetime(now) >= MAX_OB_ESTABLISH_TIME.get();
+                // The same grace the selection loop applied, or an attempt kept
+                // alive by it is classified expired the moment it is picked up
+                boolean expired = hasOutboundEstablishExpired(outboundState.getLifetime(now),
+                                                              outboundState.hasRetried(),
+                                                              MAX_OB_ESTABLISH_TIME.get(),
+                                                              OB_RETRY_EXTRA_MS);
                 switch (outboundState.getState()) {
                     case OB_STATE_UNKNOWN:  // fall thru
                     case OB_STATE_INTRODUCED:
