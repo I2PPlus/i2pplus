@@ -88,7 +88,9 @@ class InboundMessageState implements CDQEntry {
         _messageId = messageId;
         _from = from;
         if (isLast) {
-            if (fragmentNum > MAX_FRAGMENTS)
+            // fragment numbers are zero-based, so the last one allowed is
+            // MAX_FRAGMENTS - 1 - receiveFragment() below uses the same bound
+            if (fragmentNum >= MAX_FRAGMENTS)
                 throw new DataFormatException("corrupt - too many fragments: " + fragmentNum);
             int neededSize = fragmentNum + 1;
             _fragments = new ByteArray[Math.min(neededSize, MAX_FRAGMENTS)];

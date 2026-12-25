@@ -194,6 +194,13 @@ class PacketBuilder2 {
     private static final int ABSOLUTE_MAX_ACK_RANGES = 512;
 
     /**
+     * <p>Most fragments one RouterInfo block may be split across. The total is the
+     * low nibble of the fragment field in the header, so a 16th fragment would be
+     * written as 0 and never reassembled.
+     */
+    static final int MAX_RIBLOCK_FRAGMENTS = 15;
+
+    /**
      * <p>Higher than all other OutNetMessage priorities, but still droppable,
      * and will be shown in the {@code codel.UDP-Sender.drop.500} stat.
      */
@@ -913,7 +920,7 @@ class PacketBuilder2 {
         }
 
         if (numFragments > 1) {
-            if (numFragments > 15)
+            if (numFragments > MAX_RIBLOCK_FRAGMENTS)
                 throw new IllegalArgumentException();
             if (_log.shouldInfo())
                 _log.info("[SSU] RouterInfo size " + info.length + " bytes requires " + numFragments + " packets");
@@ -988,6 +995,19 @@ class PacketBuilder2 {
         int addPadding = sessionConfirmedPadding(remaining, maxAddl);
         remaining += addPadding;
         int count = 1 + ((remaining + maxAddl - 1) / maxAddl);
+        // The padding is only there to keep the last fragment off the minimum
+        // size, so give it up before giving up the handshake over the count.
+        if (count > MAX_RIBLOCK_FRAGMENTS && addPadding > 0) {
+            remaining -= addPadding;
+            addPadding = 0;
+            count = 1 + ((remaining + maxAddl - 1) / maxAddl);
+        }
+        if (count > MAX_RIBLOCK_FRAGMENTS) {
+            if (_log.shouldWarn())
+                _log.warn("[SSU] SessionConfirmed needs " + count +
+                          " fragments -> The field holds " + MAX_RIBLOCK_FRAGMENTS);
+            throw new IllegalArgumentException("SessionConfirmed needs " + count + " fragments");
+        }
 
         // put jumbo into the first packet, we will put data0 back below
         byte[] jumbo = new byte[overhead + addPadding + block.getTotalLength()];
