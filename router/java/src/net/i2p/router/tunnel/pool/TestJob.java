@@ -4562,14 +4562,36 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
+     * <p>The arrival time to put on a test that goes out in the clear.
+     * <p>The arrival field is what the reply is timed against, so it has to stay a
+     * real time, but a millisecond-resolution one is a fingerprint: every hop of both
+     * tunnels reads it, and it is this router's clock, so a hop that also carried any
+     * other message of ours can line the two up by the millisecond. Truncating to whole
+     * seconds costs the round-trip measurement at most 999ms against a test period of
+     * tens of seconds, and leaves the hops a second they cannot narrow further.
+     *
+     * @param arrival the wall-clock time in ms, as stamped by the caller
+     * @return the same time with its sub-second part removed
+     * @since 0.9.72+
+     */
+    static long clampTestArrival(long arrival) {
+        return arrival / 1000 * 1000;
+    }
+
+    /**
      * <p>Send the tunnel test message through the selected tunnels.
-     * @param m the message to send
+     * <p>Roughly a quarter of rounds go out unencrypted, as cover for the NetDB
+     * replies that share the same tunnels; those carry the arrival field in the clear,
+     * which is why the arrival is coarsened for them and not for the rest.
+     *
+     * @param dsm the delivery status that stands in for this test
      * @param testPeriod time in ms before message expiration
      * @param token the round this dispatch belongs to
      * @return true if message was sent successfully, false otherwise
      */
-    private boolean sendTest(I2NPMessage m, int testPeriod, RoundToken token) {
+    private boolean sendTest(DeliveryStatusMessage dsm, int testPeriod, RoundToken token) {
         final RouterContext ctx = getContext();
+        I2NPMessage m = dsm;
         _testId = __id.getAndIncrement();
 
         // Prefer secure paths but still allow unencrypted as cover
@@ -4605,6 +4627,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             if (m == null) {
                 return false;
             }
+        } else {
+            // The hops carrying an unencrypted test all read the arrival field, and it
+            // is this router's wall clock to the millisecond. Whole seconds still times
+            // the round trip - the period is tens of seconds - and leaves the hops no
+            // millisecond to line this message up against the others we sent.
+            dsm.setArrival(clampTestArrival(dsm.getArrival()));
         }
 
         if (_log.shouldDebug()) {
