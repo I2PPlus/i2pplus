@@ -24,6 +24,7 @@ import net.i2p.router.transport.udp.SSU2Payload.FirstFragBlock;
 import net.i2p.router.transport.udp.SSU2Payload.FollowFragBlock;
 import net.i2p.router.transport.udp.SSU2Payload.I2NPBlock;
 import net.i2p.util.Log;
+import net.i2p.util.RandomSource;
 
 /**
  * <p>Builds and encrypts SSU2 protocol packets for UDP transport.
@@ -181,6 +182,9 @@ class PacketBuilder2 {
     public static final int IP_HEADER_SIZE = 20;
     /** <p>Same for IPv4 and IPv6. */
     public static final int UDP_HEADER_SIZE = 8;
+
+    /** <p>Padding added to a ping, to keep the packet over the 40 byte minimum. */
+    private static final int PING_MIN_PACKET_BUMP = 5;
 
     /** <p>Minimum IPv4 data packet overhead with MAC in bytes (60). */
     public static final int MIN_DATA_PACKET_OVERHEAD = IP_HEADER_SIZE + UDP_HEADER_SIZE + DATA_HEADER_SIZE + MAC_LEN;
@@ -1991,19 +1995,37 @@ class PacketBuilder2 {
      * @since 0.9.56
      */
     private Block getPadding(int len, int max, int maxPadding) {
-        int maxpadlen = Math.min(max - len, maxPadding) - SSU2Payload.BLOCK_HEADER_SIZE;
-        if (maxpadlen < 0)
+        int padlen = paddingLength(len, max, maxPadding, _context.random());
+        if (padlen < 0)
             return null;
-        int padlen;
-        if (maxpadlen == 0) {
-            padlen = 0;
-        } else {
-            padlen = _context.random().nextInt(maxpadlen + 1);
-            // ping packets, ensure 40 byte minimum packet size
-            if (len == 0)
-                padlen += 5;
-        }
         return new SSU2Payload.PaddingBlock(padlen);
+    }
+
+    /**
+     * <p>The payload length of the padding block for a packet, or -1 when no
+     * padding block fits.
+     * <p>A packet with no payload of its own - a ping - gets a small bump to keep
+     * the packet over the 40 byte minimum. The bump is inside the cap rather than
+     * added after it: added after, a ping's padding ran past the cap, and past the
+     * room left in the MTU, by the size of the bump.
+     *
+     * @param len current length of the packet including the IP/UDP header, or 0 for
+     *            a packet with no payload of its own
+     * @param max maximum length of the packet
+     * @param maxPadding maximum length of the padding, not including the block header
+     * @param rand the source the padding length is drawn from
+     * @return the padding payload in bytes, or -1 if no padding block fits
+     * @since 0.9.72+
+     */
+    static int paddingLength(int len, int max, int maxPadding, RandomSource rand) {
+        int room = Math.min(max - len, maxPadding) - SSU2Payload.BLOCK_HEADER_SIZE;
+        if (room < 0)
+            return -1;
+        // Only when there is room for the bump itself - the padding must never
+        // exceed the room, whatever the cap or the MTU happens to be
+        int bump = len == 0 && room >= PING_MIN_PACKET_BUMP ? PING_MIN_PACKET_BUMP : 0;
+        int span = room - bump;
+        return (span == 0 ? 0 : rand.nextInt(span + 1)) + bump;
     }
 
     /**
