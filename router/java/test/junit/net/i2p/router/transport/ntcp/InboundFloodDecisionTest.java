@@ -12,13 +12,21 @@ import net.i2p.util.RandomSource;
  * Unit tests for {@link EventPumper#evaluateInboundFlood(long, int, int, long, boolean, int, int, RandomSource)},
  * the pure decision half of the inbound flood throttle. Pins the exact arithmetic so
  * the reasoning that underlies it (accept-rate spike over baseline, warmed-up period,
- * two-thirds connection ceiling) cannot be broken accidentally, and confirms the hot
- * path is fully deterministic: once the flood gate opens, the probabilistic term is
- * always saturated, so {@code nextInt()} is never consulted.
+ * two-thirds connection ceiling) cannot be broken accidentally, and pins the ramp: a
+ * spike just past the gate is dropped once in a while, the verdict reports the chance
+ * of getting through, and only a spike well past the gate is a certain drop that skips
+ * the random draw.
  *
  * @since 0.9.71+
  */
 public class InboundFloodDecisionTest {
+
+    /**
+     * <p>Holds the throttle cases - JUnit builds one instance per test method, and
+     * the cases read no state from it.
+     */
+    public InboundFloodDecisionTest() {
+    }
 
     /** <p>60s into a rate period: currentTime == lastPeriod, rates are easy to reason about. */
     private static final long NOW = 60 * 1000L;
@@ -89,10 +97,10 @@ public class InboundFloodDecisionTest {
     }
 
     /**
-     * <p>Once the gate opens (rate spike + high connection count), rejection is
-     * deterministic: the accept-probability term saturates well past the 128
-     * ceiling, so the random draw is never actually consumed. Verdicted carries
-     * the numbers used for logging.
+     * <p>Once the gate opens on a spike well past it, rejection is certain: the drop
+     * weight saturates far above the 128 ceiling, so the random draw is never
+     * consumed and the verdict reports a 0% chance of getting through, along with the
+     * numbers used in the log row.
      */
     @Test
     public void testFloodDropDeterministic() {
@@ -100,10 +108,10 @@ public class InboundFloodDecisionTest {
         EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0, true,
                                                                   MAX_CONNECTIONS, MAX_CONNECTIONS, never);
         assertTrue(d.isDrop());
-        assertEquals(100, d.getPercent());
+        assertEquals(0, d.getPercent());
         assertEquals(100, d.getLastConnections());
         assertEquals(10000, d.getCurrentConnectionsPerMinute());
-        assertEquals("nextInt() must not be consulted once the gate is saturated", 0, never.calls());
+        assertEquals("nextInt() must not be consulted once the drop weight saturates", 0, never.calls());
 
         // A different random draw must not change the outcome.
         ScriptedRandom always = new ScriptedRandom(999);
@@ -155,6 +163,43 @@ public class InboundFloodDecisionTest {
         EventPumper.InboundFloodDecision high = EventPumper.evaluateInboundFlood(NOW, 10000, 100, 0, false,
                                                                      MAX_CONNECTIONS, MAX_CONNECTIONS, new ScriptedRandom(0));
         assertTrue(high.isDrop());
-        assertEquals(100, high.getPercent());
+        assertEquals(0, high.getPercent());
+    }
+
+    /**
+     * <p>A spike that only just clears the gate sits inside the ramp, where the draw
+     * decides and the verdict reports the chance of getting through. The gate is
+     * 175 connections per minute and this spike is 197, an eighth past it, so the drop
+     * weight is 64 of 128: a draw below it drops, a draw at or above it keeps, and the
+     * log reports a 50% chance rather than the 0% of a saturated drop.
+     */
+    @Test
+    public void testRampJustPastTheGateIsProbabilistic() {
+        EventPumper.InboundFloodDecision keep = EventPumper.evaluateInboundFlood(NOW, 197, 100, 0, true,
+                                                                    MAX_CONNECTIONS, MAX_CONNECTIONS,
+                                                                    new ScriptedRandom(64));
+        assertFalse(keep.isDrop());
+        assertSame(EventPumper.InboundFloodDecision.ALLOW, keep);
+
+        EventPumper.InboundFloodDecision drop = EventPumper.evaluateInboundFlood(NOW, 197, 100, 0, true,
+                                                                    MAX_CONNECTIONS, MAX_CONNECTIONS,
+                                                                    new ScriptedRandom(63));
+        assertTrue(drop.isDrop());
+        assertEquals(50, drop.getPercent());
+    }
+
+    /**
+     * <p>The ramp tops out a quarter past the gate: at 219 per minute against a gate
+     * of 175 every connection is refused, the draw is not consulted, and the verdict
+     * says so with a 0% chance instead of rounding a small one down to it.
+     */
+    @Test
+    public void testRampTopsOutAtATotalDrop() {
+        ScriptedRandom draw = new ScriptedRandom(0);
+        EventPumper.InboundFloodDecision d = EventPumper.evaluateInboundFlood(NOW, 219, 100, 0, true,
+                                                                  MAX_CONNECTIONS, MAX_CONNECTIONS, draw);
+        assertTrue(d.isDrop());
+        assertEquals(0, d.getPercent());
+        assertEquals("a total drop must not spend a random number", 0, draw.calls());
     }
 }

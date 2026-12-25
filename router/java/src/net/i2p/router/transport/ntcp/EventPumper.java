@@ -1247,9 +1247,9 @@ class EventPumper implements Runnable {
             // Throttled: one per dropped inbound connection attempt.
             _log.infoThrottled("ntcp-inbound-flood-drop",
                                "[NTCP] Dropping an incoming TCP connection -> Accept chance: " +
-                               (verdict.getPercent() >= 1 ? Math.min(verdict.getPercent(), 100) + "%" : "1%") +
-                               " * Connections per minute: " + verdict.getLastConnections() + " previous, " +
-                               verdict.getCurrentConnectionsPerMinute() + " current");
+                               verdict.getPercent() + "%" +
+                               " * Previous per minute: " + verdict.getLastConnections() +
+                               " * Current per minute: " + verdict.getCurrentConnectionsPerMinute());
         }
         return !verdict.isDrop();
     }
@@ -1286,7 +1286,13 @@ class EventPumper implements Runnable {
     private static final long INBOUND_WARMUP_MS = 5 * 1000L;
     /** <p>Random range for the probabilistic reject decision. */
     private static final int INBOUND_DROP_RANGE = 128;
-    /** <p>Ratchet constant: max accept when the current rate exceeds baseline by this bias. */
+    /**
+     * <p>How far above the baseline rate the throttle starts dropping at all - a
+     * third above it. The drop ramp runs from there to a quarter above the gate,
+     * where it becomes total.
+     */
+    private static final float INBOUND_GATE_FACTOR = 5f / 3f;
+    /** <p>Ratchet constant: drops are total a quarter past the gate (4 x the range). */
     private static final int INBOUND_DROP_BIAS = 512;
     /** <p>Flood threshold is relaxed when the transport still has headroom... */
     private static final float INBOUND_SPARE_CAPACITY_FACTOR = 1.05f;
@@ -1297,6 +1303,12 @@ class EventPumper implements Runnable {
      * <p>Decide whether an inbound NTCP connection should be probabilistically
      * rejected because the accept rate is spiking well above the recent baseline
      * while the router is already heavily loaded with connections.
+     * <p>
+     * The throttle engages once the rate is a third above the baseline and the
+     * router is past two-thirds of its connection ceiling, then ramps with the
+     * spike: one just past that gate is dropped 1 time in
+     * {@code INBOUND_DROP_RANGE}, one a quarter past it is always dropped, and the
+     * verdict carries the chance of getting through for the log.
      * <p>
      * This is the pure decision half of {@link #shouldAllowInboundEstablishment}.
      * It performs no locking and takes raw counters instead of a {@link Rate}, so
@@ -1332,10 +1344,23 @@ class EventPumper implements Runnable {
         float minThresh = factor * lastRate;
         // Only engage when the current rate clearly exceeds the baseline AND the
         // router is past two-thirds of its connection ceiling.
-        if (currentRate > minThresh * 5 / 3 && currentConnections > (maxConnections * 2 / 3)) {
-            long probAccept = Math.max(1, ((int) (4 * INBOUND_DROP_RANGE * currentRate / minThresh)) - INBOUND_DROP_BIAS);
-            int percent = probAccept > INBOUND_DROP_RANGE ? 100 : (int) ((probAccept / INBOUND_DROP_RANGE) * 100);
-            if (probAccept >= INBOUND_DROP_RANGE || random.nextInt(INBOUND_DROP_RANGE) < probAccept) {
+        float gate = minThresh * INBOUND_GATE_FACTOR;
+        if (currentRate > gate && currentConnections > (maxConnections * 2 / 3)) {
+            // Weight of dropping this connection, out of INBOUND_DROP_RANGE - the
+            // connection is kept when the draw lands above it. Upstream names this
+            // probAccept, which describes it backwards. The ramp is anchored on the
+            // gate, not on the bare baseline, so a spike that only just clears the
+            // gate is dropped 1 time in INBOUND_DROP_RANGE and one a quarter past it
+            // is always dropped.
+            long probDrop = Math.max(1, ((int) (4 * INBOUND_DROP_RANGE * currentRate / gate)) - INBOUND_DROP_BIAS);
+            if (probDrop >= INBOUND_DROP_RANGE || random.nextInt(INBOUND_DROP_RANGE) < probDrop) {
+                // What the log reports is the chance of getting through, the
+                // complement of the drop weight, and it is scaled before dividing:
+                // dividing first would truncate every value inside the ramp to 0 and
+                // report a 0% chance for a throttle accepting 99 connections in 128.
+                int percent = probDrop >= INBOUND_DROP_RANGE
+                              ? 0
+                              : (int) ((INBOUND_DROP_RANGE - probDrop) * 100 / INBOUND_DROP_RANGE);
                 return new InboundFloodDecision(true, percent, last,
                                                 (int) (currentRate * 60 * 1000));
             }
@@ -1346,8 +1371,8 @@ class EventPumper implements Runnable {
     /**
      * <p>
      * Outcome of {@link EventPumper#evaluateInboundFlood(long, int, int, long, boolean, int, int, RandomSource)}:
-     * whether to reject the incoming connection plus the numbers used in the
-     * warn log, so the caller stays side-effect free.
+     * whether to reject the incoming connection plus the numbers used in the log
+     * row, so the caller stays side-effect free.
      *
      * @since 0.9.71+
      */
@@ -1357,7 +1382,7 @@ class EventPumper implements Runnable {
 
         /** <p>Whether the throttle drops connections outright. */
         private final boolean _drop;
-        /** <p>Percent of connections the throttle allows through. */
+        /** <p>Percent of inbound connections the throttle still lets through. */
         private final int _percent;
         /** <p>Connection count used to compute the current rate. */
         private final int _lastConnections;
@@ -1365,11 +1390,12 @@ class EventPumper implements Runnable {
         private final int _currentConnectionsPerMinute;
 
         /**
-         * <p>Freeze one accept decision: whether to drop, the nominal
-         * rejection chance to render, and the counts it was projected from.
+         * <p>Freeze one verdict: whether to drop, the chance of getting through that
+         * produced it, and the counts it was projected from.
          *
          * @param drop true to reject the connection
-         * @param percent nominal rejection chance, 0-100 (0 renders as "1%")
+         * @param percent chance an inbound connection gets through, 0-100, 0 when the
+         *                throttle refuses every one
          * @param lastConnections baseline connections in the previous period
          * @param currentConnectionsPerMinute projected current accept rate
          */
@@ -1385,8 +1411,8 @@ class EventPumper implements Runnable {
          * @return true if the connection should be rejected */
         boolean isDrop() { return _drop; }
 
-        /** <p>The nominal share of inbound connections to refuse.
-         * @return nominal rejection chance percent (0 renders as "1%") */
+        /** <p>Chance an inbound connection gets through while the throttle is engaged.
+         * @return accept chance, 0-100; 0 means every connection is refused */
         int getPercent() { return _percent; }
 
         /** <p>The accept count the rate was measured against.
