@@ -3046,7 +3046,9 @@ public class EstablishmentManager {
                             _log.info("[SSU] RelayResponse replaced " + oldId + " with " + newId + ", claimed address was " + claimed);
                         }
                     }
-                    if (claimed != null) {_outboundByClaimedAddress.remove(oldId, charlie);} // only if == state
+                    // the map is keyed by the address Charlie claimed, not by the
+                    // id the attempt was keyed by before the switch
+                    if (claimed != null) {_outboundByClaimedAddress.remove(claimed, charlie);} // only if == state
                 }
                 // Tracked limitation: the IP/port Charlie claims is not compared
                 // against the address the HolePunch actually came from. Charlie
@@ -3389,8 +3391,9 @@ public class EstablishmentManager {
                     if (_log.shouldLog(Log.INFO))
                         _log.info("[SSU] HolePunch replaced " + oldId + " with " + newId + ", claimed address was " + claimed);
                 }
+                // keyed by the address Charlie claimed, not the id used until now
                 if (claimed != null)
-                    _outboundByClaimedAddress.remove(oldId, state);  // only if == state
+                    _outboundByClaimedAddress.remove(claimed, state);  // only if == state
             } else {
                 // The RelayResponse came first and keyed the attempt to the
                 // address Charlie named. The punch is signed proof of where
