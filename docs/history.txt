@@ -1,45 +1,194 @@
+2026-12-24 dr|z3d
+  * I2PTunnel:
+    - A slow first request names each span for what it measures - a request run
+      inline is labelled as its own handling, not a 227-second scheduling stall
+    - A graceful restart stops hosted servers on their configured delays,
+      schedules none past the wait it offers, and counts the delay drawn
+    - A reconnect loop's ceiling is counted in the walk windows the walk
+      actually holds, not the four-leg minimum - an eight-tunnel pool
+      spends 132s per attempt, so three windows bought 1.55 handshakes
+  * Streaming:
+    - A stalled stream whose remote has gone quiet gets a path change before it
+      is given up, judged on a shorter window than a remote still answering
+    - A stream held for a live remote says how long it has gone without acking a
+      byte - the age a path change resets - and each stall row names its stream:
+      one destination's 951 requests shared 5 rows that named no stream
+  * Router:
+    - A slow tunnel is judged against its own pool's fastest, not the router's
+      average - a 2,167ms tunnel lived beside a 145ms one under 3,145ms
+    - The same pass leaves a busy slow tunnel inside its expiry window - a
+      stream is bound to one tunnel for life; 148 of 231 keeps were in flight
+    - Each destination's tunnel bandwidth is sampled in bytes on the coalesce
+      interval, not in messages when a tunnel died - one pool carried 1.1 GB
+    - Jobs dropped for backlog are tallied by class in one row a minute, after
+      2,574 rows in one boot
+    - A pool's builds are spread over a quarter of its lifetime and seeded
+      on the hops carrying builds; at its ceiling a new build displaces one
+    - Two auto-tuned SSU timings restore themselves once the send backlog that
+      lowered them clears, not also requiring a peer count a busy router lacks
+    - A late send reply, a missed ratchet ACK timer, a stalled peer test and an
+      unschedulable stream each name their peer - 785 rows in 73 minutes did not
+  * Console:
+    - The change log's reflow fills the box to its height and steps a whole
+      page sideways at a time, keeping a dated block out of two columns; the
+      sidebar's build readout counts whole tunnels, not 0.4 of one
+
+2026-12-23 dr|z3d
+  * I2PTunnel:
+    - A connect walk's window follows the pool it walks, and a walk to a hosted
+      destination stops once none of its advertised leases can carry - 31 of 33
+      connects died on leases known dead; counts fall back to what we published
+    - A server tunnel's idle wait follows the client's own hold at 130s, not
+      10s, and neither the backend's nor the origin's Connection header ends
+      the I2P hop - 19,149 connections in 24 minutes served 316 second asks
+    - A connection offered but not reused names the reason and the destination;
+      the per-response row of two booleans that named neither is now debug
+  * Streaming:
+    - A peer's CLOSE on an input we closed is taken, not answered with a RESET,
+      and a sequence jump is refused against the last block delivered
+    - A new head-of-line path gets a deadline of its own, and a stall episode
+      records its outcome on the ACK progress that ends it, not the next pass
+    - A close of an established stream reports a backlog only when it cut a
+      transfer short - our CLOSE is itself unacked data
+    - A blocking connect's rows are throttled per destination and outcome, and
+      a give-up loopback handshake names the leg that died
+    - A hosted destination is out of the connect cooldown, a peer that acks on a
+      live stream is not refused, and failures are spaced by the armed window
+  * Router:
+    - A silent test round names the leg and hop it died at, a refused first
+      test its gate, and a tally the pools and hops whose rounds go unanswered
+    - A send skips a tunnel whose local hop has no session unless the pool
+      holds nothing else, and says so when no lease can carry it
+    - A hosted LeaseSet is republished when a third of its advertised leases
+      name tunnels we dropped, matched by gateway and id, and a lookup for a
+      destination we host never asks the network - 27 such searches failed
+    - An IPv6 session takes an IPv6 SSU2 address, and a negative advertised MTU
+      is unspecified, not too small - 34 such peers were never reached at all
+    - An outbound test names a reply tunnel the far end already reaches - the
+      reply is injected by a stranger, and 292 of 646 rounds got no answer
+
+2026-12-22 dr|z3d
+  * Streaming:
+    - The congestion window is cut once per episode, not per round trip, with a
+      strike forgiven after four quiet ones
+    - A connect reports its handshake, not the cooldown wait
+    - The head-of-line deadline changes the path instead of closing while the
+      peer answers
+    - A fast resend no longer closes a stream that has acked data
+    - A stall episode out of rotations marks the path it spent
+  * Tuner:
+    - The UDP send window grows only on a collapsed peer window
+  * Router:
+    - The slowest spare tunnel goes first when a pool trims, and a send held for
+      a LeaseSet search is budgeted from the search, not eight waits
+    - A client's ask for a fresh path rotates the delivery lease at its deadline
+    - A lease is dated from the gateway hop, not the pool's expiry
+    - A fresher build may not evict an advertised lease
+    - A pool prunes only past the capacity it may hold
+    - A build that expired names the peer it asked and what became of that path
+    - An idle session to a hop of ours is kept, and a lost hop is asked back
+    - A lease is topped up, advertised and sent on only over a gateway that
+      answers, and for a destination we host only while its inbound tunnel is
+      still ours
+  * I2PTunnel:
+    - A refused body resume gets the transport's whole remaining stall budget, a
+      mid-body resume the request's own deadline
+    - A connect walk pays for two failover legs and names the destination
+  * Core:
+    - A 504 names what the proxy reported
+  * Console:
+    - The theme and xhr pages answer the cache question from the path
+
+2026-12-21 dr|z3d
+  * Streaming:
+    - A connection's retransmit timer is floored from its own RTT sample, not
+      the router-wide average
+    - A stalled stream rotates its outbound tunnels on a 2s clock floor, and
+      the episode reports the rotations it spent
+  * Tuner:
+    - A parameter may not step twice on one stat window, and a shrink takes a
+      quarter of the way to its recovery floor
+    - The window ceiling answers where it had frozen, and a ceiling no stream
+      reaches steps back toward what streams run, bounded by our own streams'
+      bandwidth-delay product
+    - The handshake cap rises only on a refusal and walks back
+  * Tunnel:
+    - tunnel.buildReplyTime publishes how long an answered build waited,
+      timeouts excluded
+    - An expired build header names its pool in prose, not a bare pool number
+    - Health checks report the advertised leases that can deliver, rather than
+      a LeaseSet that only looks healthy
+  * I2PTunnel:
+    - A failed destination lookup is counted by its cause, and the admission
+      gate names why it refused: queue, drain, or the slot cap
+  * Console:
+    - No admin page, and no redirect, promises a month of caching its own
+      no-cache cancels
+    - A request naming no host passed the allowlist it filters
+
+2026-12-20 dr|z3d
+  * Router:
+    - A build answered after its deadline no longer counts as one the fabric
+      never answered
+    - The reply budget is no longer gated on a tail that left most of itself
+      out, and its percentile reads a 1,024-reply ring at its 99th, not a
+      100-build window at its 95th
+    - A measured reply latency may raise its direction's ceiling instead of
+      being cut to base plus headroom
+    - One dispatch pass sizes its urgent allowance against the free
+      concurrency its ceiling leaves, instead of a flat figure
+    - Three Tuner signals misread their inputs: a collapsed UDP window under
+      a bare threshold; loss pressure against two per-mille ratios;
+      retransmit pressure on an always-1.0 average
+    - The send window pulls back only on a real path-MTU lowering, not on
+      every lowering the transport reports
+    - A thin-pool row names which of a client tunnel's two pools is thin, and
+      the pinned-parameter row says whether a branch drove a parameter past
+      its bound
+    - The outbound stall rotation stopped blaming tunnels it cannot repair: a
+      mark is keyed to one (local, remote) path, and our own short LeaseSet
+      holds the rotation back entirely
+
 2026-12-19 dr|z3d
   * Router:
     - An inbound gateway counts the gateway message it took off the wire as
       its inbound bytes and the block it put onto the tunnel as its outbound
       ones - the two were reversed, and priced at the limiter's estimate
-    - A transit block is counted once, where the dispatcher hands it over, for
-      every role that receives one; a block that fails validation still
-      counts, because the bandwidth was spent getting it here
-    - Stop charging a deferred NetDb lookup's retry pass for bytes its first
-      pass already counted, and stop crediting bytes to a tunnel that refused
-      the message rather than carrying it
+    - Count a transit block once, where the dispatcher hands it over, even a
+      block that fails validation, and stop charging a NetDb lookup's retry
+      pass or a tunnel that refused the message for bytes already counted
   * Console:
-    - One formatter writes every byte count and rate the console shows, in
-      short K/M/G units on the counters' 1024 scale, Kps on a row and K/s in
-      a ring; a pair names its unit once, keeps a decimal only below ten of
-      a unit, and never prints a trailing .0
-    - The bandwidth page reads rates over a sliding ten-minute window, the
-      closed one and the one filling over the time both cover: the closed
-      window alone is ten minutes stale - 269 KBps against a live 940 KBps
+    - One formatter writes every byte count and rate the console shows: short
+      K/M/G on the counters' 1024 scale, KBps in a row and K/s in a ring, a
+      decimal only below ten of a unit, never a trailing .0
+    - The bandwidth page reads rates over a sliding ten-minute window, closed
+      and filling together, and every figure names the stretch it averages, so
+      a stale window cannot be read as the current one
     - A client pool samples its byte counters on the 50s coalesce pass, so a
       destination's speed divides by a measured window instead of none
-    - Graphs, capacity tiers and a transit row's size printed decimal K where
-      the counters are binary: a byte graph said 300.00K, its table 292.97K
+    - Graphs, tiers and a transit row's size printed decimal where the counters
+      are binary; every bandwidth table writes the same five columns, opens its
+      totals row once, and prints "Unknown" for a peer cell with nothing to read
     - Tables and rings refresh in place, body and footer only, so a sort
-      survives; the selectors are child-scoped, as a descendant tbody also
-      matches a peer cell's implied body and drains it, and the fragment is
-      realized in the SVG namespace, so a refreshed ring keeps its arcs
-    - Every bandwidth table writes the same five columns and opens its totals
-      row once; the transit share limit's two gates are separate rows
-    - A rate figure names the stretch it averages, the router's uptime until
-      ten minutes; ring centre text scales down before a long value escapes
-    - A peer cell with nothing to read prints "Unknown"; the graph metadata
-      names `ssu.sentBytes`; a dual-transport peer is listed once
+      survives; selectors are child-scoped, as a descendant tbody matches a
+      peer cell's too, and the fragment is realized in the SVG namespace
+  * Packaging:
+    - A package install keeps updating from its package manager: the payload
+      leaves a marker the router reads, and the console fetches nothing until
+      router.updateFromConsole is set in the config directory
+    - deb, rpm and arch hand the install tree to the service account with an
+      access entry, not a group change, so opting in needs no reinstall and
+      every verify stays clean; the unit restarts itself for a new wrapper
+    - An update a read-only install cannot write is renamed and reported, not
+      left to block every later one
 
 2026-12-18 dr|z3d
   * Router:
     - A client pool keeps headroom above its target for a stalled send to rotate
-      onto, one tunnel per failing tunnel up to a tuned ceiling: the pool behind
-      an IRC proxy held 2 healthy of a target 3 for 70 minutes, so a stalled
-      send re-picked the dead path and the server closed the stream on schedule
+      onto, one tunnel per failing tunnel up to a tuned ceiling, so a stalled
+      send cannot keep re-picking the dead path until the peer closes the stream
     - The kept-tunnel WARN is one row per sweep for the pool, not one per soft
-      failure: one pool wrote 11 rows inside a millisecond and 8,741 in 5.7h
+      failure
     - Every transport send and receive is filed under one of five message kinds,
       and the five sum to the totals the router already reported; the expired
       queue rows carry bytes beside the counts, so an expired build request and
@@ -63,15 +212,15 @@
 
 2026-12-17 dr|z3d
   * NetDb:
-    - One tally row a minute for RouterInfo drops, not one per item: 42,034
-      rows and 5.37 MB; throttle keys that never repeat stop being per router
+    - One tally row a minute for RouterInfo drops, not one per item; throttle
+      keys that never repeat stop being per router
   * Router:
     - A short build message for a non-ECIES build key is refused before it is
       decrypted, where the ElGamal path read past the record's end; the
       stall-switch row names the peer and the age the stall has reached
   * Streaming:
-    - One row for a peer silent the whole inactivity window (9,034 rows for
-      68,207 events), and the stream.* family reaches the Prometheus export
+    - One row for a peer silent the whole inactivity window, and the stream.*
+      family reaches the Prometheus export
   * Transport:
     - A pooled SSU2 or NTCP2 payload block drops the message it sent instead of
       holding it for the writer thread's life; the proxy probe takes empty lists
@@ -92,8 +241,7 @@
       their artifacts; the ant help menu lists all three and no dead name, and
       the packagers print one output shape under ant and gradle
     - Man pages install from the tracked resources, not the staged payload, and
-      the check reads a gzipped page too, as rpm's brp-compress writes them - CI
-      failed 2 of 91 on the rpm
+      the check reads a gzipped page too, as rpm's brp-compress writes them
     - The deb and rpm descriptions stop advertising BOB, which left the tree; a
       description naming an application the package no longer ships now fails
     - Packaged wrapper.config spells the install directory in full and sends the
@@ -108,8 +256,7 @@
       us; CI skips the wrapper javadoc host, 403 for every page from the runner
   * Installer:
     - The .deb installs a started, enabled system service; buildRpm and
-      buildArch do the same for Fedora, RHEL, openSUSE and Arch - 102 checks,
-      107 for the arch package
+      buildArch do the same for Fedora, RHEL, openSUSE and Arch
     - The install tree keeps no pointer into the two state trees: a logs/
       symlink in /usr/share/i2p is the mark of a pre-0.9 install to the router's
       own startup, which wrote config, keys, identity and cache into that tree -
@@ -123,8 +270,8 @@
       made the package corrupted, a root entry left pacman owning no file, so a
       removal removed nothing and the next install conflicted with every file
     - pkginstall-test.sh installs each artifact in its own distribution's
-      container and updates an earlier version over a running router: 40 checks
-      a format, config, identity and edited wrapper.config carried across intact
+      container and updates an earlier version over a running router, checking
+      format, config, identity and an edited wrapper.config carry across intact
     - A purge, an erase and a pacman -R take the launcher and native library the
       install hook placed: no package manager recorded them, so each left them
       in an emptied install tree, holding its last directories open
@@ -135,62 +282,60 @@
   * Console:
     - Match a NetDb hash prefix as text at any length: the filter decoded it
       first, and Base64.decode() returns null below four characters, so the
-      six-character hash every log row prints found no router - one we held and
-      published 13 minutes ago read as absent
+      six-character hash every log row prints found no router
   * NetDb:
     - One row for a store, the receipt paired with the refusal on the verb: the
-      job and the facade each wrote a row for the same refusal - 59,118 rows in
-      64 minutes - the equal-dated echo printed one date twice, and 30,774
-      RouterInfo receipts were 8.4% of the log, so they are DEBUG now
+      job and the facade each wrote a row for the same refusal, the equal-dated
+      echo printed one date twice, and the RouterInfo receipts are DEBUG now
     - A search pass is a receipt, not a finding: start, widen, skip, succeeded
-      and already-known rows were 92,788 of 367,276 lines in 64 minutes at INFO,
-      now DEBUG, collapsed per key or peer - failures and timeouts stay at INFO
+      and already-known rows were the bulk of the log at INFO, now DEBUG and
+      collapsed per key or peer - failures and timeouts stay at INFO
     - Copy a refused store's delivery flags onto the entry we hold only when the
       payload is that destination's: the refusal runs before validation, so a
       store for another key marked our entry published for somebody else
     - Collapse what a storm repeats: client lookups, exploratory searches,
       flood sends, proactive refreshes, slow-tier drops, stale-peer probes and
-      the destinations a client LeaseSet pass dropped wrote 82,211 lines in 64
-      minutes - now one row per key or peer, or named on the pass's own row
+      the destinations a client LeaseSet pass dropped now write one row per key
+      or peer, or are named on the pass's own row
     - One grammar for the store rows, delivery facts before the arrow and only
-      when they are the exception: 143,926 rows named "From [unknown]" and 97.9%
-      said "Flooded to us", while a LeaseSet row now names which of the 16
-      client sub-NetDbs it went into - 16.5% of the family's bytes
+      when they are the exception, where nearly every row named "From
+      [unknown]"; a LeaseSet row now names which of the 16 client sub-NetDbs it
+      went into
   * Peermanager:
     - Load a peer's NetDb history when its file carries any key of the block: a
-      peer known only through the stores it pushed left no timestamp, and 26 of
-      the 573 fresh profiles lost their counters, both rates, the introduction
-      times and the response times at startup
+      peer known only through the stores it pushed left no timestamp, and fresh
+      profiles lost their counters, both rates, the introduction times and the
+      response times at startup
 
 2026-12-15 dr|z3d
   * Tuner:
     - Hold every tuning band to the shipped values, land a rollback in the cycle
       it was decided in, and bound a move to a quarter of the running value
     - Take a ceiling from the live state that bounds it - a UDP send window from
-      the rate the link carries, 12,877,824 bytes over 114,661 in flight at
-      610,448 B/s - and re-derive a stored band the code range left behind
+      the rate the link carries - and re-derive a stored band the code range
+      left behind
   * Streaming:
-    - Write one stall mark per destination per 30s: 332 marks a minute caused
-      122 tunnel rotations a minute, each re-blaming its new tunnel
+    - Write one stall mark per destination per 30s, so a stall storm cannot
+      drive a tunnel rotation for every mark and re-blame the new tunnel
   * Tunnel:
     - Let one gateway carry two of our builds and count the builds one pass
-      queued by why: 506 of the 638 held back were held against one hop
+      queued by why
   * I2PTunnel:
-    - Report the kept-tunnel state when it moves, an unresolvable destination
-      once per 15 minutes as the bracketed hash, and 11 transfers cut at 60s
+    - Report the kept-tunnel state when it moves, and an unresolvable
+      destination once per 15 minutes as the bracketed hash
   * NetDb:
     - Name which copy is newer and who sent it on every refused store, stop
       flooding a store back to its sender, and push our longer-lived lease set
-      to a floodfill holding a shorter one: 247,012 refusals in 20 minutes
+      to a floodfill holding a shorter one
     - Keep an expired remote LeaseSet in the set the refresh pass walks, and
       hold a second search off once the last fetched no live lease
     - Persist the per-peer NetDb counters the loader reads back, and acquit the
-      key a mismatched store arrived under: 14,297 profiles lost their rate
-      blocks, 8,582 copies of one lease set charged the wrong key
+      key a mismatched store arrived under, so profiles stop losing their rate
+      blocks and copies of one lease set stop charging the wrong key
   * Logging:
     - Stop the blank bullet a report gets when a continuation opener leads it,
       bullet every line of a logged peer sub-list, and make the store job's rows
-      affordable at DEBUG - a full-message dump rotated a 30 MB log in 75s
+      affordable at DEBUG, where a full-message dump rotated the log in minutes
   * Graphs:
     - Track every stat a graph frame declares, ratcheted by a test over the
       group table, and add the frames the open questions need
@@ -213,21 +358,22 @@
       lease-set drop, the silent peer, a malformed new session as one row with
       the reason rather than a 30-line stack
     - Drop a redundant SYN at the door instead of queueing it: a retransmit for
-      a handshake already answered, or one from a peer over its burst rate - the
-      shared queue shed 203,050 resets while the burst gate shed none
+      a handshake already answered, or one from a peer over its burst rate,
+      where the shared queue shed resets and the burst gate shed none
     - Put the SYN accept queue, its worker pool and the inbound SYN rate cap on
       the tuning page, with depth, residence and workers sampled each sweep:
       the override hooks existed and nothing wrote them
     - Size that cap for the 10s window it is enforced over, not per second, and
-      ease it off when it is not needed: its own shed count pinned it at 50
+      ease it off when it is not needed, where its own shed count pinned it at
+      the floor
   * Installer:
     - Update the wrapper to 3.7.5, whose pack ships macOS per architecture, so
       i2prouter, postinstall.sh and install-wrapper.sh resolve the launcher
   * Docs:
     - docs/GIT.md, the long form of the ignore list: the lists that must stay in
-      step, negation order, and the 191 rules checked over 7,248 paths
-    - Draw the wire shapes as inline SVG and the byte layouts as tables: 10
-      figures and 25 tables over 17 javadoc pages, each centred in its frame
+      step, and the negation order they need
+    - Draw the wire shapes as inline SVG and the byte layouts as tables over the
+      javadoc pages, each figure centred in its frame
 
 2026-12-13 dr|z3d
   * Core / Streaming:
@@ -245,7 +391,7 @@
      floods in flight at one thread per key, free a render slot to its taker
    - Clamp each router.info padding slot at zero - a signing key wider than
      its 128 bytes subtracted a negative and the identity read back wrong
-  * Router Console:
+  * Console:
    - Judge the graph watchdog by the coalesce timer's schedule, not its own
      start - a healthy boot blamed the sweep 40s before its first pass ran
    - Escape the nickname and host the netdb and keyring pages print, save
@@ -266,76 +412,77 @@
 2026-12-12 dr|z3d
   * Router:
     - Name each pinned Tuner parameter on its own line with the bound it sits
-      on; hold a move that retraces the last one - 30% of 1,989 writes in 2h08m
-    - Count the windows the build reply budget is cut off by its ceiling (23s
-      held against 19-69s replies), tally SSU2 TERMINATION blocks by reason
+      on; hold a move that retraces the last one
+    - Count the windows the build reply budget is cut off by its ceiling, and
+      tally SSU2 TERMINATION blocks by reason
     - Accept a path response that answers the challenge we superseded, and
-      throttle the row for one that answers none - 4,954 rows in 12.5 minutes
+      throttle the row for one that answers none
     - Register the UDP and new-session counters that were written blind, split
       the PQ decrypt failures by cause, shorten descriptions to fit the graphs
     - One ban logger per router and one ban per source per window, and record
-      the marking once per exclusion - 9,701 of 31,723 ban rows repeated a hash
+      the marking once per exclusion, where most ban rows repeated a hash
     - Finish the SSU1 purge: drop the version arms, the v=1 address forms and
       the prose that described them - the gates that reject SSU1 already held
   * Streaming:
     - Name the destination on every liveness-backstop row and key its throttle
-      per destination; count how long an unroutable connect runs - 12 a minute
-    - Tally the packets dropped after we closed the connection, by destination -
-      513,062 drops over 94 destinations in 6h22m printed one of them
-    - Say why a hostname lookup failed, not that the hostname is unknown - 191
+      per destination; count how long an unroutable connect runs
+    - Tally the packets dropped after we closed the connection, by destination,
+      where the row printed only one of them
+    - Say why a hostname lookup failed, not that the hostname is unknown - the
       rows named an address held in the addressbook, all of them at shutdown
   * Core:
-    - Name the status line that ended a fetch attempt and count the attempt -
-      552 of 2,754 eepget failure rows read "Unknown reason" with no attempts
+    - Name the status line that ended a fetch attempt and count the attempt,
+      where most eepget failure rows read "Unknown reason" with no attempts
   * Javadoc:
     - Merge the detached javadoc blocks, document the members the cybergarage
-      banners hid, then delete the banners - 418 divider lines, 29 members
+      banners hid, then delete the banners
   * Build:
     - Name the build and test scratch roots in tools/scripts/build-paths.sh and
       fail the suite when a test leaves router state in the tree
   * Test:
     - Give the mocked router contexts a log directory and pin only i2p.dir.base
-      for the router test JVM - 15 failures in four classes
+      for the router test JVM
 
 2026-12-11 dr|z3d
   * Javadoc:
     - Fork the standard doclet under tools/javadoc, 166 files, with 24 gate
       scripts beside it, stock javadoc as fallback, with-source as archives
     - Hold the fork to JDK 27 in CI beside the Java 8 build, and ship the
-      docs' own stylesheets and scripts - 8,307 lines
+      docs' own stylesheets and scripts
     - Open every javadoc description with <p>, vendored trees included, so the
-      first paragraph is a <p> element with the same block margins as the rest -
-      63,514 descriptions in 3,476 files, doclint counts unchanged
+      first paragraph is a <p> element with the same block margins as the rest,
+      across the whole tree with doclint counts unchanged
   * Build:
     - Add the gradle javadoc tasks in the nine ant sections they mirror, and
-      gradle updaters carrying the console javadocs - 196 lines
+      gradle updaters carrying the console javadocs
     - Drop the javadoc links for the jetty and i2p doc sites that stopped
-      serving those docs - 1,007 links went to a redirect stub
+      serving those docs, as the links went to a redirect stub
     - Gate the offline javadoc link lists against build.properties and the
-      build files - 376 entries checked, 4 of 5 lists were stale
+      build files, where most of the lists were stale
   * Router:
     - Let a demand signal outrank an idle-thread reclaim, and reclaim only
-      after two idle samples - six pools at their floor of 2 at 1-2% CPU
+      after two idle samples, where every pool sat at its floor while the
+      router was idle
     - Hold build demand at its default while builds time out, and read build
       health from the longest closed window - buffer and cap at 8, default 2
     - Relax client cooldowns below half target, cap them at half the fast
-      peer tier, and count an expired build as the timeout it is - 3,012
-      no-first-hop rows in 2h from one pool, tunnel.buildTimeout at zero
+      peer tier, and count an expired build as the timeout it is, where one
+      pool wrote no-first-hop rows for hours with tunnel.buildTimeout at zero
     - Return a blind param to its default at a range bound, stop counting a
-      param on its own default as pinned, tally fast-cycle pins - 91 of 131
+      param on its own default as pinned, and tally fast-cycle pins
     - Cap a transit next-hop lookup to the reply budget it serves, and size
-      the search fan-out cap where it binds - 8,000ms lookup, 5,331ms budget
+      the search fan-out cap where it binds, not past the budget
     - Tune exploratory breadth against the peer tier it feeds, and keep the
-      test period and retest delay pairs ordered - breadth 1 of 1-6
+      test period and retest delay pairs ordered
     - Create the counters written without being registered, name the CPU
       stages by the threads they sample, widen the RTO and SYN bands, and
-      give blind reads their windows - five stats, five stages, one window
+      give blind reads their windows
   * Streaming:
     - Grow the receive workers on a two-entry shard queue, and give the loss
       ratio's denominator the tuner's 5-minute window, one side pinned at NaN
   * Console:
     - Measure a tuned value against the default its band can hold - the tuning
-      page showed -6,677ms on a backoff at a self-chosen ceiling
+      page showed a large negative backoff at a self-chosen ceiling
 
 2026-12-10 dr|z3d
   * Installer:
@@ -346,24 +493,20 @@
 2026-12-09 dr|z3d
   * Router:
     - Call a published lease short only when nothing is building behind it, and
-      count the raw shortfall apart from the lapse - 1,972 lapses were 39% of
-      publishes, judged against a window that moves with the timeout rate
+      count the raw shortfall apart from the lapse, judged against a window that
+      moves with the timeout rate
     - Let a build pass drain its demand when its timeouts are spread over many
-      peers, and tune the edge its slots come back at - 200 silent-hop credits
-      over 118-180 peers, 8 slots for 248 builds, the edge stuck at 15%
+      peers, and tune the edge its slots come back at
     - Floor a build reply budget on late answers only when the late share says
-      the tail is worth waiting for - 117 answers to 15,818 expired builds,
-      0.7% of them, at 23-29s each
+      the tail is worth waiting for
     - Keep the session a throttler would have dropped when that peer carries
-      one of our tunnels, and split the failsafe closes by whether they did -
-      177 unguarded disconnects, 260 tunnels outside their pool's health
+      one of our tunnels, and split the failsafe closes by whether they did
   * Tuner:
     - Start condition-driven params from their code default at restart and
-      revert them to a value the range can hold - 82 reopened a timeout sized
-      by the worst session carried, one writing 8,000ms past a 2,511 band
+      revert them to a value the range can hold, where a reopened timeout was
+      sized by the worst session carried and wrote past its own band
     - Count a pin over a 64-cycle window and say why each pinned param is
-      pinned - 93 of 144 sat at a bound, 6 on a signal that never produced a
-      value, and a blind param's range is not what is holding it
+      pinned, and that a blind param's range is not what is holding it
     - Count the steps taken on a stat window already read, and stop the pool
       backoff pair cooling a sensitive pool - the 15s cycle consumes a 1-minute
       bucket four times, and a count of 5 with a 15s cool is one punishment
@@ -379,13 +522,10 @@
   * Core:
     - Give destination keys, address books, caches, feed files, HTTP blocklists,
       process files and the router's own identity directories of their own, a
-      bare name resolving there and a path outside the data dir as given - 40
-      keys, 4 books, 3 caches, 2 feeds, 2 blocklists, 7 process, 2 identity
+      bare name resolving there and a path outside the data dir as given
     - Move them once at startup, rewrite the paths that named them, reconcile
       the process files on every start without moving a live wrapper's pid
-      file, and write a readme where a directory was just made - 55 files, 8
-      directories and 4 configs moved, 5 files rewritten in 190ms, 8 more in
-      143ms
+      file, and write a readme where a directory was just made
   * I2PTunnel:
     - Emit the stall stat the Tuner declares as the signal for the server IO
       stall timeout - the counter was in the servlet, never in /stats
@@ -398,45 +538,44 @@
       writes - never a directory or an account an operator chose
   * Javadoc:
     - Draw the subsystems the package docs only named, as SVG the fork lets
-      doclint through - 15 figures in 15 pages, 263 package docs all link-clean
+      doclint through, with the package docs all link-clean
     - Run the stock-javadoc fallback in the driver, so ant and gradle both get
       it - the fork-only options come out, the html doclint group goes off for
-      the SVG stock rejects (100 errors), and the console palette replaces the
-      sheet the fallback writes
+      the SVG stock rejects, and the console palette replaces the sheet the
+      fallback writes
 
 2026-12-08 dr|z3d
   * Router:
     - Stop searching twice for a next hop whose lookup just failed, and bound a
-      lookup by a share of the build reply budget - 279 spent 5-12s
+      lookup by a share of the build reply budget
     - Hold an LU ban 8h, mint every ban once until it expires and the next one
-      the moment a hold lapses - 1,382 rows kept a ban 34s past its expiry
+      the moment a hold lapses, where rows kept a ban past its expiry
     - Count a build dispatched with no session, print the real wait a rejected
       build spent, and clear a strike a 24-36s reply contradicts
     - Judge a published lease by the rebuild window in effect, and re-mint when
-      it lost its local session - 84 re-mints a gate refused
+      it lost its local session, where a gate refused the re-mint
     - Weigh a tunnel's own traffic before condemning it on send timeouts, and
-      keep the session a dropped build request would have cut - 1,160
-      condemnations at 12% build success, 260 tunnels lost a hop session to us
+      keep the session a dropped build request would have cut
     - Let an SSU2 data packet carry the priority of what is in it, and widen
-      the Tuner's bands - 92 of 143 params sat pinned at one end
+      the Tuner's bands, where most params sat pinned at one end
     - Size a build pass by demand, floor its reply budget on late answers, and
-      stagger replacement lead times - 3 slots for 272 builds
+      stagger replacement lead times
   * Logging:
     - One ban row per cause with its tally on the row it counts, handshake
-      states in words, rows inside the width - 15,320 rows in one ring file
+      states in words, and rows inside the width
   * Streaming:
-    - Double a repeat SYN flooder's temp ban to 30m in one atomic step - two
-      peers took 73 and 72 of the 334 autobans at 3,800 refused SYNs an hour
+    - Double a repeat SYN flooder's temp ban to 30m in one atomic step, where
+      two peers took most of the autobans
     - Hold a peer refused at the door for an hour, not forever, and never
-      re-time a running hold - one destination filled 216 refusals
+      re-time a running hold
     - End a stream held past its bounds once its peer has gone silent, not on
-      the 120s clock - one download hung 121s on a peer silent 91s
+      the 120s clock
   * Core:
     - Print a failed eepget attempt over the progress bar's row, not under it
   * Snark:
     - Reject a redirect p value of digits too many for an int
-    - Widen the DHT receive queue that was dropping datagrams - 2,503 dropped
-      against a 64-deep queue, one worker parsing and replying in sequence
+    - Widen the DHT receive queue that was dropping datagrams against a
+      64-deep queue, one worker parsing and replying in sequence
 
 2026-12-07 dr|z3d
   * Streaming:
@@ -445,25 +584,24 @@
   * Router:
     - Count the floodfill checks and LeaseSet drops publication never
       reported, and credit a lost session once per peer per cooldown
-    - Throttle or demote the rows a stalled tunnel and a cached LeaseSet emit -
-      116,165 rows in 54 min, one store row per floodfill and one pair per
-      refused send - and one arrow style, no em dash, linkable banlist hash
-    - Floor the build reply budget from what builds measure, not a fixed 5s -
-      292 builds expired at 5000 ms against a 4560 ms average
-    - Publish only leases worth advertising and never fewer than the target -
-      the trim cut update.skank to 2 of 4 routes on 4/4 tunnels
+    - Throttle or demote the rows a stalled tunnel and a cached LeaseSet emit,
+      one store row per floodfill and one pair per refused send - and one arrow
+      style, no em dash, linkable banlist hash
+    - Floor the build reply budget from what builds measure, not a fixed 5s
+    - Publish only leases worth advertising and never fewer than the target,
+      where the trim cut a hosted destination's routes on a full pool
     - Report a short published lease set only once it lapses inside the pool
-      rebuild window - 19 of 23 named an ordinary 3-5m lease
+      rebuild window, not for an ordinary short lease
   * I2PTunnel:
     - Name why a tunnel-failover walk stopped - pool down, cooldown, deadline,
-      leg budget, or legs exhausted; 143 walks stopped reasonless
+      leg budget, or legs exhausted
     - Say why a ping failed, exit non-zero with no pong, and share one
-      client session across a run - 10 pings built 20 tunnels
+      client session across a run, instead of building tunnels per ping
     - Report each IRC teardown once with its cause, and size the latency
       tolerance to the 320s ping cycle, not 20s of slack
   * Core:
     - Measure the fetch rate over a trailing 15s window, retry on bytes moved,
-      fetch in chunks, wait out a proxy refusal - 104 MB lost in 11 attempts
+      fetch in chunks, and wait out a proxy refusal
   * Graphs:
     - Print fewer value-axis labels as the plot gets shorter, and only the top
       value on the 296x60 mini-graphs that stacked four labels 14px apart
@@ -475,12 +613,12 @@
 
 2026-12-06 dr|z3d
   * Router:
-    - Read streaming RTT pressure against the live clamp, not 7000 ms -
+    - Read streaming RTT pressure against the live clamp, not a fixed 7000 ms -
       stream.rtt is clamped to i2p.streaming.maxRtt, floor 5000, so four
-      parameters' raise branch was dead: 2856 ms against 20000 default
+      parameters' raise branch was dead
     - Check every LeaseSet publication against the floodfill 30s after a
       store ack, not only after two failures, and take a copy at our own
-      stamp as proof it landed - 679 lookups found nothing stored there
+      stamp as proof it landed
     - Rotate only what a floodfill compares - a legacy LeaseSet by its
       earliest lease, so the freshest tunnel went to the wrong end, and an
       LS2 by its publish stamp, so a peer never read what we rotated
@@ -494,42 +632,43 @@
     - Stop capping a resend timer under the path it retransmits on, and
       bound the RTO ladder where it is used, not where it is set
     - Let a stalled head of line keep escalating its window cut, and bound
-      the hold by the clock as well as by resends - one packet held 310
-      resends at its pre-loss window, and 512 sends is 68 min of a caller
+      the hold by the clock as well as by resends - 512 sends is 68 min of a
+      caller
     - Resend a SYN the router reported best-effort failed, and cap the
-      inbound SYNs one hosted destination will handshake for - 1,907 a
-      minute from 262 peers, 96% never acknowledging a SYN-ACK
+      inbound SYNs one hosted destination will handshake for, where most
+      senders never acknowledged a SYN-ACK
     - Keep changing a stalled stream's tunnel while the stall holds, and
-      size the window floors to the path - 89 KB/s at 1.5s is 8 packets
+      size the window floors to the path
   * I2PTunnel:
     - Let a tunnel-failover walk past the cooldown its first leg earned -
-      leg 1's timeout refused legs 2..N before a SYN went out: 138 walks
-      stopped at leg 1 of 4, 15 at leg 2; and name the socket a server's
-      read timeout bounds, logged until now as "Read timeout: none"
+      leg 1's timeout refused legs 2..N before a SYN went out; and name the
+      socket a server's read timeout bounds, logged until now as
+      "Read timeout: none"
 
 2026-12-05 dr|z3d
   * I2PTunnel:
-    - One body-transfer worker per server tunnel, growing as bodies arrive - a
-      347 MB download moved 0 bytes in 16s with the pool parked at 2
+    - One body-transfer worker per server tunnel, growing as bodies arrive, so
+      a large download cannot sit idle with the pool parked at its floor
   * Router:
     - Score a build record by the evidence behind it - a never-asked peer faked
       1.0 - and pick the first hop, strike bar and probes by that score
     - Hold a LeaseSet lease rotation while the lease's own tunnel carries
-      traffic - 195 rotations in 15.5 h churned a long session's tunnel
+      traffic, where the rotation churned a long session's tunnel
     - Keep a pair on the tunnel a stall rotation moved it to - the mark names
-      the destination and condemned the replacement too: 33 flips in 19 min
+      the destination and condemned the replacement too
     - Prove a client tunnel by its pair's traffic - an outbound leg is stamped
-      only by a message ACK, so 6.9 MB left 1 KB of proof and it died mid-send
-    - Throttle the NewSessionReply decrypt warning per peer and reason - one
-      peer that could not finish a handshake wrote 568 rows a minute
+      only by a message ACK, so a bulk transfer left almost no proof and it
+      died mid-send
+    - Throttle the NewSessionReply decrypt warning per peer and reason, where
+      one peer that could not finish a handshake wrote a row per attempt
     - Ask the floodfill the store offered the entry to, then the next when a
-      query cannot be set up - ~294 re-stores an hour from bystanders
+      query cannot be set up, instead of bystanders re-storing it
     - Fetch the reseed over HTTP when its proxy type cannot work, and report a
       SOCKS 4 proxy that cannot take the credentials set beside it
   * Streaming:
     - Pace a soft-failure retry by the connection's own rto, not the 750ms SYN
-      floor, and rotate once per 10s - 1.6 resends/s made 86% duplicates
-    - Stop writing every connect twice - 1,081 duplicate rows in 79 min
+      floor, and rotate once per 10s, where a faster retry was mostly duplicates
+    - Stop writing every connect twice
   * Console:
     - Typing the snow card's gesture again closes it - it only ever opened
   * I2PSnark:
@@ -539,8 +678,8 @@
     - Reach an IPv6 site through a SOCKS 4 proxy by asking over SOCKS 5 - SOCKS
       4 has no field for an IPv6 destination and fails before the proxy is asked
     - Show an eepget progress line from the bytes already on disk, every field
-      in its own column - a 350 MB file a twelfth down read 0K and 0.0%, and
-      the readout jumped at the KB/MB boundary, at 5 KB/s and at 100.0%
+      in its own column - a large file early in the fetch read 0K and 0.0%, and
+      the readout jumped at the KB/MB boundary and at 100.0%
 
 2026-12-04 dr|z3d
   * I2PTunnel: Say what ended an IRC session - the WARN teardown row carried
@@ -548,46 +687,47 @@
     class and idle age: SocketTimeoutException after 5m idle is our own timeout
     - Drop the client's own lines to DEBUG - NickServ :IDENTIFY is a password
     - Move the IRC resend ceiling to 1280 sends, four times the 320s tolerance,
-      in code only: 49 sessions closed at "Sends: 122 * Cap: 120"
+      in code only, where sessions closed at the old cap well inside the window
   * Streaming: Hold a send-stalled stream whose peer is still answering
     instead of forcing a disconnect, and report the hold with the head
-    packet's resend count - 388 of 394 episodes ended with no disconnect
+    packet's resend count
     - Report a connect the router could not route as the missing LeaseSet, not
-      "SYN not acknowledged", and declare the two counters that show it - 154 of
-      267 failed connects in 62 minutes were counted against names never created
-    - Move the clean-close TIME-WAIT skip and the SYN enqueue to DEBUG - 3,816
-      rows in 62 minutes, one per close and one per connect
+      "SYN not acknowledged", and declare the two counters that show it, where
+      most failed connects were counted against names never created
+    - Move the clean-close TIME-WAIT skip and the SYN enqueue to DEBUG - one
+      row per close and one per connect
   * Console: Move the rules all four console themes write identically into
-    themes/console/shared.css - 98 rules, 139 declarations, 288 fewer lines
-    - Prove the cascade holds: 0 order flips over 25,912 to 38,764 rule pairs
+    themes/console/shared.css
+    - Prove the cascade holds, with no order flips over the rule pairs
   * Router:
     - Ban a peer for a day when it keeps answering our SSU2 path challenge with
       data that is not the challenge, and end the session so the ban bites -
-      one peer ran it at 1,960 rows a second for 12 minutes, nothing charged
+      one peer ran it at thousands of rows a second with nothing charged
     - Advertise the tunnels a client pool holds instead of leaving them idle
-      behind a thin LeaseSet - 143 shortfalls left 368 tunnels unpublished
+      behind a thin LeaseSet
     - Stop advertising a lease whose local hop session died, republish a set
       holding one, and drop the tunnel once live tunnels carry the set - one
-      pool advertised such a lease 59 of 172 minutes, and the drop path had
-      removed 0 tunnels in 219 minutes
+      pool advertised such a lease for most of its life, and the drop path had
+      removed nothing
     - Hold a client message through a running LeaseSet search or a recent
-      search failure instead of dropping it - 1,766 sends in 62 minutes died
-      mid-search and 1,828 in the cooldown, while 784 of 959 re-resolved
+      search failure instead of dropping it - many sends died mid-search or in
+      the cooldown while most of them re-resolved
     - Report an expired LeaseSet as expired, not malformed - the client's own
       copy of the code reads "Local router failure"
 
 2026-12-03 dr|z3d
   * Router:
     - Run the proven-responder quality pre-filter for exploratory selections
-      too: it lived only in the client path, 3,272 swaps there and zero here
+      too: it lived only in the client path
     - Seed a batch's first-hop exclusions with hops already asked, before the
-      selection is paid for: 42,521 re-picks against 17,922 recorded outcomes
+      selection is paid for, where the same hops were re-picked far more often
+      than outcomes were recorded
     - Let the concurrency ceiling recover on the timeout rate alone and clamp
-      it inside 60-100% of the base: it sat at 9 of 48 in all 60 windows
+      it inside 60-100% of the base, where it sat near its floor in every window
     - Record the slots a build pass was allowed against its pools' demand, and
-      the pools left hungry: Allowed: 3 in 1,549 of 1,644 passes
-    - Report exploratory and client build success apart: 37.2% against 59.2%
-      blended into one number, so the weaker pool stayed invisible
+      the pools left hungry, where almost every pass was allowed almost nothing
+    - Report exploratory and client build success apart - they blended into one
+      number, so the weaker pool stayed invisible
     - Attribute an unanswered build to the hop actually asked, and name every
       hop a dispatched build included
     - Stop striking peers for rejecting our own RouterInfo policy (PR #1334)
@@ -602,7 +742,7 @@
   * I2PTunnel: Show one box while the tunnel manager is starting, not a page
     that fills in and shifts under the cursor
     - Raise the IRC per-packet resend ceiling to the 320s tolerance the tunnel
-      already sets: 122 resends of one packet closed the stream in 128s
+      already sets, where resends of one packet closed the stream far inside it
   * I2PSnark: Carry the peer display, sort, page, page size, filter and search
     through every link - an integer-only gate dropped the filter, the search
     and a base64 info hash, and the peer toggle rewrote separators by hand
@@ -614,31 +754,36 @@
   * Router:
     - Reject, log and charge an SSU2 payload block wrong on its face: an
       ADDRESS of 0.0.0.0 or port 0, an OPTIONS block under 12 bytes
-    - Take a ban's address from the RouterInfo the caller handed over: 12,335
-      of 37,200 records logged UNKNOWN while the address sat in that object
-    - Fail a send whose LeaseSet has no live lease: 301 sends, 3,226 resends
-    - Test a busy GOOD tunnel whenever a test slot is free: 48 of 64 slots empty
+    - Take a ban's address from the RouterInfo the caller handed over, where
+      most records logged UNKNOWN while the address sat in that object
+    - Fail a send whose LeaseSet has no live lease
+    - Test a busy GOOD tunnel whenever a test slot is free, where most slots
+      sat empty
     - Skip the fresh-tunnel pass when the pool is below target
     - Exclude an established-but-silent peer on four no-replies, not one
     - Keep a tunnel in the pool's health counts while its local-hop session
-      reconnects: 74% of the losses were our own side closing a session
-    - Split the build reply budget by direction: inbound p95 32s, outbound 1.5s
-    - Size that budget from late replies too: answered p95 18.2s, true p95 28.4s
+      reconnects, where most losses were our own side closing a session
+    - Split the build reply budget by direction, as inbound and outbound
+      answers are nowhere near each other
+    - Size that budget from late replies as well as answered ones
     - Tune the first-hop timeout in the 8s-15s band the executor enforces
     - Reset a stored tuning range when the code range moved in a release
-    - Apply the busy first-hop exclusion in selection: 2,977 builds discarded
-    - Count a build timeout in the acceptance ratio: 159 of 1,196 read as proven
-    - Draw the exploratory gateway from peers with build history: 45% had none
+    - Apply the busy first-hop exclusion in selection, where thousands of
+      builds were discarded after the hop was already known busy
+    - Count a build timeout in the acceptance ratio, where many builds read as
+      proven that were not
+    - Draw the exploratory gateway from peers with build history, where nearly
+      half had none
     - Keep peers that recently ignored a build request out of the whole
-      exploratory pool: 53% of first asks went unanswered, 26% of 5-9
+      exploratory pool, where half of first asks went unanswered
     - Give a client pool a reserve of one-failure tunnels to retest, as only a
-      LeaseSet pool had; 137 of the IRC pool's 373 builds timed out
+      LeaseSet pool had
   * Streaming:
-    - Let an established stream resend one packet four connect-phase budgets:
-      the 8 ceiling kills in a 16-minute window all landed at 61-62 sends
+    - Let an established stream resend one packet four connect-phase budgets,
+      where every ceiling kill landed at the same send count
   * Console:
     - Patch a row whose content changed, not just rows arriving or leaving
-    - Replace the UNKNOWN ban address once the real one is known: 39% had none
+    - Replace the UNKNOWN ban address once the real one is known
     - Print the clock-skew ban reason without its bold-arrow markup
   * Logging: One row per finding, and name the pool, peer or destination; a
     short peer list now rides on its count line
@@ -648,26 +793,25 @@
     - Retest a condemned tunnel on its own record, not the pool's: 30s for
       a failing tunnel against a healthy tunnel's 120s
     - Hold off five minutes on a peer that answered our handshake with
-      resource limits: 5,470 handshakes in 25h, 18 of them to one peer
-    - Check the test-in-flight counters against the rounds holding permits:
-      1,094 denials over 90s stood for 82 candidates driving the backoff
+      resource limits, where one peer took a large share of the handshakes
+    - Check the test-in-flight counters against the rounds holding permits,
+      where a burst of denials stood for a handful of candidates driving the
+      backoff
     - Count a RouterInfo dropped after a failed lookup, and stop dropping
       the peer twice because a line was off
   * Console: Zoom a graph from its right-hand edge, so a look at current
     data stays current, and size one by scaling, not redrawing per frame
-  * Logging: One row per finding, and the words for it - 2.1M rows cut
+  * Logging: One row per finding, and the words for it
   * Core:
     - Give the private keys, the keystores and the filter files directories of
-      their own, resolving a bare name there and an absolute path as given -
-      40 key files, 6 keystores and 9 filter files out of the data directory
+      their own, resolving a bare name there and an absolute path as given
     - Keep the router's own key file beside router.info, where it is read before
       the key directory is open, and drop the four-file key mirror whose 128
       bytes are byte for byte inside it
   * Router:
     - Move the loose keys, logs, ban log, filter files, access logs and sybil
       analysis into their directories once at startup, rewriting the config and
-      definition paths that named them - 40 keys, 3 logs, 6 directories moved,
-      1 removed, 5 files rewritten, one notice per moved key
+      definition paths that named them, one notice per moved key
     - Keep the identity a rebuild replaces in PrivateKeys/router-keys-backup,
       clearing that directory first, so a router that rekeys on every restart
       holds one replaced identity rather than a pile of hashes no peer knows
@@ -818,8 +962,8 @@
       1-, 5- and 15-minute rates keeps one timeframe, and it winds in steps
       that fit it - 91 days by months, 30 minutes by tens of minutes
     - A gesture moves every graph on screen with the pointer, and only the one
-      under it where the box cannot redraw a graph inside the budget - 26
-      graphs land in 25-78ms here - with the rest written as it is released
+      under it where the box cannot redraw a graph inside the budget, with the
+      rest written as it is released
     - Ctrl-drag and ctrl-roll size the single graph, and only it, in steps of
       10px - the grid's two dozen tiles are one size and its own form sets
       that; the picture leads and its container follows, the axis nobody
