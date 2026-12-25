@@ -200,15 +200,6 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
     }
 
     /**
-     * <p>NTCP version.
-     * @return 2-5 or 0 if unknown
-     * @since 0.9.35
-     */
-    public int getVersion() {
-        return _version;
-    }
-
-    /**
      * <p>Receives bytes as part of an inbound connection (Bob's perspective).
      * <p>This method dispatches to the appropriate handler based on state:
      * <ul>
@@ -387,9 +378,6 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         if (_context.banlist().isBanlistedForever(aliceHash)) {
             // Already banned - don't log warning (just drop connection silently)
             if (ip != null) {_context.blocklist().add(ip);}
-            if (getVersion() < 2) {
-                fail("Banlisting incompatible Router [" + aliceHash.toShortBase64() + "] -> No NTCP2 support");
-            }
             _msg3p2FailReason = NTCPConnection.REASON_BANNED;
             return false;
         } else if (_context.banlist().isBanlistedHostile(aliceHash) || _context.banlist().isBanlisted(aliceHash)) {

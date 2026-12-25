@@ -313,13 +313,6 @@ abstract class EstablishBase implements EstablishState {
     }
 
     /**
-     * <p>NTCP version.
-     * @return 1, 2, or 0 if unknown
-     * @since 0.9.35
-     */
-    public abstract int getVersion();
-
-    /**
      * <p>Release resources on timeout.
      * @param e may be null
      * @since 0.9.16
@@ -424,12 +417,6 @@ abstract class EstablishBase implements EstablishState {
         }
 
         /**
-         * <p>The NTCP 2 version.
-         * @return 1, the NTCP 2 protocol version number
-         */
-        public int getVersion() { return 1; }
-
-        /**
          * <p>Reject any data received after the handshake verified.
          *
          * @throws IllegalStateException always; the state is already verified
@@ -471,12 +458,6 @@ abstract class EstablishBase implements EstablishState {
             super();
             changeState(State.CORRUPT);
         }
-
-        /**
-         * <p>The NTCP 2 version.
-         * @return 1, the NTCP 2 protocol version number
-         */
-        public int getVersion() { return 1; }
 
         /**
          * <p>Reject any data received after the handshake failed.

@@ -70,24 +70,18 @@ public class NTCPTransportSetupDecisionTest {
 
     @Test
     public void testShouldSendInfoSkippedNotFlood() {
-        assertFalse(NTCPTransport.shouldSendInfoNow(true, false, 2));
+        assertFalse(NTCPTransport.shouldSendInfoNow(true, false));
     }
 
     @Test
     public void testShouldSendInfoNotSkipped() {
-        assertTrue(NTCPTransport.shouldSendInfoNow(false, false, 2));
-        assertTrue(NTCPTransport.shouldSendInfoNow(false, true, 2));
+        assertTrue(NTCPTransport.shouldSendInfoNow(false, false));
+        assertTrue(NTCPTransport.shouldSendInfoNow(false, true));
     }
 
     @Test
     public void testShouldSendInfoSkippedButFlood() {
-        assertTrue(NTCPTransport.shouldSendInfoNow(true, true, 2));
-    }
-
-    @Test
-    public void testShouldSendInfoVersionOne() {
-        // NTCP2 version 1 always sends our own RouterInfo store.
-        assertTrue(NTCPTransport.shouldSendInfoNow(true, false, 1));
+        assertTrue(NTCPTransport.shouldSendInfoNow(true, true));
     }
 
     @Test

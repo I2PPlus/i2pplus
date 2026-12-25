@@ -63,18 +63,17 @@ import net.i2p.util.VersionComparator;
  * <p>
  * This class provides the primary TCP-based transport for I2P
  * communication using Java NIO for non-blocking I/O operations.
- * It supports both NTCP 1 and NTCP 2 protocols with
- * advanced features like connection pooling, bandwidth management,
- * and sophisticated peer management.
+ * It speaks NTCP2 only - the NTCP1 handshake is no longer in this
+ * build - with connection pooling, bandwidth management, and
+ * sophisticated peer management.
  * <p>
  * <strong>Protocol Features:</strong>
  * <ul>
- * <li>NTCP 1: Basic encrypted TCP transport</li>
- * <li>NTCP 2: Enhanced protocol with improved efficiency</li>
+ * <li>NTCP2 handshake, Noise XK with optional post-quantum keys</li>
  * <li>Configurable bandwidth limits and throttling</li>
  * <li>Connection pooling and reuse</li>
  * <li>IPv4 and IPv6 support</li>
- * <li>Automatic protocol negotiation</li>
+ * <li>Versioned NTCP2 addresses, 2 through 5</li>
  * </ul>
  * <p>
  * <strong>Architecture:</strong>
@@ -597,52 +596,47 @@ public class NTCPTransport extends TransportImpl {
      * @throws IOException If channel operations fail.
      */
     private void prepareConnectionForSending(NTCPConnection con, OutNetMessage msg) throws IOException {
-        int newVersion = con.getVersion();
         I2NPMessage m = msg.getMessage();
         boolean shouldSkipInfo = false;
         boolean shouldFlood = false;
 
-        if (newVersion != 0) {
-            if (isOwnRouterInfoStore(m, _context.routerHash())) {
-                shouldSkipInfo = true;
-                shouldFlood = isRouterInfoStoreFlood(m);
-            }
+        if (isOwnRouterInfoStore(m, _context.routerHash())) {
+            shouldSkipInfo = true;
+            shouldFlood = isRouterInfoStoreFlood(m);
+        }
 
-            if (shouldSendInfoNow(shouldSkipInfo, shouldFlood, newVersion)) {
-                con.send(msg);
-            } else if (_log.shouldInfo()) {
-                _log.info("SKIPPING INFO message: " + con);
-            }
+        if (shouldSendInfoNow(shouldSkipInfo, shouldFlood)) {
+            con.send(msg);
+        } else if (_log.shouldInfo()) {
+            _log.info("SKIPPING INFO message: " + con);
+        }
 
-            if (con.getChannel() == null) {
-                SocketChannel channel = SocketChannel.open();
-                con.setChannel(channel);
-                channel.configureBlocking(false);
-                _pumper.registerConnect(con);
-                // Only call prepareOutbound() if connection is in initial state
-                // to avoid IllegalStateException when connection is already in progress
-                EstablishState est = con.getEstablishState();
-                if (est != null) {
-                    if (isAlreadyInProgress(est)) {
-                        if (_log.shouldDebug())
-                            _log.debug("Skipping outbound preparation -> Connection already in progress\n* " + con);
-                    } else if (est instanceof OutboundNTCP2State) {
+        if (con.getChannel() == null) {
+            SocketChannel channel = SocketChannel.open();
+            con.setChannel(channel);
+            channel.configureBlocking(false);
+            _pumper.registerConnect(con);
+            // Only call prepareOutbound() if connection is in initial state
+            // to avoid IllegalStateException when connection is already in progress
+            EstablishState est = con.getEstablishState();
+            if (est != null) {
+                if (isAlreadyInProgress(est)) {
+                    if (_log.shouldDebug())
+                        _log.debug("Skipping outbound preparation -> Connection already in progress\n* " + con);
+                } else if (est instanceof OutboundNTCP2State) {
+                    est.prepareOutbound();
+                } else {
+                    try {
                         est.prepareOutbound();
-                    } else {
-                        try {
-                            est.prepareOutbound();
-                        } catch (IllegalStateException ise) {
-                            // Connection is already in progress, this is expected in race conditions
-                            if (_log.shouldDebug()) {
-                                _log.debug("Ignoring IllegalStateException for connection already in progress: " + con + " - " + ise.getMessage());
-                            }
-                            // Don't log as warning since this is expected behavior
+                    } catch (IllegalStateException ise) {
+                        // Connection is already in progress, this is expected in race conditions
+                        if (_log.shouldDebug()) {
+                            _log.debug("Ignoring IllegalStateException for connection already in progress: " + con + " - " + ise.getMessage());
                         }
+                        // Don't log as warning since this is expected behavior
                     }
                 }
             }
-        } else {
-            con.send(msg);
         }
     }
 
@@ -914,17 +908,17 @@ public class NTCPTransport extends TransportImpl {
 
     /**
      * <p>Whether the outbound message should be sent on the connection instead of
-     * skipped.  A store of our own RouterInfo is skipped unless it carries a
-     * flood request, or until the NTCP2 version 1 behavior is in use.
+     * skipped. A store of our own RouterInfo is skipped unless it carries a flood
+     * request; every connection here speaks NTCP2, so there is no older behavior to
+     * fall back to.
      *
      * @param shouldSkipInfo whether the message is a store of our own RouterInfo
      * @param shouldFlood whether that store requests a flood
-     * @param version the connection's NTCP version
      * @return true if the message should be handed to the send pipeline
      * @since 0.9.71+
      */
-    static boolean shouldSendInfoNow(boolean shouldSkipInfo, boolean shouldFlood, int version) {
-        return !shouldSkipInfo || shouldFlood || version == 1;
+    static boolean shouldSendInfoNow(boolean shouldSkipInfo, boolean shouldFlood) {
+        return !shouldSkipInfo || shouldFlood;
     }
 
     /**
@@ -950,8 +944,8 @@ public class NTCPTransport extends TransportImpl {
         List<RouterAddress> addrs = getTargetAddresses(target);
         for (int i = 0; i < addrs.size(); i++) {
             RouterAddress addr = addrs.get(i);
-            // use this to skip outbound-only NTCP2,
-            // and NTCP1 if disabled
+            // skips an address that is outbound-only NTCP2, or whose handshake
+            // material cannot be used for an outbound connection
             if (getNTCPVersion(addr) == 0)
                 continue;
             byte[] ip = addr.getIP();
@@ -2062,7 +2056,7 @@ public int getEstimatedRTT(Hash peer) {
      * though its second address is fine.
      *
      * @param addr Bob's NTCP router address to evaluate
-     * @return the valid version 2-5, 1 for old NTCP1, or 0 if unusable
+     * @return the valid version 2-5, or 0 if the address is unusable
      * @since 0.9.35
      */
     static int getNTCPVersion(RouterAddress addr) {
@@ -2077,7 +2071,7 @@ public int getEstimatedRTT(Hash peer) {
             addr.getOption("i") == null ||
             addr.getOption("s") == null ||
             (!v.equals(NTCP2_VERSION) && !v.startsWith(NTCP2_VERSION_ALT))) {
-            // his address is NTCP1 or is outbound NTCP2 only
+            // his address is not usable for an outbound NTCP2 connection
             return 0;
         }
         byte[] iv = Base64.decode(addr.getOption("i"));

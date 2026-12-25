@@ -4,9 +4,8 @@ import java.nio.ByteBuffer;
 
 /**
  * <p>Interface for handling NTCP connection establishment state machine.
- * Manages the handshake process for both NTCP 1 and NTCP 2 protocols,
- * including parsing handshake data, preparing outbound connections,
- * and tracking establishment completion status.
+ * Manages the NTCP2 handshake, including parsing handshake data,
+ * preparing outbound connections, and tracking establishment completion status.
  *
  * @since 0.9.16
  */
@@ -57,13 +56,6 @@ interface EstablishState {
      * @return is the handshake complete and valid?
      */
     public boolean isComplete();
-
-    /**
-     * <p>NTCP version.
-     * @return 1, 2, or 0 if unknown
-     * @since 0.9.35
-     */
-    public int getVersion();
 
     /**
      * <p>Release resources on timeout.

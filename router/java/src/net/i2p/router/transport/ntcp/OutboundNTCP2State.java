@@ -476,12 +476,6 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * <p>NTCP version.
-     * @return 2-5
-     */
-    public int getVersion() { return _version; }
-
-    /**
      * <p>Check if the connection is in initial state and ready for {@link #prepareOutbound()}.
      *
      * @return whether initial state

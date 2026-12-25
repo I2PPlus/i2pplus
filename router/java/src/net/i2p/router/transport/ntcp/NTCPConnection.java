@@ -48,7 +48,7 @@ import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
 /**
- * <p>Coordinates a connection to a single peer using NTCP 1 or NTCP 2 protocols.
+ * <p>Coordinates a connection to a single peer over NTCP2.
  * Manages the complete connection lifecycle including establishment,
  * message encryption/decryption, bandwidth management, and graceful shutdown.
  * <p>
@@ -1018,7 +1018,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * <p>Inject a DatabaseStoreMessage with our RouterInfo. NTCP 1 or 2.
+     * <p>Inject a DatabaseStoreMessage with our RouterInfo.
      * <p>
      * Externally, this is only called by {@link NTCPTransport} for outbound cons,
      * before the con is established, but we know what version it is.
@@ -1037,7 +1037,7 @@ void noteEstablishmentRtt(int rttMs) {
 
     /**
      * <p>Prepare the next I2NP message for transmission.  This should be run from
-     * the Writer thread pool. NTCP 1 or 2.
+     * the Writer thread pool.
      * <p>
      * This is the entry point as called from {@code Writer.Runner.run()}.
      *
@@ -2197,7 +2197,7 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
-     * <p>Handle a received timestamp, NTCP 1 or 2.
+     * <p>Handle a received timestamp.
      * Caller must synch.
      *
      * @param ts his timestamp in seconds, NOT ms
