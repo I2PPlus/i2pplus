@@ -1325,7 +1325,23 @@ public class BuildHandler implements Runnable {
                                 " * Time: " + rtt + "ms * " + cfg);
         }
         List<Integer> order = cfg.getReplyOrder();
-        BuildReplyHandler.Result statuses[] = _buildReplyHandler.decrypt(msg, cfg, order);
+        BuildReplyHandler.Result statuses[];
+        try {
+            statuses = _buildReplyHandler.decrypt(msg, cfg, order);
+        } catch (RuntimeException re) {
+            // A hop answered with a record this build's keys cannot open - a reply
+            // of the other type, or a record of the other length - which reaches
+            // here as an unchecked array or null dereference inside the decrypt.
+            // Complete the build on the spot: nothing below can be salvaged, and a
+            // config left out of the building map holds one of the pool's build
+            // slots until the build times out.
+            if (_log.shouldWarn()) {
+                _log.warn("Cannot decrypt a build reply -> Failing the build" +
+                          " * MsgID: " + msg.getUniqueId() + " * " + cfg.toShortString(), re);
+            }
+            _exec.buildComplete(cfg, BAD_RESPONSE);
+            return;
+        }
         if (statuses != null) {
             boolean allAgree = true;
             for (int i = 0; i < cfg.getLength(); i++) { // For each peer in the tunnel
