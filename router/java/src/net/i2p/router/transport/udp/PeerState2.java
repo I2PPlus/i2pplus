@@ -828,13 +828,17 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             if (_receivedMessages.set(n)) {
                 synchronized(this) {_packetsReceivedDuplicate++;}
                 if (shouldLogDebug()) {
-                    _log.debug("[SSU] Duplicate packet [#" + n + "] from: " + from + " received " + this);
+                    _log.debug("[SSU] Duplicate packet -> Packet: " + n + " * From: " + from +
+                               " * Router: " + shortRouterTag());
                 }
                 return;
             }
 
             int payloadLen = len - (SHORT_HEADER_SIZE + MAC_LEN);
-            if (shouldLogDebug()) {_log.debug("[SSU] New " + len + " byte packet [#" + n + "] from: " + from + " received " + this);}
+            if (shouldLogDebug()) {
+                _log.debug("[SSU] New packet -> Size: " + len + " bytes * Packet: " + n +
+                           " * From: " + from + " * Router: " + shortRouterTag());
+            }
             SSU2Payload.processPayload(_context, this, data, off + SHORT_HEADER_SIZE, payloadLen, false, from);
             packetReceived(payloadLen);
 
@@ -1870,10 +1874,14 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             _sentMessages.merge(Long.valueOf(pktNum), fragments, PeerState2::mergeFragments);
         if (tracked != fragments) {
             // shouldn't happen
-            if (shouldLogDebug()) {_log.debug("[SSU] Duplicate data packet [#" + pktNum + "] sent" + this);}
+            if (shouldLogDebug()) {
+                _log.debug("[SSU] Duplicate data packet -> Packet: " + pktNum +
+                           " * Router: " + shortRouterTag());
+            }
         } else {
             if (shouldLogDebug()) {
-                _log.debug("[SSU] New " + length + " byte data packet [#" + pktNum + "] sent with " + fragments.size() + " fragments" + this);
+                _log.debug("[SSU] New data packet -> Size: " + length + " bytes * Packet: " + pktNum +
+                           " * Fragments: " + fragments.size() + " * Router: " + shortRouterTag());
             }
         }
     }
@@ -1917,11 +1925,15 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             // packet number but no entry in _sentMessages, so their ACKs arrive here
             // as unknown and are ignored. Each of those protocols resends on its own
             // timer, so nothing is waiting on the missing route
-            if (shouldLogDebug()) {_log.debug("[SSU] New ACK of packet " + pktNum + " not found " + this);}
+            if (shouldLogDebug()) {
+                _log.debug("[SSU] New ACK of an untracked packet -> Packet: " + pktNum +
+                           " * Router: " + shortRouterTag());
+            }
             return;
         }
         if (shouldLogDebug()) {
-            _log.debug("[SSU] New ACK of packet " + pktNum + " containing " + fragments.size() + " fragments " + this);
+            _log.debug("[SSU] New ACK of packet " + pktNum + " -> Fragments: " + fragments.size() +
+                       " * Router: " + shortRouterTag());
         }
         long highest = -1;
         for (PacketBuilder2.Fragment f : fragments) {
@@ -2054,7 +2066,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         public void schedule() {
             long delta = Math.max(10, Math.min(_rtt/6, getAckFrequency()));
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Sending delayed ACK in " + delta + "ms" + PeerState2.this);
+                _log.debug("[SSU] Sending delayed ACK -> Delay: " + delta + "ms * Router: " + shortRouterTag());
             }
             reschedule(delta, true);
         }
@@ -2069,7 +2081,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             int rnd = _context.random().nextInt(4) + 2;
             long delta = Math.min(_rtt/16, rnd);
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Sending immediate ACK in " + delta + "ms" + PeerState2.this);
+                _log.debug("[SSU] Sending immediate ACK -> Delay: " + delta + "ms * Router: " + shortRouterTag());
             }
             reschedule(delta, true);
         }
@@ -2090,7 +2102,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             UDPPacket ack = null;
             try {
                 ack = _transport.getBuilder2().buildACK(PeerState2.this);
-                if (shouldLogDebug()) {_log.debug("[SSU] ACKTimer sending ACKs" + PeerState2.this);}
+                if (shouldLogDebug()) {_log.debug("[SSU] ACK timer sending ACKs -> Router: " + shortRouterTag());}
                 _transport.send(ack);
             } catch (IOException ioe) { /* build failed */ }
         }

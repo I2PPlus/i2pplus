@@ -2934,10 +2934,25 @@ public class PeerState {
     UDPTransport getTransport() {return _transport;}
 
     /**
-     * <p>Compact one-line peer identifier for log output: the peer as key-value
-     * segments - hash, transport, direction, address. No stats, no newlines.
+     * <p>The peer's hash alone, in the bracketed six-character base64 form the
+     * console log linkifier parses. For a row that only has to say which peer it
+     * is about: the stats block {@link #toString()} appends runs to six
+     * continuation lines, which is more than the row it is attached to when that
+     * row is emitted once per packet.
      *
-     * @return the peer named in segments, on one line
+     * @return the peer's hash in brackets, never null
+     * @since 0.9.72+
+     */
+    String shortRouterTag() {
+        return "[" + _shortHash + "]";
+    }
+
+    /**
+     * <p>Compact peer identifier for log output: the peer as key-value segments -
+     * hash, transport, direction, address. No stats. Wraps onto one continuation
+     * line rather than the six {@link #toString()} adds.
+     *
+     * @return the peer named in segments
      * @since 0.9.71+
      */
     String toShortString() {

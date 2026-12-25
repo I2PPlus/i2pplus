@@ -531,7 +531,7 @@ class PacketBuilder2 {
                 off += sz;
                 sizeWritten += sz;
                 if (_log.shouldDebug())
-                    _log.debug("[SSU] Sending ACKs [" + block + "] " + peer);
+                    _log.debug("[SSU] Sending ACKs -> " + block + " * Router: " + peer.getRemoteHostId());
             }
         } else if (_log.shouldDebug()) {
             _log.debug("[SSU] No room for ACKs -> MTU: " + currentMTU + "B"
