@@ -303,6 +303,13 @@ class PeerTestManager {
             return false;
         }
         InetAddress bobIP = bob.getRemoteIPAddress();
+        // documented "may be null if IP is invalid" - there is no path to test
+        if (bobIP == null) {
+            if (_log.shouldWarn())
+                _log.warn("Not running test with Bob -> No address for the peer * Bob: [" +
+                          bob.getRemotePeer().toShortBase64() + ']');
+            return false;
+        }
         if (_transport.isTooClose(bobIP.getAddress())) {
             if (_log.shouldWarn())
                 _log.warn("Not running test with Bob too close to us [" + bobIP + "]");
@@ -1358,6 +1365,15 @@ class PeerTestManager {
                 if (status != 0) {
                     if (_log.shouldWarn())
                         _log.warn("Message #2 status " + status);
+                    return;
+                }
+                // A message #2 carrying no address block leaves testIP null, and
+                // getByAddress() throws NPE for null, not the UnknownHostException
+                // the block below handles, and every check further down reads it
+                if (testIP == null) {
+                    _log.warnThrottled("peertest-no-address",
+                                       "Peer test message #2 has no address -> Dropping it * From: [" +
+                                       Addresses.toString(fromIP, fromPort) + ']');
                     return;
                 }
                 InetAddress aliceIP;

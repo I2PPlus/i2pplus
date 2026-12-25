@@ -1518,6 +1518,13 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         if (shouldLogDebug()) {
             _log.debug("Received PATH RESPONSE block, length: " + data.length + " from " + from + ' ' + this);
         }
+        // The callback's source address is documented nullable, and every branch
+        // below decides by comparing it with a saved one
+        if (from == null) {
+            if (shouldLogDebug())
+                _log.debug("Path response with no source address -> Dropping it");
+            return;
+        }
 
         // Set when this path response is the failure that tips the peer over the
         // ban threshold. The session is ended outside the migration lock, so the
