@@ -2203,7 +2203,7 @@ void noteEstablishmentRtt(int rttMs) {
      */
     private void receiveTimestamp(long ts) {
         long ourTs = (_context.clock().now() + 500) / 1000;
-        long newSkew = (ourTs - ts);
+        long newSkew = skewFromTimestamp(ourTs, ts, _establishmentRtt);
         if (Math.abs(newSkew*1000) > Router.CLOCK_FUDGE_FACTOR) {
             if (_log.shouldWarn())
                 _log.warn("Peer's skew jumped too far (from " + _clockSkew + "s to " + newSkew + "s): " + toString());
@@ -2214,8 +2214,28 @@ void noteEstablishmentRtt(int rttMs) {
         _context.statManager().addRateData("ntcp.receiveMeta", newSkew);
         if (_log.shouldDebug())
             _log.debug("Received NTCP metadata, old skew of " + _clockSkew + "s, new skew of " + newSkew + "s");
-        // FIXME does not account for RTT
         _clockSkew = newSkew;
+    }
+
+    /**
+     * <p>Our clock minus his, in whole seconds, from a timestamp he sent.
+     * <p>He stamped the value when he wrote it, so the trip it took to reach us is
+     * part of the difference and a raw subtraction reads our clock as ahead by
+     * half a round trip. The handshake corrects its own skew estimate by half the
+     * interval from the connection's creation to VERIFIED; this uses that same
+     * recorded sample so a metadata row cannot report a skew the handshake would
+     * have rejected. Half a round trip is rounded to whole seconds, the unit the
+     * skew is kept in, so a link under a second round trip is uncorrected.
+     *
+     * @param ourTs our clock at receipt, in seconds
+     * @param hisTs the timestamp he sent, in seconds
+     * @param handshakeRttMs the handshake round trip recorded for this session, in
+     *                       ms, 0 when establishment has not supplied one
+     * @return the skew in seconds, positive when our clock is ahead
+     * @since 0.9.72+
+     */
+    static long skewFromTimestamp(long ourTs, long hisTs, int handshakeRttMs) {
+        return (ourTs - hisTs) - ((handshakeRttMs / 2) + 500) / 1000;
     }
 
     /**
