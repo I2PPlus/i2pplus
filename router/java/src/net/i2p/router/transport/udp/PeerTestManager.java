@@ -308,15 +308,36 @@ class PeerTestManager {
 
     /**
      * <p>The next few methods are for when we are Alice.
+     * <p>The test is installed under the manager monitor and message #1 is sent
+     * outside it. The send builds a packet and can block on a full endpoint
+     * queue, and the monitor is the one every receiveTest() path takes, so
+     * holding it across the send stalls peer-test receive for the length of the
+     * enqueue - the same reason ContinueTimer sends outside it.
      *
      * @param bob IPv4 only
      * @return true if we successfully started a test
      */
-    public synchronized boolean runTest(PeerState bob) {
+    public boolean runTest(PeerState bob) {
+        PeerTestState test = startTest(bob);
+        if (test == null)
+            return false;
+        sendTestToBob(test);
+        return true;
+    }
+
+    /**
+     * <p>Checks what must hold before a test can run, installs it as the current
+     * test and arms its timer. The caller sends message #1 to Bob, outside the
+     * monitor taken here.
+     *
+     * @param bob the peer whose path we are testing
+     * @return the installed test, or null if no test could start
+     */
+    private synchronized PeerTestState startTest(PeerState bob) {
         if (_currentTest != null) {
             if (_log.shouldWarn())
                 _log.warn("We are already running a test: " + _currentTest + ", aborting test with Bob [" + bob + "]");
-            return false;
+            return null;
         }
         InetAddress bobIP = bob.getRemoteIPAddress();
         // documented "may be null if IP is invalid" - there is no path to test
@@ -324,19 +345,19 @@ class PeerTestManager {
             if (_log.shouldWarn())
                 _log.warn("Not running test with Bob -> No address for the peer * Bob: [" +
                           bob.getRemotePeer().toShortBase64() + ']');
-            return false;
+            return null;
         }
         if (_transport.isTooClose(bobIP.getAddress())) {
             if (_log.shouldWarn())
                 _log.warn("Not running test with Bob too close to us [" + bobIP + "]");
-            return false;
+            return null;
         }
         // Checked before anything is spent on the test - the state below consumes
         // a nonce and stamps the start time, and this path returns without them
         if (!(bob instanceof PeerState2)) {
             if (_log.shouldWarn())
                 _log.warn("Bob is not an instance of PeerState2 -> Cannot run the test");
-            return false;
+            return null;
         }
         PeerState2 b2 = (PeerState2) bob;
         PeerTestState test = new PeerTestState(ALICE, bob, bobIP instanceof Inet6Address,
@@ -374,7 +395,7 @@ class PeerTestManager {
         } catch (UnknownHostException uhe) {
             if (_log.shouldWarn())
                 _log.warn("Unable to get our IP", uhe);
-            return false;
+            return null;
         }
 
         _currentTest = test;
@@ -383,18 +404,16 @@ class PeerTestManager {
         if (_log.shouldDebug())
             _log.debug("Start new test: " + test);
 
-        // Arm the timer before the first send. The timer is the only thing that
-        // ever releases _currentTest for a test that gets no reply, and runTest()
-        // refuses to start while it is set, so installing the test and then
-        // failing between here and the timer - the send builds a packet and can
-        // throw - would leave the slot held with nothing to time it out, and
-        // peer testing would stay disabled for the life of the transport. Armed
-        // first, a failed send is simply a send the timer makes again.
+        // Arm the timer before the test is handed back to its caller. The timer is
+        // the only thing that ever releases _currentTest for a test that gets no
+        // reply, and startTest() refuses to start while it is set, so installing
+        // the test and then failing between here and the timer - the send builds a
+        // packet and can throw - would leave the slot held with nothing to time it
+        // out, and peer testing would stay disabled for the life of the transport.
+        // Armed first, a failed send is simply a send the timer makes again.
         new ContinueTimer(test.getNonce());
         test.incrementPacketsRelayed();
-        sendTestToBob(test);
-
-        return true;
+        return test;
     }
 
     /**
