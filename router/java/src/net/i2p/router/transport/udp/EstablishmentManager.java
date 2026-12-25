@@ -851,7 +851,7 @@ public class EstablishmentManager {
      * new outbound state?  Only when queueing is requested and the active
      * outbound establish count is at or above the configured cap.
      *
-     * @param queueIfMaxExceeded true normally, false when called from locked_admit
+     * @param queueIfMaxExceeded true normally, false when called from admitQueuedOutbound
      * @param activeCount the current number of outbound establish states
      * @param maxConcurrent the configured cap
      * @return true to queue the message
@@ -1424,7 +1424,7 @@ public class EstablishmentManager {
      * <p>Establishes a connection to send the message, or queues it if the limit is exceeded.
      *
      * @param msg the outbound message to send, queued if we are at the concurrency limit
-     * @param queueIfMaxExceeded true normally, false if called from locked_admit so we don't loop
+     * @param queueIfMaxExceeded true normally, false if called from admitQueuedOutbound so we don't loop
      * @since 0.9.2
      */
     private void establish(OutNetMessage msg, boolean queueIfMaxExceeded) {
@@ -2334,43 +2334,21 @@ public class EstablishmentManager {
     }
 
     /**
-     * <p>A data packet arrived on an outbound connection being established, which
-     * means its complete (yay!).  This is a blocking call, more than I'd like...
-     *
-     * @param state the outbound attempt that completed, removed from the pending maps
-     * @return the new PeerState
-     */
-    PeerState receiveData(OutboundEstablishState state) {
-        state.dataReceived();
-        _outboundStates.remove(state.getRemoteHostId());
-        // there shouldn't have been queued messages for this active state, but just in case...
-        LinkedBlockingQueue<OutNetMessage> queued = _queuedOutbound.remove(state.getRemoteHostId());
-        if (queued != null) {
-            for (OutNetMessage m : queued) {
-                state.addMessage(m);
-            }
-        }
-
-        if (_outboundStates.size() < getMaxConcurrentEstablish() && !_queuedOutbound.isEmpty()) {
-            locked_admitQueued();
-        }
-
-        if (_log.shouldDebug()) {
-            _log.debug("Outbound SSU connection successfully established \n* " + state);
-        }
-        PeerState peer = handleCompletelyEstablished(state);
-        notifyActivity();
-        return peer;
-    }
-
-    /**
      * <p>Move pending outbound messages from {@link #_queuedOutbound} into active
-     * outbound establishment states. This processes one peer at a time until
-     * concurrency limits are reached.
+     * outbound establishment states, and drop the queues that hold nothing worth
+     * establishing any more. This admits one peer at a time until the concurrency
+     * limit is reached; the rest stay queued for the next pass.
+     * <p>Every queue is examined, not only the ones that fit in the free slots: a
+     * queue left behind by a full slot would otherwise keep its messages, and the
+     * jobs waiting on them, until the transport shut down.
+     * <p>No lock is taken - {@link #_queuedOutbound} is concurrent and
+     * {@link #establish(OutNetMessage)} is called from many threads. It runs from
+     * the Establisher loop, which is also what admits a queued peer as soon as a
+     * slot frees.
      *
      * @return number of peers admitted from the queue
      */
-    private int locked_admitQueued() {
+    private int admitQueuedOutbound() {
         if (_queuedOutbound.isEmpty()) {
             return 0;
         }
@@ -2379,22 +2357,32 @@ public class EstablishmentManager {
         Iterator<Map.Entry<RemoteHostId, LinkedBlockingQueue<OutNetMessage>>> iter =
             _queuedOutbound.entrySet().iterator();
 
-        while (iter.hasNext() && _outboundStates.size() < max) {
+        while (iter.hasNext()) {
             Map.Entry<RemoteHostId, LinkedBlockingQueue<OutNetMessage>> entry = iter.next();
-            iter.remove();
             LinkedBlockingQueue<OutNetMessage> allQueued = entry.getValue();
             List<OutNetMessage> validMessages = new ArrayList<>();
 
             // Filter out expired messages
             long now = _context.clock().now();
             for (OutNetMessage msg : allQueued) {
-                if (now - Router.CLOCK_FUDGE_FACTOR > msg.getExpiration()) {
+                if (queuedMessageExpired(now, msg.getExpiration())) {
                     _transport.failed(msg, "Timed out in EstablishmentManager Outbound queue");
                 } else {
                     validMessages.add(msg);
                 }
             }
 
+            if (validMessages.isEmpty()) {
+                // Nothing left that anyone is still waiting for - the queue goes,
+                // whether or not there was room to establish anything
+                iter.remove();
+                continue;
+            }
+            if (_outboundStates.size() >= max) {
+                // No slot for this peer - leave the rest queued for the next pass
+                continue;
+            }
+            iter.remove();
             // Re-establish each valid message
             for (OutNetMessage m : validMessages) {
                 m.timestamp("No longer deferred - establishing...");
@@ -2403,6 +2391,21 @@ public class EstablishmentManager {
             admitted++;
         }
         return admitted;
+    }
+
+    /**
+     * <p>Whether a message deferred in {@link #_queuedOutbound} has run out the
+     * time its sender allowed. The fudge keeps a message whose clock reading
+     * landed just past the expiration from being failed a fraction of a second
+     * early.
+     *
+     * @param now the current time in ms
+     * @param expiration the time the message stops being worth sending, in ms
+     * @return true if the message should be failed rather than established
+     * @since 0.9.72+
+     */
+    static boolean queuedMessageExpired(long now, long expiration) {
+        return now - Router.CLOCK_FUDGE_FACTOR > expiration;
     }
 
     /** <p>Records that an establishment attempt happened. */
@@ -4527,6 +4530,12 @@ public class EstablishmentManager {
                 }
             }
             _activity = 0;
+            // A deferred establishment needs a free slot to be admitted and a
+            // pass like this one to age out the messages nobody is waiting for
+            // any more; nothing else does either, so a queue left by a full slot
+            // would hold its messages until the transport shut down.
+            if (!_queuedOutbound.isEmpty())
+                admitQueuedOutbound();
             if (_lastFailsafe + FAILSAFE_INTERVAL < now) {
                 _lastFailsafe = now;
                 doFailsafe(now);

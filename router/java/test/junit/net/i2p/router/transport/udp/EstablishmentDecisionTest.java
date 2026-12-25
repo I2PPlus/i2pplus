@@ -31,6 +31,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.router.RouterAddress;
 import net.i2p.router.Banlist;
 import net.i2p.router.Blocklist;
+import net.i2p.router.Router;
 import net.i2p.router.transport.udp.OutboundEstablishState2.IntroState;
 import net.i2p.util.OrderedProperties;
 import org.junit.Test;
@@ -291,6 +292,21 @@ public class EstablishmentDecisionTest {
         assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_FAILED));
         // not verified work, but not a token-stage stop either, so the ban stands
         assertTrue(EstablishmentManager.handshakeVerified(IB_STATE_UNKNOWN));
+    }
+
+    /**
+     * <p>A message deferred in the outbound establish queue is failed once the
+     * sender's own expiration has passed by more than the clock fudge - never
+     * while the sender still considers it sendable.
+     */
+    @Test
+    public void testQueuedMessageExpired() {
+        long fudge = Router.CLOCK_FUDGE_FACTOR;
+        assertFalse(EstablishmentManager.queuedMessageExpired(1000L, 1000L));
+        assertFalse(EstablishmentManager.queuedMessageExpired(1000L + fudge, 1000L));
+        assertTrue(EstablishmentManager.queuedMessageExpired(1000L + fudge + 1, 1000L));
+        // not due at all yet
+        assertFalse(EstablishmentManager.queuedMessageExpired(1000L, 60_000L));
     }
 
     @Test

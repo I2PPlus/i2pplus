@@ -599,12 +599,6 @@ class OutboundEstablishState {
      */
     RemoteHostId getClaimedAddress() { return _claimedAddress; }
 
-    /** <p>We have received a real data packet, so we're done establishing. */
-    public synchronized void dataReceived() {
-        packetReceived();
-        _currentState = OutboundState.OB_STATE_CONFIRMED_COMPLETELY;
-    }
-
     /**
      * <p>Call from synchronized method only.
      */

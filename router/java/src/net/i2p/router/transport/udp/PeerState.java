@@ -2457,11 +2457,6 @@ public class PeerState {
     }
 
     /**
-     * <p>Same as setLastReceivedTime(now).
-     */
-    void dataReceived() {_lastReceiveTime = _context.clock().now();}
-
-    /**
      * <p>Not implemented here - the SSU2 subclass overrides this to clear the
      * window of ACK-worthy messages.
      *
