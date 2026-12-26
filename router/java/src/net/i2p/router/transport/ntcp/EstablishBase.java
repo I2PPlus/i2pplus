@@ -399,7 +399,10 @@ abstract class EstablishBase implements EstablishState {
      */
     @Override
     public String toString() {
-        return _con.shortTag() + " (" + stateWords(_state) + ')';
+        // The shared VERIFIED singleton has no connection to name, and a log path
+        // that throws is a bug nobody notices until the row it should have written
+        // is missing.
+        return (_con != null ? _con.shortTag() : "no connection") + " (" + stateWords(_state) + ')';
     }
 
     /**
