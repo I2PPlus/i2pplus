@@ -1444,36 +1444,41 @@ public class JobQueue {
         Set<JobTiming> updated = Collections.newSetFromMap(new IdentityHashMap<JobTiming, Boolean>());
         synchronized (_jobLock) {
             for (Job j : _timedJobs) {
-                JobTiming timing = j.getTiming();
-                if (updated.add(timing))
-                    timing.offsetChanged(delta);
+                shiftTiming(j.getTiming(), delta, updated);
             }
             for (Job j : _readyJobs) {
-                JobTiming timing = j.getTiming();
-                if (updated.add(timing))
-                    timing.offsetChanged(delta);
+                shiftTiming(j.getTiming(), delta, updated);
             }
             for (Job j : _highPriorityJobs) {
-                JobTiming timing = j.getTiming();
-                if (updated.add(timing))
-                    timing.offsetChanged(delta);
+                shiftTiming(j.getTiming(), delta, updated);
             }
             for (Job j : _timedJobsReady) {
-                JobTiming timing = j.getTiming();
-                if (updated.add(timing))
-                    timing.offsetChanged(delta);
+                shiftTiming(j.getTiming(), delta, updated);
             }
         }
         synchronized (_runnerLock) {
             for (JobQueueRunner runner : _queueRunners.values()) {
                 Job job = runner.getCurrentJob();
-                if (job != null) {
-                    JobTiming timing = job.getTiming();
-                    if (updated.add(timing))
-                        timing.offsetChanged(delta);
-                }
+                if (job != null)
+                    shiftTiming(job.getTiming(), delta, updated);
             }
         }
+    }
+
+    /**
+     * <p>Shifts one job's timing by the clock change, at most once per shift.
+     * A job with no timing of its own is skipped rather than ending the pass:
+     * the poison job {@link JobQueue#shutdown()} queues to wake the runners
+     * reports none, as getMaxLag() already assumes.
+     *
+     * @param timing the timing to shift, null if the job has none
+     * @param delta the clock change, in ms
+     * @param updated the timings already shifted this pass, keyed on identity
+     * @since 0.9.72+
+     */
+    static void shiftTiming(JobTiming timing, long delta, Set<JobTiming> updated) {
+        if (timing != null && updated.add(timing))
+            timing.offsetChanged(delta);
     }
 
     /**

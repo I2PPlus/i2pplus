@@ -157,6 +157,29 @@ public class JobQueueClockShiftTest {
     }
 
     /**
+     * <p>The poison job {@link JobQueue#shutdown()} queues to wake the runners
+     * reports no timing of its own. A clock shift landing after that had to skip
+     * it and still shift the jobs parked beside it, rather than ending the pass
+     * on a null pointer.
+     *
+     * @throws Exception if the queue's private fields cannot be reached
+     */
+    @Test
+    public void testATiminglessJobIsSkipped() throws Exception {
+        NamedJob job = new NamedJob(_ctx, "beside-the-poison");
+        long now = _ctx.clock().now();
+        job.getTiming().setStartAfter(now);
+        BlockingQueue<Job> readyJobs = readyJobs();
+        readyJobs.add(new NoTimingJob());
+        readyJobs.add(job);
+
+        _queue.updateJobTimings(DELTA);
+
+        assertEquals("a timing-less job ended the shift pass",
+                     now + DELTA, job.getTiming().getStartAfter());
+    }
+
+    /**
      * <p>Read a private field of the job queue.
      *
      * @param name the private field name on JobQueue
@@ -191,6 +214,19 @@ public class JobQueueClockShiftTest {
     @SuppressWarnings("unchecked")
     private BlockingQueue<Job> ready() throws Exception {
         return (BlockingQueue<Job>) field("_timedJobsReady");
+    }
+
+    /**
+     * <p>The queue a job goes into when it is due immediately, the one
+     * {@link JobQueue#shutdown()} puts the poison job into.
+     *
+     * @return the live queue, mutable
+     * @throws Exception if the {@code _readyJobs} field is missing or
+     *                   inaccessible
+     */
+    @SuppressWarnings("unchecked")
+    private BlockingQueue<Job> readyJobs() throws Exception {
+        return (BlockingQueue<Job>) field("_readyJobs");
     }
 
     /**
@@ -250,5 +286,27 @@ public class JobQueueClockShiftTest {
 
         @Override
         public void runJob() { /* never run: no runners in this test */ }
+    }
+
+    /**
+     * <p>A job shaped like the poison job shutdown() queues: it reports no
+     * timing at all, which is what the shift pass has to tolerate.
+     */
+    private static class NoTimingJob implements Job {
+
+        @Override
+        public String getName() { return "poison"; }
+
+        @Override
+        public long getJobId() { return -99999; }
+
+        @Override
+        public JobTiming getTiming() { return null; }
+
+        @Override
+        public void runJob() { /* never run: no runners in this test */ }
+
+        @Override
+        public void dropped() { /* never dropped */ }
     }
 }
