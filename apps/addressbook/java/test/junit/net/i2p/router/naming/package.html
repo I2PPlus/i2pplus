@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Naming service tests</title>
+</head>
+<body>
+<p>
+    Tests for the blockfile naming service that backs the address book, kept
+    separate from the <code>net.i2p.router.naming</code> sources because they
+    reach into private limits of that class rather than its public contract.
+    {@code BlockfileNamingServiceDestsPerHostTest} covers how many destinations
+    one host may carry - the whole list is stored as a single value whose length
+    the blockfile writes as a 16-bit count, so a list that grows past it is
+    dropped and the host loses every destination it had. Run by
+    <code>ant test</code> at the top level.
+</p>
+</body>
+</html>

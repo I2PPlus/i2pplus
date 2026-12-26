@@ -170,8 +170,16 @@ public class BlockfileNamingService extends DummyNamingService {
     private static final int NEGATIVE_CACHE_SIZE = 32;
     /** <p>Longest destination value accepted. */
     private static final int MAX_VALUE_LENGTH = 4096;
-    /** <p>Destinations allowed for one host. */
-    private static final int MAX_DESTS_PER_HOST = 8;
+    /**
+     * <p>Destinations allowed for one host. The whole list is stored as one
+     * blockfile value whose length the span writes as a 16-bit count, and drops
+     * the value outright if it is longer. Each member costs its raw destination
+     * plus its properties, whose values may each be up to
+     * {@link #MAX_VALUE_LENGTH}, so eight destinations with two max-size
+     * properties each cost more than the 65,535 that count carries and the host
+     * loses every destination it had. Six fit. From internal report J-016.
+     */
+    private static final int MAX_DESTS_PER_HOST = 6;
 
     /**
      * <p>Opens the database at hostsdb.blockfile or creates a new
