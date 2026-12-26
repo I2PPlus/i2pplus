@@ -2843,7 +2843,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             // set dest or key before validate() calls verifySignature() which
             // will do the decryption
             encls = (EncryptedLeaseSet) leaseSet;
-            resolveBlindData(encls, leaseSet);
+            resolveBlindData(encls, leaseSet, key);
         }
 
         String err = validate(key, leaseSet);
@@ -2967,11 +2967,19 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      *
      * @param encls the encrypted LeaseSet
      * @param leaseSet the incoming LeaseSet, for the signing key
+     * @param key the hash this LeaseSet is being stored under, for the log rows
      */
-    private void resolveBlindData(EncryptedLeaseSet encls, LeaseSet leaseSet) {
+    private void resolveBlindData(EncryptedLeaseSet encls, LeaseSet leaseSet, Hash key) {
         BlindData bd = blindCache().getReverseData(leaseSet.getSigningKey());
         if (bd != null) {
-            if (_log.shouldInfo()) {_log.info("Found blind data for encrypted LeaseSet: " + bd);}
+            if (_log.shouldInfo()) {
+                // One row, not the BlindData dump: its twelve tab-aligned lines
+                // bury the two facts that matter, which key opened it and whether
+                // a secret came with it.
+                _log.info("Found blind data for an encrypted LeaseSet -> Decrypting it"
+                          + " * LeaseSet: [" + key.toShortBase32() + "]"
+                          + " * Secret: " + (bd.getSecret() != null ? "held" : "none"));
+            }
             // secret must be set before destination
             String secret = bd.getSecret();
             if (secret != null) {encls.setSecret(secret);}
@@ -2984,10 +2992,15 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             }
         } else {
             // if we created it, there's no blind data, but it's still decrypted
-            if (encls.getDecryptedLeaseSet() == null && _log.shouldInfo()) {
-                Destination lsDest = leaseSet.getDestination();
-                _log.info("No blind data found for the LeaseSet" +
-                          (lsDest != null ? " [" + lsDest.calculateHash().toShortBase32() + "]" : ""));
+            if (encls.getDecryptedLeaseSet() == null && _log.shouldDebug()) {
+                // Normal for a blinded destination we are not the client of - we
+                // have no key to open it, so only the outer signature can be
+                // checked. INFO read as a fault 82 times in one log window for a
+                // condition that is not one, and named no LeaseSet to read it
+                // against: the destination is null until the blind data resolves
+                // it, so the hash of the entry as published is the identifier.
+                _log.debug("Encrypted LeaseSet [" + key.toShortBase32() +
+                           "] has no blind data -> Verifying outer signature only");
             }
         }
     }
