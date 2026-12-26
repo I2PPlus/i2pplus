@@ -102,16 +102,30 @@ public class FIFOBandwidthRefiller implements Runnable {
     /** <p>Default inbound bandwidth, in KBps, unlimited is not allowed. */
     public static final int DEFAULT_INBOUND_BANDWIDTH = 1024;
     /**
-     * <p>Caution, do not make DEFAULT_OUTBOUND_BANDWIDTH * DEFAULT_SHARE_PCT &gt; 32
-     * without thinking about the implications (default connection limits, for example)
-     * of moving the default bandwidth class from L to M, or maybe
-     * adjusting bandwidth class boundaries.
+     * <p>Default outbound bandwidth, in KBps, unlimited is not allowed.
+     *
+     * <p>Caution, this value and the inbound one together set our bandwidth class:
+     * Router.getBandwidthClass() takes the lesser of the two and multiplies it by
+     * router.sharePercentage (90% by default), then picks the class from the
+     * Router.MIN_BW_* thresholds. At 256 the math is 256 * 0.9 = 230, which lands
+     * in the O class (129-256 after the share math) rather than the N class the
+     * old 128 sat in. Moving class changes what we publish in our RouterInfo and
+     * what we will take on: the per-transport connection factor in
+     * TransportImpl.getMaxConnections() goes from x3 to x5, so a floodfill
+     * participant goes from 1,800 to 3,000 peer connections per transport, under
+     * the 4,000 cap. Anything above 142 leaves the N class; anything above 284
+     * leaves the O class.
      */
-    public static final int DEFAULT_OUTBOUND_BANDWIDTH = 128;
+    public static final int DEFAULT_OUTBOUND_BANDWIDTH = 256;
     /** <p>Default inbound burst bandwidth. */
     public static final int DEFAULT_INBOUND_BURST_BANDWIDTH = 1024;
-    /** <p>Default outbound burst bandwidth. */
-    public static final int DEFAULT_OUTBOUND_BURST_BANDWIDTH = 128;
+    /**
+     * <p>Default outbound burst bandwidth, in KBps. Kept at the sustained default
+     * the way the inbound pair is: the console's bandwidth forms derive the
+     * sustained value by discounting the burst value, so a burst default below
+     * the sustained default is a pair the forms never produce.
+     */
+    public static final int DEFAULT_OUTBOUND_BURST_BANDWIDTH = 256;
 
     /** <p>Default burst seconds. */
     public static final int DEFAULT_BURST_SECONDS = 60;
