@@ -37,7 +37,8 @@ class FragmentedMessage {
     private final long _createdOn;
     /** <p>True once all fragments are in. */
     private volatile boolean _completed;
-    /** <p>When the reassembly is dropped if incomplete. */
+    /** <p>Lifetime in ms at which the fragments were released, 0 or less while
+     * they are still held. */
     private volatile long _releasedAfter;
     /** <p>Timer dropping the incomplete reassembly. */
     private SimpleTimer2.TimedEvent _expireEvent;
@@ -316,7 +317,8 @@ class FragmentedMessage {
     }
 
     /**
-     * <p>The lifetime at which the fragments were released, or 0 if not yet released.
+     * <p>The lifetime at which the fragments were released, in ms since the
+     * reassembly began, or a value below one while they are still held.
      *
      * @return the released after
      */
@@ -340,7 +342,11 @@ class FragmentedMessage {
             _log.error("Releasing fragments of an already released FragmentedMessage", e);
             throw e;
         }
-        _releasedAfter = getLifetime();
+        // A message released in the same millisecond it was created has a zero
+        // lifetime, and every guard below reads a positive value as "released",
+        // so floor it: a zero here would leave the buffers readable after they
+        // have gone back to the cache.
+        _releasedAfter = Math.max(1, getLifetime());
         for (int i = 0; i <= _highFragmentNum; i++) {
             ByteArray ba = _fragments[i];
             if ( (ba != null) && (ba.getData().length == TrivialPreprocessor.PREPROCESSED_SIZE) ) {
