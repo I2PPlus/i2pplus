@@ -203,7 +203,7 @@ public final class KeyStoreUtil {
         try {
             ks = KeyStore.getInstance(KeyStore.getDefaultType());
         } catch (GeneralSecurityException gse) {
-            error("Key Store init error", gse);
+            error("Creating an empty key store of type " + KeyStore.getDefaultType() + " failed", gse);
             return null;
         }
         boolean success = false;
@@ -233,7 +233,7 @@ public final class KeyStoreUtil {
                 // must be initted
                 ks.load(null, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
             } catch (IOException e) { /* ignored */ } catch (GeneralSecurityException e) { /* ignored */ }
-            error("All key store loads failed, will only load local certificates", null);
+            error("All key store loads failed -> Loading local certificates only", null);
         }
         return ks;
     }
@@ -252,16 +252,16 @@ public final class KeyStoreUtil {
         try (InputStream fis = new FileInputStream(file)) {
             // "changeit" is the default password
             ks.load(fis, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
-            info("Certs loaded from " + file);
+            info("Loaded certificates from " + file);
         } catch (GeneralSecurityException gse) {
-            error("KeyStore load error, no default keys: " + file.getAbsolutePath(), gse);
+            error("Loading key store " + file.getAbsolutePath() + " failed -> No default keys", gse);
             try {
                 // not clear if null is allowed for password
                 ks.load(null, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
             } catch (IOException foo) { /* ignored */ } catch (GeneralSecurityException e) { /* ignored */ }
             return false;
         } catch (IOException ioe) {
-            error("KeyStore load error, no default keys: " + file.getAbsolutePath(), ioe);
+            error("Loading key store " + file.getAbsolutePath() + " failed -> No default keys", ioe);
             try {
                 ks.load(null, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
             } catch (IOException foo) { /* ignored */ } catch (GeneralSecurityException e) { /* ignored */ }
@@ -357,39 +357,31 @@ public final class KeyStoreUtil {
                             try {
                                 cert.checkValidity();
                                 long expiresIn = cert.getNotAfter().getTime() - System.currentTimeMillis();
-                                String subj = cert.getIssuerX500Principal().toString();
                                 if (expiresIn < expiresWithin) {
                                     Log l = I2PAppContext.getGlobalContext()
                                             .logManager()
                                             .getLog(KeyStoreUtil.class);
                                     l.logAlways(
                                             Log.WARN,
-                                            "Certificate " + subj
-                                                    + " in key store "
+                                            "Certificate in key store "
                                                     + location
-                                                    + " will expire in "
-                                                    + DataHelper.formatDuration2(expiresIn)
-                                                            .replace("&nbsp; ", " ")
+                                                    + " expires in "
+                                                    + DataHelper.formatDuration2(expiresIn).replace("&nbsp;", " ")
                                                     + "\n* You should renew the certificate soon."
-                                                    + "\n"
-                                                    + "* For a local self-signed certificate, you may delete the"
+                                                    + "\n* For a local self-signed certificate, you may delete the"
                                                     + " keystore and restart, or ask for help on how to renew.");
                                 }
                             } catch (CertificateExpiredException cee) {
-                                String subj = cert.getIssuerX500Principal().toString();
                                 error(
-                                        "Expired certificate " + subj
-                                                + " in key store "
+                                        "Expired certificate in key store "
                                                 + location
                                                 + "\n* You must renew the certificate."
-                                                + "\n"
-                                                + "* For a local self-signed certificate, you may simply delete the"
+                                                + "\n* For a local self-signed certificate, you may simply delete the"
                                                 + " keystore and restart, or ask for help on how to renew.",
                                         null);
                                 rv = false;
                             } catch (CertificateNotYetValidException cnyve) {
-                                String subj = cert.getIssuerX500Principal().toString();
-                                error("Not yet valid certificate \"" + subj + "\" in key store " + location, null);
+                                error("Certificate not yet valid in key store " + location, null);
                                 rv = false;
                             }
                         }
@@ -435,13 +427,15 @@ public final class KeyStoreUtil {
                                     String cn = CertUtil.getIssuerValue(xc, "CN");
                                     String ou = CertUtil.getIssuerValue(xc, "OU");
                                     warn(
-                                            "Ignoring blacklisted certificate: " + alias + "\n* CN: " + cn + "\n* OU: "
-                                                    + ou + "\n* S/N: " + serial.toString(16),
+                                            "Removing a blacklisted certificate -> Alias: " + alias
+                                                    + "\n* Issuer: " + cn + " * Unit: " + ou
+                                                    + " * Serial: " + serial.toString(16),
                                             null);
                                 }
                             }
                         } else {
-                            info("null encoding!!!");
+                            warn("Certificate \"" + alias + "\" has no encoding -> Not checked against the blacklist",
+                                 null);
                         }
                     }
                 }
@@ -470,7 +464,7 @@ public final class KeyStoreUtil {
      * @since 0.8.2, moved from SSLEepGet in 0.9.9
      */
     public static int addCerts(File dir, KeyStore ks) {
-        info("Looking for X509 Certificates in " + dir.getAbsolutePath());
+        info("Searching for X509 certificates in " + dir.getAbsolutePath());
         int added = 0;
         if (dir.exists() && dir.isDirectory()) {
             File[] files = dir.listFiles();
@@ -500,6 +494,10 @@ public final class KeyStoreUtil {
                 }
             }
         }
+        // One row for the walk. addCert() used to write two INFO rows per file,
+        // and this directory is the Android trust store - about 140 files, so a
+        // start-up wrote nearly 300 rows to say how many certificates loaded.
+        info("Added " + added + " certificates from " + dir.getAbsolutePath());
         return added;
     }
 
@@ -537,27 +535,27 @@ public final class KeyStoreUtil {
     public static boolean addCert(File file, String alias, KeyStore ks, CertStore cs) {
         try {
             X509Certificate cert = CertUtil.loadCert(file);
-            info("Read X509 Certificate from " + file.getAbsolutePath() + "\n* Issuer: " + cert.getIssuerX500Principal()
-                    + "\n* Serial: " + cert.getSerialNumber().toString(16) + "\n* Valid From: " + cert.getNotBefore()
-                    + " To: " + cert.getNotAfter());
             if (cs != null && CertUtil.isRevoked(cs, cert)) {
-                error("Certificate is revoked: " + file, new Exception());
+                error("Rejecting the certificate " + file.getAbsolutePath() + " -> It is revoked * Serial: "
+                        + cert.getSerialNumber().toString(16), null);
                 return false;
             }
             ks.setCertificateEntry(alias, cert);
-            info("Now trusting X509 Certificate, Issuer: " + cert.getIssuerX500Principal());
+            // One row per entry, at debug. The caller reports the total added, and
+            // the issuer DN this row used to print is a CN= / OU= run that names
+            // nothing a reader could act on; the file and the alias do.
+            debug("Trusting X509 certificate " + file.getAbsolutePath() + " * Alias: " + alias);
         } catch (CertificateExpiredException cee) {
-            String s = "Rejecting expired X509 Certificate: " + file.getAbsolutePath();
-            warn(s, cee);
+            warn("Rejecting the X509 certificate " + file.getAbsolutePath() + " -> It expired", cee);
             return false;
         } catch (CertificateNotYetValidException cnyve) {
-            error("Rejecting X509 Certificate not yet valid: " + file.getAbsolutePath(), cnyve);
+            error("Rejecting the X509 certificate " + file.getAbsolutePath() + " -> It is not yet valid", cnyve);
             return false;
         } catch (GeneralSecurityException gse) {
-            error("Error reading X509 Certificate: " + file.getAbsolutePath(), gse);
+            error("Reading the X509 certificate " + file.getAbsolutePath() + " failed", gse);
             return false;
         } catch (IOException ioe) {
-            error("Error reading X509 Certificate: " + file.getAbsolutePath(), ioe);
+            error("Reading the X509 certificate " + file.getAbsolutePath() + " failed", ioe);
             return false;
         }
         return true;
@@ -712,10 +710,10 @@ public final class KeyStoreUtil {
                 createKeysAndCRL(ks, ksPW, alias, cname, altNames, ou, validDays, keyAlg, keySize, keyPW);
                 return true;
             } catch (GeneralSecurityException gse) {
-                error("Create keys error", gse);
+                error("Creating the keys for " + alias + " failed", gse);
                 return false;
             } catch (IOException ioe) {
-                error("Create keys error", ioe);
+                error("Creating the keys for " + alias + " failed", ioe);
                 return false;
             }
         }
@@ -1003,14 +1001,17 @@ public final class KeyStoreUtil {
         if (ks.exists()) {
             try {
                 if (getCert(ks, ksPW, alias) != null) {
-                    error("Not overwriting key " + alias + ", already exists in " + ks, null);
+                    error("Not overwriting key " + alias + " -> A certificate for it already exists * Key store: " + ks,
+                          null);
                     return false;
                 }
             } catch (IOException e) {
-                error("Not overwriting key \"" + alias + "\", already exists in " + ks, e);
+                error("Not overwriting key " + alias + " -> Checking the existing certificate failed * Key store: " + ks,
+                      e);
                 return false;
             } catch (GeneralSecurityException e) {
-                error("Not overwriting key \"" + alias + "\", already exists in " + ks, e);
+                error("Not overwriting key " + alias
+                      + " -> Checking the existing certificate failed * Key store: " + ks, e);
                 return false;
             }
         } else {
@@ -1018,7 +1019,7 @@ public final class KeyStoreUtil {
             if (dir != null && !dir.exists()) {
                 File sdir = new SecureDirectory(dir.getAbsolutePath());
                 if (!sdir.mkdir()) {
-                    error("Can't create directory " + dir, null);
+                    error("Creating the directory " + dir + " failed", null);
                     return false;
                 }
             }
@@ -1085,29 +1086,36 @@ public final class KeyStoreUtil {
         }
         if (success) {
             success = ks.exists();
-            if (success) {
+            if (!success) {
+                error("Key generation left no key store file: " + ks, null);
+            } else {
                 try {
                     success = getPrivateKey(ks, ksPW, alias, keyPW) != null;
-                    if (!success) error("Key gen failed to get private key", null);
+                    if (!success)
+                        error("Key generation left no private key for " + alias + " in " + ks, null);
                 } catch (IOException e) {
-                    error("Key gen failed to get private key", e);
+                    error("Reading back the generated private key for " + alias
+                          + " failed * Key store: " + ks, e);
                     success = false;
                 } catch (GeneralSecurityException e) {
-                    error("Key gen failed to get private key", e);
+                    error("Reading back the generated private key for " + alias
+                          + " failed * Key store: " + ks, e);
                     success = false;
                 }
             }
-            if (!success) error("Key gen failed for unknown reasons", null);
-        }
-        if (success) {
-            SecureFileOutputStream.setPerms(ks);
-            info("Created self-signed certificate for " + cname + " in keystore: " + ks.getAbsolutePath());
         } else {
+            // keytool itself failed, so the command line is the finding. It used
+            // to print for every failure below as well, adding a second row that
+            // named no reason for a run that had already reported one.
             StringBuilder buf = new StringBuilder(256);
             for (int i = 0; i < args.length; i++) {
                 buf.append('"').append(args[i]).append("\" ");
             }
-            error("Failed to generate keys using command line: " + buf, null);
+            error("Generating the keys with keytool failed\n* Command: " + buf, null);
+        }
+        if (success) {
+            SecureFileOutputStream.setPerms(ks);
+            info("Created self-signed certificate for " + cname + " in key store " + ks.getAbsolutePath());
         }
         return success;
     }
@@ -1365,11 +1373,22 @@ public final class KeyStoreUtil {
             Certificate cert = getCert(ks, ksPW, alias);
             if (cert != null) return CertUtil.saveCert(cert, certFile);
         } catch (GeneralSecurityException gse) {
-            error("Error saving ASCII SSL keys", gse);
+            error("Exporting the certificate to " + certFile + " failed", gse);
         } catch (IOException ioe) {
-            error("Error saving ASCII SSL keys", ioe);
+            error("Exporting the certificate to " + certFile + " failed", ioe);
         }
         return false;
+    }
+
+    /**
+     * <p>Logs a per-entry detail for the tool, below the level that reaches a
+     * default log, so a directory walk of the trust store stays one row.
+     *
+     * @param msg the text to print
+     * @since 0.9.72+
+     */
+    private static void debug(String msg) {
+        log(I2PAppContext.getGlobalContext(), Log.DEBUG, msg, null);
     }
 
     /**
