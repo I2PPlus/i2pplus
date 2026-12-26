@@ -2387,7 +2387,8 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
             Hash h = tunnel.get(tunnel.size() - 1);
             if (!allowAsIBGW(h)) {
                 if (log.shouldWarn()) {
-                    log.warn("Selected IPv6-only or unreachable peer for Inbound Gateway [" + h.toShortBase64() + "]");
+                    log.warn("Selected an IPv6-only or unreachable inbound gateway -> Rejecting the tunnel" +
+                             "\n* Gateway: [" + h.toShortBase64() + "]");
                 }
                 // treat as a timeout in the profile
                 // tunnelRejected() would set the last heard from time
@@ -2398,7 +2399,8 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
             Hash h = tunnel.get(0);
             if (!allowAsOBEP(h)) {
                 if (log.shouldWarn()) {
-                    log.warn("Selected IPv6-only peer for Outbound Endpoint [" + h.toShortBase64() + "]");
+                    log.warn("Selected an IPv6-only outbound endpoint -> Rejecting the tunnel" +
+                             "\n* Endpoint: [" + h.toShortBase64() + "]");
                 }
                 // treat as a timeout in the profile
                 // tunnelRejected() would set the last heard from time
@@ -2426,8 +2428,13 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
             Hash ht = tunnel.get(i);
             if (!canConnect(hf, ht)) {
                 if (log.shouldWarn()) {
-                    log.warn("Connection check failed at hop [" + (i+1) + " -> " + i +
-                             "] in the tunnel (Gateway -> Endpoint)" +
+                    // The hop pair is named by index, not in brackets: brackets are
+                    // reserved for hashes. The list is endpoint first, the order this
+                    // method is handed, and the row says so - the sequence arrows in
+                    // the peer list are the only arrows the row needs.
+                    log.warn("Connection check failed between adjacent hops -> Rejecting the tunnel" +
+                             "\n* Hop: " + (i + 1) + " cannot reach " + i + " of " + tunnel.size() +
+                             ", hops listed endpoint first" +
                              PeerLogFormatter.peerListOrdered(tunnel, "Tunnel", tunnel.size()));
                 }
                 // Blame only the adjacent hop (hf = source) — matching
