@@ -479,7 +479,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             isInboundExploratory = false;
         }
         if (replyTunnelInfo == null) {
-            if (_log.shouldWarn()) {_log.warn("No Inbound tunnels to get a reply from");}
+            if (_log.shouldWarn()) {_log.warn("No inbound tunnels to get a reply from -> Trying the next floodfill");}
             abandonTarget();
             return;
         }
@@ -493,7 +493,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             outTunnel = ctx.tunnelManager().selectOutboundExploratoryTunnel(_target);
         } else {outTunnel = ctx.tunnelManager().selectOutboundTunnel(_client, _target);}
         if (outTunnel == null) {
-            if (_log.shouldWarn()) {_log.warn("No Outbound tunnels to verify a store");}
+            if (_log.shouldWarn()) {_log.warn("No outbound tunnels to verify the store -> Trying the next floodfill");}
             abandonTarget();
             return;
         }
@@ -502,7 +502,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
         RouterInfo peer = ctx.netDb().lookupRouterInfoLocally(_target);
         if (peer == null) {
             if (_log.shouldWarn()) {
-                _log.warn("LOCAL lookup of RouterInfo for target " + _target + " failed [DbId: " + _facade + "]");
+                _log.warn("No RouterInfo in the local NetDb for the target -> Trying the next floodfill" +
+                          "\n* Target: [" + _target.toShortBase64() + "]");
             }
             abandonTarget();
             return;
@@ -522,8 +523,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 } else {
                     // We don't have a compatible way to get a reply, skip it for now.
                     if (_log.shouldInfo()) {
-                        _log.info("Skipping NetDbStore verify to [" + _target.toShortBase64() +
-                                  "] -> No shared reply encryption with our exploratory keys");
+                        _log.info("Skipping the store verify -> No shared reply encryption with our exploratory keys" +
+                                  "\n* Target: [" + _target.toShortBase64() + "]");
                     }
                     abandonTarget();
                     return;
@@ -537,15 +538,16 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 if (supportsElGamal || supportsRatchet) {
                     sess = MessageWrapper.generateSession(ctx, _client, VERIFY_TIMEOUT, !supportsRatchet); // garlic encrypt
                     if (sess == null) {
-                        if (_log.shouldWarn()) {_log.warn("No SessionKeyManager for connection to [" + _target.toShortBase64() + "]");}
+                        if (_log.shouldWarn()) {_log.warn("No session key manager for the client -> Skipping the store verify" +
+                                                          "\n* Target: [" + _target.toShortBase64() + "]");}
                         abandonTarget();
                         return;
                     }
                 } else {
                     // We don't have a compatible way to get a reply, skip it for now.
                     if (_log.shouldInfo()) {
-                        _log.info("Skipping NetDbStore verify to [" + _target.toShortBase64() +
-                                  "] -> No shared reply encryption with our client's keys");
+                        _log.info("Skipping the store verify -> No shared reply encryption with our client's keys" +
+                                  "\n* Target: [" + _target.toShortBase64() + "]");
                     }
                     abandonTarget();
                     return;
@@ -572,7 +574,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
             else {fromKey = _client;}
             _wrappedMessage = MessageWrapper.wrap(ctx, lookup, fromKey, peer);
             if (_wrappedMessage == null) {
-                if (_log.shouldWarn()) {_log.warn("Garlic encryption failure");}
+                if (_log.shouldWarn()) {_log.warn("Garlic encrypting the lookup failed -> Trying the next floodfill" +
+                                                  "\n* Target: [" + _target.toShortBase64() + "]");}
                 abandonTarget();
                 return;
             }
@@ -581,7 +584,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
             // force full ElG for ECIES fromkey or forces ECIES for ECIES peer
             sent = MessageWrapper.wrap(ctx, lookup, peer);
             if (sent == null) {
-                if (_log.shouldWarn()) {_log.warn("Garlic encryption failure");}
+                if (_log.shouldWarn()) {_log.warn("Encrypting the lookup for the floodfill failed -> Trying the next floodfill" +
+                                                  "\n* Target: [" + _target.toShortBase64() + "]");}
                 abandonTarget();
                 return;
             }
@@ -592,9 +596,10 @@ class FloodfillVerifyStoreJob extends JobImpl {
             String tunnelName = ls != null ? _facade.getTunnelName(ls.getDestination()) : "";
             String name = !tunnelName.isEmpty() ? " of \'" + tunnelName + "\'" : " of key";
             String phase = _phase == PHASE_STORE_CHECK ? "Store check" : "Flood check";
-            _log.info(phase + " for Floodfill store" + name + " [" + _key.toShortBase32() +
-                      "] sent to [" + (_sentTo != null ? _sentTo.toShortBase64() : "?") +
-                      "] -> Querying: [" + _target.toShortBase64() + "]");
+            _log.info(phase + name + " -> Querying the floodfill" +
+                      "\n* Entry: [" + _key.toShortBase32() + "]" +
+                      " * Sent to: [" + (_sentTo != null ? _sentTo.toShortBase64() : "unknown") + "]" +
+                      " * Now asking: [" + _target.toShortBase64() + "]");
         }
         _sendTime = ctx.clock().now();
         _expiration = _sendTime + VERIFY_TIMEOUT;
@@ -759,7 +764,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             }
         }
 
-        if (_log.shouldWarn()) {_log.warn("No other peers to verify Floodfill with, using the one we sent to");}
+        if (_log.shouldWarn()) {_log.warn("No other peers to verify the store with -> Using the peer we sent to");}
         return _sentTo;
     }
 
@@ -813,7 +818,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     private void banBadEntry(long delayMs) {
         if (_log.shouldWarn()) {
-            _log.warn("Banning Router [" + _target.toShortBase64() + "] for duration of session -> Sent us BAD data (spoofed?)");
+            _log.warn("Banning the router for the rest of the session -> It sent us bad data, probably spoofed" +
+                      "\n* Router: [" + _target.toShortBase64() + "]");
         }
         ProfileManager pm = getContext().profileManager();
         pm.dbLookupFailed(_target);
@@ -1000,7 +1006,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
         // only for RI... LS too dangerous?
         if (_isRouterInfo) {
             if (_facade.isClientDb() && _log.shouldWarn()) {
-                _log.warn("Warning! Client is starting a SingleLookupJob (DIRECT?) for RouterInfo [DbId: " + _facade + "]");
+                _log.warn("No floodfill holds the client's RouterInfo -> Starting a fresh lookup of it");
             }
             getContext().jobQueue().addJob(new SingleLookupJob(getContext(), dsrm));
         }
@@ -1118,7 +1124,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
             } else {newDate = ds.getDate();}
             if (newDate > _published) {
                 if (_log.shouldInfo()) {
-                    _log.info("Floodfill Verify failed" + name + " [" + _key.toShortBase32() + "] but new NetDbStore already succeeded");
+                    _log.info("Floodfill verify failed" + name + " -> A newer store already succeeded" +
+                              "\n* Entry: [" + _key.toShortBase32() + "]");
                 }
                 return;
             }
