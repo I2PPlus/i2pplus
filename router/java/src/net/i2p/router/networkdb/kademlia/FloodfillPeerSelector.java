@@ -1129,25 +1129,51 @@ public class FloodfillPeerSelector extends PeerSelector {
     private void logSelectionResults(List<Hash> good, List<Hash> ok, List<Hash> bad,
                                      int rotated, int unqueryable,
                                      Map<FloodfillRejection, Integer> rejects) {
-        if (_log.shouldDebug()) {
-            StringBuilder buf = new StringBuilder("Floodfill sort results:");
-            if (!good.isEmpty()) {buf.append(PeerLogFormatter.peerList(good, "Good", good.size(), MAX_LOGGED_PEERS));}
-            if (!ok.isEmpty()) {buf.append(PeerLogFormatter.peerList(ok, "OK", ok.size(), MAX_LOGGED_PEERS));}
-            if (!bad.isEmpty()) {buf.append(PeerLogFormatter.peerList(bad, "Bad", bad.size(), MAX_LOGGED_PEERS));}
-            if (rotated > 0) {
-                buf.append("\n* Rotated out as recently queried: ").append(rotated);
-            }
-            if (unqueryable > 0) {
-                buf.append("\n* Peers that cannot answer: ").append(unqueryable);
-            }
-            // Why the tiers are the size they are, in one line instead of one
-            // row per refused candidate.
-            String tally = rejectionTally(rejects);
-            if (!tally.isEmpty()) {
-                buf.append("\n* Rejected: ").append(tally);
-            }
-            _log.debug(buf.toString());
+        if (!_log.shouldDebug()) {return;}
+        // Why the tiers are the size they are, in one line instead of one
+        // row per refused candidate.
+        String tally = rejectionTally(rejects);
+        if (!selectionHasFindings(good.size(), ok.size(), bad.size(), rotated, unqueryable, tally)) {
+            // Nothing examined, nothing refused: the row would be a label with
+            // no measurement after it. One restart wrote 1,617 of those bare
+            // rows in five minutes.
+            return;
         }
+        StringBuilder buf = new StringBuilder("Floodfill sort results:");
+        if (!good.isEmpty()) {buf.append(PeerLogFormatter.peerList(good, "Good", good.size(), MAX_LOGGED_PEERS));}
+        if (!ok.isEmpty()) {buf.append(PeerLogFormatter.peerList(ok, "OK", ok.size(), MAX_LOGGED_PEERS));}
+        if (!bad.isEmpty()) {buf.append(PeerLogFormatter.peerList(bad, "Bad", bad.size(), MAX_LOGGED_PEERS));}
+        if (rotated > 0) {
+            buf.append("\n* Rotated out as recently queried: ").append(rotated);
+        }
+        if (unqueryable > 0) {
+            buf.append("\n* Peers that cannot answer: ").append(unqueryable);
+        }
+        if (!tally.isEmpty()) {
+            buf.append("\n* Rejected: ").append(tally);
+        }
+        _log.debug(buf.toString());
+    }
+
+    /**
+     * <p>Pure decision: does a floodfill selection have anything to report?
+     * <p>Every segment of the row counts something the selection handed over,
+     * held back or refused. With all of them zero the row is a label with no
+     * measurement after it, and a reader skimming the log learns nothing.
+     *
+     * @param good GOOD-tier peers the selection handed over
+     * @param ok OK-tier peers the selection handed over
+     * @param bad BAD-tier peers the selection handed over
+     * @param rotated candidates the query cooldown held back for a later tier
+     * @param unqueryable candidates that could not answer a lookup at all
+     * @param tally the formatted rejection tally, empty when nothing was refused
+     * @return true when at least one segment of the row would carry a number
+     * @since 0.9.72+
+     */
+    static boolean selectionHasFindings(int good, int ok, int bad, int rotated, int unqueryable,
+                                        String tally) {
+        return good > 0 || ok > 0 || bad > 0 || rotated > 0 || unqueryable > 0 ||
+               !tally.isEmpty();
     }
 
     /** <p>Collector picking the closest floodfills. */
