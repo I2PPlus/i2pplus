@@ -376,7 +376,7 @@ public class FloodfillPeerSelector extends PeerSelector {
         // and filled the other 14 slots from a random sample of the 963 OK
         // ones, which is why its LeaseSet lookups reported live destinations
         // as missing.
-        int limit = Math.min(Math.max(5, howMany * 2), sorted.size());
+        int limit = walkLimit(howMany, sorted.size());
 
         int found = 0;
         int unqueryable = 0;
@@ -464,15 +464,8 @@ public class FloodfillPeerSelector extends PeerSelector {
         // 1,673 candidates, the 14 slots left were a random draw from 963 OK
         // floodfills, and the floodfills holding a destination's LeaseSet were
         // rarely among them. The query-cooldown skip above is what spreads load.
-        for (int i = 0; found < howMany && i < okff.size(); i++) {
-            rv.add(okff.get(i));
-            found++;
-        }
-        // Put the "bad" floodfills after the ok floodfills
-        for (int i = 0; found < howMany && i < badff.size(); i++) {
-            rv.add(badff.get(i));
-            found++;
-        }
+        rv = fillTiers(rv, okff, badff, howMany);
+        found = rv.size();
         // Last of all: the floodfills this router rotated away from because it
         // asked them a moment ago. Reaching them is the difference between a
         // LeaseSet lookup that succeeds and one that reports a destination
@@ -530,6 +523,56 @@ public class FloodfillPeerSelector extends PeerSelector {
             }
         }
 
+        return rv;
+    }
+
+    /**
+     * <p>Pure decision: how far into the XOR-ordered candidate list a selection
+     * walks - two candidates per slot the search has to fill, and no further
+     * than the candidates there are.
+     * <p>Walking the whole list costs one classification per floodfill this
+     * router knows and buys the search nothing: a LeaseSet lives only on the
+     * floodfills nearest the destination's own hash, so the peers past the
+     * second screen cannot hold the answer. One live router walked 1,673
+     * candidates a selection and asked 16 of them, at six selections a second.
+     *
+     * @param howMany peers the search needs slots for
+     * @param candidates floodfills this router could consider at all
+     * @return how many of the nearest candidates the walk examines, at least 5
+     *         and never more than {@code candidates}
+     * @since 0.9.72+
+     */
+    static int walkLimit(int howMany, int candidates) {
+        return Math.min(Math.max(5, howMany * 2), candidates);
+    }
+
+    /**
+     * <p>Pure decision: fill the slots a search still needs once its GOOD
+     * floodfills are spent, taking the nearest OK peers first and then the
+     * nearest BAD ones.
+     * <p>Every tier arrives in the XOR order the walk built it in and is
+     * consumed from the front, so the peers closest to the key are the ones
+     * asked: shuffling a tier before filling made the leftover slots a random
+     * draw from hundreds of floodfills, and a destination's LeaseSet sits only
+     * on the few nearest its own hash.
+     *
+     * @param good the GOOD-tier peers, nearest first, not modified
+     * @param ok the OK-tier peers, nearest first, not modified
+     * @param bad the BAD-tier peers, nearest first, not modified
+     * @param howMany peers the search needs slots for
+     * @return up to howMany peers, GOOD then OK then BAD, each tier nearest
+     *         first; shorter when the tiers together hold fewer
+     * @since 0.9.72+
+     */
+    static List<Hash> fillTiers(List<Hash> good, List<Hash> ok, List<Hash> bad, int howMany) {
+        List<Hash> rv = new ArrayList<>(howMany);
+        rv.addAll(good);
+        for (int i = 0; rv.size() < howMany && i < ok.size(); i++) {
+            rv.add(ok.get(i));
+        }
+        for (int i = 0; rv.size() < howMany && i < bad.size(); i++) {
+            rv.add(bad.get(i));
+        }
         return rv;
     }
 
