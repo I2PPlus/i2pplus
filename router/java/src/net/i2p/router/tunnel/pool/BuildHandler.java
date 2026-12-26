@@ -1377,7 +1377,10 @@ public class BuildHandler implements Runnable {
                     if (props != null) {
                         String avail = props.getProperty(BuildRequestor.PROP_AVAIL_BW);
                         if (avail != null && _log.shouldWarn()) {
-                            _log.warn(msg.getUniqueId() + ": peer replied available: " + avail + "KBps");
+                            // The hop's own report of what it has spare, named as a
+                            // measurement rather than a bare MsgID leading the row.
+                            _log.warn("Build reply hop reported spare bandwidth -> Available: " + avail +
+                                      "KBps * Peer: [" + peer.toShortBase64() + "]");
                         }
                     }
                 } else {
