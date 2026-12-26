@@ -2476,7 +2476,7 @@ public int getEstimatedRTT(Hash peer) {
             // IPv6
             // We have an IPv4 address, IPv6 transitioned to firewalled,
             if (_log.shouldInfo())
-                _log.info("[NTCP] IPv6 now firewalled, adding 6 address");
+                _log.info("[NTCP] IPv6 became firewalled -> Publishing an outbound-only IPv6 address");
             setOutboundNTCP2Address(true);
             return true;
         }
@@ -2787,17 +2787,17 @@ public int getEstimatedRTT(Hash peer) {
                 String caps = v4Addr.getOption("caps");
                 if (caps != null && caps.contains(CAP_IPV6)) {
                     if (_log.shouldInfo())
-                        _log.info("[NTCP] No old host, no new host, no change to address");
+                        _log.info("[NTCP] IPv6 address removed -> No change, IPv4 still advertises IPv6");
                     return false;
                 }
             }
             if (_log.shouldInfo())
-                _log.info("[NTCP] IPv6 now firewalled, adding 6 address");
+                _log.info("[NTCP] IPv6 address removed -> Publishing an outbound-only IPv6 address");
             setOutboundNTCP2Address(true);
             return true;
         }
         if (_log.shouldInfo())
-            _log.info("No old host, no new host, no change to NTCP Address");
+            _log.info("No old or new host -> No address change");
         return false;
     }
 

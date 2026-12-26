@@ -4933,10 +4933,10 @@ if (_alive)
                                 int port = _context.getProperty(PROP_EXTERNAL_PORT, -1);
                                 rebuildExternalAddress(addr, port, true);
                             } else if (_log.shouldWarn()) {
-                                _log.warn("Not IPv6 firewalled but no address?");
+                                _log.warn("[SSU] Rebuilding the IPv6 address -> The current address has no host");
                             }
                         } else if (_log.shouldWarn()) {
-                            _log.warn("Not IPv6 firewalled but no address?");
+                            _log.warn("[SSU] Rebuilding the IPv6 address -> No current IPv6 address to rebuild");
                         }
                         break;
                     default:
