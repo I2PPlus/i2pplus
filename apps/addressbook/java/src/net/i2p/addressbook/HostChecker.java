@@ -342,6 +342,30 @@ public class HostChecker {
     }
 
     /**
+     * <p>Pure decision: how many of the hosts this cycle probed came back
+     * reachable.
+     * <p>The results map keeps every host the address book has ever checked - a
+     * live install holds 2,619 of them - so counting reachability out of the
+     * whole map made the cycle row report more reachable hosts than it probed:
+     * one cycle of 182 probes reported 1,014 reachable, and a cycle cut short
+     * by a restart reported 1,014 reachable out of 0 probes.
+     *
+     * @param results the recorded results, by hostname, not modified
+     * @param probed the hostnames this cycle sent a probe to
+     * @return how many of those probes found the host reachable; a probed host
+     *         with no recorded result counts as unreachable, not as a success
+     * @since 0.9.72+
+     */
+    static int countReachable(Map<String, PingResult> results, Set<String> probed) {
+        int rv = 0;
+        for (String hostname : probed) {
+            PingResult result = results.get(hostname);
+            if (result != null && result.reachable) {rv++;}
+        }
+        return rv;
+    }
+
+    /**
      * <p>Re-read addressbook/config.txt when it changed and apply the new values
      * live. A new interval reschedules the cycle task (next cycle only); a new
      * concurrency limit takes effect in the in-progress cycle immediately.
@@ -2411,6 +2435,10 @@ public class HostChecker {
 
                 // Create a list of ping tasks to run concurrently
                 List<Future<Void>> futures = new ArrayList<>();
+                // The hosts this cycle sent a probe to. The results map holds
+                // every host the address book has ever checked, so the cycle's
+                // own reachability has to be counted out of this set.
+                Set<String> checked = new HashSet<>(probed);
 
                 for (String hostname : allHostnames) {
                     if (!_running.get()) {
@@ -2438,6 +2466,7 @@ public class HostChecker {
 
                     if (dest != null && !isBlacklisted) {
                         total++;
+                        checked.add(hostname);
 
                         // Submit ping task for concurrent execution with semaphore limit
                         Future<Void> future = _scheduler.submit(new Callable<Void>() {
@@ -2490,12 +2519,9 @@ public class HostChecker {
                     }
                 }
 
-                // Count successful pings from results
-                for (PingResult result : _pingResults.values()) {
-                    if (result.reachable) {
-                        success++;
-                    }
-                }
+                // Count successful probes of this cycle only - the results map
+                // also holds every host an earlier cycle checked.
+                success = countReachable(_pingResults, checked);
 
                 // Calculate cycle duration
                 long cycleDuration = System.currentTimeMillis() - cycleStartTime;
@@ -2506,8 +2532,8 @@ public class HostChecker {
                     String durationStr = cycleDurationMinutes > 0
                         ? cycleDurationMinutes + "m " + cycleDurationSeconds + "s"
                         : cycleDurationSeconds + "s";
-                    _log.info("HostChecker cycle completed in " + durationStr + ": " +
-                              success + " / " + total + " reachable (" + skipped + " blacklisted hosts skipped)");
+                    _log.info("HostChecker cycle completed in " + durationStr + " -> Reachable: " +
+                              success + " * Probed: " + total + " * Skipped: " + skipped);
                 }
 
                 // Adjust interval if cycle takes too long
