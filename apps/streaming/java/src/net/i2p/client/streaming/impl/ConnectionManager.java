@@ -5028,12 +5028,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         boolean ok = req.pongReceived();
         if (!ok)
             return null;
-        ByteArray ba = req.getPayload();
-        if (ba == null)
-            return new byte[0];
-        byte[] rv = new byte[ba.getValid()];
-        System.arraycopy(ba, ba.getOffset(), rv, 0, ba.getValid());
-        return rv;
+        return pongPayload(req.getPayload());
     }
 
     /**
@@ -5142,11 +5137,25 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         boolean ok = req.pongReceived();
         if (!ok)
             return null;
-        ByteArray ba = req.getPayload();
+        return pongPayload(req.getPayload());
+    }
+
+    /**
+     * <p>Copies a pong's payload out of the buffer it arrived in. Both ping
+     * overloads hand the caller the same private copy, because the received
+     * payload is a pooled {@link ByteArray} the stack releases as soon as the
+     * packet is done with, and its valid bytes start at an offset inside it.
+     *
+     * @param ba the payload as received, null when the pong carried nothing
+     * @return the payload's bytes as the caller may keep, empty if there was no
+     *         payload
+     * @since 0.9.72+
+     */
+    static byte[] pongPayload(ByteArray ba) {
         if (ba == null)
             return new byte[0];
         byte[] rv = new byte[ba.getValid()];
-        System.arraycopy(ba, ba.getOffset(), rv, 0, ba.getValid());
+        System.arraycopy(ba.getData(), ba.getOffset(), rv, 0, ba.getValid());
         return rv;
     }
 
