@@ -114,7 +114,9 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
             _acked = 0;
             _tAck = now;
             if (_log.shouldDebug()) {
-                _log.debug(String.format(Locale.ROOT, "Initial sample: %d bytes over %d ms → %.4f B/ms (%s/s)",
+                _log.debug(String.format(Locale.ROOT,
+                                         "Initial bandwidth sample -> %d bytes over %dms\n" +
+                                         "* Rate: %.4f bytes/ms (%s/s)",
                                          acked, deltaT, _bKFiltered, formatRate(_bKFiltered * 1000)));
             }
         } else {
@@ -208,7 +210,9 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
             deltaT -= (long) numrtts * rtt;
             if (_log.shouldDebug()) {
                 String rate = formatRate(_bK_ns_est * 1000);
-                _log.debug(String.format("No ACKs → Decayed %dx → %s/s", numrtts, rate));
+                _log.debug(String.format(Locale.ROOT,
+                                         "No ACKs received -> Decaying the estimate %d times\n" +
+                                         "* Rate: %s/s", numrtts, rate));
             }
         }
         float bkdt;
@@ -223,7 +227,9 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
         _tAck = time;
         if (_log.shouldDebug()) {
             String rate = formatRate(_bK_ns_est * 1000);
-            _log.debug(String.format(Locale.ROOT, "%dB over %d ms → %.4fB/ms (%s/s)", packets, deltaT, bkdt, rate));
+            _log.debug(String.format(Locale.ROOT,
+                                     "Bandwidth sample -> %d bytes over %dms\n" +
+                                     "* Rate: %.4f bytes/ms (%s/s)", packets, deltaT, bkdt, rate));
         }
     }
 
@@ -252,11 +258,14 @@ public class SimpleBandwidthEstimator implements BandwidthEstimator {
 
     /**
      * <p>Returns a string representation of this estimator's current state.
+     * The sample time is an age, not the epoch timestamp it was taken at.
      *
      * @return string representation
      */
     @Override
     public synchronized String toString() {
-        return String.format(Locale.ROOT, "Bandwidth: %.4f B/ms (%s/s) @ %d ms", _bKFiltered, formatRate(_bKFiltered * 1000), _tAck);
+        return String.format(Locale.ROOT, "Bandwidth: %.4f bytes/ms (%s/s) * Last sample: %s",
+                             _bKFiltered, formatRate(_bKFiltered * 1000),
+                             DataHelper.formatDuration(_context.clock().now() - _tAck));
     }
 }

@@ -2106,7 +2106,9 @@ public class PeerState {
             long oldTimer = _retransmitTimer.get() - now;
             _retransmitTimer.set(now + getRTO());
             if (_log.shouldDebug()) {
-                _log.debug("[" + _shortHash + "] -> ACKed, retransmit timer " + oldTimer + "ms -> " + (_retransmitTimer.get() - now) + "ms");
+                _log.debug("[SSU] Packets acknowledged -> Pushing out the retransmit timer" +
+                           "\n* Peer: [" + _shortHash + "]" +
+                           "\n* Was: " + oldTimer + "ms * Now: " + (_retransmitTimer.get() - now) + "ms");
             }
         }
         if (anyPending || anyQueued) {_transport.getOMF().nudge();}
