@@ -158,4 +158,30 @@ public class HostCheckerProbeDecisionTest {
         assertEquals(HostChecker.MIN_FETCH_DELAY_MS + HostChecker.FETCH_DELAY_JITTER_MS,
                      HostChecker.fetchDelayMs(HostChecker.FETCH_DELAY_JITTER_MS));
     }
+
+    /**
+     * <p>The first write of the run always happens, and a probe that finishes
+     * while the last write is still fresh does not rewrite the whole file - a
+     * 200-host cycle asks between 200 and 1,000 times, for a 120KB file.
+     */
+    @Test
+    public void aFreshWriteIsNotRepeated() {
+        long now = 1_798_260_725_000L;
+        assertTrue(HostChecker.saveNow(0, now, false));
+        assertFalse(HostChecker.saveNow(now - 1, now, false));
+        assertFalse(HostChecker.saveNow(now - HostChecker.SAVE_COOLDOWN_MS + 1, now, false));
+    }
+
+    /**
+     * <p>Once the cooldown has run, the next probe's result goes to the file;
+     * a forced write goes at once, and a clock that moved backwards writes
+     * rather than waiting the difference out.
+     */
+    @Test
+    public void theCooldownEndsAndForcedWritesIgnoreIt() {
+        long now = 1_798_260_725_000L;
+        assertTrue(HostChecker.saveNow(now - HostChecker.SAVE_COOLDOWN_MS, now, false));
+        assertTrue(HostChecker.saveNow(now - 1, now, true));
+        assertTrue(HostChecker.saveNow(now + 60 * 60 * 1000L, now, false));
+    }
 }
