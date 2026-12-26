@@ -241,9 +241,7 @@ public class SSLEepGet extends EepGet {
         super(ctx, type != ProxyType.NONE, proxyHost, proxyPort, 0, -1, -1, null, outputStream, url, true, null, null);
         if (type != ProxyType.NONE && !_shouldProxy) throw new IllegalArgumentException("Bad proxy params");
         _proxyType = type;
-        if (state != null && state.context != null) _sslContext = state.context;
-        else _sslContext = initSSLContext();
-        if (_sslContext == null) _log.error("Failed to initialize custom SSL context, using default context");
+        _sslContext = contextOrFallback(state);
     }
 
     /**
@@ -333,9 +331,7 @@ public class SSLEepGet extends EepGet {
         super(ctx, type != ProxyType.NONE, proxyHost, proxyPort, 0, -1, maxSize, outputFile, null, url, true, null, null);
         if (type != ProxyType.NONE && !_shouldProxy) throw new IllegalArgumentException("Bad proxy params");
         _proxyType = type;
-        if (state != null && state.context != null) _sslContext = state.context;
-        else _sslContext = initSSLContext();
-        if (_sslContext == null) _log.error("Failed to initialize custom SSL context, using default context");
+        _sslContext = contextOrFallback(state);
     }
 
     /**
@@ -360,9 +356,25 @@ public class SSLEepGet extends EepGet {
         // etag, String postData) {
         super(ctx, false, null, -1, 0, -1, maxSize, outputFile, outputStream, url, true, null, null);
         _proxyType = ProxyType.NONE;
-        if (state != null && state.context != null) _sslContext = state.context;
-        else _sslContext = initSSLContext();
-        if (_sslContext == null) _log.error("Failed to initialize custom SSL context, using default context");
+        _sslContext = contextOrFallback(state);
+    }
+
+    /**
+     * <p>The SSL context for a fetch: the caller's saved one when it holds a
+     * context, otherwise one built here, and null (the JVM default) when that
+     * build fails. One row per construction, not one per constructor.
+     *
+     * @param state the saved state from an earlier fetch, or null to build a context
+     * @return the context to use, or null for the JVM default
+     * @since 0.9.72+
+     */
+    private SSLContext contextOrFallback(SSLState state) {
+        if (state != null && state.context != null) {return state.context;}
+        SSLContext ctx = initSSLContext();
+        if (ctx == null && _log.shouldError()) {
+            _log.error("Building the custom SSL context failed -> Using the default context");
+        }
+        return ctx;
     }
 
     /**
@@ -379,7 +391,7 @@ public class SSLEepGet extends EepGet {
     private SSLContext initSSLContext() {
         KeyStore ks = KeyStoreUtil.loadSystemKeyStore();
         if (ks == null) {
-            _log.error("Key Store init error");
+            _log.error("Loading the system key store failed -> No custom SSL context");
             return null;
         }
         if (_log.shouldInfo()) {
@@ -421,11 +433,11 @@ public class SSLEepGet extends EepGet {
 
             return sslc;
         } catch (GeneralSecurityException gse) {
-            _log.error("Key Store update error", gse);
+            _log.error("Building the SSL context from the key store failed", gse);
         } catch (ExceptionInInitializerError eiie) {
             // java 9 b134 see ../crypto/CryptoCheck for example
             // Catching this may be pointless, fetch still fails
-            _log.error("SSL context error - Java 9 bug?", eiie);
+            _log.error("Building the SSL context failed -> A JVM security class is not initialized", eiie);
         }
         return null;
     }
