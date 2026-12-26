@@ -1,7 +1,7 @@
 package org.klomp.snark.dht;
 
 /*
- *  From zzzot, modded and relicensed to GPLv2
+ *  From zzzot, modded and relicensed to GPLv2 or later
  */
 
 import net.i2p.data.Hash;

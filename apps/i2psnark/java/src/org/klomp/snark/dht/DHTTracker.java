@@ -1,7 +1,7 @@
 package org.klomp.snark.dht;
 
 /*
- *  From zzzot, relicensed to GPLv2
+ *  From zzzot, relicensed to GPLv2 or later
  */
 
 import java.util.ArrayList;
