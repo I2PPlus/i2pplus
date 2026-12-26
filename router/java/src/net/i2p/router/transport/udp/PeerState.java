@@ -2723,7 +2723,8 @@ public class PeerState {
                 if (!_outboundMessages.remove(state)) {
                     // shouldn't happen except on race
                     if (_log.shouldDebug())
-                        _log.debug("ACKed but not in Outbound messages " + state);
+                        _log.debug("Received ACK of MsgID " + state.getMessageId() +
+                                   " -> Not in the outbound set * Router: [" + _shortHash + ']');
                     return false;
                 }
             }
@@ -2744,22 +2745,24 @@ public class PeerState {
             _transport.succeeded(state);
             if (_log.shouldDebug()) {
                 if (state.getFragmentCount() > 1) {
-                    _log.debug("Received partial ACK of MsgID " + state.getMessageId() + " from [" +
-                               _shortHash + "] -> Newly acked " + ackedSize + " bytes, now complete"
-                               + "\n* " + state);
+                    _log.debug("Received ACK of MsgID " + state.getMessageId() + " from [" +
+                               _shortHash + "] -> Complete" +
+                               "\n* Newly ACKed: " + ackedSize + " bytes * Fragments: " + state.getFragmentCount() +
+                               " * Volleys: " + numSends + " * Since queued: " +
+                               DataHelper.formatDuration(lifetime));
                 } else {
                     _log.debug("Received ACK of MsgID " + state.getMessageId() + " from [" +
-                               _shortHash + "] after " + lifetime +
-                               " and " + numSends + " sends");
+                               _shortHash + "] -> Complete * Since queued: " +
+                               DataHelper.formatDuration(lifetime) + " * Volleys: " + numSends);
                 }
             }
         } else {
             if (_log.shouldDebug()) {
                 _log.debug("Received partial ACK of MsgID " + state.getMessageId() + " from ["
-                      + _shortHash + "] after " + DataHelper.formatDuration(lifetime) + " -> Newly acked: "
-                      + ackedSize + " bytes"
-                      + "\n* Sends: " + numSends + " * Fragment: " + f.num
-                      + "\n* " + state);
+                      + _shortHash + "] -> Newly ACKed: " + ackedSize + " bytes"
+                      + "\n* Fragment: " + f.num + " * UnACKed: " + state.getUnackedFragments() +
+                      " of " + state.getFragmentCount() + " fragments * Volleys: " + numSends +
+                      " * Since queued: " + DataHelper.formatDuration(lifetime));
             }
         }
         state.clearNACKs();

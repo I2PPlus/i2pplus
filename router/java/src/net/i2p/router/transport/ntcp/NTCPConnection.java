@@ -1495,11 +1495,12 @@ void noteEstablishmentRtt(int rttMs) {
         int padlen = min;
         if (range > 0)
             padlen += _context.random().nextInt(1 + range);
+        // What we added and the window we picked it from. The configured
+        // percentages are not printed - they are fixed for the connection and
+        // the window below is what they turned into for this frame.
         if (_log.shouldDebug())
-            _log.debug("Padding params -> Data size: " + dataSize + "B * Available: " + availForPad + "B" +
-                      " * Min send: " + minSend + " * Max send: " + maxSend +
-                      "\n* Min: " + min + " * Max: " + max + " * Range: " + range +
-                      " * Padlen: " + padlen + "b");
+            _log.debug("Padding chosen -> Size: " + padlen + "B * Chose from: " +
+                       min + '-' + (min + range) + "B * Room: " + availForPad + "B");
         return padlen;
     }
 
@@ -2107,12 +2108,14 @@ void noteEstablishmentRtt(int rttMs) {
                     _context.statManager().addRateData("ntcp.sendTime", msgs.get(0).getSendTime());
                     for (OutNetMessage msg : msgs) {
                         if (_log.shouldDebug()) {
-                            _log.debug("I2NP message " + _messagesWritten + '/' + msg.getMessageId() +
-                                       " sent -> Since queued: " + msg.getLifetime() + "ms" +
-                                       " * Since first send: " + msg.getSendTime() + "ms" +
-                                       "\n* Buffer: " + buf.capacity() + " bytes" +
-                                       " * UniqueID: " + System.identityHashCode(msg) +
-                                       " * " + shortTag());
+                            // One line for the message, one for the connection. The
+                            // frame buffer capacity and the object's identity hash are
+                            // left out - the MsgID identifies the message, and the
+                            // buffer is always the same size.
+                            _log.debug("Wrote message " + _messagesWritten + " -> MsgID: " + msg.getMessageId() +
+                                       " * Since queued: " + DataHelper.formatDuration(msg.getLifetime()) +
+                                       " * Since first send: " + DataHelper.formatDuration(msg.getSendTime()) +
+                                       "\n* " + shortTag());
                         }
                         _transport.sendComplete(msg);
                     }
@@ -2839,11 +2842,15 @@ void noteEstablishmentRtt(int rttMs) {
 
         @Override
         public void gotPadding(int paddingLength, int frameLength) {
-            if (_log.shouldDebug())
-                _log.debug("Received " + paddingLength +
-                          " bytes of padding in a " + frameLength + " byte frame -> Ratio: " + (int) (100f * paddingLength / frameLength) + "%"
-                          + "\n* Configured min: " + _paddingConfig.getRecvMin() + " bytes"
-                          + " * Configured max: " + _paddingConfig.getRecvMax() + " bytes");
+            if (_log.shouldDebug()) {
+                // The config holds fractions of the frame size, so print them as
+                // the percentages the reader is comparing the ratio against.
+                int ratio = 100 * paddingLength / frameLength;
+                int asked = (int) (100 * _paddingConfig.getRecvMin());
+                int askMax = (int) (100 * _paddingConfig.getRecvMax());
+                _log.debug("Padding received -> Ratio: " + ratio + "% * We asked for: " + asked + '-' +
+                           askMax + "% * Frame: " + frameLength + "B");
+            }
         }
     }
 

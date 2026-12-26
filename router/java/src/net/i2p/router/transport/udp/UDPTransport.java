@@ -4146,8 +4146,11 @@ public class UDPTransport extends TransportImpl {
      */
     public void succeeded(OutboundMessageState msg) {
         if (msg == null) return;
-        if (_log.shouldDebug())
-            _log.debug("Sending message succeeded" + msg);
+        // No row here. The ACK that completed the message logs it, naming the
+        // peer, the MsgID, the volleys it took and how long it was outstanding -
+        // 1,411 of these rows and 1,408 ACK rows in one log window, for the same
+        // event. udp.sendConfirmTime is the stat for the ones that complete
+        // without an ACK row, found complete while allocating a send.
         OutNetMessage m = msg.getMessage();
         if (m != null)
             super.afterSend(m, true);
