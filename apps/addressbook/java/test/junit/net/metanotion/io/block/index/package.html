@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Blockfile span tests</title>
+</head>
+<body>
+<p>
+    Tests for the span page format the vendored <code>net.metanotion</code>
+    blockfile writes, kept separate from that tree because they exercise our
+    changes to it rather than upstream's behaviour. {@code BSkipSpanDropTest}
+    covers what a span does with an entry it cannot serialize - the oversized
+    entry is dropped, the entries written beside it survive, and the entry count
+    left in the span header matches the records that follow it. Run by
+    <code>ant test</code> at the top level.
+</p>
+</body>
+</html>

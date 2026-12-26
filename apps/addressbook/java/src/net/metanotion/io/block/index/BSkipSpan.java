@@ -184,6 +184,10 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
             pageCounter[0] = HEADER_LEN;
             byte[] keyData;
             byte[] valData;
+            // Entries actually serialized. The count in the header is written
+            // before the entries, so a drop has to be corrected afterwards -
+            // the reader loops that many times over the data that follows.
+            int written = 0;
 
             for(int i=0;i<nKeys;i++) {
                 if((pageCounter[0] + 4) > BlockFile.PAGESIZE) {
@@ -206,8 +210,6 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
                 if (keys[i] == null || vals[i] == null) {
                     bf.log.error("Dropping null data in entry " + i + " page " + curPage +
                                         " key=" + this.keys[i] + " val=" + this.vals[i]);
-                    nKeys--;
-                    i--;
                     continue;
                 }
                 keyData = this.keySer.getBytes(keys[i]);
@@ -216,8 +218,6 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
                 if (keyData.length > 65535 || valData.length > 65535) {
                     bf.log.error("Dropping huge data in entry " + i + " page " + curPage +
                                         " keylen=" + keyData.length + " vallen=" + valData.length);
-                    nKeys--;
-                    i--;
                     continue;
                 }
                 pageCounter[0] += 4;
@@ -225,6 +225,15 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
                 bf.file.writeShort(valData.length);
                 curPage = bf.writeMultiPageData(keyData, curPage, pageCounter, curNextPage);
                 curPage = bf.writeMultiPageData(valData, curPage, pageCounter, curNextPage);
+                written++;
+            }
+            if (written != nKeys) {
+                // Rewrite the entry count now that it is known. Leaving the
+                // original there would have the reader run off the end of the
+                // entries looking for the ones that were dropped.
+                BlockFile.pageSeek(bf.file, this.page);
+                bf.file.skipBytes(HEADER_LEN - 2);
+                bf.file.writeShort((short) written);
             }
             BlockFile.pageSeek(bf.file, this.page);
             bf.file.skipBytes(4);  // skip magic
