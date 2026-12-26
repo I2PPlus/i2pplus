@@ -324,10 +324,18 @@ class FragmentedMessage {
      */
     public synchronized long getReleasedAfter() { return _releasedAfter; }
     /**
-     * <p>Releases the fragments, marking the message as failed.
+     * <p>Releases the fragments, marking the message as failed. The expiry timer
+     * watching this message is disarmed first and its handle dropped, so it
+     * cannot fire afterwards and release the same cache buffers a second time;
+     * a later fragment for this id then arms a fresh timer instead of cancelling
+     * one that has already done its work.
      */
     public void failed() {
         synchronized (this) {
+            if (_expireEvent != null) {
+                _expireEvent.cancel();
+                _expireEvent = null;
+            }
             releaseFragments();
         }
     }
