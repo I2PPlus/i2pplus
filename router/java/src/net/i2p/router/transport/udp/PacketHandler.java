@@ -3,6 +3,7 @@ package net.i2p.router.transport.udp;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.i2p.data.DataHelper;
 import net.i2p.router.Banlist;
 import net.i2p.router.RouterContext;
 import net.i2p.router.Tuner;
@@ -244,7 +245,6 @@ class PacketHandler {
      * @throws InterruptedException if interrupted while waiting
      */
     public void queueReceived(UDPPacket packet) throws InterruptedException {
-        if (_log.shouldDebug()) {_log.debug("Adding packet to queue: " + packet);}
         _inboundQueue.put(packet);
     }
 
@@ -309,7 +309,11 @@ class PacketHandler {
                     _processingCount.incrementAndGet();
                     try {
                         packet.received();
-                        if (_log.shouldDebug()) {_log.debug("Received packet from " + packet);}
+                        // No row here. The receiver already logged this datagram with
+                        // its address and size, and nothing between that row and here
+                        // records a timestamp, so a second row could only repeat the
+                        // first. A wedged handler shows as receiver rows with nothing
+                        // downstream, and _processingCount is the counter for that.
                         try {handlePacket(packet);}
                         catch (RuntimeException e) {
                             if (_log.shouldError()) {

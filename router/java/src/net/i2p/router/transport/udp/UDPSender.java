@@ -291,9 +291,6 @@ public class UDPSender {
             while (_keepRunning) {
                 UDPPacket packet = getNextPacket();
                 if (packet != null) {
-                    if (_log.shouldDebug()) {
-                        _log.debug("Attempting to send UDP packet to known peer at " + packet);
-                    }
                     int size = packet.getPacket().getLength();
                     long acquireTime = _context.clock().now();
 
