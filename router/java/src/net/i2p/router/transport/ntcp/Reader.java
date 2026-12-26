@@ -170,7 +170,7 @@ public class Reader {
             }
         }
         if (_log.shouldDebug())
-            _log.debug("Wants read -> " + (already ? "Already live" : "Not live") + "\n* " + con);
+            _log.debug("Wants read -> " + (already ? "Already live" : "Not live") + " * " + con.shortTag());
     }
 
     /**
@@ -254,7 +254,7 @@ public class Reader {
                 }
                 if (!_stop && (con != null) ) {
                     if (_log.shouldDebug())
-                        _log.debug("Begin read for " + con);
+                        _log.debug("Begin read for " + con.shortTag());
                     _activeCount.incrementAndGet();
                     try {
                         try {
@@ -273,7 +273,7 @@ public class Reader {
                     } finally {
                         _activeCount.decrementAndGet();
                     }
-                    if (_log.shouldDebug()) {_log.debug("End read for " + con);}
+                    if (_log.shouldDebug()) {_log.debug("End read for " + con.shortTag());}
                 }
             }
             // A stop can land while this runner still owns a connection, so hand

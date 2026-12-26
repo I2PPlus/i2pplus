@@ -1581,7 +1581,7 @@ class EventPumper implements Runnable {
                 }
                 if (bytesRead < 0 && totalRead == 0) totalRead = bytesRead;
                 if (shouldDebug && totalRead != 0) {
-                    _log.debug("Read " + totalRead + " bytes " + con);
+                    _log.debug("Read " + totalRead + " bytes from " + con.shortTag());
                 }
                 if (totalRead < 0) {
                     handleReadEof(con, chan, buf);

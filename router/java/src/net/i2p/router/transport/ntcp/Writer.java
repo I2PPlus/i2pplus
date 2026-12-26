@@ -180,7 +180,7 @@ public class Writer {
         if (_log.shouldDebug())
             _log.debug("Wants write -> " + (already ? "Already live" : "Not live") +
                        (pending ? " * Added to pending" : " * Not added") +
-                       " * Source: " + source + "\n* " + con);
+                       " * Source: " + source + " * " + con.shortTag());
     }
 
     /**
@@ -272,7 +272,8 @@ public class Writer {
                                     con = null;
                                 }
                                 if (_log.shouldDebug())
-                                    _log.debug("Switch to writing on: " + con);
+                                    _log.debug("Switch to writing on: " +
+                                               (con != null ? con.shortTag() : "none, the queue emptied first"));
                             }
                         }
                     }
@@ -283,7 +284,7 @@ public class Writer {
                     _activeCount.incrementAndGet();
                     try {
                         if (_log.shouldDebug())
-                            _log.debug("Prepare next write on: " + con);
+                            _log.debug("Prepare next write on: " + con.shortTag());
                         _prepBuffer.init();
                         con.prepareNextWrite(_prepBuffer);
                     } catch (RuntimeException re) {

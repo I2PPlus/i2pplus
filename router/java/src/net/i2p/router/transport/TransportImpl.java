@@ -606,8 +606,10 @@ public abstract class TransportImpl implements Transport {
         if (msg.getTarget() == null) return; // early exit if no target
 
         final boolean debug = _log.shouldDebug();
+        // The peer's hash only. Every row built here is about a send we made, so a
+        // "from" hash would always be our own, and our own hash in a log readable
+        // from the console is an anonymity leak.
         String peerHash = debug ? msg.getTarget().getIdentity().calculateHash().toShortBase64() : null;
-        String routerHash = debug ? _context.routerHash().toShortBase64() : null;
         String style = getStyle();
         long now = _context.clock().now();
 
@@ -646,12 +648,12 @@ public abstract class TransportImpl implements Transport {
                            + durationClause("Time taken", sendTime)
                            + " * Queued: " + DataHelper.formatDuration(queueTime)
                            + "\n* " + msg.getMessageSize() + " byte " + msg.getMessageType()
-                           + " (MsgID " + msg.getMessageId() + ") from [" + routerHash + "] to [" + peerHash + "]");
+                           + " (MsgID " + msg.getMessageId() + ") to [" + peerHash + "]");
             }
         } else if (debug) {
             _log.debug("[" + style + "] Send completed -> " + (sendSuccessful ? "Succeeded" : "Failed")
                        + "\n* " + msg.getMessageSize() + " byte " + msg.getMessageType()
-                       + " (MsgID " + msg.getMessageId() + ") from [" + routerHash + "] to [" + peerHash + "]");
+                       + " (MsgID " + msg.getMessageId() + ") to [" + peerHash + "]");
         }
 
         if (sendSuccessful) {

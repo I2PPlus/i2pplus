@@ -2107,10 +2107,12 @@ void noteEstablishmentRtt(int rttMs) {
                     _context.statManager().addRateData("ntcp.sendTime", msgs.get(0).getSendTime());
                     for (OutNetMessage msg : msgs) {
                         if (_log.shouldDebug()) {
-                            _log.debug("I2NP message " + _messagesWritten + "/" + msg.getMessageId() + " sent after "
-                                      + msg.getSendTime() + "/"
-                                      + msg.getLifetime()
-                                      + " with " + buf.capacity() + " bytes\n* UniqueID: " + System.identityHashCode(msg) + " on " + toString());
+                            _log.debug("I2NP message " + _messagesWritten + '/' + msg.getMessageId() +
+                                       " sent -> Since queued: " + msg.getLifetime() + "ms" +
+                                       " * Since first send: " + msg.getSendTime() + "ms" +
+                                       "\n* Buffer: " + buf.capacity() + " bytes" +
+                                       " * UniqueID: " + System.identityHashCode(msg) +
+                                       " * " + shortTag());
                         }
                         _transport.sendComplete(msg);
                     }
@@ -3092,34 +3094,32 @@ void noteEstablishmentRtt(int rttMs) {
     }
 
     /**
+     * <p>This connection on one line: the direction, the peer address for that
+     * direction, and the peer's hash in the bracketed six-character form the
+     * console linkifier parses. For the rows emitted once per read, write or
+     * frame - {@link #toString()} adds four continuation lines of counters, which
+     * is more than the row it is attached to when that row runs per operation.
+     *
+     * @return the connection named in words, on one line, never null
+     * @since 0.9.72+
+     */
+    String shortTag() {
+        return (_isInbound ? "Inbound: " : "Outbound: ") + peerAddress() +
+               (_remotePeer != null ? " [" + _remotePeer.calculateHash().toShortBase64() + ']' : "");
+    }
+
+    /**
      * <p>Connection identifier for log output: the direction, the address for
      * that direction, and the peer's short hash. At DEBUG it adds the connection
      * id and the traffic counters on continuation lines.
      */
     @Override
     public String toString() {
-        String fromIP;
-        int port = 0;
-        if (_isInbound) {
-            SocketChannel ch = _chan;
-            if (ch != null) {
-                InetAddress addr = ch.socket().getInetAddress();
-                fromIP = addr != null ? addr.getHostAddress() : "Unknown";
-                port = ch.socket().getPort();
-            } else {
-                fromIP = "null_channel";
-            }
-        } else {
-            fromIP = null;
-        }
-        return (_isInbound ? ("Inbound: " + fromIP + ':' + port + ' ')
-                           : ("Outbound: " + _remAddr.getHost() + ':' + _remAddr.getPort() + ' ')) +
-               (_remotePeer != null ? "[" + _remotePeer.calculateHash().toShortBase64() + "]" : "") +
-               (_log.shouldDebug() ? "\n* Connection [ID " + _connID + "]" +
-               "\n* Created: " + DataHelper.formatDuration(getTimeSinceCreated()) + " ago;" +
-               " Last message sent: " + DataHelper.formatDuration(getTimeSinceSend()) + " ago;" +
-               " Last message received: " + DataHelper.formatDuration(getTimeSinceReceive()) + " ago" +
-               "\n* Messages sent: " + _messagesWritten + ";" +
-               " Messages received: " + _messagesRead : "");
+        return shortTag() +
+               (_log.shouldDebug() ? "\n* Connection ID: " + _connID +
+               "\n* Created: " + DataHelper.formatDuration(getTimeSinceCreated()) + " ago" +
+               " * Last message sent: " + DataHelper.formatDuration(getTimeSinceSend()) + " ago" +
+               " * Last message received: " + DataHelper.formatDuration(getTimeSinceReceive()) + " ago" +
+               "\n* Messages sent: " + _messagesWritten + " * Messages received: " + _messagesRead : "");
     }
 }
