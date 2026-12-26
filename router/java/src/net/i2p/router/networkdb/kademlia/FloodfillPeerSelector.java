@@ -432,6 +432,7 @@ public class FloodfillPeerSelector extends PeerSelector {
             // so dropping entries from a walk yields the same subsequence — while
             // costing one call per examined candidate rather than one per peer.
             if (_context.profileOrganizer().peerSendsBadReplies(entry)) {
+                countReject(rejects, FloodfillRejection.BAD_REPLY_HISTORY);
                 continue;
             }
             RouterInfo info = (RouterInfo) _context.netDb().lookupLocallyWithoutValidation(entry);
@@ -741,13 +742,14 @@ public class FloodfillPeerSelector extends PeerSelector {
 
     /**
      * <p>Why a floodfill candidate was refused, carrying the words the selection
-     * tally prints for it. One entry per reason the classifier can reach.
+     * tally prints for it. One entry per reason a candidate is refused, by the
+     * classifier or by the gates that run ahead of it.
      * <p>
-     * The reasons are counted, not logged one row each: one selection walks
-     * every candidate (152 in a measured run) and one router made 13,462
-     * selections in 52 minutes, so a row per candidate is 675 rows a second —
-     * enough to rotate the 30MB log ring every minute and bury everything else
-     * in the log.
+     * The reasons are counted, not logged one row each: one selection walks up
+     * to two candidates per slot (68 for a 34-slot search) and one router made
+     * 13,462 selections in 52 minutes, so a row per candidate is still
+     * hundreds of rows a second - enough to rotate the 30MB log ring every
+     * minute and bury everything else in the log.
      *
      * @since 0.9.72+
      */
@@ -773,7 +775,9 @@ public class FloodfillPeerSelector extends PeerSelector {
                     /** <p>Over 95% of this peer's queries failed and none succeeded recently. */
         UNRESPONSIVE("Unresponsive floodfill"),
                     /** <p>Profile history is too poor to store through. */
-        POOR_HISTORY("Poor profile history");
+        POOR_HISTORY("Poor profile history"),
+                     /** <p>The peer sends too many invalid or failed netDb replies. */
+        BAD_REPLY_HISTORY("Bad reply history");
 
         /** <p>The words the selection tally prints for this reason. */
         private final String _label;
