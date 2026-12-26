@@ -204,7 +204,7 @@ abstract class FloodOnlySearchJob extends FloodSearchJob {
      * @since 0.9.72+
      */
     static String searchSucceededLine(String keyTag, long elapsedMs, int findJobs) {
-        return "Floodfill search for " + keyTag + " succeeded -> Running the find jobs" +
+        return "Floodfill search for " + keyTag + " succeeded -> Running find jobs" +
                "\n* Elapsed: " + DataHelper.formatDuration(elapsedMs) + " * Find jobs: " + findJobs;
     }
 }

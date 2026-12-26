@@ -762,7 +762,7 @@ public class IterativeSearchJob extends FloodSearchJob {
                 // a search that cost nothing is not a finding.
                 _log.debugThrottled("search-local " + entryKind(_isLease) + ' ' + _key.toShortBase64(),
                                     "Search for " + entryKind(_isLease) + " " + keyTag() +
-                                    " resolved locally -> Running the find jobs, no query sent");
+                                    " resolved locally -> Running find jobs, no query sent");
             }
             success();
             return;
@@ -1984,7 +1984,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             // an ordinary search; the failures and the timeouts stay at INFO.
             _log.debugThrottled("search-ok " + entryKind(_isLease) + ' ' + _key.toShortBase64(),
                                 "Search for " + entryKind(_isLease) +
-                                " " + keyTag() + " succeeded -> Running the find jobs" +
+                                " " + keyTag() + " succeeded -> Running find jobs" +
                                 "\n* Peers queried: " + tries +
                                 " * Elapsed: " + DataHelper.formatDuration(time));
         }

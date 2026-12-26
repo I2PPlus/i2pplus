@@ -154,7 +154,7 @@ public class NetDbLookupLineTest {
     @Test
     public void theSuccessDetailCarriesItsNumbers() {
         String s = FloodOnlySearchJob.searchSucceededLine(FloodSearchJob.keyTag(key(), true), 65_000, 2);
-        assertTrue(s, s.split("\n")[0].endsWith("succeeded -> Running the find jobs"));
+        assertTrue(s, s.split("\n")[0].endsWith("succeeded -> Running find jobs"));
         assertTrue(s, s.contains("* Elapsed: 65s * Find jobs: 2"));
     }
 
