@@ -92,6 +92,9 @@ public final class ECIESAEADEngine {
     private MLKEMKeyFactory _mlkem768Thread;
     /** <p>True while the engine is running. */
     private volatile boolean _isRunning;
+    /** <p>True once shutdown() has run, so a late caller cannot restart the
+     * key factories or start a new one. */
+    private volatile boolean _isShutdown;
 
     /** <p>Shared empty array for zero-length values. */
     private static final byte[] ZEROLEN = new byte[0];
@@ -264,7 +267,7 @@ public final class ECIESAEADEngine {
      * <p>May be called multiple times.
      */
     public synchronized void startup() {
-        if (!_isRunning) {
+        if (!_isRunning && !_isShutdown) {
             _edhThread.start();
             _isRunning = true;
         }
@@ -274,12 +277,25 @@ public final class ECIESAEADEngine {
      * <p>Cannot be restarted.
      */
     public synchronized void shutdown() {
+        _isShutdown = true;
         _isRunning = false;
         _edhThread.shutdown();
         synchronized(this) {
             if (_mlkem768Thread != null)
                 _mlkem768Thread.shutdown();
         }
+    }
+
+    /**
+     * <p>True between startup() and shutdown(), i.e. while the ElGamal precalc
+     * thread is meant to be running. A startup() after shutdown() leaves this
+     * false, since the engine cannot be restarted.
+     *
+     * @return true if the engine's key factories are running
+     * @since 0.9.72+
+     */
+    public synchronized boolean isRunning() {
+        return _isRunning;
     }
 
 
@@ -856,6 +872,9 @@ public final class ECIESAEADEngine {
               //return MLKEM.MLKEM768KeyFactory;
               // threaded, start on demand for now
               synchronized(this) {
+                  // too late to start a thread
+                  if (_isShutdown)
+                      return MLKEM.MLKEM768KeyFactory;
                   if (_mlkem768Thread == null) {
                       _mlkem768Thread = new MLKEMKeyFactory(_context, EncType.MLKEM768_X25519_INT);
                       _mlkem768Thread.start();

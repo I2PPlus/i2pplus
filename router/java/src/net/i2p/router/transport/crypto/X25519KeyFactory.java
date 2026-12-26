@@ -44,8 +44,9 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
     private volatile int _targetMax;
     /** <p>The precalculated key pairs. */
     private final LinkedBlockingQueue<KeyPair> _keys;
-    /** <p>True while the factory thread runs. */
-    private volatile boolean _isRunning;
+    /** <p>True while the factory thread runs, true from construction so a
+     * shutdown() arriving before the thread starts cannot be undone by run2(). */
+    private volatile boolean _isRunning = true;
     /** <p>Interval of the settings recheck. */
     private long _checkDelay = 10 * 1000L;
     /** <p>Empties observed since last refresh — drives pool growth. */
@@ -272,7 +273,16 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
      */
     public void shutdown() {
         _isRunning = false;
-        this.interrupt();
+        interrupt();
+        // Let an in-flight precalc finish before Router stops Fortuna.
+        // Not from our own thread, and only if one is actually running.
+        if (Thread.currentThread() != this && isAlive()) {
+            try {
+                join(2000);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
         _keys.clear();
     }
 
@@ -290,7 +300,6 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
 
     /** <p>Fills the key queue in the background. */
     private void run2() {
-        _isRunning = true;
         while (_isRunning) {
             int startSize = getSize();
             // Adjust delay
@@ -300,7 +309,9 @@ public class X25519KeyFactory extends I2PThread implements KeyFactory {
                 // fill all the way up, do the check here so we don't
                 while (getSize() < _maxSize && _isRunning) {
                     long curStart = System.currentTimeMillis();
-                    if (!addKeys(precalc())) {break;}
+                    KeyPair pair = precalc();
+                    // drop it if we were stopped while it was being made
+                    if (!_isRunning || !addKeys(pair)) {break;}
                     long curCalc = System.currentTimeMillis() - curStart;
                     // for some relief... on multi-core systems sleep less between keygens
                     if (!interrupted()) {

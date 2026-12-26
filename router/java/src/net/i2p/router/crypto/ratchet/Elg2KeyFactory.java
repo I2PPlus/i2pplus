@@ -38,8 +38,9 @@ public class Elg2KeyFactory extends I2PThread implements KeyFactory {
     private volatile int _calcDelay;
     /** <p>Queue of the precalculated key pairs. */
     private final LinkedBlockingQueue<Elg2KeyPair> _keys;
-    /** <p>True while the factory thread runs. */
-    private volatile boolean _isRunning;
+    /** <p>True while the factory thread runs, true from construction so a
+     * shutdown() arriving before the thread starts cannot be undone by run2(). */
+    private volatile boolean _isRunning = true;
     /** <p>Delay before checking the queue again. */
     private long _checkDelay = 10 * 1000L;
     /** <p>Times the queue was found empty. */
@@ -179,7 +180,16 @@ public class Elg2KeyFactory extends I2PThread implements KeyFactory {
      */
     public void shutdown() {
         _isRunning = false;
-        this.interrupt();
+        interrupt();
+        // Let an in-flight precalc finish before Router stops Fortuna.
+        // Not from our own thread, and only if one is actually running.
+        if (Thread.currentThread() != this && isAlive()) {
+            try {
+                join(2000);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
         _keys.clear();
     }
     /** <p>Precalc queue fill loop. */
@@ -194,7 +204,6 @@ public class Elg2KeyFactory extends I2PThread implements KeyFactory {
 
     /** <p>Runs the precalculation loop. */
     private void run2() {
-        _isRunning = true;
         while (_isRunning) {
             int startSize = getSize();
             // Adjust delay
@@ -204,7 +213,9 @@ public class Elg2KeyFactory extends I2PThread implements KeyFactory {
                 // fill all the way up, do the check here so we don't throw away one when full in addValues()
                 while (getSize() < _maxSize && _isRunning) {
                     long curStart = System.currentTimeMillis();
-                    if (!addKeys(precalc())) {break;}
+                    Elg2KeyPair pair = precalc();
+                    // drop it if we were stopped while it was being made
+                    if (!_isRunning || !addKeys(pair)) {break;}
                     long curCalc = System.currentTimeMillis() - curStart;
                     // for some relief... on multi-core systems sleep less between keygens
                     if (!interrupted()) {
