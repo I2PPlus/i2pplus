@@ -388,7 +388,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         }
 
         if (ip != null) {_transport.setIP(aliceHash, ip);}
-        if (_log.shouldDebug()) {_log.debug(prefix() + "Verification successful for " + _con);}
+        if (_log.shouldDebug()) {_log.debug(prefix() + "Verification successful");}
 
         // Adjust skew calculation now that we know RTT
         // rtt from receiving #1 to receiving #3

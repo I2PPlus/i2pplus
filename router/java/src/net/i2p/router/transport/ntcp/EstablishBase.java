@@ -350,9 +350,8 @@ abstract class EstablishBase implements EstablishState {
                 return;
             changeState(State.CORRUPT);
         }
-        if (_log.shouldDebug()) {
-            _log.debug("[NTCP] Handshake failure " + _con + " -> " + reason, e);
-        }
+        if (_log.shouldInfo())
+            _log.info("[NTCP] Handshake failed -> " + reason + " * " + _con.shortTag() + errorText(e));
         if (!bySkew)
             _context.statManager().addRateData("ntcp.receiveCorruptEstablishment", 1);
         releaseBufs(false);
@@ -392,13 +391,29 @@ abstract class EstablishBase implements EstablishState {
     protected String prefix() { return toString(); }
 
     /**
-     * <p>String representation of this state.
+     * <p>String representation of this state: the connection on one line and the
+     * handshake state in words. This is the head of every row both establish
+     * states write, through {@link #prefix()} as well as directly, so it stays on
+     * one line - {@link NTCPConnection#toString()} adds four continuation lines of
+     * traffic counters, which describe a session that has not finished starting.
      */
     @Override
     public String toString() {
-        // The connection's own form ends with a space when the remote peer is not
-        // yet known, which used to render as "ip:port  (CORRUPT)".
-        return _con.toString().trim() + " (" + stateWords(_state) + ')';
+        return _con.shortTag() + " (" + stateWords(_state) + ')';
+    }
+
+    /**
+     * <p>A cause as one continuation line for a failure row: its class and its
+     * message, with no trace, because the trace of a failed handshake is the
+     * establish job's own frames.
+     *
+     * @param e the cause, null when the failure has no exception behind it
+     * @return the labelled segment, or an empty string if there is no cause
+     * @since 0.9.72+
+     */
+    static String errorText(Exception e) {
+        if (e == null) {return "";}
+        return "\n* Error: " + e.getClass().getSimpleName() + ": " + e.getMessage();
     }
 
     /**

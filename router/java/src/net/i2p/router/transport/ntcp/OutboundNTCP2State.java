@@ -451,7 +451,8 @@ class OutboundNTCP2State implements EstablishState {
         if (_state == State.VERIFIED || _state == State.CORRUPT)
             throw new IllegalStateException("Stray data after handshake");
         if (_log.shouldDebug())
-            _log.debug(this + "\n* Receiving: " + src.remaining() + " Received: " + _received);
+            _log.debug("Receiving handshake data -> Size: " + src.remaining() + "B" +
+                       " * Received so far: " + _received + "B * " + this);
         if (!src.hasRemaining())
             return; // nothing to receive
         receiveOutbound(src);
@@ -509,7 +510,7 @@ class OutboundNTCP2State implements EstablishState {
             throw new IllegalStateException(this + " -> Unexpected prepareOutbound()");
         }
         if (_log.shouldDebug())
-            _log.debug(this + "\n* Send X");
+            _log.debug("Sending our X25519 public key -> " + this);
         // write options directly to tmp, at the end of the message so the PQ
         // token written by writeMessage() cannot clobber them, encrypt in-place
         // network ID cross-check, proposal 147
@@ -855,10 +856,13 @@ class OutboundNTCP2State implements EstablishState {
         if (_state == State.CORRUPT || _state == State.VERIFIED) {return;}
         changeState(State.CORRUPT);
         _failReason = reason;
-        if (_log.shouldDebug()) {
-            _log.debug("[NTCP] Handshake failure " + _handshakeState);
-            _log.debug(this + "\n* " + reason, e);
-        }
+        if (_log.shouldInfo())
+            _log.info("[NTCP] Handshake failed -> " + reason + " * " + this + EstablishBase.errorText(e));
+        // The Noise handshake state is four lines of hashes with no words beside
+        // them - a bug is chased at DEBUG, not in the row a user reads, and the
+        // trace of these calls is the establish job's own frames.
+        if (_log.shouldDebug())
+            _log.debug("[NTCP] Handshake state at failure -> " + _handshakeState);
         _handshakeState.destroy();
         if (!bySkew) {
             _context.statManager().addRateData("ntcp.receiveCorruptEstablishment", 1);
@@ -908,13 +912,14 @@ class OutboundNTCP2State implements EstablishState {
     }
 
     /**
-     * <p>String representation of this state.
+     * <p>String representation of this state: the connection on one line and the
+     * handshake state in words, omitted once the handshake has failed because the
+     * failure row already carries the reason. One line for the same reason as
+     * {@link EstablishBase#toString()} - this is the head of several rows.
      */
     @Override
     public String toString() {
-        // Trimmed for the same reason as EstablishBase.toString() - the connection's
-        // own form ends with a space when the remote peer is not yet known.
-        return _con.toString().trim() +
+        return _con.shortTag() +
                (_state != State.CORRUPT ? " (" + stateWords(_state) + ')' : "");
     }
 }
