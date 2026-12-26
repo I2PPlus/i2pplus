@@ -35,11 +35,11 @@ public class ReplyAckRowTest {
      */
     @Test
     public void theElapsedSendIsWrittenAsAnAge() {
-        assertEquals("Reply arrived after the timeout -> ACKed by DbStoreMsg for " + PEER +
+        assertEquals("Reply arrived after the timeout -> Acknowledged by a DatabaseStoreMessage for " + PEER +
                      "\n* Message ID: 34789852 * Sent: 90s ago",
                      OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 34789852L,
                                                                        90_000L));
-        assertEquals("Reply received -> ACKed by DbStoreMsg for " + PEER +
+        assertEquals("Reply received -> Acknowledged by a DatabaseStoreMessage for " + PEER +
                      "\n* Message ID: 34789852 * Sent: 57s ago",
                      OutboundClientMessageOneShotJob.replyAckedMessage(false, PEER, 34789852L,
                                                                        57_000L));
@@ -71,7 +71,7 @@ public class ReplyAckRowTest {
     public void theRowNamesThePeerAndSkipsAnAbsentMessageId() {
         String row = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 42L, 90_000L);
         assertTrue("the peer is named beside the reply: " + row,
-                   row.contains("ACKed by DbStoreMsg for " + PEER));
+                   row.contains("Acknowledged by a DatabaseStoreMessage for " + PEER));
         String noId = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, -1L,
                                                                         102_000L);
         assertTrue("no ID segment for a message that has none: " + noId,

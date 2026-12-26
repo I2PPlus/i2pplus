@@ -1285,7 +1285,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     static String replyAckedMessage(boolean afterTimeout, String peer, long messageId,
                                     long sendAgeMs) {
         String finding = afterTimeout ? "Reply arrived after the timeout" : "Reply received";
-        return finding + " -> ACKed by DbStoreMsg for " + peer +
+        // The message type spelled out: "DbStoreMsg" is a source abbreviation, and a
+        // reader at 3am has the log, not the source.
+        return finding + " -> Acknowledged by a DatabaseStoreMessage for " + peer +
                "\n* " + (messageId >= 0 ? "Message ID: " + messageId + " * " : "") +
                "Sent: " + DataHelper.formatDuration(sendAgeMs) + " ago";
     }
@@ -1732,8 +1734,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 if (_leaseSet == null) {
                     if (_log.shouldWarn()) {
                         String nick = getDestNickname(_to.calculateHash());
-                        _log.warn("Router LeaseSet " + _toString + (nick != null ? " ('" + nick + "')" : "") +
-                                  " not found via local lookup");
+                        _log.warn("No LeaseSet for the destination " + _toString +
+                                  (nick != null ? " ('" + nick + "')" : "") +
+                                  " locally -> Failing the send");
                     }
                     return MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET;
                 }
@@ -1957,7 +1960,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         }
         if (_lease == null) {
             _lease = leases.get(0);
-            if (_log.shouldWarn()) {_log.warn("All leases are UNREACHABLE for " + _toString);}
+            // Every lease failed the reachability check, so the row says what the
+            // job does next rather than shouting at the adjective.
+            if (_log.shouldWarn()) {
+                _log.warn("No reachable lease for " + _toString + " -> Sending on the first lease");
+            }
         }
         if (cacheChosenLease(_lease, carrying)) {
             _cache.leaseCache.put(_hashPair, _lease);
