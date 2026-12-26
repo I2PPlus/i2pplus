@@ -703,6 +703,19 @@ public class Blocklist {
         }
     }
 
+    /**
+     * <p>True for the blocklist the packager installs beside the router, as
+     * opposed to one a feed, a country code, the user, or the router itself
+     * supplies. Only the packager's own file is worth blaming the packager for.
+     *
+     * @param id the identifier of the list being read, one of the ID_ constants
+     * @return true if the packager ships this list
+     * @since 0.9.72+
+     */
+    static boolean isPackagerList(String id) {
+        return ID_SYSTEM.equals(id);
+    }
+
    /**
     * <p>Read in and parse the blocklist.
     * The blocklist need not be sorted, and may contain overlapping entries.
@@ -739,7 +752,14 @@ public class Blocklist {
     private int readBlocklistFile(BLFile blf, long[] blocklist, int count) {
         File blFile = blf.file;
         if (blFile == null || (!blFile.exists()) || blFile.length() <= 0) {
-            if (_log.shouldWarn()) {_log.warn("Blocklist file not found: " + blFile);}
+            // The packager installs the system list next to the router, so a
+            // missing one is their defect, not the user's, and it is reported
+            // ungated so a quiet log level cannot hide it.
+            if (isPackagerList(blf.id)) {
+                _log.logAlways(Log.WARN, "System blocklist missing or empty -> Contact the packager * File: " + blFile);
+            } else if (_log.shouldWarn()) {
+                _log.warn("Blocklist file missing or empty -> Nothing loaded * File: " + blFile);
+            }
             return count;
         }
 
