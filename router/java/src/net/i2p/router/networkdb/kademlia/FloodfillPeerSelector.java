@@ -380,6 +380,9 @@ public class FloodfillPeerSelector extends PeerSelector {
 
         int found = 0;
         int unqueryable = 0;
+        // Candidates nearer to the key than the one being tested that could
+        // answer a lookup at all - the head the rotation may not thin out.
+        int askable = 0;
         long now = _context.clock().now();
         long uptime = _context.router().getUptime();
         boolean enforceHeard = uptime > STARTUP_GRACE_PERIOD;
@@ -408,15 +411,16 @@ public class FloodfillPeerSelector extends PeerSelector {
             Hash entry = sorted.get(i);
             if (entry == null) {continue;} // shouldn't happen
             if (uptime < 45*1000L) {break;}
+            long cooldownEnd = _facade.getQueryCooldownEnd(entry);
             // Skip recently-queried floodfills to spread load across concurrent
             // searches - but keep them, in case the search needs them after all.
-            // A LeaseSet lives only on the floodfills nearest its own hash, so a
-            // search that rotates away from every floodfill it asked a moment ago
-            // can fail for a live destination while the answer sits on a peer it
-            // is refusing to ask: two searches for the same key 8s apart queried
-            // 24 and 8 peers with zero overlap, and the 24-peer search failed.
-            long cooldownEnd = _facade.getQueryCooldownEnd(entry);
-            if (cooldownEnd > 0) {
+            // The rotation never reaches the nearest peers: a LeaseSet lives
+            // only on the floodfills nearest its own hash, so holding those
+            // back fails a lookup for a live destination while the answer sits
+            // on a peer this router refuses to ask. One live router held back
+            // 211 floodfills a selection and gave back 13, and two searches for
+            // the same key 8s apart queried 24 and 8 peers with zero overlap.
+            if (rotateOut(cooldownEnd, askable, howMany)) {
                 recentff.put(entry, cooldownEnd);
                 continue;
             }
@@ -441,6 +445,7 @@ public class FloodfillPeerSelector extends PeerSelector {
                 unqueryable++;
                 continue;
             }
+            askable++;
             // put anybody in the same /16, port, or family at the end
             boolean sameIP = info != null && !addSameIPFingerprint(maskedIPs, ports, families, _context, entry, info, SAME_IP_MASK);
             PeerClass cls = classifyFloodfillPeer(entry, info, sameIP, now, enforceHeard, maxFailRate, rejects);
@@ -555,6 +560,29 @@ public class FloodfillPeerSelector extends PeerSelector {
             rv.add(byQuiet.get(i).getKey());
         }
         return rv;
+    }
+
+    /**
+     * <p>Pure decision: is this floodfill held back from the selection because
+     * this router asked it a moment ago, or is it too near the key to spare?
+     * <p>A LeaseSet is held only by the floodfills nearest the destination's
+     * own hash, so the rotation may thin out the tail of the XOR order and no
+     * further: once {@code nearerAskable} peers nearer the key could answer a
+     * lookup, the slot has somewhere else to go and skipping a cooled peer is
+     * worth the load it spreads. Below that, skipping it is the difference
+     * between a lookup that answers and one that reports a live destination
+     * missing.
+     *
+     * @param cooldownEnd when the peer's query cooldown ends, in ms since the
+     *                    epoch; 0 when the peer is not cooling down
+     * @param nearerAskable floodfills nearer to the key that passed the
+     *                      queryability gates, counted in XOR order
+     * @param howMany peers the search needs slots for
+     * @return true to hold the peer back for the last-resort tier
+     * @since 0.9.72+
+     */
+    static boolean rotateOut(long cooldownEnd, int nearerAskable, int howMany) {
+        return cooldownEnd > 0 && nearerAskable >= howMany;
     }
 
     /**
