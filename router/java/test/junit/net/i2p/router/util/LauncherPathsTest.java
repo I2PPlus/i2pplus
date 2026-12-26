@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.attribute.PosixFilePermission;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Set;
 
 import org.junit.Rule;
@@ -203,5 +205,61 @@ public class LauncherPathsTest {
         for (String name : LauncherPaths.WIN_LAUNCHERS) {
             assertTrue(name + " is a .bat", name.endsWith(".bat"));
         }
+    }
+
+    /**
+     * <p>The unix scripts an update re-stages are the ones the execute bit is put
+     * back on - the five the update payloads copy into the install directory.
+     */
+    @Test
+    public void testTheUpdateScriptList() {
+        assertEquals(5, LauncherPaths.UPDATE_SCRIPTS.length);
+        for (String name : LauncherPaths.UPDATE_SCRIPTS) {
+            assertTrue(name + " names a file in the install directory", name.indexOf('/') < 0);
+        }
+    }
+
+    /**
+     * <p>A script an update extracted is present and not runnable, which is the
+     * state {@code ./hostping} is left in. A script that already runs, a script
+     * the update did not ship, and a directory that happens to carry a launcher's
+     * name are none of them a chmod candidate.
+     */
+    @Test
+    public void testOnlyAMissingExecuteBitIsDetected() throws IOException {
+        File dir = _dir.newFolder("install");
+        File extracted = new File(dir, "hostping");
+        Files.write(extracted.toPath(), "#!/bin/sh\n".getBytes(StandardCharsets.UTF_8));
+        Files.setPosixFilePermissions(extracted.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE));
+        assertTrue(LauncherPaths.needsExecuteBit(extracted));
+        File runnable = new File(dir, "eepget");
+        Files.write(runnable.toPath(), "#!/bin/sh\n".getBytes(StandardCharsets.UTF_8));
+        Files.setPosixFilePermissions(runnable.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE,
+                                                 PosixFilePermission.OWNER_EXECUTE));
+        assertFalse(LauncherPaths.needsExecuteBit(runnable));
+        assertFalse(LauncherPaths.needsExecuteBit(new File(dir, "i2ping")));
+        assertFalse(LauncherPaths.needsExecuteBit(dir));
+    }
+
+    /**
+     * <p>Putting the bit back changes the mode and names the script once; a second
+     * pass over the same install finds nothing to do, so the row is not written on
+     * every start.
+     */
+    @Test
+    public void testTheExecuteBitIsRestoredOnce() throws IOException {
+        File dir = _dir.newFolder("staged");
+        File hostping = new File(dir, "hostping");
+        Files.write(hostping.toPath(), "#!/bin/sh\n".getBytes(StandardCharsets.UTF_8));
+        Files.setPosixFilePermissions(hostping.toPath(),
+                                      EnumSet.of(PosixFilePermission.OWNER_READ,
+                                                 PosixFilePermission.OWNER_WRITE));
+        assertEquals(Collections.singletonList("hostping"), LauncherPaths.restoreExecuteBits(dir));
+        assertTrue("hostping still cannot run", hostping.canExecute());
+        assertTrue("a second pass changed something", LauncherPaths.restoreExecuteBits(dir).isEmpty());
     }
 }

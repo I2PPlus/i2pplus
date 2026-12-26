@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 import net.i2p.I2PAppContext;
+import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 
 /**
@@ -28,6 +29,11 @@ import net.i2p.util.Log;
  * <p>Only the empty placeholder is touched. A launcher whose variable already
  * holds a value is left exactly as it is, so a hand-edited path, a distribution
  * package's path and a second fill-in pass are all no-ops.
+ *
+ * <p>An update also extracts these scripts readable and not runnable, so the
+ * execute bit is given back here too - the same payload that undid the
+ * operator's path edit left {@code ./hostping} unrunnable until someone
+ * chmodded it by hand.
  *
  * @since 0.9.72+
  */
@@ -46,6 +52,18 @@ public class LauncherPaths {
      * re-stage them.
      */
     static final String[] LAUNCHERS = {"eepget", "eephead", "i2ping", "hostping"};
+
+    /**
+     * <p>The unix scripts an update payload copies into the install directory.
+     * A zip carries no mode information, so extracting one writes these files
+     * readable and not runnable: a launcher the operator could run before the
+     * update fails with "Permission denied" after it. These are the five the
+     * update zips stage, from the {@code prepupdate*} targets of build.xml.
+     * {@code i2prouter} and {@code runplain.sh} are not listed - only the
+     * installer stages those, and it sets the mode.
+     */
+    static final String[] UPDATE_SCRIPTS = {"eepget", "eephead", "i2ping", "hostping",
+                                            "graceful_update"};
 
     /**
      * <p>The Windows launchers an update ships with the installer's placeholder still
@@ -122,7 +140,55 @@ public class LauncherPaths {
                       " of " + (LAUNCHERS.length + WIN_LAUNCHERS.length) +
                       "\n* Scripts: " + String.join(", ", done) + " * Path: " + path);
         }
+        restoreExecuteBit(base);
         return done;
+    }
+
+    /**
+     * <p>Gives the execute bit back to every staged script that lost it, and says
+     * so in one row.
+     *
+     * @param base the install directory holding the staged scripts
+     */
+    private void restoreExecuteBit(File base) {
+        List<String> fixed = restoreExecuteBits(base);
+        if (!fixed.isEmpty() && _log.shouldInfo()) {
+            _log.info("Command-line launchers were not runnable -> Restored the execute bit" +
+                      "\n* Scripts: " + String.join(", ", fixed));
+        }
+    }
+
+    /**
+     * <p>Pure decision: put the execute bit back on every staged script that is
+     * missing it, and name the ones that changed.
+     *
+     * @param base the install directory holding the staged scripts
+     * @return the script names this call made executable, empty if none needed it
+     * @since 0.9.72+
+     */
+    static List<String> restoreExecuteBits(File base) {
+        List<String> fixed = new ArrayList<>(UPDATE_SCRIPTS.length);
+        for (String name : UPDATE_SCRIPTS) {
+            File script = new File(base, name);
+            if (needsExecuteBit(script) && FileUtil.setExecutable(script)) {fixed.add(name);}
+        }
+        return fixed;
+    }
+
+    /**
+     * <p>Pure decision: does this staged script need its execute bit back?
+     * <p>A script an update extracted is present and not runnable, which is the
+     * case this exists for. An operator who took the bit off on purpose cannot be
+     * told apart from an update that took it off, and running these scripts is
+     * what the install documents, so putting it back is the reading that leaves a
+     * working install.
+     *
+     * @param script a staged script, may be missing from the install
+     * @return true when the file is there and cannot be executed
+     * @since 0.9.72+
+     */
+    static boolean needsExecuteBit(File script) {
+        return script.isFile() && !script.canExecute();
     }
 
     /**
