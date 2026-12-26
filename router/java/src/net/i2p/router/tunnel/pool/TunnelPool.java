@@ -11046,11 +11046,12 @@ public class TunnelPool {
      */
     private void logCleanupSummary(TunnelStats stats) {
         if (stats.expiredZombies > 0 && _log.shouldWarn()) {
-            _log.warn(toString() + " -> Cleaned up " + stats.expiredZombies + " expired zombie tunnels from pool");
+            // No "from pool": the pool is the subject of the row already.
+            _log.warn(toString() + " -> Cleaned up " + stats.expiredZombies + " expired zombie tunnels");
         }
         if (stats.staleUntestedCount > 0 && _log.shouldWarn()) {
             _log.warn(toString() + " -> Pruned " + stats.staleUntestedCount +
-                      " stale UNTESTED tunnel(s) never reached by the test queue");
+                      " stale untested tunnels the test queue never reached");
         }
     }
 
