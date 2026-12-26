@@ -62,10 +62,10 @@ final class MuxedEngine {
                 try {
                     rv = _context.garlicMessageParser().readCloveSet(dec, 0);
                     if (rv == null && _log.shouldInfo())
-                        _log.info("AES decryption produced an unparseable message");
+                        _log.info("AES decryption produced an unparseable message -> Dropping it");
                 } catch (DataFormatException dfe) {
                     if (_log.shouldInfo())
-                        _log.info("AES decryption produced an unparseable message", dfe);
+                        _log.info("AES decryption produced a malformed message -> Dropping it", dfe);
                 }
                 return rv;
             } else {
