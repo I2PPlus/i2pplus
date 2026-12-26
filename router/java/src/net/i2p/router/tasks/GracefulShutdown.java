@@ -69,7 +69,8 @@ public class GracefulShutdown implements Runnable {
                             _wakeLock.wait(RESTART_DELAY_MS);
                         }
                     } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
+                        // Someone else is already finalizing the shutdown
+                        break;
                     }
 
                     _context.router().shutdown(exitCode);
@@ -79,7 +80,9 @@ public class GracefulShutdown implements Runnable {
                     try {
                         Thread.sleep(CHECK_STATUS_INTERVAL_MS);
                     } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
+                        // Only an interrupt from Router.shutdown() means stop;
+                        // anything else is worth one more look.
+                        if (!_context.router().isAlive()) {break;}
                     }
                 }
             } else {
@@ -88,7 +91,9 @@ public class GracefulShutdown implements Runnable {
                     try {
                         _wakeLock.wait();
                     } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
+                        // Router.shutdown() interrupts us on its way out; any
+                        // other interrupt is worth one more look.
+                        if (!_context.router().isAlive()) {break;}
                     }
                 }
             }
