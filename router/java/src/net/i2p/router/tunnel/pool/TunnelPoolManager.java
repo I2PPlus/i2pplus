@@ -2187,9 +2187,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             if (!toRemove.isEmpty() && staggerIdx > 0) {
                 didRemove = true;
                 if (_log.shouldWarn()) {
-                    _log.warn("Replacing slow tunnels -> Scheduled the early expiry of slow tunnels"
-                              + "\n* Tunnels: " + staggerIdx + " * Already Expiring: " + (doomed + gone)
-                              + " * Pool: " + pool);
+                    _log.warn("Replacing slow tunnels -> Scheduled early expiry of " + staggerIdx +
+                              " tunnels\n* Already Expiring: " + (doomed + gone) + " * Pool: " + pool);
                 }
             } else if (!toRemove.isEmpty() && _log.shouldDebug()) {
                 // Nothing to do: the candidates are already on their way out. One row,
