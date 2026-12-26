@@ -146,7 +146,9 @@ public class NtpClient {
             String koDReason = kisses.get(ipAddress);
             if (koDReason != null) {
                 if (log != null) {
-                    log.warn("Skipping NTP query to " + serverName + " (" + ipAddress + ") due to previous Kiss of Death (KoD) response: " + koDReason);
+                    log.warn("Skipping the NTP query -> This server sent a Kiss-code response earlier" +
+                             "\n* Server: " + serverName + " (" + ipAddress + ")" +
+                             "\n* Reason: " + koDReason);
                 }
                 return null;
             }
@@ -167,7 +169,9 @@ public class NtpClient {
             double destinationTimestamp = (System.currentTimeMillis() / 1000.0) + SECONDS_1900_TO_EPOCH;
             if (packet.getLength() < MIN_PKT_LEN) {
                 if (log != null && log.shouldWarn()) {
-                    log.warn("Received NTP response from " + serverName + " (" + ipAddress + ") with insufficient length: " + packet.getLength() + " bytes");
+                    log.warn("NTP response too short to parse -> Rejecting it" +
+                             "\n* Server: " + serverName + " (" + ipAddress + ")" +
+                             "\n* Size: " + packet.getLength() + " bytes");
                 }
                 return null;
             }
@@ -181,23 +185,27 @@ public class NtpClient {
             // Spoofing check: confirm response from expected host and port
             if (fromPort != NTP_PORT || !ipAddress.equals(fromIP)) {
                 if (log != null && log.shouldWarn()) {
-                    log.warn("Potential spoof detected: Sent request to " + ipAddress + ":" + NTP_PORT +
-                             " but received response from " + packet.getSocketAddress());
+                    log.warn("NTP response came from a different address -> Rejecting it as a possible spoof" +
+                             "\n* Sent to: " + ipAddress + ":" + NTP_PORT +
+                             " * Received from: " + packet.getSocketAddress());
                 }
                 return null;
             }
             // Stratum check: valid strata are between 1 and 15 for servers, 0 for KoD special message
             if (msg.stratum > 15) {
                 if (log != null && log.shouldWarn()) {
-                    log.warn("Received NTP response from " + serverName + " (" + ipAddress + ") with invalid stratum: " + msg.stratum);
+                    log.warn("NTP response has an invalid stratum -> Rejecting it" +
+                             "\n* Server: " + serverName + " (" + ipAddress + ")" +
+                             "\n* Stratum: " + msg.stratum);
                 }
                 return null;
             }
             // Origin timestamp check for spoofing protection
             if (!DataHelper.eq(transmitTimestampBytes, 0, packet.getData(), OFF_ORIGTIME, 8)) {
                 if (log != null && log.shouldWarn()) {
-                    log.warn("Origin timestamp mismatch between sent and received NTP packets:\nSent:\n" +
-                             HexDump.dump(transmitTimestampBytes) + "Received:\n" + HexDump.dump(packet.getData(), OFF_ORIGTIME, 8));
+                    log.warn("NTP origin timestamp does not match the request -> Rejecting it as a possible spoof" +
+                             "\n* Sent: " + HexDump.dump(transmitTimestampBytes) +
+                             " * Received: " + HexDump.dump(packet.getData(), OFF_ORIGTIME, 8));
                 }
                 return null;
             }
@@ -206,7 +214,9 @@ public class NtpClient {
                 msg.transmitTimestamp <= 0 || Math.abs(msg.rootDelay) > 1.0d ||
                 Math.abs(msg.rootDispersion) > 1.0d) {
                 if (log != null && log.shouldWarn()) {
-                    log.warn("Sanity check failed for NTP response from " + serverName + " (" + ipAddress + "):\n" + msg);
+                    log.warn("Sanity check failed for the NTP response -> Rejecting it" +
+                             "\n* Server: " + serverName + " (" + ipAddress + ")" +
+                             "\n* Response: " + msg);
                 }
                 return null;
             }
@@ -215,7 +225,9 @@ public class NtpClient {
                 String koDDetails = msg.referenceIdentifierToString();
                 kisses.put(ipAddress, koDDetails);
                 if (log != null) {
-                    log.logAlways(Log.WARN, "Received Kiss of Death (KoD) from NTP server " + serverName + " (" + ipAddress + "). Reason: " + koDDetails);
+                    log.logAlways(Log.WARN, "NTP server sent a Kiss-code response -> Further queries to it are skipped" +
+                                           "\n* Server: " + serverName + " (" + ipAddress + ")" +
+                                           "\n* Reason: " + koDDetails);
                 }
                 return null;
             }
@@ -228,13 +240,14 @@ public class NtpClient {
             if (log != null && log.shouldInfo()) {
                 double roundTripDelay = (destinationTimestamp - msg.originateTimestamp) -
                                         (msg.receiveTimestamp - msg.transmitTimestamp);
-                log.info(String.format(Locale.ROOT, "NTP time synchronization info from %s - RTT: %.3f sec, Local clock offset: %.6f sec",
-                        packet.getAddress().getHostAddress(), roundTripDelay, localClockOffset));
+                log.info("NTP time synchronized -> Server: " + packet.getAddress().getHostAddress() +
+                         String.format(Locale.ROOT, "\n* RTT: %.3fs * Clock offset: %.6fs",
+                                       roundTripDelay, localClockOffset));
             }
             return result;
         } catch (IOException ioe) {
             if (log != null && log.shouldWarn()) {
-                log.warn("IOException during NTP query to server " + serverName + ": " + ioe);
+                log.warn("NTP query failed -> No usable response * Server: " + serverName, ioe);
             }
             return null;
         }
