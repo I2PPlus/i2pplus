@@ -790,14 +790,16 @@ public class SAMStreamSink {
                         } else {
                             dest = "TRANSIENT";
                             if (!new File(_destFile).delete() && _log.shouldWarn())
-                                _log.warn("Failed to delete destination file " + _destFile);
+                                _log.warn("Deleting the old destination file failed -> Replacing it anyway" +
+                                          "\n* File: " + _destFile);
                             if (_log.shouldDebug())
                                 _log.debug("Requesting new transient destination");
                         }
                     } else {
                         dest = "TRANSIENT";
                         if (!new File(_destFile).delete() && _log.shouldWarn())
-                            _log.warn("Failed to delete destination file " + _destFile);
+                            _log.warn("Deleting the old destination file failed -> Replacing it anyway" +
+                                      "\n* File: " + _destFile);
                         if (_log.shouldDebug())
                             _log.debug("Requesting new transient destination");
                     }
