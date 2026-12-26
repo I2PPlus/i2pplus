@@ -405,7 +405,7 @@ tr:hover .barText{opacity:1}
 
 /* diskSpace */
 #diskSpace,#diskSpaceInner{width:80px;height:13px;display:inline-block;vertical-align:middle;text-align:left;border-color:#494a}
-#diskSpace{margin:0 0 1px 5px;vertical-align:middle;contain:paint}
+#diskSpace{margin:2px 0 0 5px;vertical-align:middle;contain:paint}
 #diskSpaceInner{position:absolute;box-shadow:var(--highlight),inset 0 7px 7px 1px #fff1;background:linear-gradient(180deg,#fff1 35%,#0001),linear-gradient(90deg,#252a 20px,#770a 60px,#c00a)}
 
 /* peers */
@@ -1040,7 +1040,7 @@ tr:hover .peerCount a,tr:hover .peerCount a:hover,tr:hover .peerCount a:focus,tr
 .rxd{padding-left:9px;padding-right:9px}
 .tName{padding-right:3px}
 #torrents .tAction{padding-left:4px;padding-right:3px}
-#totals .counter{margin:-8px 0 -5px;padding:7px 9px 11px 5px}
+#totals .counter{margin:-8px 0;padding:7px 9px 7px 5px}
 #userComments td{white-space:nowrap}
 }
 
