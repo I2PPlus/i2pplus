@@ -174,6 +174,15 @@ public class HostChecker {
      * bonus check, each tunnel costs a network build.
      */
     private static final int MAX_SHARED_PING_TUNNELS = 4;
+    /**
+     * <p>Least to wait before a LeaseSet fetch that leaves the router, in ms.
+     * A cycle runs up to the concurrency limit of these at once and each one is
+     * a floodfill query, so the waits are spread at random to keep them off one
+     * floodfill.
+     */
+    static final int MIN_FETCH_DELAY_MS = 2000;
+    /** <p>Random extra added to {@link #MIN_FETCH_DELAY_MS}, in ms. */
+    static final int FETCH_DELAY_JITTER_MS = 3000;
     /** <p>A host confirmed up within this window stays up when its LeaseSet can't be fetched this cycle. */
     private static final long KEEP_UP_MS = 24 * 60 * 60 * 1000L;
 
@@ -849,14 +858,6 @@ public class HostChecker {
         PingResult existing = _pingResults.get(hostname);
         long existingResponseTime = (existing != null && existing.responseTime > -1) ? existing.responseTime : -1;
 
-        // Add random delay (2-5s) to avoid overwhelming floodfills with concurrent lookups
-        try {
-            int randomDelay = 2000 + _context.random().nextInt(3000);
-            Thread.sleep(randomDelay);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-
         try {
             LeaseSet leaseSet = netDb.lookupLeaseSetLocally(destHash);
 
@@ -884,8 +885,7 @@ public class HostChecker {
             // Not in local cache — fetch remotely for HostChecker.
             // The fetched LeaseSet is kept in the netdb cache so later cycles
             // hit it locally instead of re-fetching over the network.
-            return lookupLeaseSetRemotely(hostname, destHash, startTime, existingResponseTime);
-        } catch (Exception e) {
+            return lookupLeaseSetRemotely(hostname, destHash, startTime, existingResponseTime);        } catch (Exception e) {
             if (_log.shouldWarn()) {
                 _log.warn("HostChecker LeaseSet lookup error for " + hostname + " -> " + e.getMessage());
             }
@@ -957,6 +957,23 @@ public class HostChecker {
     }
 
     /**
+     * <p>Pure decision: how long a probe waits before fetching a LeaseSet over
+     * the network.
+     * <p>The wait keeps a cycle's concurrent floodfill queries off one
+     * floodfill, so it belongs to the fetch and not to the probe. The local
+     * cache read that leads every probe costs the router nothing, and every
+     * host paid the wait anyway: 200 probes at 3.5s each is 11m 40s of
+     * sleeping a cycle, longer than the fetches themselves.
+     *
+     * @param jitter a uniform value below {@link #FETCH_DELAY_JITTER_MS}
+     * @return how long to wait before the fetch, in ms
+     * @since 0.9.72+
+     */
+    static int fetchDelayMs(int jitter) {
+        return MIN_FETCH_DELAY_MS + jitter;
+    }
+
+    /**
      * <p>Perform remote LeaseSet lookup via floodfill network and record the
      * result. A found LeaseSet marks the host up, keeping the previously known
      * response time; a failed lookup retains a recent up-result or records a
@@ -975,6 +992,15 @@ public class HostChecker {
         try {
             RouterContext routerContext = (RouterContext) _context;
             NetworkDatabaseFacade netDb = routerContext.netDb();
+
+            // The throttle sits here because this is the one lookup in a probe
+            // that leaves the router - the local read that leads every probe is
+            // free, and a cached host used to pay the wait anyway.
+            try {
+                Thread.sleep(fetchDelayMs(_context.random().nextInt(FETCH_DELAY_JITTER_MS)));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
 
             final boolean[] lookupResult = {false};
             final boolean[] lookupComplete = {false};

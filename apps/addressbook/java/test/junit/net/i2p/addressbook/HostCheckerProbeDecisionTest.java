@@ -145,4 +145,17 @@ public class HostCheckerProbeDecisionTest {
         assertTrue(worstMs + "ms for " + HostChecker.MAX_HOSTS_PER_CYCLE + " names at " + concurrent +
                    " at once is inside the " + intervalMs + "ms interval", worstMs < intervalMs);
     }
+
+    /**
+     * <p>A LeaseSet fetch that leaves the router waits 2-5s, the spread chosen
+     * at random per probe, so a cycle's concurrent floodfill queries do not all
+     * arrive at one floodfill in the same instant.
+     */
+    @Test
+    public void aRemoteFetchWaitsTwoToFiveSeconds() {
+        assertEquals(2000, HostChecker.fetchDelayMs(0));
+        assertEquals(4999, HostChecker.fetchDelayMs(HostChecker.FETCH_DELAY_JITTER_MS - 1));
+        assertEquals(HostChecker.MIN_FETCH_DELAY_MS + HostChecker.FETCH_DELAY_JITTER_MS,
+                     HostChecker.fetchDelayMs(HostChecker.FETCH_DELAY_JITTER_MS));
+    }
 }
