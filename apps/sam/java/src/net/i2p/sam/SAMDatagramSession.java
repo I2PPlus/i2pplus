@@ -120,7 +120,8 @@ class SAMDatagramSession extends SAMMessageSession {
     /**
      * <p>Send bytes through a SAM DATAGRAM session.
      *
-     * @param dest the .b32.i2p address to send to
+     * @param dest the destination to send to: a base64 key, a .b32.i2p address,
+     *             or a hostname the naming service can resolve
      * @param data Bytes to be sent
      * @param proto ignored, will always use PROTO_DATAGRAM (17), PROTO_DATAGRAM2 (19),
      *              or PROTO_DATAGRAM3 (20)
@@ -140,6 +141,8 @@ class SAMDatagramSession extends SAMMessageSession {
     /**
      * <p>Send bytes through a SAM DATAGRAM session.
      *
+     * @param dest the destination to send to: a base64 key, a .b32.i2p address,
+     *             or a hostname the naming service can resolve
      * @param proto ignored, will always use PROTO_DATAGRAM (17), PROTO_DATAGRAM2 (19),
      *              or PROTO_DATAGRAM3 (20)
      * @since 0.9.25
@@ -161,8 +164,9 @@ class SAMDatagramSession extends SAMMessageSession {
      * created with: a repliable DG1 datagram, a repliable DG2 datagram, or a
      * non-repliable DG3 datagram.
      *
-     * @param dest the destination the payload is going to, needed as a full
-     *             destination for DG2, which addresses the recipient by its hash
+     * @param dest the destination the payload is going to; DG2 addresses the
+     *             recipient by its hash, so a key, a .b32.i2p address or a
+     *             hostname is resolved to a destination here first
      * @param data the payload to wrap
      * @return the datagram to hand to I2CP, never null
      * @throws DataFormatException on unknown / bad dest, or if DG2 was asked for
@@ -176,7 +180,7 @@ class SAMDatagramSession extends SAMMessageSession {
                 }
             case 2:
                 return Datagram2.make(I2PAppContext.getGlobalContext(), getI2PSession(), data,
-                                      new Destination(dest).calculateHash());
+                                      SAMUtils.getDest(dest).calculateHash());
             default:
                 return Datagram3.make(I2PAppContext.getGlobalContext(), getI2PSession(), data);
         }

@@ -82,6 +82,34 @@ public class SAMDatagramVersionTest {
     }
 
     /**
+     * <p>A DG2 datagram addresses its receiver by hash, so the destination has to
+     * be resolved before that hash is taken: the name goes to the naming service,
+     * not to a base64 parse. An unresolvable name is therefore reported as a name
+     * nobody could find, and the name itself comes back in the error the SAM
+     * client sees, rather than as a complaint about base64 it never was.
+     *
+     * @throws I2PSessionException if the generated keys cannot be read back
+     * @throws DataFormatException if the send fails, which is the expected path
+     */
+    @Test
+    public void dg2ResolvesTheNameThroughTheNamingService()
+            throws I2PSessionException, DataFormatException {
+        RecordingSession sess = newSession();
+        SAMDatagramSession dgs = newDatagramSession(2, sess, new RecordingReceiver());
+        String name = "sam-dg2-absent-" + System.nanoTime() + ".i2p";
+        try {
+            dgs.sendBytes(name, PAYLOAD, 0, 1, 2);
+            fail("a v2 session sent to a name nobody can resolve");
+        } catch (DataFormatException e) {
+            String msg = e.getMessage();
+            assertTrue("the name was parsed as base64 rather than looked up: " + msg,
+                       msg != null && msg.contains("not found") && msg.contains(name));
+        }
+        assertNull("a v2 session put a datagram on the wire for an unresolved name",
+                   sess._dgram);
+    }
+
+    /**
      * <p>A version other than 1, 2 or 3 is refused at construction, so a session
      * can never end up with neither a maker nor a dissector.
      *
