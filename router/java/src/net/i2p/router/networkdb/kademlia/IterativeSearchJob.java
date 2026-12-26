@@ -1364,6 +1364,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             // only earn their own line when one of them is set - both were
             // false on 63% of the 153k queries in two log files.
             int attempt = _queriesSent.get() + 1;
+            String tag = keyTag();
             StringBuilder buf = new StringBuilder(96);
             buf.append("Search");
             if (isDirect) {
@@ -1372,9 +1373,15 @@ public class IterativeSearchJob extends FloodSearchJob {
             buf.append(" for ")
                .append(entryKind(_isLease))
                .append(isClientReplyTunnel ? " (via client reply tunnel)" : "")
-               .append(' ').append(keyTag()).append(" -> Attempt ").append(attempt)
+               .append(' ').append(tag).append(" -> Attempt ").append(attempt)
                .append(" to [").append(peer.toShortBase64()).append(']');
-            _log.debug(buf.toString());
+            // Collapsed per search rather than written per query. A search asked
+            // 46 peers on average, and this row was 499,721 of the 1,406,655 rows
+            // in one ring's worth of logs - 36% of everything the router writes,
+            // and the reason the ring holds barely 25 minutes. The search's own
+            // summary row already says how many peers were queried, so what the
+            // collapse costs us is the peer named on each of 45 identical rows.
+            _log.debugThrottled("query " + tag, buf.toString());
         }
         if (peer != null) {_sentTime.put(peer, Long.valueOf(now));}
         getContext().statManager().addRateData("netDb.searchMessageCount", 1);
