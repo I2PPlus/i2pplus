@@ -335,7 +335,10 @@ class StartExplorersJob extends JobImpl {
             try {
                 return Integer.parseInt(exploreDelay) * 1000L;
             } catch (NumberFormatException nfe) {
-                _log.warn("Invalid explorePeersDelay property, using default delay");
+                // The dotted property name is what the reader greps and fixes; the bad
+                // value is printed so they can see the typo.
+                _log.warn("Invalid router.explorePeersDelay property -> Using the default delay" +
+                          " * Value: " + exploreDelay);
                 return MIN_RERUN_DELAY_MS;
             }
         }
