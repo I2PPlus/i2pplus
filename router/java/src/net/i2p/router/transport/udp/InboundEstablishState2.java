@@ -84,13 +84,6 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     private static final long MAX_SKEW = 2*60*1000L;
     /** <p>First version supporting SSU2 relays. */
     private static final String MIN_RELAY_VERSION = "0.9.57"; // SSU2 fixes (2.1.0)
-    /**
-     * <p>Message fragments whose rejections are routine enough that the stack trace
-     * is noise: a peer we have already decided is old and slow, and a RouterInfo
-     * store failure we already report. Built once - the check runs on every
-     * rejected handshake, and a hostile peer decides how often.
-     */
-    private static final String[] SUPPRESS_PATTERNS = {"Old and slow", "RouterInfo store fail"};
 
     /**
      * <p>Start a new handshake with the given incoming packet,
@@ -289,35 +282,33 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             int blocks = SSU2Payload.processPayload(_context, this, payload, offset, length, isHandshake, null);
             if (_log.shouldDebug()) {_log.debug("[SSU] Processed " + blocks + " blocks on " + this);}
         } catch (RIException rie) {
-            if (_log.shouldInfo()) {_log.info("[SSU] RouterInfo error: " + rie.getMessage());}
+            // One row for the rejection. The detail message already names the
+            // failure and carries the reason code, and a stack trace of a
+            // peer-driven rejection tells the reader nothing the row does not -
+            // a hostile peer decides how often we get here.
+            if (_log.shouldInfo())
+                _log.info("[SSU] Inbound handshake rejected -> " + rie.getMessage() + " * " + toShortString());
             int reason = rie.getReason();
             PeerStateDestroyed psd = createPeerStateDestroyed(reason);
             _transport.addRecentlyClosed(psd);
             try {
                 UDPPacket pkt = _transport.getBuilder2().buildSessionDestroyPacket(reason, psd);
                 _transport.send(pkt);
-                if (_log.shouldInfo()) {
-                    _log.info("[SSU] Sending TERMINATION reason " + reason + " to " + psd);
-                    if (!shouldSuppressException(rie)) {
-                        _log.info("[SSU] InboundEstablishState Payload Error", rie);
-                    }
-                }
+                if (_log.shouldInfo())
+                    _log.info("[SSU] Sent TERMINATION -> " + SSU2Util.terminationCodeToString(reason) +
+                              " (Reason: " + reason + ')');
             } catch (IOException ioe) { /* ignored */ }
             throw new GeneralSecurityException("IES2 Payload Error", rie);
         } catch (DataFormatException dfe) {
-            // no in-session response possible
-            if (!shouldSuppressException(dfe)) {
-                _log.info("[SSU] InboundEstablishState Payload Error", dfe);
-            }
+            // No in-session response is possible, so this row is all the peer gets.
+            if (_log.shouldInfo())
+                _log.info("[SSU] Inbound handshake rejected -> " + dfe.getMessage() + " * " + toShortString());
             throw new GeneralSecurityException("IES2 Payload Error", dfe);
         } catch (Exception e) {
-            if (!shouldSuppressException(e)) {
-                if (_log.shouldInfo())
-                    _log.info("[SSU] InboundEstablishState payload error -> " + e.getMessage());
-                if (_log.shouldDebug())
-                    _log.debug("[SSU] InboundEstablishState payload error\n* " +
-                               net.i2p.util.HexDump.dump(payload, 0, length), e);
-            }
+            // Not a peer-driven rejection - ours, so the trace stays with the row.
+            if (_log.shouldInfo())
+                _log.info("[SSU] Inbound handshake failed -> " + e.getClass().getSimpleName() + ": " +
+                          e.getMessage() + " * " + toShortString(), e);
             throw new GeneralSecurityException("IES2 Payload Error", e);
         }
     }
@@ -1638,29 +1629,6 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 _log.info("[SSU] Passing possible data packet to PeerState2: " + this);
             _pstate.receivePacket(packet);
         }
-    }
-
-    /**
-     * <p>Determines whether the given Throwable (or any of its causes)
-     * contains a message that should be suppressed from logging.
-     *
-     * @param t the Throwable to check
-     * @return true if the exception should be suppressed, false otherwise
-     * @since 0.9.68+
-     */
-    private boolean shouldSuppressException(Throwable t) {
-        while (t != null) {
-            String message = t.getMessage();
-            if (message != null) {
-                for (String pattern : SUPPRESS_PATTERNS) {
-                    if (message.contains(pattern)) {
-                        return true;
-                    }
-                }
-            }
-            t = t.getCause();
-        }
-        return false;
     }
 
     /**
