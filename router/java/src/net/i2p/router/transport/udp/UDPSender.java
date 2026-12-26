@@ -236,9 +236,9 @@ public class UDPSender {
             return;
         }
 
-        if (_log.shouldDebug()) {
-            _log.debug("UDP packet queued -> Lifetime: " + packet.getLifetime() + "ms * Size: " + psz + " bytes");
-        }
+        // No row here. The queue's own numbers are stats - udp.sendQueueSize and
+        // udp.sendQueueDelay - and the sender thread logs the one row this path
+        // needs, naming the peer and the size when the write happens.
     }
 
     /**

@@ -1174,12 +1174,13 @@ public abstract class TransportImpl implements Transport {
         int level = Log.DEBUG;
         if (_log.shouldLog(level)) {
             StringBuilder buf = new StringBuilder(128);
-            buf.append("Received ").append(inMsg.getClass().getSimpleName()).append(" (MsgID ").append(inMsg.getUniqueId()).append(")")
-               .append(" (").append(bytesReceived).append(" bytes)").append(" in ").append(msToReceive).append("ms")
-               .append(" from [");
-            if (remoteIdentHash != null) {buf.append(remoteIdentHash.toShortBase64()).append("]");}
-            else if (remoteIdent != null) {buf.append(remoteIdent.getHash().toShortBase64()).append("]");}
-            else {buf.append("unknown]");}
+            buf.append("Received ").append(inMsg.getClass().getSimpleName()).append(" from ");
+            if (remoteIdentHash != null) {buf.append('[').append(remoteIdentHash.toShortBase64()).append(']');}
+            else if (remoteIdent != null) {buf.append('[').append(remoteIdent.getHash().toShortBase64()).append(']');}
+            else {buf.append("an unidentified peer");}
+            buf.append(" -> MsgID: ").append(inMsg.getUniqueId())
+               .append(" * Size: ").append(bytesReceived).append(" bytes")
+               .append(" * Read time: ").append(msToReceive).append("ms");
             _log.log(level, buf.toString());
         }
 

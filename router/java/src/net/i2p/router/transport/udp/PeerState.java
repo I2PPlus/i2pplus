@@ -2949,16 +2949,15 @@ public class PeerState {
 
     /**
      * <p>Compact peer identifier for log output: the peer as key-value segments -
-     * hash, transport, direction, address. No stats. Wraps onto one continuation
-     * line rather than the six {@link #toString()} adds.
+     * hash, address, transport and direction. No stats, and one line, so a caller
+     * can put it after an arrow or a {@code " * "} and not start a paragraph.
      *
-     * @return the peer named in segments
+     * @return the peer named in segments, on one line
      * @since 0.9.71+
      */
     String toShortString() {
         return "Router [" + _shortHash + "] * Address: " + _remoteHostId +
-               "\n* Transport: SSU" + getVersion() +
-               " * Direction: " + (_isInbound ? "inbound" : "outbound");
+               " * SSU" + getVersion() + ' ' + (_isInbound ? "inbound" : "outbound");
     }
 
     @Override

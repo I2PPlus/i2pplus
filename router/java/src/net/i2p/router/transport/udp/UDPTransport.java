@@ -2772,8 +2772,8 @@ public class UDPTransport extends TransportImpl {
      */
     void send(UDPPacket packet) {
         if (_pusher != null) {
-            if (_log.shouldDebug())
-                _log.debug("Sending direct packet to " + packet);
+            // No row here: the sender logs the one row this path needs, naming the
+            // peer and the size when the datagram actually reaches the socket.
             _pusher.send(packet);
         } else {
             _log.error("No pusher -> Dropping packet");
@@ -4147,7 +4147,7 @@ public class UDPTransport extends TransportImpl {
     public void succeeded(OutboundMessageState msg) {
         if (msg == null) return;
         if (_log.shouldDebug())
-            _log.debug("Sending message succeeded: " + msg);
+            _log.debug("Sending message succeeded" + msg);
         OutNetMessage m = msg.getMessage();
         if (m != null)
             super.afterSend(m, true);

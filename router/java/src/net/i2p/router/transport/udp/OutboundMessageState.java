@@ -570,7 +570,7 @@ class OutboundMessageState implements CDPQEntry {
             }
             _pushCount++;
             if (_log.shouldDebug())
-                _log.debug("Pushed " + rv + " fragments for " + toString());
+                _log.debug("Pushed " + rv + " fragments" + toString());
         } else {
             if (_log.shouldDebug())
                 _log.debug("No fragments pushed -> Window allowed " + _allowedSendBytes + " bytes" + this);
