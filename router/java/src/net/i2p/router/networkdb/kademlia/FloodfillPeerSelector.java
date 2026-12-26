@@ -345,7 +345,12 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
-     * <p>See above for description
+     * <p>Sort the floodfills by distance from the key and hand back the best of
+     * the nearest ones: the GOOD tier first, then the nearest OK peers, then the
+     * nearest BAD ones, then the peers the query cooldown held back. Distance
+     * decides who gets asked, not quality alone, because a LeaseSet is held
+     * only by the floodfills nearest the destination's own hash.
+     * <p>
      * List MAY CONTAIN our own hash unless included in toIgnore
      * Returns new list, may be modified.
      *
@@ -353,16 +358,25 @@ public class FloodfillPeerSelector extends PeerSelector {
      * @param howMany maximum number of floodfill peers to return
      * @param toIgnore can be null
      * @param kbuckets unused, retained for signature compatibility; null is accepted
-     * @return a new shuffled-by-tier list of up to howMany floodfill hashes,
-     *         GOOD peers first, then OK, then BAD; shorter if too few qualify
+     * @return up to howMany floodfill hashes, nearest to the key first within
+     *         each of the GOOD, OK and BAD tiers; shorter if too few qualify
      */
     private List<Hash> selectFloodfillParticipantsIncludingUs(Hash key, int howMany, Set<Hash> toIgnore, KBucketSet<Hash> kbuckets) {
         List<Hash> sorted = buildFloodfillCandidates(toIgnore);
-        // Still a full sort rather than a bounded nearest prefix: the walk below
-        // examines a data-dependent number of entries (unbounded when most
-        // candidates classify BAD or are skipped), so any fixed-size top-K would
-        // either change which peers are selected or degenerate into this sort.
+        // A full sort rather than a bounded nearest prefix: the walk below
+        // examines a data-dependent number of entries, so any fixed-size top-K
+        // would either change which peers are selected or degenerate into this
+        // sort.
         Collections.sort(sorted, new XORComparator<>(key));
+        // Walk only the nearest candidates, two slots per peer the search may
+        // ask. A LeaseSet is held only by the floodfills nearest the
+        // destination's own hash, so a walk that runs to the end of the list
+        // spends its slots on peers that cannot hold the answer: one live
+        // router walked 1,673 candidates per selection, found 2 of them GOOD,
+        // and filled the other 14 slots from a random sample of the 963 OK
+        // ones, which is why its LeaseSet lookups reported live destinations
+        // as missing.
+        int limit = Math.min(Math.max(5, howMany * 2), sorted.size());
 
         int found = 0;
         int unqueryable = 0;
@@ -375,20 +389,22 @@ public class FloodfillPeerSelector extends PeerSelector {
         // MaskedIPSet string sets: peers sharing a /16, port, or family sort
         // to the same "bad" tier as before, but no heap String/Set is built
         // per candidate on the floodfill hot path.
-        final int cap = Math.min(sorted.size(), 128) * 3;
+        final int cap = limit * 3;
         Set<Long> maskedIPs = new HashSet<>(cap);
         Set<Integer> ports = new HashSet<>(cap);
         Set<String> families = new HashSet<>(Math.max(4, cap / 8));
-        // split sorted list into 4 unsorted lists
+        // Split the nearest candidates into tiers, each kept in the XOR order
+        // the walk visits them in: good, ok, bad, and the peers held back by
+        // the query cooldown.
         List<Hash> rv = new ArrayList<>(howMany);
         List<Hash> okff = new ArrayList<>(howMany);
         List<Hash> badff = new ArrayList<>(howMany);
         Map<Hash, Long> recentff = new HashMap<>(howMany);
         // Why the candidates went away, counted rather than logged one row
-        // each: a selection walks every candidate and the router makes one of
-        // these per flood and per lookup.
+        // each: a selection walks up to two candidates per slot and the router
+        // makes one of these per flood and per lookup.
         Map<FloodfillRejection, Integer> rejects = new HashMap<FloodfillRejection, Integer>(8);
-        for (int i = 0; found < howMany && i < sorted.size(); i++) {
+        for (int i = 0; found < howMany && i < limit; i++) {
             Hash entry = sorted.get(i);
             if (entry == null) {continue;} // shouldn't happen
             if (uptime < 45*1000L) {break;}
@@ -435,11 +451,13 @@ public class FloodfillPeerSelector extends PeerSelector {
             }
         }
         logSelectionResults(rv, okff, badff, recentff.size(), unqueryable, rejects);
-        // Shuffle within each tier so concurrent searches don't all pick
-        // the same XOR-closest peers, distributing load across floodfills
-        Collections.shuffle(rv, _context.random());
-        Collections.shuffle(okff, _context.random());
-        Collections.shuffle(badff, _context.random());
+        // Each tier keeps the XOR order the walk built it in, so the slots left
+        // once the GOOD peers are spent go to the nearest OK peers, and then to
+        // the nearest BAD ones. Shuffling within a tier spread load across
+        // floodfills and cost lookups their answers: with 2 GOOD peers out of
+        // 1,673 candidates, the 14 slots left were a random draw from 963 OK
+        // floodfills, and the floodfills holding a destination's LeaseSet were
+        // rarely among them. The query-cooldown skip above is what spreads load.
         for (int i = 0; found < howMany && i < okff.size(); i++) {
             rv.add(okff.get(i));
             found++;
