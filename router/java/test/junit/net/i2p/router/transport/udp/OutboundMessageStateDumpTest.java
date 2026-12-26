@@ -40,17 +40,18 @@ public class OutboundMessageStateDumpTest {
 
     /**
      * <p>A single-fragment message: no brackets anywhere, the message ID named
-     * rather than bracketed, and every value on the house separator.
+     * rather than bracketed, every value on the house separator, and the size and
+     * the wait carrying units.
      */
     @Test
     public void testSingleFragmentDumpHasNoBrackets() {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         OutboundMessageState state = new OutboundMessageState(_ctx, message(889), peer(1000));
         String dump = state.toString();
-        assertTrue(dump, dump.contains("Outbound Message: MsgID 1852045368"));
-        assertTrue(dump, dump.contains(" * Type: 25"));
-        assertTrue(dump, dump.contains(" * Size: 882 bytes"));
-        assertTrue(dump, dump.contains(" * Lifetime: "));
+        assertTrue(dump, dump.startsWith("\n* MsgID: 1852045368"));
+        assertTrue(dump, dump.contains(" * Type: "));
+        assertTrue(dump, dump.contains(" * Size: 882B"));
+        assertTrue(dump, dump.contains(" * Since queued: "));
         assertFalse(dump, dump.contains("["));
         assertFalse(dump, dump.contains("; "));
     }
@@ -64,11 +65,40 @@ public class OutboundMessageStateDumpTest {
         Assume.assumeTrue("No RouterContext available", _ctx != null);
         OutboundMessageState state = new OutboundMessageState(_ctx, message(889), peer(300));
         String dump = state.toString();
-        assertTrue(dump, dump.contains(" * UnACKed fragments: 0 1 2"));
-        assertTrue(dump, dump.contains(" * Sizes (bytes): 305 300 277"));
-        assertTrue(dump, dump.contains(" * Fragments sent:"));
+        assertTrue(dump, dump.contains(" * UnACKed: 0 1 2"));
+        assertTrue(dump, dump.contains(" * Fragment sizes: 305 300 277"));
+        assertTrue(dump, dump.contains(" * Fragment sends:"));
         assertFalse(dump, dump.contains("["));
         assertFalse(dump, dump.contains("; "));
+    }
+
+    /**
+     * <p>The fragment lists are only worth a row while something is still
+     * unacknowledged, so once every fragment is acked the detail is empty and the
+     * caller prints the message on one line.
+     */
+    @Test
+    public void testFragmentDetailEmptyWhenComplete() {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        OutboundMessageState state = new OutboundMessageState(_ctx, message(889), peer(1000));
+        assertFalse(state.fragmentDetail().isEmpty());
+        state.acked(0);
+        assertEquals("", state.fragmentDetail());
+        assertFalse(state.toString().contains("UnACKed"));
+    }
+
+    /**
+     * <p>The tag is what a caller puts after an arrow, so it opens with a value and
+     * carries no leading separator, and it never wraps.
+     */
+    @Test
+    public void testMessageTagIsOneLineWithNoLeadingSeparator() {
+        Assume.assumeTrue("No RouterContext available", _ctx != null);
+        OutboundMessageState state = new OutboundMessageState(_ctx, message(889), peer(1000));
+        String tag = state.messageTag();
+        assertTrue(tag, tag.startsWith("MsgID: "));
+        assertFalse(tag, tag.contains("\n"));
+        assertTrue(tag, tag.contains(" * Volleys: "));
     }
 
     /**

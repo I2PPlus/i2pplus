@@ -3,6 +3,7 @@ package net.i2p.router.transport.udp;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.router.OutNetMessage;
 import net.i2p.router.transport.udp.PacketBuilder2.Fragment;
@@ -569,11 +570,18 @@ class OutboundMessageState implements CDPQEntry {
                 _firstSendTime = _context.clock().now();
             }
             _pushCount++;
-            if (_log.shouldDebug())
-                _log.debug("Pushed " + rv + " fragments" + toString());
+            if (_log.shouldDebug()) {
+                String detail = fragmentDetail();
+                if (detail.isEmpty()) {
+                    _log.debug("Pushed " + rv + " fragments -> " + messageTag());
+                } else {
+                    _log.debug("Pushed " + rv + " fragments -> " + messageTag() + "\n* " + detail);
+                }
+            }
         } else {
             if (_log.shouldDebug())
-                _log.debug("No fragments pushed -> Window allowed " + _allowedSendBytes + " bytes" + this);
+                _log.debug("No fragments pushed -> Window: " + _allowedSendBytes + "B" +
+                           " * " + messageTag());
         }
         _allowedSendBytes = 0;
         return rv;
@@ -699,42 +707,73 @@ class OutboundMessageState implements CDPQEntry {
     }
 
     /**
-     * <p>A string summary of this message state.
+     * <p>The message and how far its delivery has got, as labelled segments on one
+     * line: the id, the message class, the size, the fragment and volley counts,
+     * and the time since it was queued for sending. The type is the class name
+     * rather than the type byte, because a reader has no spec open at 3am and the
+     * name is what they would grep for.
+     *
+     * @return the segments, never null and never empty
+     * @since 0.9.72+
      */
-    @Override
-    public String toString() {
-        StringBuilder buf = new StringBuilder(128);
-        buf.append("\n* Outbound Message: MsgID ").append(_i2npMessage.getUniqueId())
+    String messageTag() {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("MsgID: ").append(_i2npMessage.getUniqueId())
            .append(" * Seq: ").append(_seqNum)
-           .append(" * Type: ").append(_i2npMessage.getType())
-           .append(" * Size: ").append(_messageBuf.length).append(" bytes");
+           .append(" * Type: ").append(_i2npMessage.getClass().getSimpleName())
+           .append(" * Size: ").append(_messageBuf.length).append("B");
         if (_numFragments > 1)
             buf.append(" * Fragments: ").append(_numFragments);
         buf.append(" * Volleys: ").append(_maxSends)
-           .append(" * Lifetime: ").append(getLifetime()).append("ms");
-        if (!isComplete()) {
-            if (_nacks.get() > 0)
-                buf.append(" * NACKs: ").append(_nacks);
-            if (_fragmentSends != null) {
-                StringBuilder unacked = new StringBuilder(16);
-                for (int i = 0; i < _numFragments; i++) {
-                    if (needsSending(i))
-                        unacked.append(' ').append(i);
-                }
-                if (unacked.length() > 0)
-                    buf.append(" * UnACKed fragments:").append(unacked);
-                buf.append(" * Sizes (bytes):");
-                for (int i = 0; i < _numFragments; i++) {
-                    buf.append(' ').append(fragmentSize(i));
-                }
-                buf.append(" * Fragments sent:");
-                for (int i = 0; i < _numFragments; i++) {
-                    buf.append(' ').append(_fragmentSends[i]);
-                }
-            } else {
-                buf.append(" (UnACKed)");
+           .append(" * Since queued: ").append(DataHelper.formatDuration(getLifetime()));
+        return buf.toString();
+    }
+
+    /**
+     * <p>The per-fragment detail a stalled message is diagnosed from: the NACKs
+     * received, the fragment numbers still unacknowledged, each fragment's size
+     * and how many times it has been sent. The three lists are in fragment
+     * order, so they line up with each other and with the fragment count in
+     * {@link #messageTag()}.
+     *
+     * @return the segments, or an empty string once the message is complete
+     * @since 0.9.72+
+     */
+    String fragmentDetail() {
+        if (isComplete()) {return "";}
+        StringBuilder buf = new StringBuilder(64);
+        if (_nacks.get() > 0)
+            buf.append("NACKs: ").append(_nacks.get()).append(" * ");
+        if (_fragmentSends != null) {
+            StringBuilder unacked = new StringBuilder(16);
+            for (int i = 0; i < _numFragments; i++) {
+                if (needsSending(i))
+                    unacked.append(' ').append(i);
             }
+            if (unacked.length() > 0)
+                buf.append("UnACKed:").append(unacked).append(" * ");
+            buf.append("Fragment sizes:");
+            for (int i = 0; i < _numFragments; i++) {
+                buf.append(' ').append(fragmentSize(i));
+            }
+            buf.append(" * Fragment sends:");
+            for (int i = 0; i < _numFragments; i++) {
+                buf.append(' ').append(_fragmentSends[i]);
+            }
+        } else {
+            buf.append("UnACKed: all fragments");
         }
         return buf.toString();
+    }
+
+    /**
+     * <p>A summary of this message state: {@link #messageTag()} on a continuation
+     * line, with {@link #fragmentDetail()} beside it while the message is still
+     * outstanding.
+     */
+    @Override
+    public String toString() {
+        String detail = fragmentDetail();
+        return "\n* " + messageTag() + (detail.isEmpty() ? "" : " * " + detail);
     }
 }
