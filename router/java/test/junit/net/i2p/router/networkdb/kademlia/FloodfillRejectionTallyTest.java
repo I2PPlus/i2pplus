@@ -126,4 +126,25 @@ public class FloodfillRejectionTallyTest {
             assertTrue("label starts with a capital: " + label, Character.isUpperCase(label.charAt(0)));
         }
     }
+
+    /**
+     * <p>The row leads with a flat total, so the total has to be the sum of every
+     * reason the tally names - including the reasons too small to be named, which
+     * the tally folds into "Other reasons" but the total still counts.
+     */
+    @Test
+    public void testTotalCountsEveryReason() {
+        assertEquals(0, FloodfillPeerSelector.rejectedTotal(null));
+        assertEquals(0, FloodfillPeerSelector.rejectedTotal(
+                new EnumMap<FloodfillPeerSelector.FloodfillRejection, Integer>(
+                        FloodfillPeerSelector.FloodfillRejection.class)));
+        assertEquals(4, FloodfillPeerSelector.rejectedTotal(
+                tally(FloodfillPeerSelector.FloodfillRejection.BAD_REPLY_HISTORY, 4)));
+        Map<FloodfillPeerSelector.FloodfillRejection, Integer> many =
+                tally(FloodfillPeerSelector.FloodfillRejection.BAD_REPLY_HISTORY, 4,
+                      FloodfillPeerSelector.FloodfillRejection.HEARD_RECENTLY, 2);
+        assertEquals(6, FloodfillPeerSelector.rejectedTotal(many));
+        // The tally names at most MAX_TALLY_REASONS reasons; the total does not stop there.
+        assertTrue(FloodfillPeerSelector.rejectionTally(many).contains("2"));
+    }
 }

@@ -867,6 +867,24 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
+     * <p>Candidates refused, summed over every reason. The row leads with this
+     * total so the reasons from {@link #rejectionTally} sit beside it as peers of
+     * one flat list, rather than nested under the label that names the total.
+     *
+     * @param rejects counts per rejection reason, may be null or empty
+     * @return how many candidates were refused, 0 when nothing was refused
+     * @since 0.9.72+
+     */
+    static int rejectedTotal(Map<FloodfillRejection, Integer> rejects) {
+        if (rejects == null || rejects.isEmpty()) {return 0;}
+        int total = 0;
+        for (Integer count : rejects.values()) {
+            if (count != null) {total += count.intValue();}
+        }
+        return total;
+    }
+
+    /**
      * <p>Format a rejection tally as prose key: value segments, most-rejected
      * first, so one line says why a whole selection of candidates went away.
      * Only the {@link #MAX_TALLY_REASONS} largest reasons are named; anything
@@ -1150,7 +1168,10 @@ public class FloodfillPeerSelector extends PeerSelector {
             buf.append("\n* Peers that cannot answer: ").append(unqueryable);
         }
         if (!tally.isEmpty()) {
-            buf.append("\n* Rejected: ").append(tally);
+            // Flat, not nested: a total segment, then the reasons beside it.
+            // "Rejected: Bad reply history: 4" puts a count inside another
+            // label, so the reader cannot tell a total from a reason.
+            buf.append("\n* Rejected: ").append(rejectedTotal(rejects)).append(" * ").append(tally);
         }
         _log.debug(buf.toString());
     }
