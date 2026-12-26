@@ -142,7 +142,8 @@ public class EepGetFailureReasonTest {
 
     @Test
     public void infoHashStillRedacted() {
-        assertEquals("tracker.example/a?...", EepGet.urlLabel("http://tracker.example/a?info_hash=%06%fd&x=1"));
+        assertEquals("tracker.example/a?info_hash=hidden&x=1",
+                     EepGet.urlLabel("http://tracker.example/a?info_hash=%06%fd&x=1"));
     }
 
     @Test

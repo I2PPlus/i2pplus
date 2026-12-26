@@ -951,42 +951,67 @@ public class EepGetTest extends TestCase {
                 new SocketTimeoutException("Read timed out"), false, 100, 100));
     }
 
+    /**
+     * <p>A watchdog abort during the headers appended no bytes this attempt, so
+     * it is not a progressing stall.
+     */
     public void testWatchdogAbortWithoutProgressIsNotStall() {
         // watchdog fired during headers: no bytes appended this attempt
         assertFalse(EepGet.isStalledButProgressing(
                 new IOException(new SocketException("Socket closed")), true, 100, 100));
     }
 
+    /**
+     * <p>A byte count that went backwards since the last attempt is not
+     * progress, so the timeout is not a stall.
+     */
     public void testStallWithBackwardsByteCount() {
         assertFalse(EepGet.isStalledButProgressing(
                 new SocketTimeoutException("Read timed out"), false, 200, 100));
     }
 
+    /**
+     * <p>A failure that never timed out is not a stall, however much progress it
+     * left behind.
+     */
     public void testNonTimeoutFailureWithProgress() {
         assertFalse(EepGet.isStalledButProgressing(
                 new IOException("Connection reset"), false, 100, 200));
     }
 
+    /**
+     * <p>A remote reset is not our watchdog, so it takes the default backoff
+     * instead of the stall path.
+     */
     public void testUnclassifiedSocketExceptionWithoutAbortIsNotStall() {
-        // a remote reset is not our watchdog: must still take the default backoff
         assertFalse(EepGet.isStalledButProgressing(
                 new IOException(new SocketException("Connection reset")), false, 100, 200));
     }
 
+    /**
+     * <p>A header timeout carries its own evidence in the message, so it is a
+     * read timeout and not a progressing stall.
+     */
     public void testHeaderTimeoutMessageNotStall() {
         assertFalse(EepGet.isStalledButProgressing(
                 new IOException("Timed out reading the HTTP headers"), false, 100, 200));
     }
 
+    /**
+     * <p>A bare interrupt carries no timeout evidence, so only the explicit abort
+     * signal may classify it as a watchdog-aborted stall.
+     */
     public void testBareInterruptedIOExceptionNotClassifiedAsTimeout() {
-        // a bare interrupt carries no timeout evidence; only the explicit
-        // abort signal may classify it as a watchdog-aborted stall
         assertFalse(EepGet.isStalledButProgressing(
                 new InterruptedIOException("Read interrupted"), false, 100, 200));
         assertTrue(EepGet.isStalledButProgressing(
                 new InterruptedIOException("Read interrupted"), true, 100, 200));
     }
 
+    /**
+     * <p>The total budget is disabled at 0 or less, and the deadline itself
+     * counts as exhausted.
+     */
     public void testTotalBudgetExhaustedBoundaries() {
         // <= 0 disables the total timeout entirely
         assertFalse(EepGet.isTotalBudgetExhausted(-1, 1000, 999999));
@@ -1602,28 +1627,35 @@ public class EepGetTest extends TestCase {
     }
 
     /**
-     * <p>Whitebox access to the Protected retry count of a PartialEepGet, so the
-     * update version-check retry wiring can be asserted without a live server.
-     */
-    /**
-     * <p>Log redaction of magnet-style URLs: info_hash never reaches the logs,
-     * the http:// prefix is dropped from redacted forms, and schemeless URLs
-     * keep every character (the old substring(7) chopped them).
+     * <p>Log redaction of a URL's info_hash: the value is replaced where it
+     * stands, so the host, the path and every other parameter stay readable, and
+     * a URL with no info_hash value is returned untouched.
      */
     public void testRedactedUrl() {
-        assertEquals("proxy.example/?action=download...",
+        assertEquals("http://proxy.example/?action=download&info_hash=hidden&name=x",
                      EepGet.redactedUrl("http://proxy.example/?action=download&info_hash=%7B%AB&name=x"));
-        assertEquals("https://proxy.example/?action=download...",
+        assertEquals("https://proxy.example/?action=download&info_hash=hidden",
                      EepGet.redactedUrl("https://proxy.example/?action=download&info_hash=%7B%AB"));
         // no info_hash and no ampersand: unchanged
         assertEquals("http://plain.example/path", EepGet.redactedUrl("http://plain.example/path"));
         assertEquals("http://plain.example/?a=1&b=2", EepGet.redactedUrl("http://plain.example/?a=1&b=2"));
-        // schemeless URL keeps its first characters
-        assertEquals("plain.example/?a=1...", EepGet.redactedUrl("plain.example/?a=1&info_hash=x"));
-        // hash as the only or first parameter: cut before the hash
-        assertEquals("opentracker.dg2.i2p/scrape?...",
+        // a schemeless URL keeps every character but the value
+        assertEquals("plain.example/?a=1&info_hash=hidden",
+                     EepGet.redactedUrl("plain.example/?a=1&info_hash=x"));
+        // the hash as the only parameter: the value goes, the URL does not end in "?"
+        assertEquals("http://opentracker.dg2.i2p/scrape?info_hash=hidden",
                      EepGet.redactedUrl("http://opentracker.dg2.i2p/scrape?info_hash=%06%fd%ca%8e"));
-        assertEquals("x.example/?...", EepGet.redactedUrl("http://x.example/?info_hash=A&a=1"));
+        assertEquals("http://x.example/?info_hash=hidden&a=1",
+                     EepGet.redactedUrl("http://x.example/?info_hash=A&a=1"));
+        // every value goes, not just the first
+        assertEquals("http://x.example/?info_hash=hidden&y=2&info_hash=hidden",
+                     EepGet.redactedUrl("http://x.example/?info_hash=A&y=2&info_hash=B"));
+        // an empty value is still a value
+        assertEquals("http://x.example/?info_hash=hidden&a=1",
+                     EepGet.redactedUrl("http://x.example/?info_hash=&a=1"));
+        // "info_hash" as a path segment, or with no "=", has nothing to replace
+        assertEquals("http://x.example/info_hash", EepGet.redactedUrl("http://x.example/info_hash"));
+        assertEquals("http://x.example/?info_hash", EepGet.redactedUrl("http://x.example/?info_hash"));
     }
 
     /**
@@ -1647,10 +1679,14 @@ public class EepGetTest extends TestCase {
                      EepGet.urlLabel("http://foo.i2p/abcdefghijklmnopqrst.b32.i2p"));
         // every other host, and a redacted magnet, pass through
         assertEquals("notbob.i2p/graphs/cats.txt", EepGet.urlLabel("http://notbob.i2p/graphs/cats.txt"));
-        assertEquals("proxy.example/?action=download...",
+        assertEquals("proxy.example/?action=download&info_hash=hidden",
                      EepGet.urlLabel("http://proxy.example/?action=download&info_hash=%7B%AB"));
     }
 
+    /**
+     * <p>Whitebox access to the protected retry count of a PartialEepGet, so the
+     * update version-check retry wiring can be asserted without a live server.
+     */
     private static class TestPartialEepGet extends PartialEepGet {
         TestPartialEepGet(I2PAppContext ctx, String proxyHost, int proxyPort, ByteArrayOutputStream out, String url, long size) {
             super(ctx, proxyHost, proxyPort, out, url, size);

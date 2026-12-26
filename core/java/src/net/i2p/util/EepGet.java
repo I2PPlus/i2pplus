@@ -2376,22 +2376,44 @@ public class EepGet {
         return ms >= 1000 && ms % 1000 == 0 ? (ms / 1000) + "s" : ms + "ms";
     }
 
+    /** <p>Query parameter whose value is kept out of the logs. */
+    private static final String INFO_HASH = "info_hash";
+
+    /** <p>What an info_hash value is replaced with, in place. */
+    private static final String HASH_STANDIN = "hidden";
+
     /**
-     * <p>The request URL for log output. Magnet-style URLs carrying an info_hash
-     * are cut before the hash, or at an earlier first parameter when one
-     * precedes it, and the http:// prefix is dropped, so the hash never
-     * reaches the logs; other URLs pass through unchanged.
+     * <p>The request URL for log output. An info_hash value is replaced where it
+     * stands, so the 40-odd characters of %-escaped hash never reach the logs
+     * while the host, the path and every other parameter stay readable - they
+     * are what says what was being fetched. Cutting the URL at the hash instead
+     * left a row ending in a bare "?" and an ellipsis, and took the readable
+     * parameters with it. URLs with no info_hash value pass through unchanged.
      *
      * @param url the request URL, not null
-     * @return the URL, redacted when it carries an info_hash
+     * @return the URL with every info_hash value replaced
      * @since 0.9.71+
      */
     static String redactedUrl(String url) {
-        int cut = url.indexOf("info_hash");
-        if (cut < 0) { return url; }
-        int amp = url.indexOf("&");
-        if (amp >= 0 && amp < cut) { cut = amp; }
-        return url.substring(0, cut).replace("http://", "") + "...";
+        int hash = url.indexOf(INFO_HASH);
+        if (hash < 0) { return url; }
+        StringBuilder buf = new StringBuilder(url.length());
+        int from = 0;
+        while (hash >= 0) {
+            int eq = hash + INFO_HASH.length();
+            // Only a parameter of its own can be redacted; "info_hash" in a path
+            // or a bare "info_hash" with no value has nothing to replace.
+            if (eq < url.length() && url.charAt(eq) == '=') {
+                int end = url.indexOf('&', eq);
+                if (end < 0) { end = url.length(); }
+                buf.append(url, from, eq + 1).append(HASH_STANDIN);
+                from = end;
+                hash = url.indexOf(INFO_HASH, end);
+            } else {
+                hash = url.indexOf(INFO_HASH, eq + 1);
+            }
+        }
+        return buf.append(url, from, url.length()).toString();
     }
 
     /**
