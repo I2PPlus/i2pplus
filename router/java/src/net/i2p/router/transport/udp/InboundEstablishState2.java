@@ -1378,14 +1378,16 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                     throw new GeneralSecurityException("BAD SessionConfirmed fragment [" + frag + " / " + totalfrag + "]");
                 if (_sessConfFragments[frag] != null) {
                     if (_log.shouldInfo())
-                        _log.info("[SSU] Received duplicate SessionConfirmed fragment [" + frag + "] on " + this);
+                        _log.info("[SSU] Received duplicate SessionConfirmed fragment [" + frag + "] from " +
+                                  peerAddress() + " -> Ignored");
                     // there is no facility to ack individual fragments
                     //packetReceived();
                     return null;
                 }
             }
             if (_log.shouldInfo()) {
-                _log.info("[SSU] Received " + len + " bytes SessionConfirmed fragment [" + frag + '/' + totalfrag + "] on " + this);
+                _log.info("[SSU] Received SessionConfirmed fragment " + frag + '/' + totalfrag + " from " +
+                          peerAddress() + " -> Size: " + len + "B");
             }
             byte[] fragdata;
             if (frag == 0) {
@@ -1402,8 +1404,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             int totalsize = 0;
             for (int i = 0; i < totalfrag; i++) {
                 if (_sessConfFragments[i] == null) {
-                    if (_log.shouldInfo())
-                        _log.info("[SSU] Still missing at least one SessionConfirmed fragment on " + this);
+                    // No row here - the row above already gives this fragment's
+                    // index and the total, so how many are left is one subtraction.
                     // there is no facility to ack individual fragments
                     //packetReceived();
                     return null;
@@ -1422,7 +1424,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 joff += f.length;
             }
             if (_log.shouldInfo())
-                _log.info("[SSU] Have all " + totalfrag + " SessionConfirmed fragments (total length: " + len + " bytes) on " + this);
+                _log.info("[SSU] All " + totalfrag + " SessionConfirmed fragments received from " +
+                          peerAddress() + " -> Total length: " + totalsize + "B");
         }
         _handshakeState.mixHash(data, off, SHORT_HEADER_SIZE);
 
@@ -1563,7 +1566,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         if (_sessCrForReTX == null)
             return null;
         if (_log.shouldInfo())
-            _log.info("[SSU] RETRANSMIT SessionCreated on " + this);
+            _log.info("[SSU] Retransmitting SessionCreated to " + peerAddress());
         UDPPacket packet = UDPPacket.acquire(_context, false);
         DatagramPacket pkt = packet.getPacket();
         byte[] data = pkt.getData();
@@ -1585,9 +1588,10 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         if (_pstate != null) {
             _currentState = InboundState.IB_STATE_COMPLETE;
             if (_queuedDataPackets != null) {
+                if (!_queuedDataPackets.isEmpty() && _log.shouldInfo())
+                    _log.info("[SSU] Passing queued data packets to the new peer state -> Packets: " +
+                              _queuedDataPackets.size() + " * Peer: " + peerAddress());
                 for (UDPPacket packet : _queuedDataPackets) {
-                    if (_log.shouldInfo())
-                        _log.info("[SSU] Passing possible data packet to PeerState2: " + this);
                     _pstate.receivePacket(packet);
                     packet.release();
                 }
@@ -1610,11 +1614,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 _queuedDataPackets = new ArrayList<>(4);
             } else if (_queuedDataPackets.size() >= 10) {
                 if (_log.shouldInfo())
-                    _log.info("[SSU] Not queueing possible data packet from " + packet + " -> Too many packets already queued");
+                    _log.info("[SSU] Too many data packets queued -> Dropping the one from " + peerAddress());
                 return;
             }
             if (_log.shouldInfo())
-                _log.info("[SSU] Queueing possible data packet on " + this);
+                _log.info("[SSU] Queueing a data packet from " + peerAddress() + " -> Session not complete yet");
             // have to copy it because PacketHandler will release
             DatagramPacket pkt = packet.getPacket();
             UDPPacket packet2 = UDPPacket.acquire(_context, true);
@@ -1626,9 +1630,22 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         } else {
             // case 2, race, decrypt header and pass over
             if (_log.shouldInfo())
-                _log.info("[SSU] Passing possible data packet to PeerState2: " + this);
+                _log.info("[SSU] Passing a data packet to the peer state for " + peerAddress());
             _pstate.receivePacket(packet);
         }
+    }
+
+    /**
+     * <p>The peer's address as a log line reads it: {@code host:port}, with no
+     * leading slash and no brackets around an IPv6 host. Rows that already name
+     * the message and its size use this instead of {@link #toShortString()} to
+     * stay inside the line limit.
+     *
+     * @return the address in words, never null
+     * @since 0.9.72+
+     */
+    String peerAddress() {
+        return Addresses.toString(_aliceIP, _alicePort);
     }
 
     /**
@@ -1643,8 +1660,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * @since 0.9.71+
      */
     String toShortString() {
-        return "Peer: " + Addresses.toString(_aliceIP, _alicePort) +
-               " * State: " + stateWords(_currentState);
+        return "Peer: " + peerAddress() + " * State: " + stateWords(_currentState);
     }
 
     /**
@@ -1673,8 +1689,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(128);
-        buf.append("InboundEstablishState ");
-        buf.append(Addresses.toString(_aliceIP, _alicePort));
+        buf.append("InboundEstablishState ").append(peerAddress());
         if (_log.shouldDebug()) {
             buf.append("\n* Lifetime: ").append(DataHelper.formatDuration(getLifetime()));
             buf.append("; Receive ID: ").append(_rcvConnID);
