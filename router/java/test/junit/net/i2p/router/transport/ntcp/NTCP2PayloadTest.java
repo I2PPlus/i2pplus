@@ -414,7 +414,9 @@ public class NTCP2PayloadTest {
             NTCP2Payload.processPayload(_ctx, rec, payload, 0, payload.length, false);
             fail("no exception thrown");
         } catch (IOException e) {
-            assertTrue(e.getMessage().contains("runs over frame"));
+            // The block is named in words as well as by type, and both sizes carry units
+            assertTrue(e.getMessage(), e.getMessage().contains("type 3 (I2NP message)"));
+            assertTrue(e.getMessage(), e.getMessage().contains("runs over a frame of 5B"));
         }
     }
 
@@ -566,5 +568,33 @@ public class NTCP2PayloadTest {
         } catch (IOException e) {
             assertTrue(e.getMessage().contains("No blocks in handshake"));
         }
+    }
+
+    /**
+     * <p>Every block type a frame can carry is named in words, so a row listing a
+     * frame's blocks reads without the spec, and the type byte stays beside the
+     * words for grepping. An unrecognised type still says so.
+     */
+    @Test
+    public void testBlockNames() {
+        assertEquals("date and time", NTCP2Payload.blockName(0));
+        assertEquals("options", NTCP2Payload.blockName(1));
+        assertEquals("router info", NTCP2Payload.blockName(2));
+        assertEquals("I2NP message", NTCP2Payload.blockName(3));
+        assertEquals("termination", NTCP2Payload.blockName(4));
+        assertEquals("padding", NTCP2Payload.blockName(254));
+        assertEquals("unknown block", NTCP2Payload.blockName(7));
+        assertEquals("unknown block", NTCP2Payload.blockName(255));
+    }
+
+    /**
+     * <p>A block describes itself with its name, its type byte, and the bytes it
+     * takes up in a frame including the three byte header, so a caller can print
+     * the blocks of a frame and have them add up to the frame size.
+     */
+    @Test
+    public void testBlockToStringCarriesNameAndSize() {
+        assertEquals("padding (type 254), 23B", new NTCP2Payload.PaddingBlock(20).toString());
+        assertEquals("padding (type 254), 3B", new NTCP2Payload.PaddingBlock(0).toString());
     }
 }

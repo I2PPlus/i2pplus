@@ -41,6 +41,27 @@ class NTCP2Payload {
     private static final int BLOCK_PADDING = 254;
 
     /**
+     * <p>The words for a block type, so a row listing what a frame held can be read
+     * without the spec open. The number is printed beside the words by the caller,
+     * so the row stays greppable against the type byte.
+     *
+     * @param type the block type byte from a frame header
+     * @return the block named in words, never null
+     * @since 0.9.72+
+     */
+    static String blockName(int type) {
+        switch (type) {
+            case BLOCK_DATETIME:    return "date and time";
+            case BLOCK_OPTIONS:     return "options";
+            case BLOCK_ROUTERINFO:  return "router info";
+            case BLOCK_I2NP:        return "I2NP message";
+            case BLOCK_TERMINATION: return "termination";
+            case BLOCK_PADDING:     return "padding";
+            default:                return "unknown block";
+        }
+    }
+
+    /**
      * <p>For all callbacks, recommend throwing exceptions only from the handshake.
      * Exceptions will get thrown out of {@link #processPayload} and prevent
      * processing of succeeding blocks.
@@ -194,11 +215,11 @@ class NTCP2Payload {
     private static void checkBlockOrder(boolean isHandshake, int blocks, boolean gotPadding,
                                         boolean gotTermination, int type) throws IOException {
         if (gotPadding)
-            throw new IOException("Illegal block after padding: " + type);
+            throw new IOException("Illegal block after padding: " + blockName(type) + " (type " + type + ')');
         if (gotTermination && type != BLOCK_PADDING)
-            throw new IOException("Illegal block after termination: " + type);
+            throw new IOException("Illegal block after termination: " + blockName(type) + " (type " + type + ')');
         if (isHandshake && blocks == 0 && type != BLOCK_ROUTERINFO)
-            throw new IOException("Illegal first block in handshake: " + type);
+            throw new IOException("Illegal first block in handshake: " + blockName(type) + " (type " + type + ')');
     }
 
     /**
@@ -219,8 +240,9 @@ class NTCP2Payload {
     private static void checkFrameOverflow(int off, int length, int end,
                                            int i, int len, int blocks, int type) throws IOException {
         if (i + len > end) {
-            throw new IOException("Block " + blocks + " type " + type + " length " + len +
-                                  " at offset " + (i - 3 - off) + " runs over frame of size " + length);
+            throw new IOException("Block " + blocks + " type " + type + " (" + blockName(type) +
+                                  ") of " + len + "B at offset " + (i - 3 - off) +
+                                  " runs over a frame of " + length + "B");
         }
     }
 
@@ -233,7 +255,7 @@ class NTCP2Payload {
      */
     private static void checkHandshakeOnly(boolean isHandshake, int type) throws IOException {
         if (isHandshake)
-            throw new IOException("Illegal block in handshake: " + type);
+            throw new IOException("Illegal block in handshake: " + blockName(type) + " (type " + type + ')');
     }
 
     /**
@@ -412,11 +434,14 @@ class NTCP2Payload {
         public abstract int writeData(byte[] tgt, int off);
 
         /**
-         * <p>String representation of this block.
+         * <p>Describes this block for a log row: the kind of block, its type byte
+         * kept beside the words so the row stays greppable, and the bytes it takes
+         * up in a frame including the three byte header, so the blocks of one frame
+         * add up to the frame size quoted with them.
          */
         @Override
         public String toString() {
-            return "Payload block type " + type + " length " + getDataLength();
+            return blockName(type) + " (type " + type + "), " + getTotalLength() + "B";
         }
     }
 

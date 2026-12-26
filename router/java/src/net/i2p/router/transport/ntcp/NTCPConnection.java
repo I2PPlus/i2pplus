@@ -1686,10 +1686,13 @@ void noteEstablishmentRtt(int rttMs) {
         if (_log.shouldDebug()) {
             StringBuilder buf = new StringBuilder(256);
             buf.append("Sending ").append(blocks.size())
-               .append(" blocks in ").append(framelen)
-               .append(" byte NTCP2 frame...");
+               .append(" blocks in a ").append(framelen)
+               .append(" byte NTCP2 frame");
+            // One block per continuation line: the list is the breakdown of the
+            // frame size on the first line, and it runs past the line limit as
+            // soon as a handshake frame carries a RouterInfo.
             for (int i = 0; i < blocks.size(); i++) {
-                buf.append("Block ").append(i).append(": ").append(blocks.get(i).toString());
+                buf.append("\n* Block ").append(i).append(": ").append(blocks.get(i));
             }
             _log.debug(buf.toString());
         }
