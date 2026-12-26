@@ -1,3 +1,143 @@
+2026-12-25 dr|z3d
+  * Router:
+    - An expired inbound handshake releases the packets it was holding, the
+      sent-fragment map is swept while a peer is idle, and the deferred
+      establish queue is drained and aged - three places a handshake pinned
+      pooled buffers with no timer to free them
+    - Peer tests no longer wedge reachability: the two monitors are taken in
+      one order, a late completion cannot orphan the test in flight, and a
+      role-mismatched state no longer reads a null Charlie list
+    - A duplicate ACK block is judged on the whole block, not the first 32
+      bytes of it, and a wide one is applied to 1,024 bits below the through
+      count instead of dropped whole - one of 249 ranges acked nothing at all
+    - A SessionConfirmed volley sizes its last fragment against the packet
+      carrying it and leaves room for the ACK it owes; an unreadable interface
+      MTU no longer caps a session at 1280; a stopped runner hands its
+      connection back; a frame is booked at the bytes it queued
+    - A session outlives its own bookkeeping less often: a peer repeating
+      TERMINATION cannot push its removal out, a stopped establisher releases
+      the relay states it drove, and a handshake abandoned before its reply
+      fails what it was holding instead of leaving the jobs waiting
+    - The per-IP peer-test throttle counts the ipv6 /64 a tenant was handed,
+      ages its counts instead of wiping them at each window, and ends its
+      decay timer when the transport shuts down
+    - A reused packet number tracks both sends' fragments, a token's expiry is
+      kept in the units it is compared in, an outbound retry keeps the grace
+      that selected it, and a path change resets the MTU under the MTU lock
+    - Reading a peer's rate no longer spends the bandwidth sample the
+      congestion window is built from, a send delay no longer queues behind
+      the window lock, and a data packet no longer copies its fragment list
+    - A ping's padding stays inside its cap, an unknown preauth message type is
+      throttled and counted toward the bad-packet ban, and the SSU2 version
+      range is checked in one place
+    - An NTCP2 session we dial now reports what it cost to get up: the
+      handshake-RTT sample only ever fired inbound, so the peer latency on the
+      console and the profile's first-hop RTT stayed empty for outbound
+    - A bandwidth write request registered its listener before it was in
+      flight, and one already complete left the request, and the buffer
+      attached to it, held by the connection until the connection closed
+    - Five NTCP2 rows were wrong rather than missing: the inbound flood
+      throttle reported 1% or 100% for every partial ramp, a peer hangup on an
+      established session read as a mid-handshake close, a rejected handshake
+      message 2 logged only when logging was off, a handshake failure dropped
+      its cause, and a timestamp's trip was charged to our clock instead of
+      to the wire
+    - Inbound connections now stop at 95% of the connection ceiling, so the
+      connections we dial always have slots left, and the inbound handshake
+      no longer holds a pooled buffer nothing reads - one array per session
+    - The NTCP v1 residue is gone: the version accessor chain, the arms that
+      could never run, the write-interest flag, the unreachable drain state,
+      the direct-buffer paths, and a rejection fallback the pool's
+      caller-runs policy never throws
+    - One row per datagram in each direction: 93,095 of them in a ten-minute
+      DEBUG window wrote 186,191 rows, the receiver and sender each naming a
+      packet the other had already named, and the queue rows between them
+      added a third and fourth
+    - A per-packet row no longer drags a peer or connection dump behind it -
+      the SSU2 rows went from 7.0 lines each to 1.0 over 168,000 events, and
+      the NTCP read, write and frame rows from 5 to 1 over 55,000
+    - Log values say what they measure: an ACK's wait gained its unit, the
+      padding row names the window it chose from rather than four bare
+      numbers, and an NTCP2 frame lists its blocks as "padding (type 254),
+      23B" instead of numbering them
+    - A rejected inbound SSU2 handshake is one row naming the peer and the
+      reason in words, not three rows and two stack traces - 337 rows and
+      136 traces in one window - and the pattern list that gated the traces
+      went with them
+    - A handshake row says what happened instead of who the peer is: both NTCP
+      establish states led every row with a five-line connection dump, so
+      2,285 rows spent 11,942 lines on the subject, and one failed handshake
+      cost two rows and a trace of the establish job's own frames
+    - An outbound SSU2 message names itself: the volley and retransmit rows
+      printed the I2NP type byte and a size with no unit, so 16,089 push rows
+      read "Type: 25", and the per-fragment lists now appear only while
+      something is still unACKed
+    - A destroyed session answering an ACK no longer throws: its acked-message
+      field is null by contract, and the packet builder wrote into it
+      unguarded, crashing the ACK timer on every send to that peer
+    - A floodfill lookup asks the peers nearest the key: the walk is bounded to
+      two candidates per slot and each tier is taken in XOR order, not shuffled
+      - one router walked 1,673 candidates a selection and drew 14 slots from
+      963 OK floodfills, failing 29,022 LeaseSet lookups against 42,082 matches
+    - The query cooldown no longer holds back the nearest floodfills, so a
+      rotation cannot leave the answer on a peer it refuses to ask - 387,000
+      rotated out against 10,974 re-asked, and two searches 8s apart for one
+      key asked 24 and 8 peers with no overlap between them
+    - A floodfill that cannot answer a lookup - an old version, or a key type
+      it cannot encrypt to - is refused before it spends a slot, and why the
+      candidates went away is now one counted row, not one row each
+    - The floodfill selection row is skipped when it has nothing to report -
+      one restart wrote 1,617 bare "Floodfill sort results:" rows in five
+      minutes, a label with no measurement after it
+  * Core:
+    - A key certificate shorter than its signing type's public key is rejected
+      at the parse, not three readers later as an index error or a key that
+      parses short and never verifies
+    - A hosts-file name a reader would cut at '=', '#' or a line break is
+      refused by put(), and a destination with no base64 form fails the add
+      instead of throwing in the writer
+  * SAM:
+    - A client that goes away takes its sub-sessions with it; one left behind
+      kept its destination, its pool and its socket until restart
+  * Addressbook:
+    - One bad entry no longer ends a host.txt fetch - the entry is skipped and
+      the rest of the file is parsed - and an over-long line is refused before
+      it is stored
+    - The cycle row no longer reports more reachable hosts than it probed:
+      reachability was counted out of the whole results file, so 182 probes
+      reported 1,014 reachable, and a cycle cut short reported 1,014 of 0
+    - The 2-5s floodfill throttle now sits on the lookup that leaves the router
+      instead of on every probe - a cached LeaseSet is a local read, and 200
+      probes paid 3.5s for it anyway, 11m 40s of sleeping in one cycle
+    - hosts_check.txt is written once per 30s during a cycle, not once per
+      probe path - a 200-host cycle rewrote the 120KB file between 200 and
+      1,000 times, 22MB per 200 rewrites
+  * I2PTunnel:
+    - A malformed base32 name is not retried as a hostname, so a typo in a
+      .b32 address fails the lookup instead of leaving I2P for DNS
+  * Jetty:
+    - An eepsite response carries nosniff and no-referrer, and a local address
+      the connector cannot name no longer stops the reply
+  * SusiDNS:
+    - A stored host name and its source are escaped on both pages, so a name
+      carrying markup renders as the name and not as the page's own markup
+  * SusiMail:
+    - Only base64 is accepted as the compose form's draft id, and a part's
+      content type must be a type before it is stored, sent, or written into a
+      draft's attachment record
+  * Installer:
+    - The shipped hosts file gains postman's imap destination, and two entries
+      that never parsed are repaired - one carried a tab inside its base64, the
+      other was truncated at 216 characters - and the file ends with a newline
+    - The creativecowpat reseed certificate is renewed to 2036, and two more
+      news and router signing certificates ship
+    - An update extracts eepget, eephead, i2ping, hostping and graceful_update
+      readable but not runnable, so the router gives them their execute bit
+      back and names the ones it changed
+  * Build:
+    - The 30 files that still indented with tabs now use spaces, and
+      tools/scripts/tabs-to-spaces.py normalises the whitespace of any file
+
 2026-12-24 dr|z3d
   * I2PTunnel:
     - A slow first request names each span for what it measures - a request run
