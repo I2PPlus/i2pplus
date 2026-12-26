@@ -148,7 +148,7 @@ public class PcapWriter implements Closeable, Flushable {
         try {
             wrt(pkt, pkt.getConnection(), false);
         } catch (DataFormatException dfe) {
-            _log.error("PCAP write error", dfe);
+            _log.error("Writing an outbound packet to the PCAP file failed", dfe);
             throw new IOException(dfe.toString());
         }
     }
@@ -164,7 +164,7 @@ public class PcapWriter implements Closeable, Flushable {
         try {
             wrt(pkt, con, true);
         } catch (DataFormatException dfe) {
-            _log.error("PCAP write error", dfe);
+            _log.error("Writing an inbound packet to the PCAP file failed", dfe);
             throw new IOException(dfe.toString());
         }
     }

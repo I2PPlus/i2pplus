@@ -3276,8 +3276,12 @@ class ConnectionManager {
             // that connection's remote peer; treating it as an open relay would
             // let one peer probe a third party through our tunnels.
             if (!dest.equals(con.getRemotePeer())) {
-                _log.logAlways(Log.WARN, "Dropping ping to 3rd party from: [" + con.getRemotePeer().toBase32().substring(0, 8) + "]" +
-                                         "\n* Target: [" + dest.toBase32().substring(0, 8) + "]");
+                // The peer is a router, so its hash goes in the six-character Base 64
+                // form the log viewer links as a router; the destination the ping
+                // claims to come from keeps the eight-character Base 32 form.
+                _log.logAlways(Log.WARN, "Dropping a ping relayed to a third party -> From: [" +
+                                         con.getRemotePeer().calculateHash().toShortBase64() + "]" +
+                                         " * Target: [" + dest.toBase32().substring(0, 8) + "]");
                 return false;
             }
         }
