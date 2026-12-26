@@ -339,7 +339,7 @@ public class DBHistory {
             if (newVal != val) {
                 counter.set(newVal);
                 if (_log.shouldDebug()) {
-                    _log.debug("Decayed " + name + ": " + val + " -> " + newVal);
+                    _log.debug("Decayed the counter " + name + " -> Was: " + val + " * Now: " + newVal);
                 }
             }
         }
@@ -432,13 +432,13 @@ public class DBHistory {
         _successfulLookups.set(getLong(props, PROP_PREFIX + "successfulLookups"));
         try {
             _failedLookupRate.load(props, PROP_PREFIX + "failedLookupRate", true);
-            _log.debug("Loading dbHistory.failedLookupRate");
         } catch (IllegalArgumentException iae) {
-            _log.warn("Db History Failed Lookup rate is corrupt (" + iae.getMessage() + ") -> Resetting");
+            _log.warn("The saved failed-lookup rate is corrupt -> Resetting it * Error: " + iae.getMessage());
         }
 
         try {_invalidReplyRate.load(props, PROP_PREFIX + "invalidReplyRate", true);}
-        catch (IllegalArgumentException iae) {_log.warn("Db History Invalid Reply rate is corrupt -> " + iae.getMessage());}
+        catch (IllegalArgumentException iae) {_log.warn("The saved invalid-reply rate is corrupt -> Resetting it" +
+                                                       " * Error: " + iae.getMessage());}
     }
 
     /**
