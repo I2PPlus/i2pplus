@@ -30,6 +30,7 @@ import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
 import net.i2p.router.crypto.ratchet.RatchetSessionTag;
 import net.i2p.router.message.SendMessageDirectJob;
+import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
 import net.i2p.router.networkdb.kademlia.MessageWrapper;
 import net.i2p.util.Log;
 
@@ -67,10 +68,35 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     public static final String STAT_REPLIES_ENCRYPTED = "netDb.lookupRepliesEncrypted";
 
     /**
+     * <p>RouterInfo lookups we could have answered from a RouterInfo we hold, but
+     * did not, because we are not acting as a floodfill and the peer the entry
+     * belongs to is not a floodfill either. This is the only measurement of the
+     * floodfill gate: netDb.lookupsMatched falls by exactly this much once
+     * floodfill mode is off.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_RI_ANSWERS_DECLINED = "netDb.RIAnswersDeclined";
+
+    /**
      * <p>If a routerInfo structure isn't this recent, don't send it out.
      * Equal to KNDF.ROUTER_INFO_EXPIRATION_FLOODFILL.
      */
     public static final long EXPIRE_DELAY = 60*60*1000L;
+
+    /**
+     * <p>The fallback window for a RouterInfo that is no longer current by
+     * {@link #EXPIRE_DELAY} but is still young enough to be worth answering with.
+     * Only a floodfill, or a RouterInfo belonging to one, is answered this way.
+     */
+    public static final long STALE_ANSWER_DELAY = 10*60*1000L;
+
+    /** <p>RouterInfo answer tier: answer nothing, reply with the nearest routers. */
+    static final int ANSWER_NONE = 0;
+    /** <p>RouterInfo answer tier: send the RouterInfo, current and in a high bandwidth tier. */
+    static final int ANSWER_FRESH = 1;
+    /** <p>RouterInfo answer tier: send the RouterInfo only because it is still within {@link #STALE_ANSWER_DELAY}. */
+    static final int ANSWER_STALE = 2;
 
     /**
      * <p>Creates a new HandleDatabaseLookupMessageJob.
@@ -87,6 +113,23 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
         _message = receivedMessage;
         _us = ctx.routerHash();
         _msgIDBloomXor = msgIDBloomXor;
+    }
+
+    /**
+     * <p>Whether we may hand out the RouterInfo of a peer other than ourselves.
+     * A RouterInfo is only what its publisher makes it: a floodfill keeps every
+     * RouterInfo it is told about and is the network's authority for them, while
+     * an ordinary router holds a peer's RouterInfo by chance, and it goes stale
+     * in hours rather than the days a floodfill's copy stays good for. Answering
+     * for those anyway makes us a de-facto floodfill, hands the asker an entry it
+     * cannot republish, and leaks who is looking for whom. The floodfill handler
+     * overrides this to true while we are actually acting as a floodfill.
+     *
+     * @return true to answer RouterInfo lookups for any peer we hold
+     * @since 0.9.72+
+     */
+    protected boolean answerAllQueries() {
+        return false;
     }
 
     public void runJob() {
@@ -163,9 +206,12 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
             String bw = info.getBandwidthTier();
             boolean isReachable = cap != null && cap.indexOf(Router.CAPABILITY_REACHABLE) >= 0;
             boolean isFast = cap != null && isReachable && (bw.equals("O") || bw.equals("P") || bw.equals("X"));
+            int tier = routerInfoAnswerTier(answerAllQueries(), FloodfillNetworkDatabaseFacade.isFloodfill(info),
+                                           isFast, info.isCurrent(EXPIRE_DELAY),
+                                           info.isCurrent(STALE_ANSWER_DELAY));
             if (searchKey.equals(_us)) {
                 sendData(searchKey, info, fromKey, toTunnel);
-            } else if (info.isCurrent(EXPIRE_DELAY) && isFast) {
+            } else if (tier == ANSWER_FRESH) {
                 if (info.isHidden()) {
                     if (_log.shouldWarn()) {
                         _log.warn("Ignoring NetDb Lookup for a hidden peer from [" +fromKey.toShortBase64() + "]");
@@ -180,7 +226,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                     }
                     sendData(searchKey, info, fromKey, toTunnel);
                 }
-            } else if (info.isCurrent(10*60*1000L)) {
+            } else if (tier == ANSWER_STALE) {
                 if (info.isHidden()) {
                     if (_log.shouldWarn()) {
                         _log.warn("Ignoring NetDb Lookup for a hidden peer from [" + fromKey.toShortBase64() + "]");
@@ -196,12 +242,24 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
                     sendData(searchKey, info, fromKey, toTunnel);
                 }
             } else {
-                // expired locally - return closest peer hashes
+                // Either the RouterInfo expired locally, or we hold a usable one
+                // that is not ours to hand out. Either way, return closest peer
+                // hashes, which for a non-floodfill means pointing the asker at
+                // the floodfills that are the authority for that key.
+                boolean declined = info.isCurrent(EXPIRE_DELAY);
+                if (declined) {
+                    getContext().statManager().addRateData(STAT_RI_ANSWERS_DECLINED, 1);
+                }
                 Set<Hash> routerHashSet = getNearestRouters(lookupType);
 
                 if (_log.shouldDebug()) {
-                    _log.debug("Expired [" + searchKey.toShortBase64() + "] locally -> Sending back " +
-                               routerHashSet.size() + " peers to [" + fromKey.toShortBase64() + "]");
+                    if (declined) {
+                        _log.debug("Declining a RouterInfo answer -> Not a floodfill, sending back " +
+                                   routerHashSet.size() + " peers to [" + fromKey.toShortBase64() + "]");
+                    } else {
+                        _log.debug("Expired [" + searchKey.toShortBase64() + "] locally -> Sending back " +
+                                   routerHashSet.size() + " peers to [" + fromKey.toShortBase64() + "]");
+                    }
                 }
                 sendClosest(searchKey, routerHashSet, fromKey, toTunnel);
             }
@@ -214,6 +272,38 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
             }
             sendClosest(searchKey, routerHashSet, fromKey, toTunnel);
         }
+    }
+
+    /**
+     * <p>Decides how to answer a RouterInfo lookup for a peer that is not us.
+     * Extracted from runJob() so the cascade can be pinned by a unit test: the
+     * floodfill entitlement is checked before either freshness tier, so a
+     * non-floodfill never answers for an ordinary peer's RouterInfo no matter how
+     * current or high-bandwidth that peer is.
+     *
+     * @param answerAll true when we are acting as a floodfill and may answer for
+     *                  any peer we hold, see {@link #answerAllQueries()}
+     * @param peerIsFloodfill true when the RouterInfo belongs to a floodfill, which
+     *                        any router may hand out
+     * @param fast true when the peer is reachable and in a high bandwidth tier
+     * @param current true when the RouterInfo was published within {@link #EXPIRE_DELAY}
+     * @param recent true when it was published within {@link #STALE_ANSWER_DELAY}
+     * @return {@link #ANSWER_FRESH} or {@link #ANSWER_STALE} to send the
+     *         RouterInfo, {@link #ANSWER_NONE} to reply with the nearest routers
+     * @since 0.9.72+
+     */
+    static int routerInfoAnswerTier(boolean answerAll, boolean peerIsFloodfill, boolean fast,
+                                    boolean current, boolean recent) {
+        if (!answerAll && !peerIsFloodfill) {
+            return ANSWER_NONE;
+        }
+        if (current && fast) {
+            return ANSWER_FRESH;
+        }
+        if (recent) {
+            return ANSWER_STALE;
+        }
+        return ANSWER_NONE;
     }
 
     /**

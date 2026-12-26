@@ -46,6 +46,22 @@ public class HandleFloodfillDatabaseLookupMessageJob extends HandleDatabaseLooku
     }
 
     /**
+     * <p>We answer RouterInfo lookups for any peer we hold while we are actually
+     * acting as a floodfill. Both halves are needed: floodfill mode can be
+     * switched off while this handler is still registered, and our own RouterInfo
+     * may not carry the floodfill capability yet, and in either case we are not
+     * the authority for anyone else's RouterInfo.
+     *
+     * @return true to answer every RouterInfo lookup we can
+     * @since 0.9.72+
+     */
+    @Override
+    protected boolean answerAllQueries() {
+        return getContext().netDb().floodfillEnabled() &&
+               FloodfillNetworkDatabaseFacade.isFloodfill(getContext().router().getRouterInfo());
+    }
+
+    /**
      * <p>We extend this here to send our routerInfo back as well, if we are not floodfill.
      * This gets the word out to routers that we are no longer floodfill, so they
      * will stop bugging us.
