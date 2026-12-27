@@ -33,10 +33,6 @@
         throw new Error(`Failed to retrieve initial page: ${getResponse.status}`);
       }
 
-      const cookies = document.cookie.split(";").map(cookie => cookie.trim());
-      const dnsSession = cookies.find(cookie => cookie.startsWith("DNSSESSIONID="));
-      const cookieHeader = dnsSession ? dnsSession : "";
-
       const parser = new DOMParser();
       const doc = parser.parseFromString(await getResponse.text(), "text/html");
       const serialInput = doc.querySelector('input[name="serial"]');
@@ -48,7 +44,7 @@
 
       const response = await fetch(url, {
         method: "POST", body: formData,
-        headers: {"Content-Type": "application/x-www-form-urlencoded; charset=utf-8", "Cookie": cookieHeader},
+        headers: {"Content-Type": "application/x-www-form-urlencoded; charset=utf-8"},
         credentials: "include"
       });
 
