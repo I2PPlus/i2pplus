@@ -308,7 +308,7 @@ class MessageOutputStream extends OutputStream {
             // Wait for acceptance outside lock to avoid blocking other writers
             if (ws != null) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Waiting up to " + _writeTimeout + "ms for write acceptance");
+                    _log.debug("Waiting for write acceptance -> " + waitLimit(_writeTimeout));
                 }
                 try {
                     ws.waitForAccept(_writeTimeout);
@@ -319,7 +319,8 @@ class MessageOutputStream extends OutputStream {
                     throw iioe;
                 }
                 if (!ws.writeAccepted()) {
-                    String reason = ws.toString().isEmpty() ? "" : ": " + ws;
+                    String packet = describePacket(ws);
+                    String reason = packet.isEmpty() ? "" : ": " + packet;
                     if (_writeTimeout > 0) {
                         throw new InterruptedIOException("Write not accepted within timeout" + reason);
                     } else {
@@ -402,7 +403,7 @@ class MessageOutputStream extends OutputStream {
         long sendMs = -1;
 
         if (_log.shouldDebug() && _valid > 0) {
-            _log.debug("flush() called, valid bytes: " + _valid);
+            _log.debug("Flushing the write buffer -> Size: " + _valid + " bytes");
         }
 
         synchronized (_dataLock) {
@@ -433,7 +434,8 @@ class MessageOutputStream extends OutputStream {
 
         // Wait for complete ACK or until timeout
         if (_log.shouldDebug()) {
-            _log.debug("Waiting up to " + _writeTimeout + "ms for write completion, ws: " + ws);
+            _log.debug("Waiting for write completion -> " + waitLimit(_writeTimeout) +
+                       packetClause(ws));
         }
 
         try {
@@ -479,6 +481,68 @@ class MessageOutputStream extends OutputStream {
             }
         }
         throwAnyError();
+    }
+
+    /**
+     * <p>How long a send waits for the queue, in words. A zero or negative
+     * timeout waits indefinitely, and printing that as a duration reads as a
+     * negative wait - the row said {@code Waiting up to -1ms}.
+     *
+     * @param timeoutMs the configured wait, zero or negative for no limit
+     * @return the limit as prose, never a bare number
+     * @since 0.9.72+
+     */
+    static String waitLimit(int timeoutMs) {
+        return timeoutMs > 0 ? "Up to " + DataHelper.formatDuration(timeoutMs) : "No time limit";
+    }
+
+    /**
+     * <p>The packet a write was waiting on, as one labelled segment, or "" when the
+     * status is not a packet.
+     * <p>The status <em>is</em> the {@link PacketLocal} whenever the data reached the
+     * queue, and its {@code toString()} is the full packet report: stream IDs and a
+     * sequence number in brackets, the flags, the payload size and the delivery
+     * score, with continuation lines of its own. Concatenated into a message, that
+     * put 66 characters of packet dump in the middle of the caller's row - a live
+     * router rendered 169 characters for one row about a send the queue had not
+     * taken, with the caller's own segments carried onto the packet's lines. The
+     * brackets around the stream pair also read as a broken link in the log viewer,
+     * which reserves them for hashes.
+     * <p>What identifies a write the queue refused is the stream it belongs to and
+     * how much data it carried, so those two are kept and the sequence number is left
+     * to the full report the streaming layer prints at DEBUG, where the packet's
+     * delivery score is on the table too.
+     *
+     * @param ws the status from the data receiver, null returns ""
+     * @return {@code "Packet [Stream x/y] * Data: N bytes"}, or "" when there is
+     *         nothing to name - a status that is not a packet has no identity
+     * @since 0.9.72+
+     */
+    static String describePacket(WriteStatus ws) {
+        if (!(ws instanceof PacketLocal)) {
+            return "";
+        }
+        PacketLocal packet = (PacketLocal) ws;
+        StringBuilder buf = new StringBuilder(48);
+        buf.append("Packet [Stream ").append(Packet.toId(packet.getReceiveStreamId())).
+           append('/').append(Packet.toId(packet.getSendStreamId())).append(']').
+           append(packet.formatInline());
+        return buf.toString();
+    }
+
+    /**
+     * <p>The same packet as its own {@code "\n* "} continuation line, or "" when the
+     * status is not a packet - for a row that has room for the bullet and wants the
+     * packet off its own line rather than in the middle of its first one.
+     *
+     * @param ws the status from the data receiver, null returns ""
+     * @return the continuation line, including its bullet, or ""
+     * @see #describePacket(MessageOutputStream.WriteStatus)
+     * @since 0.9.72+
+     */
+    static String packetClause(WriteStatus ws) {
+        String packet = describePacket(ws);
+        return packet.isEmpty() ? "" : "\n* " + packet;
     }
 
     /**
