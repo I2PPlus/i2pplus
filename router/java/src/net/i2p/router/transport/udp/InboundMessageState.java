@@ -157,9 +157,10 @@ class InboundMessageState implements CDQEntry {
                                " -> Size: " + len + " bytes * Last: " + isLast);
             } else {
                 if (_log.shouldDebug())
-                    _log.debug("Received fragment " + fragmentNum + " for message " + _messageId
-                               + " again, old size=" + _fragments[fragmentNum].getValid()
-                               + " and new size=" + len);
+                    _log.debug("Fragment " + fragmentNum + " arrived again for message " + _messageId +
+                               " -> Keeping the copy already stored" +
+                               "\n* Stored size: " + _fragments[fragmentNum].getValid() + " bytes" +
+                               " * New size: " + len + " bytes");
             }
             return true;
         }
