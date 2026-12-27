@@ -476,7 +476,8 @@ public class HomeHelper extends HelperBase {
                 else {url = app.url + "\" target=_blank class=\"extlink";}
             } else if ((!embedApps && (app.url.contains("webmail") || app.url.contains("torrents") || app.url.contains("outproxy") ||
                        app.url.contains("bote") || app.url.contains("orchid") || app.url.contains("BwSchedule"))) || app.url.endsWith("tracker/") ||
-                       app.url.contains(".i2p") || app.url.contains("history.txt") || app.url.contains("prometheus/status.html")) {
+                       app.url.contains(".i2p") || app.url.contains("history.txt") || app.url.contains("prometheus/status.html") ||
+                       app.url.startsWith("https")) {
                 url = app.url + "\" target=_blank class=\"extlink";
             } else {
                 url = app.url;
