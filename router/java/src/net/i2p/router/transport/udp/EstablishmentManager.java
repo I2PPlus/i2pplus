@@ -3687,7 +3687,8 @@ public class EstablishmentManager {
                         } else {handleCompletelyEstablished(inboundState);}
                     } else {
                         // really shouldn't be this state
-                        if (_log.shouldWarn()) {_log.warn("Confirmed with invalid? " + inboundState);}
+                        if (_log.shouldWarn()) {_log.warn("Inbound peer confirmed from an unexpected state -> Expiring the state" +
+                                                          "\n* State: " + inboundState);}
                         processExpired(inboundState);
                     }
                     break;
@@ -4594,9 +4595,9 @@ public class EstablishmentManager {
                 catch (RuntimeException re) {
                     if (re.toString().contains("unsupported address type")) {
                        if (_log.shouldWarn()) {
-                           _log.warn("Error in the establisher: Unsupported address type (localhost?)");
+                           _log.warn("Establish loop hit an unsupported address type -> The next pass starts in 500ms");
                        }
-                    } else {_log.error("Error in the establisher", re);}
+                    } else {_log.error("Establishing SSU sessions failed", re);}
                     // don't loop too fast
                     try {Thread.sleep(500);} catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
                 }

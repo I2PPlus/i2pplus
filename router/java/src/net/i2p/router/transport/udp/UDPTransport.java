@@ -1852,9 +1852,12 @@ public class UDPTransport extends TransportImpl {
         else
             inboundRecent = _lastInboundIPv6 + ALLOW_IP_CHANGE_INTERVAL > _context.clock().now();
         if (_log.shouldInfo())
-            _log.info("External address received: " + Addresses.toString(ourIP, ourPort) + " from ["
-                      + from.toShortBase64() + "]\n* Address: isValid? " + isValid + ", explicitSpecified? " + explicitSpecified
-                      + ", receivedInboundRecent? " + inboundRecent + " Status: " + _reachabilityStatus);
+            _log.info("External address received from [" + from.toShortBase64() + "] -> " +
+                      Addresses.toString(ourIP, ourPort) +
+                      "\n* Valid: " + (isValid ? "Yes" : "No") +
+                      " * Explicit address configured: " + (explicitSpecified ? "Yes" : "No") +
+                      " * Recent inbound: " + (inboundRecent ? "Yes" : "No") +
+                      " * Status: " + _reachabilityStatus);
 
         if (explicitSpecified)
             return;
@@ -1964,9 +1967,9 @@ public class UDPTransport extends TransportImpl {
             int externalListenPort = current != null ? current.getPort() : getRequestedPort(isIPv6);
 
             if (_log.shouldDebug()) {
-                _log.debug("Change address? Status: " + _reachabilityStatus +
-                          "; Old: " + Addresses.toString(externalListenHost, externalListenPort) +
-                          "; New: " + Addresses.toString(ourIP, ourPort));
+                _log.debug("Considering an external address change -> Status: " + _reachabilityStatus +
+                          "\n* Old: " + Addresses.toString(externalListenHost, externalListenPort) +
+                          " * New: " + Addresses.toString(ourIP, ourPort));
             }
 
             if (shouldOverrideReportedPort(fixedPort, externalListenPort, ourPort))
@@ -3406,7 +3409,7 @@ public class UDPTransport extends TransportImpl {
      */
     private RouterAddress rebuildExternalAddress(boolean ipv6) {
         if (_log.shouldDebug())
-            _log.debug("REA1 ipv6? " + ipv6);
+            _log.debug("External address rebuild requested -> " + (ipv6 ? "IPv6" : "IPv4"));
         return rebuildExternalAddress(true, ipv6);
     }
 
@@ -3428,7 +3431,8 @@ public class UDPTransport extends TransportImpl {
      */
     private RouterAddress rebuildExternalAddress(boolean allowRebuildRouterInfo, boolean ipv6) {
         if (_log.shouldDebug())
-            _log.debug("REA2 " + allowRebuildRouterInfo + " ipv6? " + ipv6);
+            _log.debug("Rebuilding our external address -> " + (ipv6 ? "IPv6" : "IPv4") +
+                       " * Router info rebuild allowed: " + (allowRebuildRouterInfo ? "Yes" : "No"));
         // if the external port is specified, we want to use that to bind to even
         // if we don't know the external host.
         int port = _context.getProperty(PROP_EXTERNAL_PORT, -1);
@@ -4854,7 +4858,8 @@ if (_alive)
             boolean runtest = shouldRerunStatusTest(old, isIPv6);
             if (runtest || old != _reachabilityStatusPending) {
                 if (_log.shouldWarn())
-                    _log.warn("Old status: " + old + " unchanged after update: UNKNOWN, reschedule test soon, ipv6? " + isIPv6);
+                    _log.warn("Reachability update returned UNKNOWN -> Status unchanged, testing again soon" +
+                              "\n* Old status: " + old + " * IPv6: " + (isIPv6 ? "Yes" : "No"));
                 // 60 sec, greater than MIN_TEST_FREQUENCY, so that IPv6 will get a chance if IPv4, and vice versa
                 _testEvent.forceRunSoon(isIPv6, RateConstants.ONE_MINUTE);
             } else {

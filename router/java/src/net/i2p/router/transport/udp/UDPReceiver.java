@@ -137,7 +137,7 @@ class UDPReceiver {
 
         // drop anything apparently from our IP (any port)
         if (_transport.isCurrentIPv4(from.getIP()) && !_transport.allowLocal()) {
-            if (_log.shouldInfo()) {_log.info("Dropping (spoofed?) UDP packet from ourselves");}
+            if (_log.shouldInfo()) {_log.info("Dropping a UDP packet sent from our own address -> Probably a spoofed source");}
             packet.release();
             return 0;
         }

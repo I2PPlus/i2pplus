@@ -1475,7 +1475,8 @@ public class PeerState {
             try {_remoteIPAddress = InetAddress.getByAddress(_remoteIP);}
             catch (UnknownHostException uhe) {
                 if (_log.shouldError()) {
-                    _log.error("Invalid IP address? ", uhe);
+                    _log.error("Peer IP address is not a valid address -> Not cached" +
+                               " * Router: [" + _remotePeer.toShortBase64() + "]", uhe);
                 }
                 return null;
             }

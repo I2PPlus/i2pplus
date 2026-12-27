@@ -1356,7 +1356,8 @@ class PeerTestManager {
                 PeerState charlie = _transport.pickTestPeer(CHARLIE, 2, isIPv6, from);
                 if (charlie == null) {
                     if (_log.shouldWarn())
-                        _log.warn("Unable to pick a Charlie (no peer), IPv6? " + isIPv6);
+                        _log.warn("Selecting the Charlie for a peer test failed -> No peer available" +
+                                  " * IPv6: " + (isIPv6 ? "Yes" : "No"));
                     // send reject
                     sendRejectToAlice(SSU2Util.TEST_REJECT_BOB_NO_CHARLIE, data, fromPeer);
                     fromPeer.setLastSendTime(now);
@@ -1616,7 +1617,8 @@ class PeerTestManager {
                 PeerTestState test = _currentTest;
                 if (test == null || test.getNonce() != nonce) {
                     if (_log.shouldWarn())
-                        _log.warn("Test nonce mismatch? " + nonce);
+                        _log.warn("Peer test message #4 rejected -> Nonce does not match the current test" +
+                                  " * Nonce: " + nonce);
                     return;
                 }
                 test.setReceiveBobTime(now);
@@ -1785,7 +1787,8 @@ class PeerTestManager {
                 PeerTestState test = _currentTest;
                 if (test == null || test.getNonce() != nonce) {
                     if (_log.shouldWarn())
-                        _log.warn("Test nonce mismatch? " + nonce);
+                        _log.warn("Peer test message #5 rejected -> Nonce does not match the current test" +
+                                  " * Nonce: " + nonce);
                     return;
                 }
                 if (test.getSendCharlieTime() > 0) {
@@ -1946,13 +1949,15 @@ class PeerTestManager {
                 PeerTestState test = _currentTest;
                 if (test == null || test.getNonce() != nonce) {
                     if (_log.shouldWarn())
-                        _log.warn("Test nonce mismatch? " + nonce);
+                        _log.warn("Peer test message #7 rejected -> Nonce does not match the current test" +
+                                  " * Nonce: " + nonce);
                     return;
                 }
                 if (test.getReceiveBobTime() <= 0) {
                     // can't happen, we can't send msg 6 w/o msg 4
                     if (_log.shouldWarn())
-                        _log.warn("Received message #7 WITHOUT message #4??? on " + test);
+                        _log.warn("Peer test message #7 arrived with no message #4 -> Completing the test" +
+                                  "\n* Test: " + test);
                     testComplete();
                     return;
                 }

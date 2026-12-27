@@ -1354,8 +1354,10 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
      */
     public void gotFragment(byte[] data, int off, int len, long messageId, int frag, boolean isLast) throws DataFormatException {
         if (shouldLogDebug()) {
-            _log.debug("[SSU] Received FRAGMENT block: " + messageId + " fragment " + frag + " (" + len + " bytes)" +
-                      " isLast? " + isLast + " from [" + _shortHash + "]");
+            _log.debug("[SSU] Received a FRAGMENT block -> Message " + messageId + " fragment " + frag +
+                       "\n* Size: " + len + " bytes" +
+                       " * Last fragment: " + (isLast ? "Yes" : "No") +
+                       " * From: [" + _shortHash + "]");
         }
 
         InboundMessageState state;
