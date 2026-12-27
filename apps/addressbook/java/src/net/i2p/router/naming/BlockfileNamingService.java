@@ -558,11 +558,11 @@ public class BlockfileNamingService extends DummyNamingService {
                 return null;
             return sl.get(key);
         } catch (IOException ioe) {
-            _log.error("DB Lookup error", ioe);
+            _log.error("Looking up the address book entry failed", ioe);
             // delete index??
             throw ioe;
         } catch (RuntimeException e) {
-            _log.error("DB Lookup error", e);
+            _log.error("Looking up the address book entry failed", e);
             throw new IOException(e.toString());
         }
     }
@@ -591,11 +591,11 @@ public class BlockfileNamingService extends DummyNamingService {
                 props.setProperty(PROP_SOURCE, source);
             addEntry(sl, key, dest, props);
         } catch (IOException ioe) {
-            _log.error("DB add error", ioe);
+            _log.error("Adding an address book entry failed", ioe);
             // delete index??
             throw ioe;
         } catch (RuntimeException e) {
-            _log.error("DB add error", e);
+            _log.error("Adding an address book entry failed", e);
             throw new IOException(e.toString());
         }
     }
@@ -702,9 +702,9 @@ public class BlockfileNamingService extends DummyNamingService {
             if (!rv.isEmpty())
                 return rv;
         } catch (IOException ioe) {
-            _log.error("DB get reverse error", ioe);
+            _log.error("Looking up the reverse index failed -> Returning no destination", ioe);
         } catch (RuntimeException e) {
-            _log.error("DB get reverse error", e);
+            _log.error("Looking up the reverse index failed -> Returning no destination", e);
         }
         return null;
     }
