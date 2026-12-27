@@ -84,7 +84,7 @@ public class CSSHelper extends HelperBase {
      */
     public static final String PROP_DISABLE_REFRESH = "routerconsole.summaryDisableRefresh";
     /** <p>Config key for disabling the X-Frame protection. */
-    private static final String PROP_XFRAME = "routerconsole.disableXFrame";
+    private static final String PROP_XFRAME = SecurityHeadersHandler.PROP_DISABLE_XFRAME;
     /**
      * <p>Property key forcing the narrow mobile console on wide screens.
      */

@@ -511,7 +511,11 @@ public class RouterConsoleRunner implements RouterApp {
         ContextHandlerCollection chColl = new ContextHandlerCollection();
         HostCheckHandler chCollWrapper = new HostCheckHandler(_context);
         chCollWrapper.setHandler(chColl);
-        _server.setHandler(hColl);
+        // Outside everything below it, so the static files and error pages that never
+        // reach a page template carry the console's headers too.
+        SecurityHeadersHandler secHandler = new SecurityHeadersHandler(_context);
+        secHandler.setHandler(hColl);
+        _server.setHandler(secHandler);
         hColl.addHandler(chCollWrapper);
         hColl.addHandler(new DefaultHandler());
 
