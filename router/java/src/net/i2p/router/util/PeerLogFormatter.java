@@ -32,9 +32,6 @@ import net.i2p.data.Hash;
  */
 public class PeerLogFormatter {
 
-    /** <p>Peer hashes shown on one sub-list line before wrapping. */
-    static final int ENTRIES_PER_LINE = 16;
-
     /**
      * <p>What opens each line of a sub-list: a bullet of its own, the same one the
      * label line uses. Spaces cannot carry the block - a wrapped group of bare names
@@ -217,8 +214,8 @@ public class PeerLogFormatter {
      * <p>A labelled peer sub-list whose entries are joined by " -&gt; ", for a list
      * whose order is the point - a tunnel's gateway-to-endpoint sequence, for
      * example. Up to {@link #INLINE_LIMIT} entries go on the label's own line; a
-     * longer list uses the bulleted sub-list, sixteen entries per line, the same
-     * shape as {@link #peerList}.
+     * longer list uses the bulleted sub-list, as many entries per line as the
+     * logging guide's width holds, the same shape as {@link #peerList}.
      *
      * @param peers the peers to show, in the order to print them; null is shown
      *              as no peers
@@ -233,7 +230,7 @@ public class PeerLogFormatter {
         // The label's count decides the shape, as it decides the parentheses, so
         // a capped list renders in the shape its size implies.
         boolean inline = count <= INLINE_LIMIT;
-        boolean first = true;
+        int lineLen = 0;
         int shown = 0;
         for (Hash h : peers) {
             if (h == null) {continue;}
@@ -243,16 +240,13 @@ public class PeerLogFormatter {
                 } else {
                     sb.append(" -> ");
                 }
-            } else if (shown % ENTRIES_PER_LINE == 0) {
-                if (first) {
-                    sb.append("\n* ").append(label).append(" (").append(count).append("):");
-                    first = false;
-                }
-                sb.append(BULLET);
+                sb.append(hashOf(h));
             } else {
-                sb.append(" -> ");
+                if (shown == 0) {
+                    sb.append("\n* ").append(label).append(" (").append(count).append("):");
+                }
+                lineLen = appendEntry(sb, lineLen, " -> ", hashOf(h), MAX_BULLET_LINE);
             }
-            sb.append('[').append(h.toBase64(), 0, 6).append(']');
             shown++;
         }
         return shown > 0 ? sb.toString() : noPeers(label, count);
@@ -267,7 +261,7 @@ public class PeerLogFormatter {
      * [cccccc] [dddddd]}. The rendered width decides, not a fixed number, so a
      * long label inlines fewer peers than a short one and either shape stays
      * inside the logging guide's width. Past that point the bulleted sub-list is
-     * the easier shape, sixteen hashes to a line.
+     * the easier shape, as many hashes to a line as the guide's width holds.
      *
      * @param peers the peers to show; null is shown as no peers
      * @param label the label to show
@@ -311,21 +305,55 @@ public class PeerLogFormatter {
         if (inline) {return sb.toString();}
         sb.setLength(0);
         sb.append("\n* ").append(label).append(" (").append(count).append("):");
-        for (int i = 0; i < n; i++) {
-            if (i % ENTRIES_PER_LINE == 0) {
-                sb.append(BULLET);
-            } else {
-                sb.append(' ');
-            }
-            appendHash(sb, shown.get(i));
-        }
         // The tail joins the last line of hashes rather than starting one of its
         // own: it counts the names beside it, and a row of its own reads as a
-        // separate item in the list above it.
-        if (more > 0) {
-            sb.append(" (+").append(more).append(" more)");
+        // separate item in the list above it. Its width is therefore held back from
+        // every entry line, or the line it lands on runs past the page.
+        String tail = more > 0 ? " (+" + more + " more)" : "";
+        int room = MAX_BULLET_LINE - tail.length();
+        int lineLen = 0;
+        for (int i = 0; i < n; i++) {
+            lineLen = appendEntry(sb, lineLen, " ", hashOf(shown.get(i)), room);
         }
+        sb.append(tail);
         return sb.toString();
+    }
+
+    /**
+     * <p>Append one entry to a bulleted list, opening a new bullet line when the
+     * current one is full. A fixed number of entries per line cannot hold the
+     * guide's width: sixteen hashes are 144 characters, and the floodfill row's
+     * entry lines measured that wide in the live ring while the same class capped
+     * its inline lines at 90.
+     *
+     * @param sb the row being built
+     * @param lineLen the rendered width of the line the last entry landed on, 0
+     *                before the first entry of the list
+     * @param sep the separator between entries, " " for a set, " -&gt; " for a
+     *            sequence whose order is the point
+     * @param entry the entry as it is printed, already bracketed for a hash
+     * @param room the widest a line may be, less any tail that joins its last line
+     * @return the rendered width of the line the entry landed on
+     */
+    private static int appendEntry(StringBuilder sb, int lineLen, String sep, String entry,
+                                   int room) {
+        if (lineLen > 0 && lineLen + sep.length() + entry.length() <= room) {
+            sb.append(sep).append(entry);
+            return lineLen + sep.length() + entry.length();
+        }
+        sb.append(BULLET).append(entry);
+        return 2 + entry.length();
+    }
+
+    /**
+     * <p>One peer hash in the form a log line carries it: bracketed, six characters
+     * of Base64, so the console log viewer linkifies it.
+     *
+     * @param h the peer to name, not null
+     * @return the hash as {@code [aaaaaa]}
+     */
+    private static String hashOf(Hash h) {
+        return '[' + h.toBase64().substring(0, 6) + ']';
     }
 
     /**

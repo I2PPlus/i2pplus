@@ -103,8 +103,8 @@ public class PeerLogFormatterTest {
 
     /**
      * <p>Whatever is rendered inline stays inside the logging guide's width, for
-     * every label length - the bulleted shape has its own rule, sixteen hashes
-     * to a line, and is not what this checks.
+     * every label length - the bulleted shape is checked by its own test below,
+     * and it holds the same width.
      */
     @Test
     public void testInlineLinesStayInsideTheWidth() {
@@ -119,43 +119,40 @@ public class PeerLogFormatterTest {
         }
     }
 
-    /** <p>Sixteen is the last count that fits on the first entry line. */
+    /**
+     * <p>Every line of the bulleted shape holds the guide's width too. Sixteen
+     * hashes to a line was the old rule and it rendered 144 characters - the
+     * floodfill row's entry lines measured that wide in the live ring, while the
+     * same class capped its inline lines at 90.
+     */
     @Test
-    public void testSixteenOnOneLine() {
-        String s = PeerLogFormatter.peerList(hashes(16), "Good", 16);
-        String[] lines = splitLines(s);
-        assertEquals(2, lines.length);
-        assertEquals("* Good (16):", lines[0]);
-        assertEquals(16, countHashes(lines[1]));
+    public void testEveryEntryLineStaysInsideTheWidth() {
+        int[] counts = {16, 17, 32, 33, 50};
+        for (int n : counts) {
+            String[] lines = splitLines(PeerLogFormatter.peerList(hashes(n), "Good", n));
+            for (int i = 1; i < lines.length; i++) {
+                assertTrue(n + " peers, line " + i + " runs " + lines[i].length() +
+                           " characters: [" + lines[i] + ']', lines[i].length() <= 90);
+            }
+            assertEquals(n + " peers lost", n, countHashes(String.join("\n", lines)));
+        }
     }
 
-    /** <p>The seventeenth entry opens a second bulleted line, not a wider first one. */
+    /**
+     * <p>The entries are packed as tight as the width allows: an entry line has
+     * room for at most one more hash's worth of slack, so a long list costs the
+     * fewest lines it can. A fixed count per line leaves a short line whenever
+     * the label or the tail is wider than the case it was sized for.
+     */
     @Test
-    public void testSeventeenthEntryWraps() {
-        String s = PeerLogFormatter.peerList(hashes(17), "Good", 17);
-        String[] lines = splitLines(s);
-        assertEquals(3, lines.length);
-        assertEquals(16, countHashes(lines[1]));
-        assertEquals(1, countHashes(lines[2]));
-    }
-
-    /** <p>Thirty-two fills exactly two entry lines and does not open a third. */
-    @Test
-    public void testThirtyTwoFillsTwoLines() {
-        String s = PeerLogFormatter.peerList(hashes(32), "Good", 32);
-        String[] lines = splitLines(s);
-        assertEquals(3, lines.length);
-        assertEquals(16, countHashes(lines[1]));
-        assertEquals(16, countHashes(lines[2]));
-    }
-
-    /** <p>Thirty-three opens the third entry line. */
-    @Test
-    public void testThirtyThreeOpensThirdEntryLine() {
-        String s = PeerLogFormatter.peerList(hashes(33), "Good", 33);
-        String[] lines = splitLines(s);
-        assertEquals(4, lines.length);
-        assertEquals(1, countHashes(lines[3]));
+    public void testLinesArePackedToTheWidth() {
+        String[] lines = splitLines(PeerLogFormatter.peerList(hashes(33), "Good", 33));
+        assertTrue("more than 33 peers' worth of lines", lines.length <= 5);
+        for (int i = 1; i < lines.length - 1; i++) {
+            assertTrue("line " + i + " wrapped early at " + lines[i].length() +
+                       " characters: [" + lines[i] + ']', lines[i].length() > 90 - 9);
+        }
+        assertEquals(33, countHashes(String.join("\n", lines)));
     }
 
     /**
@@ -186,9 +183,12 @@ public class PeerLogFormatterTest {
     public void testCapAddsMoreTail() {
         String s = PeerLogFormatter.peerList(hashes(30), "Ignoring", 30, 16);
         String[] lines = splitLines(s);
-        assertEquals(2, lines.length);
-        assertEquals(16, countHashes(lines[1]));
-        assertTrue(lines[1], lines[1].endsWith("(+14 more)"));
+        assertTrue(lines[lines.length - 1], lines[lines.length - 1].endsWith("(+14 more)"));
+        assertEquals(16, countHashes(s));
+        for (int i = 1; i < lines.length; i++) {
+            assertTrue("line " + i + " runs " + lines[i].length() + " characters: [" + lines[i] + ']',
+                       lines[i].length() <= 90);
+        }
     }
 
     /** <p>A cap that is not reached adds no tail. */
@@ -308,21 +308,30 @@ public class PeerLogFormatterTest {
         assertTrue(inline.startsWith("\n* Tunnel (" + PeerLogFormatter.INLINE_LIMIT + "): ["));
         String bulleted = PeerLogFormatter.peerListOrdered(hashes(PeerLogFormatter.INLINE_LIMIT + 1), "Tunnel",
                                                           PeerLogFormatter.INLINE_LIMIT + 1);
-        // Label line, then the hashes bulleted under it - 11 of them, so one
-        // entry line, the wrap at sixteen being the other formatter's job.
-        assertEquals(2, splitLines(bulleted).length);
+        // Label line, then the hashes bulleted under it - 11 of them, and an entry
+        // joined by " -> " is 12 characters, so they need two entry lines.
+        String[] lines = splitLines(bulleted);
+        assertEquals(3, lines.length);
         assertTrue(bulleted.startsWith("\n* Tunnel (" + (PeerLogFormatter.INLINE_LIMIT + 1) + "):"));
-        assertTrue(splitLines(bulleted)[1].startsWith("* ["));
+        assertTrue(lines[1].startsWith("* ["));
     }
 
-    /** <p>The ordered variant wraps at sixteen, and the arrow does not start a line. */
+    /**
+     * <p>The ordered variant wraps at the guide's width, and the arrow never starts
+     * a line - a line opening on " -&gt; " reads as a continuation of the one above
+     * it, which is what the bullet is for.
+     */
     @Test
-    public void testOrderedWrapsAtSixteen() {
-        String s = PeerLogFormatter.peerListOrdered(hashes(17), "Tunnel", 17);
-        String[] lines = splitLines(s);
-        assertEquals(3, lines.length);
-        assertEquals(15, countArrows(lines[1]));
-        assertTrue(lines[2].startsWith("* [" + shortHash(17) + ']'));
+    public void testOrderedWrapsAtTheWidth() {
+        String[] lines = splitLines(PeerLogFormatter.peerListOrdered(hashes(17), "Tunnel", 17));
+        assertEquals(4, lines.length);
+        for (int i = 1; i < lines.length; i++) {
+            assertTrue("line " + i + " runs " + lines[i].length() + " characters: [" + lines[i] + ']',
+                       lines[i].length() <= 90);
+            assertFalse("line " + i + " opens on an arrow: [" + lines[i] + ']',
+                        lines[i].substring(2).startsWith("->"));
+        }
+        assertEquals(17, countHashes(String.join("\n", lines)));
     }
 
     /** <p>The tally leads with the total, then the reasons on one bullet line. */
@@ -445,18 +454,6 @@ public class PeerLogFormatterTest {
     private static int countHashes(String s) {
         int n = 0;
         for (int i = s.indexOf('['); i >= 0; i = s.indexOf('[', i + 1)) {n++;}
-        return n;
-    }
-
-    /**
-     * <p>Count the entry separators in one rendered line.
-     *
-     * @param s the rendered line to scan
-     * @return how many arrow separators it holds
-     */
-    private static int countArrows(String s) {
-        int n = 0;
-        for (int i = s.indexOf(" -> "); i >= 0; i = s.indexOf(" -> ", i + 1)) {n++;}
         return n;
     }
 }
