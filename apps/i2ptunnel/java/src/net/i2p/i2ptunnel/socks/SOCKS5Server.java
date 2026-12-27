@@ -229,7 +229,7 @@ class SOCKS5Server extends SOCKSServer {
         int socksVer = in.readUnsignedByte();
         if (socksVer != SOCKS_VERSION_5) {
             if (_log.shouldDebug())
-                _log.debug("Error in SOCKS5 request (protocol != 5?)");
+                _log.debug("SOCKS request had the wrong protocol version -> Version: " + socksVer);
             throw new SOCKSException("Invalid protocol version in request: " + socksVer);
         }
 
@@ -243,7 +243,7 @@ class SOCKS5Server extends SOCKSServer {
         connPort = in.readUnsignedShort();
         if (connPort == 0) {
             if (_log.shouldDebug())
-                _log.debug("Trying to connect to TCP port 0?  Dropping!");
+                _log.debug("SOCKS request named TCP port 0 -> Refusing the connection");
             sendRequestReply(Reply.CONNECTION_NOT_ALLOWED_BY_RULESET, AddressType.DOMAINNAME, null, "0.0.0.0", 0, out);
             throw new SOCKSException("Invalid port number in request");
         }
@@ -330,7 +330,7 @@ class SOCKS5Server extends SOCKSServer {
                 int addrLen = in.readUnsignedByte();
                 if (addrLen == 0) {
                     if (_log.shouldDebug())
-                        _log.debug("0-sized address length?");
+                        _log.debug("SOCKS domain name request had a zero length -> Refusing the request");
                     throw new SOCKSException("Illegal DOMAINNAME length");
                 }
                 byte[] addr = new byte[addrLen];

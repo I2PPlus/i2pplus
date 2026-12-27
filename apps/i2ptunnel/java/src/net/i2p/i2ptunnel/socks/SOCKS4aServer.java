@@ -117,7 +117,7 @@ class SOCKS4aServer extends SOCKSServer {
 
         connPort = in.readUnsignedShort();
         if (connPort == 0) {
-            _log.debug("Trying to connect to TCP port 0?  Dropping!");
+            _log.debug("SOCKS request named TCP port 0 -> Refusing the connection");
             sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
             throw new SOCKSException("Invalid port number in request");
         }

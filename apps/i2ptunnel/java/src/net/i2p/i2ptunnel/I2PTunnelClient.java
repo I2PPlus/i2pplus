@@ -247,7 +247,7 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
         synchronized(_addrs) {
             int size = _addrs.size();
             if (size <= 0) {
-                if (_log.shouldError()) {_log.error("No client targets?!");}
+                if (_log.shouldError()) {_log.error("Picking a client destination -> No targets configured");}
                 return null;
             }
             if (size == 1) {return _addrs.get(0);}  // skip the rand in the most common case

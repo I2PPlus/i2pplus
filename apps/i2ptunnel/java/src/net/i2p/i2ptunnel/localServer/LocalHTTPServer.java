@@ -308,7 +308,8 @@ public abstract class LocalHTTPServer {
                     dest = new Destination(b64Dest);
                 } catch (DataFormatException dfe) {
                     if (_log.shouldLog(Log.WARN))
-                        _log.warn("Bad dest to save?" + b64Dest);
+                        _log.warn("Saving the address book entry failed -> Not a valid destination" +
+                                  "\n* Address book: " + book + " * Length: " + b64Dest.length() + " characters");
                 }
             }
             if (DataHelper.eqCT(proxyNonce, nonce) && url != null && host != null && dest != null) {
