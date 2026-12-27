@@ -169,9 +169,8 @@ abstract class SAMMessageSession implements SAMMessageSess {
                                         throws DataFormatException, I2PSessionException {
     Destination d = destForSend(dest);
 
-    if (_log.shouldDebug()) {
-        _log.debug("Sending " + data.length + " bytes to " + dest);
-    }
+    if (_log.shouldDebug())
+        _log.debug("Sending a message -> Size: " + data.length + " bytes * To: " + SAMUtils.destLabel(d));
 
     return session.sendMessage(d, data, proto, fromPort, toPort);
     }
@@ -203,9 +202,8 @@ abstract class SAMMessageSession implements SAMMessageSess {
                                         throws DataFormatException, I2PSessionException {
     Destination d = destForSend(dest);
 
-    if (_log.shouldDebug()) {
-        _log.debug("Sending " + data.length + " bytes to " + dest);
-    }
+    if (_log.shouldDebug())
+        _log.debug("Sending a message -> Size: " + data.length + " bytes * To: " + SAMUtils.destLabel(d));
     SendMessageOptions opts = new SendMessageOptions();
     if (!sendLeaseSet)
         opts.setSendLeaseSet(false);
@@ -322,7 +320,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
          */
         public SAMMessageSessionHandler(InputStream destStream, Properties props) throws I2PSessionException {
             if (_log.shouldDebug())
-                _log.debug("Instantiating new SAM message-based session handler");
+                _log.debug("Starting the SAM message session handler");
 
             I2PClient client = I2PClientFactory.createClient();
             String name = props.getProperty("inbound.nickname");
@@ -408,7 +406,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
                     if (_log.shouldDebug())
                         _log.debug("I2P session destroyed");
                 } catch (I2PSessionException e) {
-                        _log.error("Error destroying I2P session", e);
+                        _log.error("Destroying the I2P session failed", e);
                 }
             }
         }
@@ -425,7 +423,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         public void errorOccurred(I2PSession session, String message,
                                   Throwable error) {
             if (_log.shouldDebug())
-                _log.debug("I2P error: " + message, error);
+                _log.debug("I2P session error -> " + message, error);
             stopRunning();
         }
 
@@ -446,8 +444,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
                                      int proto, int fromPort, int toPort) {
 
             if (_log.shouldDebug()) {
-                _log.debug("I2P message available (id: " + msgId
-                           + "; size: " + size + ")");
+                _log.debug("A message arrived from I2P -> ID: " + msgId + " * Size: " + size + " bytes");
             }
             try {
                 byte[] msg = session.receiveMessage(msgId);
@@ -455,7 +452,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
                     return;
                 messageReceived(msg, proto, fromPort, toPort);
             } catch (I2PSessionException e) {
-                _log.error("Error fetching I2P message", e);
+                _log.error("Reading a message from the I2P session failed", e);
                 stopRunning();
             }
         }
@@ -464,7 +461,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
          * <p>Logs the abuse report and stops the session.
          */
         public void reportAbuse(I2PSession session, int severity) {
-            _log.warn("Abuse reported (severity: " + severity + ")");
+            _log.warn("Abuse reported on the I2P session (Severity: " + severity + ")");
             stopRunning();
         }
     }

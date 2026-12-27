@@ -132,7 +132,7 @@ class SAMRawSession extends SAMMessageSession {
         try {
             recv.receiveRawBytes(msg, proto, fromPort, toPort);
         } catch (IOException e) {
-            _log.error("Error forwarding message to receiver", e);
+            _log.error("Passing raw bytes to the SAM client failed", e);
             close();
         }
     }

@@ -33,20 +33,20 @@ public class SAMStreamConnectLineTest {
     @Test
     public void testLineCarriesDestinationReasonAndCode() {
         String line = connect("CANT_REACH_PEER", new NoRouteToHostException(TIMEOUT_REASON));
-        assertEquals("STREAM CONNECT to [gZb-Jf] failed -> " + TIMEOUT_REASON + " (CANT_REACH_PEER)",
-                     line);
+        assertEquals("STREAM CONNECT to [abcdefgh] failed -> " + TIMEOUT_REASON +
+                     " (CANT_REACH_PEER)", line);
     }
 
     /**
-     * <p>The destination is the one bracketed value on the line - a 6-character
-     * base64 router hash, the only form the console log linkifier turns into a
-     * link.
+     * <p>The destination is the one bracketed value on the line - eight characters
+     * of base32, the form the console log linkifier turns into a link to a
+     * destination. A six-character base64 hash would be read as a router instead.
      */
     @Test
     public void testOnlyTheHashIsBracketed() {
         String line = SAMv3StreamSession.connectFailureLine("TIMEOUT",
                                                             new IOException("Connect timed out"),
-                                                            "abcdefgh");
+                                                            "[abcdefgh]");
         assertEquals(line, 1, line.chars().filter(c -> c == '[').count());
         assertEquals(line, 1, line.chars().filter(c -> c == ']').count());
         assertTrue(line, line.startsWith("STREAM CONNECT to [abcdefgh]"));
@@ -60,7 +60,7 @@ public class SAMStreamConnectLineTest {
     @Test
     public void testNoExceptionClassName() {
         String line = SAMv3StreamSession.connectFailureLine(
-            "CANT_REACH_PEER", new NoRouteToHostException("Connection refused"), "gZb-Jf");
+            "CANT_REACH_PEER", new NoRouteToHostException("Connection refused"), "[abcdefgh]");
         assertFalse(line, line.contains("NoRouteToHostException"));
         assertFalse(line, line.contains("java.net"));
         assertFalse(line, line.contains("Exception"));
@@ -73,7 +73,7 @@ public class SAMStreamConnectLineTest {
     @Test
     public void testMissingMessageFallsBackToTheClass() {
         String line = connect("I2P_ERROR", new IOException());
-        assertEquals("STREAM CONNECT to [gZb-Jf] failed -> IOException (I2P_ERROR)", line);
+        assertEquals("STREAM CONNECT to [abcdefgh] failed -> IOException (I2P_ERROR)", line);
     }
 
     /**
@@ -82,7 +82,7 @@ public class SAMStreamConnectLineTest {
     @Test
     public void testEmptyMessageFallsBackToTheClass() {
         String line = connect("CONNECTION_REFUSED", new ConnectExceptionLike(""));
-        assertEquals("STREAM CONNECT to [gZb-Jf] failed -> " +
+        assertEquals("STREAM CONNECT to [abcdefgh] failed -> " +
                      "ConnectExceptionLike (CONNECTION_REFUSED)", line);
     }
 
@@ -103,7 +103,7 @@ public class SAMStreamConnectLineTest {
      * @return the log line
      */
     private static String connect(String status, Exception e) {
-        return SAMv3StreamSession.connectFailureLine(status, e, "gZb-Jf");
+        return SAMv3StreamSession.connectFailureLine(status, e, "[abcdefgh]");
     }
 
     /**

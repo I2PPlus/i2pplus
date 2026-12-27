@@ -349,30 +349,30 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
          */
         public void run() {
             SAMBridge bridge = handler.getBridge();
-            String hashPrefix = dest.calculateHash().toShortBase64();
+            String label = SAMUtils.destLabel(dest);
             if (_log.shouldInfo())
-                _log.info("STREAM CONNECT -> Starting on thread " + Thread.currentThread().getName() +
-                          " to [" + hashPrefix + "] (Timeout: " +
-                          DataHelper.formatDuration(opts.getConnectTimeout()) + ")");
+                _log.info("STREAM CONNECT to " + label + " -> Starting" +
+                          " (Timeout: " + DataHelper.formatDuration(opts.getConnectTimeout()) + ")");
 
             try {
                 // Wait up to the connect timeout for the I2P session to be alive
                 I2PSession session = socketMgr.getSession();
                 if (session == null || session.isClosed()) {
                     if (_log.shouldWarn())
-                        _log.warn("STREAM CONNECT: session not available for [" + hashPrefix + "]");
+                        _log.warn("STREAM CONNECT to " + label + " -> The I2P session is not available");
                     handler.notifyStreamResult(verbose, "I2P_ERROR", "Session not available");
                     handler.stopHandling();
                     return;
                 }
                 I2PSocket i2ps = socketMgr.connect(dest, opts);
                 if (_log.shouldInfo())
-                    _log.info("STREAM CONNECT: succeeded to [" + hashPrefix + "]");
+                    _log.info("STREAM CONNECT to " + label + " -> Connected");
 
                 SessionRecord rec = SAMv3Handler.sSessionsHash.get(nick);
                 if (rec == null) {
                     if (_log.shouldWarn())
-                        _log.warn("Session gone after connect for " + nick);
+                        _log.warn("Dropped a stream that just connected -> Its session was removed" +
+                                  " (Name: " + nick + ")");
                     i2ps.reset();
                     return;
                 }
@@ -392,17 +392,17 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 rec.startThread(new I2PAppThread(
                     new Pipe(fromI2P, toClient, bridge, nick), "SAMPipeI2C"));
             } catch (NoRouteToHostException e) {
-                reportError("CANT_REACH_PEER", e, hashPrefix);
+                reportError("CANT_REACH_PEER", e, label);
             } catch (ConnectException e) {
-                reportError("CONNECTION_REFUSED", e, hashPrefix);
+                reportError("CONNECTION_REFUSED", e, label);
             } catch (InterruptedIOException e) {
-                reportError("TIMEOUT", e, hashPrefix);
+                reportError("TIMEOUT", e, label);
             } catch (I2PException e) {
-                reportError("I2P_ERROR", e, hashPrefix);
+                reportError("I2P_ERROR", e, label);
             } catch (IOException e) {
-                reportError("I2P_ERROR", e, hashPrefix);
+                reportError("I2P_ERROR", e, label);
             } catch (RuntimeException e) {
-                _log.log(Log.CRIT, "STREAM CONNECT: RuntimeException to [" + hashPrefix + "]", e);
+                _log.log(Log.CRIT, "STREAM CONNECT to " + label + " failed -> Unexpected error", e);
                 try {
                     handler.notifyStreamResult(verbose, "I2P_ERROR", "internal error");
                 } catch (IOException ioe) { /* client gone */ }
@@ -420,11 +420,11 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
          * @param status the SAM result code to send, kept in the line as the
          *               greppable name of the failure
          * @param e the exception to log, not null
-         * @param hashPrefix the destination's 6-character base64 hash
+         * @param label the destination's log label, in brackets
          */
-        private void reportError(String status, Exception e, String hashPrefix) {
+        private void reportError(String status, Exception e, String label) {
             if (_log.shouldWarn())
-                _log.warn(connectFailureLine(status, e, hashPrefix));
+                _log.warn(connectFailureLine(status, e, label));
             try {
                 handler.notifyStreamResult(verbose, status, e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
@@ -441,15 +441,16 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
      * @param status the SAM result code sent to the client, e.g. CANT_REACH_PEER
      * @param e the failure, not null; its message is the reason, and its simple
      *          class name is used when there is no message
-     * @param hashPrefix the destination's 6-character base64 hash
+     * @param label the destination's log label, already bracketed in the short
+     *              base32 form the console links to a destination
      * @return the log line, under 100 characters for a typical reason
      * @since 0.9.72+
      */
-    static String connectFailureLine(String status, Exception e, String hashPrefix) {
+    static String connectFailureLine(String status, Exception e, String label) {
         String reason = e.getMessage();
         if (reason == null || reason.isEmpty())
             reason = e.getClass().getSimpleName();
-        return "STREAM CONNECT to [" + hashPrefix + "] failed -> " + reason + " (" + status + ')';
+        return "STREAM CONNECT to " + label + " failed -> " + reason + " (" + status + ')';
     }
 
     /**
@@ -480,7 +481,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         synchronized (socketServerLock) {
             if (socketServer != null) {
                 if (_log.shouldWarn())
-                    _log.warn("A forwarding server is already defined for this destination");
+                    _log.warn("Rejected STREAM ACCEPT -> A forwarding server is already defined");
                 throw new SAMException("A forwarding server is already defined for this destination");
             }
         }
@@ -557,7 +558,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
             rec.startThread(new I2PAppThread(
                 new Pipe(fromI2P, toClient, bridge, nick), "SAMPipeI2C"));
         } catch (ConnectException e) {
-            if (_log.shouldWarn()) _log.warn("Accept error -> " + e.getMessage());
+            if (_log.shouldWarn()) _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
             try {
                 Thread.sleep(50);
             } catch (InterruptedException ie) {
@@ -565,7 +566,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
             }
             handler.stopHandling();
         } catch (I2PException e) {
-            if (_log.shouldWarn()) _log.warn("Accept error -> " + e.getMessage());
+            if (_log.shouldWarn()) _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
             handler.stopHandling();
         } catch (IOException e) {
             handler.stopHandling();
@@ -606,18 +607,19 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         if (host == null) {
             host = rec.getHandler().getClientIP();
             if (_log.shouldDebug())
-                _log.debug("No host specified. Taken from the client socket : " + host + ':' + port);
+                _log.debug("No host given -> Using the client socket's address" +
+                           " (Address: " + host + ':' + port + ')');
         }
         boolean isSSL = Boolean.parseBoolean(props.getProperty("SSL"));
         if (_acceptors.get() > 0) {
             msg = "An accepting server is already defined for this destination";
-            if (_log.shouldWarn()) _log.warn(msg);
+            if (_log.shouldWarn()) _log.warn("Rejected STREAM FORWARD -> " + msg);
             throw new SAMException(msg);
         }
         synchronized (this.socketServerLock) {
             if (this.socketServer != null) {
                 msg = "A forwarding server is already defined for this destination";
-                if (_log.shouldWarn()) _log.warn(msg);
+                if (_log.shouldWarn()) _log.warn("Rejected STREAM FORWARD -> " + msg);
                 throw new SAMException(msg);
             }
             this.socketServer = this.socketMgr.getServerSocket();

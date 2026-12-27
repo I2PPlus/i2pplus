@@ -16,6 +16,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.I2PException;
 import net.i2p.client.I2PClient;
 import net.i2p.client.I2PClientFactory;
+import net.i2p.client.I2PSession;
 import net.i2p.client.naming.NamingService;
 import net.i2p.crypto.SigType;
 import net.i2p.data.Base64;
@@ -65,25 +66,47 @@ class SAMUtils {
     static final String LEASESET_LOOKUP_FAILED = "Leaseset lookup failed: ";
 
     /**
+     * <p>An I2CP protocol number as the word a client uses for it, so a log row
+     * never prints a bare protocol int.
+     *
+     * @param proto one of the {@link I2PSession} protocol constants
+     * @return a name for the log, never null
+     * @since 0.9.72+
+     */
+    static String protocolName(int proto) {
+        switch (proto) {
+            case I2PSession.PROTO_STREAMING: return "streaming";
+            case I2PSession.PROTO_DATAGRAM: return "datagram";
+            case I2PSession.PROTO_DATAGRAM_RAW: return "raw datagram";
+            case I2PSession.PROTO_DATAGRAM2: return "datagram2";
+            case I2PSession.PROTO_DATAGRAM3: return "datagram3";
+            default: return "any";
+        }
+    }
+
+    /** <p>A destination label for a destination with no usable hash. */
+    static final String DEST_LABEL_UNKNOWN = "[unknown]";
+
+    /**
      * <p>A destination as the router writes it in a log line: its hash in the
      * short base32 form, in brackets, the only form the console log links to a
      * destination. A SAM session's own destination is not the router's, so
      * naming it leaks nothing.
      *
      * @param dest the destination to name, may be null
-     * @return e.g. "[tc73n4ki]", null when there is no hash to name it by
+     * @return e.g. "[tc73n4ki]", {@link #DEST_LABEL_UNKNOWN} with no hash to name it by
      * @since 0.9.72+
      */
     static String destLabel(Destination dest) {
-        if (dest == null) {return null;}
+        if (dest == null) {return DEST_LABEL_UNKNOWN;}
         try {
             Hash h = dest.calculateHash();
-            if (h == null) {return null;}
+            if (h == null) {return DEST_LABEL_UNKNOWN;}
             String b32 = h.toShortBase32();
-            return b32 != null ? '[' + b32 + ']' : null;
+            return b32 != null ? '[' + b32 + ']' : DEST_LABEL_UNKNOWN;
         } catch (IllegalStateException e) {
             // keys not initialized, so there is no hash to name it by
-            return null;
+            return DEST_LABEL_UNKNOWN;
         }
     }
 

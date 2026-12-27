@@ -233,7 +233,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
         if (_log.shouldInfo())
             _log.info("Added a subsession \"" + nick + "\" for " + sessionLabel() +
-                      " -> Style: " + style + " * Protocol: " + protocolName(listenProtocol) +
+                      " -> Style: " + style + " * Protocol: " + SAMUtils.protocolName(listenProtocol) +
                       " * Port: " + portName(listenPort));
 
         sess.start();
@@ -259,7 +259,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
             // TODO if 0/0, add back this as listener?
             if (_log.shouldInfo())
                 _log.info("Removed the subsession \"" + nick + "\" for " + sessionLabel() +
-                          " -> Protocol: " + protocolName(sess.getListenProtocol()) +
+                          " -> Protocol: " + SAMUtils.protocolName(sess.getListenProtocol()) +
                           " * Port: " + portName(sess.getListenPort()));
         } else {
             ok = false;
@@ -471,7 +471,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
     private void messageReceived(byte[] msg, int proto, int fromPort, int toPort) {
         if (_log.shouldWarn())
             _log.warn("Dropped a message for " + sessionLabel() + " -> Nothing listens for it" +
-                      "\n* Size: " + msg.length + " bytes * Protocol: " + protocolName(proto) +
+                      "\n* Size: " + msg.length + " bytes * Protocol: " + SAMUtils.protocolName(proto) +
                       " * From port: " + fromPort + " * To port: " + toPort);
     }
 
@@ -484,27 +484,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
      * @since 0.9.72+
      */
     private String sessionLabel() {
-        String label = SAMUtils.destLabel(getDestination());
-        return label != null ? label : "[unknown]";
-    }
-
-    /**
-     * <p>An I2CP protocol number as the word a client uses for it, so a log row
-     * never prints a bare protocol int.
-     *
-     * @param proto one of the {@link I2PSession} protocol constants
-     * @return a name for the log, never null
-     * @since 0.9.72+
-     */
-    private static String protocolName(int proto) {
-        switch (proto) {
-            case I2PSession.PROTO_STREAMING: return "streaming";
-            case I2PSession.PROTO_DATAGRAM: return "datagram";
-            case I2PSession.PROTO_DATAGRAM_RAW: return "raw datagram";
-            case I2PSession.PROTO_DATAGRAM2: return "datagram2";
-            case I2PSession.PROTO_DATAGRAM3: return "datagram3";
-            default: return "any";
-        }
+        return SAMUtils.destLabel(getDestination());
     }
 
     /**
@@ -606,10 +586,9 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                         long now = System.currentTimeMillis();
                         if (now - _lastOverflowLog > OVERFLOW_LOG_INTERVAL_MS) {
                             _lastOverflowLog = now;
-                            String peer = "[unknown]";
+                            String peer = SAMUtils.DEST_LABEL_UNKNOWN;
                             try {
-                                String label = SAMUtils.destLabel(i2ps.getPeerDestination());
-                                if (label != null) {peer = label;}
+                                peer = SAMUtils.destLabel(i2ps.getPeerDestination());
                             } catch (Exception e) { /* no destination to name it by */ }
                             if (_log.shouldWarn()) {
                                 _log.warn("Rejected an incoming connection from " + peer +

@@ -479,7 +479,7 @@ abstract class SAMHandler implements Runnable, Handler {
         if (val.length() >= DEST_MIN_LEN && val.length() <= DEST_MAX_LEN) {
             try {
                 String label = SAMUtils.destLabel(new Destination(val));
-                if (label != null) {return label;}
+                if (!SAMUtils.DEST_LABEL_UNKNOWN.equals(label)) {return label;}
             } catch (DataFormatException e) { /* not a destination, keep its ends */ }
         }
         return val.substring(0, LOG_VALUE_TAIL) + "..." + val.substring(val.length() - LOG_VALUE_TAIL);

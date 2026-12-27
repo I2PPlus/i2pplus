@@ -242,10 +242,10 @@ class SAMDatagramSession extends SAMMessageSession {
                 payload = dg.getPayload();
                 senderHash = dg.getSender();
             } else {
-                if (_log.shouldDebug()) {
-                    _log.debug("Dropping mismatched datagram -> Datagram version: " + version +
-                               " * Protocol: " + proto);
-                }
+                if (_log.shouldDebug())
+                    _log.debug("Dropped a datagram -> Its version does not match the protocol" +
+                               " * Version: " + version +
+                               " * Protocol: " + SAMUtils.protocolName(proto));
                 return;
             }
         } catch (DataFormatException e) {
@@ -269,7 +269,7 @@ class SAMDatagramSession extends SAMMessageSession {
                 recv.receiveDatagramBytes(senderHash, payload, proto, fromPort, toPort);
             }
         } catch (IOException e) {
-            _log.error("Error forwarding message to receiver", e);
+            _log.error("Passing a datagram to the SAM client failed", e);
             close();
         }
     }
