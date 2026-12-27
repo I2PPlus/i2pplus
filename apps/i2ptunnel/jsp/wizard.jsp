@@ -37,6 +37,7 @@
 <script src=/js/setupIframe.js></script>
 <title><%=intl._t("I2P Tunnel Manager - Tunnel Creation Wizard")%></title>
 <meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
 <link rel=icon href="<%=editBean.getTheme()%>images/favicon.svg">
 <script src="/js/iframeResizer/iframeResizer.contentWindow.js"></script>
 <script src="/js/iframeResizer/updatedEvent.js"></script>

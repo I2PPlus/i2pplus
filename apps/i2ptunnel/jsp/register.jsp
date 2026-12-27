@@ -27,6 +27,7 @@
 <script src=/js/setupIframe.js></script>
 <title><%=intl._t("Tunnel Manager")%> - <%=intl._t("Registration Helper")%></title>
 <meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
 <script src="/js/iframeResizer/iframeResizer.contentWindow.js"></script>
 <script src="/js/iframeResizer/updatedEvent.js"></script>
 <link rel=icon href="<%=editBean.getTheme()%>images/favicon.svg">

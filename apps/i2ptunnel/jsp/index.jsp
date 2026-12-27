@@ -32,6 +32,7 @@
 <%  else { %><html lang="en" id=tman><% } %>
 <head>
 <meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
 <title><%=intl._t("Tunnel Manager")%></title>
 <link href="<%=activeTheme%>i2ptunnel.css?<%=net.i2p.CoreVersion.VERSION%>" rel=stylesheet>
 <link href="<%=activeTheme%>../images/images.css?<%=net.i2p.CoreVersion.VERSION%>" rel=stylesheet>
