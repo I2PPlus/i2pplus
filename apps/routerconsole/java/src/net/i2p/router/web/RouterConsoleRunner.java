@@ -806,10 +806,11 @@ public class RouterConsoleRunner implements RouterApp {
                     // note that we could still fail in connector.start() below
                     listenHosts.addAll(hosts);
                 }
-            } else {
-                _log.warn("Unable to create or access the SSL keystore " + keyStore.getAbsolutePath() +
-                          " -> Falling back to HTTP");
             }
+            // No row for the false case: both false paths of verifyKeyStore() write
+            // one that names the reason - the key password is unset, or the keystore
+            // could not be created - and this one restated the same fallback a second
+            // later, so a single condition filled two rows of the log.
         }
         return boundAddresses;
     }
@@ -1010,7 +1011,8 @@ public class RouterConsoleRunner implements RouterApp {
             boolean rv = _context.getProperty(PROP_KEY_PASSWORD) != null;
             if (!rv)
                 _log.warn("Router Console SSL key password (" + PROP_KEY_PASSWORD +
-                           ") not set -> SSL unavailable, falling back to HTTP");
+                          ") not set -> SSL unavailable, falling back to HTTP" +
+                          "\n* Keystore: " + ks.getAbsolutePath());
             return rv;
         }
         return createKeyStore(ks, altNames);
