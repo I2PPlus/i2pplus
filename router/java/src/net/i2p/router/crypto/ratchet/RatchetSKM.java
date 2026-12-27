@@ -1054,7 +1054,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      */
     void ackRequested(PublicKey target, int id, int n) {
         if (_log.shouldInfo())
-            _log.info("Received ACK request [id=" + id + " n=" + n + "]");
+            _log.info("ACK request received -> ID: " + id + " * Acknowledged packets: " + n);
         OutboundSession sess = getSession(target);
         if (sess != null)
             sess.ackRequested(id, n);
