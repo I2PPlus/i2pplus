@@ -783,21 +783,17 @@ public class SAMStreamSink {
                     // we use the filename as the name in sam.keys
                     // and read it in ourselves
                     File keys = new File("sam.keys");
+                    String saved = null;
                     if (keys.exists()) {
                         Properties opts = new Properties();
                         DataHelper.loadProps(opts, keys);
-                        String s = opts.getProperty(_destFile);
-                        if (s != null) {
-                            dest = s;
-                        } else {
-                            dest = "TRANSIENT";
-                            if (!new File(_destFile).delete() && _log.shouldWarn())
-                                _log.warn("Deleting the old destination file failed -> Replacing it anyway" +
-                                          "\n* File: " + _destFile);
-                            if (_log.shouldDebug())
-                                _log.debug("Requesting new transient destination");
-                        }
+                        saved = opts.getProperty(_destFile);
+                    }
+                    if (saved != null) {
+                        dest = saved;
                     } else {
+                        // Nothing saved for this tunnel, so start over: drop the old
+                        // destination file and let SAM create a transient destination.
                         dest = "TRANSIENT";
                         if (!new File(_destFile).delete() && _log.shouldWarn())
                             _log.warn("Deleting the old destination file failed -> Replacing it anyway" +
