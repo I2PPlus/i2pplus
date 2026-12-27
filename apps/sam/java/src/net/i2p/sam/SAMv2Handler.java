@@ -101,7 +101,7 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
         {
             if ( getStreamSession() == null )
             {
-                _log.error ( "STREAM message received, but no STREAM session exists" );
+                _log.error("Rejected a STREAM command -> No stream session on this connection");
                 return false;
             }
 
@@ -123,9 +123,9 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
             }
             else
             {
-                if (_log.shouldDebug())
-                _log.debug ( "Unrecognized STREAM message opcode: \""
-                    + opcode + "\"" );
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM command -> An unknown sub-command" +
+                              " (Command: " + opcode + ')');
                 return false;
             }
         }
@@ -140,8 +140,8 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
         {
             if (props.isEmpty())
             {
-                if (_log.shouldDebug())
-                    _log.debug ( "No parameters specified in STREAM RECEIVE message" );
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM RECEIVE -> No parameters given");
                 return false;
             }
 
@@ -152,8 +152,8 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
 
                 if ( strid == null )
                 {
-                    if (_log.shouldDebug())
-                        _log.debug ( "ID not specified in STREAM RECEIVE message" );
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected STREAM RECEIVE -> No stream id given");
                     return false;
                 }
 
@@ -163,8 +163,9 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
                 }
                 catch ( NumberFormatException e )
                 {
-                    if (_log.shouldDebug())
-                        _log.debug ( "Invalid STREAM RECEIVE ID specified: " + strid );
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected STREAM RECEIVE -> The stream id is not a" +
+                                  " number (ID: " + strid + ')');
                     return false;
                 }
             }
@@ -177,8 +178,8 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
 
                 if ( strsize == null )
                 {
-                    if (_log.shouldDebug())
-                        _log.debug ( "Limit not specified in STREAM RECEIVE message" );
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected STREAM RECEIVE -> No limit given");
                     return false;
                 }
 
@@ -194,16 +195,17 @@ class SAMv2Handler extends SAMv1Handler implements SAMRawReceiver, SAMDatagramRe
                     }
                     catch ( NumberFormatException e )
                     {
-                        if (_log.shouldDebug())
-                            _log.debug ( "Invalid STREAM RECEIVE size specified: " + strsize );
+                        if (_log.shouldWarn())
+                            _log.warn("Rejected STREAM RECEIVE -> The limit is not a number" +
+                                      " * Given: " + strsize);
                         return false;
                     }
 
                     if ( limit < 0 )
                     {
-                        if (_log.shouldDebug())
-                            _log.debug ( "Specified limit (" + limit
-                                + ") is out of protocol limits" );
+                        if (_log.shouldWarn())
+                            _log.warn("Rejected STREAM RECEIVE -> That limit is out of protocol" +
+                              " limits (Limit: " + limit + " bytes)");
                         return false;
                     }
                 }

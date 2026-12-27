@@ -424,33 +424,12 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
          */
         private void reportError(String status, Exception e, String label) {
             if (_log.shouldWarn())
-                _log.warn(connectFailureLine(status, e, label));
+                _log.warn(SAMUtils.connectFailureLine(status, e, label));
             try {
                 handler.notifyStreamResult(verbose, status, e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
             handler.stopHandling();
         }
-    }
-
-    /**
-     * <p>The one line written for a failed STREAM CONNECT: what was attempted, to
-     * whom, why it failed, and the SAM result code the client was handed. The
-     * exception's own class name is left out - the message says what happened,
-     * and the class adds a package the reader has to decode.
-     *
-     * @param status the SAM result code sent to the client, e.g. CANT_REACH_PEER
-     * @param e the failure, not null; its message is the reason, and its simple
-     *          class name is used when there is no message
-     * @param label the destination's log label, already bracketed in the short
-     *              base32 form the console links to a destination
-     * @return the log line, under 100 characters for a typical reason
-     * @since 0.9.72+
-     */
-    static String connectFailureLine(String status, Exception e, String label) {
-        String reason = e.getMessage();
-        if (reason == null || reason.isEmpty())
-            reason = e.getClass().getSimpleName();
-        return "STREAM CONNECT to " + label + " failed -> " + reason + " (" + status + ')';
     }
 
     /**

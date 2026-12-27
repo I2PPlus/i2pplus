@@ -84,6 +84,27 @@ class SAMUtils {
         }
     }
 
+    /**
+     * <p>The one line written for a failed STREAM CONNECT: what was attempted, to
+     * whom, why it failed, and the SAM result code the client was handed. The
+     * exception's own class name is left out - the message says what happened,
+     * and the class adds a package the reader has to decode.
+     *
+     * @param status the SAM result code sent to the client, e.g. CANT_REACH_PEER
+     * @param e the failure, not null; its message is the reason, and its simple
+     *          class name is used when there is no message
+     * @param label the destination's log label, already bracketed in the short
+     *              base32 form the console links to a destination
+     * @return the log line, under 100 characters for a typical reason
+     * @since 0.9.72+
+     */
+    static String connectFailureLine(String status, Exception e, String label) {
+        String reason = e.getMessage();
+        if (reason == null || reason.isEmpty())
+            reason = e.getClass().getSimpleName();
+        return "STREAM CONNECT to " + label + " failed -> " + reason + " (" + status + ')';
+    }
+
     /** <p>A destination label for a destination with no usable hash. */
     static final String DEST_LABEL_UNKNOWN = "[unknown]";
 

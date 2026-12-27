@@ -91,12 +91,14 @@ class SAMv2StreamSession extends SAMStreamSession {
     public boolean connect(int id, String dest, Properties props)
             throws DataFormatException, SAMInvalidDirectionException {
         if (!canCreate) {
-            if (_log.shouldDebug()) _log.debug("Trying to create an outgoing connection using a receive-only session");
+            if (_log.shouldDebug()) _log.debug("Rejected a stream connect -> This session only receives");
             throw new SAMInvalidDirectionException("Trying to create connections through a receive-only session");
         }
 
         if (checkSocketHandlerId(id)) {
-            if (_log.shouldDebug()) _log.debug("The specified id (" + id + ") is already in use");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a stream connect -> That stream id is already in use" +
+                          " (ID: " + id + ')');
             return false;
         }
 
@@ -108,7 +110,7 @@ class SAMv2StreamSession extends SAMStreamSession {
         I2PSocketOptions opts = socketMgr.buildOptions(props);
         if (props.getProperty(I2PSocketOptions.PROP_CONNECT_TIMEOUT) == null) opts.setConnectTimeout((long) 60 * 1000);
 
-        if (_log.shouldDebug()) _log.debug("Connecting new I2PSocket");
+        if (_log.shouldDebug()) _log.debug("Connecting a stream -> ID: " + id + " * To: " + SAMUtils.destLabel(d));
 
         // non-blocking connection (SAMv2)
         StreamConnector connector = new StreamConnector(id, d, opts);
@@ -137,7 +139,7 @@ class SAMv2StreamSession extends SAMStreamSession {
          * @param opts Socket options (I2PSocketOptions)
          */
         public StreamConnector(int id, Destination dest, I2PSocketOptions opts) {
-            if (_log.shouldDebug()) _log.debug("Instantiating new SAM STREAM connector");
+            if (_log.shouldDebug()) _log.debug("Creating a stream connector (ID: " + id + ')');
 
             this.id = id;
             this.opts = opts;
@@ -148,7 +150,7 @@ class SAMv2StreamSession extends SAMStreamSession {
          * <p>Connects the socket to the destination, then writes to it until closed.
          */
         public void run() {
-            if (_log.shouldDebug()) _log.debug("run() called for socket connector " + id);
+            if (_log.shouldDebug()) _log.debug("Stream connector running (ID: " + id + ')');
 
             try {
                 try {
@@ -158,26 +160,32 @@ class SAMv2StreamSession extends SAMStreamSession {
 
                     recv.notifyStreamOutgoingConnection(id, "OK", null);
                 } catch (DataFormatException e) {
-                    if (_log.shouldDebug()) _log.debug("Invalid destination in STREAM CONNECT message");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected STREAM CONNECT -> The destination is not valid" +
+                                  " (ID: " + id + ')');
                     recv.notifyStreamOutgoingConnection(id, "INVALID_KEY", e.getMessage());
                 } catch (ConnectException e) {
-                    if (_log.shouldDebug()) _log.debug("STREAM CONNECT failed", e);
+                    if (_log.shouldWarn()) _log.warn(SAMUtils.connectFailureLine("CONNECTION_REFUSED",
+                                                 e, SAMUtils.destLabel(dest)));
                     recv.notifyStreamOutgoingConnection(id, "CONNECTION_REFUSED", e.getMessage());
                 } catch (NoRouteToHostException e) {
-                    if (_log.shouldDebug()) _log.debug("STREAM CONNECT failed", e);
+                    if (_log.shouldWarn()) _log.warn(SAMUtils.connectFailureLine("CANT_REACH_PEER",
+                                                 e, SAMUtils.destLabel(dest)));
                     recv.notifyStreamOutgoingConnection(id, "CANT_REACH_PEER", e.getMessage());
                 } catch (InterruptedIOException e) {
-                    if (_log.shouldDebug()) _log.debug("STREAM CONNECT failed", e);
+                    if (_log.shouldWarn()) _log.warn(SAMUtils.connectFailureLine("TIMEOUT",
+                                                 e, SAMUtils.destLabel(dest)));
                     recv.notifyStreamOutgoingConnection(id, "TIMEOUT", e.getMessage());
                 } catch (I2PException e) {
-                    if (_log.shouldDebug()) _log.debug("STREAM CONNECT failed", e);
+                    if (_log.shouldWarn()) _log.warn(SAMUtils.connectFailureLine("I2P_ERROR",
+                                                 e, SAMUtils.destLabel(dest)));
                     recv.notifyStreamOutgoingConnection(id, "I2P_ERROR", e.getMessage());
                 }
             } catch (IOException e) {
-                if (_log.shouldDebug()) _log.debug("Error sending disconnection notice for handler " + id, e);
+                if (_log.shouldDebug()) _log.debug("Sending the disconnection notice failed (ID: " + id + ")", e);
             }
 
-            if (_log.shouldDebug()) _log.debug("Shutting down SAM STREAM session connector " + id);
+            if (_log.shouldDebug()) _log.debug("Stream connector stopped (ID: " + id + ')');
         }
     }
 
@@ -244,7 +252,8 @@ class SAMv2StreamSession extends SAMStreamSession {
          */
         @Override
         public void sendBytes(InputStream in, int size) throws IOException {
-            if (_log.shouldLog(Log.DEBUG)) _log.debug("Handler " + _id + ": sending " + size + " bytes");
+            if (_log.shouldLog(Log.DEBUG))
+                _log.debug("Queueing stream bytes -> Size: " + size + " bytes * ID: " + _id);
 
             ByteArray ba = _cache.acquire();
 
@@ -279,7 +288,7 @@ class SAMv2StreamSession extends SAMStreamSession {
          */
         @Override
         public void stopRunning() {
-            if (_log.shouldDebug()) _log.debug("Stopping SAM STREAM socket sender " + _id);
+            if (_log.shouldDebug()) _log.debug("Stopping the stream sender (ID: " + _id + ')');
 
             synchronized (runningLock) {
                 if (_stillRunning) {
@@ -305,7 +314,9 @@ class SAMv2StreamSession extends SAMStreamSession {
          */
         @Override
         public void shutDownGracefully() {
-            if (_log.shouldDebug()) _log.debug("Shutting down SAM STREAM socket sender gracefully " + _id);
+            if (_log.shouldDebug())
+                _log.debug("Stopping the stream sender -> Draining the queue first" +
+                           " (ID: " + _id + ')');
             _shuttingDownGracefully = true;
         }
 
@@ -314,7 +325,7 @@ class SAMv2StreamSession extends SAMStreamSession {
          */
         @Override
         public void run() {
-            if (_log.shouldDebug()) _log.debug("run() called for socket sender " + _id);
+            if (_log.shouldDebug()) _log.debug("Stream sender running (ID: " + _id + ')');
             ByteArray data = null;
 
             while (_stillRunning) {
@@ -351,7 +362,9 @@ class SAMv2StreamSession extends SAMStreamSession {
                         } catch (IOException ioe) {
                             // ok, the stream failed, but the SAM client didn't
 
-                            if (_log.shouldLog(Log.WARN)) _log.warn("Stream failed", ioe);
+                            if (_log.shouldLog(Log.WARN))
+                                _log.warn("Writing stream bytes to the peer failed ->" +
+                                          " Dropping the stream (ID: " + _id + ")", ioe);
 
                             removeSocketHandler(_id);
 
@@ -385,7 +398,8 @@ class SAMv2StreamSession extends SAMStreamSession {
         SAMStreamSessionSocketReader reader = getSocketReader(id);
 
         if (reader == null) {
-            if (_log.shouldLog(Log.WARN)) _log.warn("Trying to set a limit to a nonexistent reader " + id);
+            if (_log.shouldLog(Log.WARN))
+                _log.warn("Ignored a receive limit -> No stream with that id (ID: " + id + ')');
 
             return false;
         }
@@ -437,7 +451,8 @@ class SAMv2StreamSession extends SAMStreamSession {
                 runningLock.notifyAll();
             }
             if (_log.shouldDebug())
-                _log.debug("New limit set for socket reader " + id + " : " + (nolimit ? "NOLIMIT" : limit + " bytes"));
+                _log.debug("Set a receive limit for a stream -> ID: " + id +
+                           (nolimit ? " * No limit" : " * Limit: " + limit + " bytes"));
         }
 
         /**
@@ -445,7 +460,7 @@ class SAMv2StreamSession extends SAMStreamSession {
          */
         @Override
         public void run() {
-            if (_log.shouldDebug()) _log.debug("run() called for socket reader " + id);
+            if (_log.shouldDebug()) _log.debug("Stream reader running (ID: " + id + ')');
 
             int read = -1;
             ByteBuffer data = ByteBuffer.allocate(SOCKET_HANDLER_BUF_SIZE);
@@ -471,7 +486,7 @@ class SAMv2StreamSession extends SAMStreamSession {
                     }
 
                     if (read == -1) {
-                        if (_log.shouldDebug()) _log.debug("Handler " + id + ": connection closed");
+                        if (_log.shouldDebug()) _log.debug("Stream connection closed (ID: " + id + ')');
                         break;
                     }
 
@@ -480,7 +495,9 @@ class SAMv2StreamSession extends SAMStreamSession {
                     recv.receiveStreamBytes(id, data);
                 }
             } catch (IOException e) {
-                if (_log.shouldDebug()) _log.debug("SAM stream reader loop failed -> The reader stops", e);
+                if (_log.shouldDebug())
+                    _log.debug("Reading stream bytes failed -> The reader stops" +
+                               " (ID: " + id + ")", e);
             }
 
             try {
@@ -496,11 +513,11 @@ class SAMv2StreamSession extends SAMStreamSession {
                 try {
                     recv.notifyStreamDisconnection(id, "OK", null);
                 } catch (IOException e) {
-                    if (_log.shouldDebug()) _log.debug("Error sending disconnection notice for handler " + id, e);
+                    if (_log.shouldDebug()) _log.debug("Sending the disconnection notice failed (ID: " + id + ")", e);
                 }
             }
 
-            if (_log.shouldDebug()) _log.debug("Shutting down SAM STREAM session socket handler " + id);
+            if (_log.shouldDebug()) _log.debug("Stream reader stopped (ID: " + id + ')');
         }
     }
 }

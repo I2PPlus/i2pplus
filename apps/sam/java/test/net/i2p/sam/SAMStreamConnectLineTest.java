@@ -8,7 +8,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * <p>Unit tests for {@link SAMv3StreamSession#connectFailureLine}, the one line
+ * <p>Unit tests for {@link SAMUtils#connectFailureLine}, the one line
  * written for a failed STREAM CONNECT.
  * <p>
  * The line used to be two: the catch block logged the exception and
@@ -44,7 +44,7 @@ public class SAMStreamConnectLineTest {
      */
     @Test
     public void testOnlyTheHashIsBracketed() {
-        String line = SAMv3StreamSession.connectFailureLine("TIMEOUT",
+        String line = SAMUtils.connectFailureLine("TIMEOUT",
                                                             new IOException("Connect timed out"),
                                                             "[abcdefgh]");
         assertEquals(line, 1, line.chars().filter(c -> c == '[').count());
@@ -59,7 +59,7 @@ public class SAMStreamConnectLineTest {
      */
     @Test
     public void testNoExceptionClassName() {
-        String line = SAMv3StreamSession.connectFailureLine(
+        String line = SAMUtils.connectFailureLine(
             "CANT_REACH_PEER", new NoRouteToHostException("Connection refused"), "[abcdefgh]");
         assertFalse(line, line.contains("NoRouteToHostException"));
         assertFalse(line, line.contains("java.net"));
@@ -103,7 +103,7 @@ public class SAMStreamConnectLineTest {
      * @return the log line
      */
     private static String connect(String status, Exception e) {
-        return SAMv3StreamSession.connectFailureLine(status, e, "[abcdefgh]");
+        return SAMUtils.connectFailureLine(status, e, "[abcdefgh]");
     }
 
     /**
