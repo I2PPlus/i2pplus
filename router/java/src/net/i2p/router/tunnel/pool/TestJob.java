@@ -5945,7 +5945,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                     _log.warn("Tunnel test failed -> Recent traffic exemption exhausted," +
                               " counting the failure" +
                               "\n* " + _cfg.toShortString() +
-                              " * Verified: " + _cfg.getVerifiedBytesTransferred() +
+                              "\n* Verified: " + _cfg.getVerifiedBytesTransferred() +
                               " bytes * Last transfer: " + proofAge + " ago" + proofSource);
                 }
             }
@@ -5967,7 +5967,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                     _log.warn("Tunnel test failed -> Marking tunnel failed after " +
                               currentFailures + " consecutive failures" +
                               "\n* " + _cfg.toShortString() +
-                              " * Verified: " + _cfg.getVerifiedBytesTransferred() +
+                              "\n* Verified: " + _cfg.getVerifiedBytesTransferred() +
                               " bytes * Last transfer: " + proofAge + " ago" + proofSource);
                 }
                 getContext().statManager().addRateData(
