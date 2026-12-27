@@ -34,8 +34,8 @@
       }
 
       const cookies = document.cookie.split(";").map(cookie => cookie.trim());
-      const jsessionid = cookies.find(cookie => cookie.startsWith("JSESSIONID="));
-      const cookieHeader = jsessionid ? jsessionid : "";
+      const dnsSession = cookies.find(cookie => cookie.startsWith("DNSSESSIONID="));
+      const cookieHeader = dnsSession ? dnsSession : "";
 
       const parser = new DOMParser();
       const doc = parser.parseFromString(await getResponse.text(), "text/html");

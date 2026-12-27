@@ -7,8 +7,8 @@
   <!-- The console's login filter. It guards the console by default and guards this
        webapp only once routerconsole.auth.webapps is set in router.config, so the
        declaration is what makes that a config change rather than a redeploy. The
-       session cookie is already shared across these webapps, and no war carries its
-       own copy of the filter classes, so a console session is accepted here the
+       login cookie it reads is the console's own, I2PAUTH, and no war carries its
+       own copy of the filter classes, so a console login is accepted here the
        moment it is required. publicPaths are this webapp's own static files, which
        stay readable without a login. -->
   <filter>
@@ -102,17 +102,16 @@
     <param-name>crossContext</param-name>
     <param-value>false</param-value>
   </context-param>
-  <!-- One session cookie for every I2P webapp: I2PSESSIONID, the name the
-       router console's descriptor explains in full (see
-       apps/routerconsole/jsp/web.xml). This webapp used a name of its own,
-       SUSIMAILJSESSIONID, because sharing the id with the base context couples
-       the expiries: the console's 30-minute timeout now also ends a webmail
-       session. One cookie for every webapp on 127.0.0.1 is the house choice, and
-       it keeps a foreign JSESSIONID out of the jar. Jetty 9.3 reads this
-       context-param. Checked by tools/scripts/check-session-cookies.py. -->
+  <!-- webmail's own session cookie name. It used to be SUSIMAILJSESSIONID,
+       then I2PSESSIONID, and the expiry trade-off that name carried is still
+       real: the console's 30-minute timeout ends a webmail session too. The
+       rationale for naming each webapp's cookie - and for declaring it through
+       the Jetty context-param, which is what the shipped Jetty 9.3 reads - is in
+       apps/routerconsole/jsp/web.xml. Checked by
+       tools/scripts/check-session-cookies.py. -->
   <context-param>
     <param-name>org.eclipse.jetty.servlet.SessionCookie</param-name>
-    <param-value>I2PSESSIONID</param-value>
+    <param-value>MAILSESSIONID</param-value>
   </context-param>
 
   <error-page>
