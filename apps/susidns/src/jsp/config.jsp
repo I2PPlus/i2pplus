@@ -32,7 +32,7 @@
     theme = "\"" + theme + "\"";
 %>
 <!DOCTYPE HTML>
-<html lang="en">
+<html lang="<%=lang%>">
 <head>
 <script src=/js/setupIframe.js></script>
 <meta charset=utf-8>

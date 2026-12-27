@@ -17,7 +17,7 @@
     theme = "\"" + theme + "\"";
 %>
 <!DOCTYPE HTML>
-<html lang="en">
+<html lang="<%=lang%>">
 <head>
 <script src=/js/setupIframe.js></script>
 <link rel=preload href="images/how.svg" as="object">
