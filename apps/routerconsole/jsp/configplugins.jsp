@@ -34,7 +34,7 @@
 <table id=plugininstall class=configtable>
 <tr hidden>
 <td class=infohelp colspan=2>
-<%=intl._t("For available plugins, visit {0}.", "<a href=\"http://stats.i2p/i2p/plugins/\" target=_blank>zzz's plugin page</a>")%>
+<%=intl._t("For available plugins, visit {0}.", "<a href=\"http://stats.i2p/i2p/plugins/\" target=_blank rel=noreferrer>zzz's plugin page</a>")%>
 </td>
 </tr>
 <tr>

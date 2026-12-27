@@ -1226,7 +1226,7 @@ class NetDbRenderer {
                 if (dest != null) {
                     String b32 = key.toBase32();
                     String truncb32 = b32.substring(0, 5) + "…¦" + b32.substring(b32.length() - 13, b32.length() - 10) + ".b32.i2p";
-                    buf.append("<a target=_blank href=\"http://").append(b32).append("\">").append(truncb32).append("</a>");
+                    buf.append("<a target=_blank rel=noreferrer href=\"http://").append(b32).append("\">").append(truncb32).append("</a>");
                 } else {buf.append("n/a");}
                 buf.append("</th></tr>\n");
             }
@@ -1399,7 +1399,7 @@ class NetDbRenderer {
      */
     static String destLink(String host) {
         String safe = DataHelper.escapeHTML(host);
-        return "<a class=destlink target=_blank href=\"http://" + safe + "/\">" + safe + "</a>";
+        return "<a class=destlink target=_blank rel=noreferrer href=\"http://" + safe + "/\">" + safe + "</a>";
     }
 
     /**

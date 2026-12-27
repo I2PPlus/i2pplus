@@ -247,7 +247,10 @@
 <li><code>router.knownPeers</code> - <%=intl._t("Known peer count")%></li>
 <li><code>tunnel.testSuccessTime</code> - <%=intl._t("Tunnel test success time")%></li>
 </ul>
-<p><%=intl._t("See the {0} documentation in the router console or refer to the {1} online documentation.", "<a href=\"/configstats\">" + intl._t("Rate Statistics") + "</a>", "<a href=\"http://geti2p.net/en/misc/ratestats\" target=\"_blank\">" + intl._t("Rate Statistics Documentation") + "</a>")%></p>
+<p><%=intl._t("See the {0} documentation in the router console or refer to the {1} online documentation.",
+              "<a href=\"/configstats\">" + intl._t("Rate Statistics") + "</a>",
+              "<a href=\"http://geti2p.net/en/misc/ratestats\" target=\"_blank\" rel=\"noreferrer\">"
+                     + intl._t("Rate Statistics Documentation") + "</a>")%></p>
 
 <h3><%=intl._t("Example Usage")%></h3>
 
