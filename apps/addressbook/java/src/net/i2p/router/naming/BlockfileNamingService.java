@@ -1291,10 +1291,10 @@ public class BlockfileNamingService extends DummyNamingService {
                 }
                 return rv;
             } catch (IOException ioe) {
-                _log.error("DB lookup error", ioe);
+                _log.error("Reading the address book entries failed -> Returning no entries", ioe);
                 return Collections.emptyMap();
             } catch (RuntimeException re) {
-                _log.error("DB lookup error", re);
+                _log.error("Reading the address book entries failed -> Returning no entries", re);
                 return Collections.emptyMap();
             } finally {
                 deleteInvalid();
@@ -1388,10 +1388,10 @@ public class BlockfileNamingService extends DummyNamingService {
                 }
                 return rv;
             } catch (IOException ioe) {
-                _log.error("DB lookup error", ioe);
+                _log.error("Reading the address book entries as base64 failed -> Returning no entries", ioe);
                 return Collections.emptyMap();
             } catch (RuntimeException re) {
-                _log.error("DB lookup error", re);
+                _log.error("Reading the address book entries as base64 failed -> Returning no entries", re);
                 return Collections.emptyMap();
             } finally {
                 deleteInvalid();
@@ -1613,10 +1613,10 @@ public class BlockfileNamingService extends DummyNamingService {
                 }
                 return rv;
             } catch (IOException ioe) {
-                _log.error("DB lookup error", ioe);
+                _log.error("Reading the address book list names failed -> Returning no names", ioe);
                 return Collections.emptySet();
             } catch (RuntimeException re) {
-                _log.error("DB lookup error", re);
+                _log.error("Reading the address book list names failed -> Returning no names", re);
                 return Collections.emptySet();
             }
         }
