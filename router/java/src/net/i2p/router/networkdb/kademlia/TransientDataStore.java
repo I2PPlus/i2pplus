@@ -9,7 +9,6 @@ package net.i2p.router.networkdb.kademlia;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 
@@ -250,7 +249,7 @@ class TransientDataStore implements DataStore {
             } else {
                 if (_log.shouldInfo())
                     _log.info("Received new RouterInfo [" + key.toShortBase64() + "] -> " + v + " / " + caps +
-                              "\n* Published: " + new Date(ri.getPublished()));
+                              " * Published: " + DataHelper.formatTime(ri.getPublished()));
                 rv = true;
                 long uptime = _context.router().getUptime();
                 if (_context.commSystem().enableReverseLookups() && uptime > 30*1000) {
@@ -300,8 +299,9 @@ class TransientDataStore implements DataStore {
                 } else if (newDate < oldDate) {
                     if (_log.shouldDebug()) {
                         _log.debug("Almost clobbered a LeaseSet! [" + key.toShortBase32() +
-                                   "]\n* Old: " + new Date(oldDate) +
-                                   "\n* New: " + new Date(newDate));
+                                   "] -> Keeping the newer one" +
+                                   "\n* Stored expiry: " + DataHelper.formatTime(oldDate) +
+                                   " * Offered expiry: " + DataHelper.formatTime(newDate));
                     }
                 } else {
                     if (_log.shouldDebug()) {
@@ -311,7 +311,7 @@ class TransientDataStore implements DataStore {
             } else {
                 if (_log.shouldInfo()) {
                     _log.info("Received new LeaseSet [" + key.toShortBase32() + "]" + receivedAs +
-                              "\n* Expires: " + new Date(ls.getEarliestLeaseDate()));
+                              "\n* Expires: " + DataHelper.formatTime(ls.getEarliestLeaseDate()));
                 }
                 rv = true;
             }

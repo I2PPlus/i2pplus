@@ -11,11 +11,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.data.DataFormatException;
+import net.i2p.data.DataHelper;
 import net.i2p.data.SigningPrivateKey;
 import net.i2p.data.router.RouterAddress;
 import net.i2p.data.router.RouterInfo;
@@ -149,7 +149,7 @@ public class PublishLocalRouterInfoJob extends JobImpl {
             if (_log.shouldInfo())
                 _log.info("Newly updated RouterInfo is published with " + stats.size() +
                           "/" + ri.getOptionsMap().size() + " options" +
-                          "\n* Published: " + new Date(ri.getPublished()));
+                          "\n* Published: " + DataHelper.formatTime(ri.getPublished()));
             try {
                 // This won't really publish until the netdb is initialized.
                 getContext().netDb().publish(ri);

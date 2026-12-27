@@ -7,7 +7,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
@@ -413,7 +412,8 @@ public class JobQueue {
         long now = _context.clock().now();
         long start = job.getTiming().getStartAfter();
         if (start > now + 3*24*60*60*1000L && _log.shouldWarn()) {
-            _log.warn("Scheduled far in the future: " + job + " -> " + (new Date(start)));
+            _log.warn("Scheduled a job far in the future -> " + job +
+                      " * Starts: " + DataHelper.formatTime(start));
         }
         // O(1) index lookup; it covers _timedJobsReady too, whose jobs the pumper has
         // promoted and which are as ready as those in _readyJobs.

@@ -877,7 +877,8 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
         if (min > 0 && min < Long.MAX_VALUE && (fha <= 0 || min < fha)) {
             p.setFirstHeardAbout(min);
             if (_log.shouldDebug())
-                _log.debug("Fixed FirstHeardAbout time for [" + p.getPeer().toShortBase64() + "] to " + (new Date(min)));
+                _log.debug("Fixed the first heard-about time for [" + p.getPeer().toShortBase64() +
+                           "] -> Set to " + DataHelper.formatTime(min));
         }
     }
 

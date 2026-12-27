@@ -7,7 +7,7 @@ package net.i2p.router.message;
  * your children, but it might.  Use at your own risk.
  */
 
-import java.util.Date;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.i2np.TunnelGatewayMessage;
@@ -185,7 +185,8 @@ public class SendMessageDirectJob extends JobImpl {
         if (_expiration < now) {
             if (_log.shouldWarn()) {
                 _log.warn("Timed out sending " + messageTypeName() + " message to [" +
-                          _targetHash.toShortBase64() + "], expired " + new Date(_expiration));
+                          _targetHash.toShortBase64() + "] -> Expired " +
+                          DataHelper.formatDuration(now - _expiration) + " ago");
                 if (_log.shouldDebug())
                     _log.debug("Message details:" + _message);
             }

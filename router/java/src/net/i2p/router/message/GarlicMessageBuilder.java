@@ -9,7 +9,6 @@ package net.i2p.router.message;
  */
 
 import java.io.IOException;
-import java.util.Date;
 import java.util.Set;
 import net.i2p.crypto.EncType;
 import net.i2p.crypto.SessionKeyManager;
@@ -160,7 +159,8 @@ public class GarlicMessageBuilder {
             throw new IllegalArgumentException();
 
         if (log.shouldInfo())
-            log.info("Encrypted with public key to expire on " + new Date(config.getExpiration()));
+            log.info("Encrypted with the public key -> Expires " +
+                     DataHelper.formatTime(config.getExpiration()));
 
         SessionKey curKey = skm.getCurrentOrNewKey(key);
         SessionTag curTag = skm.consumeNextAvailableTag(key, curKey);

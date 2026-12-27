@@ -385,13 +385,13 @@ public class BlockfileNamingService extends DummyNamingService {
             if (_needsUpgrade) {
                 if (_log.shouldWarn())
                     _log.warn("Upgrading database from version " + _version + " to " + VERSION +
-                              ", created " + (new Date(createdOn)).toString() +
-                              " containing lists: " + list);
+                              " -> Created " + DataHelper.formatTime(createdOn) +
+                              " * Lists: " + list);
             } else {
                 if (_log.shouldInfo())
                     _log.info("Found database version " + _version +
-                              " created " + (new Date(createdOn)).toString() +
-                              " containing lists: " + list);
+                              " -> Created " + DataHelper.formatTime(createdOn) +
+                              " * Lists: " + list);
             }
 
             List<String> skiplists = getFilenames(list);

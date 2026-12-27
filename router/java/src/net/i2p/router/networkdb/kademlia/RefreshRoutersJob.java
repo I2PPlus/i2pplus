@@ -4,7 +4,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -361,8 +360,9 @@ class RefreshRoutersJob extends JobImpl {
         }
 
         if (_log.shouldInfo()) {
-            _log.info(String.format("Refreshing Router [%s] - %ds timeout%n* Published: %s",
-                routerHash.toShortBase64(), refreshTimeoutSeconds, new Date(ri.getPublished())));
+            _log.info("Refreshing a router -> Timeout: " + refreshTimeoutSeconds + "s" +
+                      "\n* Router: [" + routerHash.toShortBase64() + "]" +
+                      " * Published: " + DataHelper.formatTime(ri.getPublished()));
         }
 
         _facade.search(routerHash, null, null, refreshTimeoutSeconds * 1000L, false);

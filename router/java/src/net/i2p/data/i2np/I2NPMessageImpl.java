@@ -7,7 +7,6 @@ package net.i2p.data.i2np;
  * your children, but it might.  Use at your own risk.
  */
 
-import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -150,7 +149,8 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
         //long start = _context.clock().now();
         if (_log.shouldDebug()) {
             long uniqueId = _uniqueId.get();
-            _log.debug("Reading bytes: [Type " + type + "] [ID " + uniqueId + "]\n* Expires: " + new Date(_expiration));
+            _log.debug("Reading bytes -> Type: " + type + " * ID: " + uniqueId +
+                       " * Expires: " + DataHelper.formatTime(_expiration));
         }
         try {
             readMessage(data, cur, sz, type);
