@@ -762,8 +762,8 @@ class NewsFetcher extends UpdateRunner {
         if (ble.updated <= oldTime) {
             _log.warnThrottled("newsfetcher-blocklist-not-newer",
                                "Blocklist feed is not newer than the stored list -> Keeping the current list" +
-                               "\n* Feed updated: " + new Date(ble.updated) +
-                               " * Stored: " + new Date(oldTime));
+                               "\n* Feed updated: " + DataHelper.formatTime(ble.updated) +
+                               " * Stored: " + DataHelper.formatTime(oldTime));
             return;
         }
         Blocklist bl = _context.blocklist();
