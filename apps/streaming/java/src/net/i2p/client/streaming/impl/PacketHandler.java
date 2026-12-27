@@ -433,14 +433,15 @@ class PacketHandler {
             if (con != null) {
                 if ((con.getHighestAckedThrough() <= 5) && (packet.getSequenceNum() <= 5)) {
                     log.infoThrottled("streaming-post-syn-no-sendid",
-                                      "Received an additional packet without SendStreamID after the SYN for " +
-                                      con.shortLabel() + " -> Routed to the connection" +
+                                      con.shortLabel() + " -> Post-SYN packet with no" +
+                                      " SendStreamID, routed to the connection" +
                                       packet.formatAsString(false));
                 } else {
                     log.warnThrottled("streaming-syn-ack-in-flight",
-                                      "Received a packet while the ACK of the SYN was in flight for " +
-                                      con.shortLabel() + " -> Routed to the connection" +
-                                      packet.formatAsString(false) + " * ACKed: " + con.getAckedPackets());
+                                      con.shortLabel() + " -> Packet arrived during the SYN" +
+                                      " ACK, routed to the connection" +
+                                      "\n* ACKed: " + con.getAckedPackets() +
+                                      packet.formatAsString(false));
                 }
                 // Route through the shard worker owning this connection.  The
                 // outbound match finds the connection but the packet carries no
