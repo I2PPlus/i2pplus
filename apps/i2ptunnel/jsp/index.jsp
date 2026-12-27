@@ -28,8 +28,8 @@
     boolean overrideEnabled = false;
 %>
 <!DOCTYPE html>
-<%  if (isDarkTheme) { %><html lang="en" id=tman style=background:#000> <% } %>
-<%  else { %><html lang="en" id=tman><% } %>
+<%  if (isDarkTheme) { %><html lang="<%=lang%>" id=tman style=background:#000> <% } %>
+<%  else { %><html lang="<%=lang%>" id=tman><% } %>
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">

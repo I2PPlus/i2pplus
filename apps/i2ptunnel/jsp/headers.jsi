@@ -1,5 +1,6 @@
 <%
     String uri = request.getRequestURI();
+    String lang = net.i2p.I2PAppContext.getGlobalContext().getProperty("routerconsole.lang", "en");
     String mimeType = getServletContext().getMimeType(uri);
     String cspNonce = net.i2p.servlet.util.ServletUtil.getCSPNonce();
     if (request.getCharacterEncoding() == null) {request.setCharacterEncoding("UTF-8");}
