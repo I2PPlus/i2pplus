@@ -21,7 +21,7 @@
 <%@include file="head.jsi"%>
 <%=intl.title("router logs")%>
 </head>
-<body>
+<body id=routerlogs>
 <%@include file="sidebar.jsi"%>
 <h1 class=log><%=intl._t("Logs")%></h1>
 <div class=main id=logs>
@@ -39,7 +39,7 @@
 &nbsp;<a id=eventlogLink title="<%=intl._t("View event log")%>" href="/events?from=604800">[<%=intl._t("Events")%>]</a>
 &nbsp;<span id=toggleRefresh></span>
 &nbsp;<span id=logFilter title="<%=intl._t("Filter Router log output")%>"><input type=text id=logFilterInput></span></h3>
-<table id=routerlogs class="logtable single"><tbody><tr><td><jsp:getProperty name="logsHelper" property="logs"/></td></tr></tbody></table>
+<table id=router_logs class="logtable single"><tbody><tr><td><jsp:getProperty name="logsHelper" property="logs"/></td></tr></tbody></table>
 </div>
 </div>
 <script type=module src=/js/refreshLogs.js></script>

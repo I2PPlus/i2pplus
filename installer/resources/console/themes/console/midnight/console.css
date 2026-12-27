@@ -1404,7 +1404,7 @@ table[id$="logs"] ul{margin:1px 17px -6px -12px}
 #criticallogs li{margin:-5px -2px 5px 8px;width:calc(100% + 1px)}
 #criticallogs td:empty{display:none}
 #criticallogs tr:last-child td{padding-bottom:0}
-#enviro,#criticallogs,#routerlogs,#eventlogs,#wrapperlogs{margin-top:-11px}
+#enviro,#criticallogs,#routerlogs,#router_logs,#eventlogs,#wrapperlogs{margin-top:-11px}
 #logs #criticallogs[hidden]+#routerlogs_h3{margin-top:-4px}
 #enviro td:last-child b{margin:0 2px 0 6px}
 #enviro td{padding:8px 10px;font-weight:400}

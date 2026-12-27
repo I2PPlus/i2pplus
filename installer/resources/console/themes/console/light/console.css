@@ -692,8 +692,8 @@ table[id$="logs"] tr:first-child td,table[id$="logs"] tr:last-child td{border-bo
 table[id$="logs"] ul li:last-child{margin-bottom:10px}
 #criticallogs .log_debug,#criticallogs .log_info,#criticallogs .log_warn,#criticallogs .log_error,#criticallogs .log_crit,#criticallogs .log_omitted{margin:1px 1px -1px}
 #logs #criticallogs ul li{margin-bottom:-2px}
-#routerlogs,#wrapperlogs{margin-bottom:10px;table-layout:fixed}
-#routerlogs.single,#wrapperlogs.single{margin-bottom:5px}
+#routerlogs,#router_logs,#wrapperlogs{margin-bottom:10px;table-layout:fixed}
+#router_logs.single,#wrapperlogs.single{margin-bottom:5px}
 #routerlogs ul{margin-top:-5px;margin-bottom:-19px;word-wrap:break-word}
 #routerlogs ul li{width:calc(100% - 11px)}
 #logs #routerlogs ul li:last-child,#logs #criticallogs ul li:last-child{margin-bottom:2px}
