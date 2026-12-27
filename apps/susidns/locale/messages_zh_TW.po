@@ -623,8 +623,8 @@ msgstr "它會定期從分散的來源或\"訂閱\"更新您的hosts.txt檔案�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "訂閱其他網站很簡單，只要將它們加入您的<a href=\"subscriptions\">訂閱</a>檔案即可。"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "如需更多I2P命名相關資訊，請參閱<a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>概觀</a>。"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "如需更多I2P命名相關資訊，請參閱<a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>概觀</a>。"
 
 msgid "How does the addressbook application work?"
 msgstr "位址簿應用程式如何運作？"

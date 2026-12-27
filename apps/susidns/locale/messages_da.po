@@ -633,8 +633,8 @@ msgstr "Det opdaterer regelmæssigt din hosts.txt-fil fra distribuerede kilder e
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Det er nemt at abonnere på flere sites - læg dem bare ind i din <a href=\"subscriptions\">abonnementsfil</a>."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Se <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>oversigten</a> for at læse mere om navngivning i I2P."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Se <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>oversigten</a> for at læse mere om navngivning i I2P."
 
 msgid "How does the addressbook application work?"
 msgstr "Hvordan fungerer adressebogsprogrammet?"

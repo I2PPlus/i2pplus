@@ -633,8 +633,8 @@ msgstr "Rendszeresen frissíti a hosts.txt fájlját az elosztott forrásokból 
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "További oldalakra való feliratkozás egyszerű, egyszerűen adja hozzá őket az <a href=\"subscriptions\">feliratkozások</a> fájljához."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Az I2P névadási rendszeréről további információt az <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>áttekintésben</a> talál."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Az I2P névadási rendszeréről további információt az <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>áttekintésben</a> talál."
 
 msgid "How does the addressbook application work?"
 msgstr "Hogyan működik a címjegyzék alkalmazás?"

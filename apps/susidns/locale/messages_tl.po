@@ -642,8 +642,8 @@ msgstr "Regular na ini-update nito ang iyong hosts.txt file mula sa mga ipinamam
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Madaling mag-subscribe sa mga karagdagang site, idagdag mo lang ang mga ito sa iyong <a href=\"subscriptions\">subscriptions</a> file."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Para sa higit pang impormasyon tungkol sa naming sa I2P, tingnan ang <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>ang overview</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Para sa higit pang impormasyon tungkol sa naming sa I2P, tingnan ang <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>ang overview</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Paano gumagana ang aplikasyon ng addressbook?"

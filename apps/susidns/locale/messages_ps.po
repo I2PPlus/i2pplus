@@ -642,8 +642,8 @@ msgstr "دا ستاسو hosts.txt فایل د ویشل شویو سرچینو ی�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "د نورو سایتونو ته سابسکریپشن کول اسانه دی، یوازې دوی خپل <a href=\"subscriptions\">سابسکریپشن</a> فایل ته اضافه کړئ۔"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "د I2P د نومولو په اړه نور معلومات د لیدلو لپاره، <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>عمومی لید</a> وګورئ۔"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "د I2P د نومولو په اړه نور معلومات د لیدلو لپاره، <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>عمومی لید</a> وګورئ۔"
 
 msgid "How does the addressbook application work?"
 msgstr "addressbook اپلیکیشن څنګه کار کوی؟"

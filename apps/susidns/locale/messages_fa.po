@@ -633,8 +633,8 @@ msgstr "این برنامه فایل hosts.txt شما را به‌طور منظ�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "اشتراک در سایت‌های دیگر آسان است؛ کافی است آن‌ها را به فایل <a href=\"subscriptions\">اشتراک‌های</a> خود اضافه کنید."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "برای اطلاعات بیشتر درباره نام‌گذاری در I2P، <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>مرور کلی</a> را ببینید."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "برای اطلاعات بیشتر درباره نام‌گذاری در I2P، <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>مرور کلی</a> را ببینید."
 
 msgid "How does the addressbook application work?"
 msgstr "برنامه دفترچه آدرس چگونه کار می‌کند؟"

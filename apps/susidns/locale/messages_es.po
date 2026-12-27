@@ -633,8 +633,8 @@ msgstr "Actualiza periódicamente su archivo hosts.txt a partir de fuentes distr
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Suscribirse a sitios adicionales es fácil: solo tiene que añadirlos a su archivo de <a href=\"subscriptions\">suscripciones</a>."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Para más información sobre el nombrado en I2P, consulte <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>la descripción general</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Para más información sobre el nombrado en I2P, consulte <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>la descripción general</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "¿Cómo funciona la aplicación de la libreta de direcciones?"

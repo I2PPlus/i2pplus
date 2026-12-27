@@ -625,8 +625,8 @@ msgstr "Aplikasi ini secara berkala memperbarui file hosts.txt Anda dari sumber 
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Berlangganan ke situs tambahan mudah dilakukan, cukup tambahkan ke file <a href=\"subscriptions\">langganan</a> Anda."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Untuk informasi lebih lanjut tentang penamaan di I2P, lihat <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>ikhtisarnya</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Untuk informasi lebih lanjut tentang penamaan di I2P, lihat <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>ikhtisarnya</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Bagaimana cara kerja aplikasi buku alamat?"

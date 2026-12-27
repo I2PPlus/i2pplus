@@ -649,8 +649,8 @@ msgstr "Redno posodablja vašo datoteko hosts.txt iz razpršenih virov ali \"pri
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Dodatnim spletnim mestom se naročite tako, da jih preprosto dodate v svojo <a href=\"subscriptions\">datoteko prijav</a>."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Za več informacij o poimenovanju v I2P si oglejte <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>pregled</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Za več informacij o poimenovanju v I2P si oglejte <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>pregled</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Kako deluje aplikacija imenika naslovov?"

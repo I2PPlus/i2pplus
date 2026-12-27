@@ -642,8 +642,8 @@ msgstr "มันจะอัปเดตไฟล์hosts.txtของคุณ
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "การติดตามเว็บไซต์เพิ่มเติมทำได้ง่ายเพียงเพิ่มลงในไฟล์<a href=\"subscriptions\">การติดตาม</a>ของคุณ"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "หากต้องการข้อมูลเพิ่มเติมเกี่ยวกับการตั้งชื่อในI2Pดู<a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>ภาพรวม</a>"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "หากต้องการข้อมูลเพิ่มเติมเกี่ยวกับการตั้งชื่อในI2Pดู<a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>ภาพรวม</a>"
 
 msgid "How does the addressbook application work?"
 msgstr "แอปaddressbookทำงานอย่างไร"

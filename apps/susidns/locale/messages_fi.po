@@ -633,8 +633,8 @@ msgstr "Se päivittää säännöllisesti hosts.txt-tiedostoasi hajautetuista l�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Uusille sivustoille tilaaminen on helppoa: lisää ne vain <a href=\"subscriptions\">tilaukset</a>-tiedostoon."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Lisätietoja I2P:n nimeämisestä saat <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>yleiskatsauksesta</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Lisätietoja I2P:n nimeämisestä saat <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>yleiskatsauksesta</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Miten osoitekirjasovellus toimii?"

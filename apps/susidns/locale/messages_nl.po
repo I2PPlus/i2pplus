@@ -633,8 +633,8 @@ msgstr "Deze werkt je hosts.txt-bestand regelmatig bij vanuit gedistribueerde br
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Abonneren op extra sites is eenvoudig: voeg ze gewoon toe aan je <a href=\"subscriptions\">abonnementen</a>-bestand."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Meer informatie over naamgeving in I2P vind je in <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>het overzicht</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Meer informatie over naamgeving in I2P vind je in <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>het overzicht</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Hoe werkt de adresboektoepassing?"

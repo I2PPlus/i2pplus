@@ -625,8 +625,8 @@ msgstr "분산된 소스나 \"구독\"을 이용해 hosts.txt 파일을 정기�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "다른 사이트를 구독하려면 <a href=\"subscriptions\">구독</a> 파일에 추가하기만 하면 됩니다."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "I2P의 이름 지정에 대한 자세한 내용은 <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>개요</a>를 참고하세요."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "I2P의 이름 지정에 대한 자세한 내용은 <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>개요</a>를 참고하세요."
 
 msgid "How does the addressbook application work?"
 msgstr "주소록 애플리케이션은 어떻게 동작하나요?"

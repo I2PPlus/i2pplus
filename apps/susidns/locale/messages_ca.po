@@ -633,8 +633,8 @@ msgstr "Actualitza periòdicament el vostre fitxer hosts.txt a partir de fonts d
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Subscriure’s a llocs addicionals és fàcil: només cal que els afegiu al fitxer de <a href=\"subscriptions\">subscripcions</a>."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Per obtenir més informació sobre els noms a I2P, consulteu <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>la visió general</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Per obtenir més informació sobre els noms a I2P, consulteu <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>la visió general</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Com funciona l’aplicació de la llibreta d’adreces?"

@@ -633,8 +633,8 @@ msgstr "এটি বিতরণকৃত উৎস বা \"সাবস্ক
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "অতিরিক্ত সাইটে সাবস্ক্রাইব করা খুব সহজ, সেগুলো আপনার <a href=\"subscriptions\">সাবস্ক্রিপশন</a> ফাইলেই যোগ করুন।"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "I2P-তে নামকরণ সম্পর্কে আরও তথ্যের জন্য <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>সংক্ষিপ্ত পরিচিতি</a> দেখুন।"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "I2P-তে নামকরণ সম্পর্কে আরও তথ্যের জন্য <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>সংক্ষিপ্ত পরিচিতি</a> দেখুন।"
 
 msgid "How does the addressbook application work?"
 msgstr "ঠিকানাবই অ্যাপ্লিকেশন কীভাবে কাজ করে?"

@@ -115,7 +115,7 @@ public class LogBean extends BaseBean
                         String subhost = messageParts[3].replace("http://", "");
 
                         buf.append("<li><span class=date>").append(date).append("</span> &nbsp;").append(_t("New domain"))
-                           .append(" <a href=http://").append(domain).append("/ target=_blank>").append(domain)
+                           .append(" <a href=http://").append(domain).append("/ target=_blank rel=noreferrer>").append(domain)
                            .append("</a> <span class=subhost>").append(subhost).append("</span></li>\n");
                     }
                 }

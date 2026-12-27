@@ -625,8 +625,8 @@ msgstr "它会定期从分布式来源或\"订阅\"更新您的 hosts.txt 文件
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "订阅更多站点很简单，只需将它们添加到 <a href=\"subscriptions\">订阅</a> 文件中。"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "有关 I2P 命名的更多信息，请参阅 <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>概览</a>。"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "有关 I2P 命名的更多信息，请参阅 <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>概览</a>。"
 
 msgid "How does the addressbook application work?"
 msgstr "地址簿应用程序如何工作？"

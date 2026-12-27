@@ -633,8 +633,8 @@ msgstr "O, paylanan mənbələrdən və ya \"abunələrdən\" hosts.txt faylın�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Əlavə saytlara abunə olmaq asandır, sadəcə onları <a href=\"subscriptions\">abunələr</a> faylınıza əlavə edin."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "I2P-də adlandırma haqqında daha çox məlumat üçün <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>icmaliya</a> baxın."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "I2P-də adlandırma haqqında daha çox məlumat üçün <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>icmaliya</a> baxın."
 
 msgid "How does the addressbook application work?"
 msgstr "Adres kitabı tətbiqi necə işləyir?"

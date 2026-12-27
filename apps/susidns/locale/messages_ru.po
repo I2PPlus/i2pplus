@@ -641,8 +641,8 @@ msgstr "Оно регулярно обновляет ваш файл hosts.txt �
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Подписаться на дополнительные сайты просто: добавьте их в файл <a href=\"subscriptions\">подписок</a>."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Подробнее о правилах именования в I2P читайте в <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>обзоре</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Подробнее о правилах именования в I2P читайте в <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>обзоре</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Как работает приложение адресной книги?"

@@ -633,8 +633,8 @@ msgstr "ཁྱོད་ཀྱི་ hosts.txt ཡིག་ཆ་ནི་ཡོ�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "དྲ་གྲོའི་གཟིགས་མིང་གཞན་དག་ལ་འབྲེལ་ཡོད་པ་བྱེད་ཐབས་གཅིག་མེད། དེ་དག <a href=\"subscriptions\">འབྲེལ་ཡོད་པ</a> ཡིག་ཆར་ཁེར་འཇུག་ནས་གཅིག"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "I2P ནང་གི་མིང་བརྒྱུད་སྟབས་ཀྱི་ཞིབ་བཤེར་དོན་ལ་ <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>ཐོག་མཚོན</a> ལ་ལྟ།"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "I2P ནང་གི་མིང་བརྒྱུད་སྟབས་ཀྱི་ཞིབ་བཤེར་དོན་ལ་ <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>ཐོག་མཚོན</a> ལ་ལྟ།"
 
 msgid "How does the addressbook application work?"
 msgstr "ཡིག་ཆ་བང་ལྟའི་རིགས་ཀྱིས་ཇི་ལྟར་སྒྲུབ་གནས།"

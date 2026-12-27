@@ -625,8 +625,8 @@ msgstr "アドレス帳アプリケーションは、分散されたソースや
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "追加のサイトへの購読は簡単です。<a href=\"subscriptions\">購読</a> ファイルに追加するだけで構いません。"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "I2P におけるネーミングの詳細については、<a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>概要</a> を参照してください。"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "I2P におけるネーミングの詳細については、<a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>概要</a> を参照してください。"
 
 msgid "How does the addressbook application work?"
 msgstr "アドレス帳アプリケーションはどのように動作しますか？"

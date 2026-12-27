@@ -642,8 +642,8 @@ msgstr "یہ تقسیم شدہ ماخذوں یا \"سبسکرپشنز\" سے آ�
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "مزید سائٹس کی سبسکرپشن آسان ہے، بس انہیں اپنی <a href=\"subscriptions\">سبسکرپشنز</a> فائل میں شامل کر دیں۔"
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "I2P میں نام رکھنے کے بارے میں مزید معلومات کے لیے <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>تعارف</a> دیکھیں۔"
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "I2P میں نام رکھنے کے بارے میں مزید معلومات کے لیے <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>تعارف</a> دیکھیں۔"
 
 msgid "How does the addressbook application work?"
 msgstr "پتہ کتاب ایپلیکیشن کیسے کام کرتی ہے؟"

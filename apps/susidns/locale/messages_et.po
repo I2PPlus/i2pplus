@@ -633,8 +633,8 @@ msgstr "See uuendab regulaarselt sinu hosts.txt faili hajutatud allikatest ehk \
 msgid "Subscribing to additional sites is easy, just add them to your <a href=\"subscriptions\">subscriptions</a> file."
 msgstr "Tellimuste lisamine teistele saitidele on lihtne – lisa need lihtsalt oma <a href=\"subscriptions\">tellimuste</a> faili."
 
-msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>the overview</a>."
-msgstr "Lisainfo nimeandmete kohta I2P-s: <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank>ülevaade</a>."
+msgid "For more information on naming in I2P, see <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>the overview</a>."
+msgstr "Lisainfo nimeandmete kohta I2P-s: <a href=\"http://i2p-projekt.i2p/naming.html\" target=_blank rel=noreferrer>ülevaade</a>."
 
 msgid "How does the addressbook application work?"
 msgstr "Kuidas aadressiraamatu rakendus töötab?"
