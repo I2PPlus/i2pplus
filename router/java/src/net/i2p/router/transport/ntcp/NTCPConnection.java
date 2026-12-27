@@ -63,6 +63,15 @@ public class NTCPConnection implements Closeable {
     private final Log _log;
     /** <p>Logger for peers banned by this transport. */
     private static BanLogger _banLogger;
+    /**
+     * <p>The message of the IllegalStateException {@link #recvEncryptedI2NP} throws when
+     * the read state is gone. Named so the reader can recognise that one race - the
+     * connection was closed while a read of it was already in flight - and report it in
+     * one line instead of printing the same eleven frames every time.
+     *
+     * @since 0.9.72+
+     */
+    static final String NOT_ESTABLISHED = "not established";
     /** <p>The socket channel, null once closed. */
     private volatile SocketChannel _chan;
     /** <p>The selector key for this connection. */
@@ -2207,7 +2216,7 @@ void noteEstablishmentRtt(int rttMs) {
         if (isBanned()) {return;}
         synchronized(_readLock) {
         if (_curReadState == null)
-            throw new IllegalStateException("not established");
+            throw new IllegalStateException(NOT_ESTABLISHED);
         _curReadState.receive(buf);
         }
     }

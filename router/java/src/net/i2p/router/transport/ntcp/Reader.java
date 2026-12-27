@@ -304,7 +304,9 @@ public class Reader {
             if ((buf = con.getNextReadBuf()) == null) {return;}
             EstablishState est = con.getEstablishState();
             if (est == null) {
-                if (_log.shouldWarn()) _log.warn("EstablishState is null for connection: " + con);
+                if (_log.shouldWarn())
+                    _log.warn("EstablishState missing mid-handshake -> Closing the connection" +
+                              "\n* " + con.shortTag());
                 EventPumper.releaseBuf(buf);
                 con.close();
                 return;
@@ -325,7 +327,12 @@ public class Reader {
             try {
                 est.receive(buf);
             } catch (NullPointerException npe) {
-                if (_log.shouldWarn()) {_log.warn("NPE in EstablishState.receive() for connection: " + con, npe);}
+                // ERROR, and the trace stays with it: an NPE here is a bug, and its
+                // frames are what locate the null. EstablishState has no toString(), so
+                // the connection tag is what names the peer - the state object printed
+                // an identity hash.
+                _log.error("Null pointer during the handshake -> Closing the connection" +
+                           "\n* " + con.shortTag(), npe);
                 con.close();
                 return;
             } catch (IllegalStateException ise) {
@@ -339,8 +346,9 @@ public class Reader {
                         reason = "Illegal state during handshake";
                     Throwable cause = ise.getCause();
                     String why = cause != null ? cause.getMessage() : null;
-                    _log.warn(reason + " -> Closing connection * " + est +
-                              (why != null ? "\n* Error: " + why : ""));
+                    _log.warn(reason + " -> Closing the connection" +
+                              "\n* " + con.shortTag() +
+                              (why != null ? " * Error: " + why : ""));
                 }
                 con.close();
                 return;
@@ -364,17 +372,71 @@ public class Reader {
             try {
                 con.recvEncryptedI2NP(buf);
             } catch (NullPointerException npe) {
-                _log.error("Null pointer decrypting an I2NP message -> Closing connection\n* " + con, npe);
+                // The trace stays: an NPE in the decrypt path is a bug, and its frames
+                // are what locate the null. The message names the activity, not the
+                // exception class - the class is printed with the trace anyway.
+                _log.error("Decrypting an I2NP message failed -> Closing the connection" +
+                           "\n* " + con, npe);
                 con.close();
                 if (buf != null) EventPumper.releaseBuf(buf);
                 return;
             } catch (IllegalStateException ise) {
-                _log.warn("Illegal state decrypting an I2NP message -> Closing connection\n* " + con, ise);
+                if (_log.shouldWarn()) {
+                    if (notEstablishedFailure(ise)) {
+                        // One line and no trace: NTCPConnection throws this from a
+                        // single line when the read state is cleared while a read is
+                        // already in flight - a race with the close, not a fault - and
+                        // the eleven frames under it name nothing but the reader
+                        // thread's own stack.
+                        _log.warn(notEstablishedRow(con.shortTag()));
+                    } else {
+                        // Thrown from deeper inside the receive. Its class and its own
+                        // words take the place of a trace: the frames under any of them
+                        // are the same reader harness, and a stack is not something a
+                        // reader can act on at WARN.
+                        String why = ise.getMessage();
+                        String label = ise.getClass().getSimpleName();
+                        _log.warn("Decrypting an I2NP message failed -> Closing the connection" +
+                                  "\n* " + con.shortTag() + " * Error: " + label +
+                                  (why != null ? ": " + why : ""));
+                    }
+                }
                 con.close();
                 if (buf != null) EventPumper.releaseBuf(buf);
                 return;
             }
             EventPumper.releaseBuf(buf);
         }
+    }
+
+    /**
+     * <p>Whether an IllegalStateException out of {@link NTCPConnection#recvEncryptedI2NP}
+     * is the known race rather than a fault: the connection's read state is cleared
+     * while a read of that same connection is already in flight, and the connection
+     * throws from that one check.
+     *
+     * <p>Static and package-visible so the decision can be tested without a socket.
+     *
+     * @param ise the exception caught around the decrypt call, never null
+     * @return true when the connection simply stopped being established
+     * @since 0.9.72+
+     */
+    static boolean notEstablishedFailure(IllegalStateException ise) {
+        return NTCPConnection.NOT_ESTABLISHED.equals(ise.getMessage());
+    }
+
+    /**
+     * <p>The one line for a decrypt that found no read state behind its connection.
+     * <p>The connection is named on its own row by {@link NTCPConnection#shortTag()},
+     * the one-line form: the full connection report adds four rows of counters, and a
+     * row that fires per read cannot spend four rows of log on one read.
+     *
+     * @param connection the connection as its one-line tag, never null
+     * @return the row, event and outcome first, the connection on a continuation line
+     * @since 0.9.72+
+     */
+    static String notEstablishedRow(String connection) {
+        return "Decrypting an I2NP message failed -> Not established, closing the connection" +
+               "\n* " + connection;
     }
 }
