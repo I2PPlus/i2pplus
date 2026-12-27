@@ -658,6 +658,10 @@ public class RouterConsoleRunner implements RouterApp {
                         if (testSock != null) try { testSock.close(); } catch (IOException ioe) { /* ignored */ }
                     }
                     HttpConfiguration httpConfig = new HttpConfiguration();
+                    // The Jetty version in the Server header names the build this router
+                    // runs, on a console reachable from any page the user has open.
+                    // Nothing in the console reads it back.
+                    httpConfig.setSendServerVersion(false);
                     // number of acceptors, (default) number of selectors
                     ServerConnector lsnr = new ServerConnector(_server, 1, 0,
                                                                new HttpConnectionFactory(httpConfig)) {
@@ -762,6 +766,8 @@ public class RouterConsoleRunner implements RouterApp {
                             if (testSock != null) try { testSock.close(); } catch (IOException ioe) { /* ignored */ }
                         }
                         HttpConfiguration httpConfig = new HttpConfiguration();
+                        // as in addListeners() - no Jetty version in the Server header
+                        httpConfig.setSendServerVersion(false);
                         httpConfig.setSecureScheme("https");
                         httpConfig.setSecurePort(sslPort);
                         httpConfig.addCustomizer(new SecureRequestCustomizer());
