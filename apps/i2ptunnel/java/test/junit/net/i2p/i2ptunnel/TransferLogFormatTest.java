@@ -50,11 +50,12 @@ public class TransferLogFormatTest {
 
     /**
      * <p>Both halves of the far side render: the tunnel label and the request the
-     * transfer is carrying.
+     * transfer is carrying. The segment carries its own key, so the label never
+     * rides inside the transfer name it follows.
      */
     @Test
     public void labelAndRequestAreBothRendered() {
-        assertEquals(" [skank / aanoquc2] GET /installers/i2pinstall.exe",
+        assertEquals(" * Target: [skank / aanoquc2] GET /installers/i2pinstall.exe",
                      Sender.describeTarget("[skank / aanoquc2]", "GET /installers/i2pinstall.exe"));
     }
 
@@ -98,13 +99,14 @@ public class TransferLogFormatTest {
     /** <p>A transfer whose request line is not parsed yet still names the tunnel. */
     @Test
     public void labelAloneIsRendered() {
-        assertEquals(" [skank / aanoquc2]", Sender.describeTarget("[skank / aanoquc2]", null));
+        assertEquals(" * Target: [skank / aanoquc2]",
+                     Sender.describeTarget("[skank / aanoquc2]", null));
     }
 
     /** <p>A request with no tunnel label gets the {@code [?]} placeholder, not nothing. */
     @Test
     public void requestAloneUsesQuestionMarkPlaceholder() {
-        assertEquals(" [?] GET /", Sender.describeTarget(null, "GET /"));
+        assertEquals(" * Target: [?] GET /", Sender.describeTarget(null, "GET /"));
     }
 
     /** <p>Nothing known about the far side, including the literal "Unknown request". */
@@ -119,7 +121,7 @@ public class TransferLogFormatTest {
     @Test
     public void emptyRequestAddsNoTrailingSpace() {
         String out = Sender.describeTarget("[skank / aanoquc2]", "");
-        assertEquals(" [skank / aanoquc2]", out);
+        assertEquals(" * Target: [skank / aanoquc2]", out);
         assertFalse("no trailing space when the request is unknown", out.endsWith(" "));
     }
 

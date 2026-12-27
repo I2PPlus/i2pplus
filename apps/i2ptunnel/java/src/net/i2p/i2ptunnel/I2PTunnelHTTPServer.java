@@ -4129,13 +4129,17 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * <p>Describe the far side for a log line: label plus optional request
-         * target, e.g. {@code [skank / aanoquc2] GET /installers/i2pinstall.exe}.
-         * Pure and static so the formatting is testable without streams.
+         * <p>Describe the far side for a transfer row, as one {@code " * "} segment:
+         * {@code " * Target: [skank / aanoquc2] GET /installers/i2pinstall.exe"}.
+         * The key is what keeps it a segment of its own - appended bare after the
+         * transfer name, the tunnel label rode inside the "Direction" value and the
+         * row read as one long direction. Symmetric with
+         * {@link #describeClient(String)}. Pure and static so the formatting is
+         * testable without streams.
          *
          * @param label far-side identity; may be null
          * @param request parsed request line or path; may be null
-         * @return the suffix to append to a transfer name, "" if neither is known
+         * @return the segment, "" if neither is known
          * @since 0.9.71+
          */
         static String describeTarget(String label, String request) {
@@ -4145,7 +4149,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             if (!hasLabel && !hasRequest)
                 return "";
             StringBuilder sb = new StringBuilder();
-            sb.append(' ').append(hasLabel ? label : "[?]");
+            sb.append(" * Target: ").append(hasLabel ? label : "[?]");
             if (hasRequest)
                 sb.append(' ').append(request);
             return sb.toString();
@@ -4256,8 +4260,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                                                "\n* Direction: " + _name +
                                                describeTarget(_targetLabel, _requestLabel) +
                                                describeClient(_clientLabel) +
-                                               " * After: " + (stallNs / 1_000_000L) +
-                                               "ms * Transferred: " + _bytesTransferred + " bytes");
+                                               "\n* After: " + DataHelper.formatDuration(stallNs / 1_000_000L) +
+                                               " * Transferred: " + _bytesTransferred + " bytes");
                         }
                         // Record the truncation as a failure: without it finishTransfer
                         // sees a clean completion, keeps the connection alive, and the
@@ -4300,7 +4304,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     if (_log != null) {
                         _log.warnThrottled("httpserver-send-failed",
                                            "[HTTPServer] Send failed -> Aborting the transfer" +
-                                           "\n* Reason: " + sendErr + " * Direction: " + _name +
+                                           "\n* Reason: " + sendErr +
+                                           "\n* Direction: " + _name +
                                            describeTarget(_targetLabel, _requestLabel) +
                                            describeClient(_clientLabel));
                     }
