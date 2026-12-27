@@ -964,7 +964,7 @@ h4#updateplugins{margin-top:-13px}
 #logs #enviro~.tabletitle::after,#jobs h3::after,#tunnels h3[id]::after{width:0;height:1px;display:inline-block;position:absolute;bottom:0;left:0;background:var(--reload);opacity:.6;content:"";animation:ease-out reloader 1s forwards}
 #logs .tabletitle:first-of-type{margin-top:0}
 #logs .tabletitle,#jobs h3,#tunnels h3[id]{position:relative;overflow:hidden}
-#logs .confignav+#servicelogs{margin-top:15px}
+#logs .confignav+#servicelogs_h3{margin-top:15px}
 #pconfig{margin-top:20px}
 #pluginmanage{margin-bottom:-1px}
 #webappconfiguration{margin-bottom:-13px;margin-top:15px}

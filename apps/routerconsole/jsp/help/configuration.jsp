@@ -49,7 +49,7 @@
 <%=intl._t("When in doubt, leave the settings at the defaults.")%>&nbsp;</p>
 </div>
 <div id=browserconfig>
-<h2 id=confignet><%=intl._t("Web Browser Configuration")%></h2>
+<h2 id=confbrowser><%=intl._t("Web Browser Configuration")%></h2>
 <p><%=intl._t("In order to access websites hosted on I2P, and optionally use the default outproxy to connect to websites on clearnet, you will need to configure your browser to use the I2P HTTP proxy, by default running on <code>127.0.0.1 port 4444</code>. Most browsers offer an option to configure your proxy; in this mini-tutorial we'll focus on Firefox.")%></p>
 <ol>
 <li><%=intl._t("Open the Preferences page in Firefox and scroll to the bottom of the General section.")%></li>

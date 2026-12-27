@@ -41,7 +41,7 @@
 <span class=tab><a href="/events?from=604800"><%=intl._t("Events")%></a></span>
 </div>
 <div class=logwrap>
-<h3 class=tabletitle id=servicelogs><%=intl._t("Service (Wrapper) Logs")%>
+<h3 class=tabletitle id=servicelogs_h3><%=intl._t("Service (Wrapper) Logs")%>
 &nbsp;<a class=delete title="<%=intl._t("Clear logs")%>" href="/servicelogs?svc=<%=llast%>&amp;svct=<%=lts%>&amp;svcf=<%=filename%>&amp;consoleNonce=<%=consoleNonce%>">[<%=intl._t("Clear logs")%>]</a>
 </h3>
 <table id=wrapperlogs class="logtable single"><tbody><tr><td><% out.append(buf);%></td></tr></tbody></table>

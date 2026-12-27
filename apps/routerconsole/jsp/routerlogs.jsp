@@ -21,7 +21,7 @@
 <%@include file="head.jsi"%>
 <%=intl.title("router logs")%>
 </head>
-<body id=routerlogs>
+<body>
 <%@include file="sidebar.jsi"%>
 <h1 class=log><%=intl._t("Logs")%></h1>
 <div class=main id=logs>

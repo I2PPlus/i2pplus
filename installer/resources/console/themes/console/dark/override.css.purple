@@ -21,7 +21,7 @@ tt, code {
    opacity: 0.9;
 }
 
-h1, h2, h3, h3#servicelogs, h4, h4 span, body, td, p, #news p, #newsStatus, #console p, #console li, th, .tab2 {
+h1, h2, h3, h3#servicelogs_h3, h4, h4 span, body, td, p, #news p, #newsStatus, #console p, #console li, th, .tab2 {
     color: rgba(200,228,200,0.95) !important;
 }
 
