@@ -146,7 +146,7 @@ class SAMStreamSession implements SAMMessageSess {
             canReceive = true;
             startAcceptor = true;
         } else {
-            _log.error("BUG! Wrong direction passed to SAMStreamSession: " + dir);
+            _log.error("BUG! Wrong direction passed to the SAM stream session (Direction: " + dir + ")");
             throw new SAMException("BUG! Wrong direction specified!");
         }
 
@@ -314,7 +314,7 @@ class SAMStreamSession implements SAMMessageSess {
 
         if (checkSocketHandlerId(id)) {
             if (_log.shouldDebug())
-                _log.debug("The specified id (" + id + ") is already in use");
+                _log.debug("Rejected a stream connect -> That id is already in use (ID: " + id + ")");
             return false;
         }
 
@@ -353,7 +353,7 @@ class SAMStreamSession implements SAMMessageSess {
 
         if (sender == null) {
             if (_log.shouldWarn())
-                _log.warn("Trying to send bytes through nonexistent handler " +id);
+                _log.warn("Sending stream bytes failed -> No handler for that id (ID: " + id + ")");
             // even though it failed, we need to read those bytes!
             for (int i = 0; i < size; i++) {
                 int c = in.read();
@@ -460,7 +460,7 @@ class SAMStreamSession implements SAMMessageSess {
     public boolean closeConnection(int id) {
         if (!checkSocketHandlerId(id)) {
             if (_log.shouldDebug())
-                _log.debug("The specified id (" + id + ") does not exist!");
+                _log.debug("Closing a stream failed -> No stream with that id (ID: " + id + ")");
             return false;
         }
         removeSocketHandler(id);
@@ -508,7 +508,7 @@ class SAMStreamSession implements SAMMessageSess {
             reader = newSAMStreamSessionSocketReader(s, id);
             sender = newStreamSender(s, id);
         } catch (IOException e) {
-            _log.error("IOException when creating SAM STREAM session socket handler", e);
+            _log.error("Creating the SAM stream handlers failed", e);
             recv.stopStreamReceiving();
             return 0;
         }
@@ -590,7 +590,7 @@ class SAMStreamSession implements SAMMessageSess {
         if (sender != null)
             sender.shutDownGracefully();
         if (_log.shouldDebug())
-            _log.debug("Removed SAM STREAM session socket handler (gracefully) " + id);
+            _log.debug("Removed the stream handlers -> Closed gracefully (ID: " + id + ")");
     }
 
     /**
@@ -633,7 +633,7 @@ class SAMStreamSession implements SAMMessageSess {
          */
         public SAMStreamSessionServer() {
             if (_log.shouldDebug())
-                _log.debug("Instantiating new SAM STREAM session server");
+                _log.debug("Creating the SAM stream accept loop");
 
             serverSocket = socketMgr.getServerSocket();
         }
@@ -644,14 +644,14 @@ class SAMStreamSession implements SAMMessageSess {
          */
         public void stopRunning() {
             if (_log.shouldDebug())
-                _log.debug("SAMStreamSessionServer.stopRunning() invoked");
+                _log.debug("Stopping the SAM stream accept loop");
             synchronized (runningLock) {
                 if (stillRunning) {
                     stillRunning = false;
                     try {
                         serverSocket.close();
                     } catch (I2PException e) {
-                        _log.error("I2PException caught", e);
+                        _log.error("Closing the SAM stream server socket failed", e);
                     }
                 }
             }
@@ -662,7 +662,7 @@ class SAMStreamSession implements SAMMessageSess {
          */
         public void run() {
             if (_log.shouldDebug())
-                _log.debug("SAM STREAM session server running");
+                _log.debug("SAM stream accept loop running");
             I2PSocket i2ps;
 
             while (stillRunning) {
@@ -671,18 +671,15 @@ class SAMStreamSession implements SAMMessageSess {
                     if (i2ps == null)
                         break;
 
-                   if (_log.shouldDebug())
-                        _log.debug("New incoming connection");
-
                     int id = createSocketHandler(i2ps, 0);
                     if (id == 0) {
-                        _log.error("SAM STREAM session handler not created!");
+                        _log.error("Accepted an incoming stream -> No handler could be created");
                         i2ps.reset();
                         continue;
                     }
 
                     if (_log.shouldDebug())
-                        _log.debug("New connection id: " + id);
+                        _log.debug("Accepted an incoming stream -> New stream (ID: " + id + ")");
 
                     recv.notifyStreamIncomingConnection ( id, i2ps.getPeerDestination() );
                 } catch (I2PException e) {
@@ -706,7 +703,7 @@ class SAMStreamSession implements SAMMessageSess {
             close();
 
             if (_log.shouldDebug())
-                _log.debug("Shutting down SAM STREAM session server");
+                _log.debug("SAM stream accept loop stopped");
         }
 
     }
@@ -722,7 +719,7 @@ class SAMStreamSession implements SAMMessageSess {
      */
     boolean setReceiveLimit ( int id, long limit, boolean nolimit ) {
         if (_log.shouldDebug())
-            _log.debug ( "Protocol v1 does not support a receive limit for streams" );
+            _log.debug("Protocol v1 does not support a receive limit for streams");
     return false;
     }
 
@@ -798,7 +795,7 @@ class SAMStreamSession implements SAMMessageSess {
         public SAMv1StreamSessionSocketReader ( I2PSocket s, int id ) throws IOException {
             super(s, id);
             if (_log.shouldDebug())
-                _log.debug("Instantiating new SAM STREAM session socket reader");
+                _log.debug("Starting a stream reader (ID: " + id + ")");
         }
 
         /**
@@ -808,7 +805,7 @@ class SAMStreamSession implements SAMMessageSess {
         @Override
         public void stopRunning() {
             if (_log.shouldDebug())
-                _log.debug("Stopping SAM STREAM socket reader " + id);
+                _log.debug("Stopping the stream reader (ID: " + id + ")");
             synchronized (runningLock) {
                 if (stillRunning) {
                     stillRunning = false;
@@ -823,7 +820,7 @@ class SAMStreamSession implements SAMMessageSess {
         @Override
         public void run() {
             if (_log.shouldDebug())
-                _log.debug("run() called for socket reader " + id);
+                _log.debug("Stream reader running (ID: " + id + ")");
 
             int read = -1;
             ByteBuffer data = ByteBuffer.allocate(SOCKET_HANDLER_BUF_SIZE);
@@ -838,7 +835,7 @@ class SAMStreamSession implements SAMMessageSess {
                     }
                     if (read == -1) {
                         if (_log.shouldDebug())
-                            _log.debug("Handler " + id + ": connection closed");
+                            _log.debug("Stream connection closed (ID: " + id + ")");
                         break;
                     }
                     // not ByteBuffer to avoid Java 8/9 issues with flip()
@@ -864,13 +861,12 @@ class SAMStreamSession implements SAMMessageSess {
                     recv.notifyStreamDisconnection(id, "OK", null);
                 } catch (IOException e) {
                     if (_log.shouldDebug())
-                        _log.debug("Error sending disconnection notice for handler "
-                               + id, e);
+                        _log.debug("Sending the disconnection notice failed (ID: " + id + ")", e);
                 }
             }
 
             if (_log.shouldDebug())
-                _log.debug("Shutting down SAM STREAM session socket handler " +id);
+                _log.debug("Stream reader stopped (ID: " + id + ")");
         }
     }
 
@@ -978,7 +974,7 @@ class SAMStreamSession implements SAMMessageSess {
         @Override
         public void sendBytes(InputStream in, int size) throws IOException {
             if (_log.shouldDebug())
-                _log.debug("Handler " + _id + ": sending " + size + " bytes");
+                _log.debug("Queueing stream bytes -> Size: " + size + " bytes * ID: " + _id);
 
             ByteArray ba = _cache.acquire();
             int read = DataHelper.read(in, ba.getData(), 0, size);
@@ -999,7 +995,7 @@ class SAMStreamSession implements SAMMessageSess {
         @Override
         public void stopRunning() {
             if (_log.shouldDebug())
-                _log.debug("Stopping SAM STREAM socket sender " + _id);
+                _log.debug("Stopping the stream sender (ID: " + _id + ")");
             synchronized (runningLock) {
                 if (_stillRunning) {
                     _stillRunning = false;
@@ -1024,7 +1020,7 @@ class SAMStreamSession implements SAMMessageSess {
         @Override
         public void shutDownGracefully() {
             if (_log.shouldDebug())
-                _log.debug("Shutting down SAM STREAM socket sender gracefully " + _id);
+                _log.debug("Stopping the stream sender -> Draining the queue first (ID: " + _id + ")");
             _shuttingDownGracefully = true;
         }
 
@@ -1034,7 +1030,7 @@ class SAMStreamSession implements SAMMessageSess {
         @Override
         public void run() {
             if (_log.shouldDebug())
-                _log.debug("run() called for socket sender " + _id);
+                _log.debug("Stream sender running (ID: " + _id + ")");
             ByteArray data = null;
             while (_stillRunning) {
                 data = null;
@@ -1063,7 +1059,8 @@ class SAMStreamSession implements SAMMessageSess {
                         } catch (IOException ioe) {
                             // ok, the stream failed, but the SAM client didn't
                             if (_log.shouldWarn())
-                                _log.warn("Stream failed", ioe);
+                                _log.warn("Writing stream bytes to the peer failed -> Dropping the stream (ID: " +
+                                          _id + ")", ioe);
 
                             removeSocketHandler(_id);
                             stopRunning();
