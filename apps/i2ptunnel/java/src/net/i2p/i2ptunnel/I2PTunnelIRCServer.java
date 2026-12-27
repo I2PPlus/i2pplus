@@ -171,7 +171,8 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
     protected void blockingHandle(I2PSocket socket) {
         if (_log.shouldInfo())
             _log.info("Incoming connection to " + toString() + " (port " + socket.getLocalPort() + ")" +
-                      "\n* From: " + socket.getPeerDestination().calculateHash() + " port " + socket.getPort());
+                      "\n* From: [" + socket.getPeerDestination().calculateHash().toShortBase32() + "]" +
+                      " port " + socket.getPort());
         try {
             String modifiedRegistration;
             if(!this.method.equals("webirc")) {
@@ -214,7 +215,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                  try { socket.close(); } catch (IOException ioe) { /* ignored */ }
             }
             if (_log.shouldWarn())
-                _log.warn("Error while receiving the new IRC Connection", ex);
+                _log.warn("IRC registration was not usable -> Sending an error and closing", ex);
         } catch (EOFException ex) {
             try {
                 // Send a response so the user doesn't just see a disconnect
@@ -224,7 +225,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                  try { socket.close(); } catch (IOException ioe) { /* ignored */ }
             }
             if (_log.shouldWarn())
-                _log.warn("Error while receiving the new IRC Connection", ex);
+                _log.warn("IRC client hung up during registration -> Sending an error and closing", ex);
         } catch (SocketTimeoutException ex) {
             try {
                 // Send a response so the user doesn't just see a disconnect
@@ -234,7 +235,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                  try { socket.close(); } catch (IOException ioe) { /* ignored */ }
             }
             if (_log.shouldWarn())
-                _log.warn("Error while receiving the new IRC Connection", ex);
+                _log.warn("IRC registration read timed out -> Sending an error and closing", ex);
         } catch (SocketException ex) {
             try {
                 // Send a response so the user doesn't just see a disconnect
@@ -245,19 +246,20 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                 socket.close();
             } catch (IOException ioe) { /* ignored */ }
             if (_log.shouldError())
-                _log.error("Error connecting to IRC server " + remoteHost + ':' + remotePort, ex);
+                _log.error("Connecting to the IRC server failed -> Telling the client and closing" +
+                           "\n* Server: " + remoteHost + ':' + remotePort, ex);
         } catch (IOException ex) {
             try {
                 socket.reset();
             } catch (IOException ioe) { /* ignored */ }
             if (_log.shouldWarn())
-                _log.warn("Error while receiving the new IRC Connection", ex);
+                _log.warn("Reading the IRC registration failed -> Resetting the connection", ex);
         } catch (OutOfMemoryError oom) {
             try {
                 socket.reset();
             } catch (IOException ioe) { /* ignored */ }
             if (_log.shouldError())
-                _log.error("OOM in IRC server", oom);
+                _log.error("Out of memory in the IRC tunnel -> Dropping the connection", oom);
         }
     }
 
