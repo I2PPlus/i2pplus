@@ -194,8 +194,8 @@ public class BloomFilterIVValidator implements IVValidator {
         old.stopDecaying();
         _filter = next;
         if (_log.shouldDebug())
-            _log.debug("IV filter resized to m=" + clamped + " ("
-                       + (next.getMemoryBytes() / 1024) + " KB)");
+            _log.debug("IV filter resized -> Bits: " + clamped +
+                       " * Size: " + next.getMemoryBytes() / 1024 + "KB");
     }
 
     /**
