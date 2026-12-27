@@ -250,12 +250,12 @@ class SAMDatagramSession extends SAMMessageSession {
             }
         } catch (DataFormatException e) {
             if (_log.shouldDebug()) {
-                _log.debug("Dropping ill-formatted I2P repliable datagram", e);
+                _log.debug("Dropped a repliable datagram -> Ill-formatted", e);
             }
             return;
         } catch (I2PInvalidDatagramException e) {
             if (_log.shouldDebug()) {
-                _log.debug("Dropping ill-signed I2P repliable datagram", e);
+                _log.debug("Dropped a repliable datagram -> Bad signature", e);
             }
             return;
         }

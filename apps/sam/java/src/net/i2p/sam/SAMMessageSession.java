@@ -70,7 +70,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     protected SAMMessageSession(InputStream destStream, Properties props) throws I2PSessionException {
         _log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
         if (_log.shouldDebug())
-            _log.debug("Initializing SAM message-based session");
+            _log.debug("Creating a SAM message session");
         listenProtocol = I2PSession.PROTO_ANY;
         listenPort = I2PSession.PORT_ANY;
         _isOwnSession = true;
@@ -90,7 +90,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
  {
         _log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
         if (_log.shouldDebug())
-            _log.debug("Initializing SAM message-based session");
+            _log.debug("Creating a SAM message session");
         this.listenProtocol = listenProtocol;
         this.listenPort = listenPort;
         _isOwnSession = false;
@@ -320,7 +320,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
          */
         public SAMMessageSessionHandler(InputStream destStream, Properties props) throws I2PSessionException {
             if (_log.shouldDebug())
-                _log.debug("Starting the SAM message session handler");
+                _log.debug("Starting the SAM message session handler thread");
 
             I2PClient client = I2PClientFactory.createClient();
             String name = props.getProperty("inbound.nickname");
@@ -334,7 +334,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
             _session = client.createSession(destStream, props);
 
             if (_log.shouldDebug())
-                _log.debug("Connecting I2P session");
+                _log.debug("Connecting the I2P session");
             _session.connect();
             if (_log.shouldDebug())
                 _log.debug("I2P session connected");
@@ -380,7 +380,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         public void run() {
 
             if (_log.shouldDebug())
-                _log.debug("SAM message-based session handler running");
+                _log.debug("SAM message session handler running");
 
             synchronized (runningLock) {
                 while (stillRunning) {
@@ -393,7 +393,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
             }
 
             if (_log.shouldDebug())
-                _log.debug("Shutting down SAM message-based session handler");
+                _log.debug("Stopping the SAM message session handler");
 
             shutDown();
             session.removeListener(listenProtocol, listenPort);
@@ -401,7 +401,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
             if (_isOwnSession) {
                 try {
                     if (_log.shouldDebug())
-                        _log.debug("Destroying I2P session");
+                        _log.debug("Destroying the I2P session");
                     session.destroySession();
                     if (_log.shouldDebug())
                         _log.debug("I2P session destroyed");
