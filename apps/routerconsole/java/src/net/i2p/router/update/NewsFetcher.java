@@ -551,7 +551,7 @@ class NewsFetcher extends UpdateRunner {
                 _isNewer = true;
                 checkForUpdates();
             } else if (_log.shouldError()) {_log.error("Failed to copy the news file!");}
-        } else if (_log.shouldWarn()) {_log.warn("Transfer complete, but no file? - probably 304 Not Modified");}
+        } else if (_log.shouldWarn()) {_log.warn("News transfer finished -> No file written, probably Not Modified (304)");}
         _success = true;
     }
 

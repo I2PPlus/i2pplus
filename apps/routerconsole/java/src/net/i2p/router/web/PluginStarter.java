@@ -585,7 +585,7 @@ public class PluginStarter implements Runnable {
                 }
             }
         } else {
-            log.error("No console web server to start plugins?");
+            log.error("Starting the plugin -> No console web server to add it to * Plugin: " + appName);
         }
 
         // add translation jars in console/locale

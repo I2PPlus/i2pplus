@@ -946,7 +946,8 @@ public class RouterConsoleRunner implements RouterApp {
                     rootServletHandler.addServletWithMapping(noWebApp, path + ".jsp");
                     rootServletHandler.addServletWithMapping(noWebApp, path + "/*");
                 } else {
-                    _log.warn("Can't find nowebapp.jsp?");
+                    _log.warn("Mapping a not-started webapp -> nowebapp.jsp not found" +
+                             " * Webapp: " + notStarted.get(i));
                 }
             } catch (Throwable me) {
                 _log.error("Error mapping not-started webapp", me);
