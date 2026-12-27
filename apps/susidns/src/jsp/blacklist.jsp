@@ -51,7 +51,7 @@
 <a id=overview href="index"><%=intl._t("Help")%></a>
 </div>
 <hr>
-<div class=headline id=blacklist>
+<div class=headline>
 <h3><%=intl._t("Blacklist Management")%></h3>
 <h4><%=intl._t("File location")%>: <span class=storage>${blacklist.fileName}</span></h4>
 </div>
