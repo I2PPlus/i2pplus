@@ -164,7 +164,8 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
             // streaming is not installed - nothing to register, and no reason to
             // say so on every router that runs without it
         } catch (ReflectiveOperationException | RuntimeException e) {
-            _log.warn("Registering the streaming stats at router startup failed", e);
+            _log.warn("Registering streaming stats failed -> Those stats stay unreported" +
+                      Log.errorWords(e));
         }
     }
 
@@ -200,7 +201,7 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
             // timer as a RuntimeException, and swallowing it keeps the timer
             // alive; the failure is logged and the next cycle retries.
             if (_log.shouldWarn()) {
-                _log.warn("Stats collection failed (" + t + "), continuing", t);
+                _log.warn("Stats collection failed -> The next cycle retries" + Log.errorWords(t));
             }
         } finally {
             schedule(Router.COALESCE_TIME);

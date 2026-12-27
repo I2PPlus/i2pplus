@@ -227,7 +227,8 @@ public class BandwidthHistory extends SimpleTimer2.TimedEvent {
         } catch (IOException e) {
             Log log = _ctx != null ? _ctx.logManager().getLog(BandwidthHistory.class) : null;
             if (log != null) {
-                log.warn("Failed to load bandwidth history", e);
+                log.warn("Loading bandwidth history failed -> Starting with no history" +
+                         Log.errorWords(e));
             }
             return;
         }

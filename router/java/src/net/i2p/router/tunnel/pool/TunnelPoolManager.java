@@ -1589,7 +1589,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 }
             } catch (Exception e) {
                 if (_mgr._log.shouldWarn())
-                    _mgr._log.warn("Error replacing slow tunnels", e);
+                    _mgr._log.warn("Replacing slow tunnels failed -> Trying again on next pass" +
+                                  Log.errorWords(e));
             }
             long duration = System.currentTimeMillis() - startTime;
 
@@ -2175,7 +2176,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                         pool.removeTunnel(info);
                     } catch (Exception e) {
                         if (_log.shouldWarn())
-                            _log.warn("Replacing slow tunnels -> Removing the tunnel failed * Tunnel: " + info, e);
+                            _log.warn("Removing slow tunnel failed -> Leaving it in pool" +
+                                  " * Tunnel: " + info + Log.errorWords(e));
                     }
                 }
             }
@@ -2285,7 +2287,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                 }
             } catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("Pruning tunnels failed for " + pool, e);
+                    _log.warn("Pruning excess tunnels failed -> Trying again on next pass" +
+                              " * Pool: " + pool + Log.errorWords(e));
             }
         }
     }

@@ -1760,7 +1760,9 @@ public class EstablishmentManager {
                 state = new OutboundEstablishState2(_context, _transport, maybeTo, to,
                                                     toIdentity, requestIntroduction, sessionKey, ra, addr, version);
             } catch (IllegalArgumentException iae) {
-                if (_log.shouldWarn()) {_log.warn("[SSU] OES2 error: " + msg.getTarget(), iae);}
+                if (_log.shouldWarn()) {_log.warn("[SSU] Building outbound session state failed -> " +
+                                        "Marking peer unreachable" +
+                                        "\n* Target: " + msg.getTarget() + Log.errorWords(iae));}
                 _transport.markUnreachable(toHash);
                 _transport.failed(msg, iae.getMessage());
                 return null;
@@ -4285,7 +4287,8 @@ public class EstablishmentManager {
             }
             if (_log.shouldDebug()) {_log.debug("[SSU] Loaded " + count + " tokens");}
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) {_log.warn("[SSU] Failed to load tokens", ioe);}
+            if (_log.shouldWarn()) {_log.warn("[SSU] Reading token file failed -> Starting with no tokens" +
+                                    " * File: " + f + Log.errorWords(ioe));}
         }
         f.delete();
     }
@@ -4341,7 +4344,8 @@ public class EstablishmentManager {
             if (out.checkError()) {throw new IOException("Failed write SSUS2 tokens to: " + f);}
             if (_log.shouldDebug()) {_log.debug("[SSU] Stored " + count + " tokens to " + f);}
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) {_log.warn("[SSU] Error writing the tokens file", ioe);}
+            if (_log.shouldWarn()) {_log.warn("[SSU] Writing token file failed -> Tokens are not saved" +
+                                    " * File: " + f + Log.errorWords(ioe));}
         }
     }
 

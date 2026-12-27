@@ -149,7 +149,8 @@ class UDPEndpoint implements SocketListener {
               } catch (SocketException se) {
                   if (socket != null) {socket.close(); socket = null;}
                   if (_log.shouldWarn())
-                      _log.warn("Binding to port " + port + " failed", se);
+                      _log.warn("Binding socket failed -> Trying another port" +
+                                " * Port: " + port + Log.errorWords(se));
               }
              port = -1;
         }

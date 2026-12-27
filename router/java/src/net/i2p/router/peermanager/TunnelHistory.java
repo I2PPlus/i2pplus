@@ -666,12 +666,12 @@ public class TunnelHistory {
         try {
             _rejectRate.load(props, "tunnelHistory.rejectRate", true);
         } catch (IllegalArgumentException iae) {
-            _log.warn("TunnelHistory reject rate is corrupt, resetting", iae);
+            _log.warn("The persisted reject rate is corrupt -> Resetting it" + Log.errorWords(iae));
         }
         try {
             _failRate.load(props, "tunnelHistory.failRate", true);
         } catch (IllegalArgumentException iae) {
-            _log.warn("TunnelHistory fail rate is corrupt, resetting", iae);
+            _log.warn("The persisted failure rate is corrupt -> Resetting it" + Log.errorWords(iae));
         }
     }
 

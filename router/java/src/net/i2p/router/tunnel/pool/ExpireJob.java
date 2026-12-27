@@ -331,7 +331,8 @@ class ExpireJob extends JobImpl {
             try {
                 pool.removeTunnel(cfg);
             } catch (Exception e) {
-                log.warn("Failed to remove tunnel " + te.tunnelKey + " from pool, marking Phase 1 done", e);
+                log.warn("Removing expired tunnel from pool failed -> Marking phase 1 done" +
+                         " * Tunnel: " + te.tunnelKey + Log.errorWords(e));
                 te.phase1Complete = true;
                 continue;
             }
@@ -357,7 +358,8 @@ class ExpireJob extends JobImpl {
             try {
                 pool.refreshLeaseSet(false);
             } catch (Exception e) {
-                log.warn("Failed to refresh LeaseSet", e);
+                log.warn("Refreshing leaseset failed -> Trying again on next pass" +
+                         " * Pool: " + pool + Log.errorWords(e));
             }
         }
 
@@ -367,7 +369,9 @@ class ExpireJob extends JobImpl {
                 try {
                     getContext().tunnelDispatcher().remove(cfg);
                 } catch (Exception e) {
-                    log.warn("Failed to remove tunnel " + te.tunnelKey + " from dispatcher", e);
+                    log.warn("Removing expired tunnel from dispatcher failed -> " +
+                             "Continuing expiry" +
+                             "\n* Tunnel: " + te.tunnelKey + Log.errorWords(e));
                 }
                 // Routine eviction bookkeeping (see the UNTESTED extension note).
                 if (log.shouldDebug()) {

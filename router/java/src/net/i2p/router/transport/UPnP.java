@@ -879,7 +879,8 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                             _log.warn("Added SSDP notify socket: " + addr);
                     } catch (IOException ioe) {
                         if (_log.shouldWarn())
-                            _log.warn("Failed to add SSDP notify socket: " + addr, ioe);
+                            _log.warn("Opening SSDP notify socket failed -> Trying next address" +
+                                      " * Address: " + addr + Log.errorWords(ioe));
                     }
                 }
             }

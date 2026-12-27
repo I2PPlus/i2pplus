@@ -488,7 +488,8 @@ public final class ElGamalAESEngine {
 
             throw new RuntimeException("Hash does not match");
         } catch (RuntimeException e) {
-            if (_log.shouldWarn()) _log.warn("Unable to decrypt AES block", e);
+            if (_log.shouldWarn())
+                _log.warn("Decrypting AES block failed -> Returning no payload" + Log.errorWords(e));
             return null;
         }
     }

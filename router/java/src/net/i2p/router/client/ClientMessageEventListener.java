@@ -453,7 +453,8 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
                 try {_runner.doSend(status);}
                 catch (I2CPMessageException ime) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Sending the message status failed -> Reporting a bad session", ime);
+                        _log.warn("Sending message status failed -> Reporting bad session" +
+                                  Log.errorWords(ime));
                     }
                 }
             }
@@ -476,7 +477,8 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
             status.setStatus(MessageStatusMessage.STATUS_SEND_FAILURE_ROUTER);
             try {_runner.doSend(status);}
             catch (I2CPMessageException ime) {
-                if (_log.shouldWarn()) {_log.warn("Sending the message status failed -> Reporting a router failure", ime);}
+                if (_log.shouldWarn()) {_log.warn("Sending message status failed -> Reporting router failure" +
+                                  Log.errorWords(ime));}
             }
             return;
         }
@@ -570,8 +572,9 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         MessagePayloadMessage msg = new MessagePayloadMessage(message.getSessionId(), message.getMessageId(), payload);
         try {_runner.doSend(msg);}
         catch (I2CPMessageException ime) {
-            String emsg = "Error sending data to client " + _runner.getDestHash();
-            if (_log.shouldWarn()) {_log.warn(emsg, ime);}
+            String emsg = "Sending data to client failed -> Dropping payload" +
+                        " * Destination: " + _runner.getDestHash();
+            if (_log.shouldWarn()) {_log.warn(emsg + Log.errorWords(ime));}
             else {_log.logAlways(Log.WARN, emsg);}
             _runner.removePayload(new MessageId(message.getMessageId()));
         }
@@ -914,7 +917,8 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         msg.setStatus(status);
         try {_runner.doSend(msg);}
         catch (I2CPMessageException ime) {
-            if (_log.shouldWarn()) {_log.warn("Error writing out the session status message", ime);}
+            if (_log.shouldWarn()) {_log.warn("Sending session status failed -> Client is not told" +
+                                  Log.errorWords(ime));}
         }
     }
 
@@ -936,7 +940,8 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         BandwidthLimitsMessage msg = new BandwidthLimitsMessage(in * 2 / 3, out * 2 / 3, in, inb, out, outb, 1);
         try {_runner.doSend(msg);}
         catch (I2CPMessageException ime) {
-            if (_log.shouldWarn()) {_log.warn("Error writing Bandwidth Limits message", ime);}
+            if (_log.shouldWarn()) {_log.warn("Sending bandwidth limits failed -> Client is not told" +
+                                  Log.errorWords(ime));}
         }
     }
 

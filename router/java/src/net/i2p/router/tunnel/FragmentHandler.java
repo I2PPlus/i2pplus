@@ -278,7 +278,8 @@ class FragmentHandler {
         } catch (RuntimeException e) {
             if (_log.shouldWarn())
                 _log.warn("Corrupt fragment received -> Runtime error at offset " + offset + " bytes" +
-                          " * " + (_isInbound ? "Inbound" : "Outbound") + " tunnel endpoint", e);
+                          " * " + (_isInbound ? "Inbound" : "Outbound") + " tunnel endpoint" +
+                          Log.errorWords(e));
             _context.statManager().addRateData("tunnel.corruptMessage", 1);
             return false;
         } finally {

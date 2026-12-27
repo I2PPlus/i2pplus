@@ -1442,7 +1442,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 fis = new FileInputStream(_file);
                 _props.load(fis);
             } catch (IOException ioe) {
-                _log.warn("Error loading " + _file, ioe);
+                _log.warn("Reading tuned values failed -> Using defaults" +
+                          " * File: " + _file + Log.errorWords(ioe));
             } finally {
                 if (fis != null) { try { fis.close(); } catch (IOException ig) { /* load already failed and was logged; a close failure adds nothing */ } }
             }
@@ -1471,7 +1472,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _dirty = false;
                 _lastSaveMs = System.currentTimeMillis();
             } catch (IOException ioe) {
-                _log.warn("Error saving " + _file, ioe);
+                _log.warn("Saving tuned values failed -> Trying again on next pass" +
+                          " * File: " + _file + Log.errorWords(ioe));
             } finally {
                 if (fos != null) { try { fos.close(); } catch (IOException ig) { /* save already failed and was logged; a close failure adds nothing */ } }
             }
@@ -1910,7 +1912,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     param.update();
                 } catch (Exception e) {
                     if (_log.shouldWarn())
-                        _log.warn("Tuner: error updating " + param.getName(), e);
+                        _log.warn("Updating tuner parameter failed -> Keeping its current value" +
+                                  " * Parameter: " + param.getName() + Log.errorWords(e));
                 }
             }
         }
@@ -2046,8 +2049,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 bp.resetToFactoryDefault("Ordering invariant violated");
             } catch (RuntimeException re) {
                 if (_log.shouldWarn())
-                    _log.warn("Could not reset " + bp.getName() +
-                              " to its factory default", re);
+                    _log.warn("Resetting tuner parameter to factory default failed -> " +
+                              "Keeping current value" +
+                              "\n* Parameter: " + bp.getName() + Log.errorWords(re));
             }
         }
     }
@@ -2111,7 +2115,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             _paramFailureLogged.add(name);
             _lastParamFailureLog.put(name, now);
             if (_log.shouldWarn()) {
-                _log.warn("Tuner: error updating " + name, e);
+                _log.warn("Updating tuner parameter failed -> Keeping its current value" +
+                          " * Parameter: " + name + Log.errorWords(e));
             }
         }
     }
@@ -2737,7 +2742,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             try { xdh.refreshPoolSize(); }
             catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("Tuner: error refreshing XDH pool", e);
+                    _log.warn("Refreshing XDH key pool size failed -> Keeping current size" +
+                              Log.errorWords(e));
             }
         }
         // Refresh EDH pool sizes based on current system conditions
@@ -2747,7 +2753,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             try { edh.refreshPoolSize(); }
             catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("Tuner: error refreshing EDH pool", e);
+                    _log.warn("Refreshing ElGamal2 key pool size failed -> Keeping current size" +
+                              Log.errorWords(e));
             }
         }
         // Refresh MLKEM pool sizes based on current system conditions
@@ -2757,7 +2764,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             try { mlkem.refreshPoolSize(); }
             catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("Tuner: error refreshing MLKEM pool", e);
+                    _log.warn("Refreshing MLKEM key pool size failed -> Keeping current size" +
+                              Log.errorWords(e));
             }
         }
     }

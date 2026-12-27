@@ -1468,7 +1468,9 @@ class EventPumper implements Runnable {
         } catch (IOException ioe) {
             handleConnectError(con, ioe);
         } catch (NoConnectionPendingException ncpe) {
-            if (_log.shouldWarn()) _log.warn("Error connecting on " + con, ncpe);
+            if (_log.shouldWarn())
+                _log.warn("Finishing connection found no pending connect -> Leaving it to connect timeout" +
+                          " * " + con.shortTag() + Log.errorWords(ncpe));
         }
     }
 
@@ -1619,7 +1621,8 @@ class EventPumper implements Runnable {
             con.close();
             _context.statManager().addRateData("ntcp.readError", 1);
             if (_log.shouldWarn())
-                _log.warn("Error reading on " + con, boe);
+                _log.warn("Reading failed -> Closing connection" +
+                          " * " + con.shortTag() + Log.errorWords(boe));
         }
     }
 
@@ -1748,7 +1751,7 @@ class EventPumper implements Runnable {
             count = 1;
             _log.infoThrottled("ntcp-inbound-nodata-closed",
                                reason + " on an inbound connection before any data" +
-                               " -> Closing the connection * " + con);
+                               " -> Closing connection * " + con);
         }
         _context.statManager().addRateData("ntcp.dropInboundNoMessage", count);
     }
@@ -1971,7 +1974,8 @@ class EventPumper implements Runnable {
                 if (debug) _log.debug("Cancelled key during read registration for " + con, cke);
                 con.close();
             } catch (IllegalArgumentException iae) {
-                if (warn) _log.warn("Invalid key for read registration for " + con, iae);
+                if (warn) _log.warn("Registering interest in reading failed -> Closing connection" +
+                                    " * " + con.shortTag() + Log.errorWords(iae));
                 con.close();
             }
         }
@@ -2000,7 +2004,8 @@ class EventPumper implements Runnable {
                 if (debug) _log.debug("Cancelled key during write registration for " + con, cke);
                 con.close();
             } catch (IllegalArgumentException iae) {
-                if (warn) _log.warn("Invalid key for write registration for " + con, iae);
+                if (warn) _log.warn("Registering interest in writing failed -> Closing connection" +
+                                    " * " + con.shortTag() + Log.errorWords(iae));
                 con.close();
             }
         }

@@ -93,7 +93,8 @@ public class I2NPMessageHandler {
             throw ime;
         } catch (RuntimeException e) {
             if (_log.shouldWarn())
-                _log.warn("Error reading the stream", e);
+                _log.warn("Reading message stream failed -> Reporting unknown error" +
+                          " * Type: " + msg.getClass().getSimpleName() + Log.errorWords(e));
             throw new I2NPMessageException("Unknown error reading the " + msg.getClass().getSimpleName(), e);
         }
         _lastRead = msg;

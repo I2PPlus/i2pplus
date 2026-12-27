@@ -42,6 +42,7 @@ import net.i2p.util.ConcurrentHashSet;
 import net.i2p.util.FileSuffixFilter;
 import net.i2p.util.FileUtil;
 import net.i2p.util.I2PThread;
+import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
@@ -1523,7 +1524,8 @@ public class PersistentDataStore extends TransientDataStore {
 
             } catch (Exception e) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Error reading RouterInfo from file: " + file.getName(), e);
+                    _log.warn("Reading RouterInfo file failed -> Skipping it" +
+                              " * File: " + file.getName() + Log.errorWords(e));
                 }
             }
         }

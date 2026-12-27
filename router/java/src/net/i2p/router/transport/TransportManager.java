@@ -1430,7 +1430,8 @@ public class TransportManager implements TransportEventListener {
         }
         try {_context.inNetMessagePool().add(message, fromRouter, fromRouterHash, _msgIDBloomXor);}
         catch (IllegalArgumentException iae) {
-            if (_log.shouldWarn()) {_log.warn("Error receiving message", iae);}
+            if (_log.shouldWarn()) {_log.warn("Queueing received message failed -> Dropping it" +
+                                  Log.errorWords(iae));}
         }
     }
 
@@ -1683,7 +1684,8 @@ public class TransportManager implements TransportEventListener {
                 return;
             } catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("SSU establish failed for [" + peer.toShortBase64() + "]", e);
+                    _log.warn("Establishing through SSU failed -> Trying NTCP" +
+                              " * Peer: [" + peer.toShortBase64() + "]" + Log.errorWords(e));
             }
         }
         Transport ntcp = _transports.get(Transport.STYLE_NTCP);
@@ -1692,7 +1694,8 @@ public class TransportManager implements TransportEventListener {
                 ntcp.send(onm);
             } catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("NTCP establish failed for [" + peer.toShortBase64() + "]", e);
+                    _log.warn("Establishing through NTCP failed -> Leaving peer unestablished" +
+                              " * Peer: [" + peer.toShortBase64() + "]" + Log.errorWords(e));
             }
         }
     }

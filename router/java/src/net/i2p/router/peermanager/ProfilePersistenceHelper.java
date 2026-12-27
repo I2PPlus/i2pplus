@@ -810,7 +810,8 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
             fixupFirstHeardAbout(profile);
             return profile;
         } catch (Exception e) {
-            if (_log.shouldWarn()) {_log.warn("Error loading properties from " + file.getAbsolutePath(), e);}
+            if (_log.shouldWarn()) {_log.warn("Reading peer profile failed -> Deleting file" +
+                                  " * File: " + file.getAbsolutePath() + Log.errorWords(e));}
             file.delete();
             return null;
         }
@@ -994,7 +995,8 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
                 return null;
             return Hash.create(b);
         } catch (RuntimeException dfe) {
-            _log.warn("Invalid Base64 [" + key + "]", dfe);
+            _log.warn("Parsing hash out of profile file name failed -> Ignoring file" +
+                      " * Name: " + key + Log.errorWords(dfe));
             return null;
         }
     }

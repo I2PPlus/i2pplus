@@ -136,7 +136,8 @@ class LookupDestJob extends JobImpl {
                             }
                             name = null;
                         } catch (RuntimeException re) {
-                            if (_log.shouldWarn()) {_log.warn("Blinding a name lookup failed -> Name: " + name, re);}
+                            if (_log.shouldWarn()) {_log.warn("Blinding name lookup failed -> Dropping lookup" +
+                                                  " * Name: " + name + Log.errorWords(re));}
                             name = null; // Do NOT lookup as a name, naming service will call us again and infinite loop
                             // h and name both null, runJob will fail immediately
                         }

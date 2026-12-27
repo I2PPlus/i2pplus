@@ -1636,11 +1636,13 @@ class PacketBuilder2 {
             pkt.setLength(pkt.getLength() + KEY_LEN + pqlen + len + MAC_LEN);
         } catch (RuntimeException re) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD message 1 out", re);
+                _log.warn("[SSU] Building handshake message 1 failed -> Failing handshake" +
+                          Log.errorWords(re));
             throw re;
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD message 1 out", gse);
+                _log.warn("[SSU] Building handshake message 1 failed -> Failing handshake" +
+                          Log.errorWords(gse));
             throw new RuntimeException("Bad msg 1 out", gse);
         }
         if (_log.shouldDebug())
@@ -1716,11 +1718,13 @@ class PacketBuilder2 {
             pkt.setLength(pkt.getLength() + KEY_LEN + pqlen + len + MAC_LEN);
         } catch (RuntimeException re) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD message 2 out", re);
+                _log.warn("[SSU] Building handshake message 2 failed -> Failing handshake" +
+                          Log.errorWords(re));
             throw re;
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD message 2 out", gse);
+                _log.warn("[SSU] Building handshake message 2 failed -> Failing handshake" +
+                          Log.errorWords(gse));
             throw new RuntimeException("Bad msg 2 out", gse);
         }
         if (_log.shouldDebug())
@@ -1801,11 +1805,13 @@ class PacketBuilder2 {
             pkt.setLength(pkt.getLength() + len + MAC_LEN);
         } catch (RuntimeException re) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] Bad retry/test/holepunch message out", re);
+                _log.warn("[SSU] Building retry, test or holepunch message failed -> Failing handshake" +
+                          Log.errorWords(re));
             throw re;
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] Bad retry/test/holepunch message out", gse);
+                _log.warn("[SSU] Building retry, test or holepunch message failed -> Failing handshake" +
+                          Log.errorWords(gse));
             throw new RuntimeException("Bad retry/test/holepunch msg out", gse);
         }
         SSU2Header.encryptLongHeader(packet, hdrKey1, hdrKey2);
@@ -1847,11 +1853,13 @@ class PacketBuilder2 {
             pkt.setLength(pkt.getLength() + len + MAC_LEN);
         } catch (RuntimeException re) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD Token Request message out", re);
+                _log.warn("[SSU] Building token request message failed -> Failing handshake" +
+                          Log.errorWords(re));
             throw re;
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD Token Request message out", gse);
+                _log.warn("[SSU] Building token request message failed -> Failing handshake" +
+                          Log.errorWords(gse));
             throw new RuntimeException("BAD Token Request message out", gse);
         }
         SSU2Header.encryptLongHeader(packet, hdrKey1, hdrKey2);
@@ -1920,11 +1928,13 @@ class PacketBuilder2 {
                 _log.debug("[SSU] SessionConfirmed packet length is: " + pkt.getLength() + " bytes");
         } catch (RuntimeException re) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD message 3 out", re);
+                _log.warn("[SSU] Building handshake message 3 failed -> Failing handshake" +
+                          Log.errorWords(re));
             throw re;
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("[SSU] BAD message 3 out", gse);
+                _log.warn("[SSU] Building handshake message 3 failed -> Failing handshake" +
+                          Log.errorWords(gse));
             throw new RuntimeException("Bad msg 3 out", gse);
         }
         if (_log.shouldDebug())

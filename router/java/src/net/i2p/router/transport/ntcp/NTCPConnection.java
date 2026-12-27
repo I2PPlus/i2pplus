@@ -2681,12 +2681,10 @@ void noteEstablishmentRtt(int rttMs) {
                 // Probing resistance is handled by the caller: it calls
                 // delayedClose(), which reads a random number of bytes with
                 // a brief timeout before closing (NTCP2FailState).
-                if (_log.shouldDebug())
-                    _log.warn("Bad AEAD data phase frame " + _frameCount +
-                              " with " + _framelen + " bytes on " + NTCPConnection.this, gse);
-                else if (_log.shouldWarn())
-                    _log.warn("Bad AEAD data phase frame " + _frameCount +
-                              " with " + _framelen + " bytes on " + NTCPConnection.this);
+                if (_log.shouldWarn())
+                    _log.warn("Bad AEAD data phase frame " + _frameCount + " with " + _framelen +
+                              " bytes -> Closing connection * " + NTCPConnection.this.shortTag() +
+                              Log.errorWords(gse));
                 destroy();
                 return false;
             }

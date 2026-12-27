@@ -394,7 +394,8 @@ class PeerTestManager {
             test.setAlice(addr, ourPort, _context.routerHash());
         } catch (UnknownHostException uhe) {
             if (_log.shouldWarn())
-                _log.warn("Unable to get our IP", uhe);
+                _log.warn("Building address from our own IP failed -> Running no peer test" +
+                          Log.errorWords(uhe));
             return null;
         }
 
@@ -924,7 +925,8 @@ class PeerTestManager {
             SSU2Payload.processPayload(_context, cb, data, off + LONG_HEADER_SIZE, payloadLen, false, null);
         } catch (Exception e) {
             if (_log.shouldWarn())
-                _log.warn("Bad PeerTest packet -> Dropping it * Size: " + len + " bytes", e);
+                _log.warn("Bad PeerTest packet -> Dropping it * Size: " + len + " bytes" +
+                          Log.errorWords(e));
         } finally {
             // Wipe the intro-key schedule out of the reused per-thread cipher
             // when done; the next use re-initializes it anyway.
@@ -1682,7 +1684,8 @@ class PeerTestManager {
                                         } catch (UnknownHostException uhe) {
                                            if (_log.shouldWarn())
                                                 _log.warn("Charlie's IP address not found -> Failing the test * " +
-                                                          test.toShortString() + " * Address: " + ra, uhe);
+                                                          test.toShortString() + " * Address: " + ra +
+                                                          Log.errorWords(uhe));
                                         }
                                     }
                                 } else {
@@ -1857,7 +1860,8 @@ class PeerTestManager {
                     test.setAliceIPFromCharlie(addr);
                 } catch (UnknownHostException uhe) {
                     if (_log.shouldWarn())
-                        _log.warn("Charlie @ " + from + " said we were an invalid IP address: " + uhe.getMessage(), uhe);
+                        _log.warn("Charlie reported invalid address for us -> Ignoring it" +
+                                  " * From: " + from + Log.errorWords(uhe));
                     _context.statManager().addRateData("udp.testBadIP", 1);
                 }
                 if (test.getCharlieIntroKey() != null) {

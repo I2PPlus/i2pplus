@@ -689,8 +689,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 try {timeoutMs = Long.parseLong(param);}
                 catch (NumberFormatException nfe) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Invalid client message timeout specified [" + param
-                                  + "], defaulting to " + OVERALL_TIMEOUT_MS_DEFAULT, nfe);
+                        _log.warn("Parsing configured client message timeout failed -> Using default" +
+                                  "\n* Value: " + param + " * Default: " + OVERALL_TIMEOUT_MS_DEFAULT +
+                                  Log.errorWords(nfe));
                     }
                     timeoutMs = OVERALL_TIMEOUT_MS_DEFAULT;
                 }

@@ -1339,7 +1339,8 @@ public class BuildHandler implements Runnable {
             // slots until the build times out.
             if (_log.shouldWarn()) {
                 _log.warn("Cannot decrypt a build reply -> Failing the build" +
-                          " * MsgID: " + msg.getUniqueId() + " * " + cfg.toShortString(), re);
+                          " * MsgID: " + msg.getUniqueId() + " * " + cfg.toShortString() +
+                          Log.errorWords(re));
             }
             _exec.buildComplete(cfg, BAD_RESPONSE);
             return;
@@ -2795,7 +2796,8 @@ public class BuildHandler implements Runnable {
                 getContext().tunnelDispatcher().remove(_cfg);
             } catch (RuntimeException ex) {
                 if (log.shouldWarn()) {
-                    log.warn("Error removing timed-out hop config: " + _cfg.toShortString(), ex);
+                    log.warn("Removing timed-out build config failed -> Later cleanup prunes it" +
+                             " * Tunnel: " + _cfg.toShortString() + Log.errorWords(ex));
                 }
             }
             getContext().statManager().addRateData("tunnel.rejectTimeout2", 1);

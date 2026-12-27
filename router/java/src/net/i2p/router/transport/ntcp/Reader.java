@@ -262,14 +262,17 @@ public class Reader {
                         } catch (IllegalStateException ise) {
                             // FailedEstablishState.receive() (race - see below)
                             if (_log.shouldWarn())
-                                _log.warn("Processing the NTCP read failed", ise);
+                                _log.warn("Processing NTCP read failed -> Trying again on next pass" +
+                                          " * " + con.shortTag() + Log.errorWords(ise));
                         } catch (IllegalArgumentException iae) {
                             // Probably a race with a cancelled key: the buffer was
                             // drained past the position this read asks for, so the
-                            // heap buffer rejects the position. The trace in the
-                            // warning names the frame.
-                            if (_log.shouldWarn()) {_log.warn("Processing the NTCP read failed", iae);}
-                        } catch (RuntimeException re) {_log.error("Processing the NTCP read failed", re);}
+                            // heap buffer rejects the position. The row names the
+                            // connection; the frame it came from is this loop.
+                            if (_log.shouldWarn()) {_log.warn("Processing NTCP read failed -> " +
+                                          "Trying again on next pass * " + con.shortTag() +
+                                          Log.errorWords(iae));}
+                        } catch (RuntimeException re) {_log.error("Processing NTCP read failed", re);}
                     } finally {
                         _activeCount.decrementAndGet();
                     }
@@ -305,7 +308,7 @@ public class Reader {
             EstablishState est = con.getEstablishState();
             if (est == null) {
                 if (_log.shouldWarn())
-                    _log.warn("EstablishState missing mid-handshake -> Closing the connection" +
+                    _log.warn("EstablishState missing mid-handshake -> Closing connection" +
                               "\n* " + con.shortTag());
                 EventPumper.releaseBuf(buf);
                 con.close();
@@ -331,7 +334,7 @@ public class Reader {
                 // frames are what locate the null. EstablishState has no toString(), so
                 // the connection tag is what names the peer - the state object printed
                 // an identity hash.
-                _log.error("Null pointer during the handshake -> Closing the connection" +
+                _log.error("Null pointer during the handshake -> Closing connection" +
                            "\n* " + con.shortTag(), npe);
                 con.close();
                 return;
@@ -346,7 +349,7 @@ public class Reader {
                         reason = "Illegal state during handshake";
                     Throwable cause = ise.getCause();
                     String why = cause != null ? cause.getMessage() : null;
-                    _log.warn(reason + " -> Closing the connection" +
+                    _log.warn(reason + " -> Closing connection" +
                               "\n* " + con.shortTag() +
                               (why != null ? " * Error: " + why : ""));
                 }
@@ -375,7 +378,7 @@ public class Reader {
                 // The trace stays: an NPE in the decrypt path is a bug, and its frames
                 // are what locate the null. The message names the activity, not the
                 // exception class - the class is printed with the trace anyway.
-                _log.error("Decrypting an I2NP message failed -> Closing the connection" +
+                _log.error("Decrypting an I2NP message failed -> Closing connection" +
                            "\n* " + con, npe);
                 con.close();
                 if (buf != null) EventPumper.releaseBuf(buf);
@@ -396,7 +399,7 @@ public class Reader {
                         // reader can act on at WARN.
                         String why = ise.getMessage();
                         String label = ise.getClass().getSimpleName();
-                        _log.warn("Decrypting an I2NP message failed -> Closing the connection" +
+                        _log.warn("Decrypting an I2NP message failed -> Closing connection" +
                                   "\n* " + con.shortTag() + " * Error: " + label +
                                   (why != null ? ": " + why : ""));
                     }

@@ -316,7 +316,8 @@ public class PersistSybil {
                 }
             } catch (IOException ioe) {
                 if (_log.shouldWarn())
-                    _log.warn("Error reading the blocklist file", ioe);
+                    _log.warn("Reading blocklist file failed -> Starting with no entries" +
+                              " * File: " + blFile + Log.errorWords(ioe));
             }
         }
         return rv;
@@ -359,7 +360,8 @@ public class PersistSybil {
             notifyVersion(_context.clock().now());
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Error writing the blocklist file", ioe);
+                _log.warn("Writing blocklist file failed -> Trying again on next save" +
+                          " * File: " + blFile + Log.errorWords(ioe));
         }
     }
 

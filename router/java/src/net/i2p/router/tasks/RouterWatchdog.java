@@ -237,7 +237,8 @@ public class RouterWatchdog implements Runnable {
         } catch (Exception e) {
             // If we can't check lease expiry, use default sleep time
             if (_log.shouldWarn()) {
-                _log.warn("Error checking lease expiry time, using default sleep", e);
+                _log.warn("Checking lease expiry time failed -> Sleeping default interval" +
+                          Log.errorWords(e));
             }
         }
 

@@ -247,7 +247,8 @@ public class NtpClient {
             return result;
         } catch (IOException ioe) {
             if (log != null && log.shouldWarn()) {
-                log.warn("NTP query failed -> No usable response * Server: " + serverName, ioe);
+                log.warn("NTP query failed -> No usable response * Server: " + serverName +
+                         Log.errorWords(ioe));
             }
             return null;
         }

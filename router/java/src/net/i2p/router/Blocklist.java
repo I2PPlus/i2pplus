@@ -996,7 +996,8 @@ public class Blocklist {
                 if (!s.isEmpty() && !s.startsWith("#")) {lines++;}
             }
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) {_log.warn("Counting the blocklist file lines failed", ioe);}
+            if (_log.shouldWarn()) {_log.warn("Counting blocklist file lines failed -> Reporting none" +
+                                  " * File: " + blFile + Log.errorWords(ioe));}
             return 0;
         }
         return lines;
@@ -1675,7 +1676,8 @@ public class Blocklist {
                 }
             } catch (IOException ioe) {
                 if (_log.shouldWarn())
-                    _log.warn("Scanning the blocklist file for the entry failed", ioe);
+                    _log.warn("Scanning blocklist file failed -> Keeping ban already set" +
+                              " * File: " + blFile + Log.errorWords(ioe));
             }
         }
         // We already banlisted in banlist(peer), that's good enough

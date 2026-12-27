@@ -156,7 +156,8 @@ class ClientManager {
                 t.start();
                 _listeners.add(listener);
             } catch (ClassNotFoundException e) {
-                _log.warn("Could not find DomainClientListenerRunner class", e);
+                _log.warn("Loading domain client listener failed -> No listener runs" +
+                          Log.errorWords(e));
             } catch (ClassCastException e) {
                 _log.error("Error creating DomainClientListenerRunner", e);
             } catch (NoSuchMethodException e) {

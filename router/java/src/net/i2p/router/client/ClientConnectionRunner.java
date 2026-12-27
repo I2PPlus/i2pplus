@@ -899,7 +899,8 @@ class ClientConnectionRunner {
         try {doSend(msg);}
         catch (I2CPMessageException ime) {
             if (_log.shouldWarn()) {
-                _log.warn("Error writing out the disconnect message", ime);
+                _log.warn("Sending disconnect message failed -> Client is dropped anyway" +
+                          Log.errorWords(ime));
             }
         }
         // give it a little time to get sent out...
@@ -970,7 +971,8 @@ class ClientConnectionRunner {
             doSend(status);
             _acceptedPending.remove(id);
         } catch (I2CPMessageException ime) {
-            if (_log.shouldWarn()) {_log.warn("Error writing out the message status message", ime);}
+            if (_log.shouldWarn()) {_log.warn("Sending message status failed -> Client is not told" +
+                                  Log.errorWords(ime));}
         }
     }
 
@@ -1291,7 +1293,7 @@ class ClientConnectionRunner {
             msg.writeMessage(_out);
             _out.flush();
         } catch (I2CPMessageException ime) {
-            _log.error("Cannot send an I2CP message to the client -> Closing the connection: " + ime.getMessage());
+            _log.error("Cannot send an I2CP message to the client -> Closing connection: " + ime.getMessage());
             stopRunning();
         } catch (EOFException eofe) {
             // only warn if client went away
@@ -1300,7 +1302,7 @@ class ClientConnectionRunner {
             stopRunning();
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Cannot send an I2CP message to the client -> Closing the connection: " + ioe.getMessage());
+                _log.warn("Cannot send an I2CP message to the client -> Closing connection: " + ioe.getMessage());
             stopRunning();
         } catch (Exception t) {
             _log.log(Log.CRIT, "Unhandled exception sending I2CP message to client", t);

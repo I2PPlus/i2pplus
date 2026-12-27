@@ -155,8 +155,7 @@ public class GarlicMessageParser {
                 return null;
             }
         } catch (DataFormatException dfe) {
-            if (debug) {_log.warn("Error decrypting", dfe);}
-            else if (warn) {_log.warn("Error decrypting cloves -> " + dfe.getMessage());}
+            if (warn) {_log.warn("Decrypting cloves failed" + Log.errorWords(dfe));}
             return null;
         }
         if (decrData == null) {

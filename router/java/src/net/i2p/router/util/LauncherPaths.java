@@ -214,7 +214,8 @@ public class LauncherPaths {
                 done.add(name);
             } catch (IOException e) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Pointing the launcher at this install failed for " + name, e);
+                    _log.warn("Pointing launcher at this install failed -> Leaving it unchanged" +
+                              " * File: " + name + Log.errorWords(e));
                 }
             }
         }

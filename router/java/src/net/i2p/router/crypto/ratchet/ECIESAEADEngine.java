@@ -1017,8 +1017,8 @@ public final class ECIESAEADEngine {
             state = new HandshakeState(pattern, HandshakeState.RESPONDER, _edhThread);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn()) {
-                _log.warn("Handshake initialization failed for pattern: " + pattern +
-                         " Type: " + type, gse);
+                _log.warn("Handshake initialization failed -> Failing handshake" +
+                          " * Pattern: " + pattern + " * Type: " + type + Log.errorWords(gse));
             }
             throw new IllegalStateException("Bad protocol - Pattern: " + pattern +
                                           " Type: " + type, gse);
@@ -1276,7 +1276,8 @@ public final class ECIESAEADEngine {
             if (_log.shouldWarn()) {
                 String suffix = nsrWarnSuffix("State clone failed", key);
                 if (suffix != null) {
-                    _log.warn(nsrFailureLine("State clone failed", st, key) + suffix, e);
+                    _log.warn(nsrFailureLine("State clone failed", st, key) + suffix +
+                              Log.errorWords(e));
                 }
             }
             return null;
@@ -1550,7 +1551,7 @@ public final class ECIESAEADEngine {
                 } else {
                     failureType = "AEAD unknown error";
                 }
-                _log.warn("Unable to decrypt AEAD block -> " + failureType, e);
+                _log.warn("Unable to decrypt AEAD block -> " + failureType + Log.errorWords(e));
             }
             return false;
         } finally {
@@ -1630,7 +1631,8 @@ public final class ECIESAEADEngine {
                 state = state.clone();
             } catch (CloneNotSupportedException e) {
                 if (_log.shouldWarn())
-                    _log.warn("ECIES encryption failed -> Cloning the handshake state failed", e);
+                    _log.warn("ECIES encryption failed -> Cloning handshake state failed" +
+                              Log.errorWords(e));
                 return null;
             }
             if (_log.shouldDebug())
@@ -1705,7 +1707,8 @@ public final class ECIESAEADEngine {
         try {
             state.writeMessage(enc, 0, payload, 0, payload.length);
         } catch (GeneralSecurityException gse) {
-            if (_log.shouldWarn()) {_log.warn("Encrypt fail NewSession", gse);}
+            if (_log.shouldWarn()) {_log.warn("Encrypting NewSession message failed -> Sending nothing" +
+                                      Log.errorWords(gse));}
             state.destroy();
             return null;
         }
@@ -1760,7 +1763,8 @@ public final class ECIESAEADEngine {
             state.writeMessage(enc, 0, payload, 0, payload.length);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("Encrypt failed in the Noise N handshake", gse);
+                _log.warn("Encrypting Noise N handshake message failed -> Sending nothing" +
+                          Log.errorWords(gse));
             state.destroy();
             return null;
         }
@@ -1808,7 +1812,8 @@ public final class ECIESAEADEngine {
             state.writeMessage(enc, TAGLEN, ZEROLEN, 0, 0);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("Encryption failure for NewSessionReply part 1", gse);
+                _log.warn("Encrypting part 1 of NewSessionReply failed -> Sending nothing" +
+                          Log.errorWords(gse));
             return null;
         }
         if (_log.shouldDebug())
@@ -1842,7 +1847,8 @@ public final class ECIESAEADEngine {
             sender.encryptWithAd(hash, payload, 0, enc, off, payload.length);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("Encrypt failure for NewSessionReply part 2", gse);
+                _log.warn("Encrypting part 2 of NewSessionReply failed -> Sending nothing" +
+                          Log.errorWords(gse));
             return null;
         }
         // tell the SKM
@@ -1939,7 +1945,7 @@ public final class ECIESAEADEngine {
             chacha.encryptWithAd(ad, data, 0, enc, adsz, data.length);
         } catch (GeneralSecurityException e) {
             if (_log.shouldWarn())
-                _log.warn("Unable to encrypt AEAD block", e);
+                _log.warn("Encrypting AEAD block failed -> Sending nothing" + Log.errorWords(e));
             return null;
         } finally {
             chacha.destroy();

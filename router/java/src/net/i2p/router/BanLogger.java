@@ -184,8 +184,9 @@ public class BanLogger {
                 }
             }
         } catch (IOException e) {
-            if (_log.shouldLog(Log.WARN))
-                _log.warn("Failed to check active ban for " + ip, e);
+            if (_log.shouldWarn())
+                _log.warn("Reading ban log failed -> Treating address as not banned" +
+                          " * Address: " + ip + Log.errorWords(e));
         }
         return false;
     }
@@ -369,8 +370,9 @@ public class BanLogger {
             try {
                 writer = new PrintWriter(new OutputStreamWriter(new FileOutputStream(_logFile, true), StandardCharsets.UTF_8), true);
             } catch (IOException e) {
-                if (_log != null && _log.shouldLog(Log.WARN))
-                    _log.warn("Failed to open ban log file: " + _logFile, e);
+                if (_log != null && _log.shouldWarn())
+                    _log.warn("Opening ban log file failed -> Bans are not logged" +
+                              " * File: " + _logFile + Log.errorWords(e));
             }
         }
     }
@@ -769,8 +771,9 @@ public class BanLogger {
                 12L * 1000
             );
         } catch (ClassCastException e) {
-            if (_log.shouldLog(Log.WARN))
-                _log.warn("Cannot schedule ban log lookup -> NetDb is not a KademliaNetworkDatabaseFacade", e);
+            if (_log.shouldWarn())
+                _log.warn("Cannot schedule ban log lookup -> NetDb is not a KademliaNetworkDatabaseFacade" +
+                          Log.errorWords(e));
         }
     }
 

@@ -292,7 +292,8 @@ public class PeerTestJob extends JobImpl {
                 peers = selectPeersToTest();
             } catch (Exception e) {
                 if (_log.shouldWarn())
-                    _log.warn("Error selecting peers to test", e);
+                    _log.warn("Selecting peers to test failed -> Testing no peers this round" +
+                              Log.errorWords(e));
                 peers = Collections.emptySet();
             }
             for (RouterInfo peer : peers) {

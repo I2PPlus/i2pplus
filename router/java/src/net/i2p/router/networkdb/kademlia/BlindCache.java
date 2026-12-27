@@ -407,16 +407,19 @@ class BlindCache {
                     count++;
                 } catch (IllegalArgumentException iae) {
                     if (log.shouldWarn())
-                        log.warn("Error reading cache entry: " + line, iae);
+                        log.warn("Reading blinding cache entry failed -> Skipping it" +
+                                 " * Entry: " + line + Log.errorWords(iae));
                 } catch (DataFormatException dfe) {
                     if (log.shouldWarn())
-                        log.warn("Error reading cache entry: " + line, dfe);
+                        log.warn("Reading blinding cache entry failed -> Skipping it" +
+                                 " * Entry: " + line + Log.errorWords(dfe));
                 }
             }
             _changed = false;
         } catch (IOException ioe) {
             if (log.shouldWarn() && file.exists())
-                log.warn("Error reading the blinding cache file", ioe);
+                log.warn("Reading blinding cache file failed -> Starting with empty cache" +
+                          " * File: " + file + Log.errorWords(ioe));
         }
         if (log.shouldInfo())
             log.info("Loaded " + count + " entries from " + file);
@@ -440,7 +443,8 @@ class BlindCache {
             _changed = false;
         } catch (IOException ioe) {
             if (log.shouldWarn())
-                log.warn("Error writing the blinding cache File", ioe);
+                log.warn("Writing blinding cache file failed -> Trying again on next pass" +
+                          " * File: " + file + Log.errorWords(ioe));
         }
         if (log.shouldInfo())
             log.info("Stored " + count + " entries to " + file);

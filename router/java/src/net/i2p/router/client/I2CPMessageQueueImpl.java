@@ -192,7 +192,8 @@ class I2CPMessageQueueImpl extends I2CPMessageQueue {
         } catch (RuntimeException re) {
             Log log = I2PAppContext.getGlobalContext().logManager().getLog(I2CPMessageQueueImpl.class);
             if (log.shouldWarn()) {
-                log.warn("Waking the reader at the other end of the I2CP queue failed", re);
+                log.warn("Waking reader at the other end of I2CP queue failed" +
+                         Log.errorWords(re));
             }
         }
     }

@@ -20,6 +20,7 @@ import net.i2p.data.router.RouterIdentity;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.kademlia.KBucketSet;
 import net.i2p.router.RouterContext;
+import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 /**
@@ -260,7 +261,9 @@ public class ExploreJob extends SearchJob {
                 return val;
             } catch (NumberFormatException e) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Invalid " + PROP_EXPLORE_BREDTH + " property: " + exploreBredth + ", using default: " + EXPLORE_BREDTH, e);
+                    _log.warn("Parsing configured explore breadth failed -> Using default" +
+                              "\n* Property: " + PROP_EXPLORE_BREDTH + " * Value: " + exploreBredth +
+                              " * Default: " + EXPLORE_BREDTH + Log.errorWords(e));
                 }
                 return EXPLORE_BREDTH;
             }

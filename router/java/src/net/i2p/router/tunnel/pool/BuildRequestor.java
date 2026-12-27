@@ -1071,8 +1071,8 @@ public abstract class BuildRequestor {
             return true;
         } catch (Exception e) {
             if (log.shouldWarn()) {
-                log.warn("Pre-connect fallback retry failed for [" +
-                         peer.toShortBase64() + "]", e);
+                log.warn("Retrying pre-connect build failed -> Trying again on next pass" +
+                         " * Peer: [" + peer.toShortBase64() + "]" + Log.errorWords(e));
             }
             return false;
         }
