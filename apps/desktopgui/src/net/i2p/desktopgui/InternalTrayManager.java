@@ -473,7 +473,8 @@ class InternalTrayManager extends TrayManager {
         String property = Main.PROP_ENABLE;
         String value = Boolean.toString(enable);
         if (!_context.router().saveConfig(property, value))
-            log.error("Error saving config");
+            log.error("Saving the desktop gui setting failed -> The change will not persist" +
+                      "\n* Property: " + property + " * Value: " + value);
         if (!enable) {
             // TODO popup that explains how to re-enable in console
             _main.shutdown(null);
@@ -491,7 +492,8 @@ class InternalTrayManager extends TrayManager {
         _showNotifications = enable;
         String value = Boolean.toString(enable);
         if (!_context.router().saveConfig(PROP_NOTIFICATIONS, value))
-            log.error("Error saving config");
+            log.error("Saving the notification settings failed -> The change will not persist" +
+                      "\n* Property: " + PROP_NOTIFICATIONS + " * Value: " + value);
     }
 
     /**
