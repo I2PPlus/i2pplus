@@ -2471,7 +2471,8 @@ public int getEstimatedRTT(Hash peer) {
             replaceAddress(newAddr);
         }
         if (_log.shouldWarn()) {
-            _log.warn("Updating NTCP address (IPv6 (" + isIPv6 + ")) with " + newAddr);
+            _log.warn("Updating our published NTCP address -> " +
+                      (isIPv6 ? "IPv6" : "IPv4") + "\n* " + newAddr);
         }
         return true;
     }
