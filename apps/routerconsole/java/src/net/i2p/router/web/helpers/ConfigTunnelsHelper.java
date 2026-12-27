@@ -157,6 +157,8 @@ public class ConfigTunnelsHelper extends HelperBase {
 
     /**
      * <p>Renders the tuning form for one tunnel.
+     * <p>Package-visible so the table it builds can be checked for a balanced
+     * {@code <tbody>} without a running router.
      *
      * @param buf the buffer to render into
      * @param index the tunnel number
@@ -165,7 +167,7 @@ public class ConfigTunnelsHelper extends HelperBase {
      * @param in the inbound pool settings
      * @param out the outbound pool settings
      */
-    private void renderForm(StringBuilder buf, int index, String prefix, String name, TunnelPoolSettings in, TunnelPoolSettings out) {
+    void renderForm(StringBuilder buf, int index, String prefix, String name, TunnelPoolSettings in, TunnelPoolSettings out) {
 
         boolean advanced = isAdvanced();
 
@@ -177,12 +179,12 @@ public class ConfigTunnelsHelper extends HelperBase {
            .append("</th>")
            .append("<th class=\"th_title right\">")
            .append("<a href=/tunnels#").append(prefix).append("><span class=b32>").append(prefix).append("</span></a></th>")
-           .append("</tr></thead>\n");
+           .append("</tr></thead>\n<tbody>\n");
         if (in.getLength() <= 0 ||
             in.getLength() + in.getLengthVariance() <= 0 ||
             out.getLength() <= 0 ||
             out.getLength() + out.getLengthVariance() <= 0) {
-            buf.append("<tbody><tr class=tunnelwarn><th colspan=4>")
+            buf.append("<tr class=tunnelwarn><th colspan=4>")
                .append(_t("ANONYMITY WARNING - Settings include 0-hop tunnels."))
                .append("</th></tr>\n");
             if (TransportUtil.getIPv6Config(_context, "SSU") == TransportUtil.IPv6Config.IPV6_ONLY) {
@@ -318,7 +320,7 @@ public class ConfigTunnelsHelper extends HelperBase {
             }
             buf.append("\"></td>\n<td class=spacer></td>\n</tr>\n");
         }
-        buf.append("</tbody>");
+        buf.append("</tbody>\n");
     }
 
     /** <p>To fool xgettext so the following isn't tagged. */
