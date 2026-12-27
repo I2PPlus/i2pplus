@@ -2,10 +2,10 @@ package net.i2p.router.networkdb.kademlia;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.i2np.DatabaseStoreMessage;
 import net.i2p.data.router.RouterInfo;
@@ -182,7 +182,8 @@ class ProbeStalePeerJob extends JobImpl {
             if (ri != null && _log.shouldInfo()) {
                 _log.info("Pinging " + (isStartupBurst ? "startup" : "stale") +
                           " peer [" + peer.toShortBase64() + "]" +
-                          " pub=" + new Date(ri.getPublished()));
+                          " -> Router info published " +
+                          DataHelper.formatDuration(now - ri.getPublished()) + " ago");
             }
 
             ctx.profileOrganizer().demoteIfStale(peer);
