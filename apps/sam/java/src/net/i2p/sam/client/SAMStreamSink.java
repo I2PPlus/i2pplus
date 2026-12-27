@@ -413,7 +413,8 @@ public class SAMStreamSink {
                                     if (b == (byte) '\n') {
                                         gotDest = true;
                                         if (_log.shouldInfo()) {
-                                            _log.info("Received incoming accept from: \"" + new String(dest, 0, dlen, StandardCharsets.ISO_8859_1) + '"');
+                                            _log.info("Incoming accept on the forward port -> From: \"" +
+                                                      new String(dest, 0, dlen, StandardCharsets.ISO_8859_1) + '"');
                                         }
                                         // feed any remaining to the sink
                                         i++;
@@ -425,7 +426,7 @@ public class SAMStreamSink {
                                             dest[dlen++] = b;
                                         } else if (dlen == dest.length) {
                                             dlen++;
-                                            _log.error("First line overflow on accept");
+                                            _log.error("First line from the forward port exceeds 1024 bytes -> Truncating it");
                                         }
                                     }
                                 }
@@ -435,7 +436,7 @@ public class SAMStreamSink {
                         }
                         sink.closed();
                     } catch (IOException ioe) {
-                        _log.error("Fwdcvr", ioe);
+                        _log.error("Reading the forwarded connection failed -> Closing it", ioe);
                     }
                 }
             } catch (IOException ioe) {
@@ -658,7 +659,8 @@ public class SAMStreamSink {
                             if (b == (byte) '\n') {
                                 gotDest = true;
                                 if (_log.shouldInfo()) {
-                                    _log.info("Received incoming accept from: \"" + new String(dest, 0, dlen, StandardCharsets.ISO_8859_1) + '"');
+                                    _log.info("Incoming accept from the bridge -> From: \"" +
+                                              new String(dest, 0, dlen, StandardCharsets.ISO_8859_1) + '"');
                                 }
                                 // feed any remaining to the sink
                                 i++;
@@ -670,7 +672,7 @@ public class SAMStreamSink {
                                     dest[dlen++] = b;
                                 } else if (dlen == dest.length) {
                                     dlen++;
-                                    _log.error("First line overflow on accept");
+                                    _log.error("First line from the bridge exceeds 1024 bytes -> Truncating it");
                                 }
                             }
                         }
@@ -680,7 +682,7 @@ public class SAMStreamSink {
                 }
                 sink.closed();
             } catch (IOException ioe) {
-                _log.error("Error reading", ioe);
+                _log.error("Reading the bridge connection failed -> Closing it", ioe);
             } finally {
                 try { _in.close(); } catch (IOException ioe) { /* ignored */ }
             }
