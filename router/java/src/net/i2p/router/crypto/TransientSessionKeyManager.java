@@ -555,9 +555,13 @@ public class TransientSessionKeyManager extends SessionKeyManager {
             }
 
             if (_log.shouldWarn()) {
-                _log.warn("Multiple tags matching! TagSet: " + tagSet + " and old TagSet: " + old + " Tag: " + dupTag + "/" + dupTag);
-                _log.warn("Earlier tag set creation: " + old + ": key=" + old.getAssociatedKey());
-                _log.warn("Current tag set creation: " + tagSet + ": key=" + tagSet.getAssociatedKey());
+                // Two different keys claim the same tag, so neither set can be
+                // trusted and both are dropped. The set ids are what the reader
+                // can line up against the surrounding rows; the tag is the
+                // handle both peers agree on.
+                _log.warn("Two tag sets claim the same tag -> Dropping both" +
+                          "\n* Tag: " + dupTag + " * Tag set: " + tagSet._id +
+                          " * Earlier tag set: " + old._id);
             }
         }
     }
