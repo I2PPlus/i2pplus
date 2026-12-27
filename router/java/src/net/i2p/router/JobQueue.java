@@ -1403,7 +1403,7 @@ public class JobQueue {
                     }
                 }
             } catch (Exception t) {
-                if (_log.shouldError()) {_log.error("Pumper killed?!", t);}
+                if (_log.shouldError()) {_log.error("Job pumper thread died -> Ready jobs are no longer run", t);}
             } finally {
                 _context.clock().removeUpdateListener(this);
                 ((RouterClock) _context.clock()).removeShiftListener(this);

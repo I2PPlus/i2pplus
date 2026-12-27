@@ -2192,7 +2192,7 @@ public class BuildHandler implements Runnable {
                 mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (possible replay attack)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (possible replay attack)", null, null, System.currentTimeMillis() + bantime);
-                if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (too old, replay attack?)");}
+                if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (too old, a possible replay attack)");}
             }
             return;
         }
@@ -2398,8 +2398,9 @@ public class BuildHandler implements Runnable {
         }
         state.msg.setRecord(ourSlot, reply);
         if (_log.shouldDebug()) {
-            _log.debug("Read slot #" + ourSlot + " containing reply MsgID " + req.readReplyMessageId() + " -> " +
-                       (response == 0 ? "Rejected" : "Accepted?") + (recvDelay >= 1 ? " in " + recvDelay + "ms" : "") + req);
+            _log.debug("Read slot #" + ourSlot + " holding reply MsgID " + req.readReplyMessageId() + " -> " +
+                       (response == 0 ? "Rejected" : "Accepted") +
+                       (recvDelay >= 1 ? " in " + recvDelay + "ms" : "") + req);
         }
         // now actually send the response
         long expires = now + getNextHopLookupTimeout(_context);

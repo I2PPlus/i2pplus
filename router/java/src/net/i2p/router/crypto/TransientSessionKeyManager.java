@@ -1044,7 +1044,8 @@ public class TransientSessionKeyManager extends SessionKeyManager {
                     // add back (sucess after fail)
                     _tagSets.add(set);
                     if (_log.shouldWarn())
-                        _log.warn("ACK of unknown (previously failed?) TagSet\n* " + set);
+                        _log.warn("Tag set acknowledged after we had dropped it -> Adding its tags back" +
+                                  "\n* " + set);
                 } else if (set.getAcked() && _log.shouldWarn()) {
                     _log.warn("Duplicate ACK of TagSet\n* " + set);
                 }

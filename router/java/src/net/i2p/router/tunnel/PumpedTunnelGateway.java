@@ -308,8 +308,10 @@ class PumpedTunnelGateway extends TunnelGateway {
         boolean backlogged = _context.commSystem().isBacklogged(_nextHop);
 
         if (backlogged && _log.shouldInfo()) {
-            _log.info("PumpedTunnelGateway backlogged, queued to [" + _nextHop.toShortBase64() + "] : "
-                      + _prequeue.size() + " inbound? " + _isInbound);
+            _log.info("Next hop backlogged -> Throttling the pump" +
+                      "\n* Gateway: " + (_isInbound ? "inbound" : "outbound") +
+                      " * Next hop: [" + _nextHop.toShortBase64() + "]" +
+                      " * Queued: " + _prequeue.size() + " messages");
         }
 
         if (backlogged) {
@@ -371,12 +373,15 @@ class PumpedTunnelGateway extends TunnelGateway {
 
         if (debug) {
             long endTime = _context.clock().now();
-            _log.debug("Total pump processing time for " + toString() + ": " + (endTime - startTime) + " ms");
+            _log.debug("Total pump processing time for " + toString() + ": " + (endTime - startTime) + "ms");
         }
 
         if (moreMessagesExist && _log.shouldInfo()) {
-            _log.info("PumpedTunnelGateway remaining to [" + _nextHop.toShortBase64() + "] -> Pre-queue: "
-                      + _prequeue.size() + " inbound? " + _isInbound + " backlogged? " + backlogged);
+            _log.info("Messages remain for the next hop -> Pumping again" +
+                      "\n* Gateway: " + (_isInbound ? "inbound" : "outbound") +
+                      " * Next hop: [" + _nextHop.toShortBase64() + "]" +
+                      " * Pre-queue: " + _prequeue.size() + " messages" +
+                      " * Backlogged: " + (backlogged ? "Yes" : "No"));
         }
 
         return moreMessagesExist;

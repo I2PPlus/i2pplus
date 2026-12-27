@@ -6986,7 +6986,8 @@ public class TunnelPool {
      */
     private boolean hasInboundGateway(TunnelInfo tunnel) {
         if (tunnel.getReceiveTunnelId(0) == null || tunnel.getPeer(0) == null) {
-            _log.error(toString() + "-> Broken? Tunnel has no InboundGateway / TunnelID? " + tunnel);
+            _log.error(toString() + " -> Tunnel has no inbound gateway or tunnel ID" +
+                       "\n* Tunnel: " + tunnel);
             return false;
         }
         return true;

@@ -1159,7 +1159,7 @@ public class Router implements RouterClock.ClockShiftListener {
      * @param blockingRebuild ignored, operation is always nonblocking
      */
     public void rebuildRouterInfo(boolean blockingRebuild) {
-        if (_log.shouldInfo()) {_log.info("Building us a new RouterInfo, publish inline? " + blockingRebuild);}
+        if (_log.shouldInfo()) {_log.info("Rebuilding our RouterInfo -> A republish follows");}
         // deadlock thru createAddresses() thru SSU REA... moved outside lock
         List<RouterAddress> addresses = _context.commSystem().createAddresses();
         _routerInfoLock.writeLock().lock();
@@ -1195,7 +1195,7 @@ public class Router implements RouterClock.ClockShiftListener {
             Republish r = new Republish(_context);
             r.schedule(0);
         } catch (DataFormatException dfe) {
-            _log.log(Log.CRIT, "Internal Error -> Unable to sign our own address?!", dfe);
+            _log.log(Log.CRIT, "Signing our own RouterInfo failed", dfe);
         }
     }
 

@@ -124,7 +124,7 @@ public final class ElGamalAESEngine {
      */
     public byte[] decrypt(byte[] data, PrivateKey targetPrivateKey, SessionKeyManager keyManager) throws DataFormatException {
         if (data == null) {
-            if (_log.shouldError()) _log.error("Null data being decrypted?");
+            if (_log.shouldError()) _log.error("Decrypting a message -> No data to decrypt");
             return null;
         } else if (data.length < MIN_ENCRYPTED_SIZE) {
             if (_log.shouldWarn())

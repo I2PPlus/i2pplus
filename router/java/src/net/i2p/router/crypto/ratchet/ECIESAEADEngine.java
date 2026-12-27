@@ -384,7 +384,7 @@ public final class ECIESAEADEngine {
                                RatchetSKM keyManager) throws DataFormatException {
         checkType(targetPrivateKey.getType());
         if (data == null) {
-            if (_log.shouldError()) _log.error("Null data being decrypted?");
+            if (_log.shouldError()) _log.error("Decrypting a clove set -> No data to decrypt");
             return null;
         }
         if (data.length < MIN_ENCRYPTED_SIZE) {

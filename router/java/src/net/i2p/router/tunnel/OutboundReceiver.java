@@ -136,8 +136,11 @@ class OutboundReceiver implements TunnelGateway.Receiver {
          */
         public void runJob() {
             RouterInfo ri = _context.netDb().lookupRouterInfoLocally(_config.getPeer(1));
-            if (_log.shouldDebug())
-                _log.debug("Lookup of [" + _config.getPeer(1).toShortBase64() + "] successful? " + (ri != null));
+            if (_log.shouldDebug()) {
+                _log.debug("Looking up the first hop of an outbound tunnel -> " +
+                           (ri != null ? "Router found" : "Router not found") +
+                           " * Router: [" + _config.getPeer(1).toShortBase64() + "]");
+            }
             int stat;
             if (ri != null) {
                 _nextHopCache = ri;
