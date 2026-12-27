@@ -666,7 +666,8 @@ public class Storage implements Closeable {
             try {
                 tf.syncRAF();
             } catch (IOException ioe) {
-                _log.warn("[Snark] Sync failed for " + tf.name + " -> data may need re-check after a crash", ioe);
+                _log.warn("[Snark] Syncing a torrent file failed -> Pieces may need re-check after a crash" +
+                          "\n* File: " + tf.name + SnarkLogFormatter.error(ioe));
             }
         }
     }
@@ -2887,7 +2888,10 @@ public class Storage implements Closeable {
                 System.out.println(" • " + msg);
             }
             if (_log.shouldWarn()) {
-                _log.warn("[Snark] " + msg, oom);
+                // No trace: the allocation site is this method, and the piece request
+                // it could not honor is what a reader needs.
+                _log.warn("[Snark] Acquiring a piece buffer failed -> Dropping the piece request" +
+                          "\n* Piece: " + piece + SnarkLogFormatter.error(oom));
             }
             return null;
         }

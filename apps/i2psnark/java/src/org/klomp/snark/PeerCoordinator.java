@@ -413,8 +413,9 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
             try {
                 _task.run();
             } catch (RuntimeException re) {
-                if (_log.shouldLog(Log.WARN))
-                    _log.warn("Checker pass failed -> Rescheduling anyway", re);
+                // ERROR, trace and all: the checker task throwing a RuntimeException is
+                // a bug in the torrent, and the frames are what locate it.
+                _log.error("Checker pass failed -> Rescheduling anyway", re);
             } finally {
                 schedule(checkPeriod(RandomSource.getInstance(), _metadataOnly));
             }

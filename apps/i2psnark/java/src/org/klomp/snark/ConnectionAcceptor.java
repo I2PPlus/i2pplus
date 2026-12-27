@@ -326,7 +326,9 @@ class ConnectionAcceptor implements Runnable {
                 I2PAppContext ctx = I2PAppContext.getGlobalContext();
                 String msg = "[Snark] Accept loop stopped -> Waiting for the I2P router to restart";
                 if (_log.shouldWarn()) {
-                    _log.warn(msg, rre);
+                    // No trace: the frames are the accept loop's own wait, and the
+                    // restart exception says everything else.
+                    _log.warn(msg + SnarkLogFormatter.error(rre));
                 }
                 if (!ctx.isRouterContext()) {
                     System.out.println(" • " + msg);
@@ -469,10 +471,12 @@ class ConnectionAcceptor implements Runnable {
             t.start();
         } catch (RuntimeException re) {
             // thread creation failed (e.g. OOM) - give the slot back and drop
-            // this connection; rethrowing would end the whole accept loop
+            // this connection; rethrowing would end the whole accept loop.
+            // No trace: the frames are this method's own thread start.
             activeHandlers.decrementAndGet();
             if (_log.shouldWarn()) {
-                _log.warn("[Snark] Failed to start handler thread -> dropping connection", re);
+                _log.warn("[Snark] Starting a handler thread failed -> Dropping the connection" +
+                          SnarkLogFormatter.error(re));
             }
             try {
                 socket.close();

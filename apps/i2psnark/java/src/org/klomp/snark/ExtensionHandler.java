@@ -329,8 +329,9 @@ abstract class ExtensionHandler {
             }
         } catch (Throwable e) {
             if (log.shouldWarn())
-                log.warn("Extension handshake handling failed for " + SnarkLogFormatter.peer(peer)
-                         + " -> Ignored the handshake", e);
+                log.warn("Handling an extension handshake failed -> Ignored the handshake" +
+                         " " + SnarkLogFormatter.peer(peer) +
+                         SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(e)));
         }
     }
 

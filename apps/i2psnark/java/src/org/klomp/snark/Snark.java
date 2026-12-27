@@ -750,9 +750,9 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
             try {
                 storage.close();
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {
-                    _log.warn("Error closing " + torrent, ioe);
-                }
+                if (_log.shouldWarn())
+                    _log.warn("Closing the torrent storage failed -> Pieces may need re-check" +
+                              "\n* File: " + torrent + SnarkLogFormatter.error(ioe));
             }
             savedUploaded = nowUploaded;
             // SnarkManager.stopAllTorrents() will save comments at shutdown even if never

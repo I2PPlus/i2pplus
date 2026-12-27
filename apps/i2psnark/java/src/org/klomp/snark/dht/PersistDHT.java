@@ -66,13 +66,19 @@ abstract class PersistDHT {
                     count++;
                     // TODO limit number? this will flush the router's SDS caches
                 } catch (IllegalArgumentException iae) {
-                    if (log.shouldWarn()) log.warn("Error reading DHT entry", iae);
+                    if (log.shouldWarn())
+                        log.warn("Reading a DHT entry failed -> Skipping it" +
+                                 Log.errorWords(iae));
                 } catch (DataFormatException dfe) {
-                    if (log.shouldWarn()) log.warn("Error reading DHT entry", dfe);
+                    if (log.shouldWarn())
+                        log.warn("Reading a DHT entry failed -> Skipping it" +
+                                 Log.errorWords(dfe));
                 }
             }
         } catch (IOException ioe) {
-            if (log.shouldWarn() && file.exists()) log.warn("Error reading the DHT File", ioe);
+            if (log.shouldWarn() && file.exists())
+                log.warn("Reading the DHT file failed -> Starting with no nodes" +
+                         "\n* File: " + file + Log.errorWords(ioe));
         }
         if (log.shouldInfo()) log.info("Loaded " + count + " nodes from " + file);
     }
@@ -102,7 +108,9 @@ abstract class PersistDHT {
             }
             if (out.checkError()) throw new IOException("Failed write to " + file);
         } catch (IOException ioe) {
-            if (log.shouldWarn()) log.warn("Error writing the DHT File", ioe);
+            if (log.shouldWarn())
+                log.warn("Writing the DHT file failed -> The nodes are not saved" +
+                         "\n* File: " + file + Log.errorWords(ioe));
         }
         if (log.shouldInfo()) log.info("Wrote " + count + " nodes to " + file);
     }

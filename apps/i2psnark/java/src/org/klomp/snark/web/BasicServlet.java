@@ -293,14 +293,16 @@ class BasicServlet extends HttpServlet {
             }
         } catch (IllegalArgumentException e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error sending " + pathInContext, e);
+                _log.warn("Sending a webapp resource failed -> Returning an error page" +
+                          "\n* Resource: " + pathInContext + Log.errorWords(e));
             }
             if (!response.isCommitted()) {
                 response.sendError(500);
             }
         } catch (IOException e) { // typical browser abort
             if (_log.shouldWarn()) {
-                _log.warn("Error sending " + pathInContext + " -> " + e.getMessage());
+                _log.warn("Sending a webapp resource failed -> The client stopped reading" +
+                          "\n* Resource: " + pathInContext + Log.errorWords(e));
             }
             throw e;
         }

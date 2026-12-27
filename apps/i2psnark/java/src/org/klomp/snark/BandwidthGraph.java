@@ -195,8 +195,11 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
                 flush();
             }
         } catch (Exception e) {
-            // A bad pass must not kill the reschedule chain.
-            if (_log.shouldWarn()) {_log.warn("Bandwidth graph sample failed", e);}
+            // A bad pass must not kill the reschedule chain. No trace: the frames are
+            // the sampling pass itself and repeat every pass.
+            if (_log.shouldWarn())
+                _log.warn("Bandwidth graph sample failed -> Rescheduling the next pass" +
+                          SnarkLogFormatter.error(e));
         } finally {
             schedule(SAMPLE_INTERVAL_MS);
         }
@@ -364,7 +367,9 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
                 } catch (NumberFormatException nfe) { /* corrupt sample line; skip it and keep the rest of the ring */ }
             }
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) {_log.warn("Bandwidth graph load failed", ioe);}
+            if (_log.shouldWarn())
+                _log.warn("Loading the bandwidth graph history failed -> Starting with an empty ring" +
+                          SnarkLogFormatter.error(ioe));
         }
     }
 

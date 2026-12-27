@@ -14,6 +14,7 @@ import net.i2p.client.streaming.I2PSocketEepGet;
 import net.i2p.client.streaming.I2PSocketManager;
 import net.i2p.data.DataHelper;
 import net.i2p.util.EepGet;
+import net.i2p.util.Log;
 
 /**
  * <p>BEP 19. Does not have an associated PeerState. All request tracking is done here.
@@ -220,7 +221,9 @@ class WebPeer extends Peer implements EepGet.StatusListener {
                         try {
                             this.wait();
                         } catch (InterruptedException ie) {
-                            if (_log.shouldWarn()) _log.warn("Interrupted: " + this, ie);
+                            if (_log.shouldWarn())
+                                _log.warn("Interrupted waiting for a request -> Ending the web peer" +
+                                          "\n* " + this + Log.errorWords(ie));
                             break loop;
                         }
                     }
@@ -420,7 +423,9 @@ class WebPeer extends Peer implements EepGet.StatusListener {
                     maxRequests = Math.max(MIN_REQUESTS, maxRequests / 2);
             } // request loop
         } catch (IOException eofe) {
-            if (_log.shouldWarn()) _log.warn(toString(), eofe);
+            if (_log.shouldWarn())
+                _log.warn("Reading from a web peer failed -> Ending the connection" +
+                          "\n* " + this + Log.errorWords(eofe));
         } finally {
             List<Request> pcs = returnPartialPieces();
             synchronized (this) {

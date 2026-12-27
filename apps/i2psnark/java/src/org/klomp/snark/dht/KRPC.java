@@ -1970,25 +1970,15 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
             }
             // success
         } catch (Throwable e) {
-            // remote-triggerable: a malformed datagram must not print a
-            // full stack trace each one - log the message, with a stack
-            // trace at most once a minute
+            // remote-triggerable: a malformed datagram. No trace at all - the frames
+            // are the bdecoder, identical for every bad packet, and the exception's
+            // own words say what was wrong with this one.
             if (_log.shouldWarn()) {
-                long now = _context.clock().now();
-                if (now - _lastReceiveErrorLog > 60 * 1000L) {
-                    _lastReceiveErrorLog = now;
-                    _log.warn("Processing a received DHT message failed"
-                              + SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(e)), e);
-                } else {
-                    _log.warn("Processing a received DHT message failed"
-                              + SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(e)));
-                }
+                _log.warn("Processing a received DHT message failed -> Dropping it"
+                          + SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(e)));
             }
         }
     }
-
-    /** <p>When the last full stack trace for a receive error was logged. */
-    private volatile long _lastReceiveErrorLog;
 
     /**
      * <p>Handle and respond to an incoming query. Adds sender to our DHT.
@@ -2992,7 +2982,8 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
             }
         } catch (I2PSessionException e) {
             if (_log.shouldWarn()) {
-                _log.warn("Reading a received KRPC message failed", e);
+                _log.warn("Reading a received KRPC message failed -> Dropping it" +
+                          SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(e)));
             }
         }
     }

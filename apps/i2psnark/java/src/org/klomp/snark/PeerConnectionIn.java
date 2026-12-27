@@ -445,8 +445,11 @@ class PeerConnectionIn implements Runnable {
             }
         } catch (RuntimeException t) {
             if (!isStandalone && _log.shouldWarn()) {
-                _log.warn("Peer read failed for " + SnarkLogFormatter.peer(peer)
-                          + " -> Ended the read loop", t);
+                // No trace: the frames under a peer read that blew up are the read
+                // loop's own dispatch, and the exception's words say what went wrong.
+                _log.warn("Peer read failed -> Ended the read loop" +
+                          " " + SnarkLogFormatter.peer(peer) +
+                          SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(t)));
             }
         } finally {
             peer.disconnect();

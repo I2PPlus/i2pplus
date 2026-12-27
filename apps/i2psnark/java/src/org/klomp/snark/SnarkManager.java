@@ -2342,9 +2342,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
             try {
                 return new CommentSet(com);
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {
-                    _log.warn("Comment load error", ioe);
-                }
+                if (_log.shouldWarn())
+                    _log.warn("Reading a torrent's comments failed -> Starting with no comments" +
+                              "\n* File: " + com + SnarkLogFormatter.error(ioe));
             }
         }
         return null;
@@ -4945,8 +4945,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                     _util.setLookupPending(true);
                 }
             } catch (Exception e) {
-                _log.warn("Lookup by name -> Adding magnet failed * Infohash: "
-                          + SnarkLogFormatter.infoHash(infoHash), e);
+                _log.warn("Adding a lookup magnet failed -> Giving up on the name lookup" +
+                          "\n* Infohash: " + SnarkLogFormatter.infoHash(infoHash) +
+                          SnarkLogFormatter.error(e));
                 FileUtil.rmdir(lookupDir, false);
                 return null;
             } finally {
@@ -5033,8 +5034,10 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                     try {
                         deleteMagnet(toDelete);
                     } catch (Exception e) {
-                        _log.warn("Lookup by name -> Deleting magnet failed * Infohash: "
-                                  + SnarkLogFormatter.infoHash(infoHash), e);
+                        _log.warn("Deleting a lookup magnet failed -> Continuing the cleanup" +
+                                  "\n* Infohash: " + SnarkLogFormatter.infoHash(infoHash) +
+                                  " * Lookup by name" +
+                                  SnarkLogFormatter.error(e));
                     }
                     // Delete .torrent file if it was written to lookupDir (now possibly in default dir)
                     if (toDeleteName != null && toDeleteName.endsWith(".torrent")) {
@@ -5159,8 +5162,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                     _util.setLookupPending(true);
                 }
             } catch (Exception e) {
-                _log.warn("Lookup by info -> Adding magnet failed * Infohash: "
-                          + SnarkLogFormatter.infoHash(infoHash), e);
+                _log.warn("Adding a lookup magnet failed -> Giving up on the info hash lookup" +
+                          "\n* Infohash: " + SnarkLogFormatter.infoHash(infoHash) +
+                          SnarkLogFormatter.error(e));
                 FileUtil.rmdir(lookupDir, false);
                 return null;
             } finally {
@@ -5231,8 +5235,10 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                     try {
                         deleteMagnet(toDelete);
                     } catch (Exception e) {
-                        _log.warn("Lookup by info -> Deleting magnet failed * Infohash: "
-                                  + SnarkLogFormatter.infoHash(infoHash), e);
+                        _log.warn("Deleting a lookup magnet failed -> Continuing the cleanup" +
+                                  "\n* Infohash: " + SnarkLogFormatter.infoHash(infoHash) +
+                                  " * Lookup by info hash" +
+                                  SnarkLogFormatter.error(e));
                     }
                     if (toDeleteName != null && toDeleteName.endsWith(".torrent")) {
                         try {
@@ -5398,8 +5404,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
             try {
                 deleteMagnet(snark);
             } catch (Exception e) {
-                _log.warn("Stale lookup cleanup -> Deleting magnet failed * Infohash: "
-                          + SnarkLogFormatter.infoHash(ih), e);
+                _log.warn("Deleting a stale lookup magnet failed -> Continuing the cleanup" +
+                          "\n* Infohash: " + SnarkLogFormatter.infoHash(ih) +
+                          SnarkLogFormatter.error(e));
             }
             // Clean up tmp dir
             try {
@@ -6595,8 +6602,10 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                                 getTorrentURL(snark));
                     } catch (RuntimeException e) {
                         // a desktop GUI that cannot notify must not take down the
-                        // completion callback for the torrent
-                        _log.warn("Desktop notification failed -> Torrent: " + snark.getName(), e);
+                        // completion callback for the torrent. No trace: the frames are
+                        // the notification call into the GUI, not our own code.
+                        _log.warn("Sending a desktop notification failed -> Skipping the notification" +
+                                  "\n* Torrent: " + snark.getName() + SnarkLogFormatter.error(e));
                     }
                 }
             }

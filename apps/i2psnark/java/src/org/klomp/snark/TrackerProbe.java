@@ -245,7 +245,10 @@ class TrackerProbe {
                                   (s == Support.UDP ? "Answers udp" : "No udp answer"));
                     }
                 } catch (RuntimeException re) {
-                    _log.warn("BEP-15 probe of " + key + " failed -> " + re.toString(), re);
+                    // No trace: the frames are the probe's own handshake, and the
+                    // exception's words say why it failed.
+                    _log.warn("BEP-15 probe failed -> Leaving the tracker's support unknown" +
+                              "\n* Tracker: " + key + SnarkLogFormatter.error(re));
                 } finally {
                     _inFlight.remove(key);
                 }

@@ -53,6 +53,7 @@ import net.i2p.servlet.util.OriginCheck;
 import net.i2p.servlet.util.ServletUtil;
 import net.i2p.util.Escapes;
 import net.i2p.util.FileUtil;
+import net.i2p.util.Log;
 import net.i2p.util.SecureFile;
 import net.i2p.util.SecureFileOutputStream;
 import net.i2p.util.SystemVersion;
@@ -6327,7 +6328,9 @@ public class I2PSnarkServlet extends BasicServlet {
             if (!streamed) {throw e;}
             // otherwise committed - skip remaining rows rather than lose the
             // page; closing markup below always renders
-            if (_log.shouldWarn()) {_log.warn("File list render aborted after error", e);}
+            if (_log.shouldWarn())
+                _log.warn("Rendering the file list failed -> Skipping the remaining rows" +
+                          Log.errorWords(e));
         }
         if (counters.showSaveButton) {
             buf.append("</tbody>\n<thead><tr id=setPriority><th colspan=")
