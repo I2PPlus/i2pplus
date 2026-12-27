@@ -2630,7 +2630,7 @@ table[id$="logs"] ul{margin:-6px 12px -5px -18px}
 #logs table{position:relative}
 #logs table::before{width:calc(100% - 16px);transform:scaleX(0);height:2px;position:absolute;top:1px;left:8px;z-index:999;display:block;background:linear-gradient(to right,rgba(255,96,0,.3),#f50,rgba(255,96,0,.3));content:"";animation:bar .01s steps(2) reverse;backface-visibility:hidden;will-change:transform}
 #logs #wrapperlogs .nologs{padding:7px 18px}
-#routerlogs.single{margin-bottom:10px}
+#router_logs.single{margin-bottom:10px}
 #routerlogs li,#criticallogs li{margin:0 -11px 0 -9px;padding:0 10px;line-height:1.7;width:calc(100% - 5px)}
 #routerlogs li::after,#criticallogs li::after{display:none}
 #routerlogs li:hover,#criticallogs li:hover{filter:saturate(200%)}
@@ -2779,7 +2779,7 @@ body.hasExpandedElement #configinfo tr.config:not(.expanded) th{color:#770;trans
 #browserconfig h2{padding-left:38px;background:var(--firefox) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
 #changelog h2{padding-left:38px;background:var(--changelog) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
 #configurationhelp h2,#advancedsettings h2{padding-left:38px;background:var(--settings_inert) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
-#configurationhelp h2#confignet{background:url(../images/networkconfig.svg) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
+#configurationhelp h2#confignet,#configurationhelp h2#confbrowser{background:url(../images/networkconfig.svg) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
 #faq h2{padding-left:38px;background:var(--faq) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
 #filterlist h2{padding-left:38px;background:var(--filter) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
 #glossary h2{padding-left:38px;background:var(--ask) no-repeat 10px center,var(--h1);background-size:20px,2px,100% 4px,100%,96px}
