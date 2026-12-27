@@ -2027,7 +2027,8 @@ public class EepGet {
         _fetchDeadlineMs = _fetchTotalTimeout > 0 ? fetchStartMs + _fetchTotalTimeout : 0;
 
         if (_log.shouldDebug())
-            _log.debug("[Eepget] Fetching (" + (_shouldProxy ? "proxied" : "direct") + ")\n* Request: " + redactedUrl(_actualURL));
+            _log.debug("[Eepget] Fetching (" + (_shouldProxy ? "proxied" : "direct") + ") from " +
+                       hostLabel(_actualURL) + "\n* URL: " + pathLabel(_actualURL));
         boolean usedStallImmediateRetry = false;
         // Why the last attempt failed, in words. An attempt that ends on the
         // server's status line throws nothing, so there is no exception to name:
@@ -2051,7 +2052,6 @@ public class EepGet {
                 // We create the SocketTimeout with an inactivity time of the header timeout.
                 // After fetchHeaders(), we must call either resetTimer() or cancel()
                 timeout = new SocketTimeout(_fetchHeaderTimeout);
-                final SocketTimeout stimeout = timeout;
                 final Thread thread = Thread.currentThread();
                 final int attempt = _currentAttempt;
                 timeout.setTimeoutCommand(new Runnable() {
@@ -2066,7 +2066,12 @@ public class EepGet {
                         if (attempt != _currentAttempt || fetchGeneration != _fetchGeneration)
                             return;
                         if (_log.shouldDebug())
-                            _log.debug("[Eepget] Timeout reached -> " + stimeout + "\n* Request: " + redactedUrl(_url));
+                            _log.debug("[Eepget] Timeout reached from " + hostLabel(_url) +
+                                       " -> Aborting the fetch" +
+                                       "\n* Idle limit: " + DataHelper.formatDuration(inactivityBudget()) +
+                                       (_fetchTotalTimeout > 0 ? " * Total limit: " +
+                                        DataHelper.formatDuration(_fetchTotalTimeout) : "") +
+                                       " * URL: " + pathLabel(_url));
                         _aborted = true;
                         thread.interrupt();
                     }
@@ -2088,8 +2093,9 @@ public class EepGet {
                     // A chunk boundary is not a failed attempt, so it costs no
                     // retry and no backoff wait.
                     if (_log.shouldDebug()) {
-                        _log.debug("[Eepget] Chunk complete on " + urlLabel(_url) +
+                        _log.debug("[Eepget] Chunk complete from " + hostLabel(_url) +
                                    " -> Asking for the next" +
+                                   "\n* URL: " + pathLabel(_url) +
                                    "\n* On disk: " + formatSize(_alreadyTransferred) +
                                    " * Total: " + formatSize(_totalBytesKnown));
                     }
@@ -2135,8 +2141,9 @@ public class EepGet {
                 // the retry count alone showed "Attempt 0/10" for the first
                 // attempt and let a final "Attempt 10/10" read as one to go.
                 if (_log.shouldInfo())
-                    _log.info("[Eepget] Attempt " + (_currentAttempt + 1) + '/' + (_numRetries + 1) + " for " +
-                              urlLabel(_url) + " failed -> " + lastReason);
+                    _log.info("[Eepget] Attempt " + (_currentAttempt + 1) + '/' + (_numRetries + 1) +
+                              " from " + hostLabel(_url) + " failed -> " + lastReason +
+                              "\n* URL: " + pathLabel(_url));
                 if (ioe instanceof MalformedURLException ||
                     ioe instanceof UnknownHostException ||
                     ioe instanceof ConnectException) // proxy or nonproxied host Connection Refused
@@ -2194,8 +2201,10 @@ public class EepGet {
                 usedStallImmediateRetry = true;
                 delay = 0;
                 if (_log.shouldDebug())
-                    _log.debug("[Eepget] Stalled after " + formatSize(_alreadyTransferred) + " on " + urlLabel(_url) +
-                               " -> Retrying (attempt " + _currentAttempt + '/' + _numRetries + ')');
+                    _log.debug("[Eepget] Stalled after " + formatSize(_alreadyTransferred) +
+                               " from " + hostLabel(_url) + " -> Retrying (attempt " +
+                               _currentAttempt + '/' + _numRetries + ')' +
+                               "\n* URL: " + pathLabel(_url));
             }
             // A 504 is the proxy giving up on the destination, not the transfer
             // stalling, so waiting less than the cooldown the proxy is sitting in
@@ -2215,14 +2224,18 @@ public class EepGet {
 
         for (int i = 0; i < _listeners.size(); i++)
             _listeners.get(i).transferFailed(_url, _bytesTransferred, _bytesRemaining, _currentAttempt);
-        // The URL is the fact an operator acts on (which host is unreachable) and
-        // the reason is a single scalar, so line 1 holds both. The attempt counts
-        // are a breakdown of that failure, so they go on the continuation line,
-        // and "without data" names the count that ended the loop - the attempt
-        // total alone does not show it.
+        // The host is the fact an operator acts on (which site is unreachable) and
+        // the reason is a single scalar, so line 1 holds both. The path is what says
+        // what was being fetched, and a tracker announce's query is 800 characters
+        // of destination - long enough to push the reason off the log page - so the
+        // path gets a line of its own, shortened to fit one. The attempt counts are a
+        // breakdown of the failure, so they follow on the next line, and "without
+        // data" names the count that ended the loop - the attempt total alone does
+        // not show it.
         if (_log.shouldWarn())
-            _log.warn("[Eepget] Fetch failed for " + urlLabel(_url) + " -> " +
+            _log.warn("[Eepget] Fetch from " + hostLabel(_url) + " failed -> " +
                       (lastReason != null ? lastReason : "No attempt completed") +
+                      "\n* URL: " + pathLabel(_url) +
                       "\n* Attempts: " + _currentAttempt + " * Without data: " + _unproductiveAttempts +
                       (lastStatusCode > 0 ? " * Status: " + lastStatusCode : ""));
         return false;
@@ -2418,8 +2431,9 @@ public class EepGet {
 
     /**
      * <p>The request URL as a log-line label: {@link #redactedUrl}, without the
-     * scheme, and with the middle of a base32 host's hash left out. EepGet is
-     * HTTP-only, so the scheme is on every entry and identifies nothing.
+     * scheme, with the middle of a base32 host's hash left out, and with its query
+     * shortened to {@link #URL_LABEL_MAX}. EepGet is HTTP-only, so the scheme is on
+     * every entry and identifies nothing.
      * <p>Unbracketed: brackets are the one form the console log viewer parses, and
      * it reads them as a destination or router hash. A bracketed URL is dead text
      * in the log page, and roughly a thousand of these labels appear in one ring
@@ -2430,11 +2444,133 @@ public class EepGet {
      * @since 0.9.72+
      */
     static String urlLabel(String url) {
-        String s = redactedUrl(url);
-        int scheme = s.indexOf("://");
-        if (scheme >= 0) { s = s.substring(scheme + 3); }
-        return shortenB32(s);
+        String s = shortenB32(stripScheme(redactedUrl(url)));
+        int path = s.indexOf('/');
+        return path < 0 ? s : s.substring(0, path) + shortenQuery(s.substring(path));
     }
+
+    /**
+     * <p>The host a fetch is talking to, as the subject of a log row: the URL with
+     * its scheme, userinfo and path removed. A row that leads with the whole URL
+     * says what was fetched before it says who failed, and a tracker announce's path
+     * is 800 characters of destination, so the reason never reaches the log page at
+     * all. The host is the fact an operator acts on - which site is unreachable - so
+     * it leads the row and the path follows under its own key.
+     * <p>A {@code user:password@} prefix is dropped, not shortened: the log is
+     * readable by anyone with console access, and a password is not part of a host.
+     *
+     * @param url the request URL, not null
+     * @return the host, with its port when the URL names one and the middle of a
+     *         base32 host's hash shown as "...", never empty
+     * @since 0.9.72+
+     */
+    static String hostLabel(String url) {
+        String s = stripScheme(url);
+        int path = s.indexOf('/');
+        String host = path >= 0 ? s.substring(0, path) : s;
+        int at = host.lastIndexOf('@');
+        if (at >= 0) { host = host.substring(at + 1); }
+        return shortenB32(host);
+    }
+
+    /**
+     * <p>The path and query of a URL, as the {@code URL:} segment of a log row - the
+     * part that says what was being fetched, once the host has led the row. An
+     * info_hash value is replaced where it stands and the query is shortened the way
+     * {@link #shortenQuery(String)} shortens it.
+     *
+     * @param url the request URL, not null
+     * @return the path and as much of its query as one log line holds, {@code "/"}
+     *         when the URL names no path
+     * @since 0.9.72+
+     */
+    static String pathLabel(String url) {
+        String s = stripScheme(redactedUrl(url));
+        int path = s.indexOf('/');
+        return path < 0 ? "/" : shortenQuery(s.substring(path));
+    }
+
+    /**
+     * <p>A path and its query, shortened to fit one log line. A Snark tracker
+     * announce puts the peer's whole base64 destination in the {@code ip} parameter -
+     * 656 characters of it, in the row measured on 2026-12-27, whose 811-character
+     * URL put the reason for the failure off the end of the log page. A value over
+     * {@value #URL_VALUE_MAX} characters keeps its ends, so every parameter name and
+     * every short value stays readable, and parameters that will not fit are dropped
+     * whole, marked by a trailing {@code &...} - never cut in the middle of a value.
+     *
+     * @param path the path and query, starting at the {@code /}, not null
+     * @return the path and as many parameters as the log page holds
+     * @since 0.9.72+
+     */
+    static String shortenQuery(String path) {
+        int q = path.indexOf('?');
+        if (q < 0) { return path; }
+        StringBuilder buf = new StringBuilder(Math.min(path.length(), URL_LABEL_MAX + 8));
+        buf.append(path, 0, q + 1);
+        int from = q + 1;
+        boolean dropped = false;
+        while (from < path.length()) {
+            int amp = path.indexOf('&', from);
+            if (amp < 0) { amp = path.length(); }
+            String param = shortenValue(path.substring(from, amp));
+            if (buf.length() > q + 1) {
+                if (buf.length() + 1 + param.length() > URL_LABEL_MAX) {
+                    dropped = true;
+                    break;
+                }
+                buf.append('&');
+            }
+            buf.append(param);
+            from = amp + 1;
+        }
+        if (dropped) { buf.append("&..."); }
+        return buf.toString();
+    }
+
+    /**
+     * <p>One query parameter, with an over-long value cut to its ends. A destination
+     * or a session token in a query is the only thing that runs this long, and the
+     * ends are enough to tell one from another.
+     *
+     * @param param the parameter as {@code key=value}, not null
+     * @return the parameter unchanged when it is short enough, otherwise its key, the
+     *         first and last {@value #URL_VALUE_TAIL} characters of the value, and
+     *         "..." between them
+     * @since 0.9.72+
+     */
+    private static String shortenValue(String param) {
+        int eq = param.indexOf('=');
+        if (eq < 0 || param.length() <= URL_VALUE_MAX) { return param; }
+        return param.substring(0, eq + 1 + URL_VALUE_TAIL) + "..." +
+               param.substring(param.length() - URL_VALUE_TAIL);
+    }
+
+    /**
+     * <p>A URL with its scheme removed. EepGet is HTTP-only, so every URL it is
+     * handed carries {@code http://} or {@code https://}, and the scheme identifies
+     * nothing that the label does not already say.
+     *
+     * @param url the request URL, not null
+     * @return the URL from the host on, or the URL itself when it carries no scheme
+     * @since 0.9.72+
+     */
+    private static String stripScheme(String url) {
+        int scheme = url.indexOf("://");
+        return scheme >= 0 ? url.substring(scheme + 3) : url;
+    }
+
+    /** <p>A query parameter over this many characters is shortened in a URL label. */
+    private static final int URL_VALUE_MAX = 24;
+
+    /** <p>How much of a long query value a URL label keeps at each end. */
+    private static final int URL_VALUE_TAIL = 8;
+
+    /**
+     * <p>How much path and query a URL label holds before whole parameters are
+     * dropped, leaving the row it is a segment of inside the log page.
+     */
+    private static final int URL_LABEL_MAX = 96;
 
     /**
      * <p>Shorten a base32 host in a URL that has already lost its scheme. Fifty-two
@@ -2541,7 +2677,7 @@ public class EepGet {
     protected void doFetch(SocketTimeout timeout) throws IOException {
         readHeaders();
         if (_aborted)
-            throw new IOException("Timed out reading the HTTP headers\n* Request: " + redactedUrl(_url));
+            throw new IOException("Timed out reading the HTTP headers\n* Request: " + urlLabel(_url));
 
         // _proxy is null when extended by I2PSocketEepGet
         if (_proxy != null) {
@@ -2574,7 +2710,9 @@ public class EepGet {
         }
 
         if (_log.shouldDebug())
-            _log.debug("[Eepget] Headers read completely -> Request: " + redactedUrl(_url));
+            _log.debug("[Eepget] Headers read completely from " + hostLabel(_url) +
+                       " -> Reading the body" +
+                       "\n* URL: " + pathLabel(_url));
 
         // Chunking needs the file's whole length to know when to stop asking for
         // pieces; the 206's own Content-Length only covers the piece.
@@ -2605,7 +2743,9 @@ public class EepGet {
         boolean gunzipping = _isGzippedResponse && _out != null;
         if (gunzipping) {
             if (_log.shouldInfo())
-                _log.info("[Eepget] Gzipped response, starting decompressor -> Request: " + redactedUrl(_url));
+                _log.info("[Eepget] Gzipped response from " + hostLabel(_url) +
+                          " -> Starting the decompressor" +
+                          "\n* URL: " + pathLabel(_url));
             if (_outputStream == null)
                 markGzipPartial(new File(_outputFile));
             PipedInputStream pi = new PipedInputStream(64*1024);
@@ -2722,8 +2862,10 @@ public class EepGet {
             throw new IOException(MSG_DATA_TIMEOUT);
 
         if (_log.shouldDebug())
-            _log.debug("[Eepget] Done transferring " + _bytesTransferred + (_transferFailed ? " (failed)" : " (ok)") +
-                       "\n* Request: " + redactedUrl(_url));
+            _log.debug("[Eepget] Done transferring " + formatSize(_bytesTransferred) +
+                       " from " + hostLabel(_url) +
+                       (_transferFailed ? " -> Transfer failed" : " -> Transfer complete") +
+                       "\n* URL: " + pathLabel(_url));
 
         if (_transferFailed) {
             // 404, etc - transferFailed is called after all attempts fail, by fetch() above
@@ -2773,7 +2915,8 @@ public class EepGet {
         boolean redirect = false;
 
         if (_log.shouldDebug())
-            _log.debug("[Eepget] Status: " + _status + "\n* Request: " + redactedUrl(_actualURL));
+            _log.debug("[Eepget] Status header from " + hostLabel(_actualURL) + " -> " + _status +
+                       "\n* URL: " + pathLabel(_actualURL));
         boolean rcOk = false;
         // https://en.wikipedia.org/wiki/List_of_HTTP_status_codes
         switch (_responseCode) {
@@ -3306,11 +3449,12 @@ public class EepGet {
     private int handleStatus(String line) {
         line = line.trim();
         if (_log.shouldDebug())
-            _log.debug("Status line: [" + line + "]");
+            _log.debug("[Eepget] Status line from " + hostLabel(_url) + " -> " + cut(line));
         String[] toks = DataHelper.split(line, " ", 3);
         if (toks.length < 2) {
             if (_log.shouldWarn())
-                _log.warn("[Eepget] Error: status " + line + "\n* Request: " + redactedUrl(_url));
+                _log.warn("[Eepget] Status line from " + hostLabel(_url) + " -> Not a status line" +
+                          "\n* Response: " + cut(line) + " * URL: " + pathLabel(_url));
             return -1;
         }
         String rc = toks[1];
@@ -3322,7 +3466,9 @@ public class EepGet {
             return Integer.parseInt(rc);
         } catch (NumberFormatException nfe) {
             if (_log.shouldWarn())
-                _log.warn("[Eepget] Error: Status is INVALID: " + line + "\n* Request: " + redactedUrl(_url), nfe);
+                _log.warn("[Eepget] Status line from " + hostLabel(_url) +
+                          " -> The response code is not a number" +
+                          "\n* Response: " + cut(line) + " * URL: " + pathLabel(_url), nfe);
             return -1;
         }
     }
@@ -3353,7 +3499,8 @@ public class EepGet {
             try {
                 _bytesRemaining = Long.parseLong(val);
             } catch (NumberFormatException nfe) {
-                _log.error("[Eepget] Bad Content-Length header: [" + val + "]\n* Request: " + redactedUrl(_url), nfe);
+                _log.error("[Eepget] Content-Length header from " + hostLabel(_url) + " -> Not a number" +
+                           "\n* Value: " + cut(val) + " * URL: " + pathLabel(_url), nfe);
             }
         } else if (key.equals("content-range")) {
             _contentRange = val;
@@ -3576,14 +3723,20 @@ public class EepGet {
                 throw new IOException("Proxy requires authentication");
             if (as.authSent)
                 throw new IOException("Proxy authentication failed");  // ignore stale
-            if (_log.shouldInfo()) _log.info("[Eepget] Adding auth -> Request: " + redactedUrl(_url));
+            if (_log.shouldInfo())
+                _log.info("[Eepget] Proxy asked for authentication -> Sending the credentials" +
+                          "\n* URL: " + pathLabel(_url));
             // actually happens in getRequest()
         } else {
             _redirects.incrementAndGet();
             if (_redirects.get() > 5) {
                 throw new IOException("Too many redirects to " + urlLabel(_redirectLocation));
             }
-            if (_log.shouldInfo()) _log.info("[Eepget] Redirecting to " + _redirectLocation + "\n* Request: " + redactedUrl(_url));
+            if (_log.shouldInfo())
+                _log.info("[Eepget] Redirecting from " + hostLabel(_url) + " -> To " +
+                          hostLabel(_redirectLocation) +
+                          "\n* URL: " + pathLabel(_redirectLocation) +
+                          " * Request: " + pathLabel(_url));
             if (as != null)
                 as.authSent = false;
         }
@@ -3800,7 +3953,8 @@ public class EepGet {
         String path = url.getRawPath();
         String query = url.getRawQuery();
         if (_log.shouldDebug())
-            _log.debug("[Eepget] Request: " + redactedUrl(_actualURL));
+            _log.debug("[Eepget] Sending the request to " + hostLabel(_actualURL) +
+                       "\n* URL: " + pathLabel(_actualURL));
         // RFC 2616 sec 5.1.2 - full URL if proxied, absolute path only if not proxied
         String urlToSend;
         if (_shouldProxy) {
@@ -4684,12 +4838,15 @@ public class EepGet {
             } catch (IOException ioe) {
                 _decompressException = ioe;
                 if (_log.shouldWarn())
-                    _log.warn("[Eepget] Decompressing the response failed -> " + formatSize(in.getTotalRead()) +
+                    _log.warn("[Eepget] Decompressing the response from " + hostLabel(_url) +
+                              " failed -> " + formatSize(in.getTotalRead()) +
                               " compressed * " + formatSize(in.getTotalExpanded()) + " expanded" +
-                              "\n* Request: " + redactedUrl(_url), ioe);
+                              "\n* URL: " + pathLabel(_url), ioe);
             } catch (OutOfMemoryError oom) {
-                _decompressException = new IOException("OOM in HTTP Decompressor");
-                _log.error("[Eepget] OOM in HTTP Decompressor -> Request: " + redactedUrl(_url), oom);
+                _decompressException = new IOException("Out of memory decompressing the response");
+                _log.error("[Eepget] Decompressing the response from " + hostLabel(_url) +
+                           " ran out of memory -> Aborting the fetch" +
+                           "\n* URL: " + pathLabel(_url), oom);
             } finally {
                 if (_out != null) try {
                         _out.close();

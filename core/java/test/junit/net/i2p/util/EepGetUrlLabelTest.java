@@ -1,0 +1,164 @@
+package net.i2p.util;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+/**
+ * <p>Tests how EepGet turns a request URL into the parts of a log row: the host that
+ * leads the row, and the path that follows it.
+ *
+ * <p>A Snark tracker announce is the worst case the class sees. Its {@code ip}
+ * parameter carries the peer's whole base64 destination - 656 characters in the row
+ * measured on 2026-12-27 - and the URL ran to 811 characters, so the reason for the
+ * failure ("No LeaseSet for destination") sat past the end of the log page, after a
+ * destination the reader cannot check in any case. The host is what an operator acts
+ * on, so it leads; the path says what was being fetched, and it is shortened to one
+ * line by dropping whole parameters, never the middle of a value.
+ *
+ * @since 0.9.72+
+ */
+public class EepGetUrlLabelTest {
+
+    /** <p>The longest an emitted line may run, per the house logging rules. */
+    private static final int MAX_LINE = 100;
+
+    /**
+     * <p>A base64 destination of the length a tracker announce sends, the bulk of the
+     * measured URL.
+     *
+     * @return 656 characters of base64-ish text
+     */
+    private static String destination() {
+        StringBuilder buf = new StringBuilder(656);
+        while (buf.length() < 648) {
+            buf.append("bY8MEl7bwLggv7mFputruUkBAEKQyzq9htUDJdzjARJtjwwSXtvAuCC~uYWm62u5SQEAQpDLOr2G1QMl3OMB");
+        }
+        return buf.append("Em2PDBJe28C4IL.i2p").toString();
+    }
+
+    /**
+     * <p>The announce as Snark sends it, with the peer's destination in the {@code ip}
+     * parameter.
+     *
+     * @return the full request URL
+     */
+    private static String announce() {
+        return "http://sigmatracker.i2p/a?info_hash=%06%fd%ca%8e&peer_id=%2dKT2604%2d3PehR3OUXxlh" +
+               "&port=6881&ip=" + destination() + "&uploaded=118263204&downloaded=0&left=0" +
+               "&compact=1&event=started&numwant=0";
+    }
+
+    /**
+     * <p>Builds nothing - every label under test is a static of {@link EepGet} and its
+     * URL is passed in as an argument.
+     */
+    public EepGetUrlLabelTest() {}
+
+    /** <p>The host leads the row: no scheme, no path, and a port kept when named. */
+    @Test
+    public void hostLabelIsTheHostAlone() {
+        assertEquals("sigmatracker.i2p", EepGet.hostLabel(announce()));
+        assertEquals("127.0.0.1:7657", EepGet.hostLabel("http://127.0.0.1:7657/config"));
+        assertEquals("plain.example", EepGet.hostLabel("https://plain.example/path"));
+        assertEquals("plain.example", EepGet.hostLabel("plain.example/path"));
+    }
+
+    /**
+     * <p>A base64 destination in the query never reaches the host, and a base32 host
+     * keeps only the ends of its hash - the same form every other label in the router
+     * uses for one destination.
+     */
+    @Test
+    public void hostLabelShortensABase32HostAndDropsCredentials() {
+        String b32 = "tc73n4kiblgqb7pb73twqvd355b333k5j3d3d3d3d3d3d3d3d3dq.b32.i2p";
+        assertEquals("tc73n4ki...peyzrqwv5guq.b32.i2p".replace("peyzrqwv5guq",
+                                                              b32.substring(40, 52)),
+                     EepGet.hostLabel("http://" + b32 + "/news.su3"));
+        assertEquals("proxy.example", EepGet.hostLabel("http://user:password@proxy.example/path"));
+        assertFalse("a password in a host label: " + EepGet.hostLabel("http://u:pw@proxy.example/x"),
+                    EepGet.hostLabel("http://user:password@proxy.example/path").contains("password"));
+    }
+
+    /** <p>The path segment is the path alone - the host is already on the first line. */
+    @Test
+    public void pathLabelIsThePathAlone() {
+        assertEquals("/graphs/cats.txt", EepGet.pathLabel("http://notbob.i2p/graphs/cats.txt"));
+        assertEquals("/", EepGet.pathLabel("http://plain.example"));
+        assertEquals("/", EepGet.pathLabel("http://plain.example/"));
+    }
+
+    /**
+     * <p>The measured announce: the path segment fits one log line, the destination
+     * keeps its ends so one announce can be told from another, and every parameter
+     * name that fits is still there.
+     */
+    @Test
+    public void announcePathFitsOneLine() {
+        String path = EepGet.pathLabel(announce());
+        assertTrue("line runs " + path.length() + " chars: " + path, path.length() <= MAX_LINE);
+        assertTrue(path, path.startsWith("/a?info_hash=hidden&"));
+        assertTrue("the destination keeps its ends: " + path, path.contains("ip=bY8MEl7b..."));
+        assertFalse("the whole destination is on the row: " + path, path.contains(destination()));
+        assertTrue("a dropped query says so: " + path, path.endsWith("&..."));
+        // the parameters that fit are kept whole, in the order they were sent
+        assertTrue(path, path.contains("port=6881"));
+        assertTrue(path, path.contains("peer_id=%2dKT260...R3OUXxlh"));
+    }
+
+    /**
+     * <p>A short query is left alone - the shortening is for text too long to read,
+     * not for every parameter.
+     */
+    @Test
+    public void aShortQueryIsLeftAlone() {
+        assertEquals("/scrape?action=download&x=1",
+                     EepGet.pathLabel("http://proxy.example/scrape?action=download&x=1"));
+        assertEquals("/path", EepGet.pathLabel("http://plain.example/path"));
+    }
+
+    /**
+     * <p>A parameter is dropped whole: no line ends in the middle of a value, so a
+     * reader never sees a figure that is neither the real value nor marked as cut.
+     */
+    @Test
+    public void parametersAreDroppedAtTheirBoundaries() {
+        StringBuilder url = new StringBuilder("http://x.example/a?");
+        for (int i = 0; i < 40; i++) {
+            url.append("p").append(i).append("=1&");
+        }
+        String path = EepGet.pathLabel(url.toString());
+        assertTrue("line runs " + path.length() + " chars: " + path, path.length() <= MAX_LINE);
+        assertTrue(path, path.endsWith("&..."));
+        // whatever the last kept parameter is, it is complete - the label does not
+        // stop halfway through a name or a value
+        String kept = path.substring(0, path.length() - "&...".length());
+        String last = kept.substring(kept.lastIndexOf('&') + 1);
+        assertTrue("cut mid-parameter: " + path, last.matches("p\\d+=1"));
+    }
+
+    /**
+     * <p>The whole label - host and path together, the form the rows that name no host
+     * of their own print - stays inside the log page for the same announce.
+     */
+    @Test
+    public void wholeLabelFitsTheLogPage() {
+        String label = EepGet.urlLabel(announce());
+        assertTrue("line runs " + label.length() + " chars: " + label, label.length() <= MAX_LINE);
+        assertTrue(label, label.startsWith("sigmatracker.i2p/a?"));
+        assertFalse(label, label.contains("http://"));
+    }
+
+    /**
+     * <p>A URL with no query and no path still produces both halves, so a row never
+     * prints an empty segment.
+     */
+    @Test
+    public void noSegmentIsEverEmpty() {
+        assertEquals("plain.example", EepGet.hostLabel("plain.example"));
+        assertEquals("/", EepGet.pathLabel("plain.example"));
+        assertEquals("plain.example", EepGet.urlLabel("plain.example"));
+    }
+}
