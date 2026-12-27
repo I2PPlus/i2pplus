@@ -598,7 +598,7 @@ public class TunnelController implements Logging {
         synchronized (this) {
             if (!isStartStillValid(generation, _lifecycleGeneration)) {
                 if (_log.shouldInfo())
-                    _log.info("Skipping the start of " + getName() +
+                    _log.info("Not starting " + getName() +
                               " -> Superseded by a stop or a destroy");
                 return false;
             }
