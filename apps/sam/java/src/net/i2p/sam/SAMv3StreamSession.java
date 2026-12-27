@@ -30,7 +30,6 @@ import javax.net.ssl.SSLSocket;
 import net.i2p.I2PAppContext;
 import net.i2p.I2PException;
 import net.i2p.client.I2PSession;
-import net.i2p.client.I2PSessionException;
 import net.i2p.client.streaming.I2PServerSocket;
 import net.i2p.client.streaming.I2PSocket;
 import net.i2p.client.streaming.I2PSocketManager;
@@ -260,37 +259,6 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     }
 
     /**
-     * <p>Resolve the destination a connect is going to. A base32 address is looked
-     * up through this session instead of the router's naming service, so the
-     * router fetches the lease set over our client tunnels and caches it in our
-     * netdb - its own lookup would use the router's tunnels and leave ours
-     * without it.
-     *
-     * @param dest a base32 address, a full base64 destination, or a hostname
-     * @return the destination to connect to, never null
-     * @throws DataFormatException if the base32 address has no lease set, the
-     *                             lookup does not complete, or the destination
-     *                             string is not valid at all
-     * @since 0.9.72+
-     */
-    private Destination destForConnect(String dest) throws DataFormatException {
-        if (SAMUtils.isB32Address(dest)) {
-            Destination d;
-            try {
-                d = lookupDest(dest);
-            } catch (I2PSessionException e) {
-                DataFormatException dfe = new DataFormatException("Lease set lookup failed: " + dest);
-                dfe.initCause(e);
-                throw dfe;
-            }
-            if (d == null)
-                throw new DataFormatException("Lease set not found: " + dest);
-            return d;
-        }
-        return SAMUtils.getDest(dest);
-    }
-
-    /**
      * <p>Initiate an async STREAM CONNECT.  Validates parameters synchronously,
      * unregisters from the pool, then hands the blocking connect to a shared
      * connector thread pool.  Returns immediately — the caller's worker is
@@ -304,7 +272,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
      *             destination, or a hostname
      * @param props the connection options read from the STREAM CONNECT command
      * @throws DataFormatException if dest cannot be resolved, including a base32
-     *                             address with no lease set
+     *                             address with no leaseset
      */
     public void connectAsync(SAMv3Handler handler, String dest, Properties props)
             throws DataFormatException {

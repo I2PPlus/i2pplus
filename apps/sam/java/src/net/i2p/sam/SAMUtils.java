@@ -50,6 +50,20 @@ class SAMUtils {
     public static final String OPCODE = "\"\"OPCODE\"\"";
 
     /**
+     * <p>Message a SAM stream connect reports for a base32 address with no
+     * leaseset. SAM clients match the text of a failed connect, so it is pinned
+     * here and used by both the router-side naming lookup and the session-side
+     * lookup, which must read the same to a client.
+     */
+    static final String LEASESET_NOT_FOUND = "Leaseset not found: ";
+
+    /**
+     * <p>Message a SAM stream connect reports when the session's own leaseset
+     * lookup does not complete, as opposed to completing and finding nothing.
+     */
+    static final String LEASESET_LOOKUP_FAILED = "Leaseset lookup failed: ";
+
+    /**
      * <p>Generate a random destination key using DSA_SHA1 signature type.
      * Caller must close streams. Fails silently.
      *
@@ -148,7 +162,7 @@ class SAMUtils {
         if (d == null) {
             String msg;
             if (s.length() >= 516) {msg = "Bad Base64 destination: ";}
-            else if (s.length() >= 60 && s.endsWith(".b32.i2p")) {msg = "Leaseset not found: ";}
+            else if (isB32Address(s)) {msg = LEASESET_NOT_FOUND;}
             else {msg = "Hostname not found: ";}
             throw new DataFormatException(msg + s);
         }
@@ -159,10 +173,10 @@ class SAMUtils {
      * <p>True if the destination string is a base32 address, i.e. it ends in
      * .b32.i2p and is too short to be a full base64 destination already carrying
      * the leases. Such a string names no leases of its own, so a session that
-     * wants to reach it over its own tunnels must look the lease set up.
+     * wants to reach it over its own tunnels must look the leaseset up.
      *
      * @param dest the destination string from a SAM command, not null
-     * @return true if this is a base32 address needing a lease set lookup
+     * @return true if this is a base32 address needing a leaseset lookup
      * @since 0.9.72+
      */
     public static boolean isB32Address(String dest) {

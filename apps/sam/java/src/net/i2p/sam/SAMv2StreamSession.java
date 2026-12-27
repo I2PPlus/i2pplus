@@ -82,7 +82,8 @@ class SAMv2StreamSession extends SAMStreamSession {
      * @param dest Base64-encoded Destination to connect to
      * @param props Options to be used for connection
      * @return true if the communication with the SAM client is ok
-     * @throws DataFormatException if the destination is not valid
+     * @throws DataFormatException if the destination is not valid, including a
+     *                             base32 address with no leaseset
      * @throws SAMInvalidDirectionException if trying to connect through a
      * receive-only session
      */
@@ -99,7 +100,11 @@ class SAMv2StreamSession extends SAMStreamSession {
             return false;
         }
 
-        Destination d = SAMUtils.getDest(dest);
+        // Resolve the destination here, not on the connector thread: a base32
+        // address is looked up through this session, and the connect has not
+        // started yet, so the client still gets INVALID_KEY for an address with
+        // no leaseset.
+        Destination d = destForConnect(dest);
         I2PSocketOptions opts = socketMgr.buildOptions(props);
         if (props.getProperty(I2PSocketOptions.PROP_CONNECT_TIMEOUT) == null) opts.setConnectTimeout((long) 60 * 1000);
 

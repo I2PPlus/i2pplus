@@ -222,12 +222,12 @@ abstract class SAMMessageSession implements SAMMessageSess {
     /**
      * <p>Resolve the destination a send is going to. A base32 address is looked up
      * through this session instead of the router's naming service, so the router
-     * fetches the lease set over our client tunnels and caches it in our netdb -
+     * fetches the leaseset over our client tunnels and caches it in our netdb -
      * its own lookup would use the router's tunnels and leave ours without it.
      *
      * @param dest a base32 address, a full base64 destination, or a hostname
      * @return the destination to send to, never null
-     * @throws DataFormatException if the base32 address has no lease set, or the
+     * @throws DataFormatException if the base32 address has no leaseset, or the
      *                             destination string is not valid at all
      * @throws I2PSessionException if the base32 lookup does not complete
      * @since 0.9.72+
@@ -236,7 +236,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
         if (SAMUtils.isB32Address(dest)) {
             Destination d = lookupDest(session, dest);
             if (d == null)
-                throw new DataFormatException("Lease set not found: " + dest);
+                throw new DataFormatException(SAMUtils.LEASESET_NOT_FOUND + dest);
             return d;
         }
         return SAMUtils.getDest(dest);

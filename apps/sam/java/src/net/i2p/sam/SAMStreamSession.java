@@ -294,7 +294,8 @@ class SAMStreamSession implements SAMMessageSess {
      * @param props Options to be used for connection
      *
      * @return true if successful
-     * @throws DataFormatException if the destination is not valid
+     * @throws DataFormatException if the destination is not valid, including a
+     *                             base32 address with no leaseset
      * @throws SAMInvalidDirectionException if trying to connect through a
      * receive-only session
      * @throws ConnectException if the destination refuses connections
@@ -317,7 +318,7 @@ class SAMStreamSession implements SAMMessageSess {
             return false;
         }
 
-        Destination d = SAMUtils.getDest(dest);
+        Destination d = destForConnect(dest);
 
         I2PSocketOptions opts = socketMgr.buildOptions(props);
         if (props.getProperty(I2PSocketOptions.PROP_CONNECT_TIMEOUT) == null)
@@ -376,6 +377,56 @@ class SAMStreamSession implements SAMMessageSess {
      */
     public Destination lookupDest(String name) throws I2PSessionException {
         return SAMMessageSession.lookupDest(socketMgr.getSession(), name);
+    }
+
+    /**
+     * <p>Resolve the destination a stream connect is going to. A base32 address
+     * is looked up through the session rather than the router's naming service,
+     * so the leaseset comes back over the client's own tunnels and is cached in
+     * the client's netdb: the router-side lookup would use the router's tunnels,
+     * would tell the router (and whoever it asks) which name the client is
+     * dialing, and would leave a destination reachable only over the client's
+     * tunnels unresolvable.
+     *
+     * @param session the I2P session whose tunnels perform the lookup
+     * @param dest a base32 address, a full base64 destination, or a hostname
+     * @return the destination to connect to, never null
+     * @throws DataFormatException if the base32 address has no leaseset, the
+     *                             lookup does not complete, or the destination
+     *                             string is not valid at all
+     * @since 0.9.72+
+     */
+    static Destination destForConnect(I2PSession session, String dest) throws DataFormatException {
+        if (SAMUtils.isB32Address(dest)) {
+            Destination d;
+            try {
+                d = SAMMessageSession.lookupDest(session, dest);
+            } catch (I2PSessionException e) {
+                DataFormatException dfe = new DataFormatException(SAMUtils.LEASESET_LOOKUP_FAILED + dest);
+                dfe.initCause(e);
+                throw dfe;
+            }
+            if (d == null)
+                throw new DataFormatException(SAMUtils.LEASESET_NOT_FOUND + dest);
+            return d;
+        }
+        return SAMUtils.getDest(dest);
+    }
+
+    /**
+     * <p>Resolve the destination of a stream connect on this session, looking a
+     * base32 address up over the client's own tunnels.
+     *
+     * @param dest a base32 address, a full base64 destination, or a hostname
+     * @return the destination to connect to, never null
+     * @throws DataFormatException if the base32 address has no leaseset, the
+     *                             lookup does not complete, or the destination
+     *                             string is not valid at all
+     * @see #destForConnect(I2PSession, String)
+     * @since 0.9.72+
+     */
+    Destination destForConnect(String dest) throws DataFormatException {
+        return destForConnect(socketMgr.getSession(), dest);
     }
 
     /**
