@@ -22,6 +22,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
+import net.i2p.data.Hash;
 import net.i2p.data.PrivateKey;
 import net.i2p.data.Signature;
 import net.i2p.data.SigningPrivateKey;
@@ -62,6 +63,29 @@ class SAMUtils {
      * lookup does not complete, as opposed to completing and finding nothing.
      */
     static final String LEASESET_LOOKUP_FAILED = "Leaseset lookup failed: ";
+
+    /**
+     * <p>A destination as the router writes it in a log line: its hash in the
+     * short base32 form, in brackets, the only form the console log links to a
+     * destination. A SAM session's own destination is not the router's, so
+     * naming it leaks nothing.
+     *
+     * @param dest the destination to name, may be null
+     * @return e.g. "[tc73n4ki]", null when there is no hash to name it by
+     * @since 0.9.72+
+     */
+    static String destLabel(Destination dest) {
+        if (dest == null) {return null;}
+        try {
+            Hash h = dest.calculateHash();
+            if (h == null) {return null;}
+            String b32 = h.toShortBase32();
+            return b32 != null ? '[' + b32 + ']' : null;
+        } catch (IllegalStateException e) {
+            // keys not initialized, so there is no hash to name it by
+            return null;
+        }
+    }
 
     /**
      * <p>Generate a random destination key using DSA_SHA1 signature type.

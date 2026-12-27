@@ -18,7 +18,6 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
-import net.i2p.data.Hash;
 import net.i2p.util.Addresses;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
@@ -479,10 +478,9 @@ abstract class SAMHandler implements Runnable, Handler {
         // its hash is what identifies it; anything else keeps its ends
         if (val.length() >= DEST_MIN_LEN && val.length() <= DEST_MAX_LEN) {
             try {
-                Hash h = new Destination(val).calculateHash();
-                String b32 = h != null ? h.toShortBase32() : null;
-                if (b32 != null) {return '[' + b32 + ']';}
-            } catch (DataFormatException e) { /* not a destination */ }
+                String label = SAMUtils.destLabel(new Destination(val));
+                if (label != null) {return label;}
+            } catch (DataFormatException e) { /* not a destination, keep its ends */ }
         }
         return val.substring(0, LOG_VALUE_TAIL) + "..." + val.substring(val.length() - LOG_VALUE_TAIL);
     }

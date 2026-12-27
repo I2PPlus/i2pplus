@@ -231,8 +231,10 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         } catch (SessionsDB.ExistingIdException e) {
             return "Duplicate ID " + nick;
         }
-        if (_log.shouldWarn())
-            _log.warn("Added " + style + " proto " + listenProtocol + " port " + listenPort);
+        if (_log.shouldInfo())
+            _log.info("Added a subsession \"" + nick + "\" for " + sessionLabel() +
+                      " -> Style: " + style + " * Protocol: " + protocolName(listenProtocol) +
+                      " * Port: " + portName(listenPort));
 
         sess.start();
         // all ok
@@ -255,9 +257,10 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
             ok = SAMv3Handler.sSessionsHash.del(nick);
             sess.close();
             // TODO if 0/0, add back this as listener?
-            if (_log.shouldWarn())
-                _log.warn("Removed " + sess + " proto " + sess.getListenProtocol() +
-                          " port " + sess.getListenPort());
+            if (_log.shouldInfo())
+                _log.info("Removed the subsession \"" + nick + "\" for " + sessionLabel() +
+                          " -> Protocol: " + protocolName(sess.getListenProtocol()) +
+                          " * Port: " + portName(sess.getListenPort()));
         } else {
             ok = false;
         }
@@ -406,7 +409,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         public void errorOccurred(I2PSession session, String message,
                                   Throwable error) {
             if (_log.shouldDebug())
-                _log.debug("I2P error: " + message, error);
+                _log.debug("I2P session error -> " + message, error);
             close();
         }
 
@@ -441,7 +444,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                     return;
                 messageReceived(msg, proto, fromPort, toPort);
             } catch (I2PSessionException e) {
-                _log.error("Error fetching I2P message", e);
+                _log.error("Reading a message from the I2P session failed", e);
                 close();
             }
         }
@@ -453,7 +456,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
          * @param severity the abuse severity level
          */
         public void reportAbuse(I2PSession session, int severity) {
-            _log.warn("Abuse reported (severity: " + severity + ")");
+            _log.warn("Abuse reported on the I2P session (Severity: " + severity + ")");
             close();
         }
 
@@ -467,8 +470,53 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
      */
     private void messageReceived(byte[] msg, int proto, int fromPort, int toPort) {
         if (_log.shouldWarn())
-            _log.warn("Unhandled message -> Length: " + msg.length + " bytes" +
-                      " * Protocol: " + proto + " * From port: " + fromPort + " * To port: " + toPort);
+            _log.warn("Dropped a message for " + sessionLabel() + " -> Nothing listens for it" +
+                      "\n* Size: " + msg.length + " bytes * Protocol: " + protocolName(proto) +
+                      " * From port: " + fromPort + " * To port: " + toPort);
+    }
+
+    /**
+     * <p>This master session's destination as a log label, the short base32 form
+     * the console links to a destination, for the rows that have to say which SAM
+     * session they are about.
+     *
+     * @return e.g. "[tc73n4ki]", never null
+     * @since 0.9.72+
+     */
+    private String sessionLabel() {
+        String label = SAMUtils.destLabel(getDestination());
+        return label != null ? label : "[unknown]";
+    }
+
+    /**
+     * <p>An I2CP protocol number as the word a client uses for it, so a log row
+     * never prints a bare protocol int.
+     *
+     * @param proto one of the {@link I2PSession} protocol constants
+     * @return a name for the log, never null
+     * @since 0.9.72+
+     */
+    private static String protocolName(int proto) {
+        switch (proto) {
+            case I2PSession.PROTO_STREAMING: return "streaming";
+            case I2PSession.PROTO_DATAGRAM: return "datagram";
+            case I2PSession.PROTO_DATAGRAM_RAW: return "raw datagram";
+            case I2PSession.PROTO_DATAGRAM2: return "datagram2";
+            case I2PSession.PROTO_DATAGRAM3: return "datagram3";
+            default: return "any";
+        }
+    }
+
+    /**
+     * <p>A listen port for the log, naming what an unspecified port means rather
+     * than printing 0, which reads as a port number.
+     *
+     * @param port the port a subsession listens on
+     * @return the port as text, never null
+     * @since 0.9.72+
+     */
+    private static String portName(int port) {
+        return port == I2PSession.PORT_UNSPECIFIED ? "default" : String.valueOf(port);
     }
 
     /**
@@ -497,8 +545,8 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
         }
 
         public void run() {
-            if (_log.shouldWarn())
-                _log.warn("Stream acceptor started");
+            if (_log.shouldDebug())
+                _log.debug("Accepting incoming streams for " + sessionLabel());
             final I2PServerSocket i2pss = socketMgr.getServerSocket();
             while (!stop) {
                 // wait and accept a connection from I2P side
@@ -511,7 +559,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                     continue;
                 } catch (ConnectException ce) {
                     if (_log.shouldWarn())
-                        _log.warn("Error accepting connection -> " + ce.getMessage());
+                        _log.warn("Accepting an incoming stream failed -> " + ce.getMessage());
                     try {
                         Thread.sleep(50);
                     } catch (InterruptedException ie) {
@@ -520,7 +568,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                     continue;
                 } catch (I2PException ipe) {
                     if (_log.shouldWarn())
-                        _log.warn("Error accepting connection -> " + ipe.getMessage());
+                        _log.warn("Accepting an incoming stream failed -> " + ipe.getMessage());
                     break;
                 }
                 int port = i2ps.getLocalPort();
@@ -558,23 +606,29 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                         long now = System.currentTimeMillis();
                         if (now - _lastOverflowLog > OVERFLOW_LOG_INTERVAL_MS) {
                             _lastOverflowLog = now;
-                            String peer = "unknown";
-                            try { peer = i2ps.getPeerDestination().calculateHash().toShortBase32(); } catch (Exception e) { /* ignore */ }
+                            String peer = "[unknown]";
+                            try {
+                                String label = SAMUtils.destLabel(i2ps.getPeerDestination());
+                                if (label != null) {peer = label;}
+                            } catch (Exception e) { /* no destination to name it by */ }
                             if (_log.shouldWarn()) {
-                            _log.warn("Rejected incoming connection from " + peer +
-                                      "\n* Accept queue overflow for STREAM session \"" + ssess.getNick() +
-                                      "\" (Queue " + ssess.getAcceptQueueSize() + " full, total rejected: " + _overflowCount + ")");
+                                _log.warn("Rejected an incoming connection from " + peer +
+                                          " -> Accept queue full for the subsession" +
+                                          "\n* Session: " + ssess.getNick() +
+                                          " * Queue size: " + ssess.getAcceptQueueSize() +
+                                          " * Total rejected: " + _overflowCount);
                             }
                         }
                         try { i2ps.reset(); } catch (IOException ioe) { /* ignored */ }
                     }
                 } else {
                     if (_log.shouldWarn())
-                        _log.warn("No subsession found for incoming streaming connection on port " + port);
+                        _log.warn("Dropped an incoming stream for " + sessionLabel() +
+                                  " -> No subsession listens on that port (Port: " + port + ")");
                 }
             }
-            if (_log.shouldWarn())
-                _log.warn("Stream acceptor stopped");
+            if (_log.shouldDebug())
+                _log.debug("Stopped accepting incoming streams for " + sessionLabel());
         }
     }
 }
