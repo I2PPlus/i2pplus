@@ -1257,6 +1257,21 @@ public class TransportManager implements TransportEventListener {
     }
 
     /**
+     * <p>Words for a transport bid's cost, for the log. The two sentinel values
+     * are named instead of printed as numbers, since 999999 and a negative cost
+     * say nothing to a reader comparing two transports.
+     *
+     * @param ms the bid's cost, in milliseconds, lower is better
+     * @return the cost with its unit, or the words for a sentinel
+     * @since 0.9.72+
+     */
+    static String bidCost(int ms) {
+        if (ms == TransportBid.TRANSIENT_FAIL) {return "not available";}
+        if (ms < 0) {return "none";}
+        return ms + "ms";
+    }
+
+    /**
      * <p>The best bid, skipping failed transports and unreachable peers.
      * @param msg the message to bid on
      * @return the winning bid or null
@@ -1277,7 +1292,7 @@ public class TransportManager implements TransportEventListener {
             }
             if (failedTransports.contains(t.getStyle())) {
                 if (_log.shouldDebug())
-                    _log.debug("Skipping transport [" + t.getStyle() + "] as it has already failed");
+                    _log.debug("Skipping transport " + t.getStyle() + " as it has already failed");
                 continue;
             }
             // we always want to try all transports, in case there is a faster bidirectional one
@@ -1291,11 +1306,13 @@ public class TransportManager implements TransportEventListener {
                 else if ( (rv == null) || (rv.getLatencyMs() > bid.getLatencyMs()) )
                     rv = bid;
                 if (_log.shouldDebug() && rv != null)
-                    _log.debug("Transport [" + t.getStyle() + "] Bid: " + bid + " currently winning? " + (rv == bid)
-                               + " (winning latency: " + rv.getLatencyMs() + " / " + rv + ")");
+                    _log.debug("Transport " + t.getStyle() + " bid -> " +
+                               (rv == bid ? "Now the winning bid" : "Behind the current winner") +
+                               "\n* Bid: " + bidCost(bid.getLatencyMs()) +
+                               " * Winning bid: " + bidCost(rv.getLatencyMs()));
             } else {
                 if (_log.shouldDebug())
-                    _log.debug("Transport [" + t.getStyle() + "] did not produce a bid");
+                    _log.debug("Transport " + t.getStyle() + " did not produce a bid");
                 if (t.isUnreachable(peer))
                     unreachableTransports++;
             }

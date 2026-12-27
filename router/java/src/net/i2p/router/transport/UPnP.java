@@ -236,7 +236,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
             thinksWeAreDoubleNatted = !TransportUtil.isPubliclyRoutable(detectedIP.getAddress(), false);
             // If we have forwarded a port AND we don't have a private address
             if (_log.shouldWarn())
-                _log.warn("NATAddress: \"" + natAddress + "\" detectedIP: " + detectedIP + " double? " + thinksWeAreDoubleNatted);
+                _log.warn("UPnP read the NAT address -> " +
+                          (thinksWeAreDoubleNatted ? "Behind a double NAT" : "Publicly reachable") +
+                          "\n* NAT address: " + natAddress + " * Detected: " + detectedIP);
             if((portsForwarded.size() > 1) && (!thinksWeAreDoubleNatted))
                 status = DetectedIP.FULL_INTERNET;
 

@@ -202,11 +202,11 @@ class UPnPManager {
             // If not, that's why it failed (HTTPServer won't start)
             if (!Addresses.isConnected()) {
                 if (!_disconLogged) {
-                    _log.logAlways(Log.WARN, "UPnP start failed - no network connection?");
+                    _log.logAlways(Log.WARN, "UPnP start failed -> No network connection");
                     _disconLogged = true;
                 }
             } else {
-                _log.error("UPnP start failed - port conflict?");
+                _log.error("UPnP start failed -> The network is connected, so a port conflict is likely");
             }
         }
     }

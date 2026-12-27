@@ -1427,7 +1427,7 @@ public abstract class TransportImpl implements Transport {
      * @since 0.9.20
      */
     protected void removeAddress(boolean ipv6) {
-        if (_log.shouldWarn()) {_log.warn("Removing addresses, ipv6? " + ipv6);}
+        if (_log.shouldWarn()) {_log.warn("Removing our transport addresses -> " + (ipv6 ? "IPv6 addresses" : "IPv4 addresses"));}
         boolean changed = false;
         int sz;
         synchronized(_currentAddresses) {

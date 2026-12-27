@@ -2340,7 +2340,9 @@ public int getEstimatedRTT(Hash peer) {
         // See below
         RouterAddress oldAddr = getCurrentAddress(isIPv6);
         if (_log.shouldInfo())
-            _log.info("Changing NTCP IPv" + (isIPv6 ? '6' : '4') + " Address? was " + oldAddr);
+            _log.info("Changing the NTCP IPv" + (isIPv6 ? "6" : "4") + " address -> " +
+                      (oldAddr != null ? "Replacing the address in use\n* Current: " + oldAddr
+                                       : "No address of this family yet"));
 
         OrderedProperties newProps = new OrderedProperties();
         int cost;
