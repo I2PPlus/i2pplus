@@ -500,8 +500,8 @@ public abstract class FormHandler {
         if (_session != null) {
             boolean sessionValid = CSSHelper.validateNonce(_session, _nonce);
             if (!sessionValid && _log.shouldDebug()) {
-                _log.debug("validate(): session queue FAILED session=" +
-                           System.identityHashCode(_session) + " id=" + _session.getId());
+                _log.debug("Session nonce queue rejected the form -> Trying the shared nonce" +
+                           " * Session ID: " + _session.getId());
             }
             if (sessionValid) {return;}
         }

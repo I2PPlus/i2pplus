@@ -384,8 +384,10 @@ public class GraphGenerator implements Runnable, ClientApp {
                 for (GraphListener lsnr : _listeners) {
                     if (lsnr.isDetached()) {detached++;}
                 }
-                _log.debug("Graph heartbeat: tick " + _ticks + ", listeners=" + _listeners.size()
-                           + " detached=" + detached + " running=" + _isRunning);
+                _log.debug("Graph heartbeat -> Ticks: " + _ticks +
+                           " * Listeners: " + _listeners.size() +
+                           " * Detached: " + detached +
+                           " * Data path: " + (_isRunning ? "running" : "stopped"));
             }
             // Health check: silently stopping the data path leaves the .jrb files
             // frozen, which only shows up as graphs going stale many minutes later. Log it
