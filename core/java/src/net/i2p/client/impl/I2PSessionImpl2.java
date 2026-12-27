@@ -33,6 +33,7 @@ import net.i2p.data.SessionKey;
 import net.i2p.data.SessionTag;
 import net.i2p.data.i2cp.MessageId;
 import net.i2p.data.i2cp.MessageStatusMessage;
+import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
 /**
@@ -754,7 +755,8 @@ class I2PSessionImpl2 extends I2PSessionImpl {
                 lsnr.tunnelFailed(poolName, isInbound);
             } catch (Throwable t) {
                 if (_log.shouldWarn())
-                    _log.warn("Error notifying tunnel listener", t);
+                    _log.warn("Notifying a tunnel listener failed -> Trying the next one" +
+                              Log.errorWords(t));
             }
         }
     }
@@ -771,7 +773,8 @@ class I2PSessionImpl2 extends I2PSessionImpl {
                 lsnr.tunnelRemoved(event);
             } catch (Throwable t) {
                 if (_log.shouldWarn())
-                    _log.warn("Error notifying tunnel removal listener", t);
+                    _log.warn("Notifying a tunnel removal listener failed -> Trying the next one" +
+                              Log.errorWords(t));
             }
         }
     }
@@ -789,7 +792,8 @@ class I2PSessionImpl2 extends I2PSessionImpl {
                 lsnr.poolShuttingDown(poolName, isInbound);
             } catch (Throwable t) {
                 if (_log.shouldWarn())
-                    _log.warn("Error notifying pool shutdown listener", t);
+                    _log.warn("Notifying a pool shutdown listener failed -> Trying the next one" +
+                              Log.errorWords(t));
             }
         }
     }

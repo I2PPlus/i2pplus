@@ -329,9 +329,11 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
         } catch (RuntimeException e) {
             // AIOOBE has been seen here from unknown input (I2P ticket #1576).
             // A failed reseed must not reach the caller: the PRNG keeps the
-            // state it had, so the only signal is this warning.
+            // state it had, so the only signal is this warning. No trace - the
+            // frames are GNU-Crypto's seeding loop, and the row says what was lost.
             Log log = _context.logManager().getLog(FortunaRandomSource.class);
-            log.warn("Feeding reseed entropy failed -> Keeping the PRNG state it had", e);
+            log.warn("Feeding reseed entropy failed -> Keeping the PRNG state it had" +
+                     Log.errorWords(e));
         }
     }
 

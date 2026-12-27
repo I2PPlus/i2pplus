@@ -606,7 +606,9 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
         try {return Integer.parseInt(portNum);}
         catch (NumberFormatException nfe) {
             if (_log.shouldWarn()) {
-                _log.warn(getPrefix() + "-> Invalid port specified, defaulting to " + LISTEN_PORT, nfe);
+                _log.warn(getPrefix() + "Parsing the configured I2CP port failed -> Using the default" +
+                          "\n* Port: " + portNum + " * Default: " + LISTEN_PORT +
+                          Log.errorWords(nfe));
             }
             return LISTEN_PORT;
         }

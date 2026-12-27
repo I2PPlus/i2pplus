@@ -559,11 +559,15 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
         try (FileInputStream fileInputStream = new FileInputStream(privateKeyFile)) {
             signingPrivateKey.readBytes(fileInputStream);
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) _log.warn("Unable to load the signing key", ioe);
+            if (_log.shouldWarn())
+                _log.warn("Reading the signing key failed -> Returning no signature" +
+                          "\n* File: " + privateKeyFile + Log.errorWords(ioe));
 
             return null;
         } catch (DataFormatException dfe) {
-            if (_log.shouldWarn()) _log.warn("Unable to load the signing key", dfe);
+            if (_log.shouldWarn())
+                _log.warn("Reading the signing key failed -> Returning no signature" +
+                          "\n* File: " + privateKeyFile + Log.errorWords(dfe));
 
             return null;
         }
@@ -693,10 +697,14 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
         try (FileInputStream keyStream = new FileInputStream(publicKeyFile)) {
             signingPublicKey.readBytes(keyStream);
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) _log.warn("Unable to load the public key from " + publicKeyFile, ioe);
+            if (_log.shouldWarn())
+                _log.warn("Reading the public key failed -> Verification fails" +
+                          "\n* File: " + publicKeyFile + Log.errorWords(ioe));
             return false;
         } catch (DataFormatException dfe) {
-            if (_log.shouldWarn()) _log.warn("Unable to load the public key from " + publicKeyFile, dfe);
+            if (_log.shouldWarn())
+                _log.warn("Reading the public key failed -> Verification fails" +
+                          "\n* File: " + publicKeyFile + Log.errorWords(dfe));
             return false;
         }
 
@@ -722,7 +730,9 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
 
             return _context.dsa().verifySignature(signature, fileInputStream, signingPublicKey);
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) _log.warn("Error reading " + signedFile + " to verify", ioe);
+            if (_log.shouldWarn())
+                _log.warn("Reading the signature file failed -> Verification fails" +
+                          "\n* File: " + signedFile + Log.errorWords(ioe));
 
             return false;
         } catch (DataFormatException dfe) {

@@ -95,7 +95,10 @@ public final class DefaultHostnameVerifier implements HostnameVerifier {
             return true;
         } catch (final SSLException ex) {
             if (log.shouldWarn()) {
-                log.warn(ex.getMessage(), ex);
+                // The exception's own words are the reason a hostname check failed, so
+                // they go in the row; the frames under it are JSSE's, not ours.
+                log.warn("Checking the certificate for a host failed -> Rejecting the connection" +
+                         Log.errorWords(ex));
             }
             return false;
         }

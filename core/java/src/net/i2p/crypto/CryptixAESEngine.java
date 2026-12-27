@@ -170,7 +170,11 @@ public final class CryptixAESEngine extends AESEngine {
                 cipher.doFinal(payload, payloadIndex, length, out, outIndex);
                 return;
             } catch (GeneralSecurityException gse) {
-                if (_log.shouldWarn()) _log.warn("Java encrypt fail", gse);
+                // No trace: the frames are the JCE call we just made, and the provider's
+                // own words say why it refused.
+                if (_log.shouldWarn())
+                    _log.warn("Encrypting with the JCE provider failed -> Using the built-in code" +
+                              Log.errorWords(gse));
             } finally {
                 // Release on every exit: a Cipher dropped on an exception is
                 // re-created by the next acquire(), a provider lookup and a key
@@ -226,9 +230,11 @@ public final class CryptixAESEngine extends AESEngine {
             } catch (GeneralSecurityException gse) {
                 // decrypt() accepts a length that is not a multiple of 16 and
                 // doFinal() rejects that, so this path is routine rather than
-                // exceptional. Keep the message visible but drop the throwable -
-                // capturing a stack trace per call is the amplifiable part.
-                if (_log.shouldWarn()) _log.warn("Java decrypt fail: " + gse.getMessage());
+                // exceptional. Keep the provider's words visible but drop the
+                // throwable - capturing a stack trace per call is the amplifiable part.
+                if (_log.shouldWarn())
+                    _log.warn("Decrypting with the JCE provider failed -> Using the built-in code" +
+                              Log.errorWords(gse));
             } finally {
                 if (cipher != null)
                     release(cipher);

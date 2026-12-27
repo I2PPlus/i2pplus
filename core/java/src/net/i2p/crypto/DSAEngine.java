@@ -156,7 +156,8 @@ public final class DSAEngine {
                 return rv;
             } catch (GeneralSecurityException gse) {
                 if (_log.shouldWarn())
-                    _log.warn("Library DSA signature verification threw -> Falling back to TheCrypto", gse);
+                    _log.warn("Library DSA signature verification threw -> Falling back to TheCrypto" +
+                              Log.errorWords(gse));
                 // now try TheCrypto
             }
         }
@@ -184,8 +185,11 @@ public final class DSAEngine {
                                   GeneralSecurityException gse) {
         String msg = verifyFailureMessage(type, size, verifyingKey);
         if (gse != null) {
+            // The provider's own words go in the row: the frames under a provider
+            // failure are this class's own verify call, and the signature that failed
+            // is already named by msg.
             if (_log.shouldWarn())
-                _log.warn(msg, gse);
+                _log.warn(msg + Log.errorWords(gse));
         } else {
             _log.warnThrottled("sig-verify-" + type, msg);
         }
@@ -286,7 +290,9 @@ public final class DSAEngine {
         try {
             return altVerifySigRaw(signature, hash, verifyingKey);
         } catch (GeneralSecurityException gse) {
-            if (_log.shouldWarn()) _log.warn("Failed to verify signature [" + type + "]", gse);
+            if (_log.shouldWarn())
+                _log.warn("Verifying a signature failed -> Treating it as invalid" +
+                          "\n* Type: " + type + Log.errorWords(gse));
             return false;
         }
     }
@@ -308,7 +314,9 @@ public final class DSAEngine {
         try {
             return altVerifySigRaw(signature, hash, pubKey);
         } catch (GeneralSecurityException gse) {
-            if (_log.shouldWarn()) _log.warn("Failed to verify signature [" + signature.getType() + "]", gse);
+            if (_log.shouldWarn())
+                _log.warn("Verifying a signature failed -> Treating it as invalid" +
+                          "\n* Type: " + signature.getType() + Log.errorWords(gse));
             return false;
         }
     }
@@ -425,7 +433,9 @@ public final class DSAEngine {
             try {
                 return altSignSHA1(data, offset, length, signingKey);
             } catch (GeneralSecurityException gse) {
-                if (_log.shouldWarn()) _log.warn("Library signing failed -> Falling back to native", gse);
+                if (_log.shouldWarn())
+                    _log.warn("Signing with the JCE provider failed -> Falling back to the native code" +
+                              Log.errorWords(gse));
                 // now try TheCrypto
             }
         }
@@ -491,7 +501,9 @@ public final class DSAEngine {
         try {
             return altSignRaw(hash, signingKey);
         } catch (GeneralSecurityException gse) {
-            if (_log.shouldWarn()) _log.warn(type + " Sign Fail", gse);
+            if (_log.shouldWarn())
+                _log.warn("Signing failed -> Returning no signature" +
+                          "\n* Type: " + type + Log.errorWords(gse));
             return null;
         }
     }
@@ -516,7 +528,9 @@ public final class DSAEngine {
         try {
             return altSignRaw(algo, hash, privKey, type);
         } catch (GeneralSecurityException gse) {
-            if (_log.shouldWarn()) _log.warn(type + " Sign Fail", gse);
+            if (_log.shouldWarn())
+                _log.warn("Signing failed -> Returning no signature" +
+                          "\n* Type: " + type + Log.errorWords(gse));
             return null;
         }
     }
@@ -613,7 +627,9 @@ public final class DSAEngine {
                 digest.update(buf, 0, read);
             }
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) _log.warn("Unable to hash the stream", ioe);
+            if (_log.shouldWarn())
+                _log.warn("Hashing the stream failed -> Returning no hash" +
+                          Log.errorWords(ioe));
             return null;
         }
         return new SHA1Hash(digest.digest());

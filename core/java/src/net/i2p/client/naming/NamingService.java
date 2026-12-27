@@ -119,7 +119,12 @@ public abstract class NamingService {
             result.fromBase64(hostname);
             return result;
         } catch (DataFormatException dfe) {
-            if (_log.shouldWarn()) _log.warn("Bad B64 dest [" + hostname + "]", dfe);
+            // The hostname is 516+ characters of base64 - too long for a log row and
+            // not a hash, so the row reports its length instead. No trace: the frames
+            // are the decoder's, and its words say what was wrong with the text.
+            if (_log.shouldWarn())
+                _log.warn("Decoding a base64 destination failed -> Trying the next naming service" +
+                          "\n* Length: " + hostname.length() + "B" + Log.errorWords(dfe));
             return null;
         }
     }

@@ -3468,7 +3468,8 @@ public class EepGet {
             if (_log.shouldWarn())
                 _log.warn("[Eepget] Status line from " + hostLabel(_url) +
                           " -> The response code is not a number" +
-                          "\n* Response: " + cut(line) + " * URL: " + pathLabel(_url), nfe);
+                          "\n* Response: " + cut(line) + " * URL: " + pathLabel(_url) +
+                          Log.errorWords(nfe));
             return -1;
         }
     }
@@ -4841,7 +4842,7 @@ public class EepGet {
                     _log.warn("[Eepget] Decompressing the response from " + hostLabel(_url) +
                               " failed -> " + formatSize(in.getTotalRead()) +
                               " compressed * " + formatSize(in.getTotalExpanded()) + " expanded" +
-                              "\n* URL: " + pathLabel(_url), ioe);
+                              "\n* URL: " + pathLabel(_url) + Log.errorWords(ioe));
             } catch (OutOfMemoryError oom) {
                 _decompressException = new IOException("Out of memory decompressing the response");
                 _log.error("[Eepget] Decompressing the response from " + hostLabel(_url) +

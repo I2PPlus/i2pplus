@@ -29,6 +29,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.Destination;
 import net.i2p.util.FileUtil;
+import net.i2p.util.Log;
 import net.i2p.util.SecureFile;
 import net.i2p.util.SecureFileOutputStream;
 
@@ -115,8 +116,13 @@ public class SingleFileNamingService extends NamingService {
                 key = getKey(hostname.substring(4));
             if (key != null) return lookupBase64(key);
         } catch (IOException ioe) {
-            if (_file.exists()) _log.error("Error loading hosts file " + _file, ioe);
-            else if (_log.shouldWarn()) _log.warn("Error loading hosts file " + _file, ioe);
+            // ERROR keeps the trace when the file is there and would not read; a
+            // missing file is routine, so that arm is one line with the reason.
+            if (_file.exists())
+                _log.error("Reading the hosts file failed -> Trying the next naming service", ioe);
+            else if (_log.shouldWarn())
+                _log.warn("The naming service's hosts file is missing -> Trying the next naming service" +
+                          "\n* File: " + _file + Log.errorWords(ioe));
         }
         return null;
     }
@@ -145,8 +151,13 @@ public class SingleFileNamingService extends NamingService {
             }
             return null;
         } catch (IOException ioe) {
-            if (_file.exists()) _log.error("Error loading hosts file " + _file, ioe);
-            else if (_log.shouldWarn()) _log.warn("Error loading hosts file " + _file, ioe);
+            // ERROR keeps the trace when the file is there and would not read; a
+            // missing file is routine, so that arm is one line with the reason.
+            if (_file.exists())
+                _log.error("Reading the hosts file failed -> Trying the next naming service", ioe);
+            else if (_log.shouldWarn())
+                _log.warn("The naming service's hosts file is missing -> Trying the next naming service" +
+                          "\n* File: " + _file + Log.errorWords(ioe));
             return null;
         } finally {
             releaseReadLock();

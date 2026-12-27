@@ -381,7 +381,9 @@ public final class KeyGenerator {
                 Log log = _context.logManager().getLog(KeyGenerator.class);
                 String pname = kpg.getProvider().getName();
                 if ("BC".equals(pname)) {
-                    if (log.shouldWarn()) log.warn("BC KPG failed for " + type, pe);
+                    if (log.shouldWarn())
+                        log.warn("Building an EC key pair with BC failed -> Giving up on the curve" +
+                                 "\n* Curve: " + type + Log.errorWords(pe));
                     throw new GeneralSecurityException("BC KPG for " + type, pe);
                 }
                 if (!ECConstants.isBCAvailable())
@@ -392,11 +394,15 @@ public final class KeyGenerator {
                     kpg.initialize(type.getParams(), _context.random());
                     kp = kpg.generateKeyPair();
                 } catch (ProviderException pe2) {
-                    if (log.shouldWarn()) log.warn("BC KPG failed for " + type + " also", pe2);
+                    if (log.shouldWarn())
+                        log.warn("Building an EC key pair with BC failed too -> Rethrowing the first error" +
+                                 "\n* Curve: " + type + Log.errorWords(pe2));
                     // throw original exception
                     throw new GeneralSecurityException(pname + " KPG for " + type, pe);
                 } catch (GeneralSecurityException gse) {
-                    if (log.shouldWarn()) log.warn("BC KPG failed for " + type + " also", gse);
+                    if (log.shouldWarn())
+                        log.warn("Building an EC key pair with BC failed too -> Rethrowing the first error" +
+                                 "\n* Curve: " + type + Log.errorWords(gse));
                     // throw original exception
                     throw new GeneralSecurityException(pname + " KPG for " + type, pe);
                 }

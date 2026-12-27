@@ -364,7 +364,8 @@ class RateSampleDelivery {
             } catch (Throwable t) {
                 Log log = _context != null ? _context.logManager().getLog(RateSampleDelivery.class) : null;
                 if (log != null && log.shouldWarn())
-                    log.warn("Rate summary listener threw -> Delivery continues: " + t, t);
+                    log.warn("A rate summary listener threw -> Delivery continues" +
+                             Log.errorWords(t));
             }
         }
     }

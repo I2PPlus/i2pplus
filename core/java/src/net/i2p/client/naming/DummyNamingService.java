@@ -11,6 +11,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.client.I2PSessionException;
 import net.i2p.data.Destination;
 import net.i2p.util.LHMCache;
+import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 
 import java.util.Locale;
@@ -90,7 +91,8 @@ public class DummyNamingService extends NamingService {
                     return d;
                 }
             } catch (I2PSessionException i2pse) {
-                _log.warn("Failed to look up base32 address", i2pse);
+                _log.warn("Looking up a base32 address failed -> Trying the next naming service" +
+                          Log.errorWords(i2pse));
             }
         }
 

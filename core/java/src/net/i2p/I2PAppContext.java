@@ -513,16 +513,13 @@ public class I2PAppContext {
                 return true;
             }
         }
-        // The call stack is the only thing that names who tried to install the
-        // second context, so it is kept - but as the throwable of a real warning
-        // on the log of the context still in force, not as a marker exception
-        // printed to stdout, where it landed outside the router's logs and its
-        // message ("I did it") said nothing.
+        // Installing a second global context is a bug in whoever tried it, and the
+        // call stack is the only thing that names them, so this is an error carrying
+        // the trace - not a marker exception printed to stdout, where it landed
+        // outside the router's logs and its message ("I did it") said nothing.
         Log log = _globalAppContext.logManager().getLog(I2PAppContext.class);
-        if (log.shouldWarn()) {
-            log.warn(contextRejectedLine(ctx), new IllegalStateException("Context rejected: " +
-                     (ctx != null ? ctx.getClass().getName() : "no context")));
-        }
+        log.error(contextRejectedLine(ctx), new IllegalStateException("Context rejected: " +
+                  (ctx != null ? ctx.getClass().getName() : "no context")));
         return false;
     }
 
