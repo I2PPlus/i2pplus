@@ -995,7 +995,7 @@ public class I2PSnarkServlet extends BasicServlet {
         String resourcePath = _contextPath + WARBASE;
 
         buf.append(DOCTYPE)
-           .append("<html")
+           .append("<html lang=\"").append(lang).append("\"")
            .append(isStandalone() ? " class=standalone" : "")
            .append(" style=\"background:").append(pageBackground).append("\">\n<head>\n")
            .append("<meta charset=utf-8>\n<meta name=viewport content=\"width=device-width, initial-scale=1\">\n")
@@ -2996,7 +2996,8 @@ public class I2PSnarkServlet extends BasicServlet {
         resp.setHeader("X-Content-Type-Options", "nosniff");
         resp.setHeader("X-Frame-Options", "DENY");
         resp.getWriter().write(
-            "<!DOCTYPE HTML>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n" +
+            "<!DOCTYPE HTML>\n<html lang=\"" + Translate.getLanguage(_manager.util().getContext()) +
+            "\">\n<head>\n<meta charset=\"UTF-8\">\n" +
             "<title>I2PSnark</title>\n" +
             buildBridgeMetaTag(browserApiBaseUrl(req)) +
             "</head>\n<body>\n" +
@@ -6448,14 +6449,15 @@ public class I2PSnarkServlet extends BasicServlet {
     private void renderHeader(StringBuilder buf, String directory, String cspNonce) {
         String theme = _manager.getTheme();
         boolean standalone = isStandalone();
-        buf.append(DOCTYPE).append("<html").append(standalone ? " class=standalone" : "").append(">\n")
+        String lang = Translate.getLanguage(_manager.util().getContext());
+        buf.append(DOCTYPE).append("<html lang=\"").append(lang).append("\"")
+           .append(standalone ? " class=standalone" : "").append(">\n")
            .append("<head>\n<meta charset=utf-8>\n").append("<title>")
            .append(_t("I2PSnark")).append(" - [").append(_t("Torrent")).append(": ")
            .append(DataHelper.escapeHTML(directory)).append("]")
            .append("</title>\n").append(cssLink("snark.css", _themePath, "id=snarkTheme")).append("\n");
 
         if (!_manager.util().collapsePanels()) {buf.append(cssLink("nocollapse.css", _themePath)).append("\n");}
-        String lang = Translate.getLanguage(_manager.util().getContext());
         if (lang.equals("zh") || lang.equals("ja") || lang.equals("ko")) {
             buf.append(cssLink("snark_big.css", _themePath)).append("\n"); // larger fonts for cjk translations
         }
