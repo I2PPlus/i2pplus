@@ -1030,10 +1030,10 @@ public class SidebarHelper extends HelperBase {
                .append(_t("none")).append("</i></td></tr>\n</table>\n");
         }
         buf.append("<table id=localtunnelSummary hidden>\n<tr id=localtunnelsActive><td>")
-           .append("<span id=snarkCount class=count_0>0 x <img src=/themes/console/images/snark.svg></span>")
-           .append("<span id=serverCount class=count_0>0 x <img src=/themes/console/images/server.svg></span>")
-           .append("<span id=clientCount class=count_0>0 x <img src=/themes/console/images/client.svg></span>")
-           .append("<span id=pingCount class=count_0>0 x <img src=/themes/console/images/ping.svg></span>")
+           .append("<span id=snarkCount class=count_0>0 x <img src=/themes/console/images/snark.svg alt=\"\"></span>")
+           .append("<span id=serverCount class=count_0>0 x <img src=/themes/console/images/server.svg alt=\"\"></span>")
+           .append("<span id=clientCount class=count_0>0 x <img src=/themes/console/images/client.svg alt=\"\"></span>")
+           .append("<span id=pingCount class=count_0>0 x <img src=/themes/console/images/ping.svg alt=\"\"></span>")
            .append("</td></tr>\n</table>\n");
         return buf.toString();
     }

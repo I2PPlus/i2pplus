@@ -305,7 +305,7 @@ class SidebarRenderer {
                 .append(nbsp(tx))
                 .append("</a>\n<a class=sb_icon target=_top href=\"/dns?book=router&amp;filter=latest\" title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/addressbook.svg> <span id=newHosts class=\"badge volatile\" title=\"")
+                .append("\" hidden><span><img src=/themes/console/images/addressbook.svg alt=\"\"> <span id=newHosts class=\"badge volatile\" title=\"")
                 .append(_t("New hosts in last 24 hours"))
                 .append("\"></span></span></a>");
             svcs.put(tx, rbuf.toString());
@@ -322,7 +322,7 @@ class SidebarRenderer {
                 .append(nbsp(tx))
                 .append("</a>\n<a class=sb_icon target=_top href=/webmail title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/mail.svg></span></a>\n");
+                .append("\" hidden><span><img src=/themes/console/images/mail.svg alt=\"\"></span></a>\n");
             svcs.put(tx, rbuf.toString());
         }
 
@@ -351,7 +351,7 @@ class SidebarRenderer {
                 .append(nbsp(tx))
                 .append("</a>\n<a class=sb_icon target=_top href=/torrents title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/snark.svg></span></a>\n");
+                .append("\" hidden><span><img src=/themes/console/images/snark.svg alt=\"\"></span></a>\n");
             svcs.put(tx, rbuf.toString());
         }
 
@@ -364,7 +364,7 @@ class SidebarRenderer {
                 .append(nbsp(tx))
                 .append("</a>\n<a class=sb_icon target=_top href=/tunnelmanager title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/tunnelmanager.svg></span></a>\n");
+                .append("\" hidden><span><img src=/themes/console/images/tunnelmanager.svg alt=\"\"></span></a>\n");
             svcs.put(tx, rbuf.toString());
         }
 
@@ -388,7 +388,7 @@ class SidebarRenderer {
                     .append(url)
                     .append("\" title=\"")
                     .append(tx)
-                    .append("\" hidden><span><img src=/themes/console/images/webserver.svg></span></a>\n");
+                    .append("\" hidden><span><img src=/themes/console/images/webserver.svg alt=\"\"></span></a>\n");
                 svcs.put(txp, rbuf.toString());
             }
         }
@@ -507,7 +507,7 @@ class SidebarRenderer {
                 .append("</a>\n")
                 .append("<a class=sb_icon target=_top href=/graphs title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/graphs.svg></span></a>\n");
+                .append("\" hidden><span><img src=/themes/console/images/graphs.svg alt=\"\"></span></a>\n");
             svcs.put(tx, rbuf.toString());
         }
 
@@ -537,7 +537,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/jobs title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/jobs.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/jobs.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Logs");
@@ -558,7 +558,7 @@ class SidebarRenderer {
             .append("logs title=\"")
             .append(tx).append(errorTooltip)
             .append("\" hidden><span><img src=/themes/console/images/logs")
-            .append(haveErrors ? "Error" : "").append(".svg></span></a>\n");
+            .append(haveErrors ? "Error" : "").append(".svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("NetDb");
@@ -570,7 +570,7 @@ class SidebarRenderer {
             .append("</a>\n")
             .append("<a class=sb_icon target=_top href=/netdb title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/globe.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/globe.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Peers");
@@ -581,7 +581,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/peers title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/peers.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/peers.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Health");
@@ -592,7 +592,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/health title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/health.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/health.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Profiles");
@@ -603,7 +603,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/profiles title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/profile.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/profile.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
         tx = _t("Tunnels");
         rbuf.setLength(0);
@@ -613,7 +613,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/tunnels title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/hardhat.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/hardhat.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         for (String row : svcs.values()) {buf.append(row);}
@@ -658,7 +658,7 @@ class SidebarRenderer {
                 .append("</a>\n<a class=sb_icon ").append(link)
                 .append(" title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/help.svg></span></a>\n");
+                .append("\" hidden><span><img src=/themes/console/images/help.svg alt=\"\"></span></a>\n");
             svcs.put(tx, rbuf.toString());
         }
 
@@ -670,7 +670,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/debug title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/bug.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/bug.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Jars");
@@ -681,7 +681,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/jars title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/package.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/package.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Lookup");
@@ -692,7 +692,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=\"/netdb?show=lookup\" title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/searchnetdb.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/searchnetdb.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Stats");
@@ -703,7 +703,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=/stats title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/stats.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/stats.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         tx = _t("Sybils");
@@ -714,7 +714,7 @@ class SidebarRenderer {
             .append(nbsp(tx))
             .append("</a>\n<a class=sb_icon target=_top href=\"/netdb?show=sybils\" title=\"")
             .append(tx)
-            .append("\" hidden><span><img src=/themes/console/images/sybil.svg></span></a>\n");
+            .append("\" hidden><span><img src=/themes/console/images/sybil.svg alt=\"\"></span></a>\n");
         svcs.put(tx, rbuf.toString());
 
         for (String row : svcs.values()) {buf.append(row);}
@@ -1143,42 +1143,45 @@ class SidebarRenderer {
            .append(_t("Bandwidth in/out"))
            .append("</a>")
            .append(getToggle())
-           .append("</h3>\n<hr class=b><table id=sb_bandwidth>\n<tr><td><b>")
-           .append(DataHelper.formatDuration2((long) 3 * 1000).replace("3&nbsp;sec", _t("Current")))
-           .append("</b></td><td class=digits><span class=volatile>")
-           .append(_helper.getSecondKBps())
-           .append("</span></td></tr>\n");
+           .append("</h3>\n<hr class=b><table id=sb_bandwidth>\n");
 
-        if (_context.router().getUptime() > 6*60*1000) {
-            buf.append("<tr><td><b>")
-               .append(DataHelper.formatDuration2(5 * (long) 60 * 1000).replace("5&nbsp;min", _t("5 Min Average")))
-               .append("</b></td><td class=digits><span class=volatile>")
-               .append(_helper.getFiveMinuteKBps())
-               .append("</span></td></tr>\n");
-        } else {
-            buf.append("<tr hidden><td><b>")
-               .append(DataHelper.formatDuration2(5 * (long) 60 * 1000).replace("5&nbsp;min", _t("5 Min Average")))
-               .append("</b></td><td class=digits><span class=volatile>---</span></td></tr>\n");
-        }
+        buf.append(bandwidthRow(DataHelper.formatDuration2((long) 3 * 1000).replace("3&nbsp;sec", _t("Current")),
+                                _helper.getSecondKBps(), false));
 
-        if (_context.router().getUptime() > 2*60*1000) {
-            buf.append("<tr><td><b>")
-               .append(_t("Total").replace("Total", _t("Lifetime")))
-               .append("</b></td><td class=digits><span class=volatile>")
-               .append(_helper.getLifetimeKBps())
-               .append("</span></td></tr>\n");
-        } else {
-            buf.append("<tr hidden><td><b>")
-               .append(_t("Total").replace("Total", _t("Lifetime")))
-               .append("</b></td><td class=digits><span class=volatile>---</span></td></tr>\n");
-        }
+        boolean fiveMinutes = _context.router().getUptime() > 6*60*1000;
+        buf.append(bandwidthRow(DataHelper.formatDuration2(5 * (long) 60 * 1000).replace("5&nbsp;min", _t("5 Min Average")),
+                                fiveMinutes ? _helper.getFiveMinuteKBps() : "---", !fiveMinutes));
 
-        buf.append("<tr><td><b>")
-           .append(_t("Used").replace("Used", "Transferred"))
-           .append("</b></td><td class=digits><span class=volatile>")
-           .append(_helper.getTransferredPair())
-           .append("</span></table>\n");
+        boolean lifetime = _context.router().getUptime() > 2*60*1000;
+        buf.append(bandwidthRow(_t("Total").replace("Total", _t("Lifetime")),
+                                lifetime ? _helper.getLifetimeKBps() : "---", !lifetime));
+
+        buf.append(bandwidthRow(_t("Used").replace("Used", "Transferred"),
+                                _helper.getTransferredPair(), false));
+        buf.append("</table>\n");
         return buf.toString();
+    }
+
+    /**
+     * <p>One row of the sidebar's bandwidth table: the period's label on the left,
+     * the reading for it on the right.
+     * <p>Every row is closed here, so none can be left open. The Transferred row
+     * used to end at its value and run straight into {@code </table>}, so its
+     * {@code <tr>} and {@code <td>} were never closed and every console page
+     * carried one unbalanced row into the browser's parser.
+     *
+     * @param label the row's label, already translated
+     * @param value the reading to show, already formatted; "---" for a period the
+     *              router has been up too briefly to measure
+     * @param hidden true to render the row hidden, which is what a period with no
+     *               data behind it reads as
+     * @return the row markup, with everything it opens closed again
+     * @since 0.9.72+
+     */
+    static String bandwidthRow(String label, String value, boolean hidden) {
+        return "<tr" + (hidden ? " hidden" : "") + "><td><b>" + label +
+               "</b></td><td class=digits><span class=volatile>" + value +
+               "</span></td></tr>\n";
     }
 
     /**
