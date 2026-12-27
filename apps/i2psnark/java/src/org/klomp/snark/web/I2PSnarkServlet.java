@@ -835,7 +835,7 @@ public class I2PSnarkServlet extends BasicServlet {
            .append(_contextPath)
            .append("/configure id=nav_config class=snarkNav>")
            .append(_t("Configure"))
-           .append("</a><a href=http://discuss.i2p/ id=nav_forum class=snarkNav target=_blank title=\"")
+           .append("</a><a href=http://discuss.i2p/ id=nav_forum class=snarkNav target=_blank rel=noreferrer title=\"")
            .append(_t("Torrent &amp; filesharing forum"))
            .append("\">")
            .append(_t("Forum"))
