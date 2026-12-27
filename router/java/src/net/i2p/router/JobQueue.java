@@ -1060,7 +1060,7 @@ public class JobQueue {
                 countRunnerCreated();
             }
             if (_log.shouldInfo()) {
-                _log.info("Increasing the number of queue runners from " + before +
+                _log.info("Increasing queue runners from " + before +
                           " to " + _queueRunners.size());
             }
         } else if (_log.shouldWarn()) {

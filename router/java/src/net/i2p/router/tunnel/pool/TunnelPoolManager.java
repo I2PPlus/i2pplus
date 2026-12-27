@@ -2160,7 +2160,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                         schedulePeerTests(tunnelPeers);
                     }
                     if (_log.shouldDebug()) {
-                        _log.debug("Replacing slow tunnels -> Scheduling the early expiry of a slow tunnel"
+                        _log.debug("Replacing slow tunnels -> Scheduling early expiry of a slow tunnel"
                                    + "\n* Pool: " + pool + " * Tunnel ID: " + gatewayTunnelId(pool, cfg));
                     }
                 } else if (info instanceof TunnelCreatorConfig) {
