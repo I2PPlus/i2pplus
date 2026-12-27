@@ -435,7 +435,7 @@ class ConnectionAcceptor implements Runnable {
             String reason = _badReasons.get(h);
             _log.warnThrottled(
                     "snark-reject-client",
-                    "[Snark] Rejecting incoming connection from client ["
+                    "[Snark] Rejecting a connection from client ["
                             + h.toShortBase32()
                             + "] after "
                             + bad
