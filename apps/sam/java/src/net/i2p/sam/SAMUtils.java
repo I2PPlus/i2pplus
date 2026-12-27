@@ -156,6 +156,20 @@ class SAMUtils {
     }
 
     /**
+     * <p>True if the destination string is a base32 address, i.e. it ends in
+     * .b32.i2p and is too short to be a full base64 destination already carrying
+     * the leases. Such a string names no leases of its own, so a session that
+     * wants to reach it over its own tunnels must look the lease set up.
+     *
+     * @param dest the destination string from a SAM command, not null
+     * @return true if this is a base32 address needing a lease set lookup
+     * @since 0.9.72+
+     */
+    public static boolean isB32Address(String dest) {
+        return dest.length() < 516 && dest.toLowerCase(Locale.US).endsWith(".b32.i2p");
+    }
+
+    /**
      * <p>Parse SAM parameters, and put them into a Properties object
      * <p>
      * Modified from EepGet.

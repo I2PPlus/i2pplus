@@ -167,7 +167,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
     protected boolean sendBytesThroughMessageSession(String dest, byte[] data,
                                         int proto, int fromPort, int toPort)
                                         throws DataFormatException, I2PSessionException {
-    Destination d = SAMUtils.getDest(dest);
+    Destination d = destForSend(dest);
 
     if (_log.shouldDebug()) {
         _log.debug("Sending " + data.length + " bytes to " + dest);
@@ -201,7 +201,7 @@ abstract class SAMMessageSession implements SAMMessageSess {
                                         boolean sendLeaseSet, int sendTags,
                                         int tagThreshold, int expiration)
                                         throws DataFormatException, I2PSessionException {
-    Destination d = SAMUtils.getDest(dest);
+    Destination d = destForSend(dest);
 
     if (_log.shouldDebug()) {
         _log.debug("Sending " + data.length + " bytes to " + dest);
@@ -217,6 +217,29 @@ abstract class SAMMessageSession implements SAMMessageSess {
         opts.setDate(I2PAppContext.getGlobalContext().clock().now() + ((long) expiration * 1000));
 
     return session.sendMessage(d, data, 0, data.length, proto, fromPort, toPort, opts);
+    }
+
+    /**
+     * <p>Resolve the destination a send is going to. A base32 address is looked up
+     * through this session instead of the router's naming service, so the router
+     * fetches the lease set over our client tunnels and caches it in our netdb -
+     * its own lookup would use the router's tunnels and leave ours without it.
+     *
+     * @param dest a base32 address, a full base64 destination, or a hostname
+     * @return the destination to send to, never null
+     * @throws DataFormatException if the base32 address has no lease set, or the
+     *                             destination string is not valid at all
+     * @throws I2PSessionException if the base32 lookup does not complete
+     * @since 0.9.72+
+     */
+    private Destination destForSend(String dest) throws DataFormatException, I2PSessionException {
+        if (SAMUtils.isB32Address(dest)) {
+            Destination d = lookupDest(session, dest);
+            if (d == null)
+                throw new DataFormatException("Lease set not found: " + dest);
+            return d;
+        }
+        return SAMUtils.getDest(dest);
     }
 
     /**

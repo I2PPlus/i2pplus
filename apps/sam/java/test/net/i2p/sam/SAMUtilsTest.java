@@ -49,4 +49,32 @@ public class SAMUtilsTest {
         assertEquals("two words", p.getProperty("b"));
         assertEquals("3", p.getProperty("c"));
     }
+
+    /** <p>A base32 address, in either case, carries no leases and needs a lookup. */
+    @Test
+    public void testB32AddressRecognized() {
+        String key = "eeeqielburnzxcoxkfbduenhtzdcui2yhpnnwzhcgnk4engjqbjtvi";
+        assertTrue(SAMUtils.isB32Address(key + ".b32.i2p"));
+        assertTrue(SAMUtils.isB32Address(key.toUpperCase(java.util.Locale.US) + ".B32.I2P"));
+    }
+
+    /** <p>A name, a bare key, or an empty string is not a base32 address. */
+    @Test
+    public void testNotB32Address() {
+        assertFalse(SAMUtils.isB32Address(""));
+        assertFalse(SAMUtils.isB32Address("eeeqielburnzxcoxkfbduenhtzdcui2yhpnnwzhcgnk4engjqbjtvi"));
+        assertFalse(SAMUtils.isB32Address("eeeqielburnzxcoxkfbduenhtzdcui2yhpnnwzhcgnk4engjqbjtvi.i2p"));
+        assertFalse(SAMUtils.isB32Address("somehost.i2p"));
+    }
+
+    /** <p>A full base64 destination already carries its leases, suffix or not. */
+    @Test
+    public void testFullDestinationIsNotB32Address() {
+        StringBuilder sb = new StringBuilder();
+        while (sb.length() < 516)
+            sb.append('A');
+        sb.append(".b32.i2p");
+        assertEquals(524, sb.length());
+        assertFalse(SAMUtils.isB32Address(sb.toString()));
+    }
 }

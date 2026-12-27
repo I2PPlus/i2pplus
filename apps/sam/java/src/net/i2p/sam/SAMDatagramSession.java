@@ -21,6 +21,7 @@ import net.i2p.client.datagram.I2PInvalidDatagramException;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.util.ConvertToHash;
 
 /**
  * <p>SAM DATAGRAM session class, for datagram version 1 (DG1 only), or, for a v3
@@ -166,11 +167,11 @@ class SAMDatagramSession extends SAMMessageSession {
      *
      * @param dest the destination the payload is going to; DG2 addresses the
      *             recipient by its hash, so a key, a .b32.i2p address or a
-     *             hostname is resolved to a destination here first
+     *             hostname is converted to that hash here, with no lookup
      * @param data the payload to wrap
      * @return the datagram to hand to I2CP, never null
-     * @throws DataFormatException on unknown / bad dest, or if DG2 was asked for
-     *                             a destination that is not a full destination
+     * @throws DataFormatException on unknown / bad dest, or if DG2 was given a
+     *                             destination whose hash cannot be computed
      */
     private byte[] makeDatagram(String dest, byte[] data) throws DataFormatException {
         switch (version) {
@@ -179,8 +180,12 @@ class SAMDatagramSession extends SAMMessageSession {
                     return dgramMaker.makeI2PDatagram(data);
                 }
             case 2:
-                return Datagram2.make(I2PAppContext.getGlobalContext(), getI2PSession(), data,
-                                      SAMUtils.getDest(dest).calculateHash());
+                // DG2 addresses the recipient by hash alone, and a b32 address or a
+                // b64 destination carries it, so no naming-service lookup here
+                Hash h = ConvertToHash.getHash(dest);
+                if (h == null)
+                    throw new DataFormatException("Destination not found: " + dest);
+                return Datagram2.make(I2PAppContext.getGlobalContext(), getI2PSession(), data, h);
             default:
                 return Datagram3.make(I2PAppContext.getGlobalContext(), getI2PSession(), data);
         }
