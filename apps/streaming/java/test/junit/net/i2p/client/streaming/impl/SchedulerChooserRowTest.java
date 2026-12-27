@@ -17,6 +17,11 @@ import org.junit.Test;
  * them in 73 minutes on a live router read as a note about an object rather than a finding
  * about a stream whose retransmits, acks and closes had all stopped running.
  *
+ * <p>The row is now throttled per peer. Written once per event on a connection no scheduler
+ * accepts, it filled a live router's ring with 883 rows, 708 of them naming one peer, spread
+ * over connections that each asked two to five times: the volume buried every other
+ * streaming row in the window while repeating a fact the first row had already established.
+ *
  * @since 0.9.72+
  */
 public class SchedulerChooserRowTest {
@@ -74,5 +79,34 @@ public class SchedulerChooserRowTest {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
         }
+    }
+
+    /**
+     * <p>The throttle key names the peer, not the connection: a key per stream would let
+     * every new connection to a busy peer open a fresh burst, which is how 708 rows for one
+     * destination were produced.
+     */
+    @Test
+    public void theThrottleKeyIsPerPeerNotPerConnection() {
+        String bare = PEER.substring(1, PEER.length() - 1);
+        assertEquals("the same peer shares one key: ",
+                     SchedulerChooser.noSchedulerKey(bare),
+                     SchedulerChooser.noSchedulerKey(bare));
+        String other = SchedulerChooser.noSchedulerKey("zzzzzzzz");
+        assertTrue("a different peer gets a different key: ",
+                   !SchedulerChooser.noSchedulerKey(bare).equals(other));
+    }
+
+    /**
+     * <p>The key is a plain identifier: the brackets the row needs in order to link the
+     * hash are left out of it, so the key stays greppable and does not vary with the row's
+     * formatting.
+     */
+    @Test
+    public void theThrottleKeyCarriesNoBracketsOrStreamIds() {
+        String key = SchedulerChooser.noSchedulerKey("clddaaal");
+        assertTrue(key, key.startsWith("streaming-no-scheduler-"));
+        assertTrue("no brackets: " + key, key.indexOf('[') < 0 && key.indexOf(']') < 0);
+        assertTrue("no stream ids: " + key, key.indexOf('/') < 0);
     }
 }

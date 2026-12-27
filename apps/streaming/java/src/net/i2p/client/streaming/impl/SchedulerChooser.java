@@ -71,11 +71,31 @@ class SchedulerChooser {
         private NullScheduler() {}
         @Override
         public void eventOccurred(Connection con) {
-            if (_log.shouldWarn())
-                _log.warn(noSchedulerRow("[" + con.remoteTag() + "]",
-                                         con.streamIds()));
+            // Throttled per peer: a connection in a state no scheduler covers
+            // asks again on every event, so one live router wrote 883 of these
+            // in a single ring, 708 of them for one peer, over connections that
+            // each asked two to five times.
+            _log.warnThrottled(noSchedulerKey(con.remoteTag()),
+                               noSchedulerRow("[" + con.remoteTag() + "]",
+                                              con.streamIds()));
         }
         public boolean accept(Connection con) { return true; }
+    }
+
+    /**
+     * <p>The throttle key for the scheduler-miss row of one peer.
+     * <p>Keyed by peer rather than by connection: the point is to collapse a
+     * burst of misses against one destination, and a key per connection would
+     * let every new stream start a fresh burst. The tag is used bare, without
+     * the brackets the row needs, so the key stays a plain identifier.
+     *
+     * @param peerTag the remote destination's truncated hash, as
+     *                {@link Connection#remoteTag()} prints it
+     * @return the key for {@link net.i2p.util.Log#warnThrottled}, never null
+     * @since 0.9.72+
+     */
+    static String noSchedulerKey(String peerTag) {
+        return "streaming-no-scheduler-" + peerTag;
     }
 
     /**
