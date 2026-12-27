@@ -174,15 +174,17 @@ class PeerConnectionOut implements Runnable {
             Log log = I2PAppContext.getGlobalContext().logManager().getLog(PeerConnectionOut.class);
             log.logAlways(
                     Log.WARN,
-                    "Slow piece load: "
+                    "Reading a piece for the send was slow -> Load time: "
                             + ms
-                            + "ms (loads="
+                            + "ms"
+                            + "\n* Loads: "
                             + _loadCount.get()
-                            + ", total="
+                            + " * Total load time: "
                             + _loadTotalMs.get()
-                            + "ms, max="
+                            + "ms"
+                            + " * Slowest load: "
                             + _maxLoadMs
-                            + "ms)");
+                            + "ms");
         }
     }
 
