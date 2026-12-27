@@ -174,9 +174,9 @@ class NewsFetcher extends UpdateRunner {
             String newsHost = _currentURI.getHost().substring(0,6) + "...b32.i2p";
 
             if (_log.shouldDebug()) {
-                _log.debug("Fetching the news feed -> Language: " + Translate.getLanguage(_context)
-                    + " * URL: " + newsURL
-                    + " * Last modified: " + (_lastModified != null ? _lastModified : "never"));
+                _log.debug("Fetching the news feed -> Language: " + Translate.getLanguage(_context) +
+                    " * Last modified: " + (_lastModified != null ? _lastModified : "never") +
+                    "\n* URL: " + newsURL);
             }
 
             if (_tempFile.exists()) {_tempFile.delete();}
@@ -525,8 +525,8 @@ class NewsFetcher extends UpdateRunner {
 
         if (_tempFile.exists() && _tempFile.length() > 0) {
             if (_log.shouldDebug()) {
-                _log.debug("Downloaded the news SU3 -> URL: " + url +
-                           " * Size: " + _tempFile.length() + " bytes");
+                _log.debug("Downloaded the news SU3 -> Size: " + _tempFile.length() + " bytes" +
+                           "\n* URL: " + url);
                 File debugCopy = new File(_context.getTempDir(),
                     "news-debug-" + _context.random().nextInt() + ".su3");
                 FileUtil.copy(_tempFile, debugCopy, false, true);
