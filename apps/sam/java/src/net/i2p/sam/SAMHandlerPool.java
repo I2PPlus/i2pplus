@@ -206,9 +206,9 @@ class SAMHandlerPool {
             ch.register(_selector, SelectionKey.OP_READ, ctx);
             _selector.wakeup();
         } catch (ClosedChannelException cce) {
-            _log.error("Channel closed before registration", cce);
+            _log.error("Registering a SAM channel failed -> The channel was already closed", cce);
         } catch (IOException ioe) {
-            _log.error("Cannot configure non-blocking", ioe);
+            _log.error("Configuring the SAM channel non-blocking failed", ioe);
         }
     }
 
@@ -315,7 +315,7 @@ class SAMHandlerPool {
         try {
             _selector.close();
         } catch (IOException ioe) {
-            _log.error("Error closing selector", ioe);
+            _log.error("Closing the SAM selector failed", ioe);
         }
         _contexts.clear();
     }
@@ -487,7 +487,7 @@ class SAMHandlerPool {
                         closeOffSelector(ctx);
                     }
                 } catch (IOException ioe) {
-                    if (_running) _log.error("Selector error", ioe);
+                    if (_running) _log.error("The SAM selector failed", ioe);
                 }
             }
         }

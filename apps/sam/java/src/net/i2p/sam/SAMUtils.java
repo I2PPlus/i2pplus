@@ -162,9 +162,9 @@ class SAMUtils {
                 pub.flush();
             }
         } catch (I2PException e) {
-            _log.error("Error generating random keys", e);
+            _log.error("Generating a random SAM destination failed", e);
         } catch (IOException e) {
-            _log.error("Error generating random keys", e);
+            _log.error("Generating a random SAM destination failed", e);
         }
     }
 
@@ -288,7 +288,7 @@ class SAMUtils {
      */
     public static Properties parseParams(String args) throws SAMException {
         if (args == null) {
-            _log.warn("Error creating SAM session -> Input arguments cannot be null!");
+            _log.warn("Parsing SAM parameters failed -> No command given");
             return new Properties();
         }
         final Properties rv = new Properties();

@@ -229,7 +229,7 @@ public class SAMBridge implements Runnable, ClientApp {
             openSocket();
         } catch (IOException e) {
             if (_log.shouldError())
-                _log.error("Error starting SAM Bridge on "
+                _log.error("Starting the SAM bridge failed on "
                            + (listenHost == null ? "0.0.0.0" : listenHost)
                            + ":" + listenPort, e);
             throw new RuntimeException(e);
@@ -269,12 +269,11 @@ public class SAMBridge implements Runnable, ClientApp {
             if (_listenHost != null && !_listenHost.equals("0.0.0.0")) {
                 serverSocket.socket().bind(new InetSocketAddress(_listenHost, _listenPort));
                 if (_log.shouldDebug())
-                    _log.debug("SAM Bridge listening on "
-                               + _listenHost + ":" + _listenPort);
+                    _log.debug("SAM bridge listening on " + _listenHost + ":" + _listenPort);
             } else {
                 serverSocket.socket().bind(new InetSocketAddress(_listenPort));
                 if (_log.shouldDebug())
-                    _log.debug("SAM Bridge listening on 0.0.0.0:" + _listenPort);
+                    _log.debug("SAM bridge listening on 0.0.0.0:" + _listenPort);
             }
         }
     }
@@ -332,9 +331,9 @@ public class SAMBridge implements Runnable, ClientApp {
                 Map foo = props;
                 nameToPrivKeys.putAll(foo);
                 if (_log.shouldInfo())
-                    _log.info("Loaded " + nameToPrivKeys.size() + " private keys from " + file);
+                    _log.info("Loaded " + nameToPrivKeys.size() + " SAM private keys from " + file);
             } catch (IOException ioe) {
-                _log.error("Unable to read the keys from " + file, ioe);
+                _log.error("Reading the SAM keys failed for " + file, ioe);
             }
         }
     }
@@ -353,9 +352,9 @@ public class SAMBridge implements Runnable, ClientApp {
                 props.putAll(nameToPrivKeys);
                 DataHelper.storeProps(props, file);
                 if (_log.shouldInfo())
-                    _log.info("Saved " + nameToPrivKeys.size() + " private keys to " + file);
+                    _log.info("Saved " + nameToPrivKeys.size() + " SAM private keys to " + file);
             } catch (IOException ioe) {
-                _log.error("Error writing out the SAM keys to " + file, ioe);
+                _log.error("Writing the SAM keys failed for " + file, ioe);
             }
         }
     }
@@ -598,7 +597,7 @@ public class SAMBridge implements Runnable, ClientApp {
             openSocket();
         } catch (IOException e) {
             if (_log.shouldError())
-                _log.error("Error starting SAM Bridge on "
+                _log.error("Starting the SAM bridge failed on "
                            + (_listenHost == null ? "0.0.0.0" : _listenHost)
                            + ":" + _listenPort, e);
             changeState(START_FAILED, e);
@@ -739,7 +738,7 @@ public class SAMBridge implements Runnable, ClientApp {
                  * <p>Log the error and terminate on OutOfMemoryError.
                  */
                 public void outOfMemory(OutOfMemoryError err) {
-                    _log.error("Out of memory in SAM Bridge listener, exiting", err);
+                    _log.error("The SAM bridge listener ran out of memory -> Exiting", err);
                     System.err.println("OOMed, die die die");
                     System.exit(-1);
                 }
@@ -1018,8 +1017,8 @@ public class SAMBridge implements Runnable, ClientApp {
                         try {
                             SAMHandler handler = SAMHandlerFactory.createSAMHandler(s, i2cpProps, parent);
                             if (handler == null) {
-                                if (_log.shouldDebug())
-                                    _log.debug("SAM handler has not been instantiated");
+                                if (_log.shouldWarn())
+                                    _log.warn("Rejected a SAM connection -> No handler could be created");
                                 try {
                                     s.close();
                                 } catch (IOException e) { /* ignored */ }
@@ -1041,13 +1040,13 @@ public class SAMBridge implements Runnable, ClientApp {
                             }
                         } catch (SAMException e) {
                             if (_log.shouldError())
-                                _log.error("SAM error: " + e.getMessage(), e);
+                                _log.error("Creating the SAM handler failed", e);
                             String reply = "HELLO REPLY RESULT=I2P_ERROR MESSAGE=\"" + e.getMessage() + "\"\n";
                             SAMHandler.writeString(reply, s);
                             try { s.close(); } catch (IOException ioe) { /* ignored */ }
                         } catch (Exception ee) {
                             try { s.close(); } catch (IOException ioe) { /* ignored */ }
-                            _log.log(Log.CRIT, "Unexpected error handling SAM connection", ee);
+                            _log.log(Log.CRIT, "Handling a SAM connection failed unexpectedly", ee);
                         } finally {
                             parent.unregister(this);
                         }
@@ -1067,14 +1066,14 @@ public class SAMBridge implements Runnable, ClientApp {
             changeState(STOPPING);
         } catch (Exception e) {
             if (acceptConnections)
-                _log.error("Unexpected error while listening for connections", e);
+                _log.error("Listening for SAM connections failed", e);
             else
                 e = null;
             changeState(STOPPING, e);
         } finally {
             try {
                 if (_log.shouldDebug())
-                    _log.debug("Shutting down, closing server socket");
+                    _log.debug("Shutting down the SAM bridge -> Closing the server socket");
                 if (serverSocket != null)
                     serverSocket.close();
             } catch (IOException e) { /* ignored */ }
@@ -1205,11 +1204,11 @@ public class SAMBridge implements Runnable, ClientApp {
     public SAMSecureSessionInterface secureSession() {
         if (_secureSession == null) {
             if (_log.shouldLog(Log.DEBUG))
-                _log.debug("No secure session configured for bridge -> Creating default I2CP auth");
+                _log.debug("No secure session configured for the bridge -> Using default I2CP auth");
             boolean attemptauth = Boolean.parseBoolean(i2cpProps.getProperty(SAMBridge.PROP_AUTH));
             if (attemptauth) {
                 if (_log.shouldLog(Log.DEBUG))
-                    _log.debug("Authentication enabled for bridge -> Creating secure session");
+                    _log.debug("Authentication enabled for the bridge -> Creating a secure session");
                 return new SAMSecureSession();
             }
         }
