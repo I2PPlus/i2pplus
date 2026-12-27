@@ -255,6 +255,7 @@ public class RandomArt {
                 if (html) {
                     System.out.println("<!DOCTYPE html>\n<html lang=en>\n<head>");
                     System.out.println("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">");
+                    System.out.println("<title>Random Art</title>");
                     System.out.println("</head>\n<body>\n");
                 }
                 byte[] b = new byte[16];
