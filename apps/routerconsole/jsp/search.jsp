@@ -5,6 +5,7 @@
     catch (IllegalStateException ignored) {}
     net.i2p.I2PAppContext ctx = net.i2p.I2PAppContext.getGlobalContext();
     String lang = ctx.getProperty("routerconsole.lang", "en");
+    response.setHeader("Cache-Control", "private, no-cache, no-store");
 %>
 <jsp:useBean class="net.i2p.router.web.helpers.SearchHelper" id="searchhelper" scope="request"/>
 <jsp:setProperty name="searchhelper" property="contextId" value="<%=i2pcontextId%>"/>
