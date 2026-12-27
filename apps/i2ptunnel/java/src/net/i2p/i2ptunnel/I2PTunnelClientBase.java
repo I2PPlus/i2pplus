@@ -437,8 +437,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             I2PSession s = socketManager.getSession();
             if (s.isClosed() && socketManagerState != SocketManagerState.INIT) {
                 if (logger.shouldInfo()) {
-                    logger.info("[" + tunnel.getClientOptions().getProperty("inbound.nickname") +
-                              "] Building new socket manager as old one closed [s=" + s + "]");
+                    logger.info("Rebuilding the socket manager -> Its session closed" +
+                                " * Tunnel: " + tunnel.getClientOptions().getProperty("inbound.nickname"));
                 }
                 tunnel.removeSession(s);
                 // Make sure the old one is closed
@@ -448,8 +448,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                 socketManager = buildSocketManager(tunnel, pkf);
             } else {
                 if (logger.shouldInfo()) {
-                    logger.info("[" + tunnel.getClientOptions().getProperty("inbound.nickname") +
-                              "] Not building new socket manager as old one is open [s=" + s + "]");
+                    logger.info("Keeping the socket manager -> Its session is still open" +
+                                " * Tunnel: " + tunnel.getClientOptions().getProperty("inbound.nickname"));
                 }
                 // If some other tunnel created the session, we need to add it as our session too.
                 // It's a Set in I2PTunnel
