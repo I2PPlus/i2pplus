@@ -299,7 +299,7 @@ public class ShellCommand {
                 process.waitFor();
             } catch (InterruptedException e) {
                 if (log.shouldWarn()) {
-                    log.warn("Waiting for the command to exit was interrupted -> Destroying the process" +
+                    log.warn("Waiting for command to exit interrupted -> Destroying process" +
                              "\n* Command: " + name + Log.errorWords(e));
                 }
                 process.destroy();
@@ -310,7 +310,7 @@ public class ShellCommand {
         } catch (IOException e) {
             // probably IOException, file not found from exec()
             if (log.shouldWarn()) {
-                log.warn("Executing the command failed -> The command never started" +
+                log.warn("Executing command failed -> Command never started" +
                          "\n* Command: " + name + Log.errorWords(e));
             }
             return false;

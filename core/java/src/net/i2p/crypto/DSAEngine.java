@@ -291,7 +291,7 @@ public final class DSAEngine {
             return altVerifySigRaw(signature, hash, verifyingKey);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("Verifying a signature failed -> Treating it as invalid" +
+                _log.warn("Verifying signature failed -> Treating it as invalid" +
                           "\n* Type: " + type + Log.errorWords(gse));
             return false;
         }
@@ -315,7 +315,7 @@ public final class DSAEngine {
             return altVerifySigRaw(signature, hash, pubKey);
         } catch (GeneralSecurityException gse) {
             if (_log.shouldWarn())
-                _log.warn("Verifying a signature failed -> Treating it as invalid" +
+                _log.warn("Verifying signature failed -> Treating it as invalid" +
                           "\n* Type: " + signature.getType() + Log.errorWords(gse));
             return false;
         }
@@ -434,7 +434,7 @@ public final class DSAEngine {
                 return altSignSHA1(data, offset, length, signingKey);
             } catch (GeneralSecurityException gse) {
                 if (_log.shouldWarn())
-                    _log.warn("Signing with the JCE provider failed -> Falling back to the native code" +
+                    _log.warn("Signing with JCE provider failed -> Falling back to native code" +
                               Log.errorWords(gse));
                 // now try TheCrypto
             }

@@ -91,7 +91,7 @@ public class DummyNamingService extends NamingService {
                     return d;
                 }
             } catch (I2PSessionException i2pse) {
-                _log.warn("Looking up a base32 address failed -> Trying the next naming service" +
+                _log.warn("Looking up base32 address failed -> Trying next naming service" +
                           Log.errorWords(i2pse));
             }
         }

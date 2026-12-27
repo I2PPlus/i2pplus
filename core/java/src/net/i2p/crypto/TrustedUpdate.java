@@ -560,13 +560,13 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
             signingPrivateKey.readBytes(fileInputStream);
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Reading the signing key failed -> Returning no signature" +
+                _log.warn("Reading signing key failed -> Returning no signature" +
                           "\n* File: " + privateKeyFile + Log.errorWords(ioe));
 
             return null;
         } catch (DataFormatException dfe) {
             if (_log.shouldWarn())
-                _log.warn("Reading the signing key failed -> Returning no signature" +
+                _log.warn("Reading signing key failed -> Returning no signature" +
                           "\n* File: " + privateKeyFile + Log.errorWords(dfe));
 
             return null;
@@ -698,12 +698,12 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
             signingPublicKey.readBytes(keyStream);
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Reading the public key failed -> Verification fails" +
+                _log.warn("Reading public key failed -> Verification fails" +
                           "\n* File: " + publicKeyFile + Log.errorWords(ioe));
             return false;
         } catch (DataFormatException dfe) {
             if (_log.shouldWarn())
-                _log.warn("Reading the public key failed -> Verification fails" +
+                _log.warn("Reading public key failed -> Verification fails" +
                           "\n* File: " + publicKeyFile + Log.errorWords(dfe));
             return false;
         }
@@ -731,7 +731,7 @@ try (FileInputStream fileInputStream = new FileInputStream(signedFile);
             return _context.dsa().verifySignature(signature, fileInputStream, signingPublicKey);
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Reading the signature file failed -> Verification fails" +
+                _log.warn("Reading signature file failed -> Verification fails" +
                           "\n* File: " + signedFile + Log.errorWords(ioe));
 
             return false;

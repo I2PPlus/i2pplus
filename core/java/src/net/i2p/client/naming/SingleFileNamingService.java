@@ -119,9 +119,9 @@ public class SingleFileNamingService extends NamingService {
             // ERROR keeps the trace when the file is there and would not read; a
             // missing file is routine, so that arm is one line with the reason.
             if (_file.exists())
-                _log.error("Reading the hosts file failed -> Trying the next naming service", ioe);
+                _log.error("Reading hosts file failed -> Trying next naming service", ioe);
             else if (_log.shouldWarn())
-                _log.warn("The naming service's hosts file is missing -> Trying the next naming service" +
+                _log.warn("Naming service's hosts file is missing -> Trying next naming service" +
                           "\n* File: " + _file + Log.errorWords(ioe));
         }
         return null;
@@ -154,9 +154,9 @@ public class SingleFileNamingService extends NamingService {
             // ERROR keeps the trace when the file is there and would not read; a
             // missing file is routine, so that arm is one line with the reason.
             if (_file.exists())
-                _log.error("Reading the hosts file failed -> Trying the next naming service", ioe);
+                _log.error("Reading hosts file failed -> Trying next naming service", ioe);
             else if (_log.shouldWarn())
-                _log.warn("The naming service's hosts file is missing -> Trying the next naming service" +
+                _log.warn("Naming service's hosts file is missing -> Trying next naming service" +
                           "\n* File: " + _file + Log.errorWords(ioe));
             return null;
         } finally {

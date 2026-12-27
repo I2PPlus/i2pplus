@@ -755,7 +755,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
                 lsnr.tunnelFailed(poolName, isInbound);
             } catch (Throwable t) {
                 if (_log.shouldWarn())
-                    _log.warn("Notifying a tunnel listener failed -> Trying the next one" +
+                    _log.warn("Notifying tunnel listener failed -> Trying next one" +
                               Log.errorWords(t));
             }
         }
@@ -773,7 +773,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
                 lsnr.tunnelRemoved(event);
             } catch (Throwable t) {
                 if (_log.shouldWarn())
-                    _log.warn("Notifying a tunnel removal listener failed -> Trying the next one" +
+                    _log.warn("Notifying tunnel removal listener failed -> Trying next one" +
                               Log.errorWords(t));
             }
         }
@@ -792,7 +792,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
                 lsnr.poolShuttingDown(poolName, isInbound);
             } catch (Throwable t) {
                 if (_log.shouldWarn())
-                    _log.warn("Notifying a pool shutdown listener failed -> Trying the next one" +
+                    _log.warn("Notifying pool shutdown listener failed -> Trying next one" +
                               Log.errorWords(t));
             }
         }

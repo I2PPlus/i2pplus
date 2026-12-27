@@ -123,7 +123,7 @@ public abstract class NamingService {
             // not a hash, so the row reports its length instead. No trace: the frames
             // are the decoder's, and its words say what was wrong with the text.
             if (_log.shouldWarn())
-                _log.warn("Decoding a base64 destination failed -> Trying the next naming service" +
+                _log.warn("Decoding base64 destination failed -> Trying next naming service" +
                           "\n* Length: " + hostname.length() + "B" + Log.errorWords(dfe));
             return null;
         }
