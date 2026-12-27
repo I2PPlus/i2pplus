@@ -1962,6 +1962,11 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         // Tunnels this pass scheduled for early expiry, across every pool - the
         // other half of the measurement, beside the latency that caused it.
         int scheduled = 0;
+        // Pools that newly scheduled something, and the tunnels an earlier pass had
+        // already put on their way out. The pass reports one row for both, because
+        // the same decision repeated across pools is one finding, not one per pool.
+        int scheduledPools = 0;
+        int alreadyExpiring = 0;
         // Tunnels this pass found slow and left alone because a transfer is riding
         // them, counted apart because it is the other decision the pass makes.
         int keptInUse = 0;
@@ -2176,6 +2181,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             }
 
             scheduled += staggerIdx;
+            if (!toRemove.isEmpty()) {
+                alreadyExpiring += doomed + gone;
+                if (staggerIdx > 0) {
+                    scheduledPools++;
+                }
+            }
 
             // The row reports what the pass did, not what it found. Measured over three
             // log rotations: 38 rows claimed to have scheduled the early expiry of slow
@@ -2186,9 +2197,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             // decision that had already been made.
             if (!toRemove.isEmpty() && staggerIdx > 0) {
                 didRemove = true;
-                if (_log.shouldWarn()) {
-                    _log.warn("Replacing slow tunnels -> Scheduled early expiry of " + staggerIdx +
-                              " tunnels\n* Already Expiring: " + (doomed + gone) + " * Pool: " + pool);
+                if (_log.shouldDebug()) {
+                    // DEBUG: the pass writes one of these for every pool it touched, and
+                    // the pool name is the only thing that differs between them.
+                    _log.debug("Replacing slow tunnels -> Scheduled early expiry of " + staggerIdx +
+                               " " + (staggerIdx == 1 ? "tunnel" : "tunnels") +
+                               "\n* Already Expiring: " + (doomed + gone) + " * Pool: " + pool);
                 }
             } else if (!toRemove.isEmpty() && _log.shouldDebug()) {
                 // Nothing to do: the candidates are already on their way out. One row,
@@ -2200,6 +2214,12 @@ public class TunnelPoolManager implements TunnelManagerFacade {
         }
         if (scheduled > 0) {
             _context.statManager().addRateData("tunnel.slowTunnelsReplaced", scheduled);
+            // One row for the pass, not one per pool: 81 rows in 11 minutes came from
+            // every pool reporting the same decision separately. The count and the pool
+            // tally are what a reader needs to tell one slow pool from a slow router.
+            if (_log.shouldInfo()) {
+                _log.info(slowTunnelsReplacedRow(scheduled, scheduledPools, alreadyExpiring));
+            }
         }
         // Reported beside what the pass did cut, because the pass that cuts nothing is
         // the interesting one: it says the pool is slow and every slow tunnel in it is
@@ -2213,6 +2233,27 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             }
         }
         return didRemove;
+    }
+
+    /**
+     * <p>The one row a slow-tunnel pass writes for itself: what it scheduled, how many
+     * pools it did it in, and how many candidates an earlier pass had already put on
+     * their way out.
+     * <p>Static and package-visible so the row can be tested without pools or a running
+     * router. One row per pass rather than one per pool, because the pool name was the
+     * only thing that differed between the 81 rows in 11 minutes this replaces.
+     *
+     * @param scheduled tunnels this pass scheduled for early expiry, more than zero
+     * @param pools pools that had something newly scheduled
+     * @param alreadyExpiring tunnels an earlier pass had already scheduled, or that went
+     *                          away before this pass reached them
+     * @return the row, event and outcome first, the tally on one continuation line
+     * @since 0.9.72+
+     */
+    static String slowTunnelsReplacedRow(int scheduled, int pools, int alreadyExpiring) {
+        return "Replacing slow tunnels -> Scheduled early expiry of " + scheduled +
+               " " + (scheduled == 1 ? "tunnel" : "tunnels") +
+               "\n* Pools: " + pools + " * Already Expiring: " + alreadyExpiring;
     }
 
     /**
