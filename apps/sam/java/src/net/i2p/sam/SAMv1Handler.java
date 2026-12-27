@@ -115,7 +115,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         super(s, verMajor, verMinor, i2cpProps, parent);
         _id = __id.incrementAndGet();
         if (_log.shouldDebug())
-            _log.debug("SAMv1Handler instantiated");
+            _log.debug("SAM v1 handler created");
 
         if ( ! verifVersion() ) {
             throw new SAMException("BUG! Wrong protocol version!");
@@ -145,14 +145,14 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
         this.thread.setName("SAMv1" + ThreadNames.seq(_id));
         if (_log.shouldDebug())
-            _log.debug("SAMv1Handler started");
+            _log.debug("SAM v1 handler loop running");
 
         try {
             boolean gotFirstLine = false;
             while (true) {
                 if (shouldStop()) {
                     if (_log.shouldDebug())
-                        _log.debug("Stop request received for SAMv1Handler");
+                        _log.debug("Stop requested for the SAM v1 handler");
                     break;
                 }
 
@@ -162,7 +162,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 // it is DEBUG, not a row the operator sees once per connection.
                 if (clientSocketChannel == null || clientSocketChannel.socket() == null) {
                     if (_log.shouldDebug())
-                        _log.debug("Connection closed by client");
+                        _log.debug("The SAM client closed the connection");
                     break;
                 }
                 buf.setLength(0);
@@ -186,17 +186,17 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 domain = (String) props.remove(SAMUtils.COMMAND);
                 if (domain == null) {
                     if (_log.shouldDebug())
-                        _log.debug("Ignoring newline in SAMv1 command");
+                        _log.debug("Skipped an empty line in the SAM command stream");
                     continue;
                 }
                 opcode = (String) props.remove(SAMUtils.OPCODE);
                 if (opcode == null) {
                     if (_log.shouldDebug())
-                        _log.debug("Error in message format");
+                        _log.debug("Skipped a malformed SAM command");
                     break;
                 }
                 if (_log.shouldDebug()) {
-                    _log.debug("SAMv1Handler parsing [" + domain + " -> " + opcode + "]");
+                    _log.debug("Parsed a SAM command -> Domain: " + domain + " * Command: " + opcode);
                 }
                 gotFirstLine = true;
                 if (domain.equals("STREAM")) {
@@ -214,8 +214,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 } else if (domain.equals("NAMING")) {
                     canContinue = execNamingMessage(opcode, props);
                 } else {
-                    if (_log.shouldDebug())
-                        _log.debug("Unrecognized message domain: " + domain);
+                    if (_log.shouldWarn())
+                        _log.warn("Skipped a command in an unknown domain (Domain: " + domain + ")");
                     break;
                 }
 
@@ -225,19 +225,22 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             }
         } catch (IOException e) {
             if (_log.shouldDebug())
-                _log.debug("Caught IOException for message [" + msg + "]" + " -> Error: " + e.getMessage());
+                _log.debug("Processing a SAM command failed -> " + e.getMessage() +
+                           "\n* Command: " + SAMHandler.loggable(msg, 2));
         } catch (SAMException e) {
-            _log.error("Unexpected exception for message [" + msg + "]" + " -> Error: " + e.getMessage());
+            _log.error("Processing a SAM command failed unexpectedly -> " + e.getMessage() +
+                       "\n* Command: " + SAMHandler.loggable(msg, 2));
         } catch (RuntimeException e) {
-            _log.error("Unexpected exception for message [" + msg + "]" + " -> Error: " + e.getMessage());
+            _log.error("Processing a SAM command failed unexpectedly" +
+                       "\n* Command: " + SAMHandler.loggable(msg, 2), e);
         } finally {
             if (_log.shouldDebug())
-                _log.debug("Stopping SAMv1Handler");
+                _log.debug("Stopping the SAM v1 handler loop");
             try {
                 closeClientSocket();
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Error closing socket" + " -> Error: " + e.getMessage());
+                    _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
             }
             if (rawSession != null) {
                 rawSession.close();
@@ -266,27 +269,27 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             if (opcode.equals("CREATE")) {
                 if ((rawSession != null) || (datagramSession != null)
                     || (streamSession != null)) {
-                    if (_log.shouldDebug())
-                        _log.debug("Trying to create a session, but one still exists");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected SESSION CREATE -> This connection already has a session");
                     return writeString(SESSION_ERROR, "Session already exists");
                 }
                 if (props.isEmpty()) {
-                    if (_log.shouldDebug())
-                        _log.debug("No parameters specified in SESSION CREATE message");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected SESSION CREATE -> No parameters given");
                     return writeString(SESSION_ERROR, "No parameters for SESSION CREATE");
                 }
 
                 dest = (String) props.remove("DESTINATION");
                 if (dest == null) {
-                    if (_log.shouldDebug())
-                        _log.debug("SESSION DESTINATION parameter not specified");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected SESSION CREATE -> No destination given");
                     return writeString(SESSION_ERROR, "DESTINATION not specified");
                 }
 
                 String destKeystream = null;
 
                 if (dest.equals("TRANSIENT")) {
-                    _log.debug("TRANSIENT destination requested");
+                    _log.debug("SESSION CREATE -> Using a transient destination");
                     ByteArrayOutputStream priv = new ByteArrayOutputStream(640);
                     SAMUtils.genRandomKey(priv, null);
 
@@ -295,21 +298,21 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                     destKeystream = bridge.getKeystream(dest);
                     if (destKeystream == null) {
                         if (_log.shouldDebug())
-                            _log.debug("Custom destination specified [" + dest + "] but it isn't known, creating a new one");
+                            _log.debug("SESSION CREATE -> Creating the destination given by the client");
                         ByteArrayOutputStream baos = new ByteArrayOutputStream(640);
                         SAMUtils.genRandomKey(baos, null);
                         destKeystream = Base64.encode(baos.toByteArray());
                         bridge.addKeystream(dest, destKeystream);
                     } else {
                         if (_log.shouldDebug())
-                            _log.debug("Custom destination specified [" + dest + "] and it is already known");
+                            _log.debug("SESSION CREATE -> Reusing the destination given by the client");
                     }
                 }
 
                 String style = (String) props.remove("STYLE");
                 if (style == null) {
-                    if (_log.shouldDebug())
-                        _log.debug("SESSION STYLE parameter not specified");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected SESSION CREATE -> No style given");
                     return writeString(SESSION_ERROR, "No SESSION STYLE specified");
                 }
 
@@ -328,32 +331,34 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                     String dir = (String) props.remove("DIRECTION");
                     if (dir == null) {
                         if (_log.shouldDebug())
-                            _log.debug("No DIRECTION parameter in STREAM session, defaulting to BOTH");
+                            _log.debug("SESSION CREATE -> No direction given, accepting both ways");
                         dir = "BOTH";
                     } else if (!dir.equals("CREATE") && !dir.equals("RECEIVE")
                                && !dir.equals("BOTH")) {
-                        if (_log.shouldDebug())
-                            _log.debug("Unknown DIRECTION parameter value: [" + dir + "]");
+                        if (_log.shouldWarn())
+                            _log.warn("SESSION CREATE -> An unknown direction, accepting both ways (Direction: " +
+                                   dir + ")");
                         return writeString(SESSION_ERROR, "Unknown DIRECTION parameter");
                     }
 
                     streamSession = newSAMStreamSession(destKeystream, dir,props);
                     streamSession.start();
                 } else {
-                    if (_log.shouldDebug())
-                        _log.debug("Unrecognized SESSION STYLE: \"" + style +"\"");
+                    if (_log.shouldWarn())
+                        _log.warn("SESSION CREATE -> An unknown style (Style: " + style + ')');
                     return writeString(SESSION_ERROR, "Unrecognized SESSION STYLE");
                 }
                 return writeString("SESSION STATUS RESULT=OK DESTINATION="
                                    + dest + "\n");
             } else {
-                if (_log.shouldDebug())
-                    _log.debug("Unrecognized SESSION message opcode: \""
-                           + opcode + "\"");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a SESSION command -> An unknown sub-command (Command: " +
+                                   opcode + ')');
                 return writeString(SESSION_ERROR, "Unrecognized opcode");
             }
         } catch (DataFormatException e) {
-            _log.error("Invalid SAM destination specified" + " -> Error: " + e.getMessage());
+            _log.error("Rejected SESSION CREATE -> The destination is not valid" +
+                       " * Error: " + e.getMessage());
             return writeString("SESSION STATUS RESULT=INVALID_KEY" + "\n* Error: " + e.getMessage());
         } catch (I2PSessionException e) {
             logSessionError(e);
@@ -419,8 +424,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                                + "\n");
         } else {
             writeString("DEST REPLY RESULT=I2P_ERROR MESSAGE=\"DEST GENERATE required\"");
-            if (_log.shouldDebug())
-                _log.debug("Unrecognized DEST message opcode: \"" + opcode + "\"");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a DEST command -> An unknown sub-command (Command: " + opcode + ')');
             return false;
         }
     }
@@ -436,8 +441,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         if (opcode.equals("LOOKUP")) {
             String name = props.getProperty("NAME");
             if (name == null) {
-                if (_log.shouldDebug())
-                    _log.debug("Name to resolve not specified in NAMING message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a NAMING LOOKUP -> No name given");
                 return writeString("NAMING REPLY RESULT=KEY_NOT_FOUND NAME=\"\" MESSAGE=\"Must specify NAME\"\n");
             }
 
@@ -450,8 +455,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 } else if (datagramSession != null) {
                     dest = datagramSession.getDestination();
                 } else {
-                    if (_log.shouldDebug())
-                        _log.debug("Lookup for SESSION destination, but session is null");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected a NAMING LOOKUP for our own name -> No session yet");
                     return false;
                 }
             } else {
@@ -489,9 +494,9 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                                + dest.toBase64()
                                + "\n");
         } else {
-            if (_log.shouldDebug())
-                _log.debug("Unrecognized NAMING message opcode: \""
-                       + opcode + "\"");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a NAMING command -> An unknown sub-command (Command: " +
+                                   opcode + ')');
             return false;
         }
     }
@@ -506,7 +511,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     protected boolean execDatagramMessage(String opcode, Properties props) {
         if (datagramSession == null) {
-            _log.error("DATAGRAM message received, but no DATAGRAM session exists");
+            _log.error("Rejected a DATAGRAM command -> No datagram session on this connection");
             return false;
         }
         return execDgOrRawMessage(false, opcode, props);
@@ -521,7 +526,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     protected boolean execRawMessage(String opcode, Properties props) {
         if (rawSession == null) {
-            _log.error("RAW message received, but no RAW session exists");
+            _log.error("Rejected a RAW command -> No raw session on this connection");
             return false;
         }
         return execDgOrRawMessage(true, opcode, props);
@@ -539,15 +544,15 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     private boolean execDgOrRawMessage(boolean isRaw, String opcode, Properties props) {
         if (opcode.equals("SEND")) {
             if (props.isEmpty()) {
-                if (_log.shouldDebug())
-                    _log.debug("No parameters specified in SEND message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a SEND -> No parameters given");
                 return false;
             }
 
             String dest = props.getProperty("DESTINATION");
             if (dest == null) {
                 if (_log.shouldWarn())
-                    _log.warn("Destination not specified in SEND message");
+                    _log.warn("Rejected a SEND -> No destination given");
                 return false;
             }
 
@@ -555,21 +560,20 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             String strsize = props.getProperty("SIZE");
             if (strsize == null) {
                 if (_log.shouldWarn())
-                    _log.warn("Size not specified in SEND message");
+                    _log.warn("Rejected a SEND -> No size given");
                 return false;
             }
             try {
                 size = Integer.parseInt(strsize);
             } catch (NumberFormatException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Invalid SEND size specified: " + strsize);
+                    _log.warn("Rejected a SEND -> The size given is not a number * Given: " + strsize);
                 return false;
             }
             boolean ok = isRaw ? checkSize(size) : checkDatagramSize(size);
             if (!ok) {
                 if (_log.shouldWarn())
-                    _log.warn("Specified size (" + size
-                           + ") is out of protocol limits");
+                    _log.warn("Rejected a SEND -> That size is out of protocol limits (Size: " + size + " bytes)");
                 return false;
             }
             int fromPort = I2PSession.PORT_UNSPECIFIED;
@@ -583,7 +587,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                         proto = Integer.parseInt(s);
                     } catch (NumberFormatException e) {
                         if (_log.shouldWarn())
-                            _log.warn("Invalid SEND protocol specified: " + s);
+                            _log.warn("Ignored a SEND protocol that is not a number (Protocol: " + s + ")");
                     }
                 }
             } else {
@@ -595,7 +599,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                     fromPort = Integer.parseInt(s);
                 } catch (NumberFormatException e) {
                     if (_log.shouldWarn())
-                        _log.warn("Invalid SEND port specified: " + s);
+                        _log.warn("Ignored a SEND port that is not a number (Port: " + s + ")");
                 }
             }
             s = props.getProperty("TO_PORT");
@@ -604,7 +608,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                     toPort = Integer.parseInt(s);
                 } catch (NumberFormatException e) {
                     if (_log.shouldWarn())
-                        _log.warn("Invalid SEND port specified: " + s);
+                        _log.warn("Ignored a SEND port that is not a number (Port: " + s + ")");
                 }
             }
 
@@ -616,31 +620,31 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
                 SAMMessageSess sess = isRaw ? rawSession : datagramSession;
                 if (!sess.sendBytes(dest, data, proto, fromPort, toPort) && _log.shouldWarn())
-                    _log.warn((isRaw ? "SEND RAW to " : "SEND DATAGRAM to ") + dest + " size " + size +
-                              " failed");
+                    _log.warn((isRaw ? "Sending raw bytes" : "Sending datagram bytes") +
+                              " -> The peer did not take them" +
+                              "\n* To: " + SAMHandler.loggable(dest, 6) +
+                              " * Size: " + size + " bytes");
                 return true;
             } catch (EOFException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Too few bytes with SEND message" + " -> Expected size: " + size + "\n* Error: " + e.getMessage());
+                    _log.warn("Rejected a SEND -> Too few bytes from the client" +
+                              " * Expected: " + size + " bytes * Error: " + e.getMessage());
                 return false;
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Caught IOException while parsing SEND message",
-                           e);
+                    _log.warn("Parsing a SEND message failed", e);
                 return false;
             } catch (DataFormatException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Invalid key specified with SEND message",
-                           e);
+                    _log.warn("Rejected a SEND -> The destination is not valid", e);
                 return false;
             } catch (I2PSessionException e) {
-                _log.error("Session error with SEND message" + " -> Error: " + e.getMessage());
+                _log.error("Sending a message failed -> " + e.getMessage());
                 return false;
             }
         } else {
             if (_log.shouldWarn())
-                _log.warn("Unrecognized message opcode: \""
-                       + opcode + "\"");
+                _log.warn("Rejected a command -> An unknown sub-command (Command: " + opcode + ')');
             return false;
         }
     }
@@ -654,7 +658,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     protected boolean execStreamMessage(String opcode, Properties props) {
         if (streamSession == null) {
-            _log.error("STREAM message received, but no STREAM session exists");
+            _log.error("Rejected a STREAM command -> No stream session on this connection");
             return false;
         }
 
@@ -666,8 +670,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             return execStreamClose(props);
         } else {
             if (_log.shouldWarn())
-                _log.warn("Unrecognized STREAM message opcode: \""
-                       + opcode + "\"");
+                _log.warn("Rejected a STREAM command -> An unknown sub-command (Command: " +
+                                   opcode + ')');
             return false;
         }
     }
@@ -680,23 +684,23 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
    */
   protected boolean execStreamSend(Properties props) {
         if (props.isEmpty()) {
-            if (_log.shouldDebug())
-                _log.debug("No parameters specified in STREAM SEND message");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM SEND -> No parameters given");
             return false;
         }
 
         int id; {
             String strid = props.getProperty("ID");
             if (strid == null) {
-                if (_log.shouldDebug())
-                    _log.debug("No ID in the STREAM SEND message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM SEND -> No stream id given");
                 return false;
             }
             try {
                 id = Integer.parseInt(strid);
             } catch (NumberFormatException e) {
-                if (_log.shouldDebug())
-                    _log.debug("Invalid STREAM SEND ID specified: " + strid);
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM SEND -> The stream id is not a number (ID: " + strid + ')');
                 return false;
             }
         }
@@ -704,21 +708,22 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         int size; {
             String strsize = props.getProperty("SIZE");
             if (strsize == null) {
-                if (_log.shouldDebug())
-                    _log.debug("Size not specified in STREAM SEND message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM SEND -> No size given");
                 return false;
             }
             try {
                 size = Integer.parseInt(strsize);
             } catch (NumberFormatException e) {
-                if (_log.shouldDebug())
-                    _log.debug("Invalid STREAM SEND size specified: "+strsize);
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM SEND -> The size given is not a number" +
+                              " * Given: " + strsize);
                 return false;
             }
             if (!checkSize(size)) {
-                if (_log.shouldDebug())
-                    _log.debug("Specified size (" + size
-                           + ") is out of protocol limits");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM SEND -> That size is out of protocol" +
+                              " limits (Size: " + size + " bytes)");
                 return false;
             }
         }
@@ -726,7 +731,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         try {
             if (!streamSession.sendBytes(id, getClientSocket().socket().getInputStream(), size)) {
                 if (_log.shouldWarn())
-                    _log.warn("STREAM SEND [" + size + "] failed");
+                    _log.warn("Sending stream bytes failed -> No stream took them" +
+                          " * ID: " + id + " * Size: " + size + " bytes");
                 // a message send failure is no reason to drop the SAM session
                 // for style=stream, tell the client the stream failed, and kill the virtual connection..
                 boolean rv = writeString("STREAM CLOSED RESULT=CANT_REACH_PEER ID=" + id + " MESSAGE=\"Send of " + size + " bytes failed\"\n");
@@ -736,14 +742,13 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
             return true;
         } catch (EOFException e) {
-            if (_log.shouldDebug())
-                _log.debug("Too few bytes with STREAM SEND message (expected: "
-                       + size);
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM SEND -> Too few bytes from the client" +
+                          " * Expected: " + size + " bytes");
             return false;
         } catch (IOException e) {
-            if (_log.shouldDebug())
-                _log.debug("Caught IOException while parsing STREAM SEND message",
-                       e);
+            if (_log.shouldWarn())
+                _log.warn("Parsing a STREAM SEND message failed", e);
             return false;
         }
     }
@@ -756,68 +761,68 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
    */
   protected boolean execStreamConnect(Properties props) {
         if (props.isEmpty()) {
-            if (_log.shouldDebug())
-                _log.debug("No parameters specified in STREAM CONNECT message");
+            if (_log.shouldWarn())
+                _log.warn("Rejected STREAM CONNECT -> No parameters given");
             return false;
         }
 
         int id; {
             String strid = (String) props.remove("ID");
             if (strid == null) {
-                if (_log.shouldDebug())
-                    _log.debug("No ID in the STREAM CONNECT message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM CONNECT -> No stream id given");
                 return false;
             }
             try {
                 id = Integer.parseInt(strid);
             } catch (NumberFormatException e) {
-                if (_log.shouldDebug())
-                    _log.debug("Invalid STREAM CONNECT ID specified: " +strid);
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM CONNECT -> The stream id is not usable (ID: " + strid + ')');
                 return false;
             }
             if (id < 1) {
-                if (_log.shouldDebug())
-                    _log.debug("Invalid STREAM CONNECT ID specified: " +strid);
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM CONNECT -> The stream id is not usable (ID: " + strid + ')');
                 return false;
             }
         }
 
         String dest = (String) props.remove("DESTINATION");
         if (dest == null) {
-            _log.debug("Destination not specified in RAW SEND message");
+            _log.warn("Rejected STREAM CONNECT -> No destination given");
             return false;
         }
 
         try {
             try {
                 if (!streamSession.connect(id, dest, props)) {
-                    if (_log.shouldDebug())
-                        _log.debug("STREAM connection failed");
+                    if (_log.shouldWarn())
+                        _log.warn("Rejected STREAM CONNECT -> That stream id is already in use (ID: " + id + ')');
                     return false;
                 }
             } catch (DataFormatException e) {
-                if (_log.shouldDebug())
-                    _log.debug("Invalid destination in STREAM CONNECT message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM CONNECT -> The destination is not valid");
                 notifyStreamOutgoingConnection ( id, "INVALID_KEY", null );
             } catch (SAMInvalidDirectionException e) {
-                if (_log.shouldDebug())
-                    _log.debug("STREAM CONNECT failed" + " -> Error: " + e.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "INVALID_DIRECTION", null );
             } catch (ConnectException e) {
-                if (_log.shouldDebug())
-                    _log.debug("STREAM CONNECT failed" + " -> Error: " + e.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "CONNECTION_REFUSED", null );
             } catch (NoRouteToHostException e) {
-                if (_log.shouldDebug())
-                    _log.debug("STREAM CONNECT failed" + " -> Error: " + e.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "CANT_REACH_PEER", null );
             } catch (InterruptedIOException e) {
-                if (_log.shouldDebug())
-                    _log.debug("STREAM CONNECT failed" + " -> Error: " + e.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "TIMEOUT", null );
             } catch (I2PException e) {
-                if (_log.shouldDebug())
-                    _log.debug("STREAM CONNECT failed" + " -> Error: " + e.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "I2P_ERROR", null );
             }
         } catch (IOException e) {
@@ -835,30 +840,30 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
    */
   protected boolean execStreamClose(Properties props) {
         if (props.isEmpty()) {
-            if (_log.shouldDebug())
-                _log.debug("No parameters specified in STREAM CLOSE message");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM CLOSE -> No parameters given");
             return false;
         }
 
         int id; {
             String strid = props.getProperty("ID");
             if (strid == null) {
-                if (_log.shouldDebug())
-                    _log.debug("ID not specified in STREAM CLOSE message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM CLOSE -> No stream id given");
                 return false;
             }
             try {
                 id = Integer.parseInt(strid);
             } catch (NumberFormatException e) {
-                if (_log.shouldDebug())
-                    _log.debug("Invalid STREAM CLOSE ID specified: " +strid);
+                if (_log.shouldWarn())
+                    _log.warn("Rejected a STREAM CLOSE -> The stream id is not a number (ID: " + strid + ')');
                 return false;
             }
         }
 
         boolean closed = streamSession.closeConnection(id);
         if ( (!closed) && (_log.shouldWarn()) )
-            _log.warn("Stream unable to be closed, but this is non fatal");
+            _log.warn("Closed no stream -> No stream with that id (ID: " + id + ')');
         return true;
     }
 
@@ -893,7 +898,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void receiveRawBytes(byte[] data, int proto, int fromPort, int toPort) throws IOException {
         if (rawSession == null) {
-            _log.error("BUG! Received raw bytes, but session is null!");
+            _log.error("Dropped incoming raw bytes -> No raw session on this connection");
             return;
         }
 
@@ -909,7 +914,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         msg.write(data);
 
         if (_log.shouldDebug())
-            _log.debug("Sending to client: " + msgText);
+            _log.debug("Replied to the SAM client -> " + SAMHandler.loggable(msgText));
 
         writeBytes(ByteBuffer.wrap(msg.toByteArray()));
     }
@@ -919,10 +924,10 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void stopRawReceiving() {
         if (_log.shouldDebug())
-            _log.debug("Stopping raw receiving for the SAM client");
+            _log.debug("Stopping the raw receive path for the SAM client");
 
         if (rawSession == null) {
-            _log.error("BUG! Got raw receiving stop, but session is null!");
+            _log.error("Stopped no raw receive -> No raw session on this connection");
             return;
         }
 
@@ -930,7 +935,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             closeClientSocket();
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Error closing socket" + " -> Error: " + e.getMessage());
+                _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
         }
     }
 
@@ -947,7 +952,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
     public void receiveDatagramBytes(Destination sender, byte[] data, int proto,
                                      int fromPort, int toPort) throws IOException {
         if (datagramSession == null) {
-            _log.error("BUG! Received datagram bytes, but session is null!");
+            _log.error("Dropped an incoming datagram -> No datagram session on this connection");
             return;
         }
 
@@ -963,7 +968,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
         msg.write((byte) '\n');
 
         if (_log.shouldDebug())
-            _log.debug("Sending to client: " + msgText);
+            _log.debug("Replied to the SAM client -> " + SAMHandler.loggable(msgText));
         msg.write(data);
         msg.flush();
         writeBytes(ByteBuffer.wrap(msg.toByteArray()));
@@ -987,10 +992,10 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void stopDatagramReceiving() {
         if (_log.shouldDebug())
-            _log.debug("Stopping datagram receiving for the SAM client");
+            _log.debug("Stopping the datagram receive path for the SAM client");
 
         if (datagramSession == null) {
-            _log.error("BUG! Got datagram receiving stop, but session is null!");
+            _log.error("Stopped no datagram receive -> No datagram session on this connection");
             return;
         }
 
@@ -998,7 +1003,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             closeClientSocket();
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Error closing socket" + " -> Error: " + e.getMessage());
+                _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
         }
     }
 
@@ -1012,7 +1017,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void streamSendAnswer( int id, String result, String bufferState ) throws IOException {
         if ( streamSession == null ) {
-            _log.error ( "BUG! Want to answer to stream SEND, but session is null!" );
+            _log.error("Dropped a stream send result -> No stream session on this connection");
             return;
         }
 
@@ -1033,7 +1038,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void notifyStreamSendBufferFree( int id ) throws IOException {
         if ( streamSession == null ) {
-            _log.error ( "BUG! Stream outgoing buffer is free, but session is null!" );
+            _log.error("Dropped a stream buffer notice -> No stream session on this connection");
             return;
         }
 
@@ -1052,7 +1057,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void notifyStreamIncomingConnection(int id, Destination d) throws IOException {
         if (streamSession == null) {
-            _log.error("Received an incoming stream connection -> Session is null");
+            _log.error("Dropped an incoming stream -> No stream session on this connection");
             return;
         }
 
@@ -1070,7 +1075,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void notifyStreamOutgoingConnection ( int id, String result, String msg ) throws IOException {
         if ( streamSession == null ) {
-            _log.error("Received an outgoing stream connection result -> Session is null");
+            _log.error("Dropped a stream connect result -> No stream session on this connection");
             return;
         }
 
@@ -1131,13 +1136,13 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void receiveStreamBytes(int id, ByteBuffer data) throws IOException {
         if (streamSession == null) {
-            _log.error("Received stream bytes, but session is null!");
+            _log.error("Dropped incoming stream bytes -> No stream session on this connection");
             return;
         }
 
         String msgText = "STREAM RECEIVED ID=" + id +" SIZE=" + data.remaining() + "\n";
         if (_log.shouldDebug())
-            _log.debug("Sending to client: " + msgText);
+            _log.debug("Replied to the SAM client -> " + SAMHandler.loggable(msgText));
 
         ByteBuffer prefix = ByteBuffer.wrap(DataHelper.getASCII(msgText));
 
@@ -1159,7 +1164,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void notifyStreamDisconnection(int id, String result, String msg) throws IOException {
         if (streamSession == null) {
-            _log.error("BUG! Received stream disconnection, but session is null!");
+            _log.error("Dropped a stream close notice -> No stream session on this connection");
             return;
         }
 
@@ -1177,7 +1182,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             _log.debug("Stopping stream receiving for the SAM client");
 
         if (streamSession == null) {
-            _log.error("BUG! Got stream receiving stop, but session is null!");
+            _log.error("Stopped no stream receive -> No stream session on this connection");
             return;
         }
 
@@ -1185,7 +1190,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             closeClientSocket();
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Error closing socket" + " -> Error: " + e.getMessage());
+                _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
         }
     }
 }

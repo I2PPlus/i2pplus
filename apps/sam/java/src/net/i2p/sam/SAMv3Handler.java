@@ -81,7 +81,7 @@ class SAMv3Handler extends SAMv1Handler
         super(s, verMajor, verMinor, i2cpProps, parent);
         sendPorts = (verMajor == 3 && verMinor >= 2) || verMajor > 3;
         if (_log.shouldDebug())
-            _log.debug("SAMv3Handler instantiated");
+            _log.debug("SAM v3 handler created");
     }
 
     /**
@@ -194,19 +194,19 @@ class SAMv3Handler extends SAMv1Handler
             props = SAMUtils.parseParams(line);
         } catch (SAMException e) {
             if (_log.shouldDebug())
-                _log.debug("Error parsing a SAMv3 command line -> " + line.length() + " bytes", e);
+                _log.debug("Skipped a malformed SAM command -> Line: " + line.length() + " bytes", e);
             writeString("SESSION STATUS RESULT=I2P_ERROR", "invalid command format");
             return true;
         }
         String domain = (String) props.remove(SAMUtils.COMMAND);
         if (domain == null) {
             if (_log.shouldDebug())
-                _log.debug("Ignoring newline in SAMv3 command");
+                _log.debug("Skipped an empty line in the SAM command stream");
             return true;
         }
         String opcode = (String) props.remove(SAMUtils.OPCODE);
         if (_log.shouldDebug()) {
-            _log.debug("SAMv3Handler parsing [" + domain + " -> " + opcode + "]");
+            _log.debug("Parsed a SAM command -> Domain: " + domain + " * Command: " + opcode);
         }
 
         if (domain.equals("HELP")) {
@@ -262,7 +262,7 @@ class SAMv3Handler extends SAMv1Handler
     @Override
     public void handle() {
         if (_log.shouldDebug())
-            _log.debug("SAMv3Handler.handle() called (pool mode)");
+            _log.debug("Ignoring the legacy handle() call on a pooled SAM v3 handler");
         // In pool mode, handle() is not called — the pool
         // reads commands and dispatches via processLine().
         // If this does get invoked (standalone mode), treat
@@ -299,10 +299,10 @@ class SAMv3Handler extends SAMv1Handler
                 ((SAMv3StreamSession)streamSession).stopForwardingIncoming();
             } catch (SAMException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Error while stopping forwarding connections" + " -> Error: " + e.getMessage());
+                    _log.warn("Stopping the forwarded streams failed -> " + e.getMessage());
             } catch (InterruptedIOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Interrupted while stopping forwarding connections" + " -> Error: " + e.getMessage());
+                    _log.warn("Stopping the forwarded streams was interrupted -> " + e.getMessage());
             }
         }
         die();
@@ -392,8 +392,8 @@ class SAMv3Handler extends SAMv1Handler
         if (opcode.equals("ADD") || opcode.equals("REMOVE"))
             return execSessionAddRemove(opcode, nick, props);
 
-        if (_log.shouldDebug())
-            _log.debug("Unrecognized SESSION message opcode: \"" + opcode + "\"");
+        if (_log.shouldWarn())
+            _log.warn("Rejected a SESSION command -> An unknown sub-command (Command: " + opcode + ')');
         return writeString(SESSION_ERROR, "Unrecognized opcode");
     }
 
@@ -414,21 +414,21 @@ class SAMv3Handler extends SAMv1Handler
 
             if (getRawSession() != null || getDatagramSession() != null ||
                 getStreamSession() != null) {
-                if (_log.shouldDebug())
-                    _log.debug("Trying to create a session, but one still exists");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected SESSION CREATE -> This connection already has a session");
                 return writeString(SESSION_ERROR, "Session already exists");
             }
             if (props.isEmpty()) {
-                if (_log.shouldDebug())
-                    _log.debug("No parameters specified in SESSION CREATE message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected SESSION CREATE -> No parameters given");
                 return writeString(SESSION_ERROR, "No parameters for SESSION CREATE");
             }
 
             // codeql[java/toctou-race-condition] props is a per-call argument; sSessionsHash.put/get are synchronized in SessionsDB
             String dest = (String) props.remove("DESTINATION");
             if (dest == null) {
-                if (_log.shouldDebug())
-                    _log.debug("SESSION DESTINATION parameter not specified");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected SESSION CREATE -> No destination given");
                 return writeString(SESSION_ERROR, "DESTINATION not specified");
             }
 
@@ -447,8 +447,8 @@ class SAMv3Handler extends SAMv1Handler
             try {
                 sSessionsHash.put(nick, new SessionRecord(dest, allProps, this));
             } catch (SessionsDB.ExistingIdException e) {
-                if (_log.shouldDebug())
-                    _log.debug("SESSION ID parameter already in use");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected SESSION CREATE -> That session id is already in use");
                 return writeString("SESSION STATUS RESULT=DUPLICATED_ID\n");
             } catch (SessionsDB.ExistingDestException e) {
                 return writeString("SESSION STATUS RESULT=DUPLICATED_DEST\n");
@@ -467,7 +467,8 @@ class SAMv3Handler extends SAMv1Handler
             ok = true;
             return writeString("SESSION STATUS RESULT=OK DESTINATION=" + dest + '\n');
         } catch (DataFormatException e) {
-            _log.error("Invalid SAM destination" + " -> Error: " + e.getMessage());
+            _log.error("Rejected SESSION CREATE -> The destination is not valid" +
+                       " * Error: " + e.getMessage());
             return writeString("SESSION STATUS RESULT=INVALID_KEY", e.getMessage());
         } catch (I2PSessionException e) {
             logSessionError(e);
@@ -635,7 +636,7 @@ class SAMv3Handler extends SAMv1Handler
         SessionRecord rec = null;
 
         if ( session != null ) {
-            _log.error("V3 control socket cannot be used for STREAM");
+            _log.error("Rejected a STREAM command -> This control connection carries no streams");
             try {
                 notifyStreamResult(true, "I2P_ERROR", "v3 control socket cannot be used for STREAM");
             } catch (IOException e) { /* ignored */ }
@@ -644,8 +645,8 @@ class SAMv3Handler extends SAMv1Handler
 
         nick = (String) props.remove("ID");
         if (nick == null) {
-            if (_log.shouldDebug())
-                _log.debug("SESSION ID parameter not specified");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM command -> No session id given");
             try {
                 notifyStreamResult(true, "I2P_ERROR", "ID not specified");
             } catch (IOException e) { /* ignored */ }
@@ -654,8 +655,8 @@ class SAMv3Handler extends SAMv1Handler
 
         rec = sSessionsHash.get(nick);
         if ( rec==null ) {
-            if (_log.shouldDebug())
-                _log.debug("STREAM SESSION ID does not exist");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM command -> No session with that id (ID: " + nick + ')');
             try {
                 notifyStreamResult(true, "INVALID_ID", "STREAM SESSION ID " + nick + " does not exist");
             } catch (IOException e) { /* ignored */ }
@@ -676,16 +677,16 @@ class SAMv3Handler extends SAMv1Handler
         SAMv3Handler ctl = rec.getHandler();
         streamSession = ctl.streamSession;
         if (streamSession==null || !ctl.sessionReady) {
-            if (_log.shouldDebug())
-                _log.debug("Specified ID is not a stream session");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM command -> That session carries no streams (ID: " + nick + ')');
             try {
                 notifyStreamResult(true, "I2P_ERROR",  "specified ID " + nick + " is not a STREAM session");
             } catch (IOException e) { /* ignored */ }
             return false;
         }
         if (streamSession.isDestroyed()) {
-            if (_log.shouldDebug())
-                _log.debug("Session manager is destroyed");
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM command -> The session manager is gone");
             // Remove from hash so no further handlers try to use it
             sSessionsHash.del(nick);
             try {
@@ -701,8 +702,8 @@ class SAMv3Handler extends SAMv1Handler
         } else if ( opcode.equals ( "FORWARD") ) {
             return execStreamForwardIncoming( props );
         } else {
-            if (_log.shouldDebug())
-                _log.debug ( "Unrecognized STREAM message opcode: \"" + opcode + "\"" );
+            if (_log.shouldWarn())
+                _log.warn("Rejected a STREAM command -> An unknown sub-command (Command: " + opcode + ')');
             try {
                 notifyStreamResult(true, "I2P_ERROR",  "Unrecognized STREAM message opcode: "+opcode );
             } catch (IOException e) { /* ignored */ }
@@ -727,16 +728,16 @@ class SAMv3Handler extends SAMv1Handler
         boolean verbose = !Boolean.parseBoolean(props.getProperty("SILENT"));
         try {
             if (props.isEmpty()) {
-                if (_log.shouldDebug())
-                    _log.debug("No parameters specified in STREAM CONNECT message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM CONNECT -> No parameters given");
                 notifyStreamResult(verbose, "I2P_ERROR", "No parameters specified in STREAM CONNECT message");
                 return false;
             }
 
             String dest = (String) props.remove("DESTINATION");
             if (dest == null) {
-                if (_log.shouldDebug())
-                    _log.debug("Destination not specified in STREAM CONNECT message");
+                if (_log.shouldWarn())
+                    _log.warn("Rejected STREAM CONNECT -> No destination given");
                 notifyStreamResult(verbose, "I2P_ERROR", "Destination not specified in STREAM CONNECT message");
                 return false;
             }
@@ -744,15 +745,15 @@ class SAMv3Handler extends SAMv1Handler
             ((SAMv3StreamSession) streamSession).connectAsync(this, dest, props);
             return true;
         } catch (DataFormatException e) {
-            if (_log.shouldDebug())
-                _log.debug("Invalid destination in STREAM CONNECT message");
+            if (_log.shouldWarn())
+                _log.warn("Rejected STREAM CONNECT -> The destination is not valid");
             try {
                 notifyStreamResult(verbose, "INVALID_KEY", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
             return false;
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("STREAM CONNECT error", e);
+                _log.warn("Starting a SAM stream connect failed", e);
             return false;
         }
     }
@@ -775,8 +776,8 @@ class SAMv3Handler extends SAMv1Handler
                 notifyStreamResult( true, "OK", null );
                 return true;
             } catch (SAMException e) {
-            if (_log.shouldDebug())
-                _log.debug("Forwarding STREAM connections failed" + " -> Error: " + e.getMessage());
+            if (_log.shouldWarn())
+                _log.warn("Forwarding incoming streams failed -> " + e.getMessage());
             notifyStreamResult ( true, "I2P_ERROR", "Forwarding failed : " + e.getMessage() );
             }
         } catch (IOException e) { /* ignored */ }
@@ -798,14 +799,14 @@ class SAMv3Handler extends SAMv1Handler
             ((SAMv3StreamSession) streamSession).accept(this, verbose);
             return true;
         } catch (InterruptedIOException e) {
-            if (_log.shouldDebug())
-                _log.debug("STREAM ACCEPT failed" + " -> Error: " + e.getMessage());
+            if (_log.shouldWarn())
+                _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
             try {
                 notifyStreamResult(verbose, "TIMEOUT", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
         } catch (SAMException e) {
-            if (_log.shouldDebug())
-                _log.debug("STREAM ACCEPT failed" + " -> Error: " + e.getMessage());
+            if (_log.shouldWarn())
+                _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
             try {
                 notifyStreamResult(verbose, "ALREADY_ACCEPTING", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
@@ -854,7 +855,7 @@ class SAMv3Handler extends SAMv1Handler
      */
     public void notifyStreamIncomingConnection(Destination d, int fromPort, int toPort) throws IOException {
         if (getStreamSession() == null) {
-            _log.error("BUG! Received stream connection, but session is null!");
+            _log.error("Dropped an incoming stream -> No stream session on this connection");
             throw new NullPointerException("BUG! STREAM session is null!");
         }
         StringBuilder buf = new StringBuilder(600);
