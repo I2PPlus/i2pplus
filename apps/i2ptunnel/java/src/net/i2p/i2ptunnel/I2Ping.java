@@ -21,6 +21,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.util.EventDispatcher;
 import net.i2p.util.I2PAppThread;
+import net.i2p.util.Log;
 
 import java.nio.charset.StandardCharsets;
 /**
@@ -724,7 +725,8 @@ public class I2Ping extends I2PTunnelClientBase {
                     }
                 } catch (Exception e) {
                     l.log(" ✖ B32 decode failed for: " + name + ": " + e.getMessage());
-                    _log.warn("B32 decode failed for: " + name, e);
+                    _log.warn("Decoding a base32 address failed -> Trying the next form" +
+                              "\n* Name: " + name + Log.errorWords(e));
                 }
                 return null;
             }
@@ -766,7 +768,8 @@ public class I2Ping extends I2PTunnelClientBase {
                         return session.lookupDest(name);
                     }
                 } catch (I2PSessionException e) {
-                    _log.warn("Session lookup failed for: " + name, e);
+                    _log.warn("Looking up the destination through the session failed -> Finding none" +
+                              "\n* Name: " + name + Log.errorWords(e));
                 }
             }
 

@@ -748,7 +748,8 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
                     if (_log.shouldWarn()) {
                         _log.warn(getPrefix(requestId) +
                                   "Proxy authorization rejected -> No user separator in the credentials" +
-                                  "\n* Length: " + authorization.length() + " bytes", aioobe);
+                                  "\n* Length: " + authorization.length() + " bytes" +
+                                  Log.errorWords(aioobe));
                     }
                     return AuthResult.AUTH_BAD_REQ;
                 }

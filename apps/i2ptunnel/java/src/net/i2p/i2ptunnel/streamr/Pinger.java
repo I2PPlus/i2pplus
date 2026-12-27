@@ -95,7 +95,8 @@ public class Pinger implements Source, Runnable {
                     log.debug("Sent subscribe from port " + fromPort);
             } catch (RuntimeException re) {
                 if (log.shouldWarn())
-                    log.warn("Error sending", re);
+                    log.warn("Sending a subscribe datagram failed -> Stopping the pinger" +
+                             Log.errorWords(re));
                 break;
             }
             synchronized(this.waitlock) {

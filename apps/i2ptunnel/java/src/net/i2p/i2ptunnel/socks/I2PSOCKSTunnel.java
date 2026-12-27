@@ -20,6 +20,7 @@ import net.i2p.i2ptunnel.Logging;
 import net.i2p.i2ptunnel.TunnelController;
 import net.i2p.socks.SOCKSException;
 import net.i2p.util.EventDispatcher;
+import net.i2p.util.Log;
 
 /**
  * <p>SOCKS proxy server that routes TCP connections through I2P network.
@@ -108,7 +109,7 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
             t.run();
         } catch (SOCKSException e) {
             if (_log.shouldWarn())
-                _log.warn("Error from SOCKS connection", e);
+                _log.warn("The SOCKS connection failed -> Closing the socket" + Log.errorWords(e));
         } finally {
             // only because we are running it inline
             closeSocket(s);

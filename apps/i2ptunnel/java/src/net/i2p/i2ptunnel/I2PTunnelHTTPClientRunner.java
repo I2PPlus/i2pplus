@@ -14,6 +14,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 import net.i2p.client.streaming.I2PSocket;
 import net.i2p.util.I2PAppThread;
+import net.i2p.util.Log;
 
 /**
  * <p>HTTP client runner that filters response headers to enforce the
@@ -230,7 +231,8 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
                     exec.execute(closer);
                 } catch (RejectedExecutionException e) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Executor rejected I2P socket closer task, falling back to thread", e);
+                        _log.warn("The executor refused the socket closer task -> Closing on its own thread" +
+                                  Log.errorWords(e));
                     }
                     closer.start();
                 }

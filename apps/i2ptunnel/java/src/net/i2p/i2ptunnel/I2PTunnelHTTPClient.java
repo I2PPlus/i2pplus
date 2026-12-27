@@ -50,6 +50,7 @@ import net.i2p.util.EventDispatcher;
 import net.i2p.util.I2PThread;
 import net.i2p.util.InternalSocket;
 import net.i2p.util.LHMCache;
+import net.i2p.util.Log;
 import net.i2p.util.PortMapper;
 
 import java.nio.charset.StandardCharsets;
@@ -1206,7 +1207,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                         }
                     } catch(URISyntaxException use) {
                         if (_log.shouldWarn()) {
-                            _log.warn(getPrefix(requestId) + "BAD request [" + request + "]", use);
+                            _log.warn(getPrefix(requestId) +
+                                      "Parsing the request line failed -> Sending an error page" +
+                                      "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                         }
                         try {
                             out.write(getErrorPage("baduri", ERR_BAD_URI).getBytes(StandardCharsets.UTF_8));
@@ -1279,7 +1282,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                 requestURI = new URI(newURI);
                             } catch(URISyntaxException use) {
                                 // shouldnt happen
-                                _log.warn(request, use);
+                                _log.warn(getPrefix(requestId) +
+                                          "Rebuilding the request URI failed -> Dropping the request" +
+                                          "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                 method = null;
                                 break;
                             }
@@ -1312,7 +1317,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                     requestURI = replaceQuery(requestURI, query);
                                 } catch(URISyntaxException use) {
                                     // shouldn't happen
-                                    _log.warn(request, use);
+                                    _log.warn(getPrefix(requestId) +
+                                              "Replacing the query failed -> Dropping the request" +
+                                              "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                     method = null;
                                     break;
                                 }
@@ -1415,7 +1422,10 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                             conflictURI = changeURI(requestURI, alias, 0, null);
                                         } catch(URISyntaxException use) {
                                             // shouldn't happen
-                                            _log.warn(request, use);
+                                            _log.warn(getPrefix(requestId) +
+                                                      "Building the redirect link failed -> Dropping the request" +
+                                                      "\n* Request: " + sanitizeLogValue(request) +
+                                                      Log.errorWords(use));
                                             method = null;
                                             break;
                                         }
@@ -1482,7 +1492,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             if (newURI.contains(":80/")) {newURI = newURI.replace(":80/", "/");}
                             try {requestURI = new URI(newURI);}
                             catch (URISyntaxException use) { // shouldnt happen
-                                _log.warn(request, use);
+                                _log.warn(getPrefix(requestId) +
+                                          "Rebuilding the request path failed -> Dropping the request" +
+                                          "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                 method = null;
                                 break;
                             }
@@ -1957,7 +1969,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                         if (_log.shouldWarn() &&
                             shouldReportResolveFailure(destination, _context.clock().now())) {
                             _log.warn("[HTTPClient] Unable to resolve blinded address " +
-                                      resolveFailureTarget(destination), iae);
+                                      resolveFailureTarget(destination) + Log.errorWords(iae));
                         }
                         // b33 error page
                         String header = getErrorPage("b32", ERR_DESTINATION_UNKNOWN);

@@ -3671,7 +3671,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // transfer unsupervised; socket soTimeout still bounds reads.
                 if (_log.shouldWarn()) {
                     _log.warn("[HTTPServer] Scheduling the body watchdog failed -> The transfer runs unsupervised" +
-                              clientContinuation(_tunnelId, _clientB32), re);
+                              clientContinuation(_tunnelId, _clientB32) + Log.errorWords(re));
                 }
             }
         }

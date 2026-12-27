@@ -73,8 +73,9 @@ public class BlacklistBean {
                 }
                 content = buf.toString();
             } catch (IOException e) {
-                if (_log.shouldLog(Log.WARN))
-                    _log.warn("Error loading blacklist", e);
+                if (_log.shouldWarn())
+                    _log.warn("Reading the blacklist file failed -> Treating the blacklist as empty" +
+                              "\n* File: " + file + Log.errorWords(e));
                 content = "";
             }
         } else {
@@ -86,8 +87,9 @@ public class BlacklistBean {
             try (BufferedOutputStream fos = new BufferedOutputStream(new FileOutputStream(file))) {
                 // Create empty blacklist file
             } catch (IOException e) {
-                if (_log.shouldLog(Log.WARN))
-                    _log.warn("Cannot create blacklist file: " + file.getAbsolutePath(), e);
+                if (_log.shouldWarn())
+                    _log.warn("Creating the blacklist file failed -> The blacklist cannot be saved" +
+                              "\n* File: " + file.getAbsolutePath() + Log.errorWords(e));
             }
         }
     }

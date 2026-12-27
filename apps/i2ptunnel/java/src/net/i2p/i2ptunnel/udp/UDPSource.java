@@ -91,7 +91,8 @@ public class UDPSource implements Source, Runnable {
             } catch(Exception e) {
                 Log log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
                 if (log.shouldWarn())
-                    log.warn("Error sending", e);
+                    log.warn("Sending a datagram failed -> Stopping the source" +
+                             Log.errorWords(e));
                 break;
             }
         }

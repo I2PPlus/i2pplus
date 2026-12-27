@@ -1774,7 +1774,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                     outB.flush();
                 }
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {_log.warn("Failed to prepare the sockets for the first-byte race", ioe);}
+                if (_log.shouldWarn()) {_log.warn("Preparing the sockets for the first-byte race failed -> " +
+                                                  "Abandoning the race" + Log.errorWords(ioe));}
                 return null;
             }
             final PushbackInputStream inA = pA;
@@ -2082,7 +2083,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                 i2pin = i2ps.getInputStream();
                 i2pout = i2ps.getOutputStream();
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {_log.warn("Body-resume: failed to open fresh I2P streams", ioe);}
+                if (_log.shouldWarn()) {_log.warn("Body-resume: opening the streams of the new connection failed -> " +
+                                                  "Abandoning the resume" + Log.errorWords(ioe));}
                 return;
             }
             byte[] req = nonRangeFallback
@@ -2096,8 +2098,9 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                     i2pout.flush();
                 }
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {_log.warn("Body-resume: failed to send " +
-                        (nonRangeFallback ? "non-Range" : "Range") + " request", ioe);}
+                if (_log.shouldWarn()) {_log.warn("Body-resume: sending the " +
+                        (nonRangeFallback ? "non-Range" : "Range") + " request failed -> " +
+                        "Abandoning the resume" + Log.errorWords(ioe));}
                 return;
             }
             if (_log.shouldInfo()) {
@@ -2303,7 +2306,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         } catch (RuntimeException re) {
             _initialWatchdogOn = false;
             _initialWatchdog = null;
-            if (_log.shouldWarn()) {_log.warn("Failed to schedule initial-response watchdog", re);}
+            if (_log.shouldWarn()) {_log.warn("Scheduling the initial-response watchdog failed -> " +
+                                              "The response is not watched" + Log.errorWords(re));}
         }
     }
 
@@ -2393,7 +2397,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
         try {
             pair = cb.reconnectPair(null);
         } catch (RuntimeException re) {
-            if (_log.shouldWarn()) {_log.warn("Early reconnect race could not open sockets", re);}
+            if (_log.shouldWarn()) {_log.warn("Opening the sockets for the early reconnect race failed -> " +
+                                              "Abandoning the race" + Log.errorWords(re));}
             return;
         }
         if (pair == null || pair.length == 0) {return;}
@@ -2455,7 +2460,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                     }
                 }
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {_log.warn("Early race: failed to prepare sockets", ioe);}
+                if (_log.shouldWarn()) {_log.warn("Preparing the sockets for the early race failed -> " +
+                                                  "Abandoning the race" + Log.errorWords(ioe));}
                 return null;
             }
             for (int i = 0; i < pair.length; i++) {
@@ -2556,7 +2562,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                          .addPeriodicEvent(wd, INITIAL_WATCHDOG_POLL_MS, INITIAL_WATCHDOG_POLL_MS);
         } catch (RuntimeException re) {
             _writeWatchdog = null;
-            if (_log.shouldWarn()) {_log.warn("Failed to schedule browser-write watchdog", re);}
+            if (_log.shouldWarn()) {_log.warn("Scheduling the browser-write watchdog failed -> " +
+                                              "The write is not watched" + Log.errorWords(re));}
         }
     }
 
@@ -2874,7 +2881,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             _keepAliveSocket = false;
             onNoDataFailure(ex);
         } catch (IllegalStateException ise) {
-            if (_log.shouldWarn()) {_log.warn("I2CP session error", ise);}
+            if (_log.shouldWarn()) {_log.warn("The I2CP session failed -> Failing the connection" +
+                                              Log.errorWords(ise));}
             _keepAliveI2P = false;
             _keepAliveSocket = false;
             onNoDataFailure(ise);

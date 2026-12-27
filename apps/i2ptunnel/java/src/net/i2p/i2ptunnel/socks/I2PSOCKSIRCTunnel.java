@@ -14,6 +14,7 @@ import net.i2p.i2ptunnel.irc.IrcSession;
 import net.i2p.socks.SOCKSException;
 import net.i2p.util.EventDispatcher;
 import net.i2p.util.I2PAppThread;
+import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
@@ -81,7 +82,7 @@ public class I2PSOCKSIRCTunnel extends I2PSOCKSTunnel {
             out.run();
         } catch (SOCKSException e) {
             if (_log.shouldWarn())
-                _log.warn("Error from SOCKS connection", e);
+                _log.warn("The SOCKS IRC connection failed -> Closing the socket" + Log.errorWords(e));
         } finally {
             // only because we are running it inline
             closeSocket(s);

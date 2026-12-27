@@ -1995,8 +1995,9 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
                 content = new byte[read];
                 System.arraycopy(buf, 0, content, 0, read);
             } catch (IOException ioe) {
-                if (log.shouldLog(Log.WARN))
-                    log.warn("Error reading destination from " + name, ioe);
+                if (log.shouldWarn())
+                    log.warn("Reading a destination file failed -> Returning no destination" +
+                             "\n* File: " + name + Log.errorWords(ioe));
                 return null;
             }
             try {
@@ -2050,7 +2051,8 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
                 d = session.lookupDest(name);
             } catch (I2PSessionException ise) {
                 if (log.shouldWarn())
-                    log.warn("Lookup via router failed", ise);
+                    log.warn("Looking up a destination through the router failed -> Returning none" +
+                             "\n* Destination: " + name + Log.errorWords(ise));
             } finally {
                 if (session != null) {
                     try { session.destroySession(); } catch (I2PSessionException ise) { /* ignored */ }

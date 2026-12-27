@@ -465,7 +465,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
             String msg = "Cannot start server tunnel with access filter " + file + ": " + bad.getMessage();
             if (context.getProperty(PROP_FILTER_ALLOW_ON_ERROR, false)) {
                 log.warn("Access filter could not be read -> Starting unfiltered (" +
-                         PROP_FILTER_ALLOW_ON_ERROR + ": true) * File: " + file, bad);
+                         PROP_FILTER_ALLOW_ON_ERROR + ": true) * File: " + file +
+                         Log.errorWords(bad));
                 if (logging != null) {logging.log("▲ WARNING: " + msg);}
                 return IncomingConnectionFilter.ALLOW;
             }
@@ -1306,7 +1307,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                             try {
                                 new Handler(socketToHandle).run();
                             } catch (Exception e) {
-                                _log.warn("Exception in async handler for " + remoteHost + ':' + remotePort, e);
+                                _log.warn("Handling a connection for " + remoteHost + ':' + remotePort +
+                                          " failed -> Closing the socket" + Log.errorWords(e));
                                 closeSilently(socketToHandle);
                             } finally {
                                 releaseConnection();
