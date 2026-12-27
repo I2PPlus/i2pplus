@@ -50,7 +50,7 @@
     theme = "\"" + theme + "\"";
 %>
 <!DOCTYPE HTML>
-<html<c:if test="${book.isEmpty}"> class=emptybook</c:if>>
+<html lang="en"<c:if test="${book.isEmpty}"> class=emptybook</c:if>>
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
