@@ -368,8 +368,9 @@ public class SyntheticREDQueue implements BandwidthEstimator {
             if (_avgQueueSize > _maxThresholdBytes) {
                 if (_log.shouldWarn()) {
                     _log.warnThrottled("sredq-drop-over-max",
-                                       "Dropping bytes at the SyntheticRED queue -> The average queue size exceeded the maximum"
-                                       + " * Bytes: " + bytes);
+                                       "Dropping bytes at the SyntheticRED queue ->" +
+                                       " Over the maximum average queue size" +
+                                       " * Size: " + bytes + " bytes");
                 }
                 _dropCount = 0; // Reset consecutive drop counter
                 return false; // Drop this sample (bytes rejected)
@@ -397,9 +398,12 @@ public class SyntheticREDQueue implements BandwidthEstimator {
                 if (rand < pa) {
                     if (_log.shouldWarn()) {
                         _log.warnThrottled("sredq-drop-probabilistic",
-                                           "Dropping bytes at the SyntheticRED queue -> Probability " +
+                                           "Dropping bytes at the SyntheticRED queue ->" +
+                                           " Chosen by the drop probability" +
+                                           "\n* Probability: " +
                                            String.format(Locale.ROOT, "%.4f", pa) +
-                                           "\n* Bytes: " + bytes + " * Factor: " + String.format(Locale.ROOT, "%.2f", factor) +
+                                           " * Size: " + bytes + " bytes * Factor: " +
+                                           String.format(Locale.ROOT, "%.2f", factor) +
                                            " * Queue age: " + deltaTQueue + "ms");
                     }
                     _dropCount = 0;

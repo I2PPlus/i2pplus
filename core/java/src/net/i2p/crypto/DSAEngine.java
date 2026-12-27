@@ -365,7 +365,7 @@ public final class DSAEngine {
                 // who can send a signature can reach it, so throttle it and skip
                 // the stack trace - the throw site is always this line.
                 _log.warnThrottled("dsa-s-modinverse",
-                                   "Invalid signature: modInverse() failed for s value");
+                                   "Signature rejected -> Modular inverse failed for the s value");
                 return false;
             }
             byte[] data = hash.getData();

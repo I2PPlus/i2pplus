@@ -1019,7 +1019,7 @@ public class SimpleTimer2 {
         public synchronized void schedule(long timeoutMs) {
             if (_pool == null) {
                 if (_log.shouldWarn())
-                    _log.warn("Cannot schedule, no pool set: " + this);
+                    _log.warn("Task not scheduled -> No timer pool set\n* Task: " + this);
                 return;
             }
             if (_log.shouldDebug())
@@ -1027,7 +1027,8 @@ public class SimpleTimer2 {
             if (timeoutMs <= 0) {
                 // streaming timers do call with timeoutMs == 0
                 if (timeoutMs < 0 && _log.shouldWarn())
-                    _log.warn("Negative timeout (" + timeoutMs + "ms): " + this);
+                    _log.warn("Timeout was negative -> Running it now\n* Task: " + this +
+                              " * Given: " + timeoutMs + "ms");
                 timeoutMs = 1; // otherwise we may execute before _future is updated, which is fine
                                // except it triggers 'early execution' warning logging
             }
