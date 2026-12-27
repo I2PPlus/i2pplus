@@ -1244,7 +1244,7 @@ class EventPumper implements Runnable {
             _log.infoThrottled("ntcp-inbound-flood-drop",
                                "[NTCP] Dropping an incoming TCP connection -> Accept chance: " +
                                verdict.getPercent() + "%" +
-                               " * Previous per minute: " + verdict.getLastConnections() +
+                               "\n* Previous per minute: " + verdict.getLastConnections() +
                                " * Current per minute: " + verdict.getCurrentConnectionsPerMinute());
         }
         return !verdict.isDrop();

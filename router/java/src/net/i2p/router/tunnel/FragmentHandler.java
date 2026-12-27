@@ -223,8 +223,7 @@ class FragmentHandler {
                 _log.warnThrottled("fh-verify-preprocessed",
                                    "Unable to verify preprocessed tunnel data -> Dropping the message" +
                                    " * Buffer: " + preprocessed.length + " bytes" +
-                                   " * Offset: " + offset + " bytes" +
-                                   " * Length: " + length + " bytes");
+                                   "\n* Offset: " + offset + " bytes * Length: " + length + " bytes");
             _cache.release(new ByteArray(preprocessed));
             _context.statManager().addRateData("tunnel.corruptMessage", 1);
             return false;
@@ -528,8 +527,9 @@ class FragmentHandler {
             // to OutboundMessageDistributor.distribute() which will NPE
             if (_log.shouldWarn())
                 _log.warnThrottled("fh-unsupported-delivery-type",
-                                   "Dropping a message at the tunnel endpoint -> Unsupported delivery instruction type " +
-                                   type + " * " + (_isInbound ? "Inbound" : "Outbound") + " tunnel endpoint");
+                                   "Dropping a message at the tunnel endpoint -> Unsupported delivery " +
+                                   "instruction type " + type +
+                                   "\n* Endpoint: " + (_isInbound ? "Inbound" : "Outbound"));
             _context.statManager().addRateData("tunnel.corruptMessage", 1);
         } else if (type == TYPE_TUNNEL && tunnelId == null) {
             // do this after the above since we have to return offset

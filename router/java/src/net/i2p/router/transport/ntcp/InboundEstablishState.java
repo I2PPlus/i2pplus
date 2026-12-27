@@ -535,7 +535,8 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 } else {
                     // Got all we need, fail now
                     _log.warnThrottled("ntcp2-invalid-enc", "[NTCP] Bad handshake #1 from " + remoteIPString() +
-                              " -> Invalid encryption" + " (All bytes received but handshake failed)");
+                              " -> Invalid encryption" +
+                              "\n* All bytes received but the handshake failed");
                     _transport.getPumper().trackInvalidEncryption(_con.getRemoteIP(), null);
                 }
                 _transport.getPumper().blockIP(_con.getRemoteIP());

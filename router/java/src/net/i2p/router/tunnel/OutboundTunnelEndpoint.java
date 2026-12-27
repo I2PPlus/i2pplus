@@ -176,7 +176,7 @@ class OutboundTunnelEndpoint {
                         _context.statManager().addRateData("tunnel.outboundTunnelEndpointFwdRIDSM", 1);
                         if (_log.shouldLog(Log.INFO))
                             _log.infoThrottled("obep-forward-ridsm",
-                                               "Outbound endpoint forwarding a RouterInfo DatabaseStore message to " +
+                                               "Outbound endpoint forwarded a RouterInfo DatabaseStore message -> To " +
                                                PeerLogFormatter.routerHashTag(toRouter, _context.routerHash()) +
                                                "\n* From tunnel: " + _config.getReceiveTunnelId() +
                                                " * MsgID: " + msg.getUniqueId());
@@ -184,7 +184,7 @@ class OutboundTunnelEndpoint {
                         _lsdsm++;
                         if (_log.shouldLog(Log.INFO))
                             _log.infoThrottled("obep-forward-lsdsm",
-                                               "Outbound endpoint forwarding a LeaseSet DatabaseStore message to " +
+                                               "Outbound endpoint forwarded a LeaseSet DatabaseStore message -> To " +
                                                PeerLogFormatter.routerHashTag(toRouter, _context.routerHash()) +
                                                "\n* From tunnel: " + _config.getReceiveTunnelId() +
                                                " * MsgID: " + msg.getUniqueId());
@@ -193,7 +193,7 @@ class OutboundTunnelEndpoint {
                     _i2npmsg++;
                     if (_log.shouldLog(Log.INFO))
                         _log.infoThrottled("obep-forward-i2np",
-                                           "Outbound endpoint forwarding an I2NP message to " +
+                                           "Outbound endpoint forwarded an I2NP message -> To " +
                                            PeerLogFormatter.routerHashTag(toRouter, _context.routerHash()) +
                                            "\n* Type: " + typeName(msg) + " * From tunnel: " +
                                            _config.getReceiveTunnelId() + " * MsgID: " + msg.getUniqueId());

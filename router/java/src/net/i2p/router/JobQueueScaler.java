@@ -1070,8 +1070,8 @@ class JobQueueScaler implements Runnable {
             if (_log.shouldWarn()) {
                 _log.warnThrottled("jq-orphan-runners",
                                    "Runner threads exceed the registered runners -> Orphans: " +
-                                   (liveThreads - activeRunners) + " * Registered: " + activeRunners +
-                                   " * Threads: " + liveThreads);
+                                   (liveThreads - activeRunners) +
+                                   "\n* Registered: " + activeRunners + " * Threads: " + liveThreads);
             }
         }
 

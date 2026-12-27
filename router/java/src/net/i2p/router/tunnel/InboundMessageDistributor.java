@@ -143,10 +143,12 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         _context.statManager().addRateData("tunnel.dropDangerousClientTunnelMessage", 1, type);
                         if (_log.shouldError()) {
                             _log.errorThrottled("imd-ls-reply-token-client-tunnel",
-                                                "Dropping a LeaseSet DatabaseStore message with a reply token, it came down a client tunnel -> Key: [" +
+                                                "Dropping a LeaseSet DatabaseStore with a reply token ->" +
+                                                " It came down a client tunnel" +
+                                                "\n* Key: [" +
                                                 dsm.getKey().toShortBase32() + "]" +
-                                                " * Destination: [" + _client.toShortBase32() + "] * MsgID: " +
-                                                msg.getUniqueId());
+                                                " * Destination: [" + _client.toShortBase32() + "]" +
+                                                " * MsgID: " + msg.getUniqueId());
                         }
                         return;
                     } else {
@@ -172,7 +174,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                     if (_log.shouldError()) {
                         _log.errorThrottled("imd-drop-client-tunnel-message",
                                             "Dropping a message that must not come down a client tunnel -> Type: " + type +
-                                            " * MsgID: " + msg.getUniqueId() +
+                                            "\n* MsgID: " + msg.getUniqueId() +
                                             " * Destination: [" + _client.toShortBase32() + "]");
                     }
                     return;
@@ -187,8 +189,10 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         _context.statManager().addRateData("tunnel.dropDangerousExplTunnelMessage", 1, type);
                         if (_log.shouldError()) {
                             _log.errorThrottled("imd-dsm-reply-token-exploratory-tunnel",
-                                                "Dropping a DatabaseStore message with a reply token, it came down an exploratory tunnel -> Key: [" +
-                                                dsm.getKey().toShortBase32() + "] * MsgID: " + msg.getUniqueId());
+                                                "Dropping a DatabaseStore with a reply token ->" +
+                                                " It came down an exploratory tunnel" +
+                                                "\n* Key: [" + dsm.getKey().toShortBase32() + "]" +
+                                                " * MsgID: " + msg.getUniqueId());
                         }
                         return;
                     }
@@ -311,7 +315,8 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
         _context.statManager().addRateData("tunnel.dropDeepGarlicClove", 1);
         _log.warnThrottled("imd-garlic-too-deep",
                            "Dropping a deeply nested garlic clove -> Past the depth limit"
-                           + " * Limit: " + MAX_CLOVE_DEPTH + " * MsgID: " + data.getUniqueId());
+                           + " * Limit: " + MAX_CLOVE_DEPTH + " levels"
+                           + "\n* MsgID: " + data.getUniqueId());
     }
 
     /**
@@ -497,7 +502,8 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                                 if (_log.shouldError()) {
                                     _log.errorThrottled("imd-garlic-drop-client-tunnel-message",
                                                         "Dropping a message that must not come down a client tunnel -> Type: " +
-                                                        OutboundTunnelEndpoint.typeName(data) + " * MsgID: " + data.getUniqueId() +
+                                                        OutboundTunnelEndpoint.typeName(data) +
+                                                        "\n* MsgID: " + data.getUniqueId() +
                                                         " * Destination: [" + _client.toShortBase32() + "]");
                                 }
                             } else {

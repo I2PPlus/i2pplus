@@ -1898,7 +1898,7 @@ public class EstablishmentManager {
                 _log.infoThrottled("ssu-inbound-flood-drop",
                                    "[SSU] Dropping an incoming connection -> Accept chance: " +
                                    (percent >= 1 ? Math.min(percent, 100) : "1") + "%" +
-                                   " * Connections per minute: " + last + " previous, " +
+                                   "\n* Connections per minute: " + last + " previous, " +
                                    (int) (currentRate * 60*1000) + " current");
                  return false;
             }

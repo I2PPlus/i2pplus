@@ -1199,7 +1199,7 @@ public class RepublishLeaseSetJob extends JobImpl {
                                 "\n* Fresh first lease: " + DataHelper.formatDuration(freshTimeUntilExpiry) +
                                 " * Fresh last lease: " +
                                 DataHelper.formatDuration(Math.max(freshLastLease, 0)) +
-                                " * Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
+                                "\n* Fresh leases: " + (fresh != null ? fresh.getLeaseCount() : 0) +
                                 " * Undeliverable stored leases: " + undeliverableLeases);
         }
         int freshCount = countFreshLeases(fresh, now);

@@ -447,9 +447,10 @@ public class CoDelPriorityBlockingQueue<E extends CDPQEntry> extends PriBlocking
         _context.statManager().addRateData(STAT_DROP + priority, delay);
         if (_log.shouldWarn())
             _log.warnThrottled("codel-drop",
-                               "CoDel queue " + _id + " dropped a backlogged item -> Delay " + delay + "ms" +
-                               " * Priority: " + entry.getPriority() +
-                               " * Above the target for: " + DataHelper.formatDuration(_now - _first_above_time));
+                               "CoDel queue " + _id + " dropped a backlogged item -> Delay " +
+                               delay + "ms * Priority: " + entry.getPriority() +
+                               "\n* Above the target for: " +
+                               DataHelper.formatDuration(_now - _first_above_time));
         entry.drop();
     }
 

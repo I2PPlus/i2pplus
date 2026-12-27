@@ -294,7 +294,7 @@ class TunnelParticipant {
                     _log.warnThrottled("tp-blame-hop",
                                        "Blamed a hop for the failed tunnel -> Penalty " + pct + "%" +
                                        " * Peer: [" + h.toShortBase32() + "]" +
-                                       " * Tunnel length: " + cfg.getLength() + " hops");
+                                       "\n* Tunnel length: " + cfg.getLength() + " hops");
                 }
                 _context.profileManager().tunnelFailed(h, pct);
             }

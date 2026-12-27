@@ -11694,7 +11694,7 @@ public class TunnelPool {
                                toString() + " -> Zero usable tunnels" +
                                "\n* Forcing " + needed + " replacement builds" +
                                " * Target: " + target + " * Boosted target: " + effectiveTarget +
-                               " * Collapse streak: " + _consecutiveEmergencies);
+                               "\n* Collapse streak: " + _consecutiveEmergencies);
         }
         buildReplacementTunnels(needed, true);
     }

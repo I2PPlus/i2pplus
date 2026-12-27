@@ -792,7 +792,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 _log.warnThrottled("ssu-bad-data-packet",
                                    "[SSU] Data packet with a non-data header type -> Dropped" +
                                    " * From: " + from + " * Type: " + (header.getType() & 0xff) +
-                                   " * Size: " + len + " bytes");
+                                   "\n* Size: " + len + " bytes");
                 // Track bad packets for repeat offender detection (skip if already blocklisted).
                 // Charge the strike to the address the packet arrived on: the hosts in the
                 // peer's own RouterInfo are the peer's to write, and banning one of them lets

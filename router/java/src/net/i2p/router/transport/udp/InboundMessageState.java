@@ -149,7 +149,7 @@ class InboundMessageState implements CDQEntry {
                     _log.warnThrottled("ssu-inbound-frag-after-last",
                                        "Fragment after the last one -> Dropping the message" +
                                        "\n* Peer: [" + _from.toShortBase64() + "] * MsgID: " + _messageId +
-                                       " * Fragment: " + fragmentNum + " * Last: " + _lastFragment);
+                                       " * Fragment: " + fragmentNum + " * Last fragment: " + _lastFragment);
                     return false;
                 }
                 if (_log.shouldDebug())

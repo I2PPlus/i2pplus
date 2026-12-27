@@ -1144,7 +1144,8 @@ class PeerTestManager {
         // dropped before the copy below runs off the end.
         if (iplen != 0 && data.length < peerTestMinLength(iplen)) {
             _log.warnThrottled("ssu2-peertest-short-address",
-                               "Peer test address truncated -> Dropping it * Size: " + data.length +
+                               "Peer test address truncated -> Dropping it" +
+                               "\n* Size: " + data.length +
                                " bytes * Declared: " + iplen + " bytes * From: [" + from + ']');
             return;
         }
