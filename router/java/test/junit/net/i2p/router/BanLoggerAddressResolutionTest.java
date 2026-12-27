@@ -87,6 +87,21 @@ public class BanLoggerAddressResolutionTest {
         assertEquals("UNKNOWN", BanLogger.resolveIP("", null));
     }
 
+    /**
+     * <p>An IPv6 peer's address is recorded in brackets, so the row can be read
+     * back: four call sites wrote the announced host and port with a bare colon
+     * between them, and the record then carried nine colons for an address that
+     * already carries its own. The country and ASN lookups were handed that whole
+     * string and refused it - one warning per ban row for an unparseable literal,
+     * and no country or host column.
+     */
+    @Test
+    public void anIPv6RecordIsWrittenInTheFormThatReadsBack() {
+        String recorded = BanLogger.resolveIP("UNKNOWN", routerAt("2001:db8::1", 17657));
+        assertEquals("[2001:db8::1]:17657", recorded);
+        assertEquals("2001:db8::1", BanLogger.stripPort(recorded));
+    }
+
     /** <p>A RouterInfo announcing no addresses at all yields no address. */
     @Test
     public void aRouterInfoWithNoAddressesYieldsNoAddress() {

@@ -23,6 +23,7 @@ import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.data.router.RouterAddress;
+import net.i2p.router.transport.TransportImpl;
 import net.i2p.kademlia.KBucketSet;
 import net.i2p.kademlia.SelectionCollector;
 import net.i2p.kademlia.XORComparator;
@@ -1037,7 +1038,7 @@ public class FloodfillPeerSelector extends PeerSelector {
             now - Math.max(prof.getDBHistory().getLastLookupSuccessful(), prof.getDBHistory().getLastStoreSuccessful()) > 15*60*1000L &&
             Math.max(prof.getDBHistory().getLastLookupFailed(), prof.getDBHistory().getLastStoreFailed()) > now - 15*60*1000L) {
             if (getEnableUnresponsiveFloodfillBan(_context)) {
-                String ipPort = getIPFromRouterInfo(info);
+                String ipPort = TransportImpl.getRouterIPPort(info);
                 String verCaps = "(" + info.getVersion() + " / " + caps + ")";
                 banAndDisconnect(entry, info, "Unresponsive Floodfill", "Unresponsive Floodfill " + verCaps,
                                  "Unresponsive Floodfill", 60*60*1000L, 30*60*1000L, now);
@@ -1048,7 +1049,7 @@ public class FloodfillPeerSelector extends PeerSelector {
                               entry.toShortBase64() + "]\n* Fail rate: " +
                               String.format(Locale.ROOT, "%.2f", failRate.getAverageValue()) +
                               " * Failures: " + failRate.getLifetimeEventCount() +
-                              (ipPort != null ? " * IP: " + ipPort : ""));
+                              ("UNKNOWN".equals(ipPort) ? "" : " * IP: " + ipPort));
                 }
             }
             countReject(rejects, FloodfillRejection.UNRESPONSIVE);
@@ -1125,9 +1126,9 @@ public class FloodfillPeerSelector extends PeerSelector {
      */
     private void banAndDisconnect(Hash entry, RouterInfo info, String banReason, String logReason,
                                   String disconnectReason, long banDuration, long logDuration, long now) {
-        String ipPort = getIPFromRouterInfo(info);
+        String ipPort = TransportImpl.getRouterIPPort(info);
         _context.banlist().banlistRouter(entry, banReason, null, null, now + banDuration);
-        _banLogger.logBan(entry, ipPort != null ? ipPort : "UNKNOWN", logReason, logDuration, info);
+        _banLogger.logBan(entry, ipPort, logReason, logDuration, info);
         _context.commSystem().forceDisconnect(entry, disconnectReason);
     }
 
@@ -1354,26 +1355,4 @@ public class FloodfillPeerSelector extends PeerSelector {
         }
     }
 
-    /**
-     * <p>Extract IP:port from RouterInfo.
-     *
-     * @param ri the router info to read addresses from, may be null
-     * @return host:port of the first address with both set, or null if ri is
-     *         null or no address qualifies
-     */
-    private String getIPFromRouterInfo(RouterInfo ri) {
-        if (ri == null) return null;
-        try {
-            for (RouterAddress ra : ri.getAddresses()) {
-                if (ra != null) {
-                    String host = ra.getHost();
-                    int port = ra.getPort();
-                    if (host != null && port > 0) {
-                        return host + ":" + port;
-                    }
-                }
-            }
-        } catch (Exception e) { /* ignored */ }
-        return null;
-    }
 }

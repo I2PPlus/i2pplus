@@ -624,12 +624,21 @@ public class GeoIP {
      * <p>The organization name for an IP from the local ASN database.
      * Returns the AS organization (e.g. "Google LLC") or null if not found.
      *
-     * @param ipAddress IPv4 or IPv6 address string
+     * @param ipAddress IPv4 or IPv6 address string, anything else is not in the
+     *                  database and yields null
      * @return org name or null
      * @since 0.9.65+
      */
     public String getOrgName(String ipAddress) {
         if (ipAddress == null || ipAddress.isEmpty()) {return null;}
+        // The database is keyed by address, so a value that is not one - an
+        // address with its port still attached, say - cannot be in it, and
+        // parsing it is what wrote a warning for every call.
+        if (!Addresses.isIPAddress(ipAddress)) {
+            if (_log.shouldDebug())
+                _log.debug("ASN lookup skipped -> Not an IP address (Address: " + ipAddress + ')');
+            return null;
+        }
         try {
             com.maxmind.db.Reader reader = _asnReader;
             if (reader == null) {

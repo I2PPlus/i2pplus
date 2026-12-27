@@ -18,7 +18,7 @@ import net.i2p.stat.StatManager;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterIdentity;
 import net.i2p.data.router.RouterInfo;
-import net.i2p.data.router.RouterAddress;
+import net.i2p.router.transport.TransportImpl;
 import net.i2p.router.HandlerJobBuilder;
 import net.i2p.router.Job;
 import net.i2p.router.RouterContext;
@@ -167,10 +167,11 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
          */
         final Hash banTarget = lookupBanTarget(fromHash);
         if (shouldBan && uptime > BAN_AFTER_UPTIME_MS && banTarget != null) {
-            String ipPort = getIPFromHash(banTarget);
+            String ipPort = TransportImpl.getRouterIPPort(
+                                        _context.netDb().lookupRouterInfoLocally(banTarget));
             _context.banlist().banlistRouter(banTarget, "Excessive lookups" + (isFF ? " (Floodfill)" : ""),
                                              null, null, bantime);
-            _banLogger.logBan(banTarget, ipPort != null ? ipPort : "UNKNOWN", "Excessive lookups" + (isFF ? " (Floodfill)" : ""), bantime);
+            _banLogger.logBan(banTarget, ipPort, "Excessive lookups" + (isFF ? " (Floodfill)" : ""), bantime);
             _context.commSystem().mayDisconnect(banTarget);
 
             if (_log.shouldWarn() && dlm.getFrom() != null) {
@@ -415,29 +416,6 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
             case ANY:  return "Any";
             default:   return "";
         }
-    }
-
-    /**
-     * <p>Extract IP:port from {@link RouterInfo} for a peer hash.
-     * @param h the peer hash whose RouterInfo is looked up locally
-     * @return the IP from hash
-     */
-    private String getIPFromHash(Hash h) {
-        try {
-            RouterInfo ri = _context.netDb().lookupRouterInfoLocally(h);
-            if (ri != null) {
-                for (RouterAddress ra : ri.getAddresses()) {
-                    if (ra != null) {
-                        String host = ra.getHost();
-                        int port = ra.getPort();
-                        if (host != null && port > 0) {
-                            return host + ":" + port;
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) { /* ignored */ }
-        return null;
     }
 
 }

@@ -38,7 +38,6 @@ import net.i2p.data.i2np.VariableTunnelBuildMessage;
 import net.i2p.data.i2np.VariableTunnelBuildReplyMessage;
 import net.i2p.data.router.RouterIdentity;
 import net.i2p.data.router.RouterInfo;
-import net.i2p.data.router.RouterAddress;
 import net.i2p.router.HandlerJobBuilder;
 import net.i2p.router.Job;
 import net.i2p.router.JobImpl;
@@ -50,6 +49,7 @@ import net.i2p.router.networkdb.kademlia.MessageWrapper;
 import net.i2p.router.peermanager.TunnelHistory;
 import net.i2p.router.BanLogger;
 import net.i2p.router.tunnel.HopConfig;
+import net.i2p.router.transport.TransportImpl;
 import net.i2p.router.util.CDQEntry;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
@@ -2976,25 +2976,15 @@ public class BuildHandler implements Runnable {
      * <p>Extract IP:port from {@link RouterInfo} for a peer hash.
      *
      * @param h the peer hash to look up locally, unvalidated
-     * @return host:port of the first usable address, or "UNKNOWN" if the
-     *         RouterInfo is not stored locally
+     * @return host:port of the first usable address, an IPv6 literal in brackets,
+     *         or "UNKNOWN" if the RouterInfo is not stored locally
      */
     private String getIPPortFromHash(Hash h) {
         try {
             // Presence-only check: this is for logging only, unvalidated lookup is sufficient
             DatabaseEntry de = _context.netDb().lookupLocallyWithoutValidation(h);
-            if (de != null && de.getType() == DatabaseEntry.KEY_TYPE_ROUTERINFO) {
-                RouterInfo ri = (RouterInfo) de;
-                for (RouterAddress ra : ri.getAddresses()) {
-                    if (ra != null) {
-                        String host = ra.getHost();
-                        int port = ra.getPort();
-                        if (host != null && port > 0) {
-                            return host + ":" + port;
-                        }
-                    }
-                }
-            }
+            if (de != null && de.getType() == DatabaseEntry.KEY_TYPE_ROUTERINFO)
+                return TransportImpl.getRouterIPPort((RouterInfo) de);
         } catch (Exception e) { /* ignored */ }
         return "UNKNOWN";
     }

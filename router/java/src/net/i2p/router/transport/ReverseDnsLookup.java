@@ -33,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 
 import net.i2p.I2PAppContext;
 import net.i2p.router.RouterContext;
+import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 import net.i2p.util.Translate;
@@ -874,6 +875,24 @@ public class ReverseDnsLookup {
     }
 
     /**
+     * <p>Whether a value is a bare IP literal the resolver can be asked about, as
+     * opposed to an address with its port still on it or a host name.
+     * <p>Several call sites carry {@code host:port}, and
+     * {@link InetAddress#getByName} reads that as a name: it drops the part after
+     * the last colon and resolves what is left, so an IPv6 peer's address was
+     * looked up as a host name that is not ours, and the ASN fallback then refused
+     * the same string. Every rDNS row for an IPv6 peer resolved nothing, and the
+     * ASN lookup wrote a warning for each one.
+     *
+     * @param ipAddress the value to test, may be null
+     * @return true if it is a bare IPv4 or IPv6 address
+     * @since 0.9.72+
+     */
+    static boolean isResolvable(String ipAddress) {
+        return ipAddress != null && Addresses.isIPAddress(ipAddress);
+    }
+
+    /**
      * <p>Background RDNS/ASN resolution task submitted to the reverse-DNS executor.
      * Performs a reverse lookup, falling back to the local ASN database when the
      * result is the IP itself or unknown. Always clears the in-flight marker.
@@ -884,7 +903,7 @@ public class ReverseDnsLookup {
     private void lookupHostNameAsync(String ipAddress) {
         try {
             String hostName = ipAddress;
-            if (enableReverseLookups()) {
+            if (enableReverseLookups() && isResolvable(ipAddress)) {
                 try {
                     hostName = InetAddress.getByName(ipAddress).getCanonicalHostName();
                     rdnsCachePut(ipAddress, new CacheEntry(ipAddress, hostName, System.currentTimeMillis()));
@@ -921,8 +940,7 @@ public class ReverseDnsLookup {
                         System.currentTimeMillis()));
                 return;
             }
-            // Fallback to RDNS
-            if (enableReverseLookups()) {
+            if (enableReverseLookups() && isResolvable(ipAddress)) {
                 try {
                     String rdnsResult = InetAddress.getByName(ipAddress).getCanonicalHostName();
                     if (rdnsResult != null && !rdnsResult.equals(ipAddress)
@@ -960,7 +978,7 @@ public class ReverseDnsLookup {
         }
 
         String hostName = ipAddress;
-        if (enableReverseLookups()) {
+        if (enableReverseLookups() && isResolvable(ipAddress)) {
             try {
                 hostName = InetAddress.getByName(ipAddress).getCanonicalHostName();
             } catch (UnknownHostException e) {

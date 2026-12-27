@@ -565,28 +565,6 @@ public class NTCPTransport extends TransportImpl {
     }
 
     /**
-     * <p>Extract IP:port from {@link RouterInfo} for NTCP transport.
-     *
-     * @param ri the router info to read the NTCP host and port from, null yields "UNKNOWN"
-     * @return the IP port from router info
-     */
-    private String getIPPortFromRouterInfo(RouterInfo ri) {
-        if (ri == null) return "UNKNOWN";
-        try {
-            for (RouterAddress ra : ri.getAddresses()) {
-                if (ra != null && "NTCP".equals(ra.getTransportStyle())) {
-                    String host = ra.getHost();
-                    int port = ra.getPort();
-                    if (host != null && port > 0) {
-                        return host + ":" + port;
-                    }
-                }
-            }
-        } catch (Exception e) { /* ignored */ }
-        return "UNKNOWN";
-    }
-
-    /**
      * <p>Prepares the given NTCPConnection for sending the specified message,
      * including checking message types and connection version, sending
      * control info if needed, and ensuring the channel is open.
@@ -703,7 +681,7 @@ public class NTCPTransport extends TransportImpl {
         int nid = toAddress.getNetworkId();
         NetworkIdIssue nidIssue = classifyNetworkId(nid, _networkID);
         if (nidIssue != NetworkIdIssue.OK) {
-            String ipPort = getIPPortFromRouterInfo(toAddress);
+            String ipPort = getRouterIPPort(toAddress);
             if (nidIssue == NetworkIdIssue.NO_NETWORK) {
                 _banLogger.logBan(peer, ipPort, "No network specified", Banlist.BANLIST_DURATION_NO_NETWORK);
                 _context.banlist().banlistRouter(peer, "No network specified", null, null, _context.clock().now() + Banlist.BANLIST_DURATION_NO_NETWORK);

@@ -9,8 +9,9 @@ import static org.junit.Assert.*;
  * from the former rDNS cluster of {@link CommSystemFacadeImpl} into
  * {@link ReverseDnsLookup}: memory-dependent cache sizing and lifetimes,
  * accelerated-eviction and expiry thresholds, the persistence-file freshness
- * filter, and the cache-entry line format round trip (including legacy
- * pre-timestamp migration).
+ * filter, the cache-entry line format round trip (including legacy
+ * pre-timestamp migration), and which values may be handed to the resolver at
+ * all.
  *
  * All helpers are static and independent of a router context, so no mock or
  * running router is required.
@@ -222,5 +223,39 @@ public class ReverseDnsLookupDecisionTest {
         assertFalse(ReverseDnsLookup.needRdnscacheSweep(max, max, 5));
         int mask = (1 << ReverseDnsLookup.CLEANUP_BITS) - 1;
         assertTrue(ReverseDnsLookup.needRdnscacheSweep(max, max, mask + 1));
+    }
+
+    // ----- isResolvable -----
+
+    /**
+     * <p>A bare literal is the only thing the resolver is asked about. Several
+     * call sites carry {@code host:port}, and {@code InetAddress.getByName()}
+     * reads that as a name: it drops everything after the last colon and resolves
+     * the rest, so an IPv6 peer's address went out as a host name that is not
+     * ours, and the ASN fallback then refused the same string and warned.
+     */
+    @Test
+    public void onlyABareLiteralIsResolvable() {
+        assertTrue(ReverseDnsLookup.isResolvable("198.51.100.7"));
+        assertTrue(ReverseDnsLookup.isResolvable("2001:db8::1"));
+        assertTrue(ReverseDnsLookup.isResolvable("2001:db8:0:0:0:0:0:1"));
+    }
+
+    /** <p>An address with its port on it, bracketed or not, is not a literal. */
+    @Test
+    public void anAddressWithItsPortOnItIsNotResolvable() {
+        assertFalse(ReverseDnsLookup.isResolvable("198.51.100.7:31337"));
+        assertFalse(ReverseDnsLookup.isResolvable("[2001:db8::1]:17657"));
+        // the announced IPv6 form plus a port - nine colon-separated groups
+        assertFalse(ReverseDnsLookup.isResolvable("2001:db8:0:0:0:0:0:1:17657"));
+    }
+
+    /** <p>A name, an empty value and null are not addresses either. */
+    @Test
+    public void aNameOrNothingIsNotResolvable() {
+        assertFalse(ReverseDnsLookup.isResolvable("router.i2p"));
+        assertFalse(ReverseDnsLookup.isResolvable("peer.example.com"));
+        assertFalse(ReverseDnsLookup.isResolvable(""));
+        assertFalse(ReverseDnsLookup.isResolvable(null));
     }
 }
