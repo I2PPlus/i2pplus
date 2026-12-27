@@ -929,7 +929,11 @@ public class I2PSocketManagerFull implements I2PSocketManager {
             try {
                 _session.destroySession();
             } catch (I2PSessionException ise) {
-                _log.warn("Unable to destroy the session", ise);
+                // No trace: the frames under a failed destroy are the caller's own
+                // shutdown path, and the session's own words are the finding.
+                if (_log.shouldWarn())
+                    _log.warn("Destroying the session failed -> Continuing the shutdown" +
+                              Log.errorWords(ise));
             }
             PcapWriter pcap = null;
             synchronized(_pcapInitLock) {

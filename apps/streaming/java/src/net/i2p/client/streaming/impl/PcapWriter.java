@@ -121,7 +121,11 @@ public class PcapWriter implements Closeable, Flushable {
         try {
             _fos.close();
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) _log.warn("Error closing pcap output stream", ioe);
+            // No trace: the frames under a failed close are this class's own write
+            // path, and the stream's words are the finding.
+            if (_log.shouldWarn())
+                _log.warn("Closing the pcap file failed -> Buffered packets are lost" +
+                          Log.errorWords(ioe));
         }
     }
 
@@ -134,7 +138,9 @@ public class PcapWriter implements Closeable, Flushable {
         try {
             _fos.flush();
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) _log.warn("Error flushing pcap output stream", ioe);
+            if (_log.shouldWarn())
+                _log.warn("Flushing the pcap file failed -> Packets may be missing" +
+                          Log.errorWords(ioe));
         }
     }
 
