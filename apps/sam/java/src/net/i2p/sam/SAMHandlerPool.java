@@ -546,7 +546,9 @@ class SAMHandlerPool {
                             try {
                                 ctx.handler.processLine(line);
                             } catch (RuntimeException e) {
-                                _log.error("Error processing SAM command: " + line, e);
+                                String lead = "Processing a SAM command from " +
+                                              ctx.handler.getRemoteAddrPort() + " failed -> ";
+                                _log.error(lead + SAMHandler.loggable(line, lead.length()), e);
                                 ctx.handler.writeString("SESSION STATUS RESULT=I2P_ERROR", "internal error");
                                 ctx.handler.stopHandling();
                             }
@@ -555,7 +557,8 @@ class SAMHandlerPool {
                 });
             } catch (RejectedExecutionException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Pool overloaded, disconnecting client");
+                    _log.warn("SAM command pool overloaded -> Disconnecting the client at " +
+                              ctx.handler.getRemoteAddrPort());
                 ctx.handler.writeString("SESSION STATUS RESULT=I2P_ERROR MESSAGE=\"server busy\"\n");
                 closeOffSelector(ctx);
             }
@@ -603,7 +606,8 @@ class SAMHandlerPool {
                 _contexts.remove(ctx.handler.getClientSocket());
             }
             if (_log.shouldWarn())
-                _log.warn("Disconnecting SAM client: " + reason);
+                _log.warn("Disconnecting the SAM client at " + ctx.handler.getRemoteAddrPort() +
+                          " -> " + reason);
             closeOffSelector(ctx);
         }
 

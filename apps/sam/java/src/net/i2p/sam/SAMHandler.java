@@ -110,16 +110,28 @@ abstract class SAMHandler implements Runnable, Handler {
      * @since 0.9.71+
      */
     final String getRemoteAddrPort() {
-        InetAddress addr;
+        return remoteAddrPort(socket);
+    }
+
+    /**
+     * <p>Remote address and port of a SAM client socket, for the log rows that
+     * have to say which client they are about. A loopback port is not a
+     * permanent identifier, and before the client has created a session it is
+     * the only thing that names it.
+     *
+     * @param ch the accepted socket, null or closed yields the fallback
+     * @return e.g. "127.0.0.1:54321" or "[::1]:1234", "unknown" if unavailable
+     * @since 0.9.72+
+     */
+    static String remoteAddrPort(SocketChannel ch) {
         try {
-            addr = socket.socket().getInetAddress();
+            Socket sock = ch != null ? ch.socket() : null;
+            InetAddress addr = sock != null ? sock.getInetAddress() : null;
+            if (addr == null) {return "unknown";}
+            return Addresses.toString(addr.getAddress(), sock.getPort());
         } catch (Exception e) {
             return "unknown";
         }
-        if (addr == null) {return "unknown";}
-        String host = addr.getHostAddress();
-        if (host.indexOf(':') >= 0) {host = '[' + host + ']';}
-        return host + ':' + socket.socket().getPort();
     }
 
     /**
@@ -221,7 +233,7 @@ abstract class SAMHandler implements Runnable, Handler {
      * @since 0.9.71+
      */
     protected void logSessionError(Exception e) {
-        String what = "Starting the SAM session failed for the client at " + clientAddress();
+        String what = "Starting the SAM session failed for the client at " + getRemoteAddrPort();
         long up = bridge.getUptime();
         if (up < 60 * 1000L) {
             _log.warn(what + " -> The router may not be ready yet (Uptime: " +
@@ -318,7 +330,7 @@ abstract class SAMHandler implements Runnable, Handler {
     private void logReply(String str) {
         boolean failure = errorStatus(str) != null;
         if (failure ? !_log.shouldWarn() : !_log.shouldDebug()) {return;}
-        String lead = "Reply to " + clientAddress() + " -> ";
+        String lead = "Reply to " + getRemoteAddrPort() + " -> ";
         String row = lead + loggable(str, lead.length());
         if (failure) {
             _log.warn(row);
@@ -519,28 +531,6 @@ abstract class SAMHandler implements Runnable, Handler {
         return i;
     }
 
-    /**
-     * <p>The SAM client on the other end of this handler's socket, as ip:port,
-     * for the rows that have to say which client they are about. A loopback port
-     * is not a permanent identifier, and before the client has created a session
-     * it is the only thing that names it.
-     *
-     * @return the peer address and port, "unknown" once the socket is gone
-     * @since 0.9.72+
-     */
-    protected String clientAddress() {
-        if (_clientAddress == null) {
-            SocketChannel ch = socket;
-            Socket sock = ch != null ? ch.socket() : null;
-            InetAddress ia = sock != null ? sock.getInetAddress() : null;
-            _clientAddress = ia != null ? Addresses.toString(ia.getAddress(), sock.getPort()) : "unknown";
-        }
-        return _clientAddress;
-    }
-
-    /** <p>The SAM client's address, worked out once and kept. */
-    private String _clientAddress;
-
     /** <p>A value this long or shorter is written to the log whole. */
     private static final int LOG_VALUE_MAX = 60;
     /** <p>Characters of an elided value kept at each end. */
@@ -583,7 +573,7 @@ abstract class SAMHandler implements Runnable, Handler {
      */
     public void stopHandling() {
         if (_log.shouldDebug())
-            _log.debug("Stopping the SAM client at " + clientAddress());
+            _log.debug("Stopping the SAM client at " + getRemoteAddrPort());
         synchronized (stopLock) {
             stopHandler = true;
         }

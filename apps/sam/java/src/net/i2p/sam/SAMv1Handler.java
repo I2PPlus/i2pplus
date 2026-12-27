@@ -177,9 +177,10 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 }
                 msg = buf.toString();
 
-                if (_log.shouldInfo()) {
+                if (_log.shouldDebug()) {
                     int spc = msg.indexOf(' ');
-                    _log.info("New SAMv1 command -> " + (spc > 0 ? msg.substring(0, spc) : msg));
+                    _log.debug("Command from " + getRemoteAddrPort() + " -> " +
+                               (spc > 0 ? msg.substring(0, spc) : msg));
                 }
                 props = SAMUtils.parseParams(msg);
                 domain = (String) props.remove(SAMUtils.COMMAND);

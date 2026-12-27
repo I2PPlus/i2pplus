@@ -52,6 +52,7 @@ class SAMHandlerFactory {
         Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMHandlerFactory.class);
         SAMSecureSessionInterface secureSession = parent.secureSession();
 
+        String peer = SAMHandler.remoteAddrPort(s);
         try {
             Socket sock = s.socket();
             sock.setKeepAlive(true);
@@ -61,21 +62,29 @@ class SAMHandlerFactory {
             line = buf.toString();
         } catch (SocketTimeoutException e) {
             if (log.shouldWarn()) {
-                log.warn("No SAM handshake -> Timed out waiting for 'HELLO VERSION'" +
+                log.warn("No SAM handshake from " + peer + " -> Timed out waiting for 'HELLO VERSION'" +
                          "\n* Timeout: " + DataHelper.formatDuration(HELLO_TIMEOUT));
             }
             return null;
         } catch (IOException e) {
             if (log.shouldWarn()) {
-                log.warn("No SAM handshake -> Error reading from the socket" +
+                log.warn("No SAM handshake from " + peer + " -> Failed to read the handshake" +
                          "\n* Error: " + e.getMessage());
             }
             return null;
         } catch (RuntimeException e) {
-            if (log.shouldError()) {log.error("Unexpected error reading the SAM handshake", e);}
+            if (log.shouldError()) {
+                log.error("Unexpected error reading the SAM handshake from " + peer, e);
+            }
             return null;
         }
-        if (log.shouldInfo() && line != null) {log.info("New message received: [" + line + ']');}
+        // What version the client asked for, on the row that says a SAM client
+        // connected at all - the address is the only thing that names it before
+        // it creates a session
+        if (log.shouldInfo() && line != null && !line.isEmpty()) {
+            String lead = "SAM handshake from " + peer + " -> ";
+            log.info(lead + SAMHandler.loggable(line, lead.length()));
+        }
 
         // Message format: HELLO VERSION [MIN=v1] [MAX=v2]
         Properties props = SAMUtils.parseParams(line);
@@ -85,7 +94,8 @@ class SAMHandlerFactory {
             // and the lines that follow it would otherwise be run as SAM
             // commands by the handler this handshake opens.
             if (log.shouldWarn()) {
-                log.warn("Refusing a SAM connection -> Handshake does not start with 'HELLO VERSION'");
+                log.warn("Refusing a SAM connection from " + peer +
+                         " -> Handshake does not start with 'HELLO VERSION'");
             }
             SAMHandler.writeString("HELLO REPLY RESULT=I2P FAIL reason=\"not 'HELLO VERSION'\"\n", s);
             return null;
@@ -100,6 +110,10 @@ class SAMHandlerFactory {
         String ver = chooseBestVersion(minVer, maxVer);
 
         if (ver == null) {
+            if (log.shouldWarn()) {
+                log.warn("Refusing a SAM connection from " + peer + " -> No SAM version in common" +
+                         "\n* Client offers: " + minVer + " to " + maxVer);
+            }
             SAMHandler.writeString("HELLO REPLY RESULT=NOVERSION\n", s);
             return null;
         }
@@ -109,7 +123,8 @@ class SAMHandlerFactory {
             if (!secureSession.approveOrDenySecureSession(i2cpProps, props)) {
                 // Answering RESULT=OK anyway left the session open and
                 // unauthenticated, with the denial visible only in the log.
-                log.logAlways(Log.WARN, "Refusing a SAM connection -> Cancelled by user request");
+                log.logAlways(Log.WARN, "Refusing a SAM connection from " + peer +
+                                        " -> Cancelled by user request");
                 throw new SAMException("SAM connection cancelled by user request");
             }
             authenticated = true;

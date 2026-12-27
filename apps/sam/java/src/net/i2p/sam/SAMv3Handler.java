@@ -184,9 +184,10 @@ class SAMv3Handler extends SAMv1Handler
      * @return true if the handler should continue processing commands
      */
     boolean processLine(String line) {
-        if (_log.shouldInfo()) {
+        if (_log.shouldDebug()) {
             int spc = line.indexOf(' ');
-            _log.info("New SAMv3 command -> " + (spc > 0 ? line.substring(0, spc) : line));
+            _log.debug("Command from " + getRemoteAddrPort() + " -> " +
+                       (spc > 0 ? line.substring(0, spc) : line));
         }
         Properties props;
         try {
@@ -285,7 +286,7 @@ class SAMv3Handler extends SAMv1Handler
         if (alreadyStopping)
             return;
         if (_log.shouldInfo()) {
-            _log.info("Stopping the session -> " +
+            _log.info("Stopping the session for the client at " + getRemoteAddrPort() + " -> " +
                       (stolenSocket ? "Another session took the socket" : "Closing the client socket"));
         }
         if (!stolenSocket) {

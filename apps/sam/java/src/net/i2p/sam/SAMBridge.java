@@ -369,7 +369,7 @@ public class SAMBridge implements Runnable, ClientApp {
      */
     public void register(Handler handler) {
         if (_log.shouldDebug())
-            _log.debug("Registered " + handler);
+            _log.debug("Registered " + handlerName(handler));
         synchronized (_handlers) {
             _handlers.add(handler);
         }
@@ -384,10 +384,25 @@ public class SAMBridge implements Runnable, ClientApp {
      */
     public void unregister(Handler handler) {
         if (_log.shouldDebug())
-            _log.debug("Unregistered " + handler);
+            _log.debug("Unregistered " + handlerName(handler));
         synchronized (_handlers) {
             _handlers.remove(handler);
         }
+    }
+
+    /**
+     * <p>A connection handler named for the log: what kind of handler it is and
+     * the SAM client it serves, rather than the object identity an unqualified
+     * {@code + handler} writes.
+     *
+     * @param handler the handler being registered, unregistered or stopped
+     * @return a short name for the log, never null
+     * @since 0.9.72+
+     */
+    private static String handlerName(Handler handler) {
+        if (handler instanceof SAMHandler)
+            return handler.getClass().getSimpleName() + " at " + ((SAMHandler) handler).getRemoteAddrPort();
+        return handler.getClass().getSimpleName();
     }
 
     /**
@@ -515,7 +530,7 @@ public class SAMBridge implements Runnable, ClientApp {
         if (handlers != null) {
             for (Handler handler : handlers) {
                 if (_log.shouldDebug())
-                    _log.debug("Stopping " + handler);
+                    _log.debug("Stopping " + handlerName(handler));
                 handler.stopHandling();
             }
         }
@@ -982,10 +997,6 @@ public class SAMBridge implements Runnable, ClientApp {
         try {
             while (acceptConnections) {
                 SocketChannel s = serverSocket.accept();
-                if (_log.shouldDebug())
-                    _log.debug("New connection from "
-                               + s.socket().getInetAddress().getHostAddress() + ":"
-                               + s.socket().getPort());
 
                 /** <p>Handles initial SAM hello messages. */
                 class HelloHandler implements Runnable, Handler {
