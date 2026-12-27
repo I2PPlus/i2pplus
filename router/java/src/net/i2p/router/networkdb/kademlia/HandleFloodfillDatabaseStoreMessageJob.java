@@ -637,7 +637,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
             if (invalidMessage == null || dontBlamePeer) {
                 getContext().profileManager().dbStoreReceived(_fromHash, wasNew);
                 getContext().statManager().addRateData("netDb.storeHandled", ackEnd-recvEnd);
-            } else if (!invalidMessage.contains("published over")) {
+            } else if (!KademliaNetworkDatabaseFacade.isStaleRouterInfo(invalidMessage)) {
                 // A RouterInfo older than the one we hold is left out of this branch on
                 // purpose: the facade already refused it and wrote the one row for that
                 // refusal, naming the sender and the deciding date, and this delivery is
@@ -664,7 +664,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                                         .stripStoreWrapper(invalidMessage));
                 }
             }
-        } else if (invalidMessage != null && !dontBlamePeer && !invalidMessage.contains("published over")) {
+        } else if (invalidMessage != null && !dontBlamePeer &&
+                   !KademliaNetworkDatabaseFacade.isStaleRouterInfo(invalidMessage)) {
             // Delivered with no sender to blame - a store relayed to us over a path
             // that does not name one. The stale case is left to the facade's row.
             _log.debugThrottled(invalidStoreRowKey(key, entry),

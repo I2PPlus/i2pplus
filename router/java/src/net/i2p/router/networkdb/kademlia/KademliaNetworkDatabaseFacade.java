@@ -3506,19 +3506,21 @@ return false;
     /**
      * <p>A lease-set key type named in words, for a log line. The type is one of
      * the {@link DatabaseEntry} KEY_TYPE_ constants, and a bare number makes the
-     * reader look it up.
+     * reader look it up - and a "LeaseSet 2" sitting beside a "Leases: 3" on the
+     * next segment reads as two lease sets, not the second version.
      *
      * @param type the lease-set key type
-     * @return the name, or "Type N" for a type this version does not know
+     * @return the name with its version spelled out, or "LeaseSet version N" for a
+     *         type this version does not know
      * @since 0.9.72+
      */
     private static String leaseSetName(int type) {
         switch (type) {
-            case DatabaseEntry.KEY_TYPE_LEASESET: return "LeaseSet";
-            case DatabaseEntry.KEY_TYPE_LS2: return "LeaseSet 2";
-            case DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2: return "Encrypted LeaseSet 2";
-            case DatabaseEntry.KEY_TYPE_META_LS2: return "Meta LeaseSet 2";
-            default: return "Type " + type;
+            case DatabaseEntry.KEY_TYPE_LEASESET: return "LeaseSet version 1";
+            case DatabaseEntry.KEY_TYPE_LS2: return "LeaseSet version 2";
+            case DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2: return "Encrypted LeaseSet version 2";
+            case DatabaseEntry.KEY_TYPE_META_LS2: return "Meta LeaseSet version 2";
+            default: return "LeaseSet version " + type;
         }
     }
 
@@ -3923,11 +3925,13 @@ return false;
         if (!routerInfo.isCurrent(ROUTER_INFO_EXPIRATION_SHORT)) {
             for (RouterAddress ra : routerInfo.getAddresses()) {
                 if (routerInfo.getTargetAddresses("NTCP", "NTCP2").isEmpty() && ra.getOption("itag0") == null && !isUs) {
-                    return caps + " Router [" + routerId + "]\n* SSU only without Introducers and published over 15m ago";
+                    return caps + " Router [" + routerId +
+                           "]\n* SSU only without Introducers * Published over 15m ago";
                 } else {
                     boolean isUnreachable = routerInfo.getCapabilities().indexOf(Router.CAPABILITY_REACHABLE) < 0;
                     if (isUnreachable && !isUs) {
-                        return caps + " Router [" + routerId + "]\n* Unreachable on any transport and published over 15m ago";
+                        return caps + " Router [" + routerId +
+                               "]\n* Unreachable on any transport * Published over 15m ago";
                     }
                 }
             }
@@ -4115,6 +4119,27 @@ return false;
                "Invalid RouterInfo signature".equals(reason) ||
                "Not in our network".equals(reason) ||
                reason.startsWith("BAD Family ");
+    }
+
+    /**
+     * <p>Whether a store or lookup rejection is one of the stale-RouterInfo drops -
+     * the entry is older than the policy window, so refusing it is local policy and
+     * not a packet the peer sent wrong.
+     * <p>The store and search callers ask so such an entry stays out of the peer's
+     * bad-reply count: the facade already wrote the one row naming the sender and the
+     * deciding date, and a second row plus a second penalty reports the same event
+     * twice - 4,630 of those second rows in 64 minutes on a live router.
+     * <p>Matched on the publish-date clause every one of these reasons carries, in
+     * either case, so re-wording the first half of a reason cannot quietly move a
+     * stale entry into the blame-the-peer branch.
+     *
+     * @param reason the reason {@code validate()} returned, null returns false
+     * @return true if the entry was refused for being stale
+     * @since 0.9.72+
+     */
+    static boolean isStaleRouterInfo(String reason) {
+        return reason != null &&
+               reason.toLowerCase(Locale.ROOT).contains("published over");
     }
 
     /**

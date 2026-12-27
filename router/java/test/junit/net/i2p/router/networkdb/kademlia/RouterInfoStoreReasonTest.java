@@ -63,7 +63,7 @@ public class RouterInfoStoreReasonTest {
             "XfU Router [abc123] -> Unreachable and published over 54m ago",
             "OU Router [abc123] -> SSU Introducers and published over 54m ago",
             "NU Router [abc123] -> Published 3h ago",
-            "XU Router [abc123]\n* Unreachable on any transport and published over 15m ago",
+            "XU Router [abc123]\n* Unreachable on any transport * Published over 15m ago",
             "Router [abc123] -> Published 2h in the future",
             "Router [abc123] -> Too old (0.9.29) - banned until restart",
         };
@@ -71,6 +71,35 @@ public class RouterInfoStoreReasonTest {
             assertFalse("policy read as a wire fault: " + reason,
                         KademliaNetworkDatabaseFacade.isWireFault(reason));
         }
+    }
+
+    /**
+     * <p>The stale-RouterInfo reasons are recognized as stale, in both the arrow form
+     * and the bulleted form the short-expiration check writes, so the store and search
+     * callers keep them out of the peer's bad-reply count. An entry refused for any
+     * other policy reason is not stale and does count against the peer.
+     */
+    @Test
+    public void staleRouterInfoReasonsAreRecognized() {
+        String[] stale = {
+            "PU Router [abc123] -> Slow and published over 1h ago",
+            "XfU Router [abc123] -> Unreachable and published over 54m ago",
+            "OU Router [abc123] -> SSU Introducers and published over 54m ago",
+            "XU Router [abc123]\n* SSU only without Introducers * Published over 15m ago",
+            "XU Router [abc123]\n* Unreachable on any transport * Published over 15m ago",
+        };
+        for (String reason : stale) {
+            assertTrue("stale entry not recognized: " + reason,
+                       KademliaNetworkDatabaseFacade.isStaleRouterInfo(reason));
+        }
+        assertFalse("a future-dated entry read as stale",
+                    KademliaNetworkDatabaseFacade.isStaleRouterInfo(
+                        "NU Router [abc123] -> Published 3h ago"));
+        String wireFault = "Invalid RouterInfo signature";
+        assertFalse("a wire fault read as stale",
+                    KademliaNetworkDatabaseFacade.isStaleRouterInfo(wireFault));
+        assertFalse(KademliaNetworkDatabaseFacade.isStaleRouterInfo(null));
+        assertFalse(KademliaNetworkDatabaseFacade.isStaleRouterInfo(""));
     }
 
     /**

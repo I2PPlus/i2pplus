@@ -7604,8 +7604,8 @@ public class TunnelPool {
             if (isMateriallyShort(leases.size(), wanted) && shouldLogShortfall(now)) {
                 if (_log.shouldWarn()) {
                     _log.warn(toString() + " -> Not enough leases for a full LeaseSet"
-                              + "\n* Have " + leases.size() + " of " + wanted + ", need "
-                              + usableLeaseMinimum(wanted)
+                              + "\n* Have: " + leases.size() + " of " + wanted
+                              + " * Need at least: " + usableLeaseMinimum(wanted)
                               + shortfallDetail(rejected, poolTunnels));
                 }
             }

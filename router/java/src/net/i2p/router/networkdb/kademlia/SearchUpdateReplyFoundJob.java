@@ -156,7 +156,7 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
                 // searchNext() will call fail()
             } catch (IllegalArgumentException iae) {
                 if (_log.shouldDebug()) {
-                    if (iae.getMessage().contains("published over")) {
+                    if (KademliaNetworkDatabaseFacade.isStaleRouterInfo(iae.getMessage())) {
                         _log.debug("Stale RouterInfo from [" + _peer.toShortBase64() +
                                    "] -> " + iae.getMessage());
                     } else {
