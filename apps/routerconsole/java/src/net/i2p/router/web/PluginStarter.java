@@ -1154,7 +1154,8 @@ public class PluginStarter implements Runnable {
                 event.cancel();
             } catch (Throwable t) {
                 if (log.shouldWarn())
-                    log.warn("Cancelling a queued client failed for plugin: " + pluginName, t);
+                    log.warn("Cancelling a queued client failed -> The client may still start" +
+                             "\n* Plugin: " + pluginName + Log.errorWords(t));
             }
         }
         pending.clear();

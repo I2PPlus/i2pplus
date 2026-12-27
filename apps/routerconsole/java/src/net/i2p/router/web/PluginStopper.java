@@ -52,7 +52,9 @@ class PluginStopper extends PluginStarter {
                     stopPlugin(_context, _server, app);
                 } catch (Throwable e) {
                    if (log.shouldWarn())
-                       log.warn("Failed to stop plugin: " + app, e);
+                       log.warn("Stopping a plugin failed -> Continuing" +
+                                " the shutdown" +
+                                "\n* Plugin: " + app + Log.errorWords(e));
                 }
             } else {
                 if (log.shouldInfo())

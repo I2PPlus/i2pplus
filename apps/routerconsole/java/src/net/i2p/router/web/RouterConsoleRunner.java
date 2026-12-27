@@ -858,9 +858,14 @@ public class RouterConsoleRunner implements RouterApp {
                     try {
                         _server.removeConnector(conn);
                     } catch (Throwable t) {
-                        _log.error("Error removing connector", t);
+                        // ERROR keeps the trace: a connector that will not come off the
+                        // server afterwards is a fault, not a port already in use.
+                        _log.error("Removing the connector after a failed start failed", t);
                     }
-                    _log.warn("Error starting " + conn, me);
+                    // No trace at WARN: the frames are Jetty's connector start, and the
+                    // connector and the exception's words say what a reader needs.
+                    _log.warn("Starting a console listener failed -> Trying the next one" +
+                              "\n* Connector: " + conn + Log.errorWords(me));
                     error = true;
                 }
             }

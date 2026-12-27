@@ -384,10 +384,12 @@ public class CSSHelper extends HelperBase {
             }
         } catch (IllegalStateException ise) {
             // Session invalidated/expired mid-request; Jetty throws ISE from getAttribute.
-            // Fail closed to the static fallback in FormHandler.validate().
-            if (_log.shouldWarn()) {
-                _log.warn("CSSHelper.validateNonce(): session invalid, failing to static fallback", ise);
-            }
+            // Fail closed to the static fallback in FormHandler.validate(). No trace:
+            // the frames are Jetty's session accessor, and the session's own words are
+            // the whole finding.
+            if (_log.shouldWarn())
+                _log.warn("Reading the queued form nonces failed -> Falling back to the static check" +
+                          Log.errorWords(ise));
             return false;
         }
         if (_log.shouldDebug()) {

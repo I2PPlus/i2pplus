@@ -96,7 +96,8 @@ class PersistNews {
                 buf.setLength(0);
             } catch (IOException ioe) {
                 if (log.shouldWarn())
-                    log.warn("Failed to write " + file + " to storage", ioe);
+                    log.warn("Writing a news entry failed -> The entry is not saved" +
+                             "\n* File: " + file + Log.errorWords(ioe));
             } finally {
                 if (out != null) try { out.close(); } catch (IOException ioe) { /* ignored */ }
             }
@@ -133,16 +134,19 @@ class PersistNews {
                     rv.add(entry);
                 } else {
                     if (log.shouldWarn())
-                        log.warn("Load error from " + file);
+                        log.warn("Reading a news file failed -> Deleting it" +
+                                 "\n* File: " + file);
                     error = true;
                 }
             } catch (ParserException pe) {
                 if (log.shouldWarn())
-                    log.warn("Load error from " + file, pe);
+                    log.warn("Reading a news file failed -> Deleting it" +
+                             "\n* File: " + file + Log.errorWords(pe));
                 error = true;
             } catch (IOException ioe) {
                 if (log.shouldWarn())
-                    log.warn("Load error from " + file, ioe);
+                    log.warn("Reading a news file failed -> Deleting it" +
+                             "\n* File: " + file + Log.errorWords(ioe));
                 error = true;
             } finally {
                 if (in != null) try { in.close(); } catch (IOException ioe) { /* ignored */ }

@@ -1742,7 +1742,8 @@ class NetDbRenderer {
                 } catch (RuntimeException e) {
                     // one untranslatable country code must not kill the summary
                     if (_log.shouldWarn())
-                        _log.warn("Error rendering country row [" + country + ']', e);
+                        _log.warn("Rendering a country row failed -> Skipping the country" +
+                                  "\n* Country: " + country + Log.errorWords(e));
                 }
             }
             buf.append("</tbody>\n</table>\n");
@@ -2334,7 +2335,8 @@ class NetDbRenderer {
             }
         } catch (Throwable t) {
             if (_log.shouldWarn())
-                _log.warn("Error rendering RouterInfo [" + ri.getHash().toShortBase64() + ']', t);
+                _log.warn("Rendering a RouterInfo failed -> Leaving a placeholder in the page" +
+                          "\n* Router: [" + ri.getHash().toShortBase64() + ']' + Log.errorWords(t));
             sb.append("<!-- error rendering ").append(ri.getHash().toBase64()).append(" -->\n");
         }
     }
@@ -2391,9 +2393,9 @@ class NetDbRenderer {
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                 } catch (Exception e) {
-                    if (_log.shouldWarn()) {
-                        _log.warn("Error waiting for netdb render task", e);
-                    }
+                    if (_log.shouldWarn())
+                        _log.warn("Waiting for a netdb render task failed -> Skipping its part of the page" +
+                                  Log.errorWords(e));
                 }
             }
         }

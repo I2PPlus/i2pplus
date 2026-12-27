@@ -398,12 +398,12 @@ public class GraphListener implements RateSummaryListener {
         int errors = ++_consecutiveErrors;
         if (errors < MAX_CONSECUTIVE_ERRORS) {
             if (_log.shouldWarn()) {
-                // Trace on the first failure only; the same cause repeats every rate tick.
-                if (errors == 1)
-                    _log.warn("RRD write failed for " + rateName() + " -> Counting it toward the retire limit", t);
-                else
-                    _log.warn("RRD write failed for " + rateName() + " -> Counting it toward the retire limit" +
-                              "\n* Consecutive failures: " + errors);
+                // The exception's words on the first failure only, and no trace at all:
+                // the same cause repeats every rate tick, and the frames under it are
+                // the RRD store plumbing, identical each time.
+                _log.warn("RRD write failed for " + rateName() + " -> Counting it toward the retire limit" +
+                          "\n* Consecutive failures: " + errors +
+                          (errors == 1 ? Log.errorWords(t) : ""));
             }
             return;
         }
@@ -474,13 +474,13 @@ public class GraphListener implements RateSummaryListener {
                     _log.debug("Backfill skipped a non-monotonic step for " + rateName(), iae);
                 }
             } catch (RuntimeException re) {
-                if (_log.shouldWarn()) {
-                    _log.warn("Backfill write error for " + rateName(), re);
-                }
+                if (_log.shouldWarn())
+                    _log.warn("Backfilling the graph failed -> Leaving the step unwritten" +
+                              "\n* Statistic: " + rateName() + Log.errorWords(re));
             } catch (IOException ioe) {
-                if (_log.shouldWarn()) {
-                    _log.warn("Backfill write error for " + rateName(), ioe);
-                }
+                if (_log.shouldWarn())
+                    _log.warn("Backfilling the graph failed -> Leaving the step unwritten" +
+                              "\n* Statistic: " + rateName() + Log.errorWords(ioe));
             }
         }
         if (written > 0) {
@@ -1225,9 +1225,9 @@ public class GraphListener implements RateSummaryListener {
                 System.arraycopy(values, 0, result, count - copyLen, copyLen);
             }
         } catch (Exception e) {
-            if (_log.shouldWarn()) {
-                _log.warn("Error fetching last " + count + " values", e);
-            }
+            if (_log.shouldWarn())
+                _log.warn("Reading the last values for a graph failed -> Plotting them as missing" +
+                          "\n* Values: " + count + Log.errorWords(e));
             Arrays.fill(result, Double.NaN);
         }
         return result;

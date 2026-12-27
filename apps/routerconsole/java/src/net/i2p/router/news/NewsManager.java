@@ -232,7 +232,9 @@ public class NewsManager implements ClientApp {
             else if (_log.shouldWarn()) {_log.warn("Failed to load " + file);}
             return rv;
         } catch (IOException ioe) {
-            if (_log.shouldWarn()) {_log.warn("Failed to load " + file, ioe);}
+            if (_log.shouldWarn())
+                _log.warn("Reading the initial news file failed -> Starting with no news entries" +
+                          "\n* File: " + file + Log.errorWords(ioe));
             return Collections.emptyList();
         } finally {
             try {

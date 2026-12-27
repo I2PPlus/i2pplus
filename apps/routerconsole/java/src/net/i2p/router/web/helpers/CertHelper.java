@@ -112,7 +112,8 @@ public class CertHelper extends HelperBase {
             // anything else? plugins?
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Error reading certificates", ioe);
+                _log.warn("Reading the certificate files failed -> Showing no certificates" +
+                          Log.errorWords(ioe));
         }
         return "";
     }
