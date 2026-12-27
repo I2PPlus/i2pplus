@@ -868,7 +868,8 @@ public class KBucketSet<T extends SimpleDataStructure> {
         } else {
             // Don't span main bucket boundaries with depth > 1
             if (fixed > 0) {
-                throw new IllegalStateException("??? " + bucket);
+                throw new IllegalStateException("Kademlia bucket spans main bucket boundaries" +
+                                                " at depth > 1: " + bucket);
             }
             BigInteger nonz;
             if (numNonZero <= 62) {
@@ -890,7 +891,11 @@ public class KBucketSet<T extends SimpleDataStructure> {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("SB(" + obegin + ',' + oend + ") KB(" + begin + ',' + end + ") fixed=" + fixed + " fixedBits=" + fixedBits + " numNonZ=" + numNonZero);
+            _log.debug("Picking a random key inside a bucket -> Bucket bits: " + obegin + '-' + oend +
+                       "\n* Scaled bits: " + begin + '-' + end +
+                       " * Fixed bits: " + fixed +
+                       "\n* Fixed value: " + fixedBits +
+                       " * Random bits: " + numNonZero);
         }
         byte[] data = variance.toByteArray();
         T key = makeKey(data);
