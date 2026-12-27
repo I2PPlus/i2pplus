@@ -1103,7 +1103,8 @@ public class BuildHandler implements Runnable {
         } else if (ibz) {_explState = ExplState.IB;}
         else if (obz) {_explState = ExplState.OB;}
         if (_log.shouldInfo()) {
-            _log.info("Starting next-hop timeout at " + (getNextHopLookupTimeout(_context) / 1000.0) + "s");
+            _log.info("Next-hop lookup timeout set -> Timeout: " +
+                      DataHelper.formatDuration(getNextHopLookupTimeout(_context)));
         }
     }
 
@@ -1240,8 +1241,9 @@ public class BuildHandler implements Runnable {
         boolean highLoad = SystemVersion.getCPULoadAvg() > 98 && isLagged;
         if (state.recvTime <= dropBefore) {
             if (_log.shouldWarn()) {
-                _log.warn("Not processing stale tunnel build request -> Request received " +
-                          (now - state.recvTime) + "ms ago * MsgID: " + state.msg.getUniqueId());
+                _log.warn("Not processing a stale tunnel build request -> Received " +
+                          DataHelper.formatDuration(now - state.recvTime) + " ago" +
+                          " * MsgID: " + state.msg.getUniqueId());
             }
             _context.statManager().addRateData("tunnel.dropLoadDelay", now - state.recvTime);
             if (maxTunnels > 0) {
@@ -1252,7 +1254,7 @@ public class BuildHandler implements Runnable {
         }
         if (isLagged) { // TODO reject instead of drop also for a lower limit? see throttle
             if (_log.shouldWarn()) {
-                _log.warn("Dropping Tunnel Request -> Job lag (" + lag + "ms)");
+                _log.warn("Dropping Tunnel Request -> Job queue lagged * Job lag: " + lag + "ms");
                 _context.throttle().setTunnelStatus("[rejecting/overload]" + _x("Dropping Tunnel Requests: High job lag")
                                    .replace("requests: ", "requests:<br>"));
             }
@@ -1351,7 +1353,8 @@ public class BuildHandler implements Runnable {
                 if (peer.equals(_context.routerHash())) {continue;}
                 int record = order.indexOf(Integer.valueOf(i));
                 if (record < 0) {
-                    _log.error("Bad Status Index " + i);
+                    _log.error("Build reply reported a status for no hop -> Failing the build" +
+                               "\n* Status index: " + i);
                     _exec.buildComplete(cfg, BAD_RESPONSE); // don't leak
                     return;
                 }
@@ -1570,8 +1573,9 @@ public class BuildHandler implements Runnable {
             // don't even bother, since we are so overloaded locally
             _context.throttle().setTunnelStatus("[rejecting/overload]" + _x("Dropping Tunnel Requests: Overloaded"));
             if (_log.shouldWarn()) {
-                _log.warn("Not trying to handle/decrypt stale request " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "null") +
-                           " -> Received " + timeSinceReceived + "ms ago");
+                _log.warn("Refusing a stale tunnel request -> Too busy to decrypt it" +
+                          " * Age: " + DataHelper.formatDuration(timeSinceReceived) +
+                          " * MsgID: " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "unknown"));
             }
             _context.statManager().addRateData("tunnel.dropLoadDelay", timeSinceReceived);
             mayDisconnectUnlessOurHop(from);
@@ -1585,8 +1589,10 @@ public class BuildHandler implements Runnable {
         long decryptTime = System.currentTimeMillis() - beforeDecrypt;
         _context.statManager().addRateData("tunnel.decryptRequestTime", decryptTime);
         if (decryptTime > 500 && _log.shouldWarn()) {
-            _log.warn("Timeout decrypting request: " + decryptTime + " for message: " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "null") +
-                      " received " + (timeSinceReceived+decryptTime) + "ms ago");
+            _log.warn("Decrypting the tunnel request was slow -> Decrypt time: " +
+                      DataHelper.formatDuration(decryptTime) +
+                      " * MsgID: " + (state.msg != null ? String.valueOf(state.msg.getUniqueId()) : "unknown") +
+                      " * Age: " + DataHelper.formatDuration(timeSinceReceived + decryptTime));
         }
         if (req == null) {
             _context.statManager().addRateData("tunnel.dropDecryptFail", 1);
