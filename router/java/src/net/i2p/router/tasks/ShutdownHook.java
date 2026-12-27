@@ -73,7 +73,7 @@ public class ShutdownHook extends Thread {
     public void run() {
         setName("Shutdown" + ThreadNames.seq(_id));
         Log l = _context.logManager().getLog(Router.class);
-        l.log(Log.CRIT, "Shutting down the router...");
+        l.log(Log.CRIT, "Shutting down the router");
         // Needed to make the wrapper happy, otherwise it gets confused
         // and thinks we haven't shut down, possibly because it
         // prevents other shutdown hooks from running

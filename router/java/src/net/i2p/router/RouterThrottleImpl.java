@@ -140,7 +140,7 @@ public class RouterThrottleImpl implements RouterThrottle {
             // One line per burst, not per request: every tunnel request that
             // arrives during a shutdown lands here.
             _log.warnThrottled("throttle-refuse-shutdown",
-                               "Refusing all Tunnel Requests -> Graceful shutdown in progress...");
+                               "Refusing all Tunnel Requests -> Graceful shutdown in progress");
             setShutdownStatus();
             // Don't use CRIT because this tells everybody we are shutting down
             return TunnelHistory.TUNNEL_REJECT_BANDWIDTH;
@@ -510,11 +510,12 @@ public class RouterThrottleImpl implements RouterThrottle {
                 if (reject) {
                     if (_log.shouldWarn()) {
                         _log.warnThrottled("throttle-probabilistic-reject",
-                                           "Rejecting a participating tunnel -> The shared bandwidth allowance is " +
-                                           (int) (pctFull * 100) + "% used" +
-                                           "\n* Available: " + availBps + "B/s * Allowance: " + (int) maxBps + "B/s" +
-                                           " * In use: " + used + "B/s" +
-                                           " * Reject probability: " + String.format(Locale.ROOT, "%.2f", probReject) +
+                                           "Rejecting a participating tunnel -> The shared bandwidth " +
+                                           "allowance is " + (int) (pctFull * 100) + "% used" +
+                                           "\n* Available: " + availBps + "B/s * Allowance: " +
+                                           (int) maxBps + "B/s * In use: " + used + "B/s" +
+                                           "\n* Reject probability: " +
+                                           String.format(Locale.ROOT, "%.2f", probReject) +
                                            " * Tunnels: " + numTunnels +
                                            " * Estimated requirement: " + bytesAllocated + "B/s");
                     }
