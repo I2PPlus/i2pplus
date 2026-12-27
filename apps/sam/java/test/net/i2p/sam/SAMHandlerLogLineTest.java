@@ -83,6 +83,51 @@ public class SAMHandlerLogLineTest {
     }
 
     /**
+     * <p>The SAM v3 reply has no {@code KEY=VALUE} shape at all: it is
+     * {@code <destination>: =}. The destination arrives as a bare word, so it is
+     * shortened the same way a parameter value is, and the {@code =} - v3's marker
+     * for "no error" - is written as the result it is.
+     */
+    @Test
+    public void aV3ReplyNamesTheDestinationBriefly() throws Exception {
+        ByteArrayOutputStream priv = new ByteArrayOutputStream(663);
+        ByteArrayOutputStream pub = new ByteArrayOutputStream(391);
+        SAMUtils.genRandomKey(priv, pub, SigType.DSA_SHA1);
+        String pubB64 = Base64.encode(pub.toByteArray());
+        String label = "[" + new Destination(pubB64).calculateHash().toShortBase32() + "]";
+        String out = SAMHandler.loggable(pubB64 + ": =", 30);
+        assertEquals(label + ": * Result: OK", out);
+        assertFalse("the base64 destination is not repeated", out.contains(pubB64));
+        assertFalse("one line", out.contains("\n"));
+    }
+
+    /**
+     * <p>A bare word too long to be a destination - a client that sent the same
+     * chunk four times over - keeps its ends, and the row still fits one line.
+     */
+    @Test
+    public void aLongBareWordKeepsItsEnds() {
+        String junk = b64(522);
+        String out = SAMHandler.loggable(junk + ": =", 30);
+        String head = junk.substring(0, 8);
+        String tail = junk.substring(junk.length() - 8);
+        assertEquals(head + "..." + tail + ": * Result: OK", out);
+        assertFalse("one line", out.contains("\n"));
+        assertTrue("was " + out.length(), out.length() < 40);
+    }
+
+    /**
+     * <p>A short bare word is written as it was sent - the shortening is only for
+     * text too long to read, not for a command's words.
+     */
+    @Test
+    public void shortWordsAreLeftAlone() {
+        assertEquals("PING", SAMHandler.shortenWord("PING"));
+        assertEquals("DEST:", SAMHandler.shortenWord("DEST:"));
+        assertEquals("=", SAMHandler.shortenWord("="));
+    }
+
+    /**
      * <p>The whole DEST REPLY fits on one line, where it used to run past 1,500
      * characters, and the trailing newline of the wire text is not carried into
      * the row.

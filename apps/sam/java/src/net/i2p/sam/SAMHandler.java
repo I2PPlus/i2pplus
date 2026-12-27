@@ -369,8 +369,9 @@ abstract class SAMHandler implements Runnable, Handler {
      * before the row would pass {@value #LOG_LINE_MAX} characters. A private key
      * is never written - the log is readable by anyone with console access - only
      * its length. A full base64 destination becomes the destination's short
-     * base32 hash, the form every other log line in the router uses for one; any
-     * other value over {@value #LOG_VALUE_MAX} characters keeps its ends and
+     * base32 hash, the form every other log line in the router uses for one,
+     * whether it arrives as a parameter value or as a bare word; any other text
+     * over {@value #LOG_VALUE_MAX} characters keeps its ends and
      * loses its middle. The wire text itself is untouched, this is only what the
      * log sees.
      *
@@ -392,12 +393,13 @@ abstract class SAMHandler implements Runnable, Handler {
             int end = tokenEnd(s, i);
             int eq = s.indexOf('=', i);
             if (eq >= 0 && eq < end) {break;}
+            String word = shortenWord(s.substring(i, end));
             if (buf.length() > 0) {
                 buf.append(' ');
                 line++;
             }
-            buf.append(s, i, end);
-            line += end - i;
+            buf.append(word);
+            line += word.length();
             i = skipBlanks(s, end);
         }
         while (i < len) {
@@ -406,7 +408,11 @@ abstract class SAMHandler implements Runnable, Handler {
             String seg;
             if (eq < 0 || eq > tokEnd) {
                 // a bare word between parameters, kept as it was sent
-                seg = s.substring(i, tokEnd);
+                seg = shortenWord(s.substring(i, tokEnd));
+                i = skipBlanks(s, tokEnd);
+            } else if (eq == i && eq + 1 >= tokEnd) {
+                // A SAM v3 reply ends in ": =", the marker for "no error"
+                seg = "Result: OK";
                 i = skipBlanks(s, tokEnd);
             } else {
                 // A quoted value runs past its spaces, so the quotes say where it ends
@@ -445,6 +451,30 @@ abstract class SAMHandler implements Runnable, Handler {
      */
     static String loggable(String str) {
         return loggable(str, 0);
+    }
+
+    /**
+     * <p>A word that is not a {@code KEY=VALUE} parameter, shortened the way a
+     * parameter value is. A SAM v3 reply is {@code <destination>: =}, so a full
+     * base64 destination reaches the log as a bare word - over 500 characters of
+     * it - and the row spends its whole budget repeating a destination the reader
+     * only needs the short name of.
+     *
+     * @param word the word as sent, not null
+     * @return the word unchanged when it is short enough, otherwise the
+     *         destination's short base32 hash, or its first and last
+     *         {@value #LOG_VALUE_TAIL} characters when it is not a destination,
+     *         with the trailing {@code :} or {@code =} of the wire syntax kept
+     * @since 0.9.72+
+     */
+    static String shortenWord(String word) {
+        int end = word.length();
+        while (end > 0 && (word.charAt(end - 1) == ':' || word.charAt(end - 1) == '=')) {
+            end--;
+        }
+        String core = word.substring(0, end);
+        if (core.length() <= LOG_VALUE_MAX) {return word;}
+        return displayValue("", core) + word.substring(end);
     }
 
     /**
