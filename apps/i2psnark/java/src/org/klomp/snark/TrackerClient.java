@@ -1818,7 +1818,9 @@ public class TrackerClient implements Runnable {
         boolean newlyGotMeta = hasMeta && !lastHadMeta;
         lastHadMeta = hasMeta;
         if ((newlyCompleted || newlyGotMeta) && _log.shouldDebug())
-            _log.debug("State change completed? " + newlyCompleted + " gotMeta? " + newlyGotMeta + " -> Announcing early for " + snark.getBaseName());
+            _log.debug("Tracker state changed -> Announcing early" +
+                       " * Torrent: " + snark.getBaseName() +
+                       " * Completed: " + newlyCompleted + " * Metainfo: " + newlyGotMeta);
 
         // *** loop once for each tracker
         int maxSeenPeers = 0;

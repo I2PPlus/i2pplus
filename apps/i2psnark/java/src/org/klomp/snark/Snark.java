@@ -626,7 +626,8 @@ public class Snark implements StorageListener, CoordinatorListener, ShutdownList
             }
             trackerclient.start();
         } else if (_log.shouldDebug()) {
-            _log.debug("NOT starting TrackerClient???");
+            _log.debug("Tracker client already running -> Nothing to start" +
+                       " * Torrent: " + getBaseName());
         }
         // persist running=true so a crash during this session still auto-starts on restart
         if (completeListener != null) {

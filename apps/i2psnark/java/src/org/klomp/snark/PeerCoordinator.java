@@ -2223,7 +2223,9 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
         }
         int[] pri = storage.getPiecePriorities();
         if (pri == null) {
-            _log.debug("Updated piece priorities called but no priorities to set?");
+            if (_log.shouldDebug()) {
+                _log.debug("Updating piece priorities -> None to set");
+            }
             return;
         }
         List<Piece> toCancel = new ArrayList<>();
