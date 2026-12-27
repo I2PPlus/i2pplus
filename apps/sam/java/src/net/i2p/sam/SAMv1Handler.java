@@ -355,13 +355,13 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             _log.error("Invalid SAM destination specified" + " -> Error: " + e.getMessage());
             return writeString("SESSION STATUS RESULT=INVALID_KEY" + "\n* Error: " + e.getMessage());
         } catch (I2PSessionException e) {
-            logSessionError("Failed to start SAM session", e);
+            logSessionError(e);
             return writeString(SESSION_ERROR + "\n* Error: " + e.getMessage());
         } catch (SAMException e) {
-            logSessionError("Failed to start SAM session", e);
+            logSessionError(e);
             return writeString(SESSION_ERROR + "\n* Error: " + e.getMessage());
         } catch (IOException e) {
-            logSessionError("Failed to start SAM session", e);
+            logSessionError(e);
             return writeString(SESSION_ERROR + "\n* Error: " + e.getMessage());
         }
     }

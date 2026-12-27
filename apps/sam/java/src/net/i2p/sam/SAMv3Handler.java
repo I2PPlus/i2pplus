@@ -469,13 +469,13 @@ class SAMv3Handler extends SAMv1Handler
             _log.error("Invalid SAM destination" + " -> Error: " + e.getMessage());
             return writeString("SESSION STATUS RESULT=INVALID_KEY", e.getMessage());
         } catch (I2PSessionException e) {
-            logSessionError("Failed to start SAM session", e);
+            logSessionError(e);
             return writeString(SESSION_ERROR, e.getMessage());
         } catch (SAMException e) {
-            logSessionError("Failed to start SAM session", e);
+            logSessionError(e);
             return writeString(SESSION_ERROR, e.getMessage());
         } catch (IOException e) {
-            logSessionError("Failed to start SAM session", e);
+            logSessionError(e);
             return writeString(SESSION_ERROR, e.getMessage());
         } finally {
             if (!ok && nick != null) {

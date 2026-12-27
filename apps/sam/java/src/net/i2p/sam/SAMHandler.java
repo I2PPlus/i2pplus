@@ -9,11 +9,17 @@ package net.i2p.sam;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
+import java.util.Locale;
 import java.util.Properties;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
+import net.i2p.data.Destination;
+import net.i2p.data.Hash;
+import net.i2p.util.Addresses;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
 
@@ -206,20 +212,23 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * <p>Log a session startup failure. During the first minute of uptime
-     * these are expected - the router's client manager may not be
-     * listening yet - so log at warn level; after that they are errors.
+     * <p>Log a session startup failure. During the first minute of uptime these
+     * are expected - the router's client manager may not be listening yet - so
+     * they are logged at warn with the uptime that explains them; after that
+     * they are errors.
      *
-     * @param msg the message received
-     * @param e the error that occurred
+     * @param e the error that stopped the session from starting, written with its trace
      * @since 0.9.71+
      */
-    protected void logSessionError(String msg, Exception e) {
-        String full = msg + ": " + e.getMessage();
-        if (bridge.getUptime() < 60 * 1000L)
-            _log.warn(full);
-        else
-            _log.error(full);
+    protected void logSessionError(Exception e) {
+        String what = "Starting the SAM session failed for the client at " + clientAddress();
+        long up = bridge.getUptime();
+        if (up < 60 * 1000L) {
+            _log.warn(what + " -> The router may not be ready yet (Uptime: " +
+                      DataHelper.formatDuration(up) + ")", e);
+        } else {
+            _log.error(what, e);
+        }
     }
 
     /**
@@ -292,11 +301,256 @@ abstract class SAMHandler implements Runnable, Handler {
      */
     protected final boolean writeString(String str) {
         synchronized (socketWLock) {
-            if (_log.shouldInfo())
-                _log.info("Sending client: [" + str + "]");
+            logReply(str);
             return writeString(str, socket);
         }
     }
+
+    /**
+     * <p>Log one reply to the SAM client. A reply that reports a result the
+     * client will act on is worth a warn row; the rest of the conversation -
+     * every PING REPLY, every successful status - is what a chatty client
+     * generates continuously and belongs at debug.
+     *
+     * @param str the reply about to be written, not null
+     * @since 0.9.72+
+     */
+    private void logReply(String str) {
+        boolean failure = errorStatus(str) != null;
+        if (failure ? !_log.shouldWarn() : !_log.shouldDebug()) {return;}
+        String lead = "Reply to " + clientAddress() + " -> ";
+        String row = lead + loggable(str, lead.length());
+        if (failure) {
+            _log.warn(row);
+        } else {
+            _log.debug(row);
+        }
+    }
+
+    /**
+     * <p>The result code of a SAM reply, when it is one the client will treat as
+     * a failure.
+     *
+     * @param str the reply, not null
+     * @return the result code, null when the reply reports success or carries no
+     *         result at all, as PING REPLY and HELLO REPLY do
+     */
+    static String errorStatus(String str) {
+        int at = str.indexOf("RESULT=");
+        if (at < 0) {return null;}
+        int from = at + 7;
+        int end = from;
+        while (end < str.length() && !Character.isWhitespace(str.charAt(end)) &&
+               str.charAt(end) != '"') end++;
+        String rv = str.substring(from, end);
+        // CLOSING and QUIT are the two ends of a session shutting down by
+        // request, not something the client did wrong
+        if (rv.isEmpty() || rv.equals("OK") || rv.equals("PARTIAL_SUCCESS") ||
+            rv.equals("CLOSING") || rv.equals("QUIT")) {
+            return null;
+        }
+        return rv;
+    }
+
+    /**
+     * <p>A SAM command or reply rendered for the log: the command words first,
+     * then its parameters as key: value segments, put on a continuation line
+     * before the row would pass {@value #LOG_LINE_MAX} characters. A private key
+     * is never written - the log is readable by anyone with console access - only
+     * its length. A full base64 destination becomes the destination's short
+     * base32 hash, the form every other log line in the router uses for one; any
+     * other value over {@value #LOG_VALUE_MAX} characters keeps its ends and
+     * loses its middle. The wire text itself is untouched, this is only what the
+     * log sees.
+     *
+     * @param str the command or reply, not null
+     * @param used characters already on the log line before this text, so the
+     *             wrapping accounts for the words the caller wrote there
+     * @return the same text in log form, never null
+     * @since 0.9.72+
+     */
+    static String loggable(String str, int used) {
+        String s = str.trim();
+        int len = s.length();
+        StringBuilder buf = new StringBuilder(Math.min(len, 256));
+        // Characters on the line being built, counting what the caller wrote
+        int line = used;
+        int i = skipBlanks(s, 0);
+        // The command words, up to the first parameter
+        while (i < len) {
+            int end = tokenEnd(s, i);
+            int eq = s.indexOf('=', i);
+            if (eq >= 0 && eq < end) {break;}
+            if (buf.length() > 0) {
+                buf.append(' ');
+                line++;
+            }
+            buf.append(s, i, end);
+            line += end - i;
+            i = skipBlanks(s, end);
+        }
+        while (i < len) {
+            int tokEnd = tokenEnd(s, i);
+            int eq = s.indexOf('=', i);
+            String seg;
+            if (eq < 0 || eq > tokEnd) {
+                // a bare word between parameters, kept as it was sent
+                seg = s.substring(i, tokEnd);
+                i = skipBlanks(s, tokEnd);
+            } else {
+                // A quoted value runs past its spaces, so the quotes say where it ends
+                int end = eq + 1;
+                if (end < len && s.charAt(end) == '"') {
+                    int q = s.indexOf('"', end + 1);
+                    end = q < 0 ? len : q + 1;
+                } else {
+                    int sp = s.indexOf(' ', end);
+                    end = sp < 0 ? len : sp;
+                }
+                String key = s.substring(i, eq);
+                seg = displayKey(key) + ": " + displayValue(key, unquote(s.substring(eq + 1, end)));
+                i = skipBlanks(s, end);
+            }
+            if (buf.length() > 0) {
+                if (line + 3 + seg.length() > LOG_LINE_MAX) {
+                    buf.append("\n* ");
+                    line = 2;
+                } else {
+                    buf.append(" * ");
+                    line += 3;
+                }
+            }
+            buf.append(seg);
+            line += seg.length();
+        }
+        return buf.toString();
+    }
+
+    /**
+     * <p>A SAM command or reply rendered for a log line that starts with it.
+     *
+     * @param str the command or reply, not null
+     * @return the same text in log form, never null
+     */
+    static String loggable(String str) {
+        return loggable(str, 0);
+    }
+
+    /**
+     * <p>A parameter value with its surrounding quotes removed, if it has them.
+     *
+     * @param val the value as sent
+     * @return the value to write
+     */
+    private static String unquote(String val) {
+        if (val.length() > 1 && val.charAt(0) == '"' && val.charAt(val.length() - 1) == '"') {
+            return val.substring(1, val.length() - 1);
+        }
+        return val;
+    }
+
+    /**
+     * <p>A parameter value as it goes in the log: a private key is replaced by
+     * its length, a destination by its short base32 hash, and any other long
+     * value by its first and last {@value #LOG_VALUE_TAIL} characters.
+     *
+     * @param key the parameter's name, as sent
+     * @param val the parameter's value, unquoted
+     * @return the value to write
+     */
+    private static String displayValue(String key, String val) {
+        if (key.toUpperCase(Locale.US).endsWith("PRIV")) {
+            return "<not logged, " + val.length() + " characters>";
+        }
+        if (val.length() <= LOG_VALUE_MAX) {return val;}
+        // A base64 destination is the only long value a SAM session sends, and
+        // its hash is what identifies it; anything else keeps its ends
+        if (val.length() >= DEST_MIN_LEN && val.length() <= DEST_MAX_LEN) {
+            try {
+                Hash h = new Destination(val).calculateHash();
+                String b32 = h != null ? h.toShortBase32() : null;
+                if (b32 != null) {return '[' + b32 + ']';}
+            } catch (DataFormatException e) { /* not a destination */ }
+        }
+        return val.substring(0, LOG_VALUE_TAIL) + "..." + val.substring(val.length() - LOG_VALUE_TAIL);
+    }
+
+    /**
+     * <p>A parameter name in prose form, {@code DESTINATION} as Destination.
+     *
+     * @param key the parameter's name, as sent
+     * @return the name to write, PUB and PRIV spelled out
+     */
+    private static String displayKey(String key) {
+        String up = key.toUpperCase(Locale.US);
+        if (up.equals("PUB")) {return "Public";}
+        if (up.equals("PRIV")) {return "Private";}
+        if (up.isEmpty()) {return "Value";}
+        return up.charAt(0) + up.substring(1).toLowerCase(Locale.US);
+    }
+
+    /**
+     * <p>End of the token starting at from - a quoted run ends after its closing
+     * quote, anything else ends at the next space.
+     *
+     * @param s the text, not null
+     * @param from index of the first character of the token
+     * @return index just past the token, at most the length of s
+     */
+    private static int tokenEnd(String s, int from) {
+        if (s.charAt(from) == '"') {
+            int q = s.indexOf('"', from + 1);
+            return q < 0 ? s.length() : q + 1;
+        }
+        int sp = s.indexOf(' ', from);
+        return sp < 0 ? s.length() : sp;
+    }
+
+    /**
+     * <p>Index of the first character that is not a newline or a space.
+     *
+     * @param s the text, not null
+     * @param from index to start at
+     * @return index of the next character to render, at most the length of s
+     */
+    private static int skipBlanks(String s, int from) {
+        int i = from;
+        while (i < s.length() && (s.charAt(i) == ' ' || s.charAt(i) == '\n' || s.charAt(i) == '\r')) i++;
+        return i;
+    }
+
+    /**
+     * <p>The SAM client on the other end of this handler's socket, as ip:port,
+     * for the rows that have to say which client they are about. A loopback port
+     * is not a permanent identifier, and before the client has created a session
+     * it is the only thing that names it.
+     *
+     * @return the peer address and port, "unknown" once the socket is gone
+     * @since 0.9.72+
+     */
+    protected String clientAddress() {
+        if (_clientAddress == null) {
+            SocketChannel ch = socket;
+            Socket sock = ch != null ? ch.socket() : null;
+            InetAddress ia = sock != null ? sock.getInetAddress() : null;
+            _clientAddress = ia != null ? Addresses.toString(ia.getAddress(), sock.getPort()) : "unknown";
+        }
+        return _clientAddress;
+    }
+
+    /** <p>The SAM client's address, worked out once and kept. */
+    private String _clientAddress;
+
+    /** <p>A value this long or shorter is written to the log whole. */
+    private static final int LOG_VALUE_MAX = 60;
+    /** <p>Characters of an elided value kept at each end. */
+    private static final int LOG_VALUE_TAIL = 8;
+    /** <p>Longest rendered log line, the house limit for one row. */
+    private static final int LOG_LINE_MAX = 100;
+    /** <p>Shortest base64 that can be a destination, a DSA one. */
+    private static final int DEST_MIN_LEN = 391;
+    /** <p>Longest base64 a destination of any signature type reaches. */
+    private static final int DEST_MAX_LEN = 1600;
 
     /**
      * <p>Unsynchronized, use with caution.
@@ -328,8 +582,8 @@ abstract class SAMHandler implements Runnable, Handler {
      * unregister with the bridge.
      */
     public void stopHandling() {
-        if (_log.shouldWarn())
-            _log.warn("Stopping SAM client: " + this);
+        if (_log.shouldDebug())
+            _log.debug("Stopping the SAM client at " + clientAddress());
         synchronized (stopLock) {
             stopHandler = true;
         }
