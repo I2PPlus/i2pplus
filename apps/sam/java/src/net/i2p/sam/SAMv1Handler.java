@@ -1179,7 +1179,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
      */
     public void stopStreamReceiving() {
         if (_log.shouldDebug())
-            _log.debug("Stopping stream receiving for the SAM client");
+            _log.debug("Stopping the stream receive path for the SAM client");
 
         if (streamSession == null) {
             _log.error("Stopped no stream receive -> No stream session on this connection");

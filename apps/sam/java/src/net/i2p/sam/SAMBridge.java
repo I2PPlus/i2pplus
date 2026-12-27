@@ -1031,7 +1031,7 @@ public class SAMBridge implements Runnable, ClientApp {
                                     pool.register((SAMv3Handler) handler);
                                 } else {
                                     if (_log.shouldError())
-                                        _log.error("Handler pool not available for SAMv3Handler");
+                                        _log.error("Rejected a SAM connection -> No handler pool is available");
                                     try { s.close(); } catch (IOException ioe) { /* ignored */ }
                                 }
                             } else {

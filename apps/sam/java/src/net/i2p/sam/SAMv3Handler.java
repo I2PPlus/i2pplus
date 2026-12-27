@@ -492,7 +492,7 @@ class SAMv3Handler extends SAMv1Handler
                     try {
                         session.close();
                     } catch (RuntimeException e) {
-                        _log.warn("Unable to close a SAM session left by a failed start", e);
+                        _log.warn("Closing the SAM session left by a failed start failed", e);
                     }
                 }
                 session = null;

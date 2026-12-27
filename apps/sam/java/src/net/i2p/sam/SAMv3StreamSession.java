@@ -299,7 +299,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
         final boolean verbose = !Boolean.parseBoolean(props.getProperty("SILENT"));
 
-        if (_log.shouldDebug()) _log.debug("Dispatching async STREAM CONNECT");
+        if (_log.shouldDebug()) _log.debug("Queued a stream connect for a background thread");
 
         // Unregister from pool before handing off so the selector stops
         // reading from this handler's socket immediately.
@@ -504,7 +504,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                     if (isPoison(i2ps)) {
                         // close() put this here to end us
                         if (_log.shouldDebug())
-                            _log.debug("Accept ended -> Session closed for " + nick);
+                            _log.debug("Stopped accepting streams -> The session closed (Name: " + nick + ')');
                         handler.stopHandling();
                         return;
                     }
@@ -763,7 +763,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 }
             }
             if (_log.shouldDebug())
-                _log.debug("Socket forwarder closed for " + nick);
+                _log.debug("Closed the socket forwarder (Name: " + nick + ')');
         }
     }
 

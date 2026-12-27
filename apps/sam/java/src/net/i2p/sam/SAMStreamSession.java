@@ -146,12 +146,13 @@ class SAMStreamSession implements SAMMessageSess {
             canReceive = true;
             startAcceptor = true;
         } else {
-            _log.error("BUG! Wrong direction passed to the SAM stream session (Direction: " + dir + ")");
+            _log.error("Building the stream session failed -> An unknown direction" +
+                       " (Direction: " + dir + ')');
             throw new SAMException("BUG! Wrong direction specified!");
         }
 
         if (_log.shouldDebug())
-            _log.debug("Initializing the SAM stream session");
+            _log.debug("Creating a SAM stream session");
 
         Properties allprops = (Properties) System.getProperties().clone();
         allprops.putAll(props);
@@ -179,7 +180,7 @@ class SAMStreamSession implements SAMMessageSess {
 
         _isOwnSession = true;
         if (_log.shouldDebug())
-            _log.debug("Creating I2PSocketManager");
+            _log.debug("Creating the I2P socket manager");
         try {
             // we do it this way so we get exceptions
             socketMgr = I2PSocketManagerFactory.createDisconnectedManager(destStream,
@@ -217,7 +218,7 @@ class SAMStreamSession implements SAMMessageSess {
         this.recv = recv;
         _log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
         if (_log.shouldDebug())
-            _log.debug("Initializing the SAM stream session");
+            _log.debug("Creating a SAM stream session");
         canCreate = true;
         Properties allprops = (Properties) System.getProperties().clone();
         allprops.putAll(props);
@@ -308,7 +309,7 @@ class SAMStreamSession implements SAMMessageSess {
     public boolean connect ( int id, String dest, Properties props ) throws I2PException, SAMInvalidDirectionException, IOException {
         if (!canCreate) {
             if (_log.shouldDebug())
-                _log.debug("Trying to create an outgoing connection using a receive-only session");
+                _log.debug("Rejected a stream connect -> This session only receives");
             throw new SAMInvalidDirectionException("Trying to create connections through a receive-only session");
         }
 
@@ -325,7 +326,7 @@ class SAMStreamSession implements SAMMessageSess {
             opts.setConnectTimeout((long) 60 * 1000);
 
         if (_log.shouldDebug())
-            _log.debug("Connecting new I2PSocket");
+            _log.debug("Connecting a stream -> ID: " + id + " * To: " + SAMUtils.destLabel(d));
 
     // blocking connection (SAMv1)
 
