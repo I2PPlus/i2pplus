@@ -216,7 +216,7 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0}은 {1}에서 제공하는 I2P 전용 서비스입니다."
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
+msgid "{0} webmail client &copy; Susi 2004-2005."
 msgstr "{0} 웹메일 클라이언트 &Susi 2004-2005 복사."
 
 msgid "Checking for new messages on server"

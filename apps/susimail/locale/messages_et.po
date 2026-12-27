@@ -219,8 +219,8 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0} on I2P-uueksiline teenus, mida pakub {1}."
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
-msgstr "{0} veebipõhine e-postiklient &copy Susi 2004-2005."
+msgid "{0} webmail client &copy; Susi 2004-2005."
+msgstr "{0} veebipõhine e-postiklient &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Kontrollin uute sõnumite olemasolu serveris"

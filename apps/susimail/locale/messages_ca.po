@@ -219,8 +219,8 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0} és un servei exclusiu d’I2P proporcionat per {1}."
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
-msgstr "Client de correu web {0} &copy Susi 2004-2005."
+msgid "{0} webmail client &copy; Susi 2004-2005."
+msgstr "Client de correu web {0} &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "S’està comprovant si hi ha missatges nous al servidor"

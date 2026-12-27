@@ -214,8 +214,8 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0}是由{1}提供的I2P專屬服務。"
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
-msgstr "{0}網路郵件客戶端&copy Susi 2004-2005。"
+msgid "{0} webmail client &copy; Susi 2004-2005."
+msgstr "{0}網路郵件客戶端&copy; Susi 2004-2005。"
 
 msgid "Checking for new messages on server"
 msgstr "正在伺服器上檢查新郵件"

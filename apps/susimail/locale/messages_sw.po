@@ -228,8 +228,8 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0} ni huduma ya kipekee ya I2P inayotolewa na {1}."
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
-msgstr "{0} ni mteja wa barua pepe wa tovuti &copy Susi 2004-2005."
+msgid "{0} webmail client &copy; Susi 2004-2005."
+msgstr "{0} ni mteja wa barua pepe wa tovuti &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Inatafuta barua mpya kwenye seva"

@@ -3214,8 +3214,8 @@ public class WebMail extends HttpServlet {
                 buf.append("\n<div class=footer>\n<script src=/js/togglePassword.js></script>\n<p class=footer>")
                    .append(_t("{0} is an I2P-exclusive service provided by {1}.", "<b>I2PMail</b>",
                            "<a href=\"http://hq.postman.i2p/\" target=_blank>Postman</a>")).append(' ')
-                   .append(_t("{0} webmail client &copy Susi 2004-2005.", "<b>SusiMail</b>")
-                   .replace("&copy", "&copy;")).append("</p>\n</div>\n");
+                   .append(_t("{0} webmail client &copy; Susi 2004-2005.", "<b>SusiMail</b>"))
+                   .append("</p>\n</div>\n");
             }
             buf.append("</form>\n</div>\n<span data-iframe-height></span>\n");
             if (sessionObject.isFetching) {

@@ -219,8 +219,8 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0} ནི་{1} གིས་སྐྱོང་བའི་I2P དོན་ཚན་གྱི་ཞབས་ཞུ་ཁང་།"
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
-msgstr "{0} གློག་ཐུང་གི་སྒྲིག་ཆས་&copy Susi 2004-2005."
+msgid "{0} webmail client &copy; Susi 2004-2005."
+msgstr "{0} གློག་ཐུང་གི་སྒྲིག་ཆས་&copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "ཞབས་ཞུ་ཁང་ནས་གསར་པའི་གློག་ཐུང་བཟོ་བར་བྱེད་བཞིན་པ།"

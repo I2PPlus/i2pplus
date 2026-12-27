@@ -228,8 +228,8 @@ msgid "{0} is an I2P-exclusive service provided by {1}."
 msgstr "{0}เป็นบริการเฉพาะI2Pที่ให้บริการโดย{1}"
 
 #, java-format
-msgid "{0} webmail client &copy Susi 2004-2005."
-msgstr "ไคลเอนต์webmail{0}&copy Susi 2004-2005"
+msgid "{0} webmail client &copy; Susi 2004-2005."
+msgstr "ไคลเอนต์webmail{0}&copy; Susi 2004-2005"
 
 msgid "Checking for new messages on server"
 msgstr "กำลังตรวจหาข้อความใหม่บนเซิร์ฟเวอร์"
