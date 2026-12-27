@@ -1307,8 +1307,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                             try {
                                 new Handler(socketToHandle).run();
                             } catch (Exception e) {
-                                _log.warn("Handling a connection for " + remoteHost + ':' + remotePort +
-                                          " failed -> Closing the socket" + Log.errorWords(e));
+                                _log.warn("Handling connection for " + remoteHost + ':' + remotePort +
+                                          " failed -> Closing socket" + Log.errorWords(e));
                                 closeSilently(socketToHandle);
                             } finally {
                                 releaseConnection();

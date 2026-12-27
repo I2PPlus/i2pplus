@@ -216,7 +216,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                  try { socket.close(); } catch (IOException ioe) { /* ignored */ }
             }
             if (_log.shouldWarn())
-                _log.warn("IRC registration was not usable -> Sending an error and closing" +
+                _log.warn("IRC registration was not usable -> Sending error and closing" +
                           Log.errorWords(ex));
         } catch (EOFException ex) {
             try {
@@ -227,7 +227,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                  try { socket.close(); } catch (IOException ioe) { /* ignored */ }
             }
             if (_log.shouldWarn())
-                _log.warn("IRC client hung up during registration -> Sending an error and closing");
+                _log.warn("IRC client hung up during registration -> Sending error and closing");
         } catch (SocketTimeoutException ex) {
             try {
                 // Send a response so the user doesn't just see a disconnect
@@ -237,7 +237,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                  try { socket.close(); } catch (IOException ioe) { /* ignored */ }
             }
             if (_log.shouldWarn())
-                _log.warn("IRC registration read timed out -> Sending an error and closing");
+                _log.warn("IRC registration read timed out -> Sending error and closing");
         } catch (SocketException ex) {
             try {
                 // Send a response so the user doesn't just see a disconnect
@@ -255,7 +255,7 @@ public class I2PTunnelIRCServer extends I2PTunnelServer implements Runnable {
                 socket.reset();
             } catch (IOException ioe) { /* ignored */ }
             if (_log.shouldWarn())
-                _log.warn("Reading the IRC registration failed -> Resetting the connection" +
+                _log.warn("Reading IRC registration failed -> Resetting connection" +
                           Log.errorWords(ex));
         } catch (OutOfMemoryError oom) {
             try {

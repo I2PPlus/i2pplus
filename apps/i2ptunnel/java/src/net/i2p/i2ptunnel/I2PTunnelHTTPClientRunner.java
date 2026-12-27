@@ -231,7 +231,7 @@ public class I2PTunnelHTTPClientRunner extends I2PTunnelRunner {
                     exec.execute(closer);
                 } catch (RejectedExecutionException e) {
                     if (_log.shouldWarn()) {
-                        _log.warn("The executor refused the socket closer task -> Closing on its own thread" +
+                        _log.warn("Executor refused socket closer task -> Closing on own thread" +
                                   Log.errorWords(e));
                     }
                     closer.start();

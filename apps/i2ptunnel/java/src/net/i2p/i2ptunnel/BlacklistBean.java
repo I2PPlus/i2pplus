@@ -74,7 +74,7 @@ public class BlacklistBean {
                 content = buf.toString();
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Reading the blacklist file failed -> Treating the blacklist as empty" +
+                    _log.warn("Reading blacklist file failed -> Treating blacklist as empty" +
                               "\n* File: " + file + Log.errorWords(e));
                 content = "";
             }
@@ -88,7 +88,7 @@ public class BlacklistBean {
                 // Create empty blacklist file
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Creating the blacklist file failed -> The blacklist cannot be saved" +
+                    _log.warn("Creating blacklist file failed -> Blacklist cannot be saved" +
                               "\n* File: " + file.getAbsolutePath() + Log.errorWords(e));
             }
         }

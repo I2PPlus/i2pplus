@@ -725,7 +725,7 @@ public class I2Ping extends I2PTunnelClientBase {
                     }
                 } catch (Exception e) {
                     l.log(" ✖ B32 decode failed for: " + name + ": " + e.getMessage());
-                    _log.warn("Decoding a base32 address failed -> Trying the next form" +
+                    _log.warn("Decoding base32 address failed -> Trying next form" +
                               "\n* Name: " + name + Log.errorWords(e));
                 }
                 return null;
@@ -768,7 +768,7 @@ public class I2Ping extends I2PTunnelClientBase {
                         return session.lookupDest(name);
                     }
                 } catch (I2PSessionException e) {
-                    _log.warn("Looking up the destination through the session failed -> Finding none" +
+                    _log.warn("Looking up destination through session failed -> Finding none" +
                               "\n* Name: " + name + Log.errorWords(e));
                 }
             }

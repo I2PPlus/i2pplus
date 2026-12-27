@@ -204,7 +204,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
                 _log.debug("Error forwarding (" + ex.getMessage() + ")");
         } catch (IllegalStateException ise) {
             if (_log.shouldWarn())
-                _log.warn("Forwarding through the outproxy stopped -> The connection closed underneath us" +
+                _log.warn("Forwarding through outproxy stopped -> Connection closed underneath us" +
                           Log.errorWords(ise));
         } catch (RuntimeException e) {
             if (_log.shouldError())

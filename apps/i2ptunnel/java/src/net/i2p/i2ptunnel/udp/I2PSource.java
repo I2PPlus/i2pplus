@@ -140,7 +140,7 @@ public class I2PSource implements Source {
                 }
             } catch(Exception e) {
                 if (log.shouldWarn())
-                    log.warn("Receiving a datagram failed -> Dropping it" + Log.errorWords(e));
+                    log.warn("Receiving datagram failed -> Dropping it" + Log.errorWords(e));
             }
         }
 

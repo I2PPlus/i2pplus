@@ -1208,7 +1208,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                     } catch(URISyntaxException use) {
                         if (_log.shouldWarn()) {
                             _log.warn(getPrefix(requestId) +
-                                      "Parsing the request line failed -> Sending an error page" +
+                                      "Parsing request line failed -> Sending error page" +
                                       "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                         }
                         try {
@@ -1283,7 +1283,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             } catch(URISyntaxException use) {
                                 // shouldnt happen
                                 _log.warn(getPrefix(requestId) +
-                                          "Rebuilding the request URI failed -> Dropping the request" +
+                                          "Rebuilding request URI failed -> Dropping request" +
                                           "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                 method = null;
                                 break;
@@ -1318,7 +1318,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                 } catch(URISyntaxException use) {
                                     // shouldn't happen
                                     _log.warn(getPrefix(requestId) +
-                                              "Replacing the query failed -> Dropping the request" +
+                                              "Replacing query failed -> Dropping request" +
                                               "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                     method = null;
                                     break;
@@ -1423,7 +1423,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                         } catch(URISyntaxException use) {
                                             // shouldn't happen
                                             _log.warn(getPrefix(requestId) +
-                                                      "Building the redirect link failed -> Dropping the request" +
+                                                      "Building redirect link failed -> Dropping request" +
                                                       "\n* Request: " + sanitizeLogValue(request) +
                                                       Log.errorWords(use));
                                             method = null;
@@ -1493,7 +1493,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             try {requestURI = new URI(newURI);}
                             catch (URISyntaxException use) { // shouldnt happen
                                 _log.warn(getPrefix(requestId) +
-                                          "Rebuilding the request path failed -> Dropping the request" +
+                                          "Rebuilding request path failed -> Dropping request" +
                                           "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                 method = null;
                                 break;

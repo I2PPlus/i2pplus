@@ -82,7 +82,7 @@ public class I2PSOCKSIRCTunnel extends I2PSOCKSTunnel {
             out.run();
         } catch (SOCKSException e) {
             if (_log.shouldWarn())
-                _log.warn("The SOCKS IRC connection failed -> Closing the socket" + Log.errorWords(e));
+                _log.warn("The SOCKS IRC connection failed -> Closing socket" + Log.errorWords(e));
         } finally {
             // only because we are running it inline
             closeSocket(s);

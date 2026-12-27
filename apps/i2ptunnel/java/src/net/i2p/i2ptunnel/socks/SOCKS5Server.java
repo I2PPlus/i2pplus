@@ -546,14 +546,14 @@ class SOCKS5Server extends SOCKSServer {
             return destSock;
         } catch (DataFormatException e) {
             if (_log.shouldWarn())
-                _log.warn("Reading the SOCKS request failed -> Replying host unreachable" +
+                _log.warn("Reading SOCKS request failed -> Replying host unreachable" +
                           Log.errorWords(e));
             closeDestSocket(destSock);
             sendFailureReply(Reply.HOST_UNREACHABLE, out);
             throw new SOCKSException("Error in destination format");
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Connecting to the SOCKS destination failed -> Replying host unreachable" +
+                _log.warn("Connecting to SOCKS destination failed -> Replying host unreachable" +
                           Log.errorWords(e));
             // confirmConnection() throws SOCKSException (an IOException) after
             // the destination socket is already open — a local client that died
@@ -563,7 +563,7 @@ class SOCKS5Server extends SOCKSServer {
             throw new SOCKSException("Connection error", e);
         } catch (I2PException e) {
             if (_log.shouldWarn())
-                _log.warn("Opening the I2P socket failed -> Replying host unreachable" +
+                _log.warn("Opening I2P socket failed -> Replying host unreachable" +
                           Log.errorWords(e));
             closeDestSocket(destSock);
             sendFailureReply(Reply.HOST_UNREACHABLE, out);

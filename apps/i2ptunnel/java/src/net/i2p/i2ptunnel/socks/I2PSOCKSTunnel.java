@@ -109,7 +109,7 @@ public class I2PSOCKSTunnel extends I2PTunnelClientBase {
             t.run();
         } catch (SOCKSException e) {
             if (_log.shouldWarn())
-                _log.warn("The SOCKS connection failed -> Closing the socket" + Log.errorWords(e));
+                _log.warn("The SOCKS connection failed -> Closing socket" + Log.errorWords(e));
         } finally {
             // only because we are running it inline
             closeSocket(s);
