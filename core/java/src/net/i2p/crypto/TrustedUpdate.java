@@ -138,7 +138,8 @@ public class TrustedUpdate {
             return false;
         }
         if ((!name.isEmpty()) && _trustedKeys.containsValue(name)) {
-            _log.error("Key mismatch for " + name + ", spoof attempt? : " + key);
+            _log.error("Key mismatch for " + name + " -> A different key is already stored under that name" +
+                       "\n* Key: " + key);
             return false;
         }
         _trustedKeys.put(signingPublicKey, name);
