@@ -6311,7 +6311,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                         earlyAdded = monitorTorrents(torrentDir);
                     }
                 } catch (RuntimeException e) {
-                    _log.error("Error in the DirectoryMonitor", e);
+                    _log.error("Scanning the torrent directory failed during the startup delay -> Retrying next pass", e);
                     earlyAdded = Collections.emptyList();
                 }
                 int id =
@@ -6340,7 +6340,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                         earlyAdded = monitorTorrents(torrentDir);
                     }
                 } catch (RuntimeException e) {
-                    _log.error("Error in the DirectoryMonitor", e);
+                    _log.error("Scanning the torrent directory failed before the loop -> Retrying next pass", e);
                     earlyAdded = Collections.emptyList();
                 }
                 if (autostart && !earlyAdded.isEmpty()) {
@@ -6408,7 +6408,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                         added = monitorTorrents(torrentDir);
                     }
                 } catch (RuntimeException e) {
-                    _log.error("Error in the DirectoryMonitor", e);
+                    _log.error("Scanning the torrent directory failed -> Retrying next pass", e);
                     added = Collections.emptyList();
                     ok = false;
                 }
@@ -6433,7 +6433,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                         addMagnets(autostart);
                         doMagnets = false;
                     } catch (RuntimeException e) {
-                        _log.error("Error in the DirectoryMonitor", e);
+                        _log.error("Adding the magnet links failed -> Retrying next pass", e);
                     }
 
                     if (routerOK && !_snarks.isEmpty()) {
