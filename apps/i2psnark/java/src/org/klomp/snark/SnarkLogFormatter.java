@@ -30,6 +30,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 import net.i2p.data.SimpleDataStructure;
+import net.i2p.util.Log;
 
 /**
  * <p>Renders the identities the snark logs name, in one shape everywhere, so a
@@ -392,14 +393,7 @@ public class SnarkLogFormatter {
      * @since 0.9.72+
      */
     public static String error(Throwable t) {
-        if (t == null) {
-            return " * Error: Not reported";
-        }
-        String msg = t.getMessage();
-        if (msg == null || msg.isEmpty()) {
-            return " * Error: " + t.getClass().getName();
-        }
-        return " * Error: " + msg;
+        return Log.errorWords(t);
     }
 
     /** <p>The suffix every I2P host name carries. */
