@@ -6013,15 +6013,88 @@ class Connection {
         // depends on the ages, so a fixed break would leave a two-word line whenever a
         // segment is dropped. The budget leaves room for the collapsed-repeats tally
         // the throttle appends to the last line.
-        StringBuilder line = new StringBuilder(96);
-        for (String seg : segs) {
-            if (line.length() > 0 && line.length() + 3 + seg.length() > STALL_SEG_LINE_MAX) {
-                row.append('\n').append(line);
-                line.setLength(0);
-            }
-            line.append(line.length() > 0 ? " * " : "* ").append(seg);
+        for (String line : packSegments(segs, STALL_SEG_LINE_MAX)) {
+            row.append('\n').append(line);
         }
-        return row.append('\n').append(line).toString();
+        return row.toString();
+    }
+
+    /**
+     * <p>Packs the segments of a row onto as few lines as the budget allows, and never
+     * leaves one segment alone on a line.
+     * <p>Filling each line to the budget before starting the next is right up to the
+     * last segment: when that one misses the budget by a character or two it sits on a
+     * line of its own, and a row whose numbers come out three-and-one reads as though
+     * the last value stood apart from the three above it. A live router printed
+     * {@code * Resends: 43} on a 13-character line under a 72-character one, because
+     * the fourth segment missed the budget by two. So the last segment of the previous
+     * line moves down beside it and the two lines come out as even as the budget
+     * allows. The move is skipped when it would push a line past the budget - a row
+     * running off the log page is the worse defect.
+     *
+     * @param segs the {@code "key: value"} segments, in the order they read best
+     * @param budget the most characters one rendered line may hold, the leading
+     *               {@code "* "} included
+     * @return one entry per rendered line, each starting with {@code "* "} - one line
+     *         when everything fits, never empty
+     * @since 0.9.72+
+     */
+    static List<String> packSegments(List<String> segs, int budget) {
+        List<List<String>> groups = new ArrayList<>(3);
+        for (String seg : segs) {
+            if (groups.isEmpty()) {
+                groups.add(new ArrayList<>(5));
+            }
+            List<String> cur = groups.get(groups.size() - 1);
+            cur.add(seg);
+            if (cur.size() > 1 && rendered(cur) > budget) {
+                cur.remove(cur.size() - 1);
+                List<String> next = new ArrayList<>(5);
+                next.add(seg);
+                groups.add(next);
+            }
+        }
+        // The rebalance walks back only as far as it helps: a line left with nothing on
+        // it would be the same defect moved one line up.
+        while (groups.size() > 1) {
+            List<String> last = groups.get(groups.size() - 1);
+            List<String> prev = groups.get(groups.size() - 2);
+            if (last.size() != 1 || prev.size() < 2) {
+                break;
+            }
+            String move = prev.remove(prev.size() - 1);
+            last.add(0, move);
+            if (rendered(prev) > budget || rendered(last) > budget) {
+                last.remove(0);
+                prev.add(move);
+                break;
+            }
+        }
+        List<String> rv = new ArrayList<>(groups.size());
+        for (List<String> group : groups) {
+            StringBuilder line = new StringBuilder(96);
+            for (String seg : group) {
+                line.append(line.length() > 0 ? " * " : "* ").append(seg);
+            }
+            rv.add(line.toString());
+        }
+        return rv;
+    }
+
+    /**
+     * <p>How wide a line of these segments renders, the leading {@code "* "} and the
+     * {@code " * "} separators included - the width the log page sees, not the sum of
+     * the parts.
+     *
+     * @param segs the segments on one line
+     * @return the rendered length in characters, 0 for no segments
+     */
+    private static int rendered(List<String> segs) {
+        int len = 0;
+        for (int i = 0; i < segs.size(); i++) {
+            len += (i == 0 ? 2 : 3) + segs.get(i).length();
+        }
+        return len;
     }
 
     /**

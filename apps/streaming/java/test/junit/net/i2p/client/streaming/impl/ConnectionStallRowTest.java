@@ -30,6 +30,13 @@ public class ConnectionStallRowTest {
     /** <p>The longest an emitted line may run, per the house logging rules. */
     private static final int MAX_LINE = 100;
 
+    /**
+     * <p>The packing budget {@link Connection} fills a stall row's segment lines to -
+     * under {@link #MAX_LINE} by the width of the collapsed-repeats tally in
+     * {@link #TALLY} the throttle appends to the last line.
+     */
+    private static final int STALL_BUDGET = 84;
+
     /** <p>The worst-case collapsed-repeats tally the suppressor appends. */
     private static final String TALLY = " (1/1000 shown)";
 
@@ -198,6 +205,90 @@ public class ConnectionStallRowTest {
         assertTrue(lines[1], lines[1].contains("Last received: 45s"));
         assertTrue(lines[2], lines[2].contains("Last progress: 10m"));
         assertTrue(lines[2], lines[2].contains("Resends: 30"));
+    }
+
+    /**
+     * <p>No segment sits alone on a line. A live router printed the resend count on a
+     * 13-character line under a 72-character one, because the fourth segment missed
+     * the packing budget by two characters - and a number alone under three others
+     * reads as a different kind of measurement, when it is the fourth of four.
+     */
+    @Test
+    public void heldRowNeverLeavesASegmentAlone() {
+        // progress age == path age, so that segment is dropped and four remain
+        String row = Connection.stallHeldRow(PEER, 125_000L, 180_000L, 43, 125_000L, STREAM);
+        String[] lines = row.split("\n");
+        assertEquals("the finding, then two lines of numbers", 3, lines.length);
+        for (int i = 1; i < lines.length; i++) {
+            String[] segs = lines[i].split(" \\* ");
+            assertTrue("line " + i + " holds one segment alone: " + lines[i], segs.length >= 2);
+        }
+        assertTrue(lines[2], lines[2].contains("Resends: 43"));
+    }
+
+    /**
+     * <p>The packer itself, over every segment count the rows produce: no line past
+     * the budget, no empty line, every segment surviving the packing, and no trailing
+     * line holding one segment while the line above it could still hand one over.
+     */
+    @Test
+    public void packSegmentsStaysInsideTheBudgetWithoutAnOrphan() {
+        for (int n = 1; n <= 6; n++) {
+            List<String> segs = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                // widths that miss the budget by one, two and three characters, the
+                // cases that produced the orphan on the live router
+                segs.add("Measurement " + i + ": " + digits(18 + 3 * i));
+            }
+            List<String> lines = Connection.packSegments(segs, STALL_BUDGET);
+            assertFalse("no lines for " + n + " segments", lines.isEmpty());
+            int packed = 0;
+            for (String line : lines) {
+                assertTrue(n + " segments, line runs " + line.length() + ": " + line,
+                           line.length() <= STALL_BUDGET);
+                assertTrue("line with no segments", line.length() > 0);
+                packed += line.split(" \\* ").length;
+            }
+            assertEquals("every segment survives the packing of " + n, n, packed);
+            if (lines.size() > 1) {
+                int above = lines.size() - 2;
+                assertNothingLeftToDonate(lines.get(above), lines.get(above + 1));
+            }
+        }
+    }
+
+    /**
+     * <p>A short trailing line is only acceptable when the line above it cannot donate
+     * a segment to it without going past the budget itself - the rebalance the packer
+     * does when a move fits, and the reason the measured row came out three-and-one.
+     *
+     * @param prev the line above
+     * @param last the trailing line
+     */
+    private static void assertNothingLeftToDonate(String prev, String last) {
+        String[] lastSegs = last.split(" \\* ");
+        String[] prevSegs = prev.split(" \\* ");
+        if (lastSegs.length != 1 || prevSegs.length < 2) {
+            return;
+        }
+        String donor = prevSegs[prevSegs.length - 1];
+        int joined = 2 + donor.length() + 3 + lastSegs[0].length();
+        assertTrue("the line above could still donate: " + prev + " / " + last,
+                   joined > STALL_BUDGET);
+    }
+
+    /**
+     * <p>A run of digits of the requested width, to build segments of an exact length.
+     *
+     * @param len how many characters
+     * @return that many {@code '9'} characters
+     */
+    private static String digits(int len) {
+        StringBuilder sb = new StringBuilder(len);
+        for (int i = 0; i < len; i++) {
+            sb.append('9');
+        }
+        return sb.toString();
     }
 
     /**
