@@ -800,8 +800,7 @@ class Packet {
             throw new IllegalArgumentException("Buffer too short * Buffer: " + buffer.length +
                                                "B * Offset: " + offset + " * Packet: " + length + "B");
         if (length < MIN_HEADER_BYTES)
-            throw new IllegalArgumentException("Too small for its header * Size: " + length +
-                                               "B * Minimum: " + MIN_HEADER_BYTES + "B");
+            throw new IllegalArgumentException("Too small for its " + MIN_HEADER_BYTES + "B header");
         // Remember where the packet came from, so verifySignature() can hash these
         // same bytes instead of rebuilding the packet in a scratch buffer.
         _signedBuffer = buffer;
@@ -819,9 +818,7 @@ class Packet {
         int numNacks = buffer[cur] & 0xff;
         cur++;
         if (length < MIN_HEADER_BYTES + numNacks * 4)
-            throw new IllegalArgumentException("Too small for " + numNacks + " NACKs * Size: " +
-                                               length + "B * Minimum: " +
-                                               (MIN_HEADER_BYTES + numNacks * 4) + "B");
+            throw new IllegalArgumentException("Too small for " + numNacks + " NACKs");
         if (numNacks > 0) {
             long[] nacks = new long[numNacks];
             for (int i = 0; i < numNacks; i++) {
@@ -839,10 +836,8 @@ class Packet {
         cur += 2;
 
         if (length < MIN_HEADER_BYTES + numNacks * 4 + optionSize) {
-            int minimum = MIN_HEADER_BYTES + numNacks * 4 + optionSize;
             throw new IllegalArgumentException("Too small for " + numNacks + " NACKs and " +
-                                               optionSize + "B of options * Size: " + length +
-                                               "B * Minimum: " + minimum + "B");
+                                               optionSize + "B of options");
         }
 
         int payloadBegin = cur + optionSize;

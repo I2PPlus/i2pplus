@@ -90,9 +90,7 @@ class MessageHandler implements I2PSessionMuxedListener {
         }
         if (data == null) {
             _log.warnThrottled("streaming-null-data",
-                               "Received null data for [" +
-                               (session.getMyDestination() != null ?
-                                session.getMyDestination().calculateHash().toShortBase32() : "unknown") +
+                               "Received null data for [" + destTag(session) +
                                "] -> Dropped" +
                                "\n* Protocol: " + proto + " * From port: " + fromPort +
                                " * To port: " + toPort);
@@ -109,15 +107,49 @@ class MessageHandler implements I2PSessionMuxedListener {
             packet.setRemotePort(fromPort);
             packet.setLocalPort(toPort);
             _manager.getPacketHandler().receivePacket(packet);
-        } catch (IndexOutOfBoundsException ioobe) {
+        } catch (IndexOutOfBoundsException | IllegalArgumentException e) {
             _context.statManager().addRateData("stream.packetReceiveFailure", 1);
-            if (_log.shouldWarn())
-                _log.warn("Received an invalid packet -> " + ioobe.getMessage());
-        } catch (IllegalArgumentException iae) {
-            _context.statManager().addRateData("stream.packetReceiveFailure", 1);
-            if (_log.shouldWarn())
-                _log.warn("Received an invalid packet -> " + iae.getMessage());
+            // Throttled per destination, because the same malformed shape arrives over
+            // and over: one row per burst with the collapsed count, while the stat
+            // above counts every packet.
+            String dest = destTag(session);
+            _log.warnThrottled("streaming-bad-packet-" + dest,
+                               invalidPacketRow(dest, data.length, e.getMessage()));
         }
+    }
+
+    /**
+     * <p>The destination a session was opened for, in the eight-character base32 form
+     * the console linkifier parses. Package-visible and static so the rows written
+     * before and after a packet is parsed name it the same way.
+     *
+     * @param session the session the packet arrived on, never null
+     * @return the destination's short base32 hash, {@code "unknown"} before the
+     *         session has a destination
+     * @since 0.9.72+
+     */
+    static String destTag(I2PSession session) {
+        return session.getMyDestination() != null
+               ? session.getMyDestination().calculateHash().toShortBase32()
+               : "unknown";
+    }
+
+    /**
+     * <p>The row for a packet the parser refused, always on one line.
+     * <p>It names the destination the packet arrived on and the size the packet
+     * claimed, because the parser stopped before it could read the stream IDs: the
+     * remote peer is not knowable, and a manager running several streaming
+     * destinations cannot tell which one a peer is sending garbage to. The reason is
+     * the parser's own words.
+     *
+     * @param dest the destination as its short base32 hash, never null
+     * @param size the packet's declared length, in bytes
+     * @param reason why the parser refused the packet, never null
+     * @return the row, event and reason on one line
+     * @since 0.9.72+
+     */
+    static String invalidPacketRow(String dest, int size, String reason) {
+        return "Dropping a " + size + "B streaming packet for [" + dest + "] -> " + reason;
     }
 
     /** <p>Instruct the client that the session specified seems to be under attack
@@ -143,10 +175,7 @@ class MessageHandler implements I2PSessionMuxedListener {
      */
     public void disconnected(I2PSession session) {
         if (_log.shouldInfo()) {
-            String destInfo = session.getMyDestination() != null ?
-                              session.getMyDestination().calculateHash().toShortBase32() :
-                              "unknown";
-            _log.info("I2PSession disconnected for destination [" + destInfo + "]");
+            _log.info("I2PSession disconnected for destination [" + destTag(session) + "]");
         }
         _manager.disconnectAllHard();
         // kill anybody waiting in accept()
