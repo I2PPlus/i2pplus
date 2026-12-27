@@ -284,8 +284,10 @@ class SAMv3Handler extends SAMv1Handler
         }
         if (alreadyStopping)
             return;
-        if (_log.shouldInfo())
-            _log.info("Stopping " + this + " -> Stolen? " + stolenSocket);
+        if (_log.shouldInfo()) {
+            _log.info("Stopping the session -> " +
+                      (stolenSocket ? "Another session took the socket" : "Closing the client socket"));
+        }
         if (!stolenSocket) {
             try {
                 closeClientSocket();
