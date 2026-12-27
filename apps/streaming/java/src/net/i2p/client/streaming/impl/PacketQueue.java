@@ -546,13 +546,15 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
              // router may return a second status for a message we already resolved — so
              // INFO rather than WARN to avoid flooding the log with late duplicates.
              _log.infoThrottled("statusNoConnection",
-                 "Received status (" + status + ") -> For a connection we no longer track" +
+                 "Status for a connection we no longer track -> " + statusWords(status) +
+                 " (Status: " + status + ")" +
                  "\n* MsgID: " + msgId);
              return;
          }
 
          _log.infoThrottled("statusReceived",
-                            "Received message status (" + status + ")" + statusTail(msgId, con));
+                            "Message status received -> " + statusWords(status) +
+                            " (Status: " + status + ")" + statusTail(msgId, con));
 
           switch (status) {
              case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE:
@@ -562,10 +564,10 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                  // means depends on the connection - see softFailureResendsNow().
                  final boolean connectPhase = con.getHighestAckedThrough() < 0;
                  _log.warnThrottled("statusBestEffortFail",
-                                    "Received Best Effort Failure status (" + status + ")" +
-                                    (connectPhase ? " -> Retransmit scheduled"
-                                                  : " -> Left to the retransmit timer") +
-                                    statusTail(msgId, con));
+                                    "Best-effort delivery failed -> " +
+                                    (connectPhase ? "Retransmit scheduled"
+                                                  : "Left to the retransmit timer") +
+                                    " (Status: " + status + ")" + statusTail(msgId, con));
                  _messageStatusMap.remove(id);
                  if (softFailureResendsNow(status, connectPhase)) {
                      retransmitAfterSoftFailure(con, status);
@@ -574,8 +576,8 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
              case MessageStatusMessage.STATUS_SEND_GUARANTEED_FAILURE:
                  // Guaranteed delivery failed — message definitely not sent, trigger retransmit
                  _log.warnThrottled("statusGuaranteedFail",
-                                    "Received Guaranteed Failure status (" + status + ")" +
-                                    statusTail(msgId, con));
+                                    "Guaranteed delivery failed -> Retransmit scheduled" +
+                                    " (Status: " + status + ")" + statusTail(msgId, con));
                  _messageStatusMap.remove(id);
                  retransmitAfterSoftFailure(con, status);
                  break;
@@ -586,7 +588,8 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             // overflow in router-side I2CP queue, sent as of 0.9.29, trigger immediate retransmit
             case MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL:
                 _log.warnThrottled("statusSoftFail",
-                    "Received Soft Failure status (" + status + ")" + statusTail(msgId, con));
+                    "Soft failure, retransmit scheduled -> " + statusWords(status) +
+                    " (Status: " + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 retransmitAfterSoftFailure(con, status);
                 break;
@@ -603,8 +606,8 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 // router's netDB has not fetched yet retransmits on every pass,
                 // and one destination produced 3,141 identical rows in 75 minutes.
                 _log.infoThrottled("statusNoLeaseSet-" + con.shortLabel(),
-                                   "Received No LeaseSet status (" + status + ") -> Retransmit scheduled" +
-                                   statusTail(msgId, con));
+                                   "No LeaseSet for the destination -> Retransmit scheduled" +
+                                   " (Status: " + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 // Retransmit, but keep the outbound tunnel: the missing lease is
                 // the failure, and another tunnel reaches the same missing lease.
@@ -634,15 +637,18 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 if (con.getHighestAckedThrough() >= 0) {
                     // a retxed SYN succeeded before the first SYN failed
                     _log.warnThrottled("statusHardFailConnected",
-                                       "Received Hard Failure but Already Connected status (" +
-                                       status + ")" + statusTail(msgId, con));
+                                       "Hard failure while already connected -> " +
+                                       statusWords(status) + " (Status: " + status + ")" +
+                                       statusTail(msgId, con));
                 } else if (!con.getIsConnected() || con.getHighestAckedThrough() < 0) {
                     _log.warnThrottled("statusHardFailClosed",
-                                       "Received Hard Failure but Already Closed status (" +
-                                       status + ")" + statusTail(msgId, con));
+                                       "Hard failure while already closed -> " +
+                                       statusWords(status) + " (Status: " + status + ")" +
+                                       statusTail(msgId, con));
                 } else {
                     _log.warnThrottled("statusHardFail",
-                        "Received Hard Failure status (" + status + ")" + statusTail(msgId, con));
+                        "Hard failure -> " + statusWords(status) + " (Status: " + status + ")" +
+                        statusTail(msgId, con));
                     _messageStatusMap.remove(id);
                     IOException ioe = new I2PSocketException(status);
                     con.getOutputStream().streamErrorOccurred(ioe);
@@ -666,20 +672,91 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             case MessageStatusMessage.STATUS_SEND_GUARANTEED_SUCCESS:
             case MessageStatusMessage.STATUS_SEND_SUCCESS_LOCAL:
                 _log.infoThrottled("statusSuccess",
-                    "Received Success status (" + status + ")" + statusTail(msgId, con));
+                    "Delivery succeeded -> " + statusWords(status) +
+                    " (Status: " + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 break;
 
             case MessageStatusMessage.STATUS_SEND_ACCEPTED:
                 _log.infoThrottled("statusAccepted",
-                    "Received Accept status (" + status + ")" + statusTail(msgId, con));
+                    "Send accepted -> " + statusWords(status) +
+                    " (Status: " + status + ")" + statusTail(msgId, con));
                 break;
 
             default:
                 _log.warnThrottled("statusUnknown",
-                    "Received UNKNOWN status (" + status + ")" + statusTail(msgId, con));
+                    "Unrecognized status -> " + statusWords(status) +
+                    " (Status: " + status + ")" + statusTail(msgId, con));
                 _messageStatusMap.remove(id);
                 break;
+        }
+    }
+
+    /**
+     * <p>What a message-status number means, in words, for the row that reports it.
+     * <p>The status is one byte off the wire and every row used to print it as
+     * {@code status (20)}: the reader had to know that 20 is
+     * {@link MessageStatusMessage#STATUS_SEND_FAILURE_EXPIRED_LEASESET}, and the
+     * number says nothing at all to anyone who does not. The words carry the
+     * finding; the number stays beside them, as {@code (Status: 20)}, so a row is
+     * still greppable by code.
+     * <p>Each phrase is the condition the constant documents, not its name -
+     * {@code "The destination's LeaseSet has expired"}, not "EXPIRED LEASESET",
+     * which is a constant a reader would have to look up.
+     *
+     * @param status the {@link MessageStatusMessage} STATUS_ constant received
+     * @return the condition in words, capitalized to follow an arrow, never empty
+     * @since 0.9.72+
+     */
+    static String statusWords(int status) {
+        switch (status) {
+            case MessageStatusMessage.STATUS_AVAILABLE: return "The destination is available";
+            case MessageStatusMessage.STATUS_SEND_ACCEPTED: return "The router took the message";
+            case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_SUCCESS:
+                return "Best-effort delivery succeeded";
+            case MessageStatusMessage.STATUS_SEND_GUARANTEED_SUCCESS:
+                return "Guaranteed delivery succeeded";
+            case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE:
+                return "Best-effort delivery failed";
+            case MessageStatusMessage.STATUS_SEND_GUARANTEED_FAILURE:
+                return "Delivery failed, cause unknown";
+            case MessageStatusMessage.STATUS_SEND_SUCCESS_LOCAL:
+                return "A local destination received it";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL:
+                return "A local destination refused it";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_ROUTER:
+                return "The router is not ready or has shut down";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_NETWORK:
+                return "The peer has no network connectivity";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_BAD_SESSION:
+                return "The destination has no such session";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_BAD_MESSAGE:
+                return "The message payload is invalid";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_BAD_OPTIONS:
+                return "The message options are invalid";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_OVERFLOW:
+                return "A router queue was full";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED:
+                return "The message expired before it was sent";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL_LEASESET:
+                return "Our own LeaseSet is not usable";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_NO_TUNNELS:
+                return "No tunnel was available to send on";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_UNSUPPORTED_ENCRYPTION:
+                return "The destination uses encryption we cannot speak";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_DESTINATION:
+                return "The destination is not usable";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_BAD_LEASESET:
+                return "The destination's LeaseSet is not usable";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_EXPIRED_LEASESET:
+                return "The destination's LeaseSet has expired";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET:
+                return "The destination's LeaseSet was not found";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_META_LEASESET:
+                return "The destination has only a meta LeaseSet";
+            case MessageStatusMessage.STATUS_SEND_FAILURE_LOOPBACK:
+                return "We sent the message to ourselves";
+            default: return "A status this version does not know";
         }
     }
 
