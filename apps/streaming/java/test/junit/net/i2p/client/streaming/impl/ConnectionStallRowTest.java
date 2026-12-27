@@ -4,6 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
 import org.junit.Test;
 
 /**
@@ -56,6 +60,8 @@ public class ConnectionStallRowTest {
      * <p>The reason for holding is words after the arrow. It used to be a segment
      * with no value beside the two ages, which reads as a third measurement and
      * states nothing.
+     * <p>The finding is worded as it is in the two rows that close the same stall -
+     * {@code unacked}, not {@code unACKed} - so one search finds all three.
      */
     @Test
     public void heldRowNamesTheStreamItHolds() {
@@ -65,6 +71,43 @@ public class ConnectionStallRowTest {
         assertTrue("the outcome follows the arrow: " + first,
                    first.startsWith("Oldest unacked packet stalled -> Peer still answering, " +
                                    "holding the stream for "));
+    }
+
+    /**
+     * <p>The measured case: one live row read 112s stalled, 114s since progress and
+     * 114s since anything was received. The progress age repeated the receipt, so it
+     * is dropped and the row spends its segments on the measurements that differ.
+     */
+    @Test
+    public void heldRowDropsAnAgeItWouldRepeat() {
+        String row = Connection.stallHeldRow(PEER, 112_000L, 114_000L, 50, 114_000L, STREAM);
+        String[] lines = row.split("\n");
+        assertEquals("the finding, then the segments: " + row, 3, lines.length);
+        assertFalse("the progress age repeats the receipt: " + row,
+                    row.contains("Last progress"));
+        assertTrue(row, row.contains("Stalled on this path: 112s"));
+        assertTrue(row, row.contains("Last received: 114s"));
+        assertTrue(row, row.contains("Resends: 50"));
+        List<String> values = new ArrayList<>(5);
+        for (int i = 1; i < lines.length; i++) {
+            for (String seg : lines[i].split(" \\* ")) {
+                values.add(valueOf(seg));
+            }
+        }
+        assertEquals("one value under two labels: " + row, values.size(),
+                     new HashSet<>(values).size());
+    }
+
+    /**
+     * <p>The value part of a {@code key: value} segment - what two segments on one
+     * row would be repeating.
+     *
+     * @param seg one segment of a rendered row
+     * @return the value, or the segment itself when it carries no key
+     */
+    private static String valueOf(String seg) {
+        int colon = seg.indexOf(": ");
+        return colon < 0 ? seg : seg.substring(colon + 2);
     }
 
     /** <p>The forcing row names the stream it closed and carries the path age. */
@@ -141,18 +184,19 @@ public class ConnectionStallRowTest {
     /**
      * <p>The held row keeps its measurements apart: the age of the path, the age of the
      * hole, the silence that made holding the right call, and how many times the head
-     * packet has gone out. The two ages share a line and the two counts share the next, so
-     * the pair a reader compares - what this path has seen and what the stream has
-     * advanced - is side by side.
+     * packet has gone out. The receipt goes beside the path age, because the pair a
+     * reader compares is what this path has seen and what the peer has answered, and
+     * the hole's age and the resend count follow on the next line.
      */
     @Test
     public void heldRowKeepsTheFourMeasurementsApart() {
         String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30, 600_000L, STREAM);
         String[] lines = row.split("\n");
-        assertEquals("the finding, then the ages, then the counts", 3, lines.length);
+        assertEquals("the finding, then the ages, then the hole and its count", 3, lines.length);
+        assertTrue(lines[1], lines[1].startsWith("* Stream: " + STREAM + " * "));
         assertTrue(lines[1], lines[1].contains("Stalled on this path: 92s"));
-        assertTrue(lines[1], lines[1].contains("Last progress: 10m"));
-        assertTrue(lines[2], lines[2].contains("Last received: 45s"));
+        assertTrue(lines[1], lines[1].contains("Last received: 45s"));
+        assertTrue(lines[2], lines[2].contains("Last progress: 10m"));
         assertTrue(lines[2], lines[2].contains("Resends: 30"));
     }
 

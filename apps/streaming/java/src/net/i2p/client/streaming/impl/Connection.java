@@ -5967,6 +5967,12 @@ class Connection {
      * to be a segment with no value - "Silence under the inactivity window" - beside
      * the two ages, and the resend count stood on a third line: 9,719 rows of this one
      * family were 1.7 MB of the 6.8-hour ring, the largest family at INFO or above.
+     * <p>An age is printed once. The three ages are measured from different clocks and
+     * usually agree to the second - a live row on 2026-12-27 read 112s, 114s and 114s,
+     * and the progress age repeated the receipt beside it - so a fourth segment that
+     * carries a value already on the line is dropped, and the row spends its segments on
+     * the measurements that differ. The receipt stays even when it matches the path age,
+     * because it is the evidence for holding: the arrow says the peer is answering.
      *
      * @param peer the remote destination, in its bracketed hash form
      * @param stalledMs how long the path has been stuck, measured from the anchor
@@ -5979,19 +5985,53 @@ class Connection {
      * @param streamIds this connection's receive and send stream IDs, as
      *                  {@link #streamIds()} prints them - the destination is not enough
      *                  to identify the stream, because one destination holds many
-     * @return the row on three lines - the finding, then the stream with its two ages,
-     *         then its two counts - never null
+     * @return the row - the finding, then its segments packed onto as few lines as the
+     *         log page allows, the progress age only where it differs from the other
+     *         two - never null
      * @since 0.9.72+
      */
     static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends,
                                long progressAgeMs, String streamIds) {
-        return "Oldest unacked packet stalled -> Peer still answering, holding the stream for " + peer +
-               "\n* Stream: " + streamIds + " * Stalled on this path: " +
-               DataHelper.formatDuration(stalledMs) + " * Last progress: " +
-               (progressAgeMs >= 0 ? DataHelper.formatDuration(progressAgeMs) : "never") +
-               "\n* Last received: " + DataHelper.formatDuration(lastReceivedMs) +
-               " * Resends: " + resends;
+        String path = DataHelper.formatDuration(stalledMs);
+        String received = DataHelper.formatDuration(lastReceivedMs);
+        String progress = progressAgeMs >= 0 ? DataHelper.formatDuration(progressAgeMs) : "never";
+        List<String> segs = new ArrayList<>(5);
+        segs.add("Stream: " + streamIds);
+        segs.add("Stalled on this path: " + path);
+        segs.add("Last received: " + received);
+        // The hole's own age only earns its place when it says something the path age
+        // and the receipt do not - that the hole outlives this path, or that nothing
+        // has ever been acked.
+        if (!progress.equals(path) && !progress.equals(received)) {
+            segs.add("Last progress: " + progress);
+        }
+        segs.add("Resends: " + resends);
+        StringBuilder row = new StringBuilder(192);
+        row.append("Oldest unacked packet stalled -> Peer still answering, holding the stream for ").
+           append(peer);
+        // Packed, not fixed: the row has three to five segments and which ones survive
+        // depends on the ages, so a fixed break would leave a two-word line whenever a
+        // segment is dropped. The budget leaves room for the collapsed-repeats tally
+        // the throttle appends to the last line.
+        StringBuilder line = new StringBuilder(96);
+        for (String seg : segs) {
+            if (line.length() > 0 && line.length() + 3 + seg.length() > STALL_SEG_LINE_MAX) {
+                row.append('\n').append(line);
+                line.setLength(0);
+            }
+            line.append(line.length() > 0 ? " * " : "* ").append(seg);
+        }
+        return row.append('\n').append(line).toString();
     }
+
+    /**
+     * <p>How much of a rendered line the segments of a stall row may fill, leaving
+     * room for the {@code " (1/N shown)"} tally the log throttle appends to the last
+     * line of a throttled row - sixteen characters measured in the live ring.
+     *
+     * @since 0.9.72+
+     */
+    private static final int STALL_SEG_LINE_MAX = 84;
 
     /**
      * <p>This sends all 'normal' packets (acks and data) for the first time.
