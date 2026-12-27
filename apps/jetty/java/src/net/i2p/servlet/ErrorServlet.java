@@ -230,8 +230,8 @@ public class ErrorServlet extends HttpServlet {
         out.print("<hr>\n");
         out.print("<p>");
         out.print(_t("Please report bugs on {0} or {1}",
-                       "<a href=\"https://github.com/I2PPlus/i2pplus/issues\">github.com</a>",
-                       "<a href=\"http://git.idk.i2p/I2P_Developers/i2p.i2p/issues\">git.idk.i2p</a>"));
+                       "<a href=\"https://github.com/I2PPlus/i2pplus/issues\" target=_blank>github.com</a>",
+                       "<a href=\"http://git.idk.i2p/I2P_Developers/i2p.i2p/issues\" target=_blank>git.idk.i2p</a>"));
         out.print(".</p>\n");
         out.print("<p>" + _t("Please include this information in bug reports") + ":</p>\n");
         out.print("</div>\n");
