@@ -9,7 +9,9 @@
 package net.i2p.sam;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.io.OutputStream;
 import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.NoRouteToHostException;
@@ -67,7 +69,10 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
     private final Object socketServerLock = new Object();
     /** <p>This is ONLY set for FORWARD, not for ACCEPT. */
     private I2PServerSocket socketServer;
-    /** <p>This is the count of active ACCEPT sockets. */
+    /**
+     * <p>Threads blocked waiting for an incoming socket, acceptor or forwarder,
+     * so {@link #close()} can release every one of them with a poison socket.
+     */
     private final AtomicInteger _acceptors = new AtomicInteger();
     /** <p>For subsession only, null otherwise. */
     private final LinkedBlockingQueue<I2PSocket> _acceptQueue;
@@ -201,7 +206,9 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
      * for shutdown and avoid leaking threads on idle sessions.
      *
      * @return the next queued socket, or null if the queue is empty
-     * after the timeout (caller must handle null)
+     *         after the timeout (caller must handle null). A subsession's
+     *         close() puts a {@link PoisonSocket} here to end the waiter,
+     *         recognized by {@code getPort() == PoisonSocket.POISON}.
      * @throws ConnectException if the thread is interrupted
      * @since 0.9.25
      */
@@ -215,6 +222,31 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
             ce.initCause(ie);
             throw ce;
         }
+    }
+
+    /**
+     * <p>True if the socket is the end-of-queue marker a closed session leaves
+     * behind, which is how an acceptor or a forwarder learns the session is gone.
+     *
+     * @param sock the socket taken from the accept queue, or null after a poll timeout
+     * @return true if the queue is telling this thread to stop
+     * @since 0.9.72+
+     */
+    static boolean isPoison(I2PSocket sock) {
+        return sock != null && sock.getPort() == PoisonSocket.POISON;
+    }
+
+    /**
+     * <p>How many markers {@link #close()} must offer so nobody is left blocked in
+     * {@link #acceptSocket()}: one for each thread waiting now, plus one for a
+     * thread that is about to enter the poll.
+     *
+     * @param waiters threads counted in {@link #_acceptors}, zero or more
+     * @return the markers to offer, always more than the number of waiters
+     * @since 0.9.72+
+     */
+    static int poisonCount(int waiters) {
+        return waiters + 1;
     }
 
     /**
@@ -485,8 +517,18 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         try {
             handler.getBridge().unregisterHandlerFromPool(handler);
             while (true) {
-                if (_acceptQueue != null) i2ps = acceptSocket();
-                else i2ps = socketMgr.getServerSocket().accept();
+                if (_acceptQueue != null) {
+                    i2ps = acceptSocket();
+                    if (isPoison(i2ps)) {
+                        // close() put this here to end us
+                        if (_log.shouldDebug())
+                            _log.debug("Accept ended -> Session closed for " + nick);
+                        handler.stopHandling();
+                        return;
+                    }
+                } else {
+                    i2ps = socketMgr.getServerSocket().accept();
+                }
                 rec = SAMv3Handler.sSessionsHash.get(nick);
                 if (rec == null) {
                     handler.stopHandling();
@@ -580,7 +622,22 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         }
 
         SocketForwarder forwarder = new SocketForwarder(host, port, isSSL, verbose, sendPorts);
-        rec.startThread(new I2PAppThread(forwarder, "SAMStrmFwd"));
+        // Counted as a waiter on _acceptQueue so close() poisons enough entries
+        // to release the forwarder's own accept loop as well as the acceptors.
+        _acceptors.incrementAndGet();
+        rec.startThread(new I2PAppThread(new Runnable() {
+            /**
+             * <p>Forward until the loop ends, then stop counting as a waiter.
+             */
+            @Override
+            public void run() {
+                try {
+                    forwarder.run();
+                } finally {
+                    _acceptors.decrementAndGet();
+                }
+            }
+        }, "SAMStrmFwd"));
     }
 
     /**
@@ -631,8 +688,13 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 // wait and accept a connection from I2P side
                 I2PSocket i2ps;
                 try {
-                    if (_acceptQueue != null) i2ps = acceptSocket();
-                    else i2ps = getSocketServer().accept();
+                    if (_acceptQueue != null) {
+                        i2ps = acceptSocket();
+                        if (isPoison(i2ps))
+                            break;
+                    } else {
+                        i2ps = getSocketServer().accept();
+                    }
                     if (i2ps == null) continue;
                 } catch (SocketTimeoutException ste) {
                     continue;
@@ -717,6 +779,8 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                     continue;
                 }
             }
+            if (_log.shouldDebug())
+                _log.debug("Socket forwarder closed for " + nick);
         }
     }
 
@@ -855,6 +919,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
         if (rec == null) throw new InterruptedIOException();
 
         I2PServerSocket server = null;
+        boolean shared;
         synchronized (this.socketServerLock) {
             if (this.socketServer == null) {
             	 String msg = "No socket server is defined for this destination";
@@ -863,19 +928,197 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
             }
             server = this.socketServer;
             this.socketServer = null;
-            if (_log.shouldDebug()) _log.debug("Releasing socket server to stop incoming forwarding -> Object: " + this);
+            shared = _acceptQueue != null;
         }
+        if (shared) {
+            // A subsession does not own the server socket - the primary session
+            // and the other subsessions are still accepting on it, and the
+            // forwarder's loop ends when the reference above goes null.
+            if (_log.shouldDebug())
+                _log.debug("Stopping the subsession forwarder -> Leaving the shared socket server open");
+            return;
+        }
+        if (_log.shouldDebug())
+            _log.debug("Stopping the forwarder -> Closing the socket server");
         try {
             server.close();
         } catch (I2PException e) { /* ignore */ }
     }
 
     /**
-     * <p>Close the stream session.
+     * <p>Close the stream session, ending the acceptor and forwarder threads of a
+     * subsession first.
      */
     @Override
     public void close() {
-        // TODO Why do we override?
+        synchronized (this.socketServerLock) {
+            this.socketServer = null;
+        }
+        if (_acceptQueue != null) {
+            // Each waiter is blocked in acceptSocket(), and the queue is this
+            // subsession's own, so release them with a poison socket each rather
+            // than closing the server socket the primary session still owns.
+            I2PSocket poison = new PoisonSocket();
+            int cnt = poisonCount(_acceptors.get());
+            for (int i = 0; i < cnt; i++)
+                _acceptQueue.offer(poison);
+        }
         if (_isOwnSession) socketMgr.destroySocketManager();
+    }
+
+    /**
+     * <p>End-of-queue marker for a subsession's accept queue, recognized by
+     * {@code getPort() == POISON}. A subsession's acceptor and forwarder threads
+     * block in {@link #acceptSocket()}, so {@link #close()} releases them by
+     * offering one of these each instead of closing the shared server socket.
+     * Nothing is ever read through a poison socket, so every accessor returns
+     * null or a harmless default.
+     *
+     * @since 0.9.72+
+     */
+    static class PoisonSocket implements I2PSocket {
+
+        /** <p>What {@link #getPort()} returns, identifying this socket as the marker. */
+        public static final int POISON = -1;
+
+        /**
+         * <p>Builds the marker. There is nothing to hold - it carries no
+         * destination, streams or options - so one instance may be offered to
+         * every waiter.
+         */
+        PoisonSocket() {
+        }
+
+        /**
+         * <p>No destination on either side.
+         *
+         * @return null, always
+         */
+        @Override
+        public Destination getThisDestination() {
+            return null;
+        }
+
+        /**
+         * <p>No destination on either side.
+         *
+         * @return null, always
+         */
+        @Override
+        public Destination getPeerDestination() {
+            return null;
+        }
+
+        /**
+         * <p>Nothing to read.
+         *
+         * @return null, always
+         */
+        @Override
+        public InputStream getInputStream() {
+            return null;
+        }
+
+        /**
+         * <p>Nothing to write.
+         *
+         * @return null, always
+         */
+        @Override
+        public OutputStream getOutputStream() {
+            return null;
+        }
+
+        /**
+         * <p>No socket options.
+         *
+         * @return null, always
+         */
+        @Override
+        public I2PSocketOptions getOptions() {
+            return null;
+        }
+
+        /**
+         * <p>Ignored - the marker is never used for I/O.
+         *
+         * @param options the options to ignore
+         */
+        @Override
+        public void setOptions(I2PSocketOptions options) {
+        }
+
+        /**
+         * <p>No read timeout applies.
+         *
+         * @return -1, always, meaning no timeout
+         */
+        @Override
+        public long getReadTimeout() {
+            return -1;
+        }
+
+        /**
+         * <p>Ignored - the marker is never used for I/O.
+         *
+         * @param ms the timeout to ignore
+         */
+        @Override
+        public void setReadTimeout(long ms) {
+        }
+
+        /**
+         * <p>The session this marker stands for is over.
+         *
+         * @return true, always
+         */
+        @Override
+        public boolean isClosed() {
+            return true;
+        }
+
+        /**
+         * <p>The value callers compare against to recognize the marker.
+         *
+         * @return {@link #POISON}
+         */
+        @Override
+        public int getPort() {
+            return POISON;
+        }
+
+        /**
+         * <p>No local port, as for the peer port.
+         *
+         * @return {@link #POISON}
+         */
+        @Override
+        public int getLocalPort() {
+            return POISON;
+        }
+
+        /**
+         * <p>Ignored - the marker is never used for I/O.
+         */
+        @Override
+        public void reset() {
+        }
+
+        /**
+         * <p>Ignored - the marker holds no resources.
+         */
+        @Override
+        public void close() {
+        }
+
+        /**
+         * <p>The marker's name, for the logs.
+         *
+         * @return POISON
+         */
+        @Override
+        public String toString() {
+            return "POISON";
+        }
     }
 }
