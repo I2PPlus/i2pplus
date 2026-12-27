@@ -25,6 +25,10 @@ import net.i2p.I2PAppContext;
  * <p>No Content-Security-Policy is added here. A policy strict enough to be worth
  * having blocks the inline handlers of the plugin pages the console serves
  * unmodified, and those pages are not ours to rewrite.
+ * <p>Cookies are hardened further in, by {@link net.i2p.servlet.filters.SameSiteCookieFilter},
+ * at the point the container queues them - by the time a response comes back up
+ * through this handler its headers have been written, and editing them changes
+ * nothing.
  *
  * @since 0.9.72+
  */

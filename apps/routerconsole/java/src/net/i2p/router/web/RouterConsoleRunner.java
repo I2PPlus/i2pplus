@@ -12,6 +12,7 @@ import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.StringTokenizer;
 import java.util.concurrent.LinkedBlockingQueue;
+import javax.servlet.DispatcherType;
 import javax.servlet.ServletRequest;
 import net.i2p.I2PAppContext;
 import net.i2p.app.ClientApp;
@@ -33,6 +35,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.app.RouterApp;
 import net.i2p.router.news.NewsManager;
 import net.i2p.router.update.ConsoleUpdateManager;
+import net.i2p.servlet.filters.SameSiteCookieFilter;
 import net.i2p.util.Addresses;
 import net.i2p.util.FileSuffixFilter;
 import net.i2p.util.FileUtil;
@@ -60,6 +63,7 @@ import org.eclipse.jetty.server.handler.DefaultHandler;
 import org.eclipse.jetty.server.handler.HandlerCollection;
 import org.eclipse.jetty.server.handler.HandlerWrapper;
 import org.eclipse.jetty.server.handler.RequestLogHandler;
+import org.eclipse.jetty.servlet.FilterHolder;
 import org.eclipse.jetty.servlet.ServletHandler;
 import org.eclipse.jetty.servlet.ServletHolder;
 import net.i2p.util.Log;
@@ -1168,6 +1172,11 @@ public class RouterConsoleRunner implements RouterApp {
         }
         // Session cookie hardening
         context.getServletContext().getSessionCookieConfig().setHttpOnly(true);
+        // And SameSite on every cookie the webapp sends, the session cookie the
+        // container mints itself included. Added here rather than in each war's
+        // descriptor so a plugin that declares no filter of its own is covered too.
+        context.addFilter(new FilterHolder(SameSiteCookieFilter.class), "/*",
+                          EnumSet.allOf(DispatcherType.class));
         // Support large forms for multi-tunnel admin
         context.getServletContext().setAttribute("org.eclipse.jetty.server.Request.maxFormContentSize", 1000000);
         context.getServletContext().setAttribute("org.eclipse.jetty.server.Request.maxFormKeys", 10000);
