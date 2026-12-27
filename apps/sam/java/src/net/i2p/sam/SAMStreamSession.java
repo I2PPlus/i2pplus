@@ -151,7 +151,7 @@ class SAMStreamSession implements SAMMessageSess {
         }
 
         if (_log.shouldDebug())
-            _log.debug("SAM STREAM session instantiated");
+            _log.debug("Initializing the SAM stream session");
 
         Properties allprops = (Properties) System.getProperties().clone();
         allprops.putAll(props);
@@ -217,7 +217,7 @@ class SAMStreamSession implements SAMMessageSess {
         this.recv = recv;
         _log = I2PAppContext.getGlobalContext().logManager().getLog(getClass());
         if (_log.shouldDebug())
-            _log.debug("SAM STREAM session instantiated");
+            _log.debug("Initializing the SAM stream session");
         canCreate = true;
         Properties allprops = (Properties) System.getProperties().clone();
         allprops.putAll(props);

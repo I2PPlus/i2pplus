@@ -157,12 +157,12 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 }
 
                 SocketChannel clientSocketChannel = getClientSocket();
-                if (clientSocketChannel == null) {
-                    _log.info("Connection closed by client");
-                    break;
-                }
-                if (clientSocketChannel.socket() == null) {
-                    _log.info("Connection closed by client");
+                // One condition, one row: either half means the client is gone.
+                // A client hanging up is ordinary operation for a SAM server, so
+                // it is DEBUG, not a row the operator sees once per connection.
+                if (clientSocketChannel == null || clientSocketChannel.socket() == null) {
+                    if (_log.shouldDebug())
+                        _log.debug("Connection closed by client");
                     break;
                 }
                 buf.setLength(0);
