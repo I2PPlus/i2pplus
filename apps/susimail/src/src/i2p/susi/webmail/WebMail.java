@@ -3063,7 +3063,8 @@ public class WebMail extends HttpServlet {
             response.setContentType("text/html");
             StringBuilder buf = new StringBuilder(16*1024);
 
-            buf.append("<!DOCTYPE HTML>\n<html class=\"").append(theme).append("\">\n")
+            buf.append("<!DOCTYPE HTML>\n<html lang=\"").append(Translate.getLanguage(I2PAppContext.getGlobalContext())).
+                   append("\" class=\"").append(theme).append("\">\n")
                .append("<head>\n")
                .append("<script src=/js/setupIframe.js></script>\n")
                .append("<meta http-equiv=Content-Type content=text/html; charset=utf-8>\n")
