@@ -3213,7 +3213,7 @@ public class WebMail extends HttpServlet {
             if (isLogin) {
                 buf.append("\n<div class=footer>\n<script src=/js/togglePassword.js></script>\n<p class=footer>")
                    .append(_t("{0} is an I2P-exclusive service provided by {1}.", "<b>I2PMail</b>",
-                           "<a href=\"http://hq.postman.i2p/\" target=_blank>Postman</a>")).append(' ')
+                           "<a href=\"http://hq.postman.i2p/\" target=_blank rel=noreferrer>Postman</a>")).append(' ')
                    .append(_t("{0} webmail client &copy; Susi 2004-2005.", "<b>SusiMail</b>"))
                    .append("</p>\n</div>\n");
             }
@@ -4260,8 +4260,8 @@ public class WebMail extends HttpServlet {
            .append(spacer).append(button(OFFLINE, _t("Read Mail Offline")))
            .append(spacer).append("<a href=\"/susimail/?configure\" id=settings class=fakebutton>").append(_t("Settings"))
            .append("</a></td></tr>\n<tr><td colspan=2><hr>")
-           .append("<a href=\"http://hq.postman.i2p/?page_id=14\" target=_blank>").append(_t("Learn about I2PMail")).append("</a> | ")
-           .append("<a href=\"http://hq.postman.i2p/?page_id=16\" target=_blank>").append(_t("Create Account")).append("</a></td>")
+           .append("<a href=\"http://hq.postman.i2p/?page_id=14\" target=_blank rel=noreferrer>").append(_t("Learn about I2PMail")).append("</a> | ")
+           .append("<a href=\"http://hq.postman.i2p/?page_id=16\" target=_blank rel=noreferrer>").append(_t("Create Account")).append("</a></td>")
            .append("</tr>\n</table>\n</div>\n");
 
         out.print(buf.toString());
