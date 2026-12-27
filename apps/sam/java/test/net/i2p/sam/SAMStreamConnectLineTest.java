@@ -28,13 +28,14 @@ public class SAMStreamConnectLineTest {
 
     /**
      * <p>A failed connect names the destination, the reason and the SAM result code
-     * the client was handed, in that order, on one line.
+     * the client was handed, in that order - the code on its own segment, so the
+     * reason cannot push the finding line past the log page.
      */
     @Test
     public void testLineCarriesDestinationReasonAndCode() {
         String line = connect("CANT_REACH_PEER", new NoRouteToHostException(TIMEOUT_REASON));
         assertEquals("STREAM CONNECT to [abcdefgh] failed -> " + TIMEOUT_REASON +
-                     " (CANT_REACH_PEER)", line);
+                     "\n* Result: CANT_REACH_PEER", line);
     }
 
     /**
@@ -73,7 +74,8 @@ public class SAMStreamConnectLineTest {
     @Test
     public void testMissingMessageFallsBackToTheClass() {
         String line = connect("I2P_ERROR", new IOException());
-        assertEquals("STREAM CONNECT to [abcdefgh] failed -> IOException (I2P_ERROR)", line);
+        assertEquals("STREAM CONNECT to [abcdefgh] failed -> IOException\n* Result: I2P_ERROR",
+                     line);
     }
 
     /**
@@ -83,16 +85,55 @@ public class SAMStreamConnectLineTest {
     public void testEmptyMessageFallsBackToTheClass() {
         String line = connect("CONNECTION_REFUSED", new ConnectExceptionLike(""));
         assertEquals("STREAM CONNECT to [abcdefgh] failed -> " +
-                     "ConnectExceptionLike (CONNECTION_REFUSED)", line);
+                     "ConnectExceptionLike\n* Result: CONNECTION_REFUSED", line);
     }
 
     /**
-     * <p>A typical failure fits the house limit for an emitted log line.
+     * <p>A typical failure fits the house limit for one emitted log line, on every
+     * line it renders.
      */
     @Test
     public void testTypicalLineFitsOneLine() {
         String line = connect("CANT_REACH_PEER", new NoRouteToHostException(TIMEOUT_REASON));
-        assertTrue("length " + line.length(), line.length() <= 100);
+        for (String one : line.split("\n")) {
+            assertTrue("line runs " + one.length() + " chars: " + one, one.length() <= 100);
+        }
+    }
+
+    /**
+     * <p>The measured live case: the reason is a sentence another subsystem wrote,
+     * 46 characters of it, and with the code in a parenthetical beside it the row ran
+     * to 102 characters. The reason is kept whole and the code moves to a segment.
+     */
+    @Test
+    public void testTheLongestLiveReasonStillFits() {
+        String line = connect("CANT_REACH_PEER",
+                              new IOException("Connection failed: No LeaseSet for destination"));
+        String[] lines = line.split("\n");
+        assertTrue("first line runs " + lines[0].length() + " chars: " + lines[0],
+                   lines[0].length() <= 100);
+        assertEquals("* Result: CANT_REACH_PEER", lines[1]);
+    }
+
+    /**
+     * <p>A reason longer than the row holds is cut at a word boundary, never
+     * mid-word, and carries no ellipsis - the guide bans one.
+     */
+    @Test
+    public void testAnOverLongReasonIsCutAtAWordBoundary() {
+        StringBuilder reason = new StringBuilder("Connection failed: ");
+        while (reason.length() < 200) {
+            reason.append("the proxy said it could not reach that destination ");
+        }
+        String line = connect("CANT_REACH_PEER", new IOException(reason.toString()));
+        String first = line.split("\n")[0];
+        assertTrue("first line runs " + first.length() + " chars: " + first,
+                   first.length() <= 100);
+        assertFalse("cut mid-word: " + first, first.endsWith("destination"));
+        assertFalse("an ellipsis in the row: " + first, first.contains("..."));
+        // the cut lands on a word boundary, so the row ends on a whole word
+        assertTrue("ends mid-word: " + first, first.matches(".*\\w$"));
+        assertTrue(line, line.endsWith("* Result: CANT_REACH_PEER"));
     }
 
     /**

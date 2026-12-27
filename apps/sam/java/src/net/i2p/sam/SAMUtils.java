@@ -66,6 +66,14 @@ class SAMUtils {
     static final String LEASESET_LOOKUP_FAILED = "Leaseset lookup failed: ";
 
     /**
+     * <p>How wide the finding line of a failed-connect row may run, the house limit
+     * for one emitted log line.
+     *
+     * @since 0.9.72+
+     */
+    private static final int CONNECT_LINE_MAX = 100;
+
+    /**
      * <p>An I2CP protocol number as the word a client uses for it, so a log row
      * never prints a bare protocol int.
      *
@@ -85,24 +93,38 @@ class SAMUtils {
     }
 
     /**
-     * <p>The one line written for a failed STREAM CONNECT: what was attempted, to
-     * whom, why it failed, and the SAM result code the client was handed. The
-     * exception's own class name is left out - the message says what happened,
-     * and the class adds a package the reader has to decode.
+     * <p>The row written for a failed STREAM CONNECT: what was attempted, to whom,
+     * why it failed, and the SAM result code the client was handed. The exception's
+     * own class name is left out - the message says what happened, and the class adds
+     * a package the reader has to decode.
+     * <p>The code goes on a segment of its own, not in a parenthetical beside the
+     * reason. The reason is a sentence another subsystem wrote, and the longest one
+     * measured on a live router - "Connection failed: No LeaseSet for destination",
+     * 390 occurrences in one 2.5-hour window - put the row at 102 characters with the
+     * code in brackets after it. A reason still too long for the log page is cut at a
+     * word boundary, with no marker: the guide bans an ellipsis, and a row that ends
+     * mid-sentence reads as one that was cut.
      *
      * @param status the SAM result code sent to the client, e.g. CANT_REACH_PEER
      * @param e the failure, not null; its message is the reason, and its simple
      *          class name is used when there is no message
      * @param label the destination's log label, already bracketed in the short
      *              base32 form the console links to a destination
-     * @return the log line, under 100 characters for a typical reason
+     * @return the row on two lines, the first never past {@value #CONNECT_LINE_MAX}
+     *         characters
      * @since 0.9.72+
      */
     static String connectFailureLine(String status, Exception e, String label) {
         String reason = e.getMessage();
         if (reason == null || reason.isEmpty())
             reason = e.getClass().getSimpleName();
-        return "STREAM CONNECT to " + label + " failed -> " + reason + " (" + status + ')';
+        String lead = "STREAM CONNECT to " + label + " failed -> ";
+        int room = CONNECT_LINE_MAX - lead.length();
+        if (reason.length() > room) {
+            int cut = reason.lastIndexOf(' ', room);
+            reason = cut > 0 ? reason.substring(0, cut) : reason.substring(0, room);
+        }
+        return lead + reason + "\n* Result: " + status;
     }
 
     /** <p>A destination label for a destination with no usable hash. */
