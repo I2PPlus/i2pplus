@@ -1060,8 +1060,8 @@ class SAMStreamSession implements SAMMessageSess {
                         } catch (IOException ioe) {
                             // ok, the stream failed, but the SAM client didn't
                             if (_log.shouldWarn())
-                                _log.warn("Writing stream bytes to the peer failed -> Dropping the stream (ID: " +
-                                          _id + ")", ioe);
+                                _log.warn("Writing stream bytes to the peer failed -> Dropping the stream" +
+                                          " (ID: " + _id + ")" + Log.errorWords(ioe));
 
                             removeSocketHandler(_id);
                             stopRunning();

@@ -22,6 +22,7 @@ import net.i2p.crypto.SigType;
 import net.i2p.data.Base64;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.Destination;
+import net.i2p.util.Log;
 import net.i2p.util.PasswordManager;
 
 /**
@@ -492,7 +493,9 @@ class SAMv3Handler extends SAMv1Handler
                     try {
                         session.close();
                     } catch (RuntimeException e) {
-                        _log.warn("Closing the SAM session left by a failed start failed", e);
+                        // ERROR, trace and all: nothing here throws a RuntimeException
+                        // on purpose, so the frames are what locate the bug.
+                        _log.error("Closing the SAM session left by a failed start failed", e);
                     }
                 }
                 session = null;
@@ -598,7 +601,10 @@ class SAMv3Handler extends SAMv1Handler
             // A sub-session that blows up on the way in or out must not take the MASTER
             // session's connection down with it - every other sub-session on this
             // connection is live, and its client is still waiting for a status line.
-            _log.warn("Changing a sub-session of a SAM master session failed", e);
+            // ERROR, trace and all: a RuntimeException here is not a client error, and
+            // the client already gets the words - the log is for the operator, and the
+            // frames are what say which sub-session blew up.
+            _log.error("Changing a sub-session of a SAM master session failed", e);
             msg = e.toString();
         }
         if (msg == null)
@@ -753,7 +759,8 @@ class SAMv3Handler extends SAMv1Handler
             return false;
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Starting a SAM stream connect failed", e);
+                _log.warn("Starting a SAM stream connect failed -> Rejecting the connect" +
+                          Log.errorWords(e));
             return false;
         }
     }
@@ -814,7 +821,9 @@ class SAMv3Handler extends SAMv1Handler
             // No acceptor thread could be started, or the session is half torn down.
             // Letting this out ends the SAM connection, and with it every other session
             // the client holds on this handler, for a failure the protocol has a word for.
-            _log.warn("Starting a SAM stream accept failed", e);
+            // ERROR, trace and all: a RuntimeException here is the router failing, not
+            // the client, and the frames say which part of the session is torn down.
+            _log.error("Starting a SAM stream accept failed", e);
             try {
                 notifyStreamResult(verbose, "I2P_ERROR", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }

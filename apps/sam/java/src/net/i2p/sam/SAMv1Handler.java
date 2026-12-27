@@ -32,6 +32,7 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
 /**
@@ -628,15 +629,17 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             } catch (EOFException e) {
                 if (_log.shouldWarn())
                     _log.warn("Rejected a SEND -> Too few bytes from the client" +
-                              " * Expected: " + size + " bytes * Error: " + e.getMessage());
+                              " * Expected: " + size + " bytes" + Log.errorWords(e));
                 return false;
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Parsing a SEND message failed", e);
+                    _log.warn("Parsing a SEND message failed -> Rejecting the command" +
+                              Log.errorWords(e));
                 return false;
             } catch (DataFormatException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Rejected a SEND -> The destination is not valid", e);
+                    _log.warn("Rejected a SEND -> The destination is not valid" +
+                              Log.errorWords(e));
                 return false;
             } catch (I2PSessionException e) {
                 _log.error("Sending a message failed -> " + e.getMessage());
@@ -748,7 +751,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             return false;
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Parsing a STREAM SEND message failed", e);
+                _log.warn("Parsing a STREAM SEND message failed -> Rejecting the command" +
+                          Log.errorWords(e));
             return false;
         }
     }

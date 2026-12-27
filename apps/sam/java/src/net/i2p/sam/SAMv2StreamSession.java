@@ -363,8 +363,8 @@ class SAMv2StreamSession extends SAMStreamSession {
                             // ok, the stream failed, but the SAM client didn't
 
                             if (_log.shouldLog(Log.WARN))
-                                _log.warn("Writing stream bytes to the peer failed ->" +
-                                          " Dropping the stream (ID: " + _id + ")", ioe);
+                                _log.warn("Writing stream bytes to the peer failed -> Dropping the stream" +
+                                          " (ID: " + _id + ")" + Log.errorWords(ioe));
 
                             removeSocketHandler(_id);
 

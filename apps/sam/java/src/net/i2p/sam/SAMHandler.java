@@ -228,15 +228,19 @@ abstract class SAMHandler implements Runnable, Handler {
      * they are logged at warn with the uptime that explains them; after that
      * they are errors.
      *
-     * @param e the error that stopped the session from starting, written with its trace
+     * @param e the error that stopped the session from starting - at WARN in its own
+     *          words, at ERROR with its trace
      * @since 0.9.71+
      */
     protected void logSessionError(Exception e) {
         String what = "Starting the SAM session failed for the client at " + getRemoteAddrPort();
         long up = bridge.getUptime();
         if (up < 60 * 1000L) {
+            // WARN, and no trace: in the first minute this is the client manager not
+            // listening yet, and the frames under it are SAM's own startup path. The
+            // exception's words are the finding; the ERROR arm below keeps its trace.
             _log.warn(what + " -> The router may not be ready yet (Uptime: " +
-                      DataHelper.formatDuration(up) + ")", e);
+                      DataHelper.formatDuration(up) + ")" + Log.errorWords(e));
         } else {
             _log.error(what, e);
         }
