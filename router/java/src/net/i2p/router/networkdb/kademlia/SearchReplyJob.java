@@ -121,8 +121,10 @@ class SearchReplyJob extends JobImpl {
 
             if (_searchJob.wasAttempted(peer)) {_duplicatePeers++;}
             if (_log.shouldDebug())
-                _log.debug("DbSearchReply received on search, referencing Router [" + peer.toShortBase64() +
-                           "] - Already known? " + (info != null));
+                _log.debug("Search reply references a router -> " +
+                           (info != null ? "Already known" : "Not known yet") +
+                           " * Router: [" + peer.toShortBase64() + "]" +
+                           " * From: [" + _peer.toShortBase64() + "]");
             if (shouldAdd) {
                 if (_searchJob.add(peer)) {_newPeers++;}
                 else {_seenPeers++;}

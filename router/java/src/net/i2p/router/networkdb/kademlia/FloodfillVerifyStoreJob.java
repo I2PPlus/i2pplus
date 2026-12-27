@@ -678,9 +678,9 @@ class FloodfillVerifyStoreJob extends JobImpl {
         getContext().statManager().addRateData("netDb.floodfillVerifyRetry", 1);
         final long readyAt = getContext().clock().now() + _retryDelayMs;
         if (_log.shouldInfo()) {
-            _log.info("Flood check retry for [" + _key.toShortBase32() +
-                      "] -> Requerying [" + (_target != null ? _target.toShortBase64() : "?") +
-                      "] in " + _retryDelayMs + "ms");
+            _log.info("Flood check retry for [" + _key.toShortBase32() + "] -> " +
+                      (_target != null ? "Requerying [" + _target.toShortBase64() + "]" : "Selecting a new peer") +
+                      " * Delay: " + _retryDelayMs + "ms");
         }
         Job cont = new JobImpl(getContext()) {
             public String getName() { return "Flood Verify Retry"; }

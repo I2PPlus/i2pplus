@@ -1774,7 +1774,8 @@ public class PersistentDataStore extends TransientDataStore {
         if (f.exists()) {
             boolean removed = f.delete();
             if (!removed && f.exists()) {
-                if (_log.shouldDebug()) {_log.debug("Unable to delete " + f.getAbsolutePath() + " -> Previously deleted?");}
+                if (_log.shouldDebug()) {_log.debug("Deleting the RouterInfo file failed -> It still exists" +
+                                                    "\n* File: " + f.getAbsolutePath());}
             } else if (_log.shouldDebug()) {_log.debug("Deleted " + f.getAbsolutePath());}
         }
     }

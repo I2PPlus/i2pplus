@@ -154,7 +154,7 @@ public class PublishLocalRouterInfoJob extends JobImpl {
                 // This won't really publish until the netdb is initialized.
                 getContext().netDb().publish(ri);
             } catch (IllegalArgumentException iae) {
-                _log.log(Log.CRIT, "Error publishing our identity - corrupt? Restart required", iae);
+                _log.log(Log.CRIT, "Publishing our RouterInfo failed -> Rebuilding a new identity", iae);
                 getContext().router().rebuildNewIdentity();
             }
         } catch (DataFormatException dfe) {
