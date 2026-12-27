@@ -424,7 +424,9 @@ function outerHeight(unit) {
  *
  * @param {HTMLElement} pre - the element holding the change log
  * @returns {{width: number, height: number, gap: number, columns: number,
- *            columnWidth: number}} the box's content area and the columns in it
+ *            columnWidth: number, paddingLeft: string, paddingRight: string}}
+ *          the box's content area and the columns in it, and the padding the box
+ *          stands its content in, as the theme gives them
  */
 function boxMetrics(pre) {
   const style = window.getComputedStyle(pre);
@@ -440,7 +442,8 @@ function boxMetrics(pre) {
     columns = each > 0 ? Math.max(1, Math.floor((width + gap) / (each + gap))) : 1;
   }
   return {width: width, height: height, gap: gap, columns: columns,
-          columnWidth: (width - (columns - 1) * gap) / columns};
+          columnWidth: (width - (columns - 1) * gap) / columns,
+          paddingLeft: style.paddingLeft, paddingRight: style.paddingRight};
 }
 
 /**
@@ -886,6 +889,15 @@ function reflow() {
   // lets the prose wrap, so it goes on once the theme's own multi-column numbers
   // have been read, while the box is still a multi-column box.
   let box = boxMetrics(pre);
+  // The box snaps its sideways scroll to a page, and a scroller with no scroll
+  // padding snaps a page's start edge to the padding box rather than to the edge
+  // the text starts at. The first page then rests a left-padding in from the
+  // start: the log's left edge is cut off, and the rule between the first page and
+  // the next is pulled into view at the right end of the box, so the reader sees
+  // two separators where one separates two pages. Snapping to the padding edge
+  // puts the first page at zero and lines every page up with the text beside it.
+  pre.style.scrollPaddingLeft = box.paddingLeft;
+  pre.style.scrollPaddingRight = box.paddingRight;
   pre.classList.add("reflowed");
   // One page is the count of columns the theme asks for at this width - two where
   // the theme splits the box, one below that width - and the box snaps its
