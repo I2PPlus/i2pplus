@@ -295,6 +295,30 @@ public class Log {
     }
 
     /**
+     * <p>Why an operation failed, for a row that does not pass the throwable to the
+     * logger. A stack trace exists to locate a bug, and at WARN the frames under a
+     * routine failure - a closed socket, a refused connection, a short read - are the
+     * router's own call chain, identical every time, naming nothing the row did not
+     * already say. The exception's own words go on the row instead.
+     * <p>An exception with no message is itself the diagnosis, so its class name is
+     * used rather than the word {@code null}.
+     *
+     * @param t what went wrong, null means the failure was never reported
+     * @return the {@code " * Error: x"} segment, never empty
+     * @since 0.9.72+
+     */
+    public static String errorWords(Throwable t) {
+        if (t == null) {
+            return " * Error: Not reported";
+        }
+        String msg = t.getMessage();
+        if (msg == null || msg.isEmpty()) {
+            return " * Error: " + t.getClass().getName();
+        }
+        return " * Error: " + msg;
+    }
+
+    /**
      * <p>Collapse repeats of a warning. See {@link #throttled}.
      *
      * @param key stable identifier for the condition
