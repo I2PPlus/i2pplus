@@ -6150,17 +6150,21 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                     "Too many pieces in \"{0}\", limit is {1}!",
                     info.getName(), Storage.MAX_PIECES);
         } else if (info.getPieceLength(0) > Storage.MAX_PIECE_SIZE) {
+            // Not formatSize2(long): that emits an HTML thin-space entity, and
+            // these strings are shown escaped, so the entity would be the text.
             return _t(
-                            "Pieces are too large in \"{0}\" ({1}B)!",
-                            info.getName(), DataHelper.formatSize2(info.getPieceLength(0)))
+                    "Pieces are too large in \"{0}\" ({1}B)!",
+                    info.getName(), DataHelper.formatSize2(info.getPieceLength(0), false))
                     + ' '
-                    + _t("Limit is {0}B", DataHelper.formatSize2(Storage.MAX_PIECE_SIZE));
+                    + _t("Limit is {0}B", DataHelper.formatSize2(Storage.MAX_PIECE_SIZE, false));
         } else if (info.getTotalLength() <= 0) {
             return _t("Torrent \"{0}\" has no data!", info.getName());
         } else if (info.getTotalLength() > Storage.MAX_TOTAL_SIZE) {
+            // The limit as a size, not as a raw long: MessageFormat would group
+            // the digits of a long argument into "1,073,741,824B".
             return _t(
                     "Torrents larger than {0}B are not supported yet \"{1}\"!",
-                    Storage.MAX_TOTAL_SIZE, info.getName());
+                    DataHelper.formatSize2(Storage.MAX_TOTAL_SIZE, false), info.getName());
         } else {
             return null;
         } // ok
