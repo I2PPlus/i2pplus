@@ -2224,17 +2224,19 @@ public class EepGet {
 
         for (int i = 0; i < _listeners.size(); i++)
             _listeners.get(i).transferFailed(_url, _bytesTransferred, _bytesRemaining, _currentAttempt);
-        // The host is the fact an operator acts on (which site is unreachable) and
-        // the reason is a single scalar, so line 1 holds both. The path is what says
-        // what was being fetched, and a tracker announce's query is 800 characters
-        // of destination - long enough to push the reason off the log page - so the
-        // path gets a line of its own, shortened to fit one. The attempt counts are a
-        // breakdown of the failure, so they follow on the next line, and "without
-        // data" names the count that ended the loop - the attempt total alone does
-        // not show it.
+        // The reason is a single scalar and the fact an operator acts on, so line 1
+        // carries it. The host is the other half of what to act on, but a .i2p
+        // hostname and a reason together run past one line, so it gets a line of its
+        // own. The path is what says what was being fetched, and a tracker announce's
+        // query is 800 characters of destination - long enough to push the reason off
+        // the log page - so the path gets a line of its own, shortened to fit one. The
+        // attempt counts are a breakdown of the failure, so they follow on the next
+        // line, and "without data" names the count that ended the loop - the attempt
+        // total alone does not show it.
         if (_log.shouldWarn())
-            _log.warn("[Eepget] Fetch from " + hostLabel(_url) + " failed -> " +
+            _log.warn("[Eepget] Fetch failed -> " +
                       (lastReason != null ? lastReason : "No attempt completed") +
+                      "\n* Host: " + hostLabel(_url) +
                       "\n* URL: " + pathLabel(_url) +
                       "\n* Attempts: " + _currentAttempt + " * Without data: " + _unproductiveAttempts +
                       (lastStatusCode > 0 ? " * Status: " + lastStatusCode : ""));
