@@ -82,6 +82,24 @@ class MLKEMDHState implements DHState, Cloneable {
         _hdh = hdh;
     }
 
+    /**
+     * <p>Allocates the key buffers of a clone, with the parameter set and the
+     * role of the state being cloned.
+     *
+     * @param isAlice true if the state being cloned holds a private key
+     * @param typ the parameter set of the state being cloned
+     * @param hdh the key factory to clone
+     * @since 0.9.72+
+     */
+    private MLKEMDHState(boolean isAlice, EncType typ, KeyFactory hdh)
+    {
+        type = typ;
+        publicKey = new byte [type.getPubkeyLen()];
+        privateKey = isAlice ? new byte [type.getPrivkeyLen()] : null;
+        mode = 0;
+        _hdh = hdh;
+    }
+
     @Override
     public void destroy() {
         clearKey();
@@ -254,16 +272,23 @@ class MLKEMDHState implements DHState, Cloneable {
         if (other == this)
             return;
         MLKEMDHState dh = (MLKEMDHState)other;
-                if (dh.privateKey != null)
+        if (dh.privateKey != null)
             System.arraycopy(dh.privateKey, 0, privateKey, 0, type.getPrivkeyLen());
-                if (dh.publicKey != null)
-            System.arraycopy(dh.publicKey, 0, publicKey, 0, type.getPubkeyLen());
+        System.arraycopy(dh.publicKey, 0, publicKey, 0, type.getPubkeyLen());
         mode = dh.mode;
     }
 
-    // I2P
+    /**
+     * <p>Copies the key material rather than the fields, so the clone owns
+     * its own key arrays. A shallow clone shared the arrays with the state it
+     * was made from, and either one clearing or overwriting a key changed the
+     * other.
+     * <p>I2P
+     */
     @Override
-    public MLKEMDHState clone() throws CloneNotSupportedException {
-        return (MLKEMDHState) super.clone();
+    public MLKEMDHState clone() {
+        MLKEMDHState rv = new MLKEMDHState(privateKey != null, type, _hdh);
+        rv.copyFrom(this);
+        return rv;
     }
 }

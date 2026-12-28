@@ -188,14 +188,25 @@ class Curve25519DHState implements DHState, Cloneable {
         System.arraycopy(dh.privateKey, 0, privateKey, 0, 32);
         System.arraycopy(dh.publicKey, 0, publicKey, 0, 32);
         mode = dh.mode;
+        // The encoded public key is a separate allocation, so a copy has to
+        // own its own copy of it: sharing it would let destroy() on either
+        // state wipe the other's key material.
+        if (dh.encodedPublicKey != null)
+            encodedPublicKey = Arrays.copyOf(dh.encodedPublicKey, dh.encodedPublicKey.length);
     }
 
     /**
+     * <p>Copies the key material rather than the fields, so the clone owns
+     * its own key arrays. A shallow clone shared the arrays with the state it
+     * was made from, and either one clearing or overwriting a key changed the
+     * other.
      * <p>I2P
      * @since 0.9.44
      */
     @Override
-    public Curve25519DHState clone() throws CloneNotSupportedException {
-        return (Curve25519DHState) super.clone();
+    public Curve25519DHState clone() {
+        Curve25519DHState rv = new Curve25519DHState(_xdh);
+        rv.copyFrom(this);
+        return rv;
     }
 }
