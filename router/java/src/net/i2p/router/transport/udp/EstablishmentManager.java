@@ -460,6 +460,68 @@ public class EstablishmentManager {
     static long getCorruptConfirmSuppressed() { return _corruptConfirmSuppressed.get(); }
 
     /**
+     * <p>How long an endpoint whose SessionConfirmed named no reachable address family
+     * is refused a new handshake. Long enough to cover several of the peer's own
+     * handshake timeouts, short enough that a peer which has since advertised an
+     * address we can reach it on is not shut out for a publish cycle.
+     *
+     * @since 0.9.72+
+     */
+    static final long FAMILY_HOLD_OFF_MS = 5*60*1000L;
+
+    /**
+     * <p>Whether a rejected SessionConfirmed is a fault the endpoint will repeat -
+     * its RouterInfo carries no SSU2 address in the family it contacted us over.
+     * <p>Classified by type, not by the message text: the fault travels out of the
+     * handshake inside the wrappers this catch sees, so the cause chain has to be
+     * walked anyway, and the wording is one string in another class. Pure decision,
+     * no state, safe for unit tests.
+     *
+     * @param e the failure thrown out of the handshake, may be null
+     * @return true if the endpoint should be refused its next handshake
+     * @since 0.9.72+
+     */
+    static boolean holdsOffEndpoint(Throwable e) {
+        // Bounded walk: a self-referencing cause would otherwise spin this loop, and
+        // no handshake path nests deeper than the two wrappers this catch unwraps.
+        for (int i = 0; i < 8 && e != null; i++, e = e.getCause()) {
+            if (e instanceof InboundEstablishState2.AddressFamilyFault) {return true;}
+        }
+        return false;
+    }
+
+    /**
+     * <p>The outcome half of the corrupt-SessionConfirmed row: what the router does
+     * about the next attempt, not only what it did with this one. A repeatable fault
+     * is answered with a hold-off; anything else is only rejected.
+     *
+     * @param holdOff true if the endpoint was just held off
+     * @return the words after the arrow, never null
+     * @since 0.9.72+
+     */
+    static String corruptConfirmOutcome(boolean holdOff) {
+        return holdOff ? "Rejected, new handshakes refused for " +
+                         DataHelper.formatDuration(FAMILY_HOLD_OFF_MS)
+                       : "Rejected";
+    }
+
+    /**
+     * <p>Refuse a new handshake from an endpoint for {@link #FAMILY_HOLD_OFF_MS}, in
+     * the same map an expired inbound establishment uses. The next SessionRequest from
+     * it is answered with a termination packet instead of a SessionCreated, so the peer
+     * learns the handshake failed rather than timing out and starting it again.
+     *
+     * @param id the endpoint to hold off, not null
+     * @since 0.9.72+
+     */
+    private void holdOffEndpoint(RemoteHostId id) {
+        if (id == null) {return;}
+        long exp = _context.clock().now() + FAMILY_HOLD_OFF_MS;
+        synchronized (_inboundBans) {_inboundBans.put(id, Long.valueOf(exp));}
+        _context.statManager().addRateData("udp.establishFamilyHoldOff", 1);
+    }
+
+    /**
      * <p>The reason a SessionConfirmed was rejected, for the log line.
      * The RuntimeException and GeneralSecurityException wrappers just
      * re-throw the real handshake failure, so report the root cause.
@@ -658,6 +720,9 @@ public class EstablishmentManager {
             "Outbound establishes refused because the peer is at its session limits", "Transport [UDP]", UDPTransport.RATES);
         _context.statManager().createRateStat("udp.establishFirstFailBackoff",
             "Outbound establishes held off because the peer's last session died on its first message",
+            "Transport [UDP]", UDPTransport.RATES);
+        _context.statManager().createRateStat("udp.establishFamilyHoldOff",
+            "Inbound endpoints refused a new handshake because their RouterInfo has no address in our family",
             "Transport [UDP]", UDPTransport.RATES);
                      _context.statManager().createRequiredRateStat("udp.establishRejected", "Pending outbound connections when we refuse to add any more", "Transport [UDP]", UDPTransport.RATES);
                      _context.statManager().createRequiredRateStat("udp.queuedOutbound.size", "Outbound connection queue size", "Transport [UDP]", UDPTransport.RATES);
@@ -2266,12 +2331,14 @@ public class EstablishmentManager {
         try {state.receiveSessionConfirmed(packet);}
         catch (RuntimeException e) {
             if (state != null && !isPeerBanned(state)) {
+                boolean holdOff = holdsOffEndpoint(e);
                 if (isLocalPolicyReject(e)) {
                     logPolicyReject(state, e);
                 } else {
                     if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
                         long suppressed = getCorruptConfirmSuppressed();
-                        _log.warn("[SSU] Corrupt SessionConfirmed received -> Rejected"
+                        _log.warn("[SSU] Corrupt SessionConfirmed received -> " +
+                                  corruptConfirmOutcome(holdOff)
                                   + "\n* " + state.toShortString()
                                   + "\n* Reason: " + corruptConfirmReason(e)
                                   + Log.suppressedTally(suppressed));
@@ -2283,6 +2350,14 @@ public class EstablishmentManager {
                     if (probe.getIP() != null) {
                         _context.banlist().badPacket(Addresses.toString(probe.getIP()), null);
                     }
+                }
+                // The peer's RouterInfo has no address we could ever reach it on, so
+                // the next handshake from that endpoint fails the same way. Refusing
+                // the request outright, with the same map the expired handshakes use,
+                // answers it with a termination instead of a SessionCreated we would
+                // only take back - which is what makes the peer stop.
+                if (holdOff) {
+                    holdOffEndpoint(state.getRemoteHostId());
                 }
             }
             _inboundStates.remove(state.getRemoteHostId());
