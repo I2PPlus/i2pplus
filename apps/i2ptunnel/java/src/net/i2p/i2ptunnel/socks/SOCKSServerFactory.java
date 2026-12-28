@@ -47,7 +47,8 @@ class SOCKSServerFactory {
         "Content-Type: text/html; charset=iso-8859-1\r\n" +
         "Cache-Control: no-cache\r\n" +
         "\r\n" +
-        "<html><body><H1>I2P SOCKS PROXY ERROR: REQUEST DENIED</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "</head><body><H1>I2P SOCKS PROXY ERROR: REQUEST DENIED</H1>" +
         "Your browser is misconfigured. This is a SOCKS proxy, not a HTTP proxy" +
         "</body></html>";
 

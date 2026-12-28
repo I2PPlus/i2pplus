@@ -427,6 +427,7 @@ public abstract class LocalHTTPServer {
                             String conURL = pm.getConsoleURL();
                             buf.append(NEWKEY)
                                .append("<!DOCTYPE html>\n<html>\n<head>\n")
+                               .append("<meta name=viewport content=\"width=device-width, initial-scale=1\">\n")
                                .append("<title>").append(_t("Your new encryption key")).append("</title>\n").append(headerLinks)
                                .append("</head>\n<body>\n<div class=logo>\n<a href=\"").append(conURL).append("\" title=\"")
                                .append(_t("Router Console")).append("\">").append(logo).append("</a><hr>\n");

@@ -558,7 +558,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: REQUEST DENIED</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: REQUEST DENIED</H1>" +
         "The requested address appears to be invalid.<BR>";
 
     /** <p>Error response for a sub-resource a page on the other network tried to load. */
@@ -568,7 +569,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: CROSS-NETWORK REQUEST DENIED</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: CROSS-NETWORK REQUEST DENIED</H1>" +
         "A page on one network (I2P or the clearnet) tried to load a sub-resource " +
         "(image, icon, favicon, script, stylesheet, font) from the other network. " +
         "This was blocked to keep the visit private and to stop the two networks' " +
@@ -581,7 +583,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: ADDRESS BLACKLISTED</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: ADDRESS BLACKLISTED</H1>" +
         "The requested address has been blacklisted.<BR>";
 
     /** <p>Error response when no outproxy is configured. */
@@ -591,7 +594,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: No outproxy found</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: No outproxy found</H1>" +
         "Your request was for a site outside of I2P, but you have no " +
         "HTTP outproxy configured. Please configure an outproxy in I2PTunnel";
 
@@ -602,7 +606,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: Destination key conflict</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: Destination key conflict</H1>" +
         "The addresshelper link you followed specifies a different destination key " +
         "than a host entry in your host database. " +
         "Someone could be trying to impersonate another website, " +
@@ -619,7 +624,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: Helper key not resolvable.</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: Helper key not resolvable.</H1>" +
         "The helper key you put for i2paddresshelper= is not resolvable. " +
         "It seems to be garbage data, or a mistyped b32. Check your URL " +
         "to try and fix the helper key to be either a b32 or a base64.";
@@ -631,7 +637,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>New Host Name with Address Helper</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>New Host Name with Address Helper</H1>" +
         "The address helper link you followed is for a new host name that is not in your addressbook. " +
         "You may either save the destination for this host name to your addressbook, or remember it only until your router restarts. " +
         "If you save it to your addressbook, you will not see this message again. " +
@@ -644,7 +651,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: NON-HTTP PROTOCOL</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: NON-HTTP PROTOCOL</H1>" +
         "The request uses a bad protocol. " +
         "The I2P HTTP Proxy supports HTTP and HTTPS requests only. Other protocols such as FTP are not allowed.<BR>";
 
@@ -655,7 +663,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: INVALID REQUEST URI</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: INVALID REQUEST URI</H1>" +
         "The request URI is invalid, and probably contains illegal characters. " +
         "If you clicked e.g. a forum link, check the end of the URI for any characters the browser has mistakenly added on.<BR>";
 
@@ -666,7 +675,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: REQUEST DENIED</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: REQUEST DENIED</H1>" +
         "Your browser is misconfigured. Do not use the proxy to access the router console or other localhost destinations.<BR>";
 
     /** <p>Error response for SSL requested to an I2P address. */
@@ -676,7 +686,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
         "Cache-Control: no-cache\r\n" +
         "Connection: close\r\n"+
         "\r\n" +
-        "<html><body><H1>I2P ERROR: SSL to I2P address rejected</H1>" +
+        "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+        "</head><body><H1>I2P ERROR: SSL to I2P address rejected</H1>" +
         "SSL to .i2p addresses denied by configuration." +
         "You may change the configuration in I2PTunnel";
 

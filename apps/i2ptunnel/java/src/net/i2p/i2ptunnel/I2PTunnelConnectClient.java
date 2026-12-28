@@ -47,7 +47,8 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
          "Cache-Control: no-cache\r\n"+
          "Connection: close\r\n"+
          "\r\n"+
-         "<html><body><H1>I2P ERROR: METHOD NOT ALLOWED</H1>"+
+         "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "</head><body><H1>I2P ERROR: METHOD NOT ALLOWED</H1>"+
          "The request uses a bad protocol. "+
          "The Connect Proxy supports CONNECT requests ONLY. Other methods such as GET are not allowed - Maybe you wanted the HTTP Proxy?.<BR>";
 
@@ -58,7 +59,8 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
          "Cache-Control: no-cache\r\n"+
          "Connection: close\r\n"+
          "\r\n"+
-         "<html><body><H1>I2P ERROR: REQUEST DENIED</H1>"+
+         "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "</head><body><H1>I2P ERROR: REQUEST DENIED</H1>"+
          "Your browser is misconfigured. Do not use the proxy to access the router console or other localhost destinations.<BR>";
 
     /**
