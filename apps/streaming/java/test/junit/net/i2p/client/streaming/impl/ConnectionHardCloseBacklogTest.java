@@ -203,4 +203,53 @@ public class ConnectionHardCloseBacklogTest {
             }
         }
     }
+
+    /**
+     * <p>A close caused by data that <em>arrived</em> writes no silence segment.
+     * The peer was not silent - it had just answered - and 16 rows in 11h28m on a
+     * live router put {@code Peer silent: 0ms} beside {@code Data received after
+     * local close}, where a reader could not tell a quiet peer from one that
+     * answered the moment we hung up.
+     */
+    @Test
+    public void testAReceiptCauseWritesNoSilenceSegment() {
+        String receipt = "Data received after local close";
+        long silent = Connection.peerSilenceMs(receipt, 10_000L, 9_990L);
+        String row = Connection.hardDisconnectBacklogLine(PEER, receipt, true, OUTSTANDING,
+                                                          BYTES_SENT, silent, false);
+        assertFalse(row, row.contains("Peer silent"));
+        assertTrue(row, row.contains("Outstanding: 12 packets"));
+        assertTrue(row, row.contains("Retransmit stall: none"));
+    }
+
+    /**
+     * <p>Every other cause keeps the segment, a zero included: for a send failure
+     * the zero is the finding, since the peer is answering fine and our own write
+     * is what failed.
+     */
+    @Test
+    public void testEveryOtherCauseKeepsTheSilenceSegment() {
+        String cause = "Packet send failed";
+        long silent = Connection.peerSilenceMs(cause, 10_000L, 10_000L);
+        String row = Connection.hardDisconnectBacklogLine(PEER, cause, true, OUTSTANDING,
+                                                          BYTES_SENT, silent, false);
+        assertTrue(row, row.contains("Peer silent: 0ms"));
+    }
+
+    /**
+     * <p>The helper returns -1 for the receipt cause and a non-negative age for
+     * every other one - including a stream that never received a packet, which
+     * reports its whole life rather than a negative duration.
+     */
+    @Test
+    public void testPeerSilenceIsMeaninglessOnlyForAReceiptCause() {
+        String receipt = "Data received after local close";
+        assertEquals(-1, Connection.peerSilenceMs(receipt, 10_000L, 9_990L));
+        assertEquals(10, Connection.peerSilenceMs("Packet send failed", 10_000L, 9_990L));
+        assertEquals(0, Connection.peerSilenceMs("Packet send failed", 10_000L, 10_000L));
+        assertEquals(10_000, Connection.peerSilenceMs("Retransmission limit reached",
+                                                      10_000L, 0L));
+        assertTrue(Connection.peerSilenceMs("Peer silent for the full inactivity window",
+                                            10_000L, 5_000L) >= 0);
+    }
 }

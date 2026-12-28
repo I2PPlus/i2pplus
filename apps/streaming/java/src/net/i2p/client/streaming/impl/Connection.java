@@ -6835,7 +6835,8 @@ class Connection {
                                    ? hardDisconnectBacklogLine(getRemotePeerString(), hardCause,
                                                                removeFromConMgr, outstanding,
                                                                _lifetimeBytesSent.get(),
-                                                               Math.max(0, _context.clock().now() - _lastReceivedOn),
+                                                               peerSilenceMs(hardCause, _context.clock().now(),
+                                                                             _lastReceivedOn),
                                                                stallOpenAtClose)
                                    : hardDisconnectLine(getRemotePeerString(), hardCause,
                                                         removeFromConMgr));
@@ -8051,7 +8052,9 @@ class Connection {
      *                         which case no clause is written
      * @param outstanding packets sent and not acknowledged, 1 or more
      * @param bytesSent bytes the stream sent over its lifetime, including resends
-     * @param peerSilentMs ms since the last packet came from the peer
+     * @param peerSilentMs ms since the last packet came from the peer, from
+     *                     {@link #peerSilenceMs(String, long, long)} - a negative
+     *                     value writes no segment at all
      * @param stallOpen true when a retransmit-stall episode was open at the close
      * @return the entry, with the cause on the first line and the values on one
      *         continuation line
@@ -8063,12 +8066,33 @@ class Connection {
                                             boolean stallOpen) {
         return "Hard disconnect from " + peerTag + " -> " + cause +
                "\n* Outstanding: " + outstanding + " packets * Sent: " +
-               DataHelper.formatSize(bytesSent) + " * Peer silent: " +
-               DataHelper.formatDuration(peerSilentMs) +
+               DataHelper.formatSize(bytesSent) +
+               (peerSilentMs >= 0 ? " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) : "") +
                " * Retransmit stall: " + (stallOpen ? "open" : "none") +
-               // The four values already fill the line; the manager clause is only
+               // The values already fill the line; the manager clause is only
                // owed by the one caller that kept the connection, so it gets its own.
                (removeFromConMgr ? "" : "\n* " + disconnectManagerClause(false));
+    }
+
+    /**
+     * <p>How long the peer has been silent, for the row that reports it, or -1
+     * when the cause of the disconnect makes the question meaningless.
+     * <p>A close caused by data that <em>arrived</em> is a close with a peer that
+     * was not silent at all, so the row printed {@code Peer silent: 0ms} beside
+     * {@code Data received after local close} - 16 of them in 11h28m on a live
+     * router, and a reader cannot tell whether the peer went quiet or answered the
+     * moment we hung up. A send failure is the other case: there the zero is the
+     * finding, since the peer is answering fine and our own write is what failed,
+     * so only the receipt cause writes no segment.
+     *
+     * @param cause the reason from {@link #hardDisconnectCause(String, String)}
+     * @param now the current time, per the router clock
+     * @param lastReceivedOn when the last packet arrived, 0 when none ever did
+     * @return ms since the peer was last heard from, or -1 for a receipt cause
+     * @since 0.9.72+
+     */
+    static long peerSilenceMs(String cause, long now, long lastReceivedOn) {
+        return CAUSE_DATA_AFTER_LOCAL_CLOSE.equals(cause) ? -1 : Math.max(0, now - lastReceivedOn);
     }
 
     /**
