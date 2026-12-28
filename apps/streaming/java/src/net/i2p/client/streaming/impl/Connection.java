@@ -1885,6 +1885,25 @@ class Connection {
     }
 
     /**
+     * <p>Pure decision: does this packet leave so little of our send window that it
+     * should ask the peer for an ack right away?
+     * <p>The peer cannot see our window size, so we ask for him: below a fixed floor
+     * of three unused slots, and below a fifth of the window, rounded up. A fifth,
+     * not a third: an ack request that fires while a third of the window is still
+     * free buys an ack we did not need yet, and every one of them makes the peer
+     * send a packet that carries no data.
+     *
+     * @param remaining unused slots in the send window, in packets, negative when
+     *                  the window shrank under us
+     * @param windowSize our current send window, in packets
+     * @return true if this packet should request an ack with no delay
+     * @since 0.9.72+
+     */
+    static boolean requestsImmediateAck(int remaining, int windowSize) {
+        return remaining < 3 || remaining < (windowSize + 4) / 5;
+    }
+
+    /**
      * <p>Age of the SYN phase (ms), measured from when the SYN packet was created.
      * <p>Not the connection's lifetime. A connect is constructed before it has a
      * route, a LeaseSet, or the first SYN: {@link
@@ -6202,11 +6221,7 @@ class Connection {
                     packet.setFlag(Packet.FLAG_DELAY_REQUESTED);
                 } else if (packet.isFlagSet(Packet.FLAG_CLOSE) ||
                     _unchokesToSend.decrementAndGet() > 0 ||
-                    // the other end has no idea what our window size is, so
-                    // help him out by requesting acks below the 1/3 point,
-                    // if remaining < 3, and every 8 minimum.
-                    (remaining < 3) ||
-                    (remaining < (windowSize + 2) / 3)) {
+                    requestsImmediateAck(remaining, windowSize)) {
                     packet.setOptionalDelay(0);
                     packet.setFlag(Packet.FLAG_DELAY_REQUESTED);
                 }
