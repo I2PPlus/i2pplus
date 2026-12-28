@@ -1124,8 +1124,14 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      * @since 0.9.4
      */
     private class Register extends SimpleTimer2.TimedEvent {
-        /** <p>Re-arms itself, so it is not the one-shot it used to be. */
-        private Register() {}
+        /**
+         * <p>Re-arms itself, so it is not the one-shot it used to be.
+         * The pool is given here because a TimedEvent with no pool is never
+         * queued at all - schedule() warns and drops the event.
+         */
+        private Register() {
+            super(_context.simpleTimer2());
+        }
 
         @Override
         public void timeReached() {
@@ -7800,8 +7806,15 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      * @since 0.9.1
      */
     private class Disconnector extends SimpleTimer2.TimedEvent {
-        /** <p>Drops trackers that have stopped answering. */
-        private Disconnector() {}
+        /**
+         * <p>Closes the I2P tunnel once the delay has passed. The pool is given
+         * here because a TimedEvent with no pool is never queued at all - schedule()
+         * warns and drops the event.
+         */
+        private Disconnector() {
+            super(_context.simpleTimer2());
+        }
+
         public void timeReached() {
             if (_util.connected()) {
                 _util.disconnect();
@@ -7868,8 +7881,15 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
      * @since 0.9.71+
      */
     private class DestCycle extends SimpleTimer2.TimedEvent {
-        /** <p>Rotates the destination used for announces. */
-        private DestCycle() {}
+        /**
+         * <p>Rotates the destination used for announces. The pool is given here
+         * because a TimedEvent with no pool is never queued at all - schedule()
+         * warns and drops the event.
+         */
+        private DestCycle() {
+            super(_context.simpleTimer2());
+        }
+
         public void timeReached() {
             // stop() ends the chain; without this the self-reschedule keeps
             // the whole manager (and every Snark) reachable after shutdown
@@ -7897,11 +7917,14 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         private final List<Snark> _running;
 
         /**
-         * <p>Restarts the torrents sharing a cycled destination.
+         * <p>Restarts the torrents sharing a cycled destination. The pool is given
+         * here because a TimedEvent with no pool is never queued at all - schedule()
+         * warns and drops the event.
          *
          * @param running the torrents to restart
          */
         public DestCycleRestart(List<Snark> running) {
+            super(_context.simpleTimer2());
             _running = running;
         }
 

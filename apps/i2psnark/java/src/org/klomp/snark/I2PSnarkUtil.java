@@ -1848,11 +1848,14 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         private Hash _dest;
 
         /**
-         * <p>Prepares to unban a peer later.
+         * <p>Prepares to unban a peer later. The pool is given here because a
+         * TimedEvent with no pool is never queued at all - schedule() warns and
+         * drops the event, so the peer would stay banned.
          *
          * @param dest the peer to unban
          */
         public Unbanlist(Hash dest) {
+            super(_context.simpleTimer2());
             _dest = dest;
         }
 
