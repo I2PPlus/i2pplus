@@ -134,7 +134,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
     /** <p>Body of the proxy authentication error response. */
     private static final String ERR_AUTH2 =
             "\r\n" +
-            "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+            "<html lang=en><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
          "</head><body><H1>I2P ERROR: PROXY AUTHENTICATION REQUIRED</H1>" +
             "This proxy is configured to require authentication.";
 
@@ -148,7 +148,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
          "Cache-Control: no-cache\r\n" +
          "Connection: close\r\n" +
          "\r\n"+
-         "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<html lang=en><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
          "</head><body><H1>I2P ERROR: No outproxy found</H1>" +
          "Your request was for a site outside of I2P, but you have no " +
          "outproxy configured.  Please configure an outproxy in I2PTunnel";
@@ -160,7 +160,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
             "Cache-Control: no-cache\r\n" +
             "Connection: close\r\n"+
             "\r\n" +
-            "<html><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+            "<html lang=en><head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
          "</head><body><H1>I2P ERROR: DESTINATION NOT FOUND</H1>" +
             "That I2P Destination was not found. Perhaps you pasted in the " +
             "wrong BASE64 I2P Destination or the link you are following is " +
@@ -640,7 +640,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
      * @since 0.9.71+
      */
     static String buildShedRefreshResponse(int nextAttempt) {
-        String body = "<!DOCTYPE html><html><head><meta name=viewport content=\"width=device-width, initial-scale=1\"><meta http-equiv=refresh content=" +
+        String body = "<!DOCTYPE html><html lang=en><head><meta name=viewport content=\"width=device-width, initial-scale=1\"><meta http-equiv=refresh content=" +
                 SHED_REFRESH_SECONDS + "></head><body>The server is busy. Retrying in " +
                 SHED_REFRESH_SECONDS + " seconds...</body></html>\n";
         return "HTTP/1.1 200 OK\r\n" +
@@ -659,7 +659,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
      * @since 0.9.71+
      */
     static String buildShed503Response() {
-        String body = "<!DOCTYPE html><html><head><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>503</title></head><body>" +
+        String body = "<!DOCTYPE html><html lang=en><head><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>503</title></head><body>" +
                       "The server is busy. Please try again shortly.</body></html>\n";
         return "HTTP/1.1 503 Service Unavailable\r\n" +
                "Content-Type: text/html; charset=UTF-8\r\n" +

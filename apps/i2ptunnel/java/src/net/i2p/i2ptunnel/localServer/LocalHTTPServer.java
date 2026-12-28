@@ -426,7 +426,7 @@ public abstract class LocalHTTPServer {
                             PortMapper pm = context.portMapper();
                             String conURL = pm.getConsoleURL();
                             buf.append(NEWKEY)
-                               .append("<!DOCTYPE html>\n<html>\n<head>\n")
+                               .append("<!DOCTYPE html>\n<html lang=\"" + _lang() + "\">\n<head>\n")
                                .append("<meta name=viewport content=\"width=device-width, initial-scale=1\">\n")
                                .append("<title>").append(_t("Your new encryption key")).append("</title>\n").append(headerLinks)
                                .append("</head>\n<body>\n<div class=logo>\n<a href=\"").append(conURL).append("\" title=\"")
@@ -502,7 +502,7 @@ public abstract class LocalHTTPServer {
                   "Referrer-Policy: no-referrer\r\n" +
                   CSP +
                   "Connection: close\r\n\r\n" +
-                  "<!DOCTYPE html>\n<html>\n<head>\n<title>" + _t("Redirecting to {0}", idn) + "</title>\n" + headerLinks +
+                  "<!DOCTYPE html>\n<html lang=\"" + _lang() + "\">\n<head>\n<title>" + _t("Redirecting to {0}", idn) + "</title>\n" + headerLinks +
                   "<meta http-equiv=\"Refresh\" content=\"1; url=" + DataHelper.escapeHTML(url) + "\">\n</head>\n<body>\n" +
                   "<div class=logo>\n<a href=\"" + conURL + "\" title=\"" + _t("Router Console") + "\">" + logo +
                   "</a><hr>\n").getBytes(StandardCharsets.UTF_8));
@@ -546,7 +546,7 @@ public abstract class LocalHTTPServer {
                   "Referrer-Policy: no-referrer\r\n" +
                   CSP +
                   "Connection: close\r\n\r\n" +
-                  "<!DOCTYPE html>\n<html>\n<head>\n<title>" + _t("Redirecting to {0}", idn) + "</title>\n" + headerLinks +
+                  "<!DOCTYPE html>\n<html lang=\"" + _lang() + "\">\n<head>\n<title>" + _t("Redirecting to {0}", idn) + "</title>\n" + headerLinks +
                   "<meta http-equiv=\"Refresh\" content=\"1; url=" + DataHelper.escapeHTML(url) + "\">\n</head>\n<body>\n" +
                   "<div class=logo>\n<a href=\"" + conURL + "\" title=\"" + _t("Router Console") + "\">" + logo +
                   "</a><hr>\n").getBytes(StandardCharsets.UTF_8));
@@ -686,6 +686,17 @@ public abstract class LocalHTTPServer {
 
     /** <p>These strings go in the jar, not the war. */
     private static final String BUNDLE_NAME = "net.i2p.i2ptunnel.proxy.messages";
+
+    /**
+     * <p>Language tag for the lang attribute of the pages we write, the same
+     * console language the _t() helpers below translate with.
+     *
+     * @return non-null two- or three-letter language tag
+     * @since 0.9.72+
+     */
+    private static String _lang() {
+        return Translate.getLanguage(I2PAppContext.getGlobalContext());
+    }
 
     /**
      * <p>Translate a message key using the proxy message bundle.
