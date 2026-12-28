@@ -335,7 +335,7 @@ class SidebarRenderer {
                 .append(nbsp(tx))
                 .append("</a>\n<a class=sb_icon target=_top href=/jsonrpc/ title=\"")
                 .append(tx)
-                .append("\" hidden><span><img src=/themes/console/images/i2cp.svg></span></a>\n");
+                .append("\" hidden><span><img src=/themes/console/images/i2cp.svg alt=\"\"></span></a>\n");
             svcs.put(tx, rbuf.toString());
         }
 
