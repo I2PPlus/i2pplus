@@ -158,8 +158,8 @@
 <h3><%=intl._t("Visual Identification for")%>&nbsp;<span id=idAddress><%=escName%></span></h3>
 <table>
 <tr>
-<td><svg class=jid data-jid="<%=addr.getB32()%>"></svg><noscript><img src="/imagegen/id?s=256&amp;c=<%=addr.getB64().replace("=", "%3d")%>" width=256 height=256></noscript></td>
-<td><img src="/imagegen/qr?s=256&amp;t=<%=escName%>&amp;c=http%3a%2f%2f<%=escName%>%2f%3fi2paddresshelper%3d<%=addr.getDestination()%>"></td>
+<td><svg class=jid data-jid="<%=addr.getB32()%>"></svg><noscript><img src="/imagegen/id?s=256&amp;c=<%=addr.getB64().replace("=", "%3d")%>" width=256 height=256 alt=""></noscript></td>
+<td><img src="/imagegen/qr?s=256&amp;t=<%=escName%>&amp;c=http%3a%2f%2f<%=escName%>%2f%3fi2paddresshelper%3d<%=addr.getDestination()%>" alt=""></td>
 </tr>
 <tr>
 <td colspan=2><a class=fakebutton href="/imagegen" title="<%=intl._t("Create your own identification images")%>" target=_blank rel=noreferrer><%=intl._t("Launch Image Generator")%></a></td>

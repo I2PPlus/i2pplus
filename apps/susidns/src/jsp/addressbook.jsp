@@ -245,7 +245,7 @@
 <%      boolean haveImagegen = book.haveImagegen();
         if (haveImagegen) {
 %>
-<noscript><img src="/imagegen/id?s=24&amp;c=${addr.b32}" loading=lazy></noscript>
+<noscript><img src="/imagegen/id?s=24&amp;c=${addr.b32}" loading=lazy alt=""></noscript>
 <%      } %>
 </a>
 </td>
