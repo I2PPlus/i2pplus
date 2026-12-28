@@ -952,20 +952,47 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /**
      * <p>Cap pool size by active transport connections: one extra thread above the
-     * minimum per {@code divisor} connections. Bounds worst-case thread count
+     * shipped sizing per {@code divisor} connections. Bounds worst-case thread count
      * without creating threads on its own — demand signals drive actual growth.
      *
      * @param t the transport, or null if not running (no constraint)
      * @param min the pool minimum
      * @param max the pool maximum
+     * @param defaultValue the thread count this parameter reverts to, the shipped
+     *                     sizing read from the component at startup
      * @param divisor connections per extra thread
      * @return the effective cap
      */
-    private int peerScaledCap(Transport t, int min, int max, int divisor) {
+    private int peerScaledCap(Transport t, int min, int max, int defaultValue, int divisor) {
         if (t == null) return max;
-        int peers = t.countActivePeers();
-        if (peers <= 0) return max;
-        return Math.max(min, Math.min(max, min + peers / divisor));
+        return peerScaledCap(min, max, defaultValue, t.countActivePeers(), divisor);
+    }
+
+    /**
+     * <p>Pure decision: how large a worker pool may grow for this many connections.
+     * <p>The connection allowance is added to the parameter's default, not to its
+     * minimum. The default is the shipped sizing, which already scales with the
+     * hardware — the NTCP reader and writer pools start at {@code max(cores / 2, 3)}
+     * — so a cap measured from the floor lands below it and the pool can never be
+     * restored after an idle pass shrinks it. Measured on a live router all three
+     * NTCP pools sat at their floor of 2 threads: the floor plus one thread per 64
+     * connections is 2 + 200/64 = 5, against a shipped 12 and a band that runs to 16,
+     * so every growth branch in the demand ladder returned the floor. The UDP packet
+     * handler's allowance of one thread per 512 peers gave a ceiling of 6 against a
+     * default of 12, with 2,121 peers reached.
+     *
+     * @param min the pool minimum, in threads
+     * @param max the pool maximum, in threads
+     * @param defaultValue the thread count this parameter reverts to
+     * @param activePeers connections the transport is holding, 0 when it has none
+     * @param divisor connections per extra thread
+     * @return the highest thread count the demand ladder may ask for, in [min, max]
+     * @since 0.9.72+
+     */
+    static int peerScaledCap(int min, int max, int defaultValue, int activePeers, int divisor) {
+        if (activePeers <= 0 || divisor <= 0)
+            return max;
+        return Math.max(min, Math.min(max, defaultValue + activePeers / divisor));
     }
 
     /**
@@ -12442,7 +12469,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
-            int cap = peerScaledCap(getUDPTransport(), _min, _max, 512);
+            int cap = peerScaledCap(getUDPTransport(), _min, _max, _defaultValue, 512);
             int growth = stageGrowth("UDPPktH");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
@@ -17467,7 +17494,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
-            int cap = peerScaledCap(getNTCPTransport(), _min, _max, 64);
+            int cap = peerScaledCap(getNTCPTransport(), _min, _max, _defaultValue, 64);
             int growth = stageGrowth("NTCPRX");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
@@ -17583,7 +17610,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
-            int cap = peerScaledCap(getNTCPTransport(), _min, _max, 64);
+            int cap = peerScaledCap(getNTCPTransport(), _min, _max, _defaultValue, 64);
             int growth = stageGrowth("NTCPTX");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
@@ -17834,7 +17861,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // +1/+2/+3 with severity, immediate on >= 200%. Checked before latency
             // signals — a pegged stage that keeps queues short never fires them.
             boolean headroom = cpuHeadroom();
-            int cap = peerScaledCap(getNTCPTransport(), _min, _max, 64);
+            int cap = peerScaledCap(getNTCPTransport(), _min, _max, _defaultValue, 64);
             int growth = stageGrowth("NTCPFin");
             if (growth > 0 && headroom && current < cap)
                 return Math.min(cap, current + growth);
