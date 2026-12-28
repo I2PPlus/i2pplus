@@ -10498,6 +10498,30 @@ public class TunnelPool {
     public int getNearExpiryCount() {return _nearExpiryCount;}
 
     /**
+     * <p>Whether a pool entry past its expiration is an expired zombie - a tunnel the
+     * expiry job should already have taken out of the pool.
+     * <p>An UNTESTED tunnel is not one. ExpireJob extends an untested tunnel's expiry
+     * up to MAX_UNTESTED_EXTENSIONS times, 30s each, to give the test pipeline one
+     * more cycle, so an untested tunnel sitting past its expiration is exactly where
+     * the expiry job left it, and the pool's own stale-untested path decides its fate:
+     * in-use protection, a last-chance test, then the stale-untested prune. Reading the
+     * expiration before the test status took every one of those out as a zombie about
+     * two minutes before that budget ran out, defeating the extension and reporting a
+     * leak that was not happening - 7,450 zombie rows in 13h30m on a live router,
+     * against 58 rows from the path that handles them. Pure so the classification is
+     * unit-testable without a pool.
+     *
+     * @param status the tunnel's test status, never null
+     * @param expiration when the tunnel expires, in ms
+     * @param now the current time, in ms
+     * @return true if this is an expired zombie to remove and count as one
+     * @since 0.9.72+
+     */
+    static boolean isExpiredZombie(TunnelTestStatus status, long expiration, long now) {
+        return expiration <= now && status != TunnelTestStatus.UNTESTED;
+    }
+
+    /**
      * <p>Sweep the pool under lock: drop expired tunnels and count the rest.
      * An UNTESTED tunnel expiring within the pre-build window that recently
      * carried verified traffic is spared the prune — the data proves it works
@@ -10517,19 +10541,21 @@ public class TunnelPool {
         try {
             // getLastTransferred() stores wall clock; read it once per sweep.
             long wallNow = System.currentTimeMillis();
-            // Sweep zombie tunnels: expired tunnels still in the pool that
-            // weren't cleaned up by ExpireJob (e.g. MAX_ENTRY_LIFETIME eviction
-            // removed them from the expiry map but not from the pool).  These
-            // zombies inflate the pool count and block replacement builds.
+            // Sweep zombie tunnels: tunnels past expiration still in the pool that
+            // ExpireJob never took out - an entry that was never scheduled, or one
+            // removed from the expiry map without removing the tunnel. These inflate
+            // the pool count and block replacement builds. An UNTESTED tunnel past
+            // its expiration is not one of these; see isExpiredZombie().
             Iterator<TunnelInfo> it = _tunnels.iterator();
             while (it.hasNext()) {
                 TunnelInfo t = it.next();
-                if (t.getExpiration() <= now) {
+                if (isExpiredZombie(t.getTestStatus(), t.getExpiration(), now)) {
                     removeTunnelFromPool(it, t);
                     stats.expiredZombies++;
                     continue;
                 }
-                // Count UNTESTED — they're in the pool awaiting test.
+                // Count UNTESTED — they're in the pool awaiting test, including the
+                // ones past their expiration that the expiry job extended on purpose.
                 if (t.getTestStatus() == TunnelTestStatus.UNTESTED) {
                     handleStaleUntested(it, t, stats, now, wallNow, preBuildThreshold);
                     continue;
