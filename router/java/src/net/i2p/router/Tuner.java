@@ -2220,7 +2220,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.72+
      */
     static int pinnedWindowMinutes() {
-        return PINNED_WINDOW_CYCLES * SLOW_CYCLE_MS / 60_000;
+        return pinnedWindowMinutes(SLOW_CYCLE_MS);
+    }
+
+    /**
+     * <p>The pinned window in minutes for a parameter tuned on the given cycle.
+     *
+     * @param cycleMs the parameter's tuning cycle, in ms
+     * @return the window in minutes
+     * @since 0.9.72+
+     */
+    static int pinnedWindowMinutes(int cycleMs) {
+        return PINNED_WINDOW_CYCLES * cycleMs / 60_000;
     }
 
     /** <p>When the pinned-parameter tally was last written. */
@@ -2420,7 +2431,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                       (atDefault > 0 ?
                        "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
                       (fastPinned > 0 ?
-                       "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal : "") +
+                       "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
+                        " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", window " +
+                        pinnedWindowMinutes(FAST_CYCLE_MS) + " min)" : "") +
                       (reuseSinceRow > 0 ?
                        "\n* Steps on an already-read window: " + reuseSinceRow : "") +
                       "\n* Most pinned: " + longestName + " (held at one bound for " +
@@ -2628,9 +2641,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static String pinnedParamsHeader(int shown, int pinned) {
         if (pinned == 0)
             return "Pinned parameters by name -> none";
+        // Named with their periods: the list mixes parameters judged over 16 minutes
+        // with parameters judged over five, and "pushed 13 cycles" means a different
+        // hold in each.
+        String cycles = " (slow cycle " + DataHelper.formatDuration(SLOW_CYCLE_MS) +
+                        ", fast cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ")";
         if (pinned == shown)
-            return "Pinned parameters by name -> " + shown;
-        return "Pinned parameters by name -> " + shown + " of " + pinned;
+            return "Pinned parameters by name -> " + shown + cycles;
+        return "Pinned parameters by name -> " + shown + " of " + pinned + cycles;
     }
 
     /**

@@ -40,8 +40,21 @@ public class TunerPinnedParamRowTest {
      */
     @Test
     public void headerSaysHowMuchItNames() {
-        assertEquals("Pinned parameters by name -> 12 of 52", Tuner.pinnedParamsHeader(12, 52));
-        assertEquals("Pinned parameters by name -> 7", Tuner.pinnedParamsHeader(7, 7));
+        assertTrue(Tuner.pinnedParamsHeader(12, 52).startsWith("Pinned parameters by name -> 12 of 52"));
+        assertTrue(Tuner.pinnedParamsHeader(7, 7).startsWith("Pinned parameters by name -> 7"));
+    }
+
+    /**
+     * <p>The list mixes parameters judged over the slow cycle with parameters judged
+     * over the fast one, so "pushed 13 cycles" on one line is a hold four times as
+     * long as the same words on the next. The header says what a cycle is for each.
+     */
+    @Test
+    public void headerNamesBothCyclePeriods() {
+        String header = Tuner.pinnedParamsHeader(12, 52);
+        assertTrue(header, header.contains("slow cycle 15s"));
+        assertTrue(header, header.contains("fast cycle 5s"));
+        assertTrue("the header stays inside the line limit", header.length() <= MAX_LINE);
     }
 
     /**

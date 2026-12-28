@@ -177,6 +177,20 @@ public class TunerPinnedParamTest {
         assertTrue("and stay inside one console session", minutes <= 60);
     }
 
+    /**
+     * <p>The same 64-cycle window is a different hold on each cycle, and the row has
+     * to print both: a fast-cycle pin is a third of the wall-clock hold of a pin in
+     * the headline count, which is why the two are counted apart.
+     */
+    @Test
+    public void eachCycleRatesItsOwnWindow() {
+        int slow = Tuner.pinnedWindowMinutes(Tuner.SLOW_CYCLE_MS);
+        int fast = Tuner.pinnedWindowMinutes(Tuner.FAST_CYCLE_MS);
+        assertEquals(Tuner.pinnedWindowMinutes(), slow);
+        assertTrue("the fast window is a shorter hold", fast < slow);
+        assertEquals(Tuner.PINNED_WINDOW_CYCLES * Tuner.FAST_CYCLE_MS / 60_000, fast);
+    }
+
     // ---- the window a pin is judged over ----
 
     /** <p>An unbroken streak at a bound clears the requirement, as it always did. */
