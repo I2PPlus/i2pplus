@@ -5,6 +5,7 @@
 
 package org.cybergarage.http;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -14,6 +15,10 @@ import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.SocketException;
 import java.util.StringTokenizer;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import org.cybergarage.util.Debug;
 
 /** <p>HTTP request message with method, URI, headers, and content body. */
@@ -403,6 +408,63 @@ public class HTTPRequest extends HTTPPacket {
 
     private Socket postSocket = null;
 
+    /**
+     * <p>The response stream of {@link #postSocket}, buffered once per connection so a
+     * keep-alive response is read from the same buffer rather than a fresh one.
+     */
+    private InputStream postInput = null;
+
+    /**
+     * <p>Wall-clock budget for one response, in ms, covering connect, send and read
+     * together.
+     *
+     * <p>A socket timeout bounds a single read, so a device that trickles a few bytes
+     * every second holds a UPnP control call open for as long as it keeps trickling. The
+     * deadline closes the socket from a timer thread, which bounds the whole exchange no
+     * matter how the bytes are spaced out.
+     */
+    private int responseTimeout = 3000;
+
+    /** <p>Budget for one read from a connected device, in ms. */
+    private static final int READ_TIMEOUT_MS = 2000;
+
+    /**
+     * <p>Sets the wall-clock budget for one response.
+     *
+     * @param milliseconds the budget in ms, positive
+     * @throws IllegalArgumentException if milliseconds is zero or negative
+     * @since 0.9.72+
+     */
+    public void setResponseTimeout(int milliseconds) {
+        if (milliseconds <= 0) {
+            throw new IllegalArgumentException("Timeout must be positive");
+        }
+        responseTimeout = milliseconds;
+    }
+
+    /** <p>Timer that closes a socket whose response deadline has passed. */
+    private static final ScheduledExecutorService DEADLINES = newDeadlineTimer();
+
+    /**
+     * <p>Builds the shared deadline timer: one daemon thread, with cancelled tasks
+     * dropped at once so a router posting thousands of control calls does not queue
+     * their futures.
+     *
+     * @return the timer to schedule response deadlines on
+     */
+    private static ScheduledExecutorService newDeadlineTimer() {
+        ScheduledThreadPoolExecutor timer =
+                new ScheduledThreadPoolExecutor(
+                        1,
+                        runnable -> {
+                            Thread thread = new Thread(runnable, "Cyber.HTTPDeadline");
+                            thread.setDaemon(true);
+                            return thread;
+                        });
+        timer.setRemoveOnCancelPolicy(true);
+        return timer;
+    }
+
     /** <p>Local address the connection is bound to. */
     private String bindTo = null;
 
@@ -435,6 +497,8 @@ public class HTTPRequest extends HTTPPacket {
 
         OutputStream out = null;
         InputStream in = null;
+        boolean responseRead = false;
+        ScheduledFuture<?> deadline = null;
 
         try {
             if (postSocket == null) {
@@ -445,9 +509,27 @@ public class HTTPRequest extends HTTPPacket {
                 // Set the timeout to be nice and short, the device should be local and fast.
                 // Yeah, the UPnP standard is a minute or something, too bad.
                 // If he can't get back to us in a few seconds, forget it.
-                // And set the soTimeout to 2 second (for reads).
-                // postSocket = new Socket(host, port);
+                // And bound the whole response by a wall-clock deadline, since a socket
+                // timeout only bounds one read at a time.
                 postSocket = new Socket();
+            }
+            // armed before the connect, so a device that accepts the connection and then
+            // says nothing is cut off like one that never answers at all
+            final Socket armed = postSocket;
+            deadline =
+                    DEADLINES.schedule(
+                            () -> {
+                                try {
+                                    armed.close();
+                                } catch (IOException e) {
+                                    // already closed, which is what the deadline is for
+                                }
+                            },
+                            responseTimeout,
+                            TimeUnit.MILLISECONDS);
+            // a keep-alive connection from an earlier call is already bound and connected,
+            // and re-binding it here would fail
+            if (!postSocket.isConnected()) {
                 if (bindTo != null) {
                     boolean fromv6 = bindTo.contains(":");
                     boolean tov6 = host.contains(":");
@@ -459,9 +541,10 @@ public class HTTPRequest extends HTTPPacket {
                                 "POST mismatch, NOT binding to " + bindTo + " connect to " + host);
                     }
                 }
-                postSocket.setSoTimeout(2000);
+                postSocket.setSoTimeout(READ_TIMEOUT_MS);
                 SocketAddress sa = new InetSocketAddress(host, port);
-                postSocket.connect(sa, 3000);
+                postSocket.connect(sa, responseTimeout);
+                postInput = new BufferedInputStream(postSocket.getInputStream());
             }
 
             out = postSocket.getOutputStream();
@@ -486,14 +569,20 @@ public class HTTPRequest extends HTTPPacket {
             }
 
             if (isChunkedRequest == true) {
-                pout.print("0");
-                pout.print(HTTP.CRLF);
+                // the last chunk is zero length, and the message ends with that chunk's
+                // line ending: sending only "0\r\n" leaves the reader waiting for it
+                pout.print("0" + HTTP.CRLF + HTTP.CRLF);
             }
 
             pout.flush();
 
-            in = postSocket.getInputStream();
-            httpRes.set(in, isHeaderRequest);
+            in = postInput;
+            responseRead = httpRes.set(in, isHeaderRequest);
+            if (!responseRead) {
+                // a response that did not parse is not an empty OK one, and a caller that
+                // reads a default status would act on a reply that never arrived
+                httpRes.setStatusCode(HTTPStatus.INTERNAL_SERVER_ERROR);
+            }
         } catch (SocketException e) {
             httpRes.setStatusCode(HTTPStatus.INTERNAL_SERVER_ERROR);
             Debug.warning(e);
@@ -503,25 +592,21 @@ public class HTTPRequest extends HTTPPacket {
             httpRes.setStatusCode(HTTPStatus.INTERNAL_SERVER_ERROR);
             Debug.warning(e);
         } finally {
-            if (isKeepAlive == false) {
+            if (deadline != null) {
+                deadline.cancel(false);
+            }
+            // a keep-alive connection is only worth keeping when a response actually came
+            // back and the peer did not ask for the connection to close
+            if (!isKeepAlive || !responseRead || httpRes.isCloseConnection()) {
                 try {
-                    in.close();
-                } catch (Exception e) {
-                    // Ignore close exceptions
-                }
-                if (in != null)
-                    try {
-                        out.close();
-                    } catch (Exception e) {
-                        // Ignore close exceptions
-                    }
-                if (out != null)
-                    try {
+                    if (postSocket != null) {
                         postSocket.close();
-                    } catch (Exception e) {
-                        // Ignore close exceptions
                     }
+                } catch (IOException e) {
+                    Debug.warning(e);
+                }
                 postSocket = null;
+                postInput = null;
             }
         }
 
