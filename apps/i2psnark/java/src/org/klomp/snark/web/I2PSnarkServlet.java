@@ -485,7 +485,8 @@ public class I2PSnarkServlet extends BasicServlet {
         // Get HTTP method and servlet path
         String method = req.getMethod(); // since we are not overriding handle*(), do this here
         String path = req.getServletPath(); // this is the part after /i2psnark
-        String lang = sanitizeLang(req.getParameter("lang"));
+        String lang = resolveLang(req.getParameter("lang"),
+                                  Translate.getLanguage(_manager.util().getContext()));
 
         req.setCharacterEncoding("UTF-8"); // Set request encoding early
 
@@ -2507,6 +2508,29 @@ public class I2PSnarkServlet extends BasicServlet {
             return null;
         }
         return lang;
+    }
+
+    /**
+     * <p>Resolve the language one page is written in. The {@code lang} request
+     * parameter overrides the configured language, and a page with no such
+     * parameter is written in the configured one - it is never left unresolved,
+     * since the value goes out as the {@code lang} attribute of the document and
+     * as a {@code lang_} CSS class, where a bare null renders as the word
+     * "null" and matches no selector.
+     *
+     * @param rawParam the raw {@code lang} request parameter, may be null or malformed
+     * @param configured the configured language, from
+     *                   {@link net.i2p.util.Translate#getLanguage}, may be null or empty
+     * @return a language code in the shape {@link #sanitizeLang} accepts, never null
+     *         or empty
+     * @since 0.9.72+
+     */
+    static String resolveLang(String rawParam, String configured) {
+        String fromParam = sanitizeLang(rawParam);
+        if (fromParam != null) {
+            return fromParam;
+        }
+        return configured != null && configured.length() > 0 ? configured : "en";
     }
 
     /**
