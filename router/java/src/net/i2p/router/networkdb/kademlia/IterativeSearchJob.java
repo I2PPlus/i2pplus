@@ -185,8 +185,17 @@ public class IterativeSearchJob extends FloodSearchJob {
      * @since 0.9.72+
      */
     static final int SKIP_NO_AEAD = 6;
+    /**
+     * <p>Index into {@link #_skipReasons}: a client's LeaseSet lookup with no
+     * RouterInfo for the candidate, so the query cannot be garlic-encrypted to it,
+     * and the unencrypted lookup that would go instead carries the client's
+     * destination hash through the client's own tunnels.
+     *
+     * @since 0.9.72+
+     */
+    static final int SKIP_UNENCRYPTED_LS = 7;
     /** <p>How many skip reasons are tallied. */
-    static final int SKIP_REASON_COUNT = 7;
+    static final int SKIP_REASON_COUNT = 8;
 
     /**
      * <p>How many candidates were passed over for each reason, indexed by the
@@ -1229,6 +1238,19 @@ public class IterativeSearchJob extends FloodSearchJob {
         boolean supportsRatchet = false;
         boolean supportsElGamal = true;
         if (_fromLocalDest != null) {
+            if (_isLease && ri == null) {
+                // No RouterInfo means nothing to garlic-encrypt the query to, and
+                // the plain query that would go instead names the client's own
+                // destination hash to every hop of the client's tunnels.
+                _skipReasons[SKIP_UNENCRYPTED_LS]++;
+                passedOver(peer);
+                if (_log.shouldInfo()) {
+                    _log.info("Client search for LeaseSet " + keyTag() + " via [" +
+                              peer.toShortBase64() + "] skipped -> " +
+                              skipReasonText(SKIP_UNENCRYPTED_LS));
+                }
+                return;
+            }
             // For all tunnel selections, the first time we pick the tunnel with the far-end closest
             // to the target. After that we pick a random tunnel, or else we'd pick the same tunnels every time.
             if (previouslyTried <= 0) {outTunnel = tm.selectOutboundTunnel(_fromLocalDest, peer);}
@@ -1885,6 +1907,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             case SKIP_NO_REPLY_TUNNEL:     return "No inbound tunnel to receive a reply";
             case SKIP_NO_TUNNEL:           return "No tunnel to send the query on";
             case SKIP_NO_AEAD:             return "Router cannot do an AEAD reply";
+            case SKIP_UNENCRYPTED_LS:      return "Cannot encrypt the LeaseSet lookup";
             default:                       return "Reason unknown";
         }
     }

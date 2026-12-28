@@ -6,6 +6,7 @@ import static net.i2p.router.networkdb.kademlia.IterativeSearchJob.SKIP_NO_REPLY
 import static net.i2p.router.networkdb.kademlia.IterativeSearchJob.SKIP_NO_TUNNEL;
 import static net.i2p.router.networkdb.kademlia.IterativeSearchJob.SKIP_REASON_COUNT;
 import static net.i2p.router.networkdb.kademlia.IterativeSearchJob.SKIP_TOO_OLD;
+import static net.i2p.router.networkdb.kademlia.IterativeSearchJob.SKIP_UNENCRYPTED_LS;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -90,6 +91,21 @@ public class SearchSkipTallyTest {
         assertTrue(tally, old < noReply && noReply < noAead);
         // a reason with no candidates is not mentioned
         assertFalse(tally, tally.contains(why(SKIP_NO_CLIENT_KEYS)));
+    }
+
+    /**
+     * <p>A client's LeaseSet lookup with no RouterInfo for the candidate is passed
+     * over instead of being sent in the clear, and gets its own words in the tally:
+     * the unencrypted query would carry the client's destination hash through the
+     * client's own tunnels, which is a leak, not a missed lookup.
+     */
+    @Test
+    public void testAnUnencryptableLeaseSetQueryHasItsOwnReason() {
+        int[] reasons = new int[SKIP_REASON_COUNT];
+        reasons[SKIP_UNENCRYPTED_LS] = 1;
+        assertEquals(" * Skipped: 1 * " + why(SKIP_UNENCRYPTED_LS) + ": 1",
+                     IterativeSearchJob.skipTally(reasons));
+        assertEquals("Cannot encrypt the LeaseSet lookup", why(SKIP_UNENCRYPTED_LS));
     }
 
     /**
