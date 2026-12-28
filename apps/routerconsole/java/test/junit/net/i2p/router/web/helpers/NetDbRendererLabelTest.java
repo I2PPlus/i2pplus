@@ -81,7 +81,7 @@ public class NetDbRendererLabelTest {
         String link = NetDbRenderer.destLink("foo<i>.b32.i2p");
         assertFalse("a raw tag survived: " + link, link.contains("<i>"));
         assertEquals("both copies must be escaped: " + link, 2, link.split("&lt;i&gt;", -1).length - 1);
-        assertEquals("<a class=destlink target=_blank href=\"http://foo&lt;i&gt;.b32.i2p/\">foo&lt;i&gt;.b32.i2p</a>",
+        assertEquals("<a class=destlink target=_blank rel=noreferrer href=\"http://foo&lt;i&gt;.b32.i2p/\">foo&lt;i&gt;.b32.i2p</a>",
                      link);
     }
 
