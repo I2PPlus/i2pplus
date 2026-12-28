@@ -1015,8 +1015,8 @@ public class RouterConsoleRunner implements RouterApp {
             KeyStoreUtil.logCertExpiration(ks, ksPW, 180*24*60*60*1000L);
             boolean rv = _context.getProperty(PROP_KEY_PASSWORD) != null;
             if (!rv)
-                _log.warn("Router Console SSL key password (" + PROP_KEY_PASSWORD +
-                          ") not set -> SSL unavailable, falling back to HTTP" +
+                _log.warn("Router Console SSL key password not set -> SSL unavailable, falling back to HTTP" +
+                          "\n* Parameter: " + PROP_KEY_PASSWORD +
                           "\n* Keystore: " + ks.getAbsolutePath());
             return rv;
         }
