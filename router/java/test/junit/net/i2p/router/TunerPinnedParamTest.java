@@ -163,6 +163,20 @@ public class TunerPinnedParamTest {
                    settleMs <= 15L * 60 * 1000);
     }
 
+    /**
+     * <p>The row prints the wall-clock span it judges over beside the cycle counts.
+     * A cycle count alone is not a duration: the same 64-cycle window is sixteen
+     * minutes on the slow cycle and five on the fast one, so a reader comparing two
+     * rows cannot tell a long hold from a short one without the period.
+     */
+    @Test
+    public void thePinnedWindowIsPrintedInMinutes() {
+        int minutes = Tuner.pinnedWindowMinutes();
+        assertEquals(Tuner.PINNED_WINDOW_CYCLES * Tuner.SLOW_CYCLE_MS / 60_000, minutes);
+        assertTrue("the window has to read as minutes, not 0", minutes >= 1);
+        assertTrue("and stay inside one console session", minutes <= 60);
+    }
+
     // ---- the window a pin is judged over ----
 
     /** <p>An unbroken streak at a bound clears the requirement, as it always did. */

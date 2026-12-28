@@ -2210,6 +2210,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static final long PINNED_REPORT_MIN_GAP_MS = 5L * 60 * 1000;
 
+    /**
+     * <p>The wall-clock span the pinned window covers, in minutes -
+     * {@link #PINNED_WINDOW_CYCLES} cycles at the slow cycle's period. The row
+     * prints this beside the cycle counts so the reader can tell a 16-minute hold
+     * from a five-minute one without knowing the cycle period.
+     *
+     * @return the window in minutes
+     * @since 0.9.72+
+     */
+    static int pinnedWindowMinutes() {
+        return PINNED_WINDOW_CYCLES * SLOW_CYCLE_MS / 60_000;
+    }
+
     /** <p>When the pinned-parameter tally was last written. */
     private long _lastPinnedReportMs;
     /** <p>The count the last tally row carried, -1 before the first row. */
@@ -2395,7 +2408,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _lastWindowReuseAtRow = reuseTotal;
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
-                      " (" + PINNED_REPORT_CYCLES + " of " + PINNED_WINDOW_CYCLES + " cycles)" +
+                      "\n* Criterion: held at one bound for " + PINNED_REPORT_CYCLES +
+                      " cycles of the last " + pinnedWindowMinutes() + " min" +
                       "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
@@ -2409,8 +2423,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                        "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal : "") +
                       (reuseSinceRow > 0 ?
                        "\n* Steps on an already-read window: " + reuseSinceRow : "") +
-                      "\n* Most pinned: " + longestName +
-                      " (" + longestCycles + " of " + PINNED_WINDOW_CYCLES + " cycles)");
+                      "\n* Most pinned: " + longestName + " (held at one bound for " +
+                      longestCycles + " of " + PINNED_WINDOW_CYCLES + " cycles in " +
+                      pinnedWindowMinutes() + " min)");
         }
         if (_log.shouldDebug())
             _log.debug(listPinnedParams());
