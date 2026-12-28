@@ -1621,10 +1621,16 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         private final String _msg;
         /**
          * <p>Clears the status message once it has been displayed long enough.
+         * The pool is given here because a TimedEvent with no pool is never queued
+         * at all - schedule() warns and drops the event, so the message would stay
+         * on the update page.
          *
          * @param msg the status message to clear when the timer fires
          */
-        public StatusCleaner(String msg) {_msg = msg;}
+        public StatusCleaner(String msg) {
+            super(_context.simpleTimer2());
+            _msg = msg;
+        }
         /**
          * <p>Clears the message if no newer update has replaced it.
          */
