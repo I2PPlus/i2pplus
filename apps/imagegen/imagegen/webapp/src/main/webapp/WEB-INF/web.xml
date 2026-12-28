@@ -15,6 +15,27 @@
         <param-value>I2PSESSIONID</param-value>
     </context-param>
 
+    <!-- Every response of this webapp gets a policy, including the static
+         index.html the container's default servlet writes, where no page-level
+         header code runs, and the SVG the servlets produce, a format that runs
+         script once the browser is sent it as a document. The page loads only its
+         own script, stylesheet and images, and the theme's dropdown icons are
+         data: URIs, so that is the whole allow-list. Inline styles stay allowed so
+         nothing in the theme can break on the way in. -->
+    <filter>
+      <filter-name>CSPFilter</filter-name>
+      <filter-class>net.i2p.servlet.filters.CSPFilter</filter-class>
+      <init-param>
+        <param-name>policy</param-name>
+        <param-value>default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'</param-value>
+      </init-param>
+    </filter>
+
+    <filter-mapping>
+      <filter-name>CSPFilter</filter-name>
+      <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
     <!-- The console's login filter. It guards the console by default and guards
          this webapp only once routerconsole.auth.webapps is set in router.config,
          so the declaration is what makes that a config change rather than a
