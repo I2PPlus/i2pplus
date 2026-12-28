@@ -739,6 +739,26 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
     }
 
     /**
+     * <p>The row for a packet that decrypted under this session's keys but whose
+     * header names a type other than data. The type is named in words with the
+     * byte beside it: a bare {@code Type: 57} is only readable with the SSU2
+     * spec open, and 210 of those rows in 11h28m on a live router named no type
+     * a reader could act on.
+     *
+     * @param from the address the packet arrived on, as this peer state renders it
+     * @param type the header type byte, 0 to 255
+     * @param len the packet's length in bytes
+     * @return the row on two lines - the finding and its source, then the type
+     *         and the size
+     * @since 0.9.72+
+     */
+    static String nonDataRow(String from, int type, int len) {
+        return "[SSU] Data packet with a non-data header type -> Dropped" +
+               " * From: " + from +
+               "\n* Type: " + SSU2Util.headerTypeLabel(type) + " * Size: " + len + " bytes";
+    }
+
+    /**
      * <p>From different than expected source IP/port.
      *
      * @param from source address the packet did not come from; a mismatch
@@ -790,9 +810,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 // One row for both forms: the state object this method used to append
                 // has no toString() override, so it printed an identity hash.
                 _log.warnThrottled("ssu-bad-data-packet",
-                                   "[SSU] Data packet with a non-data header type -> Dropped" +
-                                   " * From: " + from + " * Type: " + (header.getType() & 0xff) +
-                                   "\n* Size: " + len + " bytes");
+                                   nonDataRow(from.toString(), header.getType() & 0xff, len));
                 // Track bad packets for repeat offender detection (skip if already blocklisted).
                 // Charge the strike to the address the packet arrived on: the hosts in the
                 // peer's own RouterInfo are the peer's to write, and banning one of them lets

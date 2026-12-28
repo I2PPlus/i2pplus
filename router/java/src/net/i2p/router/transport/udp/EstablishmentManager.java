@@ -2108,12 +2108,28 @@ public class EstablishmentManager {
         long sendConnID = DataHelper.fromLong8(data, off + SRC_CONN_ID_OFFSET);
         if (rcvConnID == 0 || sendConnID == 0 || rcvConnID == sendConnID) {return;}
         if (_log.shouldWarn()) {
-            String typeStr = UDPPacket.payloadTypeToString(type);
-            _log.warn("[SSU] Sending termination -> " + parseReason(terminationCode)
-                      + "\n* Packet: " + typeStr + " * Peer: " + to);
+            _log.warn(terminationRow(parseReason(terminationCode), type, to.toString()));
         }
         UDPPacket packet = _builder2.buildRetryPacket(to, pkt.getSocketAddress(), sendConnID, rcvConnID, 2, terminationCode);
         _transport.send(packet);
+    }
+
+    /**
+     * <p>The row for answering a handshake packet we hold no session for with a
+     * Retry carrying a termination code. The packet's type is named in words with
+     * the byte beside it: the labeler this used stopped at type 8, so a Token
+     * Request - a packet this router sends itself - printed as
+     * {@code Unknown Payload Type: 10}, 528 times in 11h28m on a live router.
+     *
+     * @param reason the termination code in words, from {@link #parseReason(int)}
+     * @param type the header type byte of the packet being answered, 0 to 255
+     * @param peer the address being answered, as its record renders it
+     * @return the row on two lines - the finding, then the packet and the peer
+     * @since 0.9.72+
+     */
+    static String terminationRow(String reason, int type, String peer) {
+        return "[SSU] Sending termination -> " + reason +
+               "\n* Packet: " + SSU2Util.headerTypeLabel(type) + " * Peer: " + peer;
     }
 
     /**
