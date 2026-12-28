@@ -568,6 +568,13 @@ class Connection {
     /** <p>When we last logged the persist-timer auto-unchoke WARN, to rate-limit it
      *  against a persistently choked peer. 0 = never (resets on unchoke). */
     private volatile long _lastPersistWarnTime;
+    /** <p>When the current choke-toggle counting window opened, 0 when no toggle
+     *  has been counted. The window reopens after FLAP_WINDOW_MS so old toggles
+     *  cannot make a later one look like flapping. */
+    private volatile long _chokedFlapStart;
+    /** <p>Choke toggles counted since _chokedFlapStart, reset when the flapping
+     *  row is logged so a long flap reports once per FLAP_TOGGLES toggles. */
+    private volatile int _chokedToggles;
     /** <p>Unchoke messages pending. */
     private final AtomicInteger _unchokesToSend = new AtomicInteger();
     /** <p>Ack since congestion. */
@@ -7387,7 +7394,7 @@ class Connection {
     public void setChoked(boolean on) {
         if (on != _isChoked) {
            _isChoked = on;
-           if (_log.shouldWarn()) {_log.warn(shortLabel() + " -> Choked state " + (on ? "enabled" : "disabled"));}
+           logChokedToggle(on);
            if (!on) {
                 // Episode boundary for the persist WARN gate: once the remote
                 // unchokes us, a fresh persist episode in a later window may log.
@@ -7448,6 +7455,100 @@ class Connection {
             _options.setWindowSize(1);
             updatePacingRate(); // Update pacing when window changes
         }
+    }
+
+    /** <p>Choke toggles on one connection inside {@link #FLAP_WINDOW_MS} before the
+     *  flapping earns a WARN of its own. */
+    static final int FLAP_TOGGLES = 8;
+
+    /** <p>Window those toggles have to fall inside, in ms. */
+    static final long FLAP_WINDOW_MS = 5 * 60 * 1000L;
+
+    /**
+     * <p>Report one change of the remote's choke state: the change itself at INFO,
+     * and once the state will not settle, one WARN naming the connection as
+     * flapping.
+     * <p>A toggle is flow control, not a fault, and the peer sends it whenever its
+     * receive buffer fills, so one row per toggle at WARN is not a finding: a
+     * single connection whose window would not settle emitted 476 rows in 37
+     * minutes of the default log - 10% of everything the router wrote at WARN in
+     * that window. What is worth a WARN is the flap itself, named once per
+     * {@link #FLAP_TOGGLES} toggles rather than twice per round trip.
+     *
+     * @param on true for choked, as the remote just reported it
+     */
+    private void logChokedToggle(boolean on) {
+        long now = _context.clock().now();
+        if (startsChokeWindow(_chokedFlapStart, now)) {
+            _chokedFlapStart = now;
+            _chokedToggles = 1;
+        } else {
+            _chokedToggles++;
+        }
+        if (_log.shouldInfo()) {_log.info(chokedToggleLine(shortLabel(), on));}
+        if (isChokedFlapping(_chokedToggles)) {
+            int toggles = _chokedToggles;
+            _chokedToggles = 0;
+            if (_log.shouldWarn())
+                {_log.warn(chokedFlapLine(shortLabel(), toggles, now - _chokedFlapStart));}
+        }
+    }
+
+    /**
+     * <p>Pure decision: does this toggle open a fresh counting window, or add to
+     * the one already open? A window older than {@link #FLAP_WINDOW_MS} is spent,
+     * so a toggle from an earlier episode cannot make a later one look like
+     * flapping, and a clock that moves backwards reopens the window rather than
+     * extending one that has already run its length.
+     *
+     * @param windowStart when the current window opened, 0 if none has
+     * @param now router clock time in ms
+     * @return true to open a new window at {@code now}
+     * @since 0.9.72+
+     */
+    static boolean startsChokeWindow(long windowStart, long now) {
+        return windowStart <= 0 || now < windowStart || now - windowStart >= FLAP_WINDOW_MS;
+    }
+
+    /**
+     * <p>Pure decision: has this connection changed its choke state often enough
+     * in the current window to be called flapping?
+     *
+     * @param toggles toggles counted in the window
+     * @return true to log the flapping row
+     * @since 0.9.72+
+     */
+    static boolean isChokedFlapping(int toggles) {
+        return toggles >= FLAP_TOGGLES;
+    }
+
+    /**
+     * <p>The row for one change of the remote's choke state.
+     *
+     * @param label the connection's {@link #shortLabel()}, which names both ends
+     * @param on true for choked
+     * @return the single-line entry, e.g. {@code From: [abcd2345] * To: [ab12cd]
+     *         -> Choked state enabled}
+     * @since 0.9.72+
+     */
+    static String chokedToggleLine(String label, boolean on) {
+        return label + " -> Choked state " + (on ? "enabled" : "disabled");
+    }
+
+    /**
+     * <p>The row naming a connection whose choke state will not settle, with how
+     * many toggles it has taken and how long that has gone on.
+     *
+     * @param label the connection's {@link #shortLabel()}, which names both ends
+     * @param toggles toggles counted since the window opened
+     * @param spanMs ms since the window opened
+     * @return the single-line entry, e.g. {@code From: [abcd2345] * To: [ab12cd]
+     *         -> Choked state flapping * Toggles: 8 * Window: 2m}
+     * @since 0.9.72+
+     */
+    static String chokedFlapLine(String label, int toggles, long spanMs) {
+        return label + " -> Choked state flapping * Toggles: " + toggles +
+               " * Window: " + DataHelper.formatDuration(spanMs);
     }
 
     /**
