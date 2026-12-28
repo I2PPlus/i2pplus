@@ -180,6 +180,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         out.println("<!DOCTYPE html>\n");
         out.println("<html>\n<head>\n");
         out.println("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">");
+        out.println("<meta name=viewport content=\"width=device-width, initial-scale=1\">");
         out.println("<title>I2PControl - I2P+</title>");
         out.println("<link rel=icon href=\"/themes/console/midnight/images/favicon.svg\">");
         out.println("<link href=\"/themes/i2pcontrol/i2pcontrol.css\" rel=stylesheet>");
@@ -246,6 +247,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         out.println("<!DOCTYPE html>");
         out.println("<html>\n<head>");
         out.println("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">");
+        out.println("<meta name=viewport content=\"width=device-width, initial-scale=1\">");
         out.println("<title>I2PControl - I2P+</title>");
         out.println("<link rel=icon href=\"/themes/console/midnight/images/favicon.svg\">");
         out.println("<link href=\"/themes/i2pcontrol/i2pcontrol.css\" rel=stylesheet>");
