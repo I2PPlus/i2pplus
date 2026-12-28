@@ -682,7 +682,10 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 // DOS prevention
                 // Note this does not throttle the ack above
                 if (_facade.shouldThrottleFlood(key)) {
-                    if (_log.shouldWarn()) {_log.warn("Too many recent stores, not flooding key: " + key);}
+                    if (_log.shouldWarn()) {
+                        _log.warn("Too many recent stores -> Not flooding key [" +
+                                  storeKeyLabel(key, entry) + ']');
+                    }
                     getContext().statManager().addRateData("netDb.floodThrottled", 1);
                     return;
                 }
@@ -691,7 +694,8 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 // through distinct keys stays under it and gets a thread each.
                 if (!_facade.tryFloodSlot()) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Too many floods in flight -> Not flooding key [" + key.toShortBase32() + "]");
+                        _log.warn("Too many floods in flight -> Not flooding key [" +
+                                  storeKeyLabel(key, entry) + ']');
                     }
                     getContext().statManager().addRateData("netDb.floodThrottled", 1);
                     return;
