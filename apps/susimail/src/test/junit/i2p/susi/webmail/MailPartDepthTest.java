@@ -3,10 +3,12 @@ package i2p.susi.webmail;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import i2p.susi.util.Config;
 import i2p.susi.util.ReadBuffer;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import org.junit.Test;
@@ -174,6 +176,23 @@ public class MailPartDepthTest {
     }
 
     /**
+     * <p>The last line of defence: a parse that overflows the stack anyway, from a
+     * structure the limits did not see, is caught where the body is recorded. An
+     * overflow is an Error, so the mailbox refresh thread would die partway through
+     * its queue without it. The message is left with no body, which is what keeps
+     * its copy on the server.
+     */
+    @Test
+    public void testAStackOverflowWhileParsingIsCaught() {
+        Mail mail = new Mail("overflow-uidl");
+        mail.setBody(overflowing(nested(3)));
+        assertFalse("an unparsable message was counted as fetched and read", mail.hasBody());
+        assertNull("the parser left a part tree it never built", mail.getPart());
+        assertFalse("the server copy of an unparsed message would be deleted",
+                    MailCache.canDropFromServer(mail));
+    }
+
+    /**
      * <p>A message whose top-level part and each of whose children down to
      * {@code levels} are multipart/mixed, with a text/plain leaf at the bottom.
      *
@@ -246,5 +265,31 @@ public class MailPartDepthTest {
     private static ReadBuffer buffer(String message) {
         byte[] bytes = message.getBytes(StandardCharsets.UTF_8);
         return new ReadBuffer(bytes, 0, bytes.length);
+    }
+
+    /**
+     * <p>The same bytes, but a stream that cannot be opened at all: reading it
+     * raises a stack overflow, which is what a parse that recursed past the
+     * thread's stack looks like from the outside.
+     *
+     * @param message the bytes a POP3 server would have sent
+     * @return a buffer whose input stream throws an {@link StackOverflowError}
+     * @since 0.9.72+
+     */
+    private static ReadBuffer overflowing(String message) {
+        byte[] bytes = message.getBytes(StandardCharsets.UTF_8);
+        return new ReadBuffer(bytes, 0, bytes.length) {
+
+            /**
+             * <p>Throws instead of opening, standing in for a parse that ran out
+             * of stack.
+             *
+             * @return never, this throws
+             */
+            @Override
+            public InputStream getInputStream() {
+                throw new StackOverflowError("nested too deep");
+            }
+        };
     }
 }

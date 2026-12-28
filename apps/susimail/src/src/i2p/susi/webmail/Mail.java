@@ -239,6 +239,10 @@ class Mail {
             success = true;
         } catch (IOException de) {_log.error("Decoding the message for [" + LogHelper.head(uidl) + "] failed", de);}
         catch (RuntimeException e) {_log.error("Parsing the message for [" + LogHelper.head(uidl) + "] failed", e);}
+        // The MIME limits stop the parser recursing as deep as a crafted message
+        // asks, but an overflow is an Error, so catch it here rather than let it
+        // take down the thread working through the mailbox.
+        catch (StackOverflowError e) {_log.error("Parsing the message for [" + LogHelper.head(uidl) + "] failed -> Parts nested too deep", e);}
         finally {
             if (in != null) {
                 try {in.close();}
