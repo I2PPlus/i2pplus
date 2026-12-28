@@ -2370,13 +2370,20 @@ class ConnectionManager {
      */
     private static final String LIMIT_HTTP_RESPONSE =
          "HTTP/1.1 429 Too Many Requests\r\n" +
-         "Content-Type: text/html; charset=iso-8859-1\r\n" +
+         "Content-Type: text/html; charset=utf-8\r\n" +
+         "Content-Security-Policy: default-src 'none'\r\n" +
+         "X-Content-Type-Options: nosniff\r\n" +
          "Retry-After: 600\r\n" +
          "Cache-Control: no-cache\r\n" +
          "Connection: close\r\n" +
          "\r\n" +
-         "<html>\n" +
-         "<head><title>429 Too Many Requests</title></head>\n" +
+         "<!DOCTYPE html>\n" +
+         "<html lang=en>\n" +
+         "<head>\n" +
+         "<meta charset=utf-8>\n" +
+         "<meta name=viewport content=\"width=device-width, initial-scale=1\">\n" +
+         "<title>429 Too Many Requests</title>\n" +
+         "</head>\n" +
          "<body>\n" +
          "<center><h1>429 Too Many Requests</h1></center>\n" +
          "<hr>\n" +
