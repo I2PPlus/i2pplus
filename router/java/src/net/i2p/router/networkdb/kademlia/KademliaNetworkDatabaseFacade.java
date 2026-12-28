@@ -1838,13 +1838,20 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         long banDuration = 4*60*60*1000;
         String matchedCap = _context.banlist().shouldBanlistByCapability(caps);
         String reason = "Custom ban: " + matchedCap + " Router";
-        if (_log.shouldWarn()) {
+        // A ban already standing on this peer is not re-minted and the peer is
+        // ignored - same guard handleBanlistAndRemove() uses. The network keeps
+        // handing us the same RouterInfo, so without it one finding is printed once
+        // per encounter.
+        boolean already = _context.banlist().isBanlisted(key);
+        if (!already && _log.shouldWarn()) {
             _log.warn("Banning by custom capability: " + caps + " [" + routerId + "] for " + DataHelper.formatDuration(banDuration));
         }
-        _context.banlist().banlistRouter(key, reason, null, null,
-                                         _context.clock().now() + banDuration);
-        String ipPort = TransportImpl.getRouterIPPort(ri);
-        _banLogger.logBan(key, ipPort, reason, banDuration, ri);
+        if (!already) {
+            _context.banlist().banlistRouter(key, reason, null, null,
+                                             _context.clock().now() + banDuration);
+            String ipPort = TransportImpl.getRouterIPPort(ri);
+            _banLogger.logBan(key, ipPort, reason, banDuration, ri);
+        }
         removeFromNetDb(key);
         if (onFailedLookupJob != null) {
             _context.jobQueue().addJob(onFailedLookupJob);
@@ -1855,6 +1862,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * <p>Handle banning a router that advertises more introducers on one address
      * than the SSU2 spec allows. Same four-hour term the SSU2 handshake ban
      * uses, so a peer is penalised identically however we learn of it.
+     * <p>A router already under a ban is dropped from the netdb but not re-banned
+     * and not reported again - the network republishes the same RouterInfo, and the
+     * finding is one decision, not one per encounter.
      *
      * @param ri router info to ban, source of the IP:port in the ban log
      * @param key router hash to banlist and drop from the netdb
@@ -1863,14 +1873,23 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     private void handleIntroducerBan(RouterInfo ri, Hash key, Job onFailedLookupJob) {
         long banDuration = 4*60*60*1000;
         String reason = "Too many introducers";
-        if (_log.shouldWarn()) {
+        // A ban already standing on this peer is not re-minted and the peer is
+        // ignored - same guard handleBanlistAndRemove() uses. A floodfill sends us
+        // the same RouterInfo on the next lookup, so without it one finding is
+        // printed once per encounter: 1,414 of these rows in 13h30m on a live router
+        // named 551 routers, one of them 54 times, every 15 minutes inside its own
+        // four-hour term.
+        boolean already = _context.banlist().isBanlisted(key);
+        if (!already && _log.shouldWarn()) {
             _log.warn("Banning for 4h and removing Router [" + key.toShortBase64() +
                       "] -> More than " + MAX_INTRO_SLOTS + " introducers on one address");
         }
-        _context.banlist().banlistRouter(key, reason, null, null,
-                                         _context.clock().now() + banDuration);
-        String ipPort = TransportImpl.getRouterIPPort(ri);
-        _banLogger.logBan(key, ipPort, reason, banDuration, ri);
+        if (!already) {
+            _context.banlist().banlistRouter(key, reason, null, null,
+                                             _context.clock().now() + banDuration);
+            String ipPort = TransportImpl.getRouterIPPort(ri);
+            _banLogger.logBan(key, ipPort, reason, banDuration, ri);
+        }
         removeFromNetDb(key);
         if (onFailedLookupJob != null) {
             _context.jobQueue().addJob(onFailedLookupJob);
@@ -1891,13 +1910,18 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      */
     private void handleInvalidRouterInfoBan(RouterInfo ri, Hash key, String reason, Job onFailedLookupJob) {
         long banDuration = 24*60*60*1000;
-        if (_log.shouldWarn()) {
+        // A ban already standing on this peer is not re-minted and the peer is
+        // ignored - same guard handleBanlistAndRemove() uses.
+        boolean already = _context.banlist().isBanlisted(key);
+        if (!already && _log.shouldWarn()) {
             _log.warn("Banning for 24h and removing Router [" + key.toShortBase64() + "] -> " + reason);
         }
-        _context.banlist().banlistRouter(key, reason, null, null,
-                                         _context.clock().now() + banDuration);
-        String ipPort = TransportImpl.getRouterIPPort(ri);
-        _banLogger.logBan(key, ipPort, reason, banDuration, ri);
+        if (!already) {
+            _context.banlist().banlistRouter(key, reason, null, null,
+                                             _context.clock().now() + banDuration);
+            String ipPort = TransportImpl.getRouterIPPort(ri);
+            _banLogger.logBan(key, ipPort, reason, banDuration, ri);
+        }
         removeFromNetDb(key);
         if (onFailedLookupJob != null) {
             _context.jobQueue().addJob(onFailedLookupJob);
