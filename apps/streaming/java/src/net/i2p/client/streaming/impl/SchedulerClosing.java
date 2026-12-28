@@ -37,8 +37,8 @@ class SchedulerClosing extends SchedulerImpl {
     }
 
     /**
-     * <p>Accept connections where both sides have closed but at least one
-     * direction hasn't ACKed the close.
+     * <p>Accept connections where a CLOSE has happened in at least one direction
+     * and the other side has not ACKed it.
      *
      * @param con the connection to check
      * @return true if the connection is in the closing state
@@ -47,12 +47,47 @@ class SchedulerClosing extends SchedulerImpl {
     public boolean accept(Connection con) {
         if (con == null)
             return false;
-        long timeSinceClose = _context.clock().now() - con.getCloseSentOn();
-        return (!con.getResetSent()) &&
-                     (!con.getResetReceived()) &&
-                     ( (con.getCloseSentOn() > 0) || (con.getCloseReceivedOn() > 0) ) &&
-                      (timeSinceClose < Connection.getDisconnectTimeout()) &&
-                     ( (con.getUnackedPacketsReceived() > 0) || (con.getUnackedPacketsSent() > 0) );
+        return accepts(_context.clock().now(), con.getCloseSentOn(), con.getCloseReceivedOn(),
+                       con.getResetSent(), con.getResetReceived(),
+                       con.getUnackedPacketsReceived(), con.getUnackedPacketsSent(),
+                       Connection.getDisconnectTimeout());
+    }
+
+    /**
+     * <p>Pure decision: does this connection still have close work for this scheduler?
+     * <p>The window runs from whichever CLOSE exists. The predicate has always admitted
+     * a connection whose only CLOSE is the one it received, but the window was measured
+     * from the CLOSE <em>we</em> sent, and that stamp is 0 when we never sent one - so
+     * the elapsed time was the whole epoch and the connection was refused here, and at
+     * {@link SchedulerClosed} (which requires a CLOSE we sent) and at {@link SchedulerDead}
+     * (which requires a scheduled disconnect). With no scheduler left the chooser falls
+     * back to its null scheduler, and every task that connection queues - the ACK for
+     * the peer's CLOSE, the retransmit of our own unacked data, our own CLOSE - runs
+     * nothing, leaving the stream to sit until the disconnect timer collects it. One
+     * live router logged 744 of those rows in a ring window, 708 of them for one peer.
+     * <p>When a CLOSE was sent, the window still starts there, so no connection that
+     * this scheduler already owned changes hands.
+     *
+     * @param now the current time, in ms
+     * @param closeSentOn when we sent our CLOSE, 0 if we never sent one
+     * @param closeReceivedOn when the peer's CLOSE arrived, 0 if none did
+     * @param resetSent true if we sent a RESET - that is {@link SchedulerDead}'s state
+     * @param resetReceived true if a RESET arrived, which ends the close handshake
+     * @param unackedReceived packets the peer has not ACKed
+     * @param unackedSent packets we have not ACKed
+     * @param disconnectTimeout how long a closed connection is kept around, in ms
+     * @return true if this scheduler owns the connection
+     * @since 0.9.72+
+     */
+    static boolean accepts(long now, long closeSentOn, long closeReceivedOn, boolean resetSent,
+                           boolean resetReceived, int unackedReceived, int unackedSent,
+                           long disconnectTimeout) {
+        if (resetSent || resetReceived) {return false;}
+        // A CLOSE we never sent has no stamp at all, and measuring from 0 makes the
+        // window read as already spent before it starts.
+        long closeOn = closeSentOn > 0 ? closeSentOn : closeReceivedOn;
+        if (closeOn <= 0) {return false;}
+        return now - closeOn < disconnectTimeout && (unackedReceived > 0 || unackedSent > 0);
     }
 
     /**
