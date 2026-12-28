@@ -2525,6 +2525,43 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Pure decision: the NTCP send pool the healthy branch asks for.
+     * <p>Growth stops at the peer-scaled target. Below it the pool is short of the work
+     * the transport is carrying and growing absorbs a burst before the utilization
+     * signal can see it; at or above it nothing has asked for more, and a branch that
+     * grew anyway ratchets the pool to its ceiling and never back - measured on a live
+     * router at 12,288 slots, 32 times the shipped 384, with
+     * {@code ntcp.sendPool.utilization} reading 0.
+     *
+     * @param current the pool capacity in effect, in slots
+     * @param peerTarget slots for the peers the transport is carrying
+     * @param max the band ceiling
+     * @param step the largest change one cycle may make, in slots
+     * @return the capacity to apply, in slots
+     * @since 0.9.72+
+     */
+    static int healthySendPoolTarget(int current, int peerTarget, int max, int step) {
+        if (current < peerTarget)
+            return Math.min(max, Math.min(peerTarget, current + step));
+        return current;
+    }
+
+    /**
+     * <p>Pure decision: does the queue-lifetime stat say the send queue is not stalling?
+     * <p>The stat records a reading only when a message is dropped for sitting too long,
+     * so a window with no events is a queue that dropped nothing - the healthy case
+     * shrinking exists for. Requiring a number before shrinking left the shrink path dead
+     * on an idle router, which is one reason a pool that had grown stayed grown.
+     *
+     * @param queueLifetime the average queue lifetime in ms, NaN when nothing expired
+     * @return true unless the stat says the queue is stalling
+     * @since 0.9.72+
+     */
+    static boolean queueNotStalling(double queueLifetime) {
+        return Double.isNaN(queueLifetime) || queueLifetime < 1000;
+    }
+
+    /**
      * <p>Relative change a stat reading has to show, between the cycle before a move
      * and the cycle the move landed, to count as a reaction at all.
      */
@@ -18899,8 +18936,9 @@ SendPoolCapacityParam() {
 
         /**
          * <p>This parameter's floor is derived from the active peer count, so it moves
-         * every cycle - measured live it walked 196, 199, 201, 211 and on, resetting
-         * the stored range 1,425 times in 5h20m.
+         * every cycle - measured live it walked 196, 199, 201, 211 and on. A range
+         * written down cannot describe it, and clamping the stored keys toward it is
+         * what ratcheted a chained ceiling to its lowest point.
          *
          * @return true, the floor is a live peer count
          */
@@ -18967,7 +19005,7 @@ protected int computeTarget(double observed) {
             boolean dispatchPressure = !Double.isNaN(dispatchExpired) && dispatchExpired > 100;
             double queueLifetime = getAdditionalStat(_context, "transport.expiredOnQueueLifetime");
             boolean queueStalling = !Double.isNaN(queueLifetime) && queueLifetime > 10000;
-            boolean queueHealthy = !Double.isNaN(queueLifetime) && queueLifetime < 1000;
+            boolean queueHealthy = queueNotStalling(queueLifetime);
             boolean lowLatency = !Double.isNaN(sendTime) && sendTime < 50;
             boolean lowRTT = !Double.isNaN(rtt) && rtt < 200;
 
@@ -19000,12 +19038,11 @@ protected int computeTarget(double observed) {
             if (dispatchPressure && !criticalUtilization && !cpuPressure && memOk)
                 return Math.min(_max, current + _step);
 
-            // Healthy: low utilization + low latency + no queue pressure = grow proactively to absorb bursts
-            if (!Double.isNaN(observed) && observed < 40 && !cpuPressure && lowLatency && lowRTT && memOk) {
-                if (current < peerTarget)
-                    return Math.min(_max, Math.min(peerTarget, current + _step));
-                return Math.min(_max, current + _step);
-            }
+            // Healthy: low utilization + low latency + no queue pressure = grow to the
+            // peer-scaled target and stop there, not past it
+            if (!Double.isNaN(observed) && observed < 40 && !cpuPressure && lowLatency &&
+                lowRTT && memOk)
+                return healthySendPoolTarget(current, peerTarget, _max, _step);
 
             // Low utilization + no backlog + no evictions + queue healthy = shrink toward peer target
             if ((observed < 20 || Double.isNaN(observed)) && !cpuPressure
