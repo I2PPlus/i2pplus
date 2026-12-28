@@ -12,6 +12,7 @@ import net.i2p.client.SendMessageOptions;
 import net.i2p.client.SendMessageStatusListener;
 import net.i2p.client.streaming.I2PSocketException;
 import net.i2p.data.ByteArray;
+import net.i2p.data.DataHelper;
 import net.i2p.data.i2cp.MessageStatusMessage;
 import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
@@ -400,7 +401,11 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             _log.warnThrottled("streaming-send-dropped",
                                "Unable to send a packet to [" +
                                packet.getTo().calculateHash().toShortBase32() +
-                               "] -> Dropped: " + ise.getMessage() + packet.formatInline());
+                               "] -> Dropped" +
+                               // The reason and the packet's own fields on one
+                               // continuation line: the row leads with the event, and
+                               // the breakdown follows it.
+                               "\n* Error: " + DataHelper.messageOf(ise) + packet.formatInline());
             isLogged = true;
         } finally {
             // writePacket() overwrites every byte sendMessage() reads, so skip the memset
