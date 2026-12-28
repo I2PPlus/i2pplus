@@ -74,9 +74,10 @@ public class TunerPinnedParamRowTest {
     @Test
     public void entryCarriesTheBoundAndEveryReason() {
         assertEquals("udp.peer.maxSendWindow at minimum, fast cycle, signal unmoved",
-                     Tuner.pinnedParamEntry("udp.peer.maxSendWindow", true, true, false, false, true, 0));
+                     Tuner.pinnedParamEntry("udp.peer.maxSendWindow", true, true, false, false, false, true, 0));
         assertEquals("i2p.router.handlerThreadPriority at maximum",
-                     Tuner.pinnedParamEntry("i2p.router.handlerThreadPriority", false, false, false, false, false, 0));
+                     Tuner.pinnedParamEntry("i2p.router.handlerThreadPriority", false, false,
+                                            false, false, false, false, 0));
     }
 
     /**
@@ -90,9 +91,29 @@ public class TunerPinnedParamRowTest {
     @Test
     public void entrySaysWhetherABranchIsDrivingItPastTheBound() {
         assertEquals("tunnel.build.maxConcurrent at minimum",
-                     Tuner.pinnedParamEntry("tunnel.build.maxConcurrent", true, false, false, false, false, 0));
+                     Tuner.pinnedParamEntry("tunnel.build.maxConcurrent", true, false, false, false, false, false, 0));
         assertEquals("udp.peer.minRTO at minimum, pushed 64 cycles",
-                     Tuner.pinnedParamEntry("udp.peer.minRTO", true, false, false, false, false, 64));
+                     Tuner.pinnedParamEntry("udp.peer.minRTO", true, false, false, false, false, false, 64));
+    }
+
+    /**
+     * <p>A band that runs from the shipped default to the bound the value is stuck at
+     * needs a different fix from a band with room the ladder has not used: the first is
+     * widened, the second is a rule to correct. Measured on a live router eight
+     * parameters sat at the end of such a band - {@code udp.peer.concurrentMaxMessages}
+     * ships 768 with a band of 768-1,024 and was pinned at 1,024, {@code
+     * netdb.resendTimeout} ships 30,000ms with a band of 15,000-30,000 and was pinned at
+     * 15,000 - and the row said only "at maximum" or "at minimum", which is equally true
+     * of a pin in a band that has room left.
+     */
+    @Test
+    public void entrySaysWhenTheBandEndsAtTheDefault() {
+        assertEquals("udp.peer.concurrentMaxMessages at maximum, default at the other bound",
+                     Tuner.pinnedParamEntry("udp.peer.concurrentMaxMessages", false, false, false,
+                                            false, true, false, 0));
+        assertEquals("netdb.resendTimeout at minimum, default at the other bound",
+                     Tuner.pinnedParamEntry("netdb.resendTimeout", true, false, false, false,
+                                            true, false, 0));
     }
 
     /**
@@ -104,7 +125,7 @@ public class TunerPinnedParamRowTest {
     @Test
     public void noSignalOutranksTheDefault() {
         assertEquals("udp.peer.initRTO at minimum, no signal",
-                     Tuner.pinnedParamEntry("udp.peer.initRTO", true, false, true, true, false, 0));
+                     Tuner.pinnedParamEntry("udp.peer.initRTO", true, false, true, true, false, false, 0));
     }
 
     /**
@@ -116,11 +137,30 @@ public class TunerPinnedParamRowTest {
     @Test
     public void thePushedCountIsDroppedRatherThanBreakTheLine() {
         assertEquals("udp.peer.minRTO at minimum, pushed 64 cycles",
-                     Tuner.pinnedParamEntry("udp.peer.minRTO", true, false, false, false, false, 64));
+                     Tuner.pinnedParamEntry("udp.peer.minRTO", true, false, false, false, false, false, 64));
         String longest = "ntcp.sendFinisher.queueCapacity";
-        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, 123456);
+        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, false, true, 123456);
         assertEquals(longest + " at minimum, fast cycle, default out of range, signal unmoved", entry);
         assertTrue(entry, entry.length() <= Tuner.PINNED_ENTRY_MAX_CHARS);
+    }
+
+    /**
+     * <p>Every reason is written most to least actionable and carried only while the
+     * entry fits one line: on the longest name in the tree with every reason at once, the
+     * cycle count goes first and then the shortest of the rest, rather than the entry
+     * wrapping and hiding the bound it exists to name.
+     */
+    @Test
+    public void reasonsAreCarriedOnlyWhileTheEntryFits() {
+        String longest = "ntcp.sendFinisher.queueCapacity";
+        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, true, 123456);
+        assertEquals(longest + " at minimum, fast cycle, default out of range, signal unmoved",
+                     entry);
+        assertTrue(entry, entry.length() <= Tuner.PINNED_ENTRY_MAX_CHARS);
+        // the same name with room left does carry the band reason
+        String shorter = Tuner.pinnedParamEntry("netdb.resendTimeout", true, false, false,
+                                                false, true, false, 0);
+        assertTrue(shorter, shorter.endsWith(", default at the other bound"));
     }
 
     /**
@@ -131,12 +171,12 @@ public class TunerPinnedParamRowTest {
     @Test
     public void everyEntryFitsOneLogLine() {
         String longest = "ntcp.sendFinisher.queueCapacity";
-        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, 123456);
+        String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, true, 123456);
         assertFalse(entry, entry.contains("\n"));
         assertTrue(entry, (CONTINUATION + entry).length() <= MAX_LINE);
         for (String name : new String[] {"i2p.router.handlerThreadPriority", "udp.peer.concurrentMaxMessages",
                                          "ntcp.sendFinisher.queueCapacity", "udp.peer.initConcurrentMsgs"}) {
-            String line = CONTINUATION + Tuner.pinnedParamEntry(name, true, true, false, true, true, 123456);
+            String line = CONTINUATION + Tuner.pinnedParamEntry(name, true, true, false, true, true, true, 123456);
             assertTrue(line, line.length() <= MAX_LINE);
         }
     }

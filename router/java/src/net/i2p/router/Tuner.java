@@ -2377,6 +2377,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // The parameters whose stored range excludes the value the code ships.
         StringBuilder outsideBand = new StringBuilder(128);
         int atDefault = 0;
+        int bandEnd = 0;
         int deadLever = 0;
         int fastPinned = 0;
         int fastTotal = 0;
@@ -2409,6 +2410,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
             pinned++;
             if (bp.getPinnedBound() < 0) { atMin++; } else { atMax++; }
+            // The band, not the ladder, is what stops this one: the shipped default
+            // sits on the other end, so the span from the shipped value is used up.
+            if (defaultAtTheOtherBound(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max))
+                bandEnd++;
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
                 blind++;
             if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max) &&
@@ -2484,6 +2489,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                        "\n* Signal unmoved by its own moves: " + deadLever + " params" : "") +
                       (atDefault > 0 ?
                        "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
+                      (bandEnd > 0 ?
+                       "\n* Band ends where the tuner wants to go: " + bandEnd + " params" : "") +
                       (fastPinned > 0 ?
                        "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
                         " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", held for " +
@@ -2526,6 +2533,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static boolean pinnedAtDefault(int pinnedBound, int factoryDefault, int min, int max) {
         return BaseParam.revertTarget(factoryDefault, min, max) ==
                (pinnedBound < 0 ? min : max);
+    }
+
+    /**
+     * <p>Pure decision: does this parameter's band run from the shipped default to the
+     * bound it is stuck at, and no further?
+     * <p>That shape is a calibration fact rather than a tuning result: the tuner has
+     * spent the whole span the band allows and cannot move the value any further in the
+     * direction its own signals point. Measured on a live router eight parameters were
+     * pinned this way - {@code udp.peer.concurrentMaxMessages} ships 768 with a band of
+     * 768-1,024 and sat at 1,024, {@code netdb.resendTimeout} ships 30,000ms with a band
+     * of 15,000-30,000 and sat at 15,000, {@code MAX_RI_LOOKUP_TIME} ships 5,000ms with a
+     * band of 5,000-12,000 and sat at 12,000 - and the row said only "at maximum" or "at
+     * minimum", which is equally true of a pin in a wide band. Naming the shape is what
+     * tells an operator the fix is the band.
+     *
+     * @param pinnedBound the end it has been sitting at, negative for the floor,
+     *                    positive for the ceiling, 0 inside the range
+     * @param factoryDefault the shipped default
+     * @param min the band floor
+     * @param max the band ceiling
+     * @return true when the shipped default sits on the other end of the band
+     * @since 0.9.72+
+     */
+    static boolean defaultAtTheOtherBound(int pinnedBound, int factoryDefault, int min, int max) {
+        if (pinnedBound == 0 || min >= max)
+            return false;
+        return BaseParam.revertTarget(factoryDefault, min, max) ==
+               (pinnedBound < 0 ? max : min);
     }
 
     /**
@@ -2717,6 +2752,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                                                                     bp.getEvidenceCycles()),
                                                       bp._factoryDefault !=
                                                       BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max),
+                                                      defaultAtTheOtherBound(bp.getPinnedBound(),
+                                                                             bp._factoryDefault,
+                                                                             bp._min, bp._max),
                                                       bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES,
                                                       bp.getPushedCycles(bp.getPinnedBound() < 0)));
         }
@@ -2748,13 +2786,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * <p>One pinned parameter's entry in the DEBUG row: the name, the bound it sits
      * on, then every reason the Tuner has for thinking the range is holding it. The
-     * reasons are joined with commas so one parameter is one rendered line.
+     * reasons are joined with commas so one parameter is one rendered line, and are
+     * dropped from the least actionable end when they will not fit it.
      *
      * @param name the parameter's config name
      * @param atMinimum true at the low bound, false at the high one
      * @param fastCycle true when the 5s cycle tunes it, so its pin is minutes old
      * @param noSignal true when the parameter's stat has never produced a number
      * @param defaultOutsideRange true when the factory default falls outside the band
+     * @param defaultAtOtherBound true when the factory default sits on the other end of
+     *                            the band, so the band ends where the tuner wants to go
      * @param signalUnmoved true when its own moves never moved the signal it reads
      * @param pushedCycles how many cycles asked to move away from this bound and were
      *                     held there, 0 when the parameter is content where it sits
@@ -2762,28 +2803,44 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.72+
      */
     static String pinnedParamEntry(String name, boolean atMinimum, boolean fastCycle, boolean noSignal,
-                                   boolean defaultOutsideRange, boolean signalUnmoved,
-                                   int pushedCycles) {
+                                   boolean defaultOutsideRange, boolean defaultAtOtherBound,
+                                   boolean signalUnmoved, int pushedCycles) {
         StringBuilder buf = new StringBuilder(96);
         buf.append(name).append(atMinimum ? " at minimum" : " at maximum");
+        // Written most to least actionable, and each one carried only while the entry
+        // still fits one line: what the Tuner cannot act on at all is named first, and
+        // the count of cycles a branch asked past the bound is last.
         if (fastCycle)
-            buf.append(", fast cycle");
+            appendReason(buf, ", fast cycle");
         if (noSignal)
-            buf.append(", no signal");
+            appendReason(buf, ", no signal");
         else if (defaultOutsideRange)
-            buf.append(", default out of range");
+            appendReason(buf, ", default out of range");
+        if (defaultAtOtherBound)
+            appendReason(buf, ", default at the other bound");
         if (signalUnmoved)
-            buf.append(", signal unmoved");
-        if (pushedCycles > 0) {
-            // The row is one line per parameter and the house limit is 100 columns
-            // including the continuation prefix, so the count is carried when the
-            // entry still fits and dropped when a long name with every other reason
-            // at once would push it over - the count is the least of those.
-            String pushed = ", pushed " + pushedCycles + " cycles";
-            if (buf.length() + pushed.length() <= PINNED_ENTRY_MAX_CHARS)
-                buf.append(pushed);
-        }
+            appendReason(buf, ", signal unmoved");
+        if (pushedCycles > 0)
+            appendReason(buf, ", pushed " + pushedCycles + " cycles");
         return buf.toString();
+    }
+
+    /**
+     * <p>Adds one reason to a pinned-parameter entry when the entry still fits one log
+     * line.
+     * <p>The row is one line per parameter and the house limit is 100 columns including
+     * the continuation prefix, so a reason is dropped rather than wrapping the entry -
+     * a wrapped entry hides the bound the entry exists to name. Five reasons on the
+     * longest name in the tree overflow on their own, so the rule is not only for the
+     * cycle count it used to cover.
+     *
+     * @param buf the entry so far
+     * @param reason the reason to add, with its own leading separator
+     * @since 0.9.72+
+     */
+    private static void appendReason(StringBuilder buf, String reason) {
+        if (buf.length() + reason.length() <= PINNED_ENTRY_MAX_CHARS)
+            buf.append(reason);
     }
 
     /**
