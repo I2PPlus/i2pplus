@@ -9,6 +9,7 @@ import java.net.InetAddress;
 import java.util.*;
 import org.cybergarage.net.*;
 import org.cybergarage.upnp.*;
+import org.cybergarage.util.*;
 
 /**
  * <p>A list of SSDP search response sockets for handling SSDP search responses.<br>
@@ -59,8 +60,14 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
 
     /**
      * <p>Opens a response socket per bound interface on the given port.
+     *
+     * <p>An interface whose socket cannot be bound is skipped rather than added to the
+     * list as a broken socket. The constructor reports a failed bind by leaving its
+     * datagram socket null, so a list of those answers that discovery is listening while
+     * nothing is, and the caller's retry-with-another-port loop never runs.
+     *
      * @param port the port every response socket is opened on
-     * @return false if a socket could not be opened, after closing and clearing the list
+     * @return false only if no address could be bound, after closing and clearing the list
      */
     public boolean open(int port) {
         InetAddress[] binds = this.binds;
@@ -77,19 +84,31 @@ public class SSDPSearchResponseSocketList extends Vector<SSDPSearchResponseSocke
                 bindAddresses[n] = HostInterface.getHostAddress(n);
             }
         }
-        try {
-            for (int j = 0; j < bindAddresses.length; j++) {
+        for (int j = 0; j < bindAddresses.length; j++) {
+            if (bindAddresses[j] == null || bindAddresses[j].length() <= 0) {
+                continue;
+            }
+            try {
                 SSDPSearchResponseSocket socket =
                         new SSDPSearchResponseSocket(bindAddresses[j], port);
+                // an address we cannot bind is that interface's problem, not a reason to
+                // stop listening on the ones we can
+                if (socket.getDatagramSocket() == null) {
+                    continue;
+                }
                 add(socket);
+            } catch (Exception e) {
+                Debug.warning(
+                        "Unable to open SSDP search response socket on " + bindAddresses[j], e);
             }
-        } catch (Exception e) {
-            stop();
-            close();
-            clear();
-            return false;
         }
-        return true;
+        if (size() > 0) {
+            return true;
+        }
+        stop();
+        close();
+        clear();
+        return false;
     }
 
     /**
