@@ -1091,6 +1091,39 @@ class PeerTestManager {
     }
 
     /**
+     * <p>The row for Charlie answering a peer test from a different address than the
+     * one his first message arrived on.
+     * <p>The old form was one comma-separated sentence - {@code Charlie port mismatch,
+     * msg 4: 1.2.3.4:5, msg 5: 1.2.3.4:6 on <dump>} - that named no outcome. The same
+     * words covered the case where this router takes the new address and keeps testing
+     * and the case where it keeps the old one and ends the test, which are different
+     * findings, and it hung the test's own multi-line dump off the word "on", leaving
+     * that word to end the rendered line.
+     * <p>The outcome is built here rather than written at each call site, so the four
+     * branches cannot drift into four dialects of the same sentence.
+     *
+     * @param what which half of the address differs - "IP" or "port"
+     * @param keptMsg which message carried the address this router uses - 4 or 5
+     * @param keepsTesting true to take that address and continue the test, false to
+     *                     complete the test on it without further messages
+     * @param fromMsg4 Charlie's address as his message 4 arrived on
+     * @param fromMsg5 Charlie's address as his message 5 arrived on
+     * @param test the peer test this happened on, whose own dump opens with its
+     *             {@code \n* } continuation line
+     * @return the row - the finding and the outcome, then the two addresses, then the
+     *         test's dump - never null
+     * @since 0.9.72+
+     */
+    static String charlieMismatchRow(String what, int keptMsg, boolean keepsTesting,
+                                     String fromMsg4, String fromMsg5, PeerTestState test) {
+        String outcome = keepsTesting
+                         ? "Taking the " + what + " from msg " + keptMsg
+                         : "Ending the test on the address from msg " + keptMsg;
+        return "Charlie " + what + " mismatch -> " + outcome +
+               "\n* Msg 4: " + fromMsg4 + " * Msg 5: " + fromMsg5 + test;
+    }
+
+    /**
      * <p>
      * Called from above for in-session 1-4 or the PTCallback via processPayload() for out-of-session 5-7
      * <p>
@@ -1745,8 +1778,12 @@ class PeerTestManager {
                     int oldPort = test.getCharliePort();
                     if (!charlieIP.equals(oldIP)) {
                         if (_log.shouldWarn())
-                            _log.warn("Charlie IP mismatch, msg 4: " + Addresses.toString(charlieIP.getAddress(), charliePort) +
-                                      ", msg 5: " + Addresses.toString(oldIP.getAddress(), oldPort) + " on " + test);
+                            _log.warn(charlieMismatchRow("IP", 5, false,
+                                                         Addresses.toString(charlieIP.getAddress(),
+                                                                            charliePort),
+                                                         Addresses.toString(oldIP.getAddress(),
+                                                                            oldPort),
+                                                         test));
                         // stop here, assume good unless snatted
                         if (!_transport.isSymNatted()) {
                             test.setAliceIPFromCharlie(test.getAliceIP());
@@ -1755,10 +1792,15 @@ class PeerTestManager {
                         testComplete();
                         return;
                     } else if (charliePort != oldPort) {
+                        boolean usable = TransportUtil.isValidPort(charliePort);
                         if (_log.shouldWarn())
-                            _log.warn("Charlie port mismatch, msg 4: " + Addresses.toString(charlieIP.getAddress(), charliePort) +
-                                      ", msg 5: " + Addresses.toString(oldIP.getAddress(), oldPort) + " on " + test);
-                        if (TransportUtil.isValidPort(charliePort)) {
+                            _log.warn(charlieMismatchRow("port", usable ? 4 : 5, usable,
+                                                         Addresses.toString(charlieIP.getAddress(),
+                                                                            charliePort),
+                                                         Addresses.toString(oldIP.getAddress(),
+                                                                            oldPort),
+                                                         test));
+                        if (usable) {
                             // Charlie is symmetric natted or confused about his port, update port and keep going
                             test.setCharlie(charlieIP, charliePort, h);
                         } else {
@@ -1833,8 +1875,10 @@ class PeerTestManager {
                     int oldPort = test.getCharliePort();
                     if (!DataHelper.eq(fromIP, oldIP)) {
                         if (_log.shouldWarn())
-                            _log.warn("Charlie IP mismatch, msg 4: " + Addresses.toString(oldIP, oldPort) +
-                                      ", msg 5: " + Addresses.toString(fromIP, fromPort) + " on " + test);
+                            _log.warn(charlieMismatchRow("IP", 4, false,
+                                                         Addresses.toString(oldIP, oldPort),
+                                                         Addresses.toString(fromIP, fromPort),
+                                                         test));
                         // stop here, assume good unless symmetric natted,
                         // and note that charlie is probably not reachable
                         if (!_transport.isSymNatted()) {
@@ -1846,8 +1890,10 @@ class PeerTestManager {
                         return;
                     } else if (fromPort != oldPort) {
                         if (_log.shouldWarn())
-                            _log.warn("Charlie port mismatch, msg 4: " + Addresses.toString(oldIP, oldPort) +
-                                      ", msg 5: " + Addresses.toString(fromIP, fromPort) + " on " + test);
+                            _log.warn(charlieMismatchRow("port", 5, true,
+                                                         Addresses.toString(oldIP, oldPort),
+                                                         Addresses.toString(fromIP, fromPort),
+                                                         test));
                         // Charlie is snymmetric natted or confused about his port, update port and keep going
                         // TransportUtil.isValidPort(fromPort) already checked at the top
                             test.setCharlie(charlieIP, fromPort, h);
