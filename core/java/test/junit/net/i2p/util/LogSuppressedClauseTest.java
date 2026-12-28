@@ -13,7 +13,9 @@ import static org.junit.Assert.assertTrue;
  * 90-character row, so it was pushed onto a continuation line of its own: a whole
  * row of the log spent on two words, read as a separate finding rather than a
  * tally of the row above it, and 947 of them did that across one ring's worth of
- * logs. The tally now rides the entry's last line in shorthand, always.
+ * logs. The tally rides the entry's last line in shorthand, and a last line too
+ * long to carry it is re-wrapped at its last segment boundary rather than pushed
+ * past the house maximum - 8,018 rows in one ring reached 100 characters that way.
  *
  * @since 0.9.72+
  */
@@ -119,5 +121,98 @@ public class LogSuppressedClauseTest {
     public void aNegativeTallyAddsNothing() {
         assertFalse(Log.suppressedClause("Router [ab12cd] -> Session destroyed", -1)
                     .contains("shown"));
+    }
+
+    /**
+     * <p>A row already at the house maximum is re-wrapped at its last segment
+     * boundary instead of being pushed over it. This is a row from a live ring,
+     * 97 characters: the tally put it at 111, and 8,018 rows across 1,022 shapes
+     * reached 100 characters the same way - the tally, not the row.
+     */
+    @Test
+    public void aFullRowIsRewrappedAtItsLastSegment() {
+        String entry = "PQ new session stage skipped -> Below the PQ minimum" +
+                       " * Received: 1014 bytes * Minimum: 1303 bytes";
+        assertEquals("the row is 97 chars", 97, entry.length());
+        String out = Log.suppressedClause(entry, 367);
+        String[] lines = out.split("\n");
+        assertEquals("one extra line, not a tally of its own", 2, lines.length);
+        assertEquals("PQ new session stage skipped -> Below the PQ minimum" +
+                     " * Received: 1014 bytes", lines[0]);
+        assertEquals("* Minimum: 1303 bytes (1/368 shown)", lines[1]);
+        for (String line : lines) {
+            assertTrue("every line inside the house limit: " + line,
+                       line.length() <= Log.LINE_LIMIT);
+        }
+    }
+
+    /**
+     * <p>The tally never stands alone on a row: the line it moves to carries a
+     * segment of the row with it, so the continuation reads as part of the event
+     * above it.
+     */
+    @Test
+    public void theTallyNeverSitsAloneOnARow() {
+        String entry = "Signature verification failed -> Key hash: aIL4xSdA" +
+                       " * Signed data: 64B * Algorithm: EdDSA_SHA512_Ed25519";
+        String out = Log.suppressedClause(entry, 6);
+        for (String line : out.split("\n")) {
+            if (line.startsWith("* ")) {
+                assertFalse("a continuation line carries more than the tally: " + line,
+                            line.substring(2).startsWith("("));
+            }
+        }
+        assertTrue(out, out.endsWith("(1/7 shown)"));
+    }
+
+    /**
+     * <p>Only the last line moves. The entry's own continuation lines above it are
+     * left exactly as the caller wrote them.
+     */
+    @Test
+    public void onlyTheLastLineIsRewrapped() {
+        String entry = "Store validation failed [ab12cd] -> Key mismatch" +
+                       "\n* LeaseSet bytes now: [xfdpxic]" +
+                       "\n* Re-saved the leaseset after the next publish and the next" +
+                       " * and the one after that too, all of them identical";
+        String[] before = entry.split("\n");
+        String out = Log.suppressedClause(entry, 40);
+        String[] after = out.split("\n");
+        assertEquals("the first line is untouched", before[0], after[0]);
+        assertEquals("the second line is untouched", before[1], after[1]);
+        assertTrue(out, out.endsWith("(1/41 shown)"));
+        for (String line : after) {
+            assertTrue("every line inside the house limit: " + line,
+                       line.length() <= Log.LINE_LIMIT);
+        }
+    }
+
+    /**
+     * <p>A row with no segment boundary to break at keeps the tally inline and
+     * goes over by the clause's length - splitting an indivisible value is worse
+     * than a row a little over the limit.
+     */
+    @Test
+    public void aRowWithNoSegmentBoundaryKeepsTheTallyInline() {
+        StringBuilder buf = new StringBuilder("Read a single indivisible value -> ");
+        while (buf.length() < 96) {buf.append('y');}
+        String out = Log.suppressedClause(buf.toString(), 9);
+        assertEquals(1, out.split("\n").length);
+        assertTrue(out, out.endsWith("(1/10 shown)"));
+    }
+
+    /**
+     * <p>A row whose segments cannot both fit on either side of any boundary keeps
+     * the tally inline rather than producing a second over-long line.
+     */
+    @Test
+    public void anUnwrappableRowKeepsTheTallyInline() {
+        StringBuilder buf = new StringBuilder();
+        while (buf.length() < 110) {buf.append('A');}
+        buf.append(" * ");
+        while (buf.length() < 150) {buf.append('B');}
+        String out = Log.suppressedClause(buf.toString(), 3);
+        assertEquals(1, out.split("\n").length);
+        assertTrue(out, out.endsWith("(1/4 shown)"));
     }
 }

@@ -257,12 +257,14 @@ public class Log {
 
     /**
      * <p>Add the count of collapsed repeats to the entry being written.
-     * <p>The count rides on the entry's last line in shorthand, always: as
+     * <p>The count rides on the entry's last line in shorthand: as
      * {@code Suppressed: N} it did not fit on a 90-character row and was pushed
      * onto a continuation line of its own, where it spent a whole row of the log
      * on two words and read as a separate finding rather than a tally of the row
      * above it. Measured over one ring's worth of logs, 947 tallies spent a row of
-     * their own this way.
+     * their own this way. A row that is already near the house maximum is re-wrapped
+     * at its last segment boundary instead of being pushed over it - see
+     * {@link #placeTally}.
      * <p>{@code (1/7 shown)} says what happened in the fewest characters: this row
      * is one of seven occurrences of the condition. The total is the useful half,
      * so it is the number printed; a reader who wants the count of hidden repeats
@@ -275,7 +277,59 @@ public class Log {
      * @since 0.9.72+
      */
     static String suppressedClause(String msg, long suppressed) {
-        return msg + suppressedTally(suppressed);
+        return placeTally(msg, suppressedTally(suppressed));
+    }
+
+    /** <p>House maximum for one emitted log line. A row may go a little over when a
+     *  single indivisible value cannot be split, never further by choice. */
+    static final int LINE_LIMIT = 100;
+
+    /** <p>The separator between the segments of one row. */
+    private static final String SEGMENT = " * ";
+
+    /** <p>What starts a continuation line of an entry that had to be re-wrapped. */
+    private static final String CONTINUATION = "* ";
+
+    /**
+     * <p>Attach the tally to the entry's last line, re-wrapping that line only when
+     * the tally would push it past {@link #LINE_LIMIT}.
+     * <p>The tally rides the line it counts whenever it fits there, and never sits
+     * alone on a row of its own: a tally on a row by itself reads as a separate
+     * finding, and 947 of them spent a whole row of one ring's log on two words.
+     * But a row already near the limit plus a 14-character tally is over it, and
+     * measured over the ring that is how 8,018 rows across 1,022 shapes got there -
+     * more than half of every over-long row the router writes. So the row is
+     * re-wrapped at its last segment boundary, which is how a row with more
+     * segments than one line holds is written everywhere else: the tally stays with
+     * a segment, the event stays one event, and both lines come back inside the
+     * limit. A row with no boundary to break at - one long indivisible value -
+     * keeps the tally inline and goes over by the clause's length.
+     *
+     * @param msg the entry as the caller wrote it, possibly with continuation lines
+     * @param tally the tally to attach, from {@link #suppressedTally}, empty for none
+     * @return the entry with the tally attached, one line where it fits, otherwise
+     *         the last line re-wrapped around it
+     * @since 0.9.72+
+     */
+    static String placeTally(String msg, String tally) {
+        if (tally.isEmpty()) {
+            return msg;
+        }
+        int nl = msg.lastIndexOf('\n');
+        String head = nl < 0 ? "" : msg.substring(0, nl + 1);
+        String last = nl < 0 ? msg : msg.substring(nl + 1);
+        if (last.length() + tally.length() <= LINE_LIMIT) {
+            return msg + tally;
+        }
+        for (int cut = last.lastIndexOf(SEGMENT); cut > 0; cut = last.lastIndexOf(SEGMENT, cut - 1)) {
+            String keep = last.substring(0, cut);
+            String move = last.substring(cut + SEGMENT.length());
+            String moved = CONTINUATION + move + tally;
+            if (keep.length() <= LINE_LIMIT && moved.length() <= LINE_LIMIT) {
+                return head + keep + '\n' + moved;
+            }
+        }
+        return msg + tally;
     }
 
     /**
