@@ -176,11 +176,38 @@ public class EstablishmentManager {
     private static final int LIMITS_BACKOFF_MAX_PEERS = 512;
 
     /**
+     * <p>How long we hold off dialling a peer whose first outbound message in a
+     * session went unacked, in ms. That failure already cost us the session - we
+     * sent a DESTROY and dropped the peer - so dialling straight back is what
+     * repeats the cost. Same window as the session-limits hold-off, and for the
+     * same reason: a retry delay, not a ban, so their own inbound attempt still
+     * reaches us.
+     * <p>Measured on a live router: 1,756 of those drops in 13h30m across 187
+     * peers, one peer 343 times, arriving in runs exactly 30s apart - the longest
+     * run 105 drops in 52 minutes, one session and one DESTROY each time. The only
+     * suppression after the drop is the 60s unreachable mark, which the dial path
+     * that starts these sessions does not consult.
+     *
+     * @since 0.9.72+
+     */
+    static final long FIRST_FAIL_BACKOFF_MS = 5 * 60 * 1000L;
+
+    /** <p>How many first-failure hold-offs to keep before dropping expired ones. */
+    private static final int FIRST_FAIL_BACKOFF_MAX_PEERS = 512;
+
+    /**
      * <p>Router hash to the time we may dial them again, for the session-limits
      * hold-off. Written by the TERMINATION handler, read on the outbound send
      * path, so it is pruned on write rather than on read.
      */
     private final ConcurrentHashMap<Hash, Long> _limitsBackoff = new ConcurrentHashMap<>();
+
+    /**
+     * <p>Router hash to the time we may dial them again after a session died with
+     * its first outbound message unacked. Written by the peer state that drops the
+     * session, read by {@link #establish}, so pruned on write like the others.
+     */
+    private final ConcurrentHashMap<Hash, Long> _firstFailBackoff = new ConcurrentHashMap<>();
 
     /**
      * <p>Temporary inbound bans after previous IB failure, to prevent excessive DH.
@@ -629,6 +656,9 @@ public class EstablishmentManager {
         _context.statManager().createRateStat("udp.establishDropped", "Dropped an inbound establish message", "Transport [UDP]", UDPTransport.RATES);
         _context.statManager().createRateStat("udp.establishLimitsBackoff",
             "Outbound establishes refused because the peer is at its session limits", "Transport [UDP]", UDPTransport.RATES);
+        _context.statManager().createRateStat("udp.establishFirstFailBackoff",
+            "Outbound establishes held off because the peer's last session died on its first message",
+            "Transport [UDP]", UDPTransport.RATES);
                      _context.statManager().createRequiredRateStat("udp.establishRejected", "Pending outbound connections when we refuse to add any more", "Transport [UDP]", UDPTransport.RATES);
                      _context.statManager().createRequiredRateStat("udp.queuedOutbound.size", "Outbound connection queue size", "Transport [UDP]", UDPTransport.RATES);
                     _context.statManager().createRequiredRateStat("udp.establishOverflow", "Messages queued up on a pending connection when it was too much", "Transport [UDP]", UDPTransport.RATES);
@@ -671,6 +701,7 @@ public class EstablishmentManager {
         // queued behind it, and nothing else releases them once the thread is gone
         _liveIntroductions.clear();
         _limitsBackoff.clear();
+        _firstFailBackoff.clear();
     }
 
     /**
@@ -1226,9 +1257,11 @@ public class EstablishmentManager {
     }
 
     /**
-     * <p>When we may dial a peer again after they answered us with TERMINATION /
-     * resource limits exceeded, or 0 when no hold-off is in force.  Pure and
-     * map-injected so the window and its expiry are testable without a router.
+     * <p>When we may dial a peer again out of a hold-off map, or 0 when no hold-off
+     * is in force. One read for every hold-off this class keeps - the session-limits
+     * hold-off and the first-message-failure hold-off are the same shape: router hash
+     * to the time we may dial them again. Pure and map-injected so the window and its
+     * expiry are testable without a router.
      *
      * @param backoff peer hash to the time we may dial them again
      * @param peer the peer we want to dial, null if unknown
@@ -1236,27 +1269,26 @@ public class EstablishmentManager {
      * @return the time we may dial them again, 0 if we may dial them now
      * @since 0.9.72+
      */
-    static long limitsRetryTime(Map<Hash, Long> backoff, Hash peer, long nowMs) {
+    static long backoffRetryTime(Map<Hash, Long> backoff, Hash peer, long nowMs) {
         if (peer == null) {return 0;}
         Long until = backoff.get(peer);
         return until != null && until.longValue() > nowMs ? until.longValue() : 0;
     }
 
     /**
-     * <p>Start the hold-off on dialling a peer that answered us with TERMINATION /
-     * resource limits exceeded.  Prunes expired entries on write, since the read
-     * is on the outbound send path.  Pure and map-injected for the same reason
-     * as {@link #limitsRetryTime}.
+     * <p>Start a hold-off on dialling a peer, in one of the hold-off maps this class
+     * keeps. Prunes expired entries on write, since the read is on the outbound send
+     * path. Pure and map-injected for the same reason as {@link #backoffRetryTime}.
      *
      * @param backoff peer hash to the time we may dial them again
-     * @param peer the peer that refused us, null to do nothing
+     * @param peer the peer to hold off, null to do nothing
      * @param nowMs the current time in ms
      * @param windowMs how long to hold off, in ms, ignored if not positive
      * @param maxPeers how many entries to keep, pruning expired ones first and
      *                 then the soonest to expire
      * @since 0.9.72+
      */
-    static void markLimitsBackoff(Map<Hash, Long> backoff, Hash peer, long nowMs, long windowMs, int maxPeers) {
+    static void markBackoff(Map<Hash, Long> backoff, Hash peer, long nowMs, long windowMs, int maxPeers) {
         if (peer == null || windowMs <= 0) {return;}
         if (backoff.size() >= maxPeers) {
             backoff.values().removeIf(until -> until.longValue() <= nowMs);
@@ -1285,8 +1317,89 @@ public class EstablishmentManager {
      * @since 0.9.72+
      */
     void markLimitsBackoff(Hash peer) {
-        markLimitsBackoff(_limitsBackoff, peer, _context.clock().now(),
-                          LIMITS_BACKOFF_MS, LIMITS_BACKOFF_MAX_PEERS);
+        markBackoff(_limitsBackoff, peer, _context.clock().now(),
+                    LIMITS_BACKOFF_MS, LIMITS_BACKOFF_MAX_PEERS);
+    }
+
+    /**
+     * <p>A hold-off that stops us dialling a peer right now: why, what the outbound
+     * message is told, which stat counts it, and when we may dial again.
+     */
+    static class HoldOff {
+
+        /** <p>The reason for the outbound message's failure, for the message history. */
+        final String _reason;
+
+        /** <p>The same hold-off in words for the log, with the finding before the arrow. */
+        final String _finding;
+
+        /** <p>The stat that counts this hold-off. */
+        final String _stat;
+
+        /** <p>The time we may dial them again, in ms. */
+        final long _until;
+
+        /**
+         * <p>One hold-off, as reported to the message, the log and the stat.
+         *
+         * @param reason why the outbound message is failed, for the message history
+         * @param finding the hold-off in words for the log
+         * @param stat the stat that counts this hold-off
+         * @param until the time we may dial them again, in ms
+         */
+        HoldOff(String reason, String finding, String stat, long until) {
+            _reason = reason;
+            _finding = finding;
+            _stat = stat;
+            _until = until;
+        }
+    }
+
+    /**
+     * <p>Which hold-off, if any, stops us dialling a peer right now, or null when
+     * neither does. The session-limits hold-off is asked first: it is the peer's own
+     * answer to a handshake we already sent, so it is the more specific of the two,
+     * and a peer held off for both reasons is counted as the limits case. Pure and
+     * map-injected so that precedence, and the fact that either hold-off alone stops
+     * the dial, are testable without a router.
+     *
+     * @param limits peer hash to the time we may dial them again, for the
+     *               session-limits hold-off
+     * @param firstFails the same map for the first-message-failure hold-off
+     * @param peer the peer we want to dial, null if unknown
+     * @param nowMs the current time in ms
+     * @return the hold-off in force, or null if we may dial them now
+     * @since 0.9.72+
+     */
+    static HoldOff holdOffForDial(Map<Hash, Long> limits, Map<Hash, Long> firstFails,
+                                  Hash peer, long nowMs) {
+        long until = backoffRetryTime(limits, peer, nowMs);
+        if (until > 0)
+            return new HoldOff("Peer is at their session limits",
+                               "Peer is at their session limits",
+                               "udp.establishLimitsBackoff", until);
+        until = backoffRetryTime(firstFails, peer, nowMs);
+        if (until > 0)
+            return new HoldOff("Peer's first outbound message went unacked",
+                               "Peer's last session died on its first message",
+                               "udp.establishFirstFailBackoff", until);
+        return null;
+    }
+
+    /**
+     * <p>Hold off on dialling a peer again after a session with them died with its
+     * first outbound message unacked. Called by the peer state that destroys the
+     * session, so the next message to them does not start a fresh handshake, a fresh
+     * session and the same timeout 30 seconds later.
+     * <p>A retry delay, not a ban: their own inbound attempt still reaches us, and a
+     * peer that answers us on the next attempt is not held off again.
+     *
+     * @param peer the peer whose first message went unacked, null to do nothing
+     * @since 0.9.72+
+     */
+    void markFirstMessageFailure(Hash peer) {
+        markBackoff(_firstFailBackoff, peer, _context.clock().now(),
+                    FIRST_FAIL_BACKOFF_MS, FIRST_FAIL_BACKOFF_MAX_PEERS);
     }
 
     /** <p>Terminations counted since the last tally row, by reason in words. */
@@ -1461,16 +1574,19 @@ public class EstablishmentManager {
 
         long now = _context.clock().now();
         String truncHash = toHash != null ? toHash.toShortBase64() : "";
-        long retryOn = limitsRetryTime(_limitsBackoff, toHash, now);
-        if (retryOn > 0) {
-            // They told us they are full; a second handshake inside the window
-            // buys nothing but another round trip to the token request.
-            _context.statManager().addRateData("udp.establishLimitsBackoff", 1);
-            _transport.failed(msg, "Peer is at their session limits");
+        HoldOff hold = holdOffForDial(_limitsBackoff, _firstFailBackoff, toHash, now);
+        if (hold != null) {
+            // A second handshake inside either window buys nothing: the limits
+            // hold-off is a round trip to the token request, and the first-failure
+            // hold-off is a fresh session to die the same way. Measured on a live
+            // router, one peer was dropped on the second of those 343 times in
+            // 13h30m, in runs exactly 30s apart, 105 drops in a row across 52 minutes.
+            _context.statManager().addRateData(hold._stat, 1);
+            _transport.failed(msg, hold._reason);
             if (_log.shouldDebug()) {
-                _log.debug("[SSU] Peer is at their session limits -> Holding off" +
+                _log.debug("[SSU] " + hold._finding + " -> Holding off" +
                            " * Router: [" + truncHash + "] * Retry in: " +
-                           DataHelper.formatDuration(retryOn - now));
+                           DataHelper.formatDuration(hold._until - now));
             }
             return;
         }

@@ -45,8 +45,8 @@ public class SessionLimitsBackoffTest {
     public void aPeerAtTheirLimitsIsHeldOff() {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         Hash peer = hash((byte) 1);
-        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, WINDOW, 512);
-        assertEquals(NOW + WINDOW, EstablishmentManager.limitsRetryTime(backoff, peer, NOW));
+        EstablishmentManager.markBackoff(backoff, peer, NOW, WINDOW, 512);
+        assertEquals(NOW + WINDOW, EstablishmentManager.backoffRetryTime(backoff, peer, NOW));
     }
 
     /**
@@ -57,9 +57,9 @@ public class SessionLimitsBackoffTest {
     public void theHoldOffExpiresAtTheEndOfTheWindow() {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         Hash peer = hash((byte) 2);
-        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, WINDOW, 512);
-        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, peer, NOW + WINDOW));
-        assertEquals(NOW + WINDOW, EstablishmentManager.limitsRetryTime(backoff, peer, NOW + WINDOW - 1));
+        EstablishmentManager.markBackoff(backoff, peer, NOW, WINDOW, 512);
+        assertEquals(0, EstablishmentManager.backoffRetryTime(backoff, peer, NOW + WINDOW));
+        assertEquals(NOW + WINDOW, EstablishmentManager.backoffRetryTime(backoff, peer, NOW + WINDOW - 1));
     }
 
     /**
@@ -71,10 +71,11 @@ public class SessionLimitsBackoffTest {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         Hash refused = hash((byte) 3);
         Hash other = hash((byte) 4);
-        EstablishmentManager.markLimitsBackoff(backoff, refused, NOW, WINDOW, 512);
-        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, other, NOW));
-        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, null, NOW));
-        assertEquals(0, EstablishmentManager.limitsRetryTime(new ConcurrentHashMap<Hash, Long>(), refused, NOW));
+        EstablishmentManager.markBackoff(backoff, refused, NOW, WINDOW, 512);
+        assertEquals(0, EstablishmentManager.backoffRetryTime(backoff, other, NOW));
+        assertEquals(0, EstablishmentManager.backoffRetryTime(backoff, null, NOW));
+        assertEquals(0, EstablishmentManager.backoffRetryTime(new ConcurrentHashMap<Hash, Long>(),
+                                                              refused, NOW));
     }
 
     /**
@@ -85,9 +86,9 @@ public class SessionLimitsBackoffTest {
     public void aSecondRefusalRestartsWithItsOwnWindow() {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         Hash peer = hash((byte) 5);
-        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, WINDOW, 512);
-        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW + WINDOW, WINDOW, 512);
-        assertEquals(NOW + 2 * WINDOW, EstablishmentManager.limitsRetryTime(backoff, peer, NOW + WINDOW));
+        EstablishmentManager.markBackoff(backoff, peer, NOW, WINDOW, 512);
+        EstablishmentManager.markBackoff(backoff, peer, NOW + WINDOW, WINDOW, 512);
+        assertEquals(NOW + 2 * WINDOW, EstablishmentManager.backoffRetryTime(backoff, peer, NOW + WINDOW));
     }
 
     /**
@@ -98,8 +99,8 @@ public class SessionLimitsBackoffTest {
     public void aNonPositiveWindowHoldsNobodyOff() {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         Hash peer = hash((byte) 6);
-        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, 0, 512);
-        EstablishmentManager.markLimitsBackoff(backoff, peer, NOW, -WINDOW, 512);
+        EstablishmentManager.markBackoff(backoff, peer, NOW, 0, 512);
+        EstablishmentManager.markBackoff(backoff, peer, NOW, -WINDOW, 512);
         assertTrue(backoff.isEmpty());
     }
 
@@ -112,12 +113,12 @@ public class SessionLimitsBackoffTest {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         Hash stale = hash((byte) 7);
         Hash live = hash((byte) 8);
-        EstablishmentManager.markLimitsBackoff(backoff, stale, NOW - WINDOW, WINDOW, 512);
-        EstablishmentManager.markLimitsBackoff(backoff, live, NOW - 1000, WINDOW, 512);
+        EstablishmentManager.markBackoff(backoff, stale, NOW - WINDOW, WINDOW, 512);
+        EstablishmentManager.markBackoff(backoff, live, NOW - 1000, WINDOW, 512);
         assertEquals(2, backoff.size());
-        EstablishmentManager.markLimitsBackoff(backoff, hash((byte) 9), NOW, WINDOW, 2);
-        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, stale, NOW));
-        assertEquals(NOW - 1000 + WINDOW, EstablishmentManager.limitsRetryTime(backoff, live, NOW));
+        EstablishmentManager.markBackoff(backoff, hash((byte) 9), NOW, WINDOW, 2);
+        assertEquals(0, EstablishmentManager.backoffRetryTime(backoff, stale, NOW));
+        assertEquals(NOW - 1000 + WINDOW, EstablishmentManager.backoffRetryTime(backoff, live, NOW));
         assertEquals(2, backoff.size());
     }
 
@@ -130,12 +131,12 @@ public class SessionLimitsBackoffTest {
     public void aFullMapOfLivePeersStillHoldsTheCap() {
         Map<Hash, Long> backoff = new ConcurrentHashMap<>();
         for (int i = 1; i <= 3; i++)
-            EstablishmentManager.markLimitsBackoff(backoff, hash((byte) i), NOW, i * 1000L, 3);
+            EstablishmentManager.markBackoff(backoff, hash((byte) i), NOW, i * 1000L, 3);
         assertEquals(3, backoff.size());
-        EstablishmentManager.markLimitsBackoff(backoff, hash((byte) 4), NOW, 9000L, 3);
+        EstablishmentManager.markBackoff(backoff, hash((byte) 4), NOW, 9000L, 3);
         assertEquals(3, backoff.size());
-        assertEquals(0, EstablishmentManager.limitsRetryTime(backoff, hash((byte) 1), NOW));
-        assertEquals(NOW + 9000L, EstablishmentManager.limitsRetryTime(backoff, hash((byte) 4), NOW));
+        assertEquals(0, EstablishmentManager.backoffRetryTime(backoff, hash((byte) 1), NOW));
+        assertEquals(NOW + 9000L, EstablishmentManager.backoffRetryTime(backoff, hash((byte) 4), NOW));
     }
 
     /**
