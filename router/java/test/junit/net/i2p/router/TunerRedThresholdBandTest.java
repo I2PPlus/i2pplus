@@ -63,6 +63,36 @@ public class TunerRedThresholdBandTest {
     }
 
     /**
+     * <p>At the share measured on a live router, the constant each parameter is
+     * constructed with sits far below the bandwidth-scaled band floor - 65,536 against
+     * 583,437 and 131,072 against 1,166,875 - so the pinned-parameter report reads the
+     * pair's factory default as unreachable and names both parameters in every report.
+     * The threshold {@code SyntheticREDQueue} actually ships with at that share is
+     * inside both bands, which is what makes the row a false positive about a constant,
+     * not a band that needs editing.
+     */
+    @Test
+    public void constructedConstantIsBelowTheFloorOnAFastShare() {
+        int share = 9_335_000;
+        int shippedLow = Tuner.redShippedMinThreshold(share);
+        int shippedHigh = Tuner.redShippedMaxThreshold(share);
+        int lowFloor = Tuner.redBandFloor(Math.max(1024, share / 16), shippedLow);
+        int highFloor = Tuner.redBandFloor(Math.max(2048, share / 8), shippedHigh);
+        assertEquals(583_437, lowFloor);
+        assertEquals(1_166_875, highFloor);
+        // the constructor's constants, as registered in the Tuner
+        assertTrue("low default 65536 is not below the floor " + lowFloor,
+                   65_536 < lowFloor);
+        assertTrue("high default 131072 is not below the floor " + highFloor,
+                   131_072 < highFloor);
+        // and the values the queue ships with at this share are inside both bands
+        int lowCeil = Tuner.redBandCeiling(share, shippedLow, lowFloor);
+        int highCeil = Tuner.redBandCeiling(overflowSafeDouble(share), shippedHigh, highFloor);
+        assertTrue(lowFloor <= shippedLow && shippedLow <= lowCeil);
+        assertTrue(highFloor <= shippedHigh && shippedHigh <= highCeil);
+    }
+
+    /**
      * <p>The old fixed caps, shown against the share they were wrong for: at
      * 9,335KB/s the ceiling of 262,144 sat under a shipped 2,333,750, and the band
      * now reaches past it.

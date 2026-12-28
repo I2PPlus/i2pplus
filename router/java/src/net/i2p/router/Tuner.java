@@ -11860,6 +11860,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return true;
         }
 
+        /**
+         * <p>The constant this parameter is constructed with is not the threshold the
+         * queue ships with: {@code SyntheticREDQueue} builds its low threshold at a
+         * quarter of the share bandwidth, and the band is built around that value. On a
+         * fast router the constant therefore sits below the band floor - measured live,
+         * 65,536 against a floor of 583,437 - and the pinned-parameter report called
+         * that a range needing editing, in every report, with nothing to act on.
+         *
+         * @return true, the band brackets the scaled threshold, not the constant
+         */
+        @Override
+        protected boolean bandExcludesShippedDefault() {
+            return true;
+        }
+
         protected void applyValue(int value) {
             SyntheticREDQueue.updateAllMinThresholds(value);
         }
@@ -11951,6 +11966,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         @Override
         protected boolean bandScalesWithLiveState() {
+            return true;
+        }
+
+        /**
+         * <p>The constant this parameter is constructed with is not the threshold the
+         * queue ships with: {@code SyntheticREDQueue} builds its high threshold at half
+         * the share bandwidth, and the band is built around that value. On a fast router
+         * the constant therefore sits below the band floor - measured live, 131,072
+         * against a floor of 1,166,875 - and the pinned-parameter report called that a
+         * range needing editing, in every report, with nothing to act on.
+         *
+         * @return true, the band brackets the scaled threshold, not the constant
+         */
+        @Override
+        protected boolean bandExcludesShippedDefault() {
             return true;
         }
 

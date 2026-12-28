@@ -268,6 +268,23 @@ public class TunerDefaultBandTest {
     }
 
     /**
+     * <p>The RED queue thresholds are exempt from the same row. Their band brackets the
+     * threshold {@code SyntheticREDQueue} ships with at the router's bandwidth share,
+     * and the constant the parameter is constructed with is a placeholder a fast
+     * router's floor sits eight times above - measured live, 65,536 against a floor of
+     * 583,437 - so the row named both parameters in every report with nothing in it to
+     * act on.
+     */
+    @Test
+    public void redPairIsExemptFromTheDefaultOutOfRangeRow() {
+        for (String name : new String[] {"RED_MIN_THRESHOLD", "RED_MAX_THRESHOLD"}) {
+            Object p = param(name);
+            assertTrue(name + " has a placeholder default but the report still names it",
+                       hook(p, "bandExcludesShippedDefault") || hook(p, "rangeTracksLiveState"));
+        }
+    }
+
+    /**
      * <p>The UDP concurrent-message floor is the cores-scaled figure the exception
      * claims it is, and on a router with enough cores it sits above the cap the
      * transport ships ({@link PeerState#getDefaultMaxConcurrentMessages()}) - which
