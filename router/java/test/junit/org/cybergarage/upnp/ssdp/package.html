@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>SSDP message tests</title>
+</head>
+<body>
+<p>
+    One test of {@code SSDPPacket.getHostInetAddress()}, which decides whether a
+    multicast notification arrived on the group this router is listening for: the
+    peer-supplied HOST header is read as a numeric literal only, so a name never
+    reaches the resolver and a malformed value is reported as no match instead of
+    throwing out of the receive loop. Run by <code>ant test</code> in
+    <code>router/java</code>.
+</p>
+</body>
+</html>

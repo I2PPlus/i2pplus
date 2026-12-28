@@ -48,6 +48,30 @@ public class SSDPPacket {
     private DatagramPacket dgmPacket = null;
 
     /**
+     * <p>The socket this packet arrived on, so a reply can go back out of the same one
+     * rather than a fresh ephemeral port.
+     */
+    private DatagramSocket recvSocket = null;
+
+    /**
+     * <p>Records the socket this packet was received on.
+     *
+     * @param sock the socket that received this packet, null when unknown
+     */
+    public void setSocket(DatagramSocket sock) {
+        recvSocket = sock;
+    }
+
+    /**
+     * <p>Returns the socket this packet was received on.
+     *
+     * @return the receiving DatagramSocket, or null if it was not recorded
+     */
+    public DatagramSocket getSocket() {
+        return recvSocket;
+    }
+
+    /**
      * <p>Returns the underlying datagram.
      *
      * @return the wrapped DatagramPacket carrying this SSDP message
@@ -236,23 +260,63 @@ public class SSDPPacket {
     }
 
     /**
-     * <p>Resolves the HOST header to an address.
+     * <p>Resolves the HOST header to the multicast address the message was sent to.
      *
-     * @return the InetAddress named in the HOST header, or the loopback address if
-     *         that header carries no port
+     * <p>The header is peer-supplied, so it is read as a numeric literal and nothing
+     * else. The old form handed the text to {@link InetSocketAddress}, which resolved a
+     * name the peer had chosen with a blocking DNS lookup on the receive thread, and
+     * threw StringIndexOutOfBoundsException for a header like ":1900" - an exception
+     * that escaped the notify loop and left that interface deaf to notifications.
+     *
+     * @return the address named in the HOST header, or null if it is not a numeric IPv4
+     *         or IPv6 address on the SSDP port
      */
     public InetAddress getHostInetAddress() {
-        String addrStr = "127.0.0.1";
         String host = getHost();
-        int canmaIdx = host.lastIndexOf(":");
-        if (0 <= canmaIdx) {
-            addrStr = host.substring(0, canmaIdx);
-            if (addrStr.charAt(0) == '[') addrStr = addrStr.substring(1, addrStr.length());
-            if (addrStr.charAt(addrStr.length() - 1) == ']')
-                addrStr = addrStr.substring(0, addrStr.length() - 1);
+        int colon = host.lastIndexOf(':');
+        if (colon <= 0) {
+            return null;
         }
-        InetSocketAddress isockaddr = new InetSocketAddress(addrStr, 0);
-        return isockaddr.getAddress();
+        String address = host.substring(0, colon);
+        if (address.startsWith("[")) {
+            if (!address.endsWith("]") || address.length() <= 2) {
+                return null;
+            }
+            address = address.substring(1, address.length() - 1);
+        } else if (address.indexOf(':') >= 0) {
+            return null;
+        }
+        // a numeric literal only, so a peer-chosen name never reaches the resolver
+        if (!address.matches("[0-9a-fA-F:.]+")) {
+            return null;
+        }
+        try {
+            int port = Integer.parseInt(host.substring(colon + 1));
+            if (port != SSDP.PORT) {
+                return null;
+            }
+            if (address.indexOf(':') >= 0) {
+                return InetAddress.getByName(address);
+            }
+            String[] octets = address.split("\\.", -1);
+            if (octets.length != 4) {
+                return null;
+            }
+            byte[] bytes = new byte[4];
+            for (int i = 0; i < octets.length; i++) {
+                if (!octets[i].matches("[0-9]{1,3}")) {
+                    return null;
+                }
+                int value = Integer.parseInt(octets[i]);
+                if (value > 255) {
+                    return null;
+                }
+                bytes[i] = (byte) value;
+            }
+            return InetAddress.getByAddress(bytes);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**

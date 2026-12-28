@@ -270,6 +270,9 @@ public class HTTPMUSocket {
             ssdpMultiSock.receive(recvPacket.getDatagramPacket()); // throws IOException
         else throw new IOException("Multicast socket has already been closed.");
 
+        // remember which socket it came in on, so a reply can go back out of the same
+        // port rather than a fresh ephemeral one
+        recvPacket.setSocket(ssdpMultiSock);
         recvPacket.setTimeStamp(System.currentTimeMillis());
 
         return recvPacket;
