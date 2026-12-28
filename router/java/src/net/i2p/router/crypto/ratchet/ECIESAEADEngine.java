@@ -984,7 +984,12 @@ public final class ECIESAEADEngine {
         // tag race) is not blocked.
         if (keyManager.isDuplicateRaw(xx)) {
             if (_log.shouldWarn())
-                _log.warn("Duplicate raw ephemeral key in Inbound NewSession: " + Base64.encode(xx));
+                // The key by its first six bytes, not the whole 43-character base64:
+                // the console linkifier parses only a bracketed 6- or 8-character
+                // hash, and this is neither - a full digest is dead text that also
+                // pushes the finding off the row.
+                _log.warn("Duplicate raw ephemeral key in Inbound NewSession -> Dropping the handshake" +
+                          " * Key: " + Base64.encode(xx, 0, 6));
             return NO_CLOVES;
         }
         // decode corrupts last byte, save for restore below
@@ -1070,7 +1075,8 @@ public final class ECIESAEADEngine {
         // But that would put everything in the bloom filter.
         if (keyManager.isDuplicate(pk)) {
             if (_log.shouldWarn())
-                _log.warn("Duplicate ephemeral key in Inbound NewSession: " + pk);
+                _log.warn("Duplicate ephemeral key in Inbound NewSession -> Dropping the handshake" +
+                          " * Key: " + Base64.encode(pk.getData(), 0, 6));
             state.destroy();
             return NO_CLOVES;
         }
@@ -1160,7 +1166,8 @@ public final class ECIESAEADEngine {
         // Check only - added on success below.
         if (keyManager.isDuplicateRaw(data)) {
             if (_log.shouldWarn())
-                _log.warn("Duplicate raw ephemeral key in an inbound Noise N handshake: " + Base64.encode(data, 0, KEYLEN));
+                _log.warn("Duplicate raw ephemeral key in a Noise N handshake -> Dropping the handshake" +
+                          " * Key: " + Base64.encode(data, 0, 6));
             return NO_CLOVES;
         }
 
@@ -1194,7 +1201,8 @@ public final class ECIESAEADEngine {
         PublicKey pk = new PublicKey(EncType.ECIES_X25519, xx);
         if (keyManager.isDuplicate(pk)) {
             if (_log.shouldWarn())
-                _log.warn("Duplicate ephemeral key in an inbound Noise N handshake: " + pk);
+                _log.warn("Duplicate ephemeral key in a Noise N handshake -> Dropping the handshake" +
+                          " * Key: " + Base64.encode(pk.getData(), 0, 6));
             state.destroy();
             return NO_CLOVES;
         }
