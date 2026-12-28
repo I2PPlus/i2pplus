@@ -52,6 +52,18 @@ public class Banlist {
      * it only shortens the bans already here.
      */
     private final int _maxBanEntries;
+    /**
+     * <p>When the last trim that made room for a new ban ran, 0 before the
+     * first one. It is the clock behind the wait {@link #pruneForRoom(long)}
+     * imposes on a trim that found nothing to drop.
+     */
+    private final AtomicLong _lastRoomPruneMs = new AtomicLong();
+    /**
+     * <p>How many bans the last room-making trim dropped, -1 before the first
+     * one ran. Zero means the list held nothing the trim may drop, which is the
+     * only case {@link #pruneForRoom(long)} waits before trying again.
+     */
+    private volatile int _lastRoomPruneDropped = -1;
 
     /** <p>Bad packet offenses by IP address, with times. */
     private final ConcurrentHashMap<String, long[]> _badPacketIPs;
@@ -416,6 +428,16 @@ public class Banlist {
     static final int MAX_BAN_ENTRIES_SLOW = 2048;
     /** <p>Banlist ceiling for a desktop router, the size upstream gives it. */
     static final int MAX_BAN_ENTRIES = 16384;
+
+    /**
+     * <p>How long {@link #pruneForRoom(long)} waits after a trim that found
+     * nothing to drop. That pass sorts every droppable entry to answer "no",
+     * and its answer cannot change until a ban expires, so a burst of adds at
+     * the ceiling would otherwise pay for the sort once per ban.
+     *
+     * @since 0.9.72+
+     */
+    private static final long PRUNE_ROOM_SPACING_MS = 60L*1000;
 
     /**
      * <p>A ban that expires after this will return true in {@link #isBanlistedForever(Hash)}.
@@ -1451,18 +1473,38 @@ public class Banlist {
     }
 
     /**
-     * <p>Trim the banlist back to {@link #pruneTarget(int)} when it is over the
-     * ceiling, dropping the bans with the least time left first - the cheapest
-     * ones to lose, and the ones the next cleanup pass would have expired
-     * anyway. Permanent bans are not candidates at all, and the ceiling is
-     * enforced where bans are recorded as well, so the list cannot grow past it
-     * between passes.
+     * <p>Whether the list is full enough to need a trim - the one test both the
+     * trim and the add path ask. The two gates used to disagree by one: an add
+     * was refused at a size of <em>at least</em> the ceiling while the trim ran
+     * only <em>above</em> it, so a list sitting at exactly the ceiling refused
+     * every new ban and never trimmed itself. Measured over 11h28m on a live
+     * router, that pinned the list at 16,384 for 413 of 688 minutes and refused
+     * 39,290 bans while the trim row appeared twice.
      *
-     * @param now the current time in ms
+     * @param size the number of entries the list holds
+     * @param maxEntries the ceiling being enforced
+     * @return true when the list is at or over the ceiling
      * @since 0.9.72+
      */
-    void pruneExcess(long now) {
-        if (_entries.size() <= _maxBanEntries) {return;}
+    static boolean needsPrune(int size, int maxEntries) {
+        return size >= maxEntries;
+    }
+
+    /**
+     * <p>Trim the banlist back to {@link #pruneTarget(int)} when it is at or over
+     * the ceiling, dropping the bans with the least time left first - the
+     * cheapest ones to lose, and the ones the next cleanup pass would have
+     * expired anyway. Permanent bans are not candidates at all, and the ceiling
+     * is enforced where bans are recorded as well, so the list cannot grow past
+     * it between passes.
+     *
+     * @param now the current time in ms
+     * @return how many bans the pass dropped - 0 when the list was not over the
+     *         ceiling, or when every entry in it was one the pass may not drop
+     * @since 0.9.72+
+     */
+    int pruneExcess(long now) {
+        if (!needsPrune(_entries.size(), _maxBanEntries)) {return 0;}
         int target = pruneTarget(_maxBanEntries);
         int dropped = 0;
         for (Map.Entry<Hash, Entry> e : droppableBans(_entries, now)) {
@@ -1473,9 +1515,32 @@ public class Banlist {
             }
         }
         if (dropped > 0 && _log.shouldWarn()) {
-            _log.warn("Banlist over its limit -> Dropped the bans expiring soonest" +
+            _log.warn("Banlist at its limit -> Dropped the bans expiring soonest" +
                       " * Dropped: " + dropped + " * Limit: " + _maxBanEntries + " bans");
         }
+        return dropped;
+    }
+
+    /**
+     * <p>Trim the list to make room for one more ban. The Cleanup job's pass
+     * cannot do this on its own: it runs every five minutes, so between passes a
+     * full list refused every ban it was offered - about 3,400 an hour on a live
+     * router, mostly lookup attackers whose bans were refused while the list
+     * held bans that were about to expire anyway.
+     * <p>A pass that drops something needs no throttle of its own: it frees a
+     * quarter of the list, so the next several thousand adds get in without
+     * asking again. Only a pass that found nothing to drop is held off, and that
+     * is the one whose answer cannot change until bans expire - the sort over
+     * every droppable entry is what the spacing keeps from running once per add.
+     *
+     * @param now the current time in ms
+     * @since 0.9.72+
+     */
+    private void pruneForRoom(long now) {
+        long last = _lastRoomPruneMs.get();
+        if (_lastRoomPruneDropped == 0 && now - last < PRUNE_ROOM_SPACING_MS) {return;}
+        if (!_lastRoomPruneMs.compareAndSet(last, now)) {return;}
+        _lastRoomPruneDropped = pruneExcess(now);
     }
 
     /**
@@ -2086,14 +2151,23 @@ public class Banlist {
                 }
             }
         }
-        if (old == null && _entries.size() >= _maxBanEntries && !isPermanentBan(e.expireOn - e.addedOn)) {
-            // The list is full. A ban a peer can buy for itself with one
-            // RouterInfo does not get in ahead of the bans already here; the
-            // Cleanup job trims the flood back and makes room again.
-            _log.warnThrottled("banlist-full",
-                               "Banlist at its limit -> Refused a new ban * Limit: " + _maxBanEntries +
-                               " bans\n* Cause: " + reason);
-            return false;
+        if (old == null && !isPermanentBan(e.expireOn - e.addedOn) &&
+            needsPrune(_entries.size(), _maxBanEntries)) {
+            // The list is full. Make room before refusing: the bans expiring
+            // soonest are cheaper to lose than this one, and the Cleanup job's
+            // pass runs only every five minutes, so between passes a full list
+            // refused every ban it was offered - 39,290 of them in 11h28m.
+            pruneForRoom(now);
+            if (needsPrune(_entries.size(), _maxBanEntries)) {
+                // Still full after the trim, so there is nothing droppable left:
+                // a ban a peer can buy for itself with one RouterInfo does not
+                // get in ahead of the bans already here.
+                _log.warnThrottled("banlist-full",
+                                   "Banlist at its limit -> Refused a new ban" +
+                                   " * Limit: " + _maxBanEntries + " bans" +
+                                   "\n* Cause: " + reason);
+                return false;
+            }
         }
         _entries.put(peer, e);
 

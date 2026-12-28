@@ -327,6 +327,47 @@ public class BanlistPressureDecisionTest {
     }
 
     /**
+     * <p>The trim runs at the ceiling, not above it, so it runs whenever an add
+     * is refused for the list being full. The two gates used to disagree by one:
+     * an add was refused at a size of at least the ceiling while the trim ran
+     * only above it, so a list sitting at exactly the ceiling refused every ban
+     * it was offered and never trimmed itself - 39,290 refusals in 11h28m on a
+     * live router, with the trim row appearing twice.
+     */
+    @Test
+    public void trimRunsAtTheCeilingAnAddIsRefusedAt() {
+        int max = Banlist.MAX_BAN_ENTRIES;
+        assertFalse(Banlist.needsPrune(max - 1, max));
+        assertTrue(Banlist.needsPrune(max, max));
+        assertTrue(Banlist.needsPrune(max + 1, max));
+        assertTrue(Banlist.needsPrune(max * 2, max));
+    }
+
+    /**
+     * <p>The same boundary on the smaller ceiling a slow router gets - the
+     * deadlock was a one-entry gap in the gate, not a size, so it applies to
+     * both.
+     */
+    @Test
+    public void trimRunsAtTheSlowRouterCeilingToo() {
+        int max = Banlist.MAX_BAN_ENTRIES_SLOW;
+        assertFalse(Banlist.needsPrune(max - 1, max));
+        assertTrue(Banlist.needsPrune(max, max));
+    }
+
+    /**
+     * <p>A trim is asked for at the ceiling and not below it, so a list with
+     * room left never pays for the sort over every droppable entry.
+     */
+    @Test
+    public void trimIsNotNeededWhileTheListHasRoom() {
+        int max = Banlist.MAX_BAN_ENTRIES;
+        assertFalse(Banlist.needsPrune(0, max));
+        assertFalse(Banlist.needsPrune(Banlist.pruneTarget(max), max));
+        assertFalse(Banlist.needsPrune(max - 1, max));
+    }
+
+    /**
      * <p>The trim drops the bans with the least time left on them first, and never
      * a permanent one. Age is the wrong key: the policy ban here was recorded
      * before the abuse ban, and the abuse ban is the one about to expire, so
