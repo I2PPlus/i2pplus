@@ -612,7 +612,9 @@ class ConnectionPacketHandler {
                 if (delayReq) // delayed ACK requested
                     delay = packet.getOptionalDelay();
                 else
-                    delay = con.getOptions().getSendAckDelay();
+                    delay = ConnectionOptions.cappedAckDelay(con.getOptions().getSendAckDelay(),
+                                                             con.getOptions().getRTT(),
+                                                             ConnectionOptions.getAckDelayRttDivisorStatic());
                 con.setNextSendTime(delay + _context.clock().now());
                 if (_log.shouldDebug())
                     _log.debug("Scheduling ACK in " + delay + "ms -> " + packet.streamTag());

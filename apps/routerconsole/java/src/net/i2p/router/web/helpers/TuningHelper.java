@@ -162,6 +162,7 @@ public class TuningHelper extends HelperBase {
         DISPLAY_NAMES.put("i2p.streaming.maxRtt", _x("RTT Cap"));
         DISPLAY_NAMES.put("i2p.streaming.initialResendDelay", _x("Initial Resend Delay"));
         DISPLAY_NAMES.put("i2p.streaming.immediateAckDelay", _x("Dup ACK Delay"));
+        DISPLAY_NAMES.put("i2p.streaming.ackDelayRttDivisor", _x("ACK Delay RTT Cap"));
         DISPLAY_NAMES.put("i2p.streaming.inactivityTimeout", _x("Inactivity Timeout"));
         DISPLAY_NAMES.put("i2p.streaming.maxWindowSize", _x("Max Window Size"));
         DISPLAY_NAMES.put("CONNECT_TIMEOUT_MULTIPLIER", _x("Connect Timeout Multiplier"));
@@ -226,7 +227,7 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("MAX_IB_MSGS_PER_PUMP", _x("Inbound messages batched per gateway pump."));
         PARAM_DESCRIPTIONS.put("INITIAL_WINDOW_SIZE", _x("Starting congestion window (packets)."));
         PARAM_DESCRIPTIONS.put("INITIAL_RTO", _x("Starting retransmission timeout (ms)."));
-        PARAM_DESCRIPTIONS.put("INITIAL_ACK_DELAY", _x("ACK delay for piggybacking (ms)."));
+        PARAM_DESCRIPTIONS.put("INITIAL_ACK_DELAY", _x("Ceiling on the ACK wait for piggybacking (ms)."));
         PARAM_DESCRIPTIONS.put("PASSIVE_FLUSH_DELAY", _x("Nagle flush delay (ms)."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.maxSlowStartWindow", _x("Max congestion window during slow start."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.maxInboundBuffer", _x("Per-connection inbound buffer cap (bytes)."));
@@ -325,6 +326,8 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("CONNECT_TIMEOUT_MULTIPLIER", _x("Scales each client's connect timeout by network RTT (30-200%)."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.initialResendDelay", _x("Delay before first retransmit (ms)."));
         PARAM_DESCRIPTIONS.put("i2p.streaming.immediateAckDelay", _x("Delay for dup or OOO packet ACKs (ms)."));
+        PARAM_DESCRIPTIONS.put("i2p.streaming.ackDelayRttDivisor",
+                               _x("ACK wait capped at RTT divided by this; higher ACKs sooner."));
         PARAM_DESCRIPTIONS.put("i2p.router.maxDispatchAge", _x("Max message age in queue before drop (ms)."));
         PARAM_DESCRIPTIONS.put("i2p.router.handlerThreadPriority", _x("Dynamic priority for I/O handler threads."));
         PARAM_DESCRIPTIONS.put("tunnel.pumper.queueCapacity", _x("Gateway pumper queue size."));

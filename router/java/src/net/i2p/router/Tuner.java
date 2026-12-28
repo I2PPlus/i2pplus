@@ -1675,6 +1675,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _params.add(new CongestionAvoidanceGrowthParam());
         _params.add(new ImmediateAckDelayParam());
         _params.add(new InitialAckDelayParam());
+        _params.add(new AckDelayRttDivisorParam());
         _params.add(new InitialResendDelayParam());
         _params.add(new InitialRTOParam());
         InitialWindowSizeParam initialWindowSize = new InitialWindowSizeParam();
@@ -6892,6 +6893,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>The divisor that caps a stream's ACK wait at a fraction of its own measured
+     * RTT, as the streaming module ships it, and the value the Tuner treats as this
+     * parameter's factory default.
+     *
+     * @return the divisor, matching {@code ConnectionOptions.ackDelayRttDivisor};
+     *         0 would disable the cap
+     * @since 0.9.72+
+     */
+    static int streamingAckDelayRttDivisorDefault() {
+        return 8;
+    }
+
+    /**
      * <p>The Nagle flush delay the streaming module ships, in ms, and the value the
      * Tuner treats as this parameter's factory default. Machine-scaled, so a slow
      * box batches longer than a fast one.
@@ -9471,6 +9485,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private class InitialAckDelayParam extends ConditionDrivenParam {
 
+        /**
+         * <p>Stream RTT above which the ACK wait is cut, in ms. A stream's smoothed
+         * RTT is what the wait actually delays, and I2P streams sit between roughly
+         * 200ms and 3s (1,373ms across 24,053 samples on a live router), so a
+         * threshold outside that band never fires: the SSU send confirm time this
+         * used to read averaged 109ms against a 7,000ms bar, so the branch never ran.
+         */
+        private static final double ACK_DELAY_RTT_MS = 1000;
+
+        /**
+         * <p>Stream RTT above which the wait is cut by two steps rather than one,
+         * in ms.
+         */
+        private static final double ACK_DELAY_RTT_FAR_MS = 2500;
+
         /** <p>Creates the parameter that tunes the piggyback ACK wait in ms. */
         InitialAckDelayParam() {
             super("INITIAL_ACK_DELAY", "Piggyback ACK wait (ms)",
@@ -9502,19 +9531,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             // observed = stream.sendsBeforeAck (avg sends before standalone ACK)
-            // Cross-refs: sendMessageSize (message size), udp.sendConfirmTime (actual RTT),
-            //             sendDuplicateSize (drops!)
+            // Cross-refs: sendMessageSize (message size), stream.rtt (the stream's own
+            //             smoothed RTT), sendDuplicateSize (drops!)
             double msgSize = getAdditionalStat(_context, "stream.con.sendMessageSize");
-            double confirmTime = getAdditionalStat(_context, "udp.sendConfirmTime");
+            double streamRtt = getObservedRTT(_context, "stream.rtt");
             double lossRate = getStreamingLossRate(_context);
 
             boolean largeMessages = !Double.isNaN(msgSize) && msgSize > 1000;
             boolean dropping = isStreamLossy(lossRate);
-            boolean highRTT = !Double.isNaN(confirmTime) && confirmTime > 7000;
+            boolean highRTT = !Double.isNaN(streamRtt) && streamRtt > ACK_DELAY_RTT_MS;
 
             // FAST PATH: latency + drops = sender needs fast feedback
             if (highRTT && dropping) {
-                int aggression = confirmTime > 25000 ? _step * 2 : _step;
+                int aggression = streamRtt > ACK_DELAY_RTT_FAR_MS ? _step * 2 : _step;
                 return Math.max(_min, current - aggression);
             }
 
@@ -9532,6 +9561,103 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
             return current;
         }
+    }
+
+    /**
+     * <p>Tunes the divisor that caps a stream's ACK wait at a fraction of its own
+     * measured RTT. Higher divisor = tighter cap = faster ACK feedback and more ACK
+     * traffic; lower = looser cap, so more ACKs ride along with data.
+     * <p>The configured ACK wait is one global number serving every stream, and the
+     * divisor is what makes it fit each one: 500ms costs nothing on a 6s path and
+     * adds half a second of latency to a 400ms one. On the live router's average
+     * 1,373ms stream RTT, a divisor of 8 caps the wait at 171ms instead.
+     */
+    private class AckDelayRttDivisorParam extends ConditionDrivenParam {
+
+        /** <p>Creates the parameter that caps the ACK wait at RTT divided by this. */
+        AckDelayRttDivisorParam() {
+            super("i2p.streaming.ackDelayRttDivisor", "ACK delay RTT divisor",
+                  SUB_STREAMING,
+
+                  2, 32, 2, "stream.rtt", _context, null,
+                  streamingAckDelayRttDivisorDefault());
+        }
+
+        protected void applyValue(int value) {
+            StreamingReflector.invokeSetInt("setAckDelayRttDivisor", value);
+        }
+
+        protected int getRuntimeValue() {
+            int v = StreamingReflector.invokeGetInt("getAckDelayRttDivisorStatic");
+            return v > 0 ? v : streamingAckDelayRttDivisorDefault();
+        }
+
+        protected double getObservedStat(RouterContext ctx) {
+            return getObservedRTT(ctx, _statName);
+        }
+
+        protected int computeTarget(double observed) {
+            // observed = stream.rtt (the stream's own smoothed RTT, ms)
+            // Cross-refs: streaming loss rate (feedback pressure),
+            //             stream.con.sendMessageSize (ACK piggybacking opportunity)
+            double lossRate = getStreamingLossRate(_context);
+            double msgSize = getAdditionalStat(_context, "stream.con.sendMessageSize");
+            return ackDelayDivisorTarget(getRuntimeValue(), _min, _max, _step, observed,
+                                         isStreamLossy(lossRate),
+                                         !Double.isNaN(msgSize) && msgSize > 1000);
+        }
+    }
+
+    /**
+     * <p>Stream RTT below which the ACK-delay divisor is relaxed, in ms. On a fast
+     * path the cap is already a few tens of ms, so tightening it buys no latency and
+     * costs an ACK packet each time it fires.
+     * @since 0.9.72+
+     */
+    static final double ACK_DIVISOR_FAST_RTT_MS = 200;
+
+    /**
+     * <p>Stream RTT above which the ACK-delay divisor is relaxed, in ms. Above this
+     * the cap lands at or past the configured wait, so it constrains nothing and the
+     * only thing left to do is stop paying for ACKs it never delivers.
+     * @since 0.9.72+
+     */
+    static final double ACK_DIVISOR_SLOW_RTT_MS = 4000;
+
+    /**
+     * <p>Pure decision: where to move the divisor that caps a stream's ACK wait at
+     * RTT divided by itself.
+     * <p>Three cases, and only the middle one is a trade-off. Outside it the cap is
+     * not the binding constraint - on a fast path it is already far below the
+     * configured wait, on a slow path it is above it - so the divisor relaxes rather
+     * than trading ACK traffic for latency nobody is paying. Inside it, a stream
+     * losing packets needs faster feedback and gets a tighter cap, while a stream
+     * carrying large messages has ACKs riding along with data and can afford a
+     * looser one.
+     *
+     * @param current the divisor in force now
+     * @param min the parameter's range floor
+     * @param max the parameter's range ceiling
+     * @param step the largest change one cycle may apply
+     * @param rttMs the observed stream RTT (ms); NaN or &lt;= 0 leaves current alone
+     * @param lossy true when the streaming loss rate says the sender is resending
+     * @param largeMessages true when the average message is large enough to carry
+     *                      its own ACK
+     * @return the next divisor, always within [min, max]
+     * @since 0.9.72+
+     */
+    static int ackDelayDivisorTarget(int current, int min, int max, int step,
+                                     double rttMs, boolean lossy, boolean largeMessages) {
+        if (Double.isNaN(rttMs) || rttMs <= 0)
+            return current;
+        int next = current;
+        if (rttMs < ACK_DIVISOR_FAST_RTT_MS || rttMs > ACK_DIVISOR_SLOW_RTT_MS)
+            next -= step;
+        else if (lossy)
+            next += step;
+        else if (largeMessages)
+            next -= step;
+        return Math.max(min, Math.min(max, next));
     }
 
     /**

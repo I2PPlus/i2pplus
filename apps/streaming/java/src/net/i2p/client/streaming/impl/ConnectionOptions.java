@@ -400,6 +400,12 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     public static final String PROP_INITIAL_RESEND_DELAY = "i2p.streaming.initialResendDelay";
     /** <p>Initial delay before sending an ACK, in ms. */
     public static final String PROP_INITIAL_ACK_DELAY = "i2p.streaming.initialAckDelay";
+    /**
+     * <p>Divisor applied to a stream's smoothed RTT to cap that ACK wait, in ms;
+     * 0 leaves the configured delay uncapped.
+     * @since 0.9.72+
+     */
+    public static final String PROP_ACK_DELAY_RTT_DIVISOR = "i2p.streaming.ackDelayRttDivisor";
     /** <p>Initial congestion window size (messages in flight). */
     public static final String PROP_INITIAL_WINDOW_SIZE = "i2p.streaming.initialWindowSize";
     /** <p>Idle time before inactivity action fires, in ms. */
@@ -747,6 +753,51 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     static void setImmediateAckDelay(int val) { immediateAckDelay = Math.max(1, Math.min(1000, val)); }
 
     /**
+     * <p>Divisor turning a stream's smoothed RTT into a ceiling on the delayed ACK
+     * wait; 0 disables the ceiling.
+     * @since 0.9.72+ mutable for adaptive tuning
+     */
+    static volatile int ackDelayRttDivisor = 8;
+
+    /**
+     * <p>ACK-delay RTT divisor static.
+     * @return the divisor applied to the smoothed RTT, 0 when no ceiling is applied
+     * @since 0.9.72+
+     */
+    static int getAckDelayRttDivisorStatic() { return ackDelayRttDivisor; }
+
+    /**
+     * <p>ACK-delay RTT divisor, clamped to [0, 64]; 0 disables the ceiling.
+     * @param val the divisor applied to the smoothed RTT
+     * @since 0.9.72+
+     */
+    static void setAckDelayRttDivisor(int val) { ackDelayRttDivisor = Math.max(0, Math.min(64, val)); }
+
+    /**
+     * <p>Pure decision: the ACK wait actually applied to a stream.
+     * <p>The configured delay is one global number serving every stream: 500 ms costs
+     * nothing on a 6s path and adds half a second of latency to a 400ms one. The
+     * stream's own smoothed RTT is the only value that knows which case applies, so
+     * the wait is capped at a fraction of it. The divisor is the Tuner's rather than
+     * a constant because how much ACK traffic to trade for latency is exactly what
+     * the Tuner watches.
+     *
+     * @param configured the stream's configured ACK delay (ms)
+     * @param rttMs the stream's smoothed RTT (ms); a stream that has never measured
+     *              one reports the initial estimate, and &lt;= 0 leaves configured alone
+     * @param rttDivisor the divisor from {@link #getAckDelayRttDivisorStatic()},
+     *                   &lt;= 0 disables the ceiling
+     * @return the delay to schedule the ACK for, never more than configured and
+     *         never negative
+     * @since 0.9.72+
+     */
+    static int cappedAckDelay(int configured, int rttMs, int rttDivisor) {
+        if (rttDivisor <= 0 || rttMs <= 0)
+            return configured;
+        return Math.max(0, Math.min(configured, rttMs / rttDivisor));
+    }
+
+    /**
      * <p>Delay before the first retransmit of a packet, in ms; the fallback for
      * {@link #PROP_INITIAL_RESEND_DELAY} when that property is absent.
      * @since 0.9.70+ mutable for adaptive tuning
@@ -1043,6 +1094,8 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
         applyInt(opts, PROP_MAX_MESSAGE_SIZE, DEFAULT_MAX_MESSAGE_SIZE, onlyIfSet, this::setMaxMessageSize);
         applyInt(opts, PROP_INITIAL_RESEND_DELAY, defaultRetransmitDelay, onlyIfSet, this::setResendDelay);
         applyInt(opts, PROP_INITIAL_ACK_DELAY, defaultInitialAckDelay, onlyIfSet, this::setSendAckDelay);
+        applyInt(opts, PROP_ACK_DELAY_RTT_DIVISOR, ackDelayRttDivisor, onlyIfSet,
+                 ConnectionOptions::setAckDelayRttDivisor);
         applyInt(opts, PROP_INITIAL_WINDOW_SIZE, initialWindowSize, onlyIfSet, this::setWindowSize);
         applyInt(opts, PROP_MAX_RESENDS, DEFAULT_MAX_SENDS, onlyIfSet, this::setMaxResends);
         applyInt(opts, PROP_ESTABLISHED_MAX_RESENDS, 0, onlyIfSet, this::setEstablishedMaxResends);

@@ -157,6 +157,8 @@ public class TuningFormHandler extends FormHandler {
         TUNED.add(t);
         t = new Tunable("i2p.streaming.immediateAckDelay", "immediateAckDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
         TUNED.add(t);
+        t = new Tunable("i2p.streaming.ackDelayRttDivisor", "ackDelayRttDivisor", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        TUNED.add(t);
         t = new Tunable("i2p.streaming.minResendDelay", "minResendDelay", HAS_DEFAULT | HAS_OVERRIDE);
         TUNED.add(t);
         t = new Tunable("i2p.streaming.congestionAvoidanceGrowthRateFactor", "congestionAvoidanceGrowth", HAS_DEFAULT | HAS_OVERRIDE);
@@ -758,6 +760,36 @@ public class TuningFormHandler extends FormHandler {
      * @param v raw text from the Step input, parsed by saveField()
      */
     public void setImmediateAckDelayStep(String v) { _formValues.put("immediateAckDelayStep", v); }
+    /**
+     * <p>Record the Default control for the {@code i2p.streaming.ackDelayRttDivisor} Tuner
+     * param: the default the auto-tuner starts from and reverts toward.
+     * @param v raw text from the Default input, parsed by saveField()
+     */
+    public void setAckDelayRttDivisorDefault(String v) { _formValues.put("ackDelayRttDivisorDefault", v); }
+    /**
+     * <p>Record the Max control for the {@code i2p.streaming.ackDelayRttDivisor} Tuner
+     * param: the ceiling the auto-tuner will not go above.
+     * @param v raw text from the Max input, parsed by saveField()
+     */
+    public void setAckDelayRttDivisorMax(String v) { _formValues.put("ackDelayRttDivisorMax", v); }
+    /**
+     * <p>Record the Min control for the {@code i2p.streaming.ackDelayRttDivisor} Tuner
+     * param: the floor the auto-tuner will not go below.
+     * @param v raw text from the Min input, parsed by saveField()
+     */
+    public void setAckDelayRttDivisorMin(String v) { _formValues.put("ackDelayRttDivisorMin", v); }
+    /**
+     * <p>Record the Override control for the {@code i2p.streaming.ackDelayRttDivisor} Tuner
+     * param: negative resumes auto-tuning, non-negative locks a value.
+     * @param v form value: "-1" = auto, otherwise a manual lock
+     */
+    public void setAckDelayRttDivisorOverride(String v) { _formValues.put("ackDelayRttDivisorOverride", v); }
+    /**
+     * <p>Record the Step control for the {@code i2p.streaming.ackDelayRttDivisor} Tuner
+     * param: the largest change the auto-tuner may apply per update.
+     * @param v raw text from the Step input, parsed by saveField()
+     */
+    public void setAckDelayRttDivisorStep(String v) { _formValues.put("ackDelayRttDivisorStep", v); }
     /**
      * <p>Record the Default control for the INITIAL_ACK_DELAY Tuner param: the
      * default the auto-tuner starts from and reverts toward.
