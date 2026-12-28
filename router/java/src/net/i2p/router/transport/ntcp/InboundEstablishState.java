@@ -312,20 +312,24 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
      * hit - the replay check, the zero-key check and the Noise read all used to
      * answer at a different moment.
      * <p>
-     * The budget is reduced by what the buffer still holds, because the drain in
-     * {@link #receiveInboundNTCP2} counts those bytes toward it. Nothing else is
+     * The budget is spent on what the buffer already holds: those bytes are taken out
+     * of it here and counted once, so the peer is owed only the rest, and a flood
+     * coalesced with the prefix cannot be counted again by the drain. Nothing else is
      * done here: the IP blocking and the banlist tracking belong to the
      * authentication-failure path alone, which is the only rejection that has
      * proved something about who is on the other end.
      *
-     * @param src the buffer being read, to count what it still holds
+     * @param src the buffer being read; what it holds is consumed and counted
      * @param reason the failure text, kept by {@link #getFailReason}
      * @param e the exception behind the rejection, null for a check that simply failed
      * @return true if the failure is now waiting for more bytes, false if it failed here
      * @since 0.9.72+
      */
     private boolean delayMsg1Failure(ByteBuffer src, String reason, Exception e) {
-        _padlen1 = _context.random().nextInt(PADDING1_FAIL_MAX) - src.remaining();
+        int budget = _context.random().nextInt(PADDING1_FAIL_MAX);
+        int consumed = Math.min(src.remaining(), budget);
+        src.position(src.position() + consumed);
+        _padlen1 = budget - consumed;
         _received = 0;
         if (_padlen1 > 0) {
             changeState(State.IB_NTCP2_READ_RANDOM);
@@ -516,14 +520,17 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                     _log.debug("After start: " + _handshakeState.toString());
                 _handshakeState.readMessage(_X, 0, msg1Size(_version), options, 0);
             } catch (GeneralSecurityException gse) {
+                // Counted before the drain spends them, since delayMsg1Failure() takes
+                // the coalesced bytes out of the buffer.
+                int coalesced = src.remaining();
                 boolean delayed = delayMsg1Failure(src,
                         "Bad handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE) +
-                        " remaining = " + src.remaining(), gse);
+                        " remaining = " + coalesced, gse);
                 if (delayed) {
                     // Delayed fail for probing resistance - need more bytes before failure
                     if (_log.shouldDebug()) {
                         _log.debug("[NTCP] Bad handshake message #1 -> X: " + Base64.encode(_X, 0, 8)
-                                   + " * Received: " + src.remaining() + " bytes"
+                                   + " * Received: " + coalesced + " bytes"
                                    + "\n* Waiting for " + _padlen1 + " bytes");
                     } else if (_log.shouldWarn()) {
                         String ip = remoteIPString();
@@ -607,14 +614,19 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         // Delayed fail for probing resistance
         if (_state == State.IB_NTCP2_READ_RANDOM) {
             if (!src.hasRemaining()) {return;}
-            _received += src.remaining(); // Read more bytes before failing
+            // Take only what the budget still needs, and take it out of the buffer,
+            // so a flood coalesced with the prefix is neither counted twice nor left
+            // behind for the next read to count.
+            int consumed = Math.min(src.remaining(), _padlen1 - _received);
+            src.position(src.position() + consumed);
+            _received += consumed;
             if (_received < _padlen1) {
                 if (_log.shouldWarn()) {
-                    _log.warnThrottled("ntcp2-bad-msg1", "[NTCP] Bad handshake  message #1: Received " + src.remaining() +
-                              " bytes, waiting for " + (_padlen1 - _received) + " more");
+                    _log.warnThrottled("ntcp2-bad-msg1", "[NTCP] Bad handshake message #1 -> Received " +
+                              consumed + " bytes * Waiting for " + (_padlen1 - _received) + " more");
                 }
             } else {
-                fail("Bad handshake message #1: Failure with " + src.remaining() + " bytes remaining");
+                fail("Bad handshake message #1 -> Failing after " + consumed + " more bytes");
             }
             return;
         }

@@ -154,6 +154,34 @@ public class NTCP2Msg1ProbeDrainTest {
     }
 
     /**
+     * <p>The bytes coalesced with the prefix are taken out of the buffer as they are
+     * counted, so the same junk cannot be counted again by a later read, and the drain
+     * waits for exactly the rest of the budget.
+     *
+     * @throws Exception if the harness cannot reach the private constructor
+     */
+    @Test
+    public void coalescedBytesAreConsumedOnce() throws Exception {
+        RouterContext ctx = fixedRandomContext();
+        NTCPTransport transport = transport(ctx, false);
+        InboundEstablishState est = newState(ctx, transport);
+        byte[] msg = new byte[OutboundNTCP2State.KEY_SIZE + 40];
+        System.arraycopy(xFor(ctx, transport, nonZeroPlain()), 0, msg, 0, OutboundNTCP2State.KEY_SIZE);
+        ByteBuffer buf = ByteBuffer.wrap(msg);
+        est.receive(buf);
+        assertEquals("the drain state was not entered",
+                     EstablishBase.State.IB_NTCP2_READ_RANDOM, est._state);
+        assertEquals("the coalesced bytes were left in the buffer to be counted again",
+                     0, buf.remaining());
+        est.receive(buffer(new byte[BUDGET - 40 - 1]));
+        assertEquals("the drain failed one byte early",
+                     EstablishBase.State.IB_NTCP2_READ_RANDOM, est._state);
+        est.receive(buffer(new byte[1]));
+        assertEquals("the drain never failed once the budget arrived",
+                     EstablishBase.State.CORRUPT, est._state);
+    }
+
+    /**
      * <p>A context whose random source always answers with the drain budget, so the
      * tests can say exactly how many bytes the drain must wait for.
      *
