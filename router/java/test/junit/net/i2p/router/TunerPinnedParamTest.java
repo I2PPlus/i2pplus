@@ -315,8 +315,30 @@ public class TunerPinnedParamTest {
      */
     @Test
     public void aSettledPinAwayFromTheDefaultCounts() {
-        assertTrue(Tuner.pinnedReportSettled(Tuner.PINNED_REPORT_CYCLES, -1, 8, 2, 8));
-        assertTrue(Tuner.pinnedReportSettled(64, 1, 50, 10, 100));
+        int slow = Tuner.settleCycles(Tuner.SLOW_CYCLE_MS);
+        assertTrue(Tuner.pinnedReportSettled(slow, slow, -1, 8, 2, 8));
+        assertTrue(Tuner.pinnedReportSettled(64, slow, 1, 50, 10, 100));
+    }
+
+    /**
+     * <p>The settle requirement is a hold in time, converted to cycles at each
+     * parameter's own rate. Twenty cycles is five minutes on the slow cycle and 100
+     * seconds on the fast one, so judging both against 20 called a fast-cycle pin
+     * settled three times over - measured live, 7 of 12 fast-cycle parameters were
+     * reported that way while the slow pins had been judged five minutes longer.
+     */
+    @Test
+    public void theSettleRequirementIsATimeNotACycleCount() {
+        int slow = Tuner.settleCycles(Tuner.SLOW_CYCLE_MS);
+        int fast = Tuner.settleCycles(Tuner.FAST_CYCLE_MS);
+        assertEquals(Tuner.PINNED_REPORT_CYCLES, slow);
+        assertEquals(60, fast);
+        assertEquals(Tuner.PINNED_SETTLE_MS, (long) slow * Tuner.SLOW_CYCLE_MS);
+        assertEquals(Tuner.PINNED_SETTLE_MS, (long) fast * Tuner.FAST_CYCLE_MS);
+        // a fast-cycle param at the slow requirement has been held for 100 seconds,
+        // not five minutes, and does not count yet
+        assertFalse(Tuner.pinnedReportSettled(slow, fast, -1, 8, 2, 8));
+        assertTrue(Tuner.pinnedReportSettled(fast, fast, -1, 8, 2, 8));
     }
 
     /**
@@ -326,8 +348,9 @@ public class TunerPinnedParamTest {
      */
     @Test
     public void aWalkStillInProgressDoesNotCount() {
-        assertFalse(Tuner.pinnedReportSettled(Tuner.PINNED_REPORT_CYCLES - 1, -1, 8, 2, 8));
-        assertFalse(Tuner.pinnedReportSettled(0, 1, 100, 10, 100));
+        int slow = Tuner.settleCycles(Tuner.SLOW_CYCLE_MS);
+        assertFalse(Tuner.pinnedReportSettled(slow - 1, slow, -1, 8, 2, 8));
+        assertFalse(Tuner.pinnedReportSettled(0, slow, 1, 100, 10, 100));
     }
 
     /**
@@ -336,8 +359,9 @@ public class TunerPinnedParamTest {
      */
     @Test
     public void aPinTheDefaultAlreadySitsOnDoesNotCount() {
-        assertFalse(Tuner.pinnedReportSettled(64, 1, 64, 1, 64));
-        assertFalse(Tuner.pinnedReportSettled(64, -1, 10, 10, 100));
+        int slow = Tuner.settleCycles(Tuner.SLOW_CYCLE_MS);
+        assertFalse(Tuner.pinnedReportSettled(64, slow, 1, 64, 1, 64));
+        assertFalse(Tuner.pinnedReportSettled(64, slow, -1, 10, 10, 100));
     }
 
     /**
@@ -346,7 +370,8 @@ public class TunerPinnedParamTest {
      */
     @Test
     public void aDefaultOutsideTheBandIsNotCountedAsAPin() {
-        assertFalse(Tuner.pinnedReportSettled(64, -1, 500, 1000, 2000));
-        assertTrue(Tuner.pinnedReportSettled(64, 1, 500, 1000, 2000));
+        int slow = Tuner.settleCycles(Tuner.SLOW_CYCLE_MS);
+        assertFalse(Tuner.pinnedReportSettled(64, slow, -1, 500, 1000, 2000));
+        assertTrue(Tuner.pinnedReportSettled(64, slow, 1, 500, 1000, 2000));
     }
 }

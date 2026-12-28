@@ -2181,6 +2181,31 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int PINNED_REPORT_CYCLES = 20;
 
     /**
+     * <p>How long a parameter has to have been held at one bound, in ms, before its
+     * pin counts as settled.
+     * <p>The requirement is a hold, not a cycle count. Twenty cycles is five minutes
+     * on the slow cycle and 100 seconds on the fast one, so counting both against the
+     * same number of cycles called a fast-cycle pin settled three times over: measured
+     * on a live router 7 of its 12 fast-cycle parameters sat at a bound while the
+     * headline count had been judging its pins five minutes longer.
+     *
+     * @see #settleCycles(int)
+     * @since 0.9.72+
+     */
+    static final long PINNED_SETTLE_MS = (long) PINNED_REPORT_CYCLES * SLOW_CYCLE_MS;
+
+    /**
+     * <p>The settle requirement in cycles, for a parameter tuned on the given cycle.
+     *
+     * @param cycleMs the parameter's tuning cycle, in ms
+     * @return the cycles at one bound that make up {@link #PINNED_SETTLE_MS}, at least 1
+     * @since 0.9.72+
+     */
+    static int settleCycles(int cycleMs) {
+        return Math.max(1, (int) (PINNED_SETTLE_MS / cycleMs));
+    }
+
+    /**
      * <p>How many cycles a pin is judged over. A long holds one bit per cycle, so the
      * window is exact and costs two longs per parameter with no allocation, and at the
      * 15s slow cycle it covers sixteen minutes - long enough to outlast a tuning
@@ -2339,14 +2364,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // tally - they are a different measurement of a different hold time.
             if (_fastParams.contains(param)) {
                 fastTotal++;
-                if (pinnedReportSettled(bp.getPinnedCycles(), bp.getPinnedBound(),
-                                        bp._factoryDefault, bp._min, bp._max))
+                if (pinnedReportSettled(bp.getPinnedCycles(), settleCycles(FAST_CYCLE_MS),
+                                        bp.getPinnedBound(), bp._factoryDefault,
+                                        bp._min, bp._max))
                     fastPinned++;
                 continue;
             }
             total++;
             int cycles = bp.getPinnedCycles();
-            if (cycles < PINNED_REPORT_CYCLES)
+            if (cycles < settleCycles(SLOW_CYCLE_MS))
                 continue;
             // Sitting on the end the shipped default already sits on is not a
             // tuning result - see pinnedAtDefault().
@@ -2419,8 +2445,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _lastWindowReuseAtRow = reuseTotal;
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
-                      "\n* Criterion: held at one bound for " + PINNED_REPORT_CYCLES +
-                      " cycles of the last " + pinnedWindowMinutes() + " min" +
+                      "\n* Criterion: held at one bound for " +
+                      DataHelper.formatDuration(PINNED_SETTLE_MS) + " of the last " +
+                      pinnedWindowMinutes() + " min" +
                       "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
                       (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
                       (defaultOutside > 0 ?
@@ -2432,7 +2459,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                        "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
                       (fastPinned > 0 ?
                        "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
-                        " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", window " +
+                        " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", held for " +
+                        DataHelper.formatDuration(PINNED_SETTLE_MS) + " of " +
                         pinnedWindowMinutes(FAST_CYCLE_MS) + " min)" : "") +
                       (reuseSinceRow > 0 ?
                        "\n* Steps on an already-read window: " + reuseSinceRow : "") +
@@ -2481,6 +2509,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      *
      * @param pinnedCycles cycles at one end within the last
      *                     {@link #PINNED_WINDOW_CYCLES} cycles
+     * @param requiredCycles cycles at one end that make the pin settled, from
+     *                       {@link #settleCycles(int)} for the parameter's cycle
      * @param pinnedBound which end, negative for the floor, positive for the ceiling
      * @param factoryDefault the shipped default
      * @param min the band floor
@@ -2488,9 +2518,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @return true when the pin is a settled tuning result
      * @since 0.9.72+
      */
-    static boolean pinnedReportSettled(int pinnedCycles, int pinnedBound, int factoryDefault,
-                                       int min, int max) {
-        return pinnedCycles >= PINNED_REPORT_CYCLES &&
+    static boolean pinnedReportSettled(int pinnedCycles, int requiredCycles, int pinnedBound,
+                                       int factoryDefault, int min, int max) {
+        return pinnedCycles >= requiredCycles &&
                !pinnedAtDefault(pinnedBound, factoryDefault, min, max);
     }
 
@@ -2610,7 +2640,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 continue;
             BaseParam bp = (BaseParam) param;
             boolean fast = _fastParams.contains(param);
-            if (bp.getPinnedCycles() < PINNED_REPORT_CYCLES)
+            if (bp.getPinnedCycles() < settleCycles(fast ? FAST_CYCLE_MS : SLOW_CYCLE_MS))
                 continue;
             if (pinnedAtDefault(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max))
                 continue;
