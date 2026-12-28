@@ -30,16 +30,9 @@ import org.cybergarage.xml.Node;
  *
  */
 public class AllowedValueRange {
-    ////////////////////////////////////////////////
-    //  Constants
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for allowed value range in UPnP descriptions. */
     public static final String ELEM_NAME = "allowedValueRange";
-
-    ////////////////////////////////////////////////
-    //  Member
-    ////////////////////////////////////////////////
 
     /** <p>The underlying XML node containing the allowed value range data. */
     private Node allowedValueRangeNode;
@@ -51,10 +44,6 @@ public class AllowedValueRange {
     public Node getAllowedValueRangeNode() {
         return allowedValueRangeNode;
     }
-
-    ////////////////////////////////////////////////
-    //  Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates an AllowedValueRange from an XML node.
@@ -73,10 +62,6 @@ public class AllowedValueRange {
         allowedValueRangeNode = new Node(ELEM_NAME);
     }
 
-    ////////////////////////////////////////////////
-    //  isAllowedValueRangeNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given node is an allowedValueRange element.
      *
@@ -86,10 +71,6 @@ public class AllowedValueRange {
     public static boolean isAllowedValueRangeNode(Node node) {
         return ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //  minimum
-    ////////////////////////////////////////////////
 
     /** <p>XML node name for minimum value. */
     private static final String MINIMUM = "minimum";
@@ -112,10 +93,6 @@ public class AllowedValueRange {
         return getAllowedValueRangeNode().getNodeValue(MINIMUM);
     }
 
-    ////////////////////////////////////////////////
-    //  maximum
-    ////////////////////////////////////////////////
-
     /** <p>XML node name for maximum value. */
     private static final String MAXIMUM = "maximum";
 
@@ -136,10 +113,6 @@ public class AllowedValueRange {
     public String getMaximum() {
         return getAllowedValueRangeNode().getNodeValue(MAXIMUM);
     }
-
-    ////////////////////////////////////////////////
-    //  width
-    ////////////////////////////////////////////////
 
     /** <p>XML node name for step value. */
     private static final String STEP = "step";

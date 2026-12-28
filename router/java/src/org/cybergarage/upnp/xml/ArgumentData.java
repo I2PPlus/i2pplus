@@ -31,10 +31,6 @@ public class ArgumentData extends NodeData {
     /** <p>ArgumentData default constructor */
     public ArgumentData() {}
 
-    ////////////////////////////////////////////////
-    // value
-    ////////////////////////////////////////////////
-
     private String value = "";
 
     /**

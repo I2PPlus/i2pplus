@@ -16,10 +16,6 @@ public class RenewSubscriber extends ThreadCore {
     /** <p>Default renewal interval in seconds (120 seconds = 2 minutes) */
     public static final long INTERVAL = 120;
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /**
      * <p>Constructs a RenewSubscriber for the specified control point.
      *
@@ -28,10 +24,6 @@ public class RenewSubscriber extends ThreadCore {
     public RenewSubscriber(ControlPoint ctrlp) {
         setControlPoint(ctrlp);
     }
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private ControlPoint ctrlPoint;
 
@@ -52,10 +44,6 @@ public class RenewSubscriber extends ThreadCore {
     public ControlPoint getControlPoint() {
         return ctrlPoint;
     }
-
-    ////////////////////////////////////////////////
-    //	Thread
-    ////////////////////////////////////////////////
 
     /**
      * <p>

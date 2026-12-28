@@ -33,9 +33,6 @@ import org.cybergarage.upnp.device.*;
  * @since 1.0
  */
 public class SSDPSearchRequest extends SSDPRequest {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Build an M-SEARCH announcing the given search target and wait time.
@@ -67,10 +64,6 @@ public class SSDPSearchRequest extends SSDPRequest {
     public SSDPSearchRequest() {
         this(ST.ROOT_DEVICE);
     }
-
-    ////////////////////////////////////////////////
-    //	HOST
-    ////////////////////////////////////////////////
 
     /**
      * <p>Aim the search at the SSDP multicast group, v4 or v6 by bind address.

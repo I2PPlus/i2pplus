@@ -18,18 +18,11 @@ import org.cybergarage.xml.Node;
  * <p>Holds a UPnP state variable definition and the value currently set on it.
  */
 public class StateVariable extends NodeData {
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
 
     /**
      * <p>XML element name of a state variable definition.
      */
     public static final String ELEM_NAME = "stateVariable";
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private Node stateVariableNode;
     /** <p>The XML node the variable was read from. */
@@ -73,10 +66,6 @@ public class StateVariable extends NodeData {
         return stateVariableNode;
     }
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /** <p>Creates a new StateVariable with default initialization. */
     public StateVariable() {
         this.serviceNode = null;
@@ -94,10 +83,6 @@ public class StateVariable extends NodeData {
         this.stateVariableNode = stateVarNode;
     }
 
-    ////////////////////////////////////////////////
-    //	isStateVariableNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Tests whether a node names a state variable element.
      *
@@ -107,10 +92,6 @@ public class StateVariable extends NodeData {
     public static boolean isStateVariableNode(Node node) {
         return StateVariable.ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
 
     private static final String NAME = "name";
 
@@ -132,10 +113,6 @@ public class StateVariable extends NodeData {
         return getStateVariableNode().getNodeValue(NAME);
     }
 
-    ////////////////////////////////////////////////
-    //	dataType
-    ////////////////////////////////////////////////
-
     private static final String DATATYPE = "dataType";
 
     /**
@@ -155,10 +132,6 @@ public class StateVariable extends NodeData {
     public String getDataType() {
         return getStateVariableNode().getNodeValue(DATATYPE);
     }
-
-    ////////////////////////////////////////////////
-    // dataType
-    ////////////////////////////////////////////////
 
     private static final String SENDEVENTS = "sendEvents";
     /** <p>Value of the send-events flag that turns events on. */
@@ -190,10 +163,6 @@ public class StateVariable extends NodeData {
         return false;
     }
 
-    ////////////////////////////////////////////////
-    // set
-    ////////////////////////////////////////////////
-
     /**
      * <p>Copies the name, value, dataType and sendEvents flag from another state
      * variable into this one.
@@ -206,10 +175,6 @@ public class StateVariable extends NodeData {
         setDataType(stateVar.getDataType());
         setSendEvents(stateVar.isSendEvents());
     }
-
-    ////////////////////////////////////////////////
-    //	UserData
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the user data attached to the state variable node, creating it on
@@ -227,10 +192,6 @@ public class StateVariable extends NodeData {
         }
         return userData;
     }
-
-    ////////////////////////////////////////////////
-    //	Value
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the value of this state variable and, when the variable has an
@@ -279,10 +240,6 @@ public class StateVariable extends NodeData {
     public String getValue() {
         return getStateVariableData().getValue();
     }
-
-    ////////////////////////////////////////////////
-    //	AllowedValueList
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the allowed value list of this state variable, wrapped from the
@@ -341,10 +298,6 @@ public class StateVariable extends NodeData {
         return (valueList != null) ? true : false;
     }
 
-    ////////////////////////////////////////////////
-    //	AllowedValueRange
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the allowed value range of this state variable, wrapped from the
      * allowedValueRange child node.
@@ -385,10 +338,6 @@ public class StateVariable extends NodeData {
     public boolean hasAllowedValueRange() {
         return (getAllowedValueRange() != null) ? true : false;
     }
-
-    ////////////////////////////////////////////////
-    //	queryAction
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the listener notified when a query for this state variable arrives.
@@ -433,10 +382,6 @@ public class StateVariable extends NodeData {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    //	ActionControl
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the response from the most recent query posted for this variable.
      *
@@ -464,10 +409,6 @@ public class StateVariable extends NodeData {
         return getQueryResponse().getUPnPError();
     }
 
-    ////////////////////////////////////////////////
-    //	ActionControl
-    ////////////////////////////////////////////////
-
     /**
      * <p>Posts a query for this state variable and stores the reply as both the
      * query response and the variable's value.
@@ -489,10 +430,6 @@ public class StateVariable extends NodeData {
         setValue(queryRes.getReturnValue());
         return true;
     }
-
-    ////////////////////////////////////////////////
-    //	UPnPStatus
-    ////////////////////////////////////////////////
 
     private UPnPStatus upnpStatus = new UPnPStatus();
 
@@ -549,10 +486,6 @@ public class StateVariable extends NodeData {
     public void setDefaultValue(String value) {
         getStateVariableNode().setNode(DEFAULT_VALUE, value);
     }
-
-    ////////////////////////////////////////////////
-    //	userData
-    ////////////////////////////////////////////////
 
     private Object userData = null;
 

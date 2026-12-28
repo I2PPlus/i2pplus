@@ -31,9 +31,6 @@ import java.net.*;
  * @since 1.0
  */
 public class Subscriber {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates a subscription that is renewed as of now.
@@ -41,10 +38,6 @@ public class Subscriber {
     public Subscriber() {
         renew();
     }
-
-    ////////////////////////////////////////////////
-    //	SID
-    ////////////////////////////////////////////////
 
     private String SID = null;
 
@@ -66,10 +59,6 @@ public class Subscriber {
         SID = sid;
     }
 
-    ////////////////////////////////////////////////
-    //	deliveryURL
-    ////////////////////////////////////////////////
-
     private String ifAddr = "";
 
     /**
@@ -89,10 +78,6 @@ public class Subscriber {
     public String getInterfaceAddress() {
         return ifAddr;
     }
-
-    ////////////////////////////////////////////////
-    //	deliveryURL
-    ////////////////////////////////////////////////
 
     private String deliveryURL = "";
 
@@ -157,10 +142,6 @@ public class Subscriber {
         return deliveryPort;
     }
 
-    ////////////////////////////////////////////////
-    //	Timeout
-    ////////////////////////////////////////////////
-
     private long timeOut = 0;
 
     /**
@@ -197,10 +178,6 @@ public class Subscriber {
         return false;
     }
 
-    ////////////////////////////////////////////////
-    //	SubscriptionTIme
-    ////////////////////////////////////////////////
-
     private long subscriptionTime = 0;
 
     /**
@@ -220,10 +197,6 @@ public class Subscriber {
     public void setSubscriptionTime(long time) {
         subscriptionTime = time;
     }
-
-    ////////////////////////////////////////////////
-    //	SEQ
-    ////////////////////////////////////////////////
 
     private long notifyCount = 0;
 
@@ -255,10 +228,6 @@ public class Subscriber {
         }
         notifyCount++;
     }
-
-    ////////////////////////////////////////////////
-    //	renew
-    ////////////////////////////////////////////////
 
     /**
      * <p>Restarts the subscription clock and zeroes the notification count.

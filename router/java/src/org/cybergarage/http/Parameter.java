@@ -31,10 +31,6 @@ public class Parameter {
         setValue(value);
     }
 
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the parameter name.
      *
@@ -52,10 +48,6 @@ public class Parameter {
     public String getName() {
         return name;
     }
-
-    ////////////////////////////////////////////////
-    //	value
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the parameter value.

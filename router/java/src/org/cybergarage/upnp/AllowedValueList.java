@@ -32,16 +32,9 @@ import java.util.Vector;
  * @since 1.0
  */
 public class AllowedValueList extends Vector<AllowedValue> {
-    ////////////////////////////////////////////////
-    //  Constants
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for allowed value list in UPnP descriptions. */
     public static final String ELEM_NAME = "allowedValueList";
-
-    ////////////////////////////////////////////////
-    //  Constructor
-    ////////////////////////////////////////////////
 
     /** <p>Creates an empty allowed value list. */
     public AllowedValueList() {}
@@ -57,10 +50,6 @@ public class AllowedValueList extends Vector<AllowedValue> {
         }
        ;
     }
-
-    ////////////////////////////////////////////////
-    //  Methods
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the allowed value at the specified index.

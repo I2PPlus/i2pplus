@@ -21,10 +21,6 @@ public class SSDP {
      */
     public SSDP() {}
 
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
-
     /** <p>Default destination port for SSDP multicast messages */
     public static final int PORT = 1900;
 
@@ -73,17 +69,9 @@ public class SSDP {
     /** <p>Buffer size for receiving SSDP messages in bytes */
     public static final int RECV_MESSAGE_BUFSIZE = 1024;
 
-    ////////////////////////////////////////////////
-    //	Initialize
-    ////////////////////////////////////////////////
-
     static {
         setIPv6Address(IPV6_LINK_LOCAL_ADDRESS);
     }
-
-    ////////////////////////////////////////////////
-    //	LeaseTime
-    ////////////////////////////////////////////////
 
     /**
      * <p>Extracts the lease time (max-age) from a Cache-Control header string. Parses the max-age

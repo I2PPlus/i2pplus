@@ -10,9 +10,6 @@ import org.cybergarage.util.Debug;
 
 /** <p>HTTP response message with status code, headers, and content body. */
 public class HTTPResponse extends HTTPPacket {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>
@@ -52,10 +49,6 @@ public class HTTPResponse extends HTTPPacket {
     public HTTPResponse(HTTPSocket httpSock) {
         this(httpSock.getInputStream());
     }
-
-    ////////////////////////////////////////////////
-    //	Status Line
-    ////////////////////////////////////////////////
 
     private int statusCode = 0;
 
@@ -103,10 +96,6 @@ public class HTTPResponse extends HTTPPacket {
                 + HTTP.CRLF;
     }
 
-    ////////////////////////////////////////////////
-    //	getHeader
-    ////////////////////////////////////////////////
-
     /**
      * <p>Return the full header string for this HTTP response.
      *
@@ -120,10 +109,6 @@ public class HTTPResponse extends HTTPPacket {
 
         return str.toString();
     }
-
-    ////////////////////////////////////////////////
-    //	toString
-    ////////////////////////////////////////////////
 
     public String toString() {
         StringBuffer str = new StringBuffer();

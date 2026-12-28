@@ -31,10 +31,6 @@ public class HTTP {
      */
     public HTTP() {}
 
-    ////////////////////////////////////////////////
-    // Constants
-    ////////////////////////////////////////////////
-
     /** <p>Host HTTP header field name */
     public static final String HOST = "Host";
 
@@ -151,10 +147,6 @@ public class HTTP {
     public static final int DEFAULT_CHUNK_SIZE = 512 * 1024;
     /** <p>Default timeout in seconds */
     public static final int DEFAULT_TIMEOUT = 30;
-
-    ////////////////////////////////////////////////
-    // URL
-    ////////////////////////////////////////////////
 
     /**
      * <p>Checks if a string represents an absolute URL.
@@ -275,10 +267,6 @@ public class HTTP {
             return "";
         }
     }
-
-    ////////////////////////////////////////////////
-    // Chunk Size
-    ////////////////////////////////////////////////
 
     /** <p>Current default chunk size for HTTP transfer operations */
     private static int chunkSize = DEFAULT_CHUNK_SIZE;

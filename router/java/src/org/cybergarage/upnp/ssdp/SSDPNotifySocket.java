@@ -21,10 +21,6 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
     /** <p>True when this socket binds an IPv6 address. */
     private boolean useIPv6Address;
 
-    ////////////////////////////////////////////////
-    //  Constructor
-    ////////////////////////////////////////////////
-
     /**
      * <p>Opens a notification socket bound to one local address.
      *
@@ -46,10 +42,6 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
         Debug.message("Opened SSDP notify socket at " + bindAddr + ':' + SSDP.PORT);
         setControlPoint(null);
     }
-
-    ////////////////////////////////////////////////
-    //  ControlPoint
-    ////////////////////////////////////////////////
 
     private ControlPoint controlPoint = null;
 
@@ -87,10 +79,6 @@ public class SSDPNotifySocket extends HTTPMUSocket implements Runnable {
         req.setHost(ssdpAddr, SSDP.PORT);
         return post((HTTPRequest) req);
     }
-
-    ////////////////////////////////////////////////
-    //  run
-    ////////////////////////////////////////////////
 
     private Thread deviceNotifyThread = null;
 

@@ -70,10 +70,6 @@ public class Node {
         set(otherNode);
     }
 
-    ////////////////////////////////////////////////
-    //	parent node
-    ////////////////////////////////////////////////
-
     private Node parentNode = null;
 
     /**
@@ -94,10 +90,6 @@ public class Node {
         return parentNode;
     }
 
-    ////////////////////////////////////////////////
-    //	root node
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the root node of the tree this node belongs to.
      *
@@ -112,10 +104,6 @@ public class Node {
         }
         return rootNode;
     }
-
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
 
     private String name = new String();
 
@@ -156,10 +144,6 @@ public class Node {
     public boolean isName(String value) {
         return name.equals(value);
     }
-
-    ////////////////////////////////////////////////
-    //	value
-    ////////////////////////////////////////////////
 
     private String value = new String();
 
@@ -202,10 +186,6 @@ public class Node {
     public String getValue() {
         return value;
     }
-
-    ////////////////////////////////////////////////
-    //	Attribute (Basic)
-    ////////////////////////////////////////////////
 
     private AttributeList attrList = new AttributeList();
 
@@ -303,10 +283,6 @@ public class Node {
         return false;
     }
 
-    ////////////////////////////////////////////////
-    //	Attribute (Extention)
-    ////////////////////////////////////////////////
-
     /**
      * <p>
      * Sets an attribute value. If the attribute already exists, its value is updated. If it doesn't
@@ -363,10 +339,6 @@ public class Node {
         return 0;
     }
 
-    ////////////////////////////////////////////////
-    //	Attribute (xmlns)
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets a namespace attribute for this node.
      *
@@ -376,10 +348,6 @@ public class Node {
     public void setNameSpace(String ns, String value) {
         setAttribute("xmlns:" + ns, value);
     }
-
-    ////////////////////////////////////////////////
-    //	set
-    ////////////////////////////////////////////////
 
     /**
      * <p>
@@ -415,9 +383,6 @@ public class Node {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    //	equals
-    ////////////////////////////////////////////////
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -435,10 +400,6 @@ public class Node {
     public int hashCode() {
         return toString().hashCode();
     }
-
-    ////////////////////////////////////////////////
-    //	Child node
-    ////////////////////////////////////////////////
 
     private NodeList nodeList = new NodeList();
 
@@ -554,10 +515,6 @@ public class Node {
         return false;
     }
 
-    ////////////////////////////////////////////////
-    //	Element (Child Node)
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if this node has a child node with the specified name.
      *
@@ -617,10 +574,6 @@ public class Node {
         return "";
     }
 
-    ////////////////////////////////////////////////
-    //	userData
-    ////////////////////////////////////////////////
-
     private Object userData = null;
 
     /**
@@ -640,10 +593,6 @@ public class Node {
     public Object getUserData() {
         return userData;
     }
-
-    ////////////////////////////////////////////////
-    //	toString
-    ////////////////////////////////////////////////
 
     /**
      * <p>Invoke {@link #getIndentLevelString(int, String)} with <code>"   "</code> as String

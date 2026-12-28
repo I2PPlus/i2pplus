@@ -32,9 +32,6 @@ import org.cybergarage.http.*;
  * @since 1.0
  */
 public class SSDPResponse extends HTTPResponse {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates an empty response declaring HTTP 1.1.
@@ -51,10 +48,6 @@ public class SSDPResponse extends HTTPResponse {
     public SSDPResponse(InputStream in) {
         super(in);
     }
-
-    ////////////////////////////////////////////////
-    //	ST (SearchTarget)
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the search target header.
@@ -74,10 +67,6 @@ public class SSDPResponse extends HTTPResponse {
         return getHeaderValue(HTTP.ST);
     }
 
-    ////////////////////////////////////////////////
-    //	Location
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the Location header to a device description URL.
      *
@@ -95,10 +84,6 @@ public class SSDPResponse extends HTTPResponse {
     public String getLocation() {
         return getHeaderValue(HTTP.LOCATION);
     }
-
-    ////////////////////////////////////////////////
-    //	USN
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the unique service name header.
@@ -118,10 +103,6 @@ public class SSDPResponse extends HTTPResponse {
         return getHeaderValue(HTTP.USN);
     }
 
-    ////////////////////////////////////////////////
-    //	MYNAME
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the MYNAME header, Intel's friendly-name extension.
      *
@@ -139,10 +120,6 @@ public class SSDPResponse extends HTTPResponse {
     public String getMYNAME() {
         return getHeaderValue(HTTP.MYNAME);
     }
-
-    ////////////////////////////////////////////////
-    //	CacheControl
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the CACHE-CONTROL max-age header from a lifetime in seconds.
@@ -163,10 +140,6 @@ public class SSDPResponse extends HTTPResponse {
         return SSDP.getLeaseTime(cacheCtrl);
     }
 
-    ////////////////////////////////////////////////
-    //	BootId
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the boot identifier header.
      *
@@ -184,10 +157,6 @@ public class SSDPResponse extends HTTPResponse {
     public int getBootId() {
         return getIntegerHeaderValue(HTTP.BOOTID_UPNP_ORG);
     }
-
-    ////////////////////////////////////////////////
-    //	getHeader (Override)
-    ////////////////////////////////////////////////
 
     /**
      * <p>Renders the whole response as a status line, headers and blank line.

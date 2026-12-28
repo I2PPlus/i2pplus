@@ -43,10 +43,6 @@ public class XML {
      */
     public static final String CHARSET_UTF8 = "utf-8";
 
-    ////////////////////////////////////////////////
-    // escapeXMLChars
-    ////////////////////////////////////////////////
-
     /**
      * <p>Escapes XML special characters in the input string.
      *
@@ -118,10 +114,6 @@ public class XML {
     public static final String escapeXMLChars(String input) {
         return escapeXMLChars(input, true);
     }
-
-    ////////////////////////////////////////////////
-    // unescapeXMLChars
-    ////////////////////////////////////////////////
 
     /**
      * <p>Unescapes XML entities in the input string.

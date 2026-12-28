@@ -37,16 +37,9 @@ import org.cybergarage.xml.ParserException;
  * containing device.
  */
 public class Service {
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for service nodes. */
     public static final String ELEM_NAME = "service";
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private Node serviceNode;
 
@@ -113,10 +106,6 @@ public class Service {
         serviceNode = node;
     }
 
-    ////////////////////////////////////////////////
-    // Mutex
-    ////////////////////////////////////////////////
-
     private Mutex mutex = new Mutex();
 
     /** <p>Acquires exclusive lock on this service for thread-safe operations. */
@@ -129,10 +118,6 @@ public class Service {
         mutex.unlock();
     }
 
-    ////////////////////////////////////////////////
-    //	isServiceNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given XML node represents a service.
      *
@@ -142,10 +127,6 @@ public class Service {
     public static boolean isServiceNode(Node node) {
         return Service.ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //	Device/Root Node
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the device node containing this service.
@@ -167,10 +148,6 @@ public class Service {
         return getServiceNode().getRootNode();
     }
 
-    ////////////////////////////////////////////////
-    //	Device
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the device containing this service.
      *
@@ -188,10 +165,6 @@ public class Service {
     public Device getRootDevice() {
         return getDevice().getRootDevice();
     }
-
-    ////////////////////////////////////////////////
-    //	serviceType
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for service type. */
     private static final String SERVICE_TYPE = "serviceType";
@@ -214,10 +187,6 @@ public class Service {
         return getServiceNode().getNodeValue(SERVICE_TYPE);
     }
 
-    ////////////////////////////////////////////////
-    //	serviceID
-    ////////////////////////////////////////////////
-
     /** <p>XML element name for service ID. */
     private static final String SERVICE_ID = "serviceId";
 
@@ -238,10 +207,6 @@ public class Service {
     public String getServiceID() {
         return getServiceNode().getNodeValue(SERVICE_ID);
     }
-
-    ////////////////////////////////////////////////
-    //	configID
-    ////////////////////////////////////////////////
 
     /** <p>XML attribute name for configuration ID. */
     private static final String CONFIG_ID = "configId";
@@ -267,10 +232,6 @@ public class Service {
         return scpdNode.getAttributeIntegerValue(CONFIG_ID);
     }
 
-    ////////////////////////////////////////////////
-    //	isURL
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given URL matches the reference URL, considering both absolute and relative
      * URLs.
@@ -288,10 +249,6 @@ public class Service {
         if (ret == true) return true;
         return false;
     }
-
-    ////////////////////////////////////////////////
-    //	SCPDURL
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for service control point document URL. */
     private static final String SCPDURL = "SCPDURL";
@@ -324,10 +281,6 @@ public class Service {
         return isURL(getSCPDURL(), url);
     }
 
-    ////////////////////////////////////////////////
-    //	controlURL
-    ////////////////////////////////////////////////
-
     /** <p>XML element name for control URL. */
     private static final String CONTROL_URL = "controlURL";
 
@@ -359,10 +312,6 @@ public class Service {
         return isURL(getControlURL(), url);
     }
 
-    ////////////////////////////////////////////////
-    //	eventSubURL
-    ////////////////////////////////////////////////
-
     /** <p>XML element name for event subscription URL. */
     private static final String EVENT_SUB_URL = "eventSubURL";
 
@@ -393,10 +342,6 @@ public class Service {
     public boolean isEventSubURL(String url) {
         return isURL(getEventSubURL(), url);
     }
-
-    ////////////////////////////////////////////////
-    //	SCPD node
-    ////////////////////////////////////////////////
 
     /**
      * <p>Loads service control point description (SCPD) from a string.
@@ -530,10 +475,6 @@ public class Service {
         return desc.getBytes(StandardCharsets.UTF_8);
     }
 
-    ////////////////////////////////////////////////
-    //	actionList
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the list of actions provided by this service.
      *
@@ -597,10 +538,6 @@ public class Service {
         actionListNode.addNode(a.getActionNode());
     }
 
-    ////////////////////////////////////////////////
-    //	serviceStateTable
-    ////////////////////////////////////////////////
-
     /**
      * <p>Builds the state variable table for this service from its SCPD document.
      *
@@ -649,10 +586,6 @@ public class Service {
         return (getStateVariable(name) != null) ? true : false;
     }
 
-    ////////////////////////////////////////////////
-    //	UserData
-    ////////////////////////////////////////////////
-
     /**
      * <p>Test whether the given name identifies this service, either by its
      * service type or by its service ID.
@@ -666,10 +599,6 @@ public class Service {
         if (name.endsWith(getServiceID()) == true) return true;
         return false;
     }
-
-    ////////////////////////////////////////////////
-    //	UserData
-    ////////////////////////////////////////////////
 
     /**
      * <p>Parses the service node.
@@ -686,10 +615,6 @@ public class Service {
         }
         return userData;
     }
-
-    ////////////////////////////////////////////////
-    //	Notify
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gives the service type as sent in notify messages.
@@ -799,10 +724,6 @@ public class Service {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    // QueryListener
-    ////////////////////////////////////////////////
-
     /**
      * <p>Register the listener invoked when any of this service's state
      * variables is queried.
@@ -817,10 +738,6 @@ public class Service {
             var.setQueryListener(queryListener);
         }
     }
-
-    ////////////////////////////////////////////////
-    //	Subscription
-    ////////////////////////////////////////////////
 
     /**
      * <p>Get the subscribers registered for this service.
@@ -941,10 +858,6 @@ public class Service {
         }
     }
 
-    ////////////////////////////////////////////////
-    // SID
-    ////////////////////////////////////////////////
-
     /**
      * <p>Get this service's subscription ID.
      *
@@ -990,10 +903,6 @@ public class Service {
         return hasSID();
     }
 
-    ////////////////////////////////////////////////
-    // Timeout
-    ////////////////////////////////////////////////
-
     /**
      * <p>Get the subscription timeout in seconds.
      *
@@ -1011,10 +920,6 @@ public class Service {
     public void setTimeout(long value) {
         getServiceData().setTimeout(value);
     }
-
-    ////////////////////////////////////////////////
-    // AcionListener
-    ////////////////////////////////////////////////
 
     /**
      * <p>Register the listener invoked when one of this service's actions is invoked.
@@ -1054,10 +959,6 @@ public class Service {
         var.setServiceNode(getServiceNode());
         stateTableNode.addNode(var.getStateVariableNode());
     }
-
-    ////////////////////////////////////////////////
-    //	userData
-    ////////////////////////////////////////////////
 
     private Object userData = null;
 

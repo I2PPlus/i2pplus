@@ -32,9 +32,6 @@ import org.cybergarage.upnp.*;
  * @since 1.0
  */
 public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Bind a search response socket to the default address and port.
@@ -53,10 +50,6 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
         super(bindAddr, port);
         setControlPoint(null);
     }
-
-    ////////////////////////////////////////////////
-    //	ControlPoint
-    ////////////////////////////////////////////////
 
     private ControlPoint controlPoint = null;
 
@@ -77,10 +70,6 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     public ControlPoint getControlPoint() {
         return controlPoint;
     }
-
-    ////////////////////////////////////////////////
-    //	run
-    ////////////////////////////////////////////////
 
     private Thread deviceSearchResponseThread = null;
 
@@ -121,10 +110,6 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
         deviceSearchResponseThread = null;
     }
 
-    ////////////////////////////////////////////////
-    //	post
-    ////////////////////////////////////////////////
-
     /**
      * <p>Send a search response back to the requester.
      *
@@ -136,10 +121,6 @@ public class SSDPSearchResponseSocket extends HTTPUSocket implements Runnable {
     public boolean post(String addr, int port, SSDPSearchResponse res) {
         return post(addr, port, res.getHeader());
     }
-
-    ////////////////////////////////////////////////
-    //	post
-    ////////////////////////////////////////////////
 
     /**
      * <p>Send a search request to the given address.

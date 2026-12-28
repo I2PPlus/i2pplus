@@ -41,10 +41,6 @@ public class DeviceData extends NodeData {
     /** <p>Creates an empty device data holder. */
     public DeviceData() {}
 
-    ////////////////////////////////////////////////
-    // description
-    ////////////////////////////////////////////////
-
     private String descriptionURI = null;
     /** <p>The device description file. */
     private File descriptionFile = null;
@@ -84,10 +80,6 @@ public class DeviceData extends NodeData {
     public void setDescriptionURI(String descriptionURI) {
         this.descriptionURI = descriptionURI;
     }
-
-    ////////////////////////////////////////////////
-    // description
-    ////////////////////////////////////////////////
 
     private String location = "";
     /** <p>The IPv6 location url of the device. */
@@ -141,10 +133,6 @@ public class DeviceData extends NodeData {
         this.location = location;
     }
 
-    ////////////////////////////////////////////////
-    //	LeaseTime
-    ////////////////////////////////////////////////
-
     private int leaseTime = Device.DEFAULT_LEASE_TIME;
 
     /**
@@ -164,10 +152,6 @@ public class DeviceData extends NodeData {
     public void setLeaseTime(int val) {
         leaseTime = val;
     }
-
-    ////////////////////////////////////////////////
-    //	HTTPServer
-    ////////////////////////////////////////////////
 
     private HTTPServerList httpServerList = null;
 
@@ -204,10 +188,6 @@ public class DeviceData extends NodeData {
         return this.httpBinds;
     }
 
-    ////////////////////////////////////////////////
-    //	httpPort
-    ////////////////////////////////////////////////
-
     private int httpPort = Device.HTTP_DEFAULT_PORT;
 
     /**
@@ -228,10 +208,6 @@ public class DeviceData extends NodeData {
         httpPort = port;
     }
 
-    ////////////////////////////////////////////////
-    // controlActionListenerList
-    ////////////////////////////////////////////////
-
     private ListenerList controlActionListenerList = new ListenerList();
 
     /**
@@ -242,10 +218,6 @@ public class DeviceData extends NodeData {
     public ListenerList getControlActionListenerList() {
         return controlActionListenerList;
     }
-
-    ////////////////////////////////////////////////
-    // SSDPSearchSocket
-    ////////////////////////////////////////////////
 
     private SSDPSearchSocketList ssdpSearchSocketList = null;
     /** <p>The IPv4 multicast address for SSDP. */
@@ -356,10 +328,6 @@ public class DeviceData extends NodeData {
         return this.ssdpMulticastIPv6;
     }
 
-    ////////////////////////////////////////////////
-    // SSDPPacket
-    ////////////////////////////////////////////////
-
     private SSDPPacket ssdpPacket = null;
     /** <p>The IPv6 SSDP packet received. */
     private SSDPPacket ssdpPacket_ipv6 = null;
@@ -412,10 +380,6 @@ public class DeviceData extends NodeData {
         }
         ssdpPacket = packet;
     }
-
-    ////////////////////////////////////////////////
-    // Advertiser
-    ////////////////////////////////////////////////
 
     private Advertiser advertiser = null;
 

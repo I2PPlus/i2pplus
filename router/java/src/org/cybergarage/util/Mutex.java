@@ -13,18 +13,10 @@ public class Mutex {
     /** <p>True while a thread holds the lock. */
     private boolean syncLock;
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /** <p>Creates a new Mutex instance in the unlocked state. */
     public Mutex() {
         syncLock = false;
     }
-
-    ////////////////////////////////////////////////
-    //	lock
-    ////////////////////////////////////////////////
 
     /**
      * <p>

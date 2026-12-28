@@ -11,16 +11,9 @@ package org.cybergarage.util;
  * thread interruption.
  */
 public class ThreadCore implements Runnable {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /** <p>Creates a new ThreadCore instance. */
     public ThreadCore() {}
-
-    ////////////////////////////////////////////////
-    //	Thread
-    ////////////////////////////////////////////////
 
     private java.lang.Thread mThreadObject = null;
 

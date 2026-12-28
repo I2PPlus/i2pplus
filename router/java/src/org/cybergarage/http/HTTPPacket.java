@@ -23,9 +23,6 @@ import org.cybergarage.util.StringUtil;
  * <p>Represents a parsed HTTP packet with header and body handling.
  */
 public class HTTPPacket {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>
@@ -59,10 +56,6 @@ public class HTTPPacket {
         setContentInputStream(null);
     }
 
-    ////////////////////////////////////////////////
-    //	init
-    ////////////////////////////////////////////////
-
     /**
      * <p>
      * Initializes the HTTP packet to empty state. Clears first line, headers, content, and content
@@ -74,10 +67,6 @@ public class HTTPPacket {
         setContent(new byte[0], false);
         setContentInputStream(null);
     }
-
-    ////////////////////////////////////////////////
-    //	Version
-    ////////////////////////////////////////////////
 
     private String version;
 
@@ -98,10 +87,6 @@ public class HTTPPacket {
     public String getVersion() {
         return version;
     }
-
-    ////////////////////////////////////////////////
-    //	set
-    ////////////////////////////////////////////////
 
     /** <p>Most bytes one header or chunk-size line may take, 8192, before the message is
      * rejected. */
@@ -371,10 +356,6 @@ public class HTTPPacket {
         setContent(httpPacket.getContent());
     }
 
-    ////////////////////////////////////////////////
-    //	read
-    ////////////////////////////////////////////////
-
     /**
      * <p>Reads and parses HTTP packet from a socket.
      *
@@ -385,10 +366,6 @@ public class HTTPPacket {
         init();
         return set(httpSock);
     }
-
-    ////////////////////////////////////////////////
-    //	String
-    ////////////////////////////////////////////////
 
     private String firstLine = "";
 
@@ -448,10 +425,6 @@ public class HTTPPacket {
     public boolean hasFirstLine() {
         return (0 < firstLine.length()) ? true : false;
     }
-
-    ////////////////////////////////////////////////
-    //	Header
-    ////////////////////////////////////////////////
 
     private Vector<HTTPHeader> httpHeaderList = new Vector<>();
 
@@ -584,10 +557,6 @@ public class HTTPPacket {
         return header.getValue();
     }
 
-    ////////////////////////////////////////////////
-    // set*Value
-    ////////////////////////////////////////////////
-
     /**
      * <p>
      * Sets a string header value, wrapping it with the specified delimiters if not already wrapped.
@@ -685,10 +654,6 @@ public class HTTPPacket {
         return StringUtil.toLong(header.getValue());
     }
 
-    ////////////////////////////////////////////////
-    //	getHeader
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets all headers as a formatted string.
      *
@@ -705,10 +670,6 @@ public class HTTPPacket {
 
         return str.toString();
     }
-
-    ////////////////////////////////////////////////
-    //	Contents
-    ////////////////////////////////////////////////
 
     private byte[] content = new byte[0];
 
@@ -788,10 +749,6 @@ public class HTTPPacket {
         return (content.length > 0) ? true : false;
     }
 
-    ////////////////////////////////////////////////
-    //	Contents (InputStream)
-    ////////////////////////////////////////////////
-
     private InputStream contentInput = null;
 
     /**
@@ -821,10 +778,6 @@ public class HTTPPacket {
         return (contentInput != null) ? true : false;
     }
 
-    ////////////////////////////////////////////////
-    //	ContentType
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the Content-Type header.
      *
@@ -843,10 +796,6 @@ public class HTTPPacket {
         return getHeaderValue(HTTP.CONTENT_TYPE);
     }
 
-    ////////////////////////////////////////////////
-    //	ContentLanguage
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the Content-Language header.
      *
@@ -864,10 +813,6 @@ public class HTTPPacket {
     public String getContentLanguage() {
         return getHeaderValue(HTTP.CONTENT_LANGUAGE);
     }
-
-    ////////////////////////////////////////////////
-    //	Charset
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the character set from the Content-Type header.
@@ -897,10 +842,6 @@ public class HTTPPacket {
         return charSet;
     }
 
-    ////////////////////////////////////////////////
-    //	ContentLength
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the Content-Length header.
      *
@@ -918,10 +859,6 @@ public class HTTPPacket {
     public long getContentLength() {
         return getLongHeaderValue(HTTP.CONTENT_LENGTH);
     }
-
-    ////////////////////////////////////////////////
-    //	Connection
-    ////////////////////////////////////////////////
 
     /**
      * <p>Checks if the Connection header is set.
@@ -973,10 +910,6 @@ public class HTTPPacket {
         if (connection == null) return false;
         return connection.equalsIgnoreCase(HTTP.KEEP_ALIVE);
     }
-
-    ////////////////////////////////////////////////
-    //	ContentRange
-    ////////////////////////////////////////////////
 
     /**
      * <p>Checks if the Content-Range or Range header is set.
@@ -1068,10 +1001,6 @@ public class HTTPPacket {
         return range[2];
     }
 
-    ////////////////////////////////////////////////
-    //	CacheControl
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the Cache-Control header.
      * @param directive the cache directive
@@ -1106,10 +1035,6 @@ public class HTTPPacket {
         return getHeaderValue(HTTP.CACHE_CONTROL);
     }
 
-    ////////////////////////////////////////////////
-    //	Server
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the Server header.
      * @param name the server name
@@ -1125,10 +1050,6 @@ public class HTTPPacket {
     public String getServer() {
         return getHeaderValue(HTTP.SERVER);
     }
-
-    ////////////////////////////////////////////////
-    //	Host
-    ////////////////////////////////////////////////
 
     /**
      * <p>Set the Host header.
@@ -1149,10 +1070,6 @@ public class HTTPPacket {
         return getHeaderValue(HTTP.HOST);
     }
 
-    ////////////////////////////////////////////////
-    //	Date
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the Date header.
      * @param cal the calendar to set as the date
@@ -1169,10 +1086,6 @@ public class HTTPPacket {
     public String getDate() {
         return getHeaderValue(HTTP.DATE);
     }
-
-    ////////////////////////////////////////////////
-    //	Connection
-    ////////////////////////////////////////////////
 
     /**
      * <p>Check if the Transfer-Encoding header is set.

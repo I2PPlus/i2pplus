@@ -32,9 +32,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * @since 1.0
  */
 public class Advertiser extends ThreadCore {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Constructor for advertiser.
@@ -44,10 +41,6 @@ public class Advertiser extends ThreadCore {
     public Advertiser(Device dev) {
         setDevice(dev);
     }
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     /** <p>Device being advertised */
     private Device device;
@@ -69,10 +62,6 @@ public class Advertiser extends ThreadCore {
     public Device getDevice() {
         return device;
     }
-
-    ////////////////////////////////////////////////
-    //	Thread
-    ////////////////////////////////////////////////
 
     public void run() {
         Device dev = getDevice();

@@ -41,10 +41,6 @@ public class NotifyRequest extends SOAPRequest {
     /** <p>Element name wrapping the property set. */
     private static final String PROPERTYSET = "propertyset";
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /**
      * <p>Creates an empty GENA notification request.
      */
@@ -59,10 +55,6 @@ public class NotifyRequest extends SOAPRequest {
         set(httpReq);
     }
 
-    ////////////////////////////////////////////////
-    //	NT
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the notification type header.
      *
@@ -71,10 +63,6 @@ public class NotifyRequest extends SOAPRequest {
     public void setNT(String value) {
         setHeader(HTTP.NT, value);
     }
-
-    ////////////////////////////////////////////////
-    //	NTS
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the notification sub-type header.
@@ -85,10 +73,6 @@ public class NotifyRequest extends SOAPRequest {
     public void setNTS(String value) {
         setHeader(HTTP.NTS, value);
     }
-
-    ////////////////////////////////////////////////
-    //	SID
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the subscription identifier, adding the required {@code uuid:} prefix.
@@ -110,10 +94,6 @@ public class NotifyRequest extends SOAPRequest {
         return Subscription.getSID(getHeaderValue(HTTP.SID));
     }
 
-    ////////////////////////////////////////////////
-    //	SEQ
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the event sequence number, wrapping it at 32 bits.
      *
@@ -133,10 +113,6 @@ public class NotifyRequest extends SOAPRequest {
     public long getSEQ() {
         return getLongHeaderValue(HTTP.SEQ);
     }
-
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Fills in the NOTIFY method, URI, headers and property set for one change.

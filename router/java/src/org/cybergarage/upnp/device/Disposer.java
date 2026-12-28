@@ -32,9 +32,6 @@ import org.cybergarage.util.*;
  * @since 1.0
  */
 public class Disposer extends ThreadCore {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates a disposer that watches the given control point.
@@ -44,10 +41,6 @@ public class Disposer extends ThreadCore {
     public Disposer(ControlPoint ctrlp) {
         setControlPoint(ctrlp);
     }
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private ControlPoint ctrlPoint;
 
@@ -68,10 +61,6 @@ public class Disposer extends ThreadCore {
     public ControlPoint getControlPoint() {
         return ctrlPoint;
     }
-
-    ////////////////////////////////////////////////
-    //	Thread
-    ////////////////////////////////////////////////
 
     public void run() {
         Thread.currentThread().setName("UPnPDisp");

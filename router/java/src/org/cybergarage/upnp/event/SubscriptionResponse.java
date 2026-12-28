@@ -31,9 +31,6 @@ import org.cybergarage.upnp.*;
  * @since 1.0
  */
 public class SubscriptionResponse extends HTTPResponse {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates an empty response naming this library as the server.
@@ -51,10 +48,6 @@ public class SubscriptionResponse extends HTTPResponse {
         super(httpRes);
     }
 
-    ////////////////////////////////////////////////
-    //	Error
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the status code and clears the body length.
      *
@@ -65,10 +58,6 @@ public class SubscriptionResponse extends HTTPResponse {
         setContentLength(0);
     }
 
-    ////////////////////////////////////////////////
-    //	Error
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the error status code and clears the body length.
      *
@@ -78,10 +67,6 @@ public class SubscriptionResponse extends HTTPResponse {
         setStatusCode(code);
         setContentLength(0);
     }
-
-    ////////////////////////////////////////////////
-    //	SID
-    ////////////////////////////////////////////////
 
     /**
      * <p>Writes the subscription identifier to the SID header.
@@ -100,10 +85,6 @@ public class SubscriptionResponse extends HTTPResponse {
     public String getSID() {
         return Subscription.getSID(getHeaderValue(HTTP.SID));
     }
-
-    ////////////////////////////////////////////////
-    //	Timeout
-    ////////////////////////////////////////////////
 
     /**
      * <p>Writes the subscription lifetime to the TIMEOUT header.

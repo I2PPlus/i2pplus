@@ -37,10 +37,6 @@ public class ServiceData extends NodeData {
      */
     public ServiceData() {}
 
-    ////////////////////////////////////////////////
-    // controlActionListenerList
-    ////////////////////////////////////////////////
-
     private ListenerList controlActionListenerList = new ListenerList();
 
     /**
@@ -51,10 +47,6 @@ public class ServiceData extends NodeData {
     public ListenerList getControlActionListenerList() {
         return controlActionListenerList;
     }
-
-    ////////////////////////////////////////////////
-    // scpdNode
-    ////////////////////////////////////////////////
 
     private Node scpdNode = null;
 
@@ -76,10 +68,6 @@ public class ServiceData extends NodeData {
         scpdNode = node;
     }
 
-    ////////////////////////////////////////////////
-    // SubscriberList
-    ////////////////////////////////////////////////
-
     private SubscriberList subscriberList = new SubscriberList();
 
     /**
@@ -90,10 +78,6 @@ public class ServiceData extends NodeData {
     public SubscriberList getSubscriberList() {
         return subscriberList;
     }
-
-    ////////////////////////////////////////////////
-    // SID
-    ////////////////////////////////////////////////
 
     private String descriptionURL = "";
 
@@ -115,10 +99,6 @@ public class ServiceData extends NodeData {
         this.descriptionURL = descriptionURL;
     }
 
-    ////////////////////////////////////////////////
-    // SID
-    ////////////////////////////////////////////////
-
     private String sid = "";
 
     /**
@@ -138,10 +118,6 @@ public class ServiceData extends NodeData {
     public void setSID(String id) {
         sid = id;
     }
-
-    ////////////////////////////////////////////////
-    // Timeout
-    ////////////////////////////////////////////////
 
     private long timeout = 0;
 

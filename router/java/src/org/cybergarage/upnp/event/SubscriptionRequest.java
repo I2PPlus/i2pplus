@@ -32,9 +32,6 @@ import org.cybergarage.upnp.device.*;
  * @since 1.0
  */
 public class SubscriptionRequest extends HTTPRequest {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Create an empty subscription request with no content body.
@@ -52,10 +49,6 @@ public class SubscriptionRequest extends HTTPRequest {
         this();
         set(httpReq);
     }
-
-    ////////////////////////////////////////////////
-    //	setRequest
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the service the subscription targets.
@@ -135,10 +128,6 @@ public class SubscriptionRequest extends HTTPRequest {
         setSID(service.getSID());
     }
 
-    ////////////////////////////////////////////////
-    //	NT
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the NT (notification type) header.
      *
@@ -166,10 +155,6 @@ public class SubscriptionRequest extends HTTPRequest {
         String nt = getNT();
         return (nt != null && 0 < nt.length()) ? true : false;
     }
-
-    ////////////////////////////////////////////////
-    //	CALLBACK
-    ////////////////////////////////////////////////
 
     private static final String CALLBACK_START_WITH = "<";
     /** <p>Character a callback URL ends with. */
@@ -203,10 +188,6 @@ public class SubscriptionRequest extends HTTPRequest {
         return (callback != null && 0 < callback.length()) ? true : false;
     }
 
-    ////////////////////////////////////////////////
-    //	SID
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the SID header from a bare subscription ID.
      *
@@ -238,10 +219,6 @@ public class SubscriptionRequest extends HTTPRequest {
         return (sid != null && 0 < sid.length()) ? true : false;
     }
 
-    ////////////////////////////////////////////////
-    //	Timeout
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the TIMEOUT header naming the subscription duration.
      *
@@ -260,10 +237,6 @@ public class SubscriptionRequest extends HTTPRequest {
         return Subscription.getTimeout(getHeaderValue(HTTP.TIMEOUT));
     }
 
-    ////////////////////////////////////////////////
-    //	post (Response)
-    ////////////////////////////////////////////////
-
     /**
      * <p>Send this request and read the reply as a subscription response.
      *
@@ -272,10 +245,6 @@ public class SubscriptionRequest extends HTTPRequest {
     public void post(SubscriptionResponse subRes) {
         super.post(subRes);
     }
-
-    ////////////////////////////////////////////////
-    //	post
-    ////////////////////////////////////////////////
 
     /**
      * <p>Send this request to its host and port and wrap the reply.

@@ -20,16 +20,9 @@ import org.cybergarage.xml.Node;
  * @since 1.0
  */
 public class Icon {
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for icon nodes. */
     public static final String ELEM_NAME = "icon";
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private Node iconNode;
 
@@ -41,10 +34,6 @@ public class Icon {
     public Node getIconNode() {
         return iconNode;
     }
-
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates an Icon from an existing XML node.
@@ -60,10 +49,6 @@ public class Icon {
         this(new Node(ELEM_NAME));
     }
 
-    ////////////////////////////////////////////////
-    //	isIconNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given XML node represents an icon.
      *
@@ -73,10 +58,6 @@ public class Icon {
     public static boolean isIconNode(Node node) {
         return Icon.ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //	mimeType
-    ////////////////////////////////////////////////
 
     private static final String MIME_TYPE = "mimeType";
 
@@ -108,10 +89,6 @@ public class Icon {
         if (iconMimeType == null) return false;
         return (0 < iconMimeType.length()) ? true : false;
     }
-
-    ////////////////////////////////////////////////
-    //	width
-    ////////////////////////////////////////////////
 
     private static final String WIDTH = "width";
 
@@ -150,10 +127,6 @@ public class Icon {
         return 0;
     }
 
-    ////////////////////////////////////////////////
-    //	height
-    ////////////////////////////////////////////////
-
     private static final String HEIGHT = "height";
 
     /**
@@ -191,10 +164,6 @@ public class Icon {
         return 0;
     }
 
-    ////////////////////////////////////////////////
-    //	depth
-    ////////////////////////////////////////////////
-
     private static final String DEPTH = "depth";
 
     /**
@@ -231,10 +200,6 @@ public class Icon {
        ;
         return 0;
     }
-
-    ////////////////////////////////////////////////
-    //	URL
-    ////////////////////////////////////////////////
 
     private static final String URL = "url";
 
@@ -280,10 +245,6 @@ public class Icon {
         return iconURL.equals(url);
     }
 
-    ////////////////////////////////////////////////
-    //	userData
-    ////////////////////////////////////////////////
-
     private Object userData = null;
 
     /**
@@ -303,10 +264,6 @@ public class Icon {
     public Object getUserData() {
         return userData;
     }
-
-    ////////////////////////////////////////////////
-    //	Bytes
-    ////////////////////////////////////////////////
 
     private byte[] bytes = null;
 

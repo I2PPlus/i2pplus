@@ -69,10 +69,6 @@ public class HTTPHeader {
         setValue(value.trim());
     }
 
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the header name.
      *
@@ -118,10 +114,6 @@ public class HTTPHeader {
         if (name == null || name.length() <= 0) return false;
         return true;
     }
-
-    ////////////////////////////////////////////////
-    //	static methods
-    ////////////////////////////////////////////////
 
     /**
      * <p>Reads from a LineNumberReader to find the value of a header with the specified name. The

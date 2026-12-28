@@ -44,10 +44,6 @@ public class Attribute {
         set(otherAttr);
     }
 
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the name of this attribute.
      *
@@ -66,10 +62,6 @@ public class Attribute {
         return name;
     }
 
-    ////////////////////////////////////////////////
-    //	value
-    ////////////////////////////////////////////////
-
     /**
      * <p>Sets the value of this attribute.
      *
@@ -87,10 +79,6 @@ public class Attribute {
     public String getValue() {
         return value;
     }
-
-    ////////////////////////////////////////////////
-    //	set
-    ////////////////////////////////////////////////
 
     /**
      * <p>Copies the name and value from another attribute to this attribute.

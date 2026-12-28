@@ -39,10 +39,6 @@ public class SOAPRequest extends HTTPRequest {
     /** <p>Header naming the action a SOAP request carries. */
     private static final String SOAPACTION = HTTP.SOAP_ACTION;
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /**
      * <p>Creates a POST request carrying the SOAP content type.
      */
@@ -59,10 +55,6 @@ public class SOAPRequest extends HTTPRequest {
     public SOAPRequest(HTTPRequest httpReq) {
         set(httpReq);
     }
-
-    ////////////////////////////////////////////////
-    // SOAPACTION
-    ////////////////////////////////////////////////
 
     /**
      * <p>Set the SOAP action header.
@@ -97,10 +89,6 @@ public class SOAPRequest extends HTTPRequest {
         return soapAction.equals(value);
     }
 
-    ////////////////////////////////////////////////
-    //	post
-    ////////////////////////////////////////////////
-
     /**
      * <p>Post a SOAP message to the target host and port.
      *
@@ -127,10 +115,6 @@ public class SOAPRequest extends HTTPRequest {
 
         return soapRes;
     }
-
-    ////////////////////////////////////////////////
-    //	Node
-    ////////////////////////////////////////////////
 
     private Node rootNode;
 
@@ -163,10 +147,6 @@ public class SOAPRequest extends HTTPRequest {
         return rootNode;
     }
 
-    ////////////////////////////////////////////////
-    //	XML
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the SOAP envelope node.
      *
@@ -197,10 +177,6 @@ public class SOAPRequest extends HTTPRequest {
         return envNode.getNode(0);
     }
 
-    ////////////////////////////////////////////////
-    //	XML Contents
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the XML content from a node.
      *
@@ -213,10 +189,6 @@ public class SOAPRequest extends HTTPRequest {
         conStr += node.toString();
         setContent(conStr);
     }
-
-    ////////////////////////////////////////////////
-    //	print
-    ////////////////////////////////////////////////
 
     /**
      * <p>Writes the request and its root element to the debug log.

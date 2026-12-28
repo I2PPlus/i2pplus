@@ -13,9 +13,6 @@ import org.cybergarage.xml.Node;
  * An argument has a name, direction (in/out), and an optional related state variable.
  */
 public class Argument {
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
 
     /** <p>Element name for argument */
     public static final String ELEM_NAME = "argument";
@@ -25,10 +22,6 @@ public class Argument {
 
     /** <p>Direction constant for output arguments */
     public static final String OUT = "out";
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private Node argumentNode;
     /** <p>The node of the service this argument belongs to. */
@@ -93,10 +86,6 @@ public class Argument {
         return new Action(getServiceNode(), getActionNode());
     }
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /**
      * <p>Creates a new Argument with no associated service.
      */
@@ -138,10 +127,6 @@ public class Argument {
         setValue(value);
     }
 
-    ////////////////////////////////////////////////
-    //	isArgumentNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the specified node is an argument node.
      *
@@ -151,10 +136,6 @@ public class Argument {
     public static boolean isArgumentNode(Node node) {
         return Argument.ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
 
     private static final String NAME = "name";
 
@@ -175,10 +156,6 @@ public class Argument {
     public String getName() {
         return getArgumentNode().getNodeValue(NAME);
     }
-
-    ////////////////////////////////////////////////
-    //	direction
-    ////////////////////////////////////////////////
 
     private static final String DIRECTION = "direction";
 
@@ -220,10 +197,6 @@ public class Argument {
         return !isInDirection();
     }
 
-    ////////////////////////////////////////////////
-    //	relatedStateVariable
-    ////////////////////////////////////////////////
-
     private static final String RELATED_STATE_VARIABLE = "relatedStateVariable";
 
     /**
@@ -256,10 +229,6 @@ public class Argument {
         return service.getStateVariable(relatedStatVarName);
     }
 
-    ////////////////////////////////////////////////
-    //	UserData
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the argument data associated with this argument.
      *
@@ -275,10 +244,6 @@ public class Argument {
         }
         return userData;
     }
-
-    ////////////////////////////////////////////////
-    //	value
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the string value of this argument.
@@ -319,10 +284,6 @@ public class Argument {
         } catch (Exception e) { /* ignored */ }
         return 0;
     }
-
-    ////////////////////////////////////////////////
-    //	userData
-    ////////////////////////////////////////////////
 
     /** <p>User-defined data associated with this argument */
     private Object userData = null;

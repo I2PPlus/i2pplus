@@ -19,16 +19,9 @@ import org.cybergarage.xml.Node;
  * <p>Represents a UPnP action with its associated service, arguments, and control functionality.
  */
 public class Action {
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
 
     /** <p>The element name for action nodes in XML */
     public static final String ELEM_NAME = "action";
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     /** <p>The service node this action belongs to */
     private Node serviceNode;
@@ -78,9 +71,6 @@ public class Action {
         return actionNode;
     }
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
     /**
      * <p>Creates a new Action with a given service node.
      *
@@ -112,10 +102,6 @@ public class Action {
         this.actionNode = action.getActionNode();
     }
 
-    ////////////////////////////////////////////////
-    // Mutex
-    ////////////////////////////////////////////////
-
     /** <p>Mutex for thread synchronization */
     private Mutex mutex = new Mutex();
 
@@ -129,10 +115,6 @@ public class Action {
         mutex.unlock();
     }
 
-    ////////////////////////////////////////////////
-    //	isActionNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given node is an action node.
      *
@@ -142,10 +124,6 @@ public class Action {
     public static boolean isActionNode(Node node) {
         return Action.ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
 
     /** <p>The name attribute for action nodes */
     private static final String NAME = "name";
@@ -167,10 +145,6 @@ public class Action {
     public String getName() {
         return getActionNode().getNodeValue(NAME);
     }
-
-    ////////////////////////////////////////////////
-    //	argumentList
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets list of all arguments for this action.
@@ -342,10 +316,6 @@ public class Action {
         return arg.getIntegerValue();
     }
 
-    ////////////////////////////////////////////////
-    //	UserData
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the action data associated with this action.
      *
@@ -361,10 +331,6 @@ public class Action {
         }
         return userData;
     }
-
-    ////////////////////////////////////////////////
-    //	controlAction
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the action listener for this action.
@@ -407,10 +373,6 @@ public class Action {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    //	ActionControl
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the control response for this action.
      *
@@ -437,10 +399,6 @@ public class Action {
     public UPnPStatus getControlStatus() {
         return getControlResponse().getUPnPError();
     }
-
-    ////////////////////////////////////////////////
-    //	postControlAction
-    ////////////////////////////////////////////////
 
     /**
      * <p>Posts this control action without binding to a specific local address.
@@ -485,10 +443,6 @@ public class Action {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    //	Debug
-    ////////////////////////////////////////////////
-
     /** <p>Prints debug information about this action and its arguments. */
     public void print() {
         Debug.message("Action : " + getName());
@@ -502,10 +456,6 @@ public class Action {
             Debug.message(" [" + n + "] = " + dir + ", " + name + ", " + value);
         }
     }
-
-    ////////////////////////////////////////////////
-    //	UPnPStatus
-    ////////////////////////////////////////////////
 
     /** <p>The UPnP status for this action */
     private UPnPStatus upnpStatus = new UPnPStatus();
@@ -538,10 +488,6 @@ public class Action {
     public UPnPStatus getStatus() {
         return upnpStatus;
     }
-
-    ////////////////////////////////////////////////
-    //	userData
-    ////////////////////////////////////////////////
 
     /** <p>User-defined data associated with this action */
     private Object userData = null;

@@ -34,9 +34,6 @@ import org.cybergarage.upnp.device.*;
  * @since 1.0
  */
 public class SSDPPacket {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Wraps a received SSDP datagram without copying its bytes.
@@ -48,10 +45,6 @@ public class SSDPPacket {
         dgmPacket = new DatagramPacket(buf, length);
     }
 
-    ////////////////////////////////////////////////
-    //	DatagramPacket
-    ////////////////////////////////////////////////
-
     private DatagramPacket dgmPacket = null;
 
     /**
@@ -62,10 +55,6 @@ public class SSDPPacket {
     public DatagramPacket getDatagramPacket() {
         return dgmPacket;
     }
-
-    ////////////////////////////////////////////////
-    //	addr
-    ////////////////////////////////////////////////
 
     private String localAddr = "";
 
@@ -87,10 +76,6 @@ public class SSDPPacket {
         return localAddr;
     }
 
-    ////////////////////////////////////////////////
-    //	Time
-    ////////////////////////////////////////////////
-
     private long timeStamp;
 
     /**
@@ -110,10 +95,6 @@ public class SSDPPacket {
     public long getTimeStamp() {
         return timeStamp;
     }
-
-    ////////////////////////////////////////////////
-    //	Remote host
-    ////////////////////////////////////////////////
 
     /**
      * <p>Returns the address this datagram was sent from.
@@ -142,10 +123,6 @@ public class SSDPPacket {
         return getDatagramPacket().getPort();
     }
 
-    ////////////////////////////////////////////////
-    //	Access Methods
-    ////////////////////////////////////////////////
-
     /**
      * <p>Cached copy of the message bytes, filled in by the first read of the data.
      */
@@ -166,10 +143,6 @@ public class SSDPPacket {
 
         return packetBytes;
     }
-
-    ////////////////////////////////////////////////
-    //	Access Methods
-    ////////////////////////////////////////////////
 
     /**
      * <p>Returns the HOST header value.
@@ -262,10 +235,6 @@ public class SSDPPacket {
         return HTTPHeader.getIntegerValue(getData(), HTTP.MX);
     }
 
-    ////////////////////////////////////////////////
-    //	Access Methods
-    ////////////////////////////////////////////////
-
     /**
      * <p>Resolves the HOST header to an address.
      *
@@ -285,10 +254,6 @@ public class SSDPPacket {
         InetSocketAddress isockaddr = new InetSocketAddress(addrStr, 0);
         return isockaddr.getAddress();
     }
-
-    ////////////////////////////////////////////////
-    //	Access Methods (Extension)
-    ////////////////////////////////////////////////
 
     /**
      * <p>Returns whether NT, ST or USN identifies the root device.
@@ -337,10 +302,6 @@ public class SSDPPacket {
     public int getLeaseTime() {
         return SSDP.getLeaseTime(getCacheControl());
     }
-
-    ////////////////////////////////////////////////
-    //	toString
-    ////////////////////////////////////////////////
 
     /**
      * <p>Renders the raw message text.

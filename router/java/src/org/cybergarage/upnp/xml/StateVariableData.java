@@ -35,10 +35,6 @@ public class StateVariableData extends NodeData {
      */
     public StateVariableData() {}
 
-    ////////////////////////////////////////////////
-    // value
-    ////////////////////////////////////////////////
-
     private String value = "";
 
     /**
@@ -58,10 +54,6 @@ public class StateVariableData extends NodeData {
     public void setValue(String value) {
         this.value = value;
     }
-
-    ////////////////////////////////////////////////
-    // QueryListener
-    ////////////////////////////////////////////////
 
     private QueryListener queryListener = null;
 
@@ -83,10 +75,6 @@ public class StateVariableData extends NodeData {
     public void setQueryListener(QueryListener queryListener) {
         this.queryListener = queryListener;
     }
-
-    ////////////////////////////////////////////////
-    // QueryResponse
-    ////////////////////////////////////////////////
 
     private QueryResponse queryRes = null;
 

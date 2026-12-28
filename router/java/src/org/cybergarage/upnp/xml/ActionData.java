@@ -15,10 +15,6 @@ public class ActionData extends NodeData {
     /** <p>Creates an empty action data holder. */
     public ActionData() {}
 
-    ////////////////////////////////////////////////
-    // ActionListener
-    ////////////////////////////////////////////////
-
     private ActionListener actionListener = null;
 
     /**
@@ -38,10 +34,6 @@ public class ActionData extends NodeData {
     public void setActionListener(ActionListener actionListener) {
         this.actionListener = actionListener;
     }
-
-    ////////////////////////////////////////////////
-    // ControlResponse
-    ////////////////////////////////////////////////
 
     private ControlResponse ctrlRes = null;
 

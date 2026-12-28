@@ -65,10 +65,6 @@ public class Subscription {
      */
     public static final String UNSUBSCRIBE_METHOD = "UNSUBSCRIBE";
 
-    ////////////////////////////////////////////////
-    //	Timeout
-    ////////////////////////////////////////////////
-
     /**
      * <p>Formats a lifetime as a TIMEOUT header value.
      *
@@ -97,10 +93,6 @@ public class Subscription {
         }
         return timeout;
     }
-
-    ////////////////////////////////////////////////
-    //	SID
-    ////////////////////////////////////////////////
 
     /**
      * <p>Mints a fresh subscription identifier.

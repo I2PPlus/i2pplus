@@ -29,16 +29,9 @@ import org.cybergarage.xml.Node;
  *
  */
 public class AllowedValue {
-    ////////////////////////////////////////////////
-    //  Constants
-    ////////////////////////////////////////////////
 
     /** <p>XML element name for allowed value in UPnP descriptions. */
     public static final String ELEM_NAME = "allowedValue";
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     /** <p>The underlying XML node containing the allowed value data. */
     private Node allowedValueNode;
@@ -51,10 +44,6 @@ public class AllowedValue {
     public Node getAllowedValueNode() {
         return allowedValueNode;
     }
-
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Create an AllowedValue wrapping the given XML node.
@@ -77,10 +66,6 @@ public class AllowedValue {
         setValue(value); // better (twa)
     }
 
-    ////////////////////////////////////////////////
-    //	isAllowedValueNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given node is an allowedValue element.
      *
@@ -90,10 +75,6 @@ public class AllowedValue {
     public static boolean isAllowedValueNode(Node node) {
         return ELEM_NAME.equals(node.getName());
     }
-
-    ////////////////////////////////////////////////
-    //  Value
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sets the value for this allowed value element.

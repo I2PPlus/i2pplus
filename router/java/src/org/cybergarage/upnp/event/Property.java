@@ -27,18 +27,11 @@ package org.cybergarage.upnp.event;
  * @since 1.0
  */
 public class Property {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates a property with empty name and value.
      */
     public Property() {}
-
-    ////////////////////////////////////////////////
-    //	name
-    ////////////////////////////////////////////////
 
     private String name = "";
 
@@ -60,10 +53,6 @@ public class Property {
         if (val == null) val = "";
         name = val;
     }
-
-    ////////////////////////////////////////////////
-    //	value
-    ////////////////////////////////////////////////
 
     private String value = "";
 

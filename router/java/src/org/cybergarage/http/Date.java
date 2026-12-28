@@ -35,10 +35,6 @@ public class Date {
         return cal;
     }
 
-    ////////////////////////////////////////////////
-    //	Time
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the hour of the day (24-hour format).
      *
@@ -66,10 +62,6 @@ public class Date {
         return getCalendar().get(Calendar.SECOND);
     }
 
-    ////////////////////////////////////////////////
-    //	paint
-    ////////////////////////////////////////////////
-
     /**
      * <p>Creates a Date instance using the local time zone.
      *
@@ -87,10 +79,6 @@ public class Date {
     public static final Date getInstance() {
         return new Date(Calendar.getInstance(TimeZone.getTimeZone("GMT")));
     }
-
-    ////////////////////////////////////////////////
-    //	getDateString
-    ////////////////////////////////////////////////
 
     /**
      * <p>Converts an integer value to a zero-padded string.
@@ -172,10 +160,6 @@ public class Date {
                 + toTimeString(cal.get(Calendar.SECOND))
                 + " GMT";
     }
-
-    ////////////////////////////////////////////////
-    //	getTimeString
-    ////////////////////////////////////////////////
 
     /**
      * <p>Gets the time string in HH:MM format with a blinking colon effect. The colon blinks by

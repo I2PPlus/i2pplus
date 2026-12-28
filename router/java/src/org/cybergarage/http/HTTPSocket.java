@@ -16,9 +16,6 @@ import java.util.Calendar;
  * <p>HTTP socket wrapper providing input/output stream management
  */
 public class HTTPSocket {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates an HTTP socket wrapper around a standard socket.
@@ -41,10 +38,6 @@ public class HTTPSocket {
         setOutputStream(socket.getOutputStream());
     }
 
-    ////////////////////////////////////////////////
-    //	Socket
-    ////////////////////////////////////////////////
-
     private Socket socket = null;
 
     /**
@@ -65,10 +58,6 @@ public class HTTPSocket {
         return socket;
     }
 
-    ////////////////////////////////////////////////
-    //	local address/port
-    ////////////////////////////////////////////////
-
     /**
      * <p>Gets the local address of this socket.
      *
@@ -86,10 +75,6 @@ public class HTTPSocket {
     public int getLocalPort() {
         return getSocket().getLocalPort();
     }
-
-    ////////////////////////////////////////////////
-    //	in/out
-    ////////////////////////////////////////////////
 
     private InputStream sockIn = null;
     /** <p>Stream responses are written to. */
@@ -131,10 +116,6 @@ public class HTTPSocket {
         return sockOut;
     }
 
-    ////////////////////////////////////////////////
-    //	open/close
-    ////////////////////////////////////////////////
-
     /**
      * <p>Opens the socket streams for input/output operations.
      *
@@ -172,10 +153,6 @@ public class HTTPSocket {
             } catch (IOException e) { /* ignored */ }
         return true;
     }
-
-    ////////////////////////////////////////////////
-    //	post
-    ////////////////////////////////////////////////
 
     /**
      * <p>Sends an HTTP response using byte array content.

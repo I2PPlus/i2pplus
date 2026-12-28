@@ -35,9 +35,6 @@ import org.cybergarage.util.Debug;
  * @since 1.0
  */
 public class HTTPUSocket {
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     /** <p>Socket the SSDP datagrams are sent and received on, null when not open. */
     private DatagramSocket ssdpUniSock = null;
@@ -50,10 +47,6 @@ public class HTTPUSocket {
     public DatagramSocket getDatagramSocket() {
         return ssdpUniSock;
     }
-
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Open a socket bound to any free local port.
@@ -88,10 +81,6 @@ public class HTTPUSocket {
         close();
     }
 
-    ////////////////////////////////////////////////
-    //	bindAddr
-    ////////////////////////////////////////////////
-
     private String localAddr = "";
 
     /**
@@ -124,10 +113,6 @@ public class HTTPUSocket {
         if (ssdpUniSock == null) return "";
         return ssdpUniSock.getLocalAddress().getHostAddress();
     }
-
-    ////////////////////////////////////////////////
-    //	open
-    ////////////////////////////////////////////////
 
     /**
      * <p>Open a datagram socket on an ephemeral port, replacing any open socket.
@@ -194,10 +179,6 @@ public class HTTPUSocket {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    //	close
-    ////////////////////////////////////////////////
-
     /**
      * <p>Close the socket and clear the reference to it.
      *
@@ -216,10 +197,6 @@ public class HTTPUSocket {
 
         return true;
     }
-
-    ////////////////////////////////////////////////
-    //	send
-    ////////////////////////////////////////////////
 
     /**
      * <p>Send one SSDP message as a UDP datagram.
@@ -249,10 +226,6 @@ public class HTTPUSocket {
         return true;
     }
 
-    ////////////////////////////////////////////////
-    //	reveive
-    ////////////////////////////////////////////////
-
     /**
      * <p>Block until one datagram arrives, then wrap it as an SSDP packet.
      *
@@ -276,10 +249,6 @@ public class HTTPUSocket {
         }
         return recvPacket;
     }
-
-    ////////////////////////////////////////////////
-    //	join/leave
-    ////////////////////////////////////////////////
 
     /**
      * <p>Return the local address this socket reports.

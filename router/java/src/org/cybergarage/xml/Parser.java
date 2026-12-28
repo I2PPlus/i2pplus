@@ -54,16 +54,8 @@ public abstract class Parser {
             System.getProperty(PROP_HURLC_PROXY1) != null
                     && System.getProperty(PROP_HURLC_PROXY1).length() > 0;
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /** <p>Creates a new Parser instance. */
     public Parser() {}
-
-    ////////////////////////////////////////////////
-    //	parse
-    ////////////////////////////////////////////////
 
     /**
      * <p>Parses XML content from the specified input stream.
@@ -76,10 +68,6 @@ public abstract class Parser {
      * @throws ParserException if parsing fails
      */
     public abstract Node parse(InputStream inStream) throws ParserException;
-
-    ////////////////////////////////////////////////
-    //	parse (URL)
-    ////////////////////////////////////////////////
 
     /**
      * <p>Parses XML content from the specified URL.
@@ -196,10 +184,6 @@ public abstract class Parser {
         }
     }
 
-    ////////////////////////////////////////////////
-    //	parse (File)
-    ////////////////////////////////////////////////
-
     /**
      * <p>Parses XML content from the specified file.
      *
@@ -218,10 +202,6 @@ public abstract class Parser {
             throw new ParserException(e);
         }
     }
-
-    ////////////////////////////////////////////////
-    //	parse (Memory)
-    ////////////////////////////////////////////////
 
     /**
      * <p>Parses XML content from the specified string.

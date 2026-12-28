@@ -20,9 +20,6 @@ import org.cybergarage.http.HTTPStatus;
  * @since 1.0
  */
 public class UPnPStatus {
-    ////////////////////////////////////////////////
-    //	Code
-    ////////////////////////////////////////////////
 
     /** <p>Error code indicating the requested action is not supported by the device. */
     public static final int INVALID_ACTION = 401;
@@ -66,10 +63,6 @@ public class UPnPStatus {
                 return HTTPStatus.code2String(code);
         }
     }
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private int code;
     /** <p>Human-readable description of the status. */

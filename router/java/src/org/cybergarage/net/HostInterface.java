@@ -44,10 +44,6 @@ public class HostInterface {
      */
     public HostInterface() {}
 
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
-
     /**
      * <p>Whether the loopback address is treated as usable.
      */
@@ -60,10 +56,6 @@ public class HostInterface {
      * <p>USE_ONLY_IPV6_ADDR.
      */
     public static boolean USE_ONLY_IPV6_ADDR = false;
-
-    ////////////////////////////////////////////////
-    //	Network Interfaces
-    ////////////////////////////////////////////////
 
     private static String ifAddress = "";
     /**
@@ -105,10 +97,6 @@ public class HostInterface {
     private static final boolean hasAssignedInterface() {
         return (0 < ifAddress.length()) ? true : false;
     }
-
-    ////////////////////////////////////////////////
-    //	Network Interfaces
-    ////////////////////////////////////////////////
 
 
     /**
@@ -240,10 +228,6 @@ public class HostInterface {
         return "";
     }
 
-    ////////////////////////////////////////////////
-    //	isIPv?Address
-    ////////////////////////////////////////////////
-
     /**
      * <p>isIPv6Address.
      *
@@ -274,10 +258,6 @@ public class HostInterface {
         return false;
     }
 
-    ////////////////////////////////////////////////
-    //	hasIPv?Interfaces
-    ////////////////////////////////////////////////
-
     /**
      * <p>hasIPv4Addresses.
      *
@@ -305,10 +285,6 @@ public class HostInterface {
         }
         return false;
     }
-
-    ////////////////////////////////////////////////
-    //	hasIPv?Interfaces
-    ////////////////////////////////////////////////
 
     /**
      * <p>getIPv4Address.
@@ -339,10 +315,6 @@ public class HostInterface {
         }
         return "";
     }
-
-    ////////////////////////////////////////////////
-    //	getHostURL
-    ////////////////////////////////////////////////
 
     /**
      * <p>Builds an absolute http URL for a host, port and path.

@@ -114,10 +114,6 @@ public class SOAP {
      */
     public static final String VERSION_HEADER = "<?xml version=\"1.0\" encoding=\"utf-8\"?>";
 
-    ////////////////////////////////////////////////
-    //	createEnvelopeBodyNode
-    ////////////////////////////////////////////////
-
     /**
      * <p>Builds an empty SOAP envelope with a Body child.
      *
@@ -136,10 +132,6 @@ public class SOAP {
 
         return envNode;
     }
-
-    ////////////////////////////////////////////////
-    // XML Parser
-    ////////////////////////////////////////////////
 
     private static Parser xmlParser;
 

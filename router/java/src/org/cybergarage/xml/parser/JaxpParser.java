@@ -46,10 +46,6 @@ public class JaxpParser extends Parser {
         super();
     }
 
-    ////////////////////////////////////////////////
-    //	parse (Node)
-    ////////////////////////////////////////////////
-
     /**
      * <p>Recursively parses a DOM node and converts it to a Node tree.
      *

@@ -30,10 +30,6 @@ public class UPnP {
      */
     public UPnP() {}
 
-    ////////////////////////////////////////////////
-    //	Constants
-    ////////////////////////////////////////////////
-
     /**
      * <p>Name of the system properties used to identifies the default XML Parser.<br>
      * The value of the properties MUST BE the fully qualified class name of<br>
@@ -80,10 +76,6 @@ public class UPnP {
 
     /** <p>Maximum value for UPnP.org configuration IDs. */
     public static final int CONFIGID_UPNP_ORG_MAX = 16777215;
-
-    ////////////////////////////////////////////////
-    //	Enable / Disable
-    ////////////////////////////////////////////////
 
     /** <p>Enable IPv6-only addressing mode. */
     public static final int USE_ONLY_IPV6_ADDR = 1;
@@ -211,10 +203,6 @@ public class UPnP {
         return false;
     }
 
-    ////////////////////////////////////////////////
-    //	UUID
-    ////////////////////////////////////////////////
-
     /**
      * <p>Formats a seed as a uuid-like string.
      *
@@ -247,10 +235,6 @@ public class UPnP {
                 + toUUID((int) ((time2 >> 32) | 0xE000) & 0xFFFF);
     }
 
-    ////////////////////////////////////////////////
-    //	BootId
-    ////////////////////////////////////////////////
-
     /**
      * <p>Creates a boot ID for UPnP device identification.
      *
@@ -259,10 +243,6 @@ public class UPnP {
     public static final int createBootId() {
         return (int) (System.currentTimeMillis() / 1000L);
     }
-
-    ////////////////////////////////////////////////
-    //	ConfigId
-    ////////////////////////////////////////////////
 
     /**
      * <p>Calculates a configuration ID from the given XML configuration.
@@ -281,10 +261,6 @@ public class UPnP {
         }
         return configId;
     }
-
-    ////////////////////////////////////////////////
-    // XML Parser
-    ////////////////////////////////////////////////
 
     private static Parser xmlParser;
 
@@ -353,10 +329,6 @@ public class UPnP {
         return null;
     }
 
-    ////////////////////////////////////////////////
-    //	TTL
-    ////////////////////////////////////////////////
-
     /** <p>Default time-to-live value for multicast packets. */
     public static final int DEFAULT_TTL = 4;
 
@@ -381,26 +353,11 @@ public class UPnP {
         return timeToLive;
     }
 
-    ////////////////////////////////////////////////
-    //	Initialize
-    ////////////////////////////////////////////////
-
     static {
-        ////////////////////////////
-        // Interface Option
-        ////////////////////////////
 
         // setXMLParser(new kXML2Parser());
 
-        ////////////////////////////
-        // TimeToLive
-        ////////////////////////////
-
         setTimeToLive(DEFAULT_TTL);
-
-        ////////////////////////////
-        // Debug Option
-        ////////////////////////////
 
         // Debug.on();
     }

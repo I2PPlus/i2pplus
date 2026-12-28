@@ -15,9 +15,6 @@ import org.cybergarage.util.Debug;
  * utility methods.
  */
 public class HTTPStatus {
-    ////////////////////////////////////////////////
-    //	Code
-    ////////////////////////////////////////////////
 
     /** <p>HTTP 100 Continue */
     public static final int CONTINUE = 100;
@@ -67,10 +64,6 @@ public class HTTPStatus {
         return "";
     }
 
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
-
     /** <p>Creates a new empty HTTPStatus with default values. */
     public HTTPStatus() {
         setVersion("");
@@ -100,10 +93,6 @@ public class HTTPStatus {
     public HTTPStatus(String lineStr) {
         set(lineStr);
     }
-
-    ////////////////////////////////////////////////
-    //	Member
-    ////////////////////////////////////////////////
 
     private String version = "";
     /** <p>Numeric status of the response. */
@@ -165,10 +154,6 @@ public class HTTPStatus {
         return reasonPhrase;
     }
 
-    ////////////////////////////////////////////////
-    //	Status
-    ////////////////////////////////////////////////
-
     /**
      * <p>Checks if the given status code represents a successful response (2xx range).
      *
@@ -188,10 +173,6 @@ public class HTTPStatus {
     public boolean isSuccessful() {
         return isSuccessful(getStatusCode());
     }
-
-    ////////////////////////////////////////////////
-    //	set
-    ////////////////////////////////////////////////
 
     /**
      * <p>

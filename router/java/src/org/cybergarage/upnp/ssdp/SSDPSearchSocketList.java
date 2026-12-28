@@ -36,9 +36,6 @@ import org.cybergarage.util.Debug;
  * @since 1.0
  */
 public class SSDPSearchSocketList extends Vector<SSDPSearchSocket> {
-    ////////////////////////////////////////////////
-    //  Constructor
-    ////////////////////////////////////////////////
 
     /** <p>Local addresses the sockets are opened on, or null to bind all interfaces. */
     private InetAddress[] binds = null;
@@ -76,10 +73,6 @@ public class SSDPSearchSocketList extends Vector<SSDPSearchSocket> {
         this.multicastIPv6 = multicastIPv6;
     }
 
-    ////////////////////////////////////////////////
-    //  Methods
-    ////////////////////////////////////////////////
-
     /**
      * <p>Returns the socket at the given index.
      * @param n the zero-based position in the list
@@ -100,10 +93,6 @@ public class SSDPSearchSocketList extends Vector<SSDPSearchSocket> {
             sock.addSearchListener(listener);
         }
     }
-
-    ////////////////////////////////////////////////
-    //  Methods
-    ////////////////////////////////////////////////
 
     /**
      * <p>Opens all search sockets.
@@ -153,10 +142,6 @@ public class SSDPSearchSocketList extends Vector<SSDPSearchSocket> {
         }
         clear();
     }
-
-    ////////////////////////////////////////////////
-    //  Methods
-    ////////////////////////////////////////////////
 
     /** <p>Starts all search sockets. */
     public void start() {

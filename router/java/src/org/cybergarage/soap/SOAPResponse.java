@@ -33,9 +33,6 @@ import org.cybergarage.xml.XML;
  * @since 1.0
  */
 public class SOAPResponse extends HTTPResponse {
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
 
     /**
      * <p>Creates an empty response carrying a fresh SOAP envelope body.
@@ -68,10 +65,6 @@ public class SOAPResponse extends HTTPResponse {
         setContentType(XML.DEFAULT_CONTENT_TYPE);
     }
 
-    ////////////////////////////////////////////////
-    //	Node
-    ////////////////////////////////////////////////
-
     private Node rootNode;
 
     /**
@@ -91,10 +84,6 @@ public class SOAPResponse extends HTTPResponse {
     private Node getRootNode() {
         return rootNode;
     }
-
-    ////////////////////////////////////////////////
-    //	SOAP Basic
-    ////////////////////////////////////////////////
 
     /**
      * <p>Set the SOAP envelope node.
@@ -226,10 +215,6 @@ public class SOAPResponse extends HTTPResponse {
         return node.getValue();
     }
 
-    ////////////////////////////////////////////////
-    //	XML Contents
-    ////////////////////////////////////////////////
-
     /**
      * <p>Set the content from an XML node.
      *
@@ -242,10 +227,6 @@ public class SOAPResponse extends HTTPResponse {
         conStr += node.toString();
         setContent(conStr);
     }
-
-    ////////////////////////////////////////////////
-    //	print
-    ////////////////////////////////////////////////
 
     /**
      * <p>Writes the response to the debug log, as text or as its root element.
