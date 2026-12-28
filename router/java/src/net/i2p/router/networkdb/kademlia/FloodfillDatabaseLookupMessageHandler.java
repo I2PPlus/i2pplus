@@ -317,8 +317,12 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
                 dlm.getSearchType() == DatabaseLookupMessage.Type.ANY) {
                 RouterInfo to = _facade.lookupRouterInfoLocally(dlm.getFrom());
                 if (to != null && to.getCapabilities().indexOf(FloodfillNetworkDatabaseFacade.CAPABILITY_FLOODFILL) >= 0) {
-                    if (_log.shouldWarn()) {
-                        _log.warn("Dropping direct " + searchType + " lookup from floodfill [" + dlm.getFrom().toShortBase64() + "]");
+                    // INFO, not WARN: another floodfill asking us for an EXPL or ANY
+                    // lookup is how the floodfill mesh talks, and we answer it with a
+                    // drop every time. The netDb.lookupsDropped stat carries the count.
+                    if (_log.shouldInfo()) {
+                        _log.info("Dropping direct " + searchType + " lookup from floodfill [" +
+                                  dlm.getFrom().toShortBase64() + "]");
                     }
                     _context.statManager().addRateData("netDb.lookupsDropped", 1);
                     return null;
