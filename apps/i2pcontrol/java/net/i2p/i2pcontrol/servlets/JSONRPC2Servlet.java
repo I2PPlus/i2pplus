@@ -41,6 +41,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
 import net.i2p.util.PortMapper;
 import net.i2p.util.RandomSource;
+import net.i2p.util.Translate;
 
 import java.nio.charset.StandardCharsets;
 /**
@@ -178,7 +179,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         setHeaders(httpServletResponse);
         PrintWriter out = httpServletResponse.getWriter();
         out.println("<!DOCTYPE html>\n");
-        out.println("<html>\n<head>\n");
+        out.println("<html lang=\"" + Translate.getLanguage(_context) + "\">\n<head>\n");
         out.println("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">");
         out.println("<meta name=viewport content=\"width=device-width, initial-scale=1\">");
         out.println("<title>I2PControl - I2P+</title>");
@@ -245,7 +246,7 @@ public class JSONRPC2Servlet extends HttpServlet {
         String pw2 = req.getParameter("password2");
         String pw3 = req.getParameter("password3");
         out.println("<!DOCTYPE html>");
-        out.println("<html>\n<head>");
+        out.println("<html lang=\"" + Translate.getLanguage(_context) + "\">\n<head>");
         out.println("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">");
         out.println("<meta name=viewport content=\"width=device-width, initial-scale=1\">");
         out.println("<title>I2PControl - I2P+</title>");
