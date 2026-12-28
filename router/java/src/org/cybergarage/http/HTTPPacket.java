@@ -9,7 +9,6 @@ import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Calendar;
 import java.util.Locale;
@@ -17,6 +16,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import org.cybergarage.net.HostInterface;
 import org.cybergarage.util.Debug;
+import org.cybergarage.util.LimitedInputStream;
 import org.cybergarage.util.StringUtil;
 
 /**
@@ -103,167 +103,226 @@ public class HTTPPacket {
     //	set
     ////////////////////////////////////////////////
 
+    /** <p>Most bytes one header or chunk-size line may take, 8192, before the message is
+     * rejected. */
+    public static final int MAX_LINE_BYTES = 8192;
+
+    /** <p>Most bytes all of one message's header lines may take together, 64KB. */
+    public static final int MAX_HEADER_BYTES = 65536;
+
+    /** <p>Most header lines one message may carry, 100. */
+    public static final int MAX_HEADERS = 100;
+
+    /** <p>Most bytes one message body may take, 8MB, chunked or not. */
+    public static final int MAX_CONTENT_BYTES = 8 * 1024 * 1024;
+
     /**
-     * <p>Reads a single line from the buffered input stream.
+     * <p>Reads a single line from the stream.
      *
-     * <p>This method reads characters until a line feed (LF) is encountered. Carriage return (CR)
-     * characters are ignored. The method handles interrupted IO exceptions gracefully as they are
-     * used to break HTTP connections.
+     * <p>Reading stops at a line feed (LF); a carriage return (CR) is dropped. A line
+     * past {@link #MAX_LINE_BYTES}, and a partial line that reaches the end of the
+     * stream without its LF, are both failures: the caller cannot tell a truncated
+     * message from a complete one, and a peer that never sends a line feed would
+     * otherwise keep this allocating until the heap is gone.
      *
      * @param in the buffered input stream to read from
-     * @return the line as a UTF-8 string, or empty string if end of stream is reached
+     * @return the line as a UTF-8 string, or null at the end of the stream
+     * @throws IOException if the line is longer than {@link #MAX_LINE_BYTES} or is
+     *                     truncated at the end of the stream
      */
-    private String readLine(BufferedInputStream in) {
+    private String readLine(InputStream in) throws IOException {
         ByteArrayOutputStream lineBuf = new ByteArrayOutputStream();
-        byte[] readBuf = new byte[1];
-
-        try {
-            int readLen = in.read(readBuf);
-            while (0 < readLen) {
-                if (readBuf[0] == HTTP.LF) break;
-                if (readBuf[0] != HTTP.CR) lineBuf.write(readBuf[0]);
-                readLen = in.read(readBuf);
+        int count = 0;
+        int value;
+        while ((value = in.read()) != -1) {
+            if (++count > MAX_LINE_BYTES) {
+                throw new IOException("HTTP line too large");
             }
-        } catch (InterruptedIOException e) {
-            // Ignoring warning because it's a way to break the HTTP connecttion
-            // TODO Create a new level of Logging and log the event
-        } catch (IOException e) {
-            Debug.warning(e);
+            if (value == HTTP.LF) {
+                // Always use UTF-8 charset to avoid encoding issues
+                return new String(lineBuf.toByteArray(), StandardCharsets.UTF_8);
+            }
+            if (value != HTTP.CR) {
+                lineBuf.write(value);
+            }
         }
-
-        // Always use UTF-8 charset to avoid encoding issues
-        return new String(lineBuf.toByteArray(), StandardCharsets.UTF_8);
+        if (count != 0) {
+            throw new IOException("Truncated HTTP line");
+        }
+        return null;
     }
+
+    /** <p>Most 1xx interim responses one message may be preceded by, 5. */
+    private static final int MAX_INTERIM_RESPONSES = 5;
 
     /**
      * <p>Parses HTTP packet data from an input stream.
      *
-     * <p>This method reads and parses the HTTP packet including the first line, headers, and
-     * optionally the content body. It handles special cases such as:
+     * <p>Reads the first line, the headers and, unless onlyHeaders is set, the body. The
+     * peer decides how much it sends and how fast it dribbles it out while this end
+     * allocates as it reads, so the whole message is bounded: by
+     * {@link #MAX_LINE_BYTES} per line, {@link #MAX_HEADERS} and
+     * {@link #MAX_HEADER_BYTES} for the headers, {@link #MAX_CONTENT_BYTES} for the body,
+     * and by {@link HTTP#DEFAULT_TIMEOUT} of wall-clock time. Anything outside those
+     * bounds, a truncated message, or framing that does not say unambiguously where the
+     * body ends is a failure rather than a short body, since a peer that gets to choose
+     * how much we buffer is a peer that can take our heap.
      *
-     * <ul>
-     *   <li>HTTP 100 Continue responses (IIS compatibility)
-     *   <li>Chunked transfer encoding
-     *   <li>Content length parsing
-     * </ul>
+     * <p>Handles a 100 Continue ahead of the real response, chunked transfer encoding
+     * including its trailers, and a response whose body ends with the connection.
      *
      * @param in the input stream containing HTTP packet data
      * @param onlyHeaders if true, only parse headers and skip content body
-     * @return true if parsing was successful, false otherwise
+     * @return true if parsing was successful, false if the message was malformed or
+     *         exceeded one of the limits above
      */
     protected boolean set(InputStream in, boolean onlyHeaders) {
         try {
-            BufferedInputStream reader = new BufferedInputStream(in);
-
-            String firstLine = readLine(reader);
-            if (firstLine == null || firstLine.length() <= 0) return false;
-            setFirstLine(firstLine);
-
-            HTTPStatus httpStatus = new HTTPStatus(firstLine);
-            int statCode = httpStatus.getStatusCode();
-            if (statCode == HTTPStatus.CONTINUE) {
-                // ad hoc code for managing iis non-standard behaviour
-                // iis sends 100 code response and a 200 code response in the same
-                // stream, so the code should check the presence of the actual
-                // response in the stream.
-                // skip all header lines
-                String headerLine = readLine(reader);
-                while ((headerLine != null) && (0 < headerLine.length())) {
-                    HTTPHeader header = new HTTPHeader(headerLine);
-                    if (header.hasName() == true) setHeader(header);
-                    headerLine = readLine(reader);
+            InputStream reader =
+                    new LimitedInputStream(
+                            new BufferedInputStream(in),
+                            (long) MAX_CONTENT_BYTES + MAX_HEADER_BYTES + MAX_LINE_BYTES,
+                            HTTP.DEFAULT_TIMEOUT * 1000L);
+            int headerBytes = 0;
+            int headerCount = 0;
+            int interimResponses = 0;
+            int status;
+            String line;
+            do {
+                // an interim response ahead of the real one, so start its headers over
+                clearHeaders();
+                String firstLine = readLine(reader);
+                if (firstLine == null || firstLine.length() <= 0) return false;
+                setFirstLine(firstLine);
+                status = new HTTPStatus(firstLine).getStatusCode();
+                while ((line = readLine(reader)) != null && line.length() > 0) {
+                    headerBytes += line.length() + 2;
+                    if (++headerCount > MAX_HEADERS || headerBytes > MAX_HEADER_BYTES) {
+                        throw new IOException("HTTP headers too large");
+                    }
+                    HTTPHeader header = new HTTPHeader(line);
+                    if (!header.hasName()) {
+                        throw new IOException("Invalid HTTP header");
+                    }
+                    // two copies of a framing header mean two readers disagree on where
+                    // the body ends, which is request smuggling
+                    if (hasHeader(header.getName())
+                            && (HTTP.CONTENT_LENGTH.equalsIgnoreCase(header.getName())
+                                    || HTTP.TRANSFER_ENCODING.equalsIgnoreCase(header.getName()))) {
+                        throw new IOException("Duplicate HTTP framing header");
+                    }
+                    setHeader(header);
                 }
-                // look forward another first line
-                String actualFirstLine = readLine(reader);
-                if ((actualFirstLine != null) && (0 < actualFirstLine.length())) {
-                    // this is the actual first line
-                    setFirstLine(actualFirstLine);
-                } else {
-                    return true;
+                if (line == null) {
+                    throw new IOException("Truncated HTTP headers");
                 }
-            }
+                if (status == HTTPStatus.CONTINUE && ++interimResponses > MAX_INTERIM_RESPONSES) {
+                    throw new IOException("Too many interim responses");
+                }
+            } while (status == HTTPStatus.CONTINUE);
 
-            String headerLine = readLine(reader);
-            while ((headerLine != null) && (0 < headerLine.length())) {
-                HTTPHeader header = new HTTPHeader(headerLine);
-                if (header.hasName() == true) setHeader(header);
-                headerLine = readLine(reader);
-            }
-
-            if (onlyHeaders == true) {
+            if (onlyHeaders) {
                 setContent("", false);
                 return true;
             }
 
-            boolean isChunkedRequest = isChunked();
-
-            long contentLen = 0;
-            if (isChunkedRequest == true) {
-                try {
-                    String chunkSizeLine = readLine(reader);
-                    // contentLen = Long.parseLong(new String(chunkSizeLine.getBytes(), 0,
-                    // chunkSizeLine.length()-2), 16);
-                    contentLen =
-                            (chunkSizeLine != null) ? Long.parseLong(chunkSizeLine.trim(), 16) : 0;
-                } catch (Exception e) { /* ignored */ }
-               ;
-            } else contentLen = getContentLength();
-
-            ByteArrayOutputStream contentBuf = new ByteArrayOutputStream();
-
-            while (0 < contentLen) {
-                int chunkSize = HTTP.getChunkSize();
-
-                /* Thanks for Stephan Mehlhase (2010-10-26) */
-                byte[] readBuf = new byte[(int) (contentLen > chunkSize ? chunkSize : contentLen)];
-
-                long readCnt = 0;
-                while (readCnt < contentLen) {
-                    try {
-                        long bufReadLen = contentLen - readCnt;
-                        if (chunkSize < bufReadLen) bufReadLen = chunkSize;
-                        int readLen = reader.read(readBuf, 0, (int) bufReadLen);
-                        if (readLen < 0) break;
-                        contentBuf.write(readBuf, 0, readLen);
-                        readCnt += readLen;
-                    } catch (Exception e) {
-                        Debug.warning(e);
+            if (hasTransferEncoding() && (!isChunked() || hasHeader(HTTP.CONTENT_LENGTH))) {
+                throw new IOException("Ambiguous HTTP framing");
+            }
+            ByteArrayOutputStream body = new ByteArrayOutputStream();
+            if (isChunked()) {
+                while (true) {
+                    line = readLine(reader);
+                    if (line == null) {
+                        throw new IOException("Truncated chunk size");
+                    }
+                    int extension = line.indexOf(';');
+                    String size = extension < 0 ? line : line.substring(0, extension);
+                    size = size.trim();
+                    if (!size.matches("[0-9a-fA-F]+")) {
+                        throw new IOException("Invalid chunk size");
+                    }
+                    long length = Long.parseLong(size, 16);
+                    if (length == 0) {
+                        // last chunk, then the trailers, if any
+                        while ((line = readLine(reader)) != null && line.length() > 0) {
+                            headerBytes += line.length() + 2;
+                            if (++headerCount > MAX_HEADERS || headerBytes > MAX_HEADER_BYTES) {
+                                throw new IOException("HTTP trailers too large");
+                            }
+                        }
+                        if (line == null) {
+                            throw new IOException("Truncated HTTP trailers");
+                        }
                         break;
                     }
-                }
-                if (isChunkedRequest == true) {
-                    // skip CRLF
-                    long skipLen = 0;
-                    do {
-                        long skipCnt = reader.skip(HTTP.CRLF.length() - skipLen);
-                        if (skipCnt < 0) break;
-                        skipLen += skipCnt;
-                    } while (skipLen < HTTP.CRLF.length());
-                    // read next chunk size
-                    try {
-                        String chunkSizeLine = readLine(reader);
-                        contentLen =
-                                Long.parseLong(
-                                        new String(
-                                                chunkSizeLine.getBytes(StandardCharsets.UTF_8),
-                                                0,
-                                                chunkSizeLine.length() - 2,
-                                                StandardCharsets.UTF_8),
-                                        16);
-                    } catch (Exception e) {
-                        contentLen = 0;
+                    readBody(reader, body, length);
+                    if (reader.read() != HTTP.CR || reader.read() != HTTP.LF) {
+                        throw new IOException("Invalid chunk terminator");
                     }
-                   ;
-                } else contentLen = 0;
+                }
+            } else {
+                long length = 0;
+                if (hasHeader(HTTP.CONTENT_LENGTH)) {
+                    String value = getHeaderValue(HTTP.CONTENT_LENGTH);
+                    if (!value.matches("[0-9]+")) {
+                        throw new IOException("Invalid content length");
+                    }
+                    length = Long.parseLong(value);
+                }
+                if (this instanceof HTTPResponse
+                        && !hasHeader(HTTP.CONTENT_LENGTH)
+                        && status != 204
+                        && status != 304
+                        && (status < 100 || status >= 200)) {
+                    // no framing at all, so the body is whatever arrives before the peer
+                    // closes the connection
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = reader.read(buffer)) != -1) {
+                        if (count == 0 || count > MAX_CONTENT_BYTES - body.size()) {
+                            throw new IOException("HTTP body too large or stalled");
+                        }
+                        body.write(buffer, 0, count);
+                    }
+                } else {
+                    readBody(reader, body, length);
+                }
             }
-
-            setContent(contentBuf.toByteArray(), false);
+            setContent(body.toByteArray(), false);
+            return true;
         } catch (Exception e) {
             Debug.warning(e);
             return false;
         }
+    }
 
-        return true;
+    /**
+     * <p>Reads exactly length body bytes into body, failing rather than returning short.
+     *
+     * <p>A body the peer promised and did not deliver is not a short body: the caller
+     * would parse a truncated document and never learn it was truncated.
+     *
+     * @param in the stream to read the body from
+     * @param body the buffer the body is accumulated in
+     * @param length the body size the framing announced, in bytes
+     * @throws IOException if the body exceeds {@link #MAX_CONTENT_BYTES} together with
+     *                     what body already holds, or the stream ends first
+     */
+    private void readBody(InputStream in, ByteArrayOutputStream body, long length)
+            throws IOException {
+        if (length > MAX_CONTENT_BYTES - body.size()) {
+            throw new IOException("HTTP body too large");
+        }
+        byte[] buffer = new byte[8192];
+        while (length > 0) {
+            int count = in.read(buffer, 0, (int) Math.min(length, buffer.length));
+            if (count <= 0) {
+                throw new IOException("Truncated HTTP body");
+            }
+            body.write(buffer, 0, count);
+            length -= count;
+        }
     }
 
     /**
