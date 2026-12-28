@@ -2615,6 +2615,11 @@ class ConnectionManager {
           // that was waiting for a path change from one that had simply stopped
           // trying. The mark is counted once per stall episode; the second counter
           // is the hold ending because the replacement path spent its budget too.
+          // Every hold decision, row or no row: the hold row now rides a per-path
+          // reporting ladder, because 36,911 rows in 11h28m named 36,911 streams and
+          // only about 90 destinations, so the rows no longer count the holds and this
+          // is what keeps them countable.
+          sm.createRequiredRateStat(Connection.STAT_STALL_HELD, "Passes that left a stalled stream running because the peer kept answering (count)", "Stream", RATES);
           sm.createRequiredRateStat("stream.con.stallHoldMark", "Held streams that marked their destination for outbound tunnel rotation (count)", "Stream", RATES);
           // Stall signals the registry refused because a mark for that destination is
           // already inside its write window. A browser fetch is a dozen streams to one

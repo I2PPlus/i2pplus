@@ -51,11 +51,13 @@ public class StreamStatsRegistrationTest {
 
     /**
      * <p>The names the backlog cannot be measured without - the resend volume of a
-     * stream, and the damping behind a stall mark.
+     * stream, the damping behind a stall mark, and the hold count the report ladder
+     * stopped writing as one row per stall.
      */
     private static final String[] MEASURED_BY_THE_BACKLOG = {
         "stream.con.lifetimeDupBytesSent",
         "stream.con.stallHoldMarkSuppressed",
+        "stream.con.stallHeld",
     };
 
     /**

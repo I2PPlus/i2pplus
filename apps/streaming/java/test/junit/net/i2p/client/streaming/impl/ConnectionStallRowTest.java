@@ -72,7 +72,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowNamesTheStreamItHolds() {
-        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 92_000L, STREAM);
+        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 0, 92_000L, STREAM);
         String first = row.split("\n")[0];
         assertTrue("the destination is on the first line: " + first, first.contains(PEER));
         assertTrue("the outcome follows the arrow: " + first,
@@ -87,7 +87,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowDropsAnAgeItWouldRepeat() {
-        String row = Connection.stallHeldRow(PEER, 112_000L, 114_000L, 50, 114_000L, STREAM);
+        String row = Connection.stallHeldRow(PEER, 112_000L, 114_000L, 50, 0, 114_000L, STREAM);
         String[] lines = row.split("\n");
         assertEquals("the finding, then the segments: " + row, 3, lines.length);
         assertFalse("the progress age repeats the receipt: " + row,
@@ -174,7 +174,7 @@ public class ConnectionStallRowTest {
     @Test
     public void everyRowFitsTheLogPage() {
         String[] rows = {
-            Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345, 3_600_000L, STREAM),
+            Connection.stallHeldRow(PEER, 3_600_000L, 3_600_000L, 12345, 0, 3_600_000L, STREAM),
             Connection.stallForcingRow(PEER, 3_600_000L, 61_000L, STREAM),
             Connection.stallExhaustedLine(LABEL, 3_600_000L, 6, 12345),
             silentDisconnectRow(true),
@@ -197,7 +197,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowKeepsTheFourMeasurementsApart() {
-        String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30, 600_000L, STREAM);
+        String row = Connection.stallHeldRow(PEER, 92_000L, 45_000L, 30, 0, 600_000L, STREAM);
         String[] lines = row.split("\n");
         assertEquals("the finding, then the ages, then the hole and its count", 3, lines.length);
         assertTrue(lines[1], lines[1].startsWith("* Stream: " + STREAM + " * "));
@@ -216,7 +216,7 @@ public class ConnectionStallRowTest {
     @Test
     public void heldRowNeverLeavesASegmentAlone() {
         // progress age == path age, so that segment is dropped and four remain
-        String row = Connection.stallHeldRow(PEER, 125_000L, 180_000L, 43, 125_000L, STREAM);
+        String row = Connection.stallHeldRow(PEER, 125_000L, 180_000L, 43, 0, 125_000L, STREAM);
         String[] lines = row.split("\n");
         assertEquals("the finding, then two lines of numbers", 3, lines.length);
         for (int i = 1; i < lines.length; i++) {
@@ -300,7 +300,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowShowsTheGrindThePathAgeHides() {
-        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 120, 600_000L, STREAM);
+        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 120, 0, 600_000L, STREAM);
         assertTrue(row, row.contains("Stalled on this path: 30s"));
         assertTrue(row, row.contains("Last progress: 10m"));
     }
@@ -311,7 +311,7 @@ public class ConnectionStallRowTest {
      */
     @Test
     public void heldRowSaysNeverWhenNothingWasAcked() {
-        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 12, -1L, STREAM);
+        String row = Connection.stallHeldRow(PEER, 30_000L, 2_000L, 12, 0, -1L, STREAM);
         assertTrue(row, row.contains("Last progress: never"));
         assertFalse(row, row.contains("-1"));
     }
@@ -426,5 +426,49 @@ public class ConnectionStallRowTest {
         assertEquals("one rendered line: " + row, 1, row.split("\n").length);
         assertTrue(row, row.endsWith(" * Not removed from Connection Manager"));
         assertEquals(115, row.length());
+    }
+
+    /**
+     * <p>A row taken from the middle of a path's report ladder says how many stalls
+     * to that destination it stands for. Measured over 11h28m on a live router,
+     * 36,911 of these rows named 36,911 streams and about 90 destinations - one
+     * destination stalled a stream every hundred seconds or so for hours - so the
+     * ladder now writes a handful per destination, and a reader who sees one row with
+     * no count beside it would conclude the path stalled once.
+     */
+    @Test
+    public void heldRowSaysHowManyStallsItStandsFor() {
+        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 39, 92_000L, STREAM);
+        assertTrue(row, row.contains("Earlier stalls not shown: 39"));
+    }
+
+    /**
+     * <p>The first stall to a path writes no count: there is nothing behind it, and a
+     * row that reported "0 not shown" would read as a measurement of something.
+     */
+    @Test
+    public void heldRowWritesNoCountForTheFirstStall() {
+        String row = Connection.stallHeldRow(PEER, 92_000L, 92_000L, 30, 0, 92_000L, STREAM);
+        assertFalse(row, row.contains("not shown"));
+    }
+
+    /**
+     * <p>The count is one segment more on a row that already carries four to five, so
+     * the worst case - every age differing, a five-digit count, and the suppressor's
+     * tally appended to the last line - still has to fit the log page.
+     */
+    @Test
+    public void heldRowFitsThePageWithItsCountAndTally() {
+        String row = Connection.stallHeldRow(PEER, 3_600_000L, 45_000L, 12345, 99_999,
+                                             600_000L, STREAM);
+        String[] lines = row.split("\n");
+        assertTrue("the finding line: " + lines[0], lines[0].length() <= MAX_LINE);
+        for (int i = 1; i < lines.length; i++) {
+            int budget = i == lines.length - 1 ? STALL_BUDGET + TALLY.length() : STALL_BUDGET;
+            assertTrue("line " + i + " runs " + lines[i].length() + ": " + lines[i],
+                       lines[i].length() <= budget);
+            assertTrue("line " + i + " holds one segment alone: " + lines[i],
+                       lines[i].split(" \\* ").length >= 2);
+        }
     }
 }

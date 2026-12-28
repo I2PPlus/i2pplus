@@ -535,6 +535,19 @@ class Connection {
 
     /** <p>Stall signals a mark already inside the write window made unnecessary. */
     static final String STAT_STALL_HOLD_MARK_SUPPRESSED = "stream.con.stallHoldMarkSuppressed";
+
+    /**
+     * <p>Every pass that left a stalled stream running because the peer was still
+     * answering, whether or not a row was written for it.
+     * <p>The hold row is on a per-path reporting ladder now, so the rows no longer
+     * count the holds: measured over 11h28m on a live router, 36,911 rows named 36,911
+     * streams and only about 90 destinations, and the ladder writes a handful per
+     * destination. This is what keeps the family measurable once the rows are gone.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_STALL_HELD = "stream.con.stallHeld";
+
     /**
      * <p>Fixed-point congestion-avoidance credit for the deterministic growth
      * ratchet in {@code ConnectionPacketHandler.adjustWindow}. Increments are
@@ -3818,9 +3831,9 @@ class Connection {
      */
     private boolean publishStallSignal() {
         try {
-            Destination remote = getRemotePeer();
+            Hash remote = remoteHash();
             if (remote == null) {return false;}
-            boolean written = StallRegistry.markStalled(localHash(), remote.getHash(),
+            boolean written = StallRegistry.markStalled(localHash(), remote,
                                                        _context.clock().now(),
                                                        STALL_MARK_WINDOW_MS);
             _context.statManager().addRateData(written ? STAT_STALL_HOLD_MARK
@@ -3898,6 +3911,20 @@ class Connection {
         if (session == null) {return null;}
         Destination local = session.getMyDestination();
         return local != null ? local.calculateHash() : null;
+    }
+
+    /**
+     * <p>The peer's destination hash, or null while the connection has no peer yet.
+     * <p>The other half of the registry key, and the half the stall report ladder is
+     * keyed by - so every writer of a stall signal and every reader of that ladder has
+     * to take it from the same place, or the ladder never lines up with the mark.
+     *
+     * @return the remote destination hash, null when unknown
+     * @since 0.9.72+
+     */
+    private Hash remoteHash() {
+        Destination peer = getRemotePeer();
+        return peer != null ? peer.calculateHash() : null;
     }
 
     /**
@@ -5986,6 +6013,10 @@ class Connection {
      * @param lastReceivedMs how long since anything was received from the peer
      * @param resends how many times the head packet has been sent, the depth of the
      *                hole that separates a stall which closes from one that does not
+     * @param collapsed how many earlier stalls to this same destination were left
+     *                  unreported by the per-path ladder, from {@link
+     *                  StallRegistry#takeReport(Hash, Hash, long)} - 0 writes no
+     *                  segment for it
      * @param progressAgeMs how long since the highest acked byte advanced, or a negative
      *                      value when it never has - the age of the hole itself, which
      *                      the path anchor cannot give, because a path change resets it
@@ -5998,11 +6029,11 @@ class Connection {
      * @since 0.9.72+
      */
     static String stallHeldRow(String peer, long stalledMs, long lastReceivedMs, int resends,
-                               long progressAgeMs, String streamIds) {
+                               int collapsed, long progressAgeMs, String streamIds) {
         String path = DataHelper.formatDuration(stalledMs);
         String received = DataHelper.formatDuration(lastReceivedMs);
         String progress = progressAgeMs >= 0 ? DataHelper.formatDuration(progressAgeMs) : "never";
-        List<String> segs = new ArrayList<>(5);
+        List<String> segs = new ArrayList<>(6);
         segs.add("Stream: " + streamIds);
         segs.add("Stalled on this path: " + path);
         segs.add("Last received: " + received);
@@ -6013,6 +6044,11 @@ class Connection {
             segs.add("Last progress: " + progress);
         }
         segs.add("Resends: " + resends);
+        // What the ladder skipped, so the row that survives says how much silence it
+        // stands for. Without it a reader sees one stall where there were forty.
+        if (collapsed > 0) {
+            segs.add("Earlier stalls not shown: " + collapsed);
+        }
         StringBuilder row = new StringBuilder(192);
         row.append("Oldest unacked packet stalled -> Peer still answering, holding the stream for ").
            append(peer);
@@ -9643,13 +9679,24 @@ synchronized boolean checkRetransmitStall() {
                     _stallHoldPublishedOn = now;
                     publishStallSignal();
                 }
-                _log.warnThrottled("connStallHeld-" + tag,
-                                   stallHeldRow(getRemotePeerString(), now - anchor,
-                                                now - _lastReceivedOn,
-                                                first.getValue().getNumSends(),
-                                                _lastAckProgressOn > 0 ?
-                                                now - _lastAckProgressOn : -1,
-                                                streamIds()));
+                _context.statManager().addRateData(STAT_STALL_HELD, 1);
+                // One row per path per ladder rung, not one per stalled stream. The
+                // ladder is in the registry because the streams to one bad destination
+                // are the problem and no single stream can see the others: measured
+                // over 11h28m, 36,911 rows named 36,911 streams and about 90
+                // destinations, three lines each, 37% of everything this router warned.
+                // The count of what was skipped rides on the row that is taken.
+                int collapsed = StallRegistry.takeReport(localHash(), remoteHash(), now);
+                if (collapsed >= 0) {
+                    _log.warnThrottled("connStallHeld-" + tag,
+                                       stallHeldRow(getRemotePeerString(), now - anchor,
+                                                    now - _lastReceivedOn,
+                                                    first.getValue().getNumSends(),
+                                                    collapsed,
+                                                    _lastAckProgressOn > 0 ?
+                                                    now - _lastAckProgressOn : -1,
+                                                    streamIds()));
+                }
             }
             // No row of its own. The caller records this cause and disconnects, and the
             // disconnect row already names the peer and maps this cause to words - a row
