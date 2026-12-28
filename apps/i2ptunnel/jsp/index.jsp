@@ -141,13 +141,13 @@
             String b64 = indexBean.getDestinationBase64(curServer);
             if (spoofedHost != null && spoofedHost.endsWith(".i2p") && !spoofedHost.contains("b32") && spoofedHost != "mysite.i2p") {
 %>
-<a class=helperLink href="http://<%=spoofedHost%>?i2paddresshelper=<%=b64%>" target=_blank></a>
+<a class=helperLink href="http://<%=spoofedHost%>?i2paddresshelper=<%=b64%>" target=_blank rel=noreferrer></a>
 
 <%          } else if (hostname != null && hostname.contains(".i2p") && !hostname.contains("b32")) {
                 int i2p = hostname.indexOf(".i2p");
                 hostname = hostname.substring(0, i2p + 4);
 %>
-<a class=helperLink href="http://<%=hostname%>?i2paddresshelper=<%=b64%>" target=_blank></a>
+<a class=helperLink href="http://<%=hostname%>?i2paddresshelper=<%=b64%>" target=_blank rel=noreferrer></a>
 <%          } %>
 </td>
 
