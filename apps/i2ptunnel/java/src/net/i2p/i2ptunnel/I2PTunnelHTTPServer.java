@@ -1413,8 +1413,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "\r\n" +
          "<!doctype html>\n" +
          "<html>\n" +
-         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\"></head>\n" +
-         "<head><title>404 Not Found</title><meta name=color-scheme content=\"light dark\"></head>\n" +
+         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<title>404 Not Found</title><meta name=color-scheme content=\"light dark\"></head>\n" +
          "<body>\n" +
          "<center><h1>404 Not Found</h1></center>\n" +
          "<hr>\n" +
@@ -1430,8 +1430,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "\r\n" +
          "<!doctype html>\n" +
          "<html>\n" +
-         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\"></head>\n" +
-         "<head><title>503 Service Temporarily Unavailable</title><meta name=color-scheme content=\"light dark\"></head>\n" +
+         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<title>503 Service Temporarily Unavailable</title><meta name=color-scheme content=\"light dark\"></head>\n" +
          "<body>\n" +
          "<center><h1>503 Service Temporarily Unavailable</h1></center>\n" +
          "<hr>\n" +
@@ -1448,8 +1448,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "\r\n" +
          "<!doctype html>\n" +
          "<html>\n" +
-         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\"></head>\n" +
-         "<head><title>429 Too Many Requests</title><meta name=color-scheme content=\"light dark\"></head>\n" +
+         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<title>429 Too Many Requests</title><meta name=color-scheme content=\"light dark\"></head>\n" +
          "<body>\n" +
          "<center><h1>429 Too Many Requests</h1></center>\n" +
          "<hr>\n" +
@@ -1466,8 +1466,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "\r\n" +
          "<!doctype html>\n" +
          "<html>\n" +
-         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\"></head>\n" +
-         "<head><title>403 Forbidden</title><meta name=color-scheme content=\"light dark\"></head>\n" +
+         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<title>403 Forbidden</title><meta name=color-scheme content=\"light dark\"></head>\n" +
          "<body>\n" +
          "<center><h1>403 Forbidden</h1></center>\n" +
          "<hr>\n" +
@@ -1483,8 +1483,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "\r\n" +
          "<!doctype html>\n" +
          "<html>\n" +
-         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\"></head>\n" +
-         "<head><title>414 Request URI Too Long</title><meta name=color-scheme content=\"light dark\"></head>\n" +
+         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<title>414 Request URI Too Long</title><meta name=color-scheme content=\"light dark\"></head>\n" +
          "<body>\n" +
          "<center><h1>414 Request URI too long</h1></center>\n" +
          "<hr>\n" +
@@ -1520,8 +1520,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          "\r\n" +
          "<!doctype html>\n" +
          "<html>\n" +
-         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\"></head>\n" +
-         "<head><meta http-equiv=\"refresh\" content=\"5\"></head>\n" +
+         "<head><meta name=viewport content=\"width=device-width, initial-scale=1\">" +
+         "<meta http-equiv=\"refresh\" content=\"5\"></head>\n" +
          "</html>";
 
     /** <p>400 Bad Request error response. */
