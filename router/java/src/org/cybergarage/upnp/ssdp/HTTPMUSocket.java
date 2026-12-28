@@ -11,6 +11,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.MulticastSocket;
 import java.net.NetworkInterface;
+import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 import org.cybergarage.http.HTTPRequest;
 import org.cybergarage.upnp.UPnP;
@@ -208,9 +209,7 @@ public class HTTPMUSocket {
             } else {
                 msock = new MulticastSocket();
             }
-            DatagramPacket dgmPacket =
-                    new DatagramPacket(
-                            msg.getBytes(StandardCharsets.UTF_8), msg.length(), ssdpMultiGroup);
+            DatagramPacket dgmPacket = multicastDatagram(msg, ssdpMultiGroup);
             // Thnaks for Theo Beisch (11/09/04)
             msock.setTimeToLive(UPnP.getTimeToLive());
             msock.send(dgmPacket);
@@ -231,6 +230,22 @@ public class HTTPMUSocket {
      */
     public boolean send(String msg) {
         return send(msg, null, -1);
+    }
+
+    /**
+     * <p>Encodes a message as a datagram for a multicast group.
+     *
+     * <p>The length carried is the count of encoded bytes, not of characters: a friendly
+     * name or USN with a non-ASCII character is longer in UTF-8 than the string it came
+     * from, so a character count sends only part of the message.
+     *
+     * @param msg the message to encode, in UTF-8
+     * @param group the multicast group and port the datagram is addressed to
+     * @return the datagram to send, holding the whole encoded message
+     */
+    static DatagramPacket multicastDatagram(String msg, SocketAddress group) {
+        byte[] msgBytes = msg.getBytes(StandardCharsets.UTF_8);
+        return new DatagramPacket(msgBytes, msgBytes.length, group);
     }
 
     /**

@@ -133,6 +133,23 @@ public class HTTPUSocket {
     }
 
     /**
+     * <p>Encodes a message as a datagram for one address and port.
+     *
+     * <p>The length carried is the count of encoded bytes, not of characters: a friendly
+     * name or USN with a non-ASCII character is longer in UTF-8 than the string it came
+     * from, so a character count sends only part of the message.
+     *
+     * @param msg the message to encode, in UTF-8
+     * @param addr the address the datagram is addressed to
+     * @param port the port the datagram is addressed to
+     * @return the datagram to send, holding the whole encoded message
+     */
+    static DatagramPacket datagram(String msg, InetAddress addr, int port) {
+        byte[] msgBytes = msg.getBytes(StandardCharsets.UTF_8);
+        return new DatagramPacket(msgBytes, msgBytes.length, addr, port);
+    }
+
+    /**
      * <p>Open a datagram socket bound to a local address and port.
      *
      * @param bindAddr the local address to bind the socket to, resolved by name
@@ -209,9 +226,7 @@ public class HTTPUSocket {
     public boolean post(String addr, int port, String msg) {
         try {
             InetAddress inetAddr = InetAddress.getByName(addr);
-            DatagramPacket dgmPacket =
-                    new DatagramPacket(
-                            msg.getBytes(StandardCharsets.UTF_8), msg.length(), inetAddr, port);
+            DatagramPacket dgmPacket = datagram(msg, inetAddr, port);
             ssdpUniSock.send(dgmPacket);
         } catch (Exception e) {
             // I2P prevent NPE android gitlab #1
