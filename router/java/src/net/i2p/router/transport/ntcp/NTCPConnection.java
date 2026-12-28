@@ -2716,16 +2716,19 @@ void noteEstablishmentRtt(int rttMs) {
                 // name carried nothing the message did not, and the peer is what
                 // makes the line actionable.
                 _log.warnThrottled("ntcp2-payload-io",
-                                   "Payload delivery failed to " + peerAddress() +
-                                   ": " + DataHelper.messageOf(ioe));
+                                   "Payload delivery failed -> Blocks not delivered" +
+                                   "\n* From: " + peerAddress() +
+                                   " * Error: " + DataHelper.messageOf(ioe));
             } catch (DataFormatException dfe) {
                 _log.warnThrottled("ntcp2-payload-format",
-                                   "Payload delivery failed to " + peerAddress() +
-                                   ": " + DataHelper.messageOf(dfe));
+                                   "Payload delivery failed -> Blocks not delivered" +
+                                   "\n* From: " + peerAddress() +
+                                   " * Error: " + DataHelper.messageOf(dfe));
             } catch (I2NPMessageException ime) {
                 _log.warnThrottled("ntcp2-payload-i2np",
-                                   "Failed to parse an I2NP message from " + peerAddress() +
-                                   ": " + DataHelper.messageOf(ime));
+                                   "Failed to parse an I2NP message -> Dropping the message" +
+                                   "\n* From: " + peerAddress() +
+                                   " * Error: " + DataHelper.messageOf(ime));
                 _context.statManager().addRateData("ntcp.corruptI2NPIME", 1);
             }
         }

@@ -1180,11 +1180,11 @@ class EventPumper implements Runnable {
             // Throttled: one per connection attempt from a source we already blocked.
             _log.infoThrottled("ntcp-inbound-blocked-attempt",
                                "Refusing an inbound NTCP connection -> Already blocked" +
-                               " * From: " + ba + " * Attempts: " + count);
+                               "\n* From: " + ba + " * Attempts: " + count);
             if (count >= 30) {
                 _log.warnThrottled("ntcp-inbound-excessive-attempts",
-                                   "Excessive inbound NTCP connection attempts -> Blocking the address" +
-                                   " * From: " + ba + " * Attempts: " + count);
+                                   "Excessive inbound NTCP attempts -> Blocking the address" +
+                                   "\n* From: " + ba + " * Attempts: " + count);
             }
             return AcceptVerdict.BLOCKED;
         }

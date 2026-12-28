@@ -3760,11 +3760,11 @@ public class EstablishmentManager {
                 if (_log.shouldWarn()) {
                     long budget = MAX_OB_ESTABLISH_TIME.get()
                                   + (cur.hasRetried() ? OB_RETRY_EXTRA_MS : 0);
-                    _log.warn("[SSU] Giving up on outbound establishment to "
-                              + cur.getRemoteAddress() + " -> Timed out after " +
-                              DataHelper.formatDuration(budget)
-                              + "\n* State: " + OutboundEstablishState.stateWords(state)
-                              + " * Retried: " + (cur.hasRetried() ? "yes" : "no"));
+                    _log.warn("[SSU] Giving up on outbound establishment -> Timed out after " +
+                              DataHelper.formatDuration(budget) +
+                              "\n* Address: " + cur.getRemoteAddress() +
+                              "\n* State: " + OutboundEstablishState.stateWords(state) +
+                              " * Retried: " + (cur.hasRetried() ? "yes" : "no"));
                 }
                 iter.remove();
                 outboundState = cur;

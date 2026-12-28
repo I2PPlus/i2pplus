@@ -821,8 +821,9 @@ public class Blocklist {
         // save to tell the update manager
         if (read > 0) {blf.version = blFile.lastModified();}
         if (_log.shouldWarn()) {
-            _log.warn("Read " + read + " valid entries from " + blFile + " -> Blocking " +
+            _log.warn("Read " + read + " valid entries -> Blocking " +
                       ipcount + " IPs and " + peercount + " router hashes" +
+                      "\n* File: " + blFile +
                       "\n* Removed: " + badcount + " bad entries and comment lines" +
                       " * Elapsed: " + (_context.clock().now() - start) + "ms");
         }

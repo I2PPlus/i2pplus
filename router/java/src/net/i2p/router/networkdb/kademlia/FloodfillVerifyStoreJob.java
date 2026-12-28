@@ -1178,8 +1178,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 // line the console links; the tunnel name is a convenience beside it, when known.
                 String what = tunnelName.isEmpty() ? '[' + _key.toShortBase32() + ']'
                                                    : '\'' + tunnelName + "' [" + _key.toShortBase32() + ']';
-                _log.warn("Floodfill Verify of " + what + " timed out -> Ignoring [" +
-                          _target.toShortBase64() + "] and trying another floodfill");
+                _log.warn("Floodfill Verify of " + what + " timed out -> Trying another floodfill" +
+                          "\n* Ignored: [" + _target.toShortBase64() + ']');
             }
             if (_attempted < MAX_PEERS_TO_TRY) {
                 // Don't resend, simply rerun FVSJ.this inline and chose somebody besides _target for verification

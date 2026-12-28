@@ -1442,7 +1442,9 @@ class ClientConnectionRunner {
                 } else {
                     _log.warnThrottled("client-status-requeued",
                                        "Client has not accepted " + _messageId + " -> Delayed the " +
-                                       statusString + " update by " + delay + "ms * " + _sessId);
+                                       statusString + " update" +
+                                       "\n* Delay: " + DataHelper.formatDuration(delay) +
+                                       " * Session: " + _sessId);
                 }
                 return;
             }
