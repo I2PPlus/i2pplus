@@ -1,3 +1,104 @@
+2026-12-28 dr|z3d
+  * Router:
+    - Console labels, not 43-char digests, on relay rows; own lines for
+      rows naming an address or a path; what a Charlie mismatch did
+      next; the EXPL/ANY drop and spare bandwidth off WARN - 150 rows
+    - Make a full banlist make room for the next ban instead of
+      refusing it - 39,290 bans refused in 11h28m at a 16,384 cap
+    - Fix what 5,610 rows failed to say - a dropped SSU2 header type and
+      ratchet key, a late reply's timeout, a store row naming one router
+      twice; then stop repeating a decision - hold off an unacked peer,
+      ban once, refuse a family-less endpoint - 32.5M tries in 13h30m
+    - Leave an untested tunnel past its expiry to the path that owns
+      it, not the zombie sweep - 7,450 rows claimed a leak that was not
+  * Streaming:
+    - Let a stream that only received a CLOSE keep its scheduler - the
+      TIME-WAIT window ran from a CLOSE we never sent, so every task it
+      queued ran nothing - 744 rows in one ring window
+    - Report a choke flap once, not a row per toggle - 476 rows in 37 min
+    - Answer over the connect limit with a complete html document,
+      carrying a language, a character set and a viewport
+    - Drop the silence segment a peer's own receipt made meaningless -
+      it read 0ms beside a receipt, 16 times in 11h28m
+    - Report a stalling path on a doubling ladder, not one row per
+      stalled stream - 36,911 rows named only 90 destinations
+  * Core:
+    - Keep a collapsed-repeats tally inside the row's line limit -
+      8,018 rows ran past 100 characters across 1,022 shapes
+  * I2PSnark:
+    - Resolve the page's language against the configured one when the
+      lang parameter is absent, which wrote lang="null"
+  * SusiMail:
+    - Repair the copyright entity in 14 locales that printed &kopi,
+      (&C) or a bare ampersand, with 142 entries still translated
+
+2026-12-27 dr|z3d
+  * Router:
+    - A non-floodfill answers a RouterInfo lookup only for itself and for
+      floodfills, and counts declines in the new netDb.RIAnswersDeclined
+    - Raise the default outbound bandwidth and burst to 256 KBps, so a
+      router on the defaults reaches class O and five connections
+    - Bracket an IPv6 peer's address in the four places that wrote
+      host:port with one colon, so a ban record reads back its country
+  * SAM:
+    - End a subsession's acceptors and forwarder with a poison socket, and
+      resolve .b32.i2p through the connecting session on every version
+  * Streaming:
+    - One row per age for a stalled stream, not one per held buffer, and
+      the no-scheduler row throttled per peer - 744 rows in one window
+  * Console:
+    - Stamp the security headers on every console response, name each
+      webapp's session cookie for its subsystem, and give it its
+      SameSite - 119 sent it bare, two of one name rode one request
+    - Put the language, the viewport, a decorative alt or a referrer
+      policy on seven webapps' pages - 36 documents, 14 viewports, 28
+      images, 11 links - rewriting msgids so 41 translations carried over
+  * Imagegen:
+    - Answer every response with a content policy through a filter the
+      descriptor declares - the static page ran through no header code
+  * SusiMail:
+    - Put the copyright entity's semicolon in the msgid, not in a replace
+      after translation, where 25 of 41 locales had lost it
+  * Logging:
+    - Stop printing a stack trace at WARN: 225 sites across seven trees
+      name the failure in one line, a trace going to ERROR with a bug
+    - Drop the articles that carry no meaning, render a destination as a
+      hash, and throttle the search row that was 36% of the log
+
+2026-12-26 dr|z3d
+  * Router:
+    - Stop a fragmented message's expiry timer when it fails, and floor its
+      release stamp at 1ms, so a release cannot read returned buffers
+    - Stop the key factories and the graceful-shutdown detector before Fortuna
+      and the job queue do, so a shutdown cannot generate keys on a dead entropy
+      source or keep probing after the router is down
+    - Skip a job with no timing record when the clock shifts instead of failing
+      the reschedule, and blame the packager only for the blocklist file it
+      ships - every other missing list now says what it is and where
+  * Streaming:
+    - Copy a pong's payload out of the buffer it arrived in - the buffer is
+      reused for the next message, so a delayed pong echoed whatever arrived
+      next
+  * SAM:
+    - Resolve a datagram destination through the naming service before hashing
+      it, so a DG2 send to a name looks the name up instead of parsing it as
+      Base64
+  * Addressbook:
+    - Keep a host's destination list inside the value the blockfile stores -
+      eight destinations with two max-size properties cost 68,809 bytes against
+      the 65,535 a span writes, so an oversized value dropped the host whole
+    - Correct a span's entry count after it drops an entry it cannot serialize,
+      so a reader stops at the last record written instead of running past it
+  * I2PSnark:
+    - Mark the DHT sources GPLv2 or later, as the rest of that code is licensed
+  * Logging:
+    - Redact an info_hash value where it stands, not the URL around it - a
+      fetch failure ended in a bare "?" and lost the readable parameters
+    - The slow-tunnel row carries its count, the blind-data row names the
+      LeaseSet, and the search rows drop a filler "the"
+    - One row for a key store load, and no certificate DN, marker exception or
+      second "unknown reasons" row on the way there
+
 2026-12-25 dr|z3d
   * Router:
     - An expired inbound handshake releases the packets it was holding, the
