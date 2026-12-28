@@ -6548,7 +6548,7 @@ public class I2PSnarkServlet extends BasicServlet {
     private static void appendMediaSection(StringBuilder buf, String base, String tName,
                                            String mime, boolean isAudio, String imgPath) {
         String path = base.substring(0, base.length() - 1); // strip trailing slash
-        String newTab = "<img src=" + imgPath + "newtab.svg width=16 height=auto class=newTab>";
+        String newTab = "<img src=" + imgPath + "newtab.svg width=16 height=auto class=newTab alt=\"\">";
         buf.append("<div class=mainsection id=media>\n<table id=mediaContainer>\n<tr>");
         // HTML5
         if (isAudio) {
