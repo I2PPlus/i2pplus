@@ -705,11 +705,16 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                                 try {
                                     sslSocketFactory = new I2PSSLSocketFactory(ctx, true, "certificates/sam");
                                 } catch (GeneralSecurityException gse) {
-                                    _log.error("SSL error", gse);
+                                    // Not fatal for the session: the factory is left unset, so the
+                                    // next connection tries again. Letting this out of run() ends
+                                    // the accept loop, and every later connection to this
+                                    // destination with it.
+                                    _log.error("Building the SSL socket factory for the forwarder failed -> " +
+                                              "Dropping the connection", gse);
                                     try {
                                         i2ps.reset();
                                     } catch (IOException ee) { /* ignored */ }
-                                    throw new RuntimeException("SSL error", gse);
+                                    continue;
                                 }
                             }
                         }
