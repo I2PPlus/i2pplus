@@ -95,14 +95,36 @@ public class TunerPinnedParamTest {
     }
 
     /**
-     * <p>A pinned set that grew or shrank is news - the count moving is the only
-     * signal that a range change or a load change did something.
+     * <p>A pinned set that moved materially is news - the count moving is the only
+     * signal that a range change or a load change did something - but only after the
+     * gap, because the set is still forming over the first window of cycles.
      */
     @Test
-    public void aChangedPinnedSetIsReported() {
+    public void aMaterialChangeAfterTheGapIsReported() {
         long last = 1_000_000L;
-        assertTrue(Tuner.pinnedReportDue(last + 15_000, last, 93, 92, INTERVAL_MS));
-        assertTrue(Tuner.pinnedReportDue(last + 15_000, last, 40, 92, INTERVAL_MS));
+        long gap = Tuner.PINNED_REPORT_MIN_GAP_MS;
+        assertTrue(Tuner.pinnedReportDue(last + gap, last, 40, 92, INTERVAL_MS));
+        assertTrue(Tuner.pinnedReportDue(last + gap, last, 97, 92, INTERVAL_MS));
+        assertFalse(Tuner.pinnedReportDue(last + gap - 1, last, 40, 92, INTERVAL_MS));
+    }
+
+    /**
+     * <p>A count that moved by one or two parameters is the ladder walking a value
+     * across its band, not a change in what is stuck. Measured on a live router a
+     * startup ramp moved the count on six consecutive cycles and wrote six rows in
+     * four minutes about a set that had not finished forming.
+     */
+    @Test
+    public void aSmallChangeDoesNotEarnItsOwnRow() {
+        long last = 1_000_000L;
+        long gap = Tuner.PINNED_REPORT_MIN_GAP_MS;
+        int step = Tuner.PINNED_REPORT_MIN_CHANGE;
+        assertFalse(Tuner.pinnedReportDue(last + gap, last, 93, 92, INTERVAL_MS));
+        assertFalse(Tuner.pinnedReportDue(last + gap, last, 92 - step + 1, 92,
+                                          INTERVAL_MS));
+        assertTrue(Tuner.pinnedReportDue(last + gap, last, 92 - step, 92, INTERVAL_MS));
+        // and any change at all is told once the interval has passed
+        assertTrue(Tuner.pinnedReportDue(last + INTERVAL_MS, last, 93, 92, INTERVAL_MS));
     }
 
     /**

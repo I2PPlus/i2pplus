@@ -2193,6 +2193,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /** <p>Minimum gap between the pinned-parameter tally rows. */
     private static final long PINNED_REPORT_INTERVAL_MS = 30L * 60 * 1000;
 
+    /**
+     * <p>How much the tally has to move, in parameters, to earn a row before
+     * {@link #PINNED_REPORT_INTERVAL_MS} has passed.
+     * <p>A count that moves by one or two between cycles is the ladder walking a
+     * parameter across its band, not a change in what is stuck: measured on a live
+     * router a startup ramp moved the count on six consecutive cycles and wrote six
+     * rows in four minutes about a set that had not finished forming.
+     */
+    static final int PINNED_REPORT_MIN_CHANGE = 5;
+
+    /**
+     * <p>Shortest gap between two tally rows, however far the count moved. The
+     * pinned set forms over the first {@link #PINNED_WINDOW_CYCLES} cycles, so a
+     * change inside that window is one finding told several times.
+     */
+    static final long PINNED_REPORT_MIN_GAP_MS = 5L * 60 * 1000;
+
     /** <p>When the pinned-parameter tally was last written. */
     private long _lastPinnedReportMs;
     /** <p>The count the last tally row carried, -1 before the first row. */
@@ -2515,9 +2532,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>Whether a tally row is due: the set has to have changed since the last row,
-     * or enough time has passed to say it is still the same set. Shared by the
-     * pinned and the blind-signal tallies, whose sets both stay put for a whole
+     * <p>Whether a tally row is due: the set has to have moved materially since the
+     * last row, or enough time has passed to say it is still the same set. Shared by
+     * the pinned and the blind-signal tallies, whose sets both stay put for a whole
      * session once they form.
      *
      * @param now current time in ms
@@ -2531,9 +2548,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                    long intervalMs) {
         if (pinned == 0)
             return lastCount > 0;
-        if (lastCount < 0 || pinned != lastCount)
+        if (lastCount < 0)
             return true;
-        return now - lastReport >= intervalMs;
+        if (pinned == lastCount)
+            return now - lastReport >= intervalMs;
+        long since = now - lastReport;
+        return since >= intervalMs ||
+               (Math.abs(pinned - lastCount) >= PINNED_REPORT_MIN_CHANGE &&
+                since >= PINNED_REPORT_MIN_GAP_MS);
     }
 
     /**
