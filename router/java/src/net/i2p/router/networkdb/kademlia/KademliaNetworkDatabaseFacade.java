@@ -4175,7 +4175,7 @@ return false;
      * @return the bare rejection detail, for log output
      * @since 0.9.71+
      */
-    static String stripStoreWrapper(String message) {
+    public static String stripStoreWrapper(String message) {
         if (message == null)
             return "Unknown";
         String prefix = "Invalid NetDbStore attempt - ";
