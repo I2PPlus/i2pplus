@@ -17840,9 +17840,37 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Fraction of the cap at which a rejection depth says the cap, and not the
+     * peer's own ramp, is what blocked the send.
+     */
+    static final double REJECTION_CAP_FRACTION = 0.4;
+
+    /**
+     * <p>Pure decision: do these rejections say the global cap is the limit?
+     * <p>{@code udp.rejectConcurrentActive} records one peer's queue depth at the
+     * moment it was refused, and a peer is refused by its own per-peer limit - it
+     * starts at 64 and is ramped by ACKs - long before it reaches the global ceiling
+     * this parameter sets. Measured on a live router the ceiling was pinned at 1,024
+     * while accepted sends averaged 2.3 messages in flight and a refusal happened at a
+     * depth of 70: the rule grew the ceiling on every cycle any peer was refused, and
+     * the ceiling sat fifteen times above the depth that caused the refusal.
+     *
+     * @param rejectDepth average queue depth at refusal, NaN when nothing was refused
+     * @param current the ceiling in effect, in messages per peer
+     * @return true when the refusals happened near the ceiling
+     * @since 0.9.72+
+     */
+    static boolean rejectionsBindTheCap(double rejectDepth, int current) {
+        return !Double.isNaN(rejectDepth) && rejectDepth > current * REJECTION_CAP_FRACTION;
+    }
+
+    /**
      * <p>Tunes max concurrent outbound messages per peer.
      * Higher values allow more parallelism. Lower values reduce congestion.
-     * Primary signal: {@code udp.rejectConcurrentActive} (rejection rate).
+     * Primary signal: {@code udp.rejectConcurrentActive}, whose value is a peer's
+     * queue depth at the moment it was refused - see {@link #rejectionsBindTheCap}
+     * for when that depth says this ceiling, rather than the peer's own limit, is the
+     * constraint.
      * Cross-refs: {@code udp.sendConfirmTime} (RTT), {@code tunnel.participating} InBps (bandwidth).
      *
      * @since 0.9.70+
@@ -17898,12 +17926,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int current = getRuntimeValue();
             // observed = udp.allowConcurrentActive (avg concurrent messages per peer)
             // Cross-refs: udp.sendConfirmTime (RTT), tunnel.participating InBps (transit load),
-            //             udp.rejectConcurrentActive (rejection events), jobQueue.jobLag (CPU),
+            //             udp.rejectConcurrentActive (queue depth at refusal), jobQueue.jobLag (CPU),
             //             udp.outboundQueueDepth (total outbound pressure)
             double rtt = getAdditionalStat(_context, "udp.sendConfirmTime");
             double transitBps = getAdditionalStat(_context, "tunnel.participating InBps");
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double rejections = getAdditionalStat(_context, "udp.rejectConcurrentActive");
+            // The stat's value is a peer's queue depth at the moment it was refused,
+            // not a count of refusals - see rejectionsBindTheCap().
+            double rejectDepth = getAdditionalStat(_context, "udp.rejectConcurrentActive");
+            double rejectEvents = getAdditionalEventCount(_context, "udp.rejectConcurrentActive");
             double sendPoolUtil = getAdditionalStat(_context, "ntcp.sendPool.utilization");
             double queueDepth = getAdditionalStat(_context, "udp.outboundQueueDepth");
             double memPressure = getMemoryPressure();
@@ -17913,11 +17944,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             boolean highUsage = !Double.isNaN(observed) && observed > current * 0.7;
             boolean nearCapacity = !Double.isNaN(observed) && observed > current * 0.9;
             boolean heavyTransit = !Double.isNaN(transitBps) && transitBps > getHeavyTransitThreshold(_context);
-            boolean hasRejections = !Double.isNaN(rejections) && rejections > 0;
             boolean poolFree = !Double.isNaN(sendPoolUtil) && sendPoolUtil < 30;
             boolean deepQueue = !Double.isNaN(queueDepth) && queueDepth > 2000;
             boolean memOk = memPressure < 0.75;
             boolean memCritical = memPressure > 0.85;
+            boolean hasRefusals = !Double.isNaN(rejectEvents) && rejectEvents > 0;
+            // A refusal at a depth far below the ceiling is the peer's own limit, not
+            // this cap, and raising the ceiling cannot relieve it
+            boolean capBindsRefusals = rejectionsBindTheCap(rejectDepth, current);
             double bidFails = getAdditionalEventCount(_context, "transport.bidFailAllTransports");
             boolean highBidFails = !Double.isNaN(bidFails) && bidFails > 20;
 
@@ -17949,8 +17983,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (!Double.isNaN(observed) && observed > current * 0.4 && lowRTT && cpuFree && memOk)
                 return Math.min(_max, current + _step);
 
-            // Rejections + CPU headroom + memory OK = increase (need throughput even if RTT rises)
-            if (hasRejections && cpuFree && memOk)
+            // Refusals at a depth this ceiling governs + CPU headroom + memory OK =
+            // increase (need throughput even if RTT rises)
+            if (capBindsRefusals && cpuFree && memOk)
                 return Math.min(_max, current + _step);
 
             // High bid failures + CPU free + memory OK = grow (more parallelism when bidding fails)
@@ -17961,8 +17996,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if ((!Double.isNaN(observed) && observed < current * 0.3) && !heavyTransit && !moderateRTT && current > _min)
                 return Math.max(_min, current - _step);
 
-            // High RTT + no rejections = decrease to reduce pressure
-            if (!Double.isNaN(rtt) && rtt > 2000 && !hasRejections && current > _min)
+            // High RTT + nothing being refused = decrease to reduce pressure
+            if (!Double.isNaN(rtt) && rtt > 2000 && !hasRefusals && current > _min)
                 return Math.max(_min, current - _step);
 
             return current;
