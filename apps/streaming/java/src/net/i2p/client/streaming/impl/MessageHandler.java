@@ -76,9 +76,18 @@ class MessageHandler implements I2PSessionMuxedListener {
      * size # of bytes.
      * @param session session to notify
      * @param msgId message number available
-     * @param size size of the message
+     * @param size compressed size of the message, in bytes
      */
     public void messageAvailable(I2PSession session, int msgId, long size, int proto, int fromPort, int toPort) {
+        // A packet bigger than the maximum we advertise cannot fit the payload
+        // buffers downstream, so drop it before receiveMessage() allocates for it.
+        if (oversizedCompressed(size)) {
+            session.discardMessage(msgId);
+            _context.statManager().addRateData("stream.packetReceiveFailure", 1);
+            if (_log.shouldWarn())
+                _log.warn(oversizedPacketRow(destTag(session), size, true));
+            return;
+        }
         byte[] data;
         try {
             data = session.receiveMessage(msgId);
@@ -94,6 +103,14 @@ class MessageHandler implements I2PSessionMuxedListener {
                                "] -> Dropped" +
                                "\n* Protocol: " + proto + " * From port: " + fromPort +
                                " * To port: " + toPort);
+            return;
+        }
+        // The compressed size above is a hint; this is the message that actually
+        // arrived, and it is the size the parser and the payload caches see.
+        if (oversized(data.length)) {
+            _context.statManager().addRateData("stream.packetReceiveFailure", 1);
+            if (_log.shouldWarn())
+                _log.warn(oversizedPacketRow(destTag(session), data.length, false));
             return;
         }
         if (_log.shouldDebug())
@@ -150,6 +167,62 @@ class MessageHandler implements I2PSessionMuxedListener {
      */
     static String invalidPacketRow(String dest, int size, String reason) {
         return "Dropping a " + size + "B streaming packet for [" + dest + "] -> " + reason;
+    }
+
+    /**
+     * <p>Whether a packet of this many bytes is past the maximum this router
+     * advertises in the handshake, and therefore cannot be read into the payload
+     * buffers it would be handed to. Both the compressed size the session reports and
+     * the bytes that actually arrive are checked against it.
+     *
+     * @param size the size to check, in bytes
+     * @return true if the packet is larger than {@link Packet#DEFAULT_MAX_SIZE}
+     * @since 0.9.72+
+     */
+    static boolean oversized(long size) {
+        return size > Packet.DEFAULT_MAX_SIZE;
+    }
+
+    /**
+     * <p>Slack on a compressed size before it counts as oversized. Every I2CP message
+     * is gzip-framed, and framing an incompressible packet costs a header, a trailer
+     * and a stored-block header, so a packet exactly at the maximum we advertise
+     * arrives a few dozen bytes larger than it is.
+     */
+    static final int COMPRESSED_SLACK = 128;
+
+    /**
+     * <p>Whether a compressed size can only belong to a packet past the advertised
+     * maximum. The framing overhead above is allowed for, so a legitimate packet at
+     * the maximum is not dropped for the bytes gzip adds to it.
+     *
+     * @param size the compressed size the session reported, in bytes
+     * @return true if the packet it stands for must be larger than we accept
+     * @since 0.9.72+
+     */
+    static boolean oversizedCompressed(long size) {
+        return size > Packet.DEFAULT_MAX_SIZE + COMPRESSED_SLACK;
+    }
+
+    /**
+     * <p>The row for a packet dropped on its size alone, before it is parsed. The
+     * ceiling is {@link Packet#DEFAULT_MAX_SIZE}, the maximum we advertise in the
+     * handshake, and anything past it cannot fit the payload buffers the packet
+     * would be read into. Which of the two sizes is named matters: the compressed
+     * one is what the session reported, the uncompressed one is what actually
+     * arrived, and a peer may inflate the second from the first.
+     *
+     * @param dest the destination the packet arrived for, as its short base32 hash,
+     *             never null
+     * @param size the size that tripped the ceiling, in bytes
+     * @param compressed true for the compressed size the session reported, false
+     *                   for the bytes received
+     * @return the row, event and reason on one line
+     * @since 0.9.72+
+     */
+    static String oversizedPacketRow(String dest, long size, boolean compressed) {
+        return "Dropping a streaming packet for [" + dest + "] -> " +
+               (compressed ? "Compressed size: " : "Uncompressed size: ") + size + 'B';
     }
 
     /** <p>Instruct the client that the session specified seems to be under attack
