@@ -682,8 +682,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 } catch (SocketTimeoutException ste) {
                     continue;
                 } catch (ConnectException ce) {
-                    Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMv3StreamSession.class);
-                    if (log.shouldWarn()) log.warn("Error accepting connection -> " + ce.getMessage());
+                    if (_log.shouldWarn()) _log.warn("Error accepting connection -> " + ce.getMessage());
                     try {
                         Thread.sleep(50);
                     } catch (InterruptedException ie) {
@@ -691,8 +690,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                     }
                     continue;
                 } catch (I2PException ipe) {
-                    Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMv3StreamSession.class);
-                    if (log.shouldWarn()) log.warn("Error accepting connection -> " + ipe.getMessage());
+                    if (_log.shouldWarn()) _log.warn("Error accepting connection -> " + ipe.getMessage());
                     break;
                 }
 
@@ -707,8 +705,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                                 try {
                                     sslSocketFactory = new I2PSSLSocketFactory(ctx, true, "certificates/sam");
                                 } catch (GeneralSecurityException gse) {
-                                    Log log = ctx.logManager().getLog(SAMv3StreamSession.class);
-                                    log.error("SSL error", gse);
+                                    _log.error("SSL error", gse);
                                     try {
                                         i2ps.reset();
                                     } catch (IOException ee) { /* ignored */ }
@@ -724,8 +721,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                         clientServerSock = SocketChannel.open(addr);
                     }
                 } catch (IOException ioe) {
-                    Log log = I2PAppContext.getGlobalContext().logManager().getLog(SAMv3StreamSession.class);
-                    if (log.shouldWarn()) log.warn("Error forwarding -> " + ioe.getMessage());
+                    if (_log.shouldWarn()) _log.warn("Error forwarding -> " + ioe.getMessage());
                     try {
                         i2ps.reset();
                     } catch (IOException ee) { /* ignored */ }
@@ -759,6 +755,25 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                     try {
                         i2ps.reset();
                     } catch (IOException ee) { /* ignored */ }
+                    continue;
+                } catch (RuntimeException e) {
+                    // The router failing, not the client: a forwarder thread could not be
+                    // started, or the session is half torn down. Letting this out ends the
+                    // whole SAM session and every other stream on it, so drop this one
+                    // connection, wait out the shortage, and keep accepting.
+                    _log.error("Forwarding an incoming stream failed -> Trying again in 1s", e);
+                    try {
+                        clientServerSock.close();
+                    } catch (IOException ee) { /* ignored */ }
+                    try {
+                        i2ps.reset();
+                    } catch (IOException ee) { /* ignored */ }
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
                     continue;
                 }
             }
