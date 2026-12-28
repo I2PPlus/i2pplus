@@ -687,7 +687,8 @@ public class I2PSnarkServlet extends BasicServlet {
         if ("/.ajax/xhr1.html".equals(path)) {
             // volatile read; disk probe stays out of any shared lock
             boolean canWrite = _resourceBase.canWrite();
-            out.write("<!DOCTYPE HTML>\n<html>\n<body id=snarkxhr>\n<div id=screenlogStamp data-v=\"");
+            out.write("<!DOCTYPE HTML>\n<html lang=\"" + Translate.getLanguage(_manager.util().getContext()) + "\">\n"
+            + "<body id=snarkxhr>\n<div id=screenlogStamp data-v=\"");
             out.write(screenLogStamp());
             out.write("\" hidden></div>\n");
             emitGraphData(req, out);
@@ -695,7 +696,8 @@ public class I2PSnarkServlet extends BasicServlet {
             writeTorrents(out, req, canWrite);
             out.write("\n</div>\n</body>\n</html>\n");
         } else {
-            out.write("<!DOCTYPE HTML>\n<html>\n<body id=snarkxhrlogs>\n");
+            out.write("<!DOCTYPE HTML>\n<html lang=\"" + Translate.getLanguage(_manager.util().getContext()) + "\">\n"
+            + "<body id=snarkxhrlogs>\n");
             writeMessages(out, isConfigure, peerString);
             out.write("</body>\n</html>\n");
         }
