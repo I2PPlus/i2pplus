@@ -1804,11 +1804,16 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                         _NScallback = null;
                     }
                 }
-                // We can't destroy the original state, as more NSRs may come in
-                //_state.destroy();
+                // The handshake this reply completed is spent: its state is what
+                // the NSR tag set derives its keys from, so destroying it is what
+                // stops a second reply on the same handshake being replayed
+                // against them. Each pending session has owned its own key arrays
+                // since the clone fix, so this cannot reach a sibling handshake.
+                _state.destroy();
             }
-            // kills the keys for future NSRs
-            //state.destroy();
+            // and the clone that completed this reply, so the reply itself cannot
+            // be replayed against the keys it just derived
+            state.destroy();
         }
 
         /**
