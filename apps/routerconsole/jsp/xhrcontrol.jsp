@@ -36,5 +36,7 @@
   helper.storeSession(session);
 %>
 <!DOCTYPE HTML>
-<html><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title><%=intl._t("Router Console")%></title></head>
+<html lang="<%=intl.getLang()%>"><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title><%=intl._t("Router Console")%></title></head>
 <body><%=helper.getRestartStatus()%></body></html>
