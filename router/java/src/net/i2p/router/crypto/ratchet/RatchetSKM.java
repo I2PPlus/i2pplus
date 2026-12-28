@@ -579,10 +579,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         OutboundSession sess = getSession(target);
         if (sess == null) {
             if (_log.shouldWarn()) {
-                Object type = target.getType();
-                _log.warn(ackTimerMissRow(type != null ? type.toString()
-                                                       : "unknown type " +
-                                                         target.getUnknownTypeCode(),
+                _log.warn(ackTimerMissRow(keyTypeTag(target),
                                           target.fingerprint(),
                                           d != null ?
                                           "[" + d.calculateHash().toBase32().substring(0, 8) + "]" :
@@ -616,6 +613,47 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                " the delayed reply is not sent" +
                "\n* Key type: " + typeTag + " * Key: " + keyTag +
                (peerTag != null ? " * Peer: " + peerTag : "");
+    }
+
+    /**
+     * <p>The ratchet key's encryption type in words, for any row that names a
+     * key. A key this router cannot parse carries a numeric code instead of a
+     * type, and the code stays beside the words so the row is still greppable.
+     *
+     * @param key the ratchet key, never null
+     * @return the type name, or the unknown-type code, never null
+     * @since 0.9.72+
+     */
+    static String keyTypeTag(PublicKey key) {
+        Object type = key.getType();
+        return type != null ? type.toString()
+                            : "unknown type " + key.getUnknownTypeCode();
+    }
+
+    /**
+     * <p>The row for an ACK-path call that found no outbound session to apply it
+     * to.
+     * <p>The three calls used to write the same nameless sentence - {@code No
+     * session found for ACK request} 131 times and {@code … for received ACK} 27
+     * times in 11h28m on a live router. None of the 158 rows named a key, so a
+     * reader could not tell a stale ACK from a session torn down mid-flight, nor
+     * which peer lost the acknowledgement. The key is written as its type and an
+     * eight-character tag, the form {@link #ackTimerMissRow(String, String,
+     * String)} uses, and the ID and count are what the peer was told.
+     *
+     * @param what the call that found nothing, in words - "ACK request",
+     *             "ACK reply" or "callback registration"
+     * @param typeTag the key's encryption type, as its own name
+     * @param keyTag the key's eight-character tag, unbracketed - it is not a hash
+     * @param id the ACK or callback ID this call carried
+     * @param n how many packets the call covers
+     * @return the row on two lines - the finding, then the key and the counts
+     * @since 0.9.72+
+     */
+    static String noSessionRow(String what, String typeTag, String keyTag, int id, int n) {
+        return "Ratchet " + what + " dropped -> No outbound session for the key" +
+               "\n* Key type: " + typeTag + " * Key: " + keyTag +
+               " * ID: " + id + " * Packets: " + n;
     }
 
     /**
@@ -1020,12 +1058,16 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      */
     void registerCallback(PublicKey target, int id, int n, ReplyCallback callback) {
         if (_log.shouldDebug())
-            _log.debug("Registered callback target " + target + "\n* ID: " + id + " * N: " + n + " * Callback -> " + callback);
+            _log.debug("Registered a callback on the ratchet key -> The handler runs" +
+                       " when the replies arrive" +
+                       "\n* Key type: " + keyTypeTag(target) + " * Key: " + target.fingerprint() +
+                       " * ID: " + id + " * Packets: " + n);
         OutboundSession sess = getSession(target);
         if (sess != null)
             sess.registerCallback(id, n, callback);
         else if (_log.shouldWarn())
-            _log.warn("No session found for register callback");
+            _log.warn(noSessionRow("callback registration", keyTypeTag(target),
+                                   peerKeyLabel(target), id, n));
     }
 
     /**
@@ -1041,7 +1083,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         if (sess != null)
             sess.receivedACK(id, n);
         else if (_log.shouldWarn())
-            _log.warn("No session found for received ACK");
+            _log.warn(noSessionRow("ACK reply", keyTypeTag(target), peerKeyLabel(target),
+                                   id, n));
     }
 
     /**
@@ -1059,7 +1102,8 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
         if (sess != null)
             sess.ackRequested(id, n);
         else if (_log.shouldWarn())
-            _log.warn("No session found for ACK request");
+            _log.warn(noSessionRow("ACK request", keyTypeTag(target), peerKeyLabel(target),
+                                   id, n));
     }
 
     /**

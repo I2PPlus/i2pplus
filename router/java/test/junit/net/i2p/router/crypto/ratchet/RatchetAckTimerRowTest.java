@@ -1,9 +1,13 @@
 package net.i2p.router.crypto.ratchet;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+
+import net.i2p.crypto.EncType;
+import net.i2p.data.PublicKey;
 
 /**
  * <p>The row written when a ratchet ACK timer finds no outbound session to attach to.
@@ -100,5 +104,58 @@ public class RatchetAckTimerRowTest {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
         }
+    }
+
+    /**
+     * <p>The three ACK-path calls used to write one nameless sentence each - 158
+     * rows in 11h28m on a live router, none of them naming a key. The row now
+     * names the key, its type, and what the peer was acknowledging.
+     */
+    @Test
+    public void noSessionRowNamesTheKeyAndTheCounts() {
+        String row = RatchetSKM.noSessionRow("ACK request", "MLKEM768_X25519", KEY, 1234, 5);
+        assertTrue(row, row.contains("Ratchet ACK request dropped -> No outbound session"));
+        assertTrue(row, row.contains("* Key type: MLKEM768_X25519 * Key: " + KEY));
+        assertTrue(row, row.contains("* ID: 1234 * Packets: 5"));
+    }
+
+    /**
+     * <p>One arrow, on the finding line, pointing at words - the key's own
+     * formatting used to supply a second arrow mid-row.
+     */
+    @Test
+    public void noSessionRowHasOneArrowOnTheFindingLine() {
+        String row = RatchetSKM.noSessionRow("received ACK", "ECIES_X25519", KEY, -1, -1);
+        String[] lines = row.split("\n");
+        assertEquals(row, 2, lines.length);
+        assertEquals("one arrow only", 1, row.split("->").length - 1);
+        assertTrue(lines[0], lines[0].contains("-> No outbound session for the key"));
+        assertFalse("the key tag is not a hash and stays unbracketed",
+                    row.contains("[" + KEY + "]"));
+    }
+
+    /** <p>The ACK-path row fits the log page at the longest type name. */
+    @Test
+    public void noSessionRowFitsTheLogPage() {
+        String row = RatchetSKM.noSessionRow("callback registration",
+                                             "MLKEM768_X25519_XLARGE_TYPE_NAME", KEY,
+                                             Integer.MAX_VALUE, Integer.MAX_VALUE);
+        String[] lines = row.split("\n");
+        assertEquals(row, 2, lines.length);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+    }
+
+    /**
+     * <p>The key's type in words for a key this router parses, and the numeric
+     * code kept beside the words for one it cannot - the code is what makes the
+     * row greppable when there is no name to print.
+     */
+    @Test
+    public void keyTypeTagNamesTheTypeOrTheCode() {
+        assertEquals("ELGAMAL_2048", RatchetSKM.keyTypeTag(new PublicKey(EncType.ELGAMAL_2048)));
+        assertEquals("unknown type -1", RatchetSKM.keyTypeTag(new PublicKey((EncType) null)));
     }
 }
