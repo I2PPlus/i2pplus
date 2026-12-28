@@ -241,12 +241,16 @@ class OutboundMessageDistributor {
                 distribute(_message, info, _tunnel);
                 stat = 1;
             } else {
-                if (_log.shouldWarn())
-                    // Throttled per endpoint: a reply to a peer we have already
-                    // dropped writes one of these for every message still in
-                    // flight - 248 rows in 92 minutes for a handful of peers.
-                    _log.warnThrottled("distribute-lookup-" + _target.toShortBase64(),
-                                       distributeLookupLine(false, _target.toShortBase64(), tunnelId));
+                // INFO, not WARN: the reply for an endpoint we no longer have a
+                // RouterInfo for is NetDb churn, not a fault, and the per-target
+                // throttle cannot help when the targets are all different - one
+                // ring window wrote 570 of these rows for 425 distinct endpoints,
+                // only 29 of which appeared three or more times. The
+                // tunnel.distributeLookupSuccess stat carries the rate, and the
+                // per-target key is kept so a reader who turns this class to INFO
+                // still sees which endpoint, once a minute at most.
+                _log.infoThrottled("distribute-lookup-" + _target.toShortBase64(),
+                                   distributeLookupLine(false, _target.toShortBase64(), tunnelId));
                 stat = 0;
             }
             _context.statManager().addRateData("tunnel.distributeLookupSuccess", stat);
