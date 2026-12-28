@@ -1011,6 +1011,20 @@ public class SimpleTimer2 {
         }
 
         /**
+         * <p>Whether this event is queued on a pool and will run.
+         * schedule() on an event with no pool warns and drops it without queueing
+         * anything, and the caller cannot see that from outside, so a class that
+         * starts a recurring task at class-load time cannot otherwise prove the
+         * task is live.
+         *
+         * @return true if the event has a pool and is queued, or running right now
+         * @since 0.9.72+
+         */
+        synchronized boolean isScheduled() {
+            return _pool != null && (_state == TimedEventState.SCHEDULED || _state == TimedEventState.RUNNING);
+        }
+
+        /**
          * <p>Schedule this event. Does nothing if already scheduled.
          * For self-rescheduling periodic events, call from timeReached().
          *

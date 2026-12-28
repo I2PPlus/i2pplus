@@ -70,22 +70,45 @@ public final class ByteCache extends TryCache<ByteArray> {
     /** <p>If the cache size hasn't been exceeded in 90 seconds, cut the cache in half. */
     private static final long EXPIRE_PERIOD = (long) 90 * 1000;
 
-    /** <p>Global cleanup task - single timer for all caches. */
+    /** <p>Every cache, swept by the single global cleanup task below. */
     private static final List<ByteCache> _allCaches = new ArrayList<>();
+
+    /** <p>The cleanup task queued when this class loads. */
+    private static final SimpleTimer2.TimedEvent _cleanupTask;
 
     static {
         long maxMemory = SystemVersion.getMaxMemory();
         MAX_CACHE = Math.toIntExact(Math.min(MAX_CACHE_LIMIT, Math.max(MIN_CACHE, maxMemory / 128)));
         // Start single global cleanup timer for all caches
-        new GlobalCleanup().schedule(CLEANUP_FREQUENCY);
+        _cleanupTask = new GlobalCleanup(SimpleTimer2.getInstance(), CLEANUP_FREQUENCY);
+    }
+
+    /**
+     * <p>Whether the recurring sweep of every cache is queued on a timer pool.
+     * A TimedEvent with no pool is never scheduled at all - schedule() warns and
+     * returns - so the caches would hold every buffer they ever allocated for the
+     * life of the JVM.
+     *
+     * @return true if the cleanup task has a pool and will run
+     * @since 0.9.72+
+     */
+    static boolean cleanupTaskScheduled() {
+        return _cleanupTask.isScheduled();
     }
 
     /**
      * <p>Global cleanup task that iterates over all caches.
      */
     private static class GlobalCleanup extends SimpleTimer2.TimedEvent {
-        /** <p>Drops cached buffers when memory is low. */
-        private GlobalCleanup() {}
+        /**
+         * <p>Queues the first sweep of every cache on the given pool.
+         *
+         * @param pool the timer pool to run the sweeps on
+         * @param delayMs delay to the first sweep, in ms
+         */
+        private GlobalCleanup(SimpleTimer2 pool, long delayMs) {
+            super(pool, delayMs);
+        }
 
         /**
          * <p>Clean all caches of entries past their expiration, then reschedule.

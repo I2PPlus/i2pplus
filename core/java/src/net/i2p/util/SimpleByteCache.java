@@ -37,9 +37,25 @@ public final class SimpleByteCache {
     /** <p>If we haven't exceeded the cache size in 90 seconds, cut our cache in half. */
     private static final long EXPIRE_PERIOD = (long) 90 * 1000;
 
+    /** <p>The cleanup task queued when this class loads. */
+    private static final SimpleTimer2.TimedEvent _cleanupTask;
+
     static {
         // Start single global cleanup timer for all caches
-        new GlobalCleanup().schedule(CLEANUP_FREQUENCY);
+        _cleanupTask = new GlobalCleanup(SimpleTimer2.getInstance(), CLEANUP_FREQUENCY);
+    }
+
+    /**
+     * <p>Whether the recurring sweep of every cache is queued on a timer pool.
+     * A TimedEvent with no pool is never scheduled at all - schedule() warns and
+     * returns - so the caches would hold every buffer they ever allocated for the
+     * life of the JVM.
+     *
+     * @return true if the cleanup task has a pool and will run
+     * @since 0.9.72+
+     */
+    static boolean cleanupTaskScheduled() {
+        return _cleanupTask.isScheduled();
     }
 
     /**
@@ -47,9 +63,14 @@ public final class SimpleByteCache {
      */
     private static class GlobalCleanup extends SimpleTimer2.TimedEvent {
         /**
-         * <p>Timer task that periodically cleans up every byte cache.
+         * <p>Queues the first sweep of every cache on the given pool.
+         *
+         * @param pool the timer pool to run the sweeps on
+         * @param delayMs delay to the first sweep, in ms
          */
-        private GlobalCleanup() {}
+        private GlobalCleanup(SimpleTimer2 pool, long delayMs) {
+            super(pool, delayMs);
+        }
 
         @Override
         public void timeReached() {
