@@ -608,6 +608,12 @@ public class UDPTransport extends TransportImpl {
         // above; the name is PeerState's, so emitter and registration cannot drift.
         stats.createRequiredRateStat(PeerState.STAT_OUTBOUND_QUEUE_DEPTH,
             "Total outbound messages queued across all UDP peers", "Transport [UDP]", RATES);
+        // One event per message dropped because a peer's outbound queue was full - the
+        // only direct measurement of the cap router.peerOutboundQueueSize sets. Emitted
+        // by PeerState.add(); the name is PeerState's, so emitter and registration
+        // cannot drift.
+        stats.createRequiredRateStat(PeerState.STAT_OUTBOUND_QUEUE_FULL,
+            "Messages dropped on a full per-peer outbound queue", "Transport [UDP]", RATES);
         // Peer-count / expiry / send-depth signals: read by the Tuner both as cross-references
         // and as the primary stat for the peer-count and sent-messages-depth params. They are
         // emitted via addRateData but were never registered, so the Tuner silently saw NaN.

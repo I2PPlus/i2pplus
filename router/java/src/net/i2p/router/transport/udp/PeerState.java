@@ -361,6 +361,20 @@ public class PeerState {
     public static final String STAT_OUTBOUND_QUEUE_DEPTH = "udp.outboundQueueDepth";
 
     /**
+     * <p>Stat counting messages dropped because a peer's outbound queue was full —
+     * one event per drop, valued at the queue size that refused it. This is the only
+     * direct measurement of the cap {@code router.peerOutboundQueueSize} sets: the
+     * drop path in {@link #add(OutboundMessageState)} logged and returned, so the
+     * Tuner grew that cap on a concurrency-refusal stat instead, a different event
+     * the cap cannot affect, and left the value pinned at 2,000 against a shipped
+     * default of 50 with nothing recorded either way. Named here so the emitter below
+     * and the registration in {@link UDPTransport} cannot drift apart.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_OUTBOUND_QUEUE_FULL = "udp.outboundQueueFull";
+
+    /**
      * <p>Compute aggregate transport stats across all peers for tuner visibility.
      * Called periodically from {@link OutboundMessageFragments}.
      *
@@ -2558,9 +2572,13 @@ public class PeerState {
             state.setSeqNum(_nextSequenceNumber++);
 
             if (fail) {
+                // The drop is the only direct evidence that this peer's queue cap was
+                // reached, and the Tuner rule that owns that cap needs it.
+                int queued = _outboundQueue.size();
+                _context.statManager().addRateData(STAT_OUTBOUND_QUEUE_FULL, queued);
                 if (_log.shouldInfo()) {
                     _log.info("[SSU] Outbound queue full -> Dropping the message" +
-                              "\n* " + toShortString());
+                              "\n* Queue: " + queued + " messages * " + toShortString());
                 }
                 _transport.failed(state, false);
             }

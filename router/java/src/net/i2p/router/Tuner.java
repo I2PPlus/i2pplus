@@ -12648,6 +12648,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /**
      * <p>Per-peer outbound message queue size.
      * Scales with peer count and network load.
+     * Primary signal: {@code udp.outboundQueueFull}, the messages this cap dropped.
+     *
+     * @since 0.9.70+
      */
     private class PeerOutboundQueueParam extends BaseParam {
 
@@ -12685,40 +12688,68 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
             // observed = peer.activeProfileCount (active profiles in RAM)
-            // Cross-refs: udp.rejectConcurrentActive (rejections), jobLag, memory,
+            // Cross-refs: udp.outboundQueueFull (this cap being hit), jobLag, memory,
             //             udp.outboundQueueDepth (outbound pressure)
-            double rejections = getAdditionalStat(_context, "udp.rejectConcurrentActive");
+            double queueFull = getAdditionalEventCount(_context, PeerState.STAT_OUTBOUND_QUEUE_FULL);
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double hourlyRejections = getAdditionalStatHourly(_context, "udp.rejectConcurrentActive");
             double queueDepth = getAdditionalStat(_context, "udp.outboundQueueDepth");
-            int sysLoad = SystemVersion.getSystemLoad();
-            boolean highLoad = sysLoad > 80;
-            double memPressure = getMemoryPressure();
-
             boolean systemBusy = !Double.isNaN(jobLag) && jobLag > 100;
-            boolean hasRejections = !Double.isNaN(rejections) && rejections > 0;
-            boolean sustainedRejections = !Double.isNaN(hourlyRejections) && hourlyRejections > 5;
-            boolean manyPeers = observed > 500;
-            boolean deepQueue = !Double.isNaN(queueDepth) && queueDepth > 2000;
-
-            // Deep queue + headroom = increase cap to avoid throttling
-            if (deepQueue && !systemBusy && !highLoad && memPressure < 0.5)
-                return Math.min(_max, current + _step);
-
-            // Rejections + headroom = increase queue
-            if ((hasRejections || sustainedRejections) && !systemBusy && !highLoad)
-                return Math.min(_max, current + _step);
-
-            // Many peers + no rejections + headroom: grow proactively
-            if (manyPeers && !hasRejections && !systemBusy && !highLoad && memPressure < 0.5)
-                return Math.min(_max, current + Math.max(1, _step / 2));
-
-            // Few peers + no rejections + headroom = shrink (save memory)
-            if (!manyPeers && !hasRejections && !systemBusy && !highLoad)
-                return Math.max(_min, current - _step);
-
-            return current;
+            boolean highLoad = SystemVersion.getSystemLoad() > 80;
+            return peerOutboundQueueTarget(current, _min, _max, _step, queueFull, queueDepth,
+                                           observed, systemBusy, highLoad, getMemoryPressure());
         }
+    }
+
+    /** <p>Router-wide outbound queue depth at which the per-peer cap is grown. */
+    static final int PEER_QUEUE_DEPTH_GROW = 2000;
+
+    /** <p>Active peer profiles at which the per-peer cap is grown ahead of demand. */
+    static final int PEER_QUEUE_PEER_COUNT = 500;
+
+    /**
+     * <p>Next cap for one peer's outbound queue.
+     * <p>This cap is what drops the message when a peer's queue is full, so
+     * {@code udp.outboundQueueFull} is the signal that says it was reached. The rule
+     * used to grow on {@code udp.rejectConcurrentActive} instead - a peer refused by
+     * its own concurrency limit, an event this cap cannot change - and read that
+     * stat's value, a queue depth, as a count of refusals, so any refusal at all grew
+     * the queue: measured live the cap sat at its 2,000-message band ceiling against a
+     * shipped 50 while nothing at all recorded a queue-full drop.
+     *
+     * @param current the cap in effect, in messages per peer
+     * @param min the lowest cap this tuner may set, in messages
+     * @param max the highest cap this tuner may set, in messages
+     * @param step the largest change per tuning pass, in messages
+     * @param queueFull messages dropped on a full queue this window, NaN if unmeasured
+     * @param queueDepth messages queued across all peers, NaN if unmeasured
+     * @param peerCount active peer profiles in RAM, NaN if unmeasured
+     * @param systemBusy true while the job queue is behind
+     * @param highLoad true when the host load index is above 80
+     * @param memPressure used heap over max heap
+     * @return the next cap, inside [min, max]
+     * @since 0.9.72+
+     */
+    static int peerOutboundQueueTarget(int current, int min, int max, int step,
+                                       double queueFull, double queueDepth, double peerCount,
+                                       boolean systemBusy, boolean highLoad, double memPressure) {
+        if (systemBusy || highLoad)
+            return current;
+        boolean drops = !Double.isNaN(queueFull) && queueFull > 0;
+        boolean deepQueue = !Double.isNaN(queueDepth) && queueDepth > PEER_QUEUE_DEPTH_GROW;
+        boolean manyPeers = !Double.isNaN(peerCount) && peerCount > PEER_QUEUE_PEER_COUNT;
+        // The cap dropped a message: raise it, one step.
+        if (drops)
+            return Math.min(max, current + step);
+        // Nothing dropped, but the router-wide queue is deep and the heap can take it.
+        if (deepQueue && memPressure < 0.5)
+            return Math.min(max, current + step);
+        // Many peers and heap headroom: grow half a step ahead of demand.
+        if (manyPeers && memPressure < 0.5)
+            return Math.min(max, current + Math.max(1, step / 2));
+        // Few peers and nothing dropped: give the memory back.
+        if (!manyPeers)
+            return Math.max(min, current - step);
+        return current;
     }
 
     // =====================================================================
