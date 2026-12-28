@@ -220,7 +220,7 @@ msgstr "{0} er en I2P-eksklusiv tjeneste leveret af {1}."
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "{0} webmail klient &kopi Susi 2004-2005."
+msgstr "{0} webmail klient &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Søger efter nye beskeder på serveren"

@@ -220,7 +220,7 @@ msgstr "Το {0} είναι μια αποκλειστική υπηρεσία I2P
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "{0} webmail client &αντιγράψτε το Susi 2004-2005."
+msgstr "{0} webmail client &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Έλεγχος για νέα μηνύματα στο διακομιστή"

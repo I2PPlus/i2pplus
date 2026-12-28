@@ -220,7 +220,7 @@ msgstr "{0} egy kizárólagos I2P szolgáltatás, amelyet a(z) {1} biztosít."
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "{0} webmail kliens & Copy Susi 2004-2005."
+msgstr "{0} webmail kliens &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Új üzenetek keresése a szerveren"

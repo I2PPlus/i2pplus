@@ -220,7 +220,7 @@ msgstr "{0}, {1} tarafından sağlanan I2P'ye özel bir hizmettir."
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "{0} web posta istemcisi ve kopya Susi 2004-2005."
+msgstr "{0} web posta istemcisi &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Sunucu üzerindeki yeni e-postalar denetleniyor"

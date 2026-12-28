@@ -223,7 +223,7 @@ msgstr "{0}-це ексклюзивна служба I2p, що надаєтьс�
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "Клієнт веб-пошти {0} &копія Susi 2004-2005."
+msgstr "Клієнт веб-пошти {0} &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Перевірка нових повідомлень на сервері"

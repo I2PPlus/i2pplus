@@ -220,7 +220,7 @@ msgstr "{0} é um serviço exclusivo I2P fornecido por {1}."
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "Cliente de webmail {0} e cópia Susi 2004-2005."
+msgstr "Cliente de webmail {0} &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Verificando novas mensagens no servidor"

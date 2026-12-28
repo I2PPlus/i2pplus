@@ -220,7 +220,7 @@ msgstr "{0} {1} tərəfindən təmin edilən I2P-eksklüziv xidmətdir."
 
 #, java-format
 msgid "{0} webmail client &copy; Susi 2004-2005."
-msgstr "{0} veb poçt müştərisi və Susi 2004-2005-i kopyalayın."
+msgstr "{0} veb poçt müştərisi &copy; Susi 2004-2005."
 
 msgid "Checking for new messages on server"
 msgstr "Serverdə yeni mesajlar yoxlanılır"
