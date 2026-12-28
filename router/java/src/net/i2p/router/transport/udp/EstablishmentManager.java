@@ -3023,8 +3023,11 @@ public class EstablishmentManager {
             if (!SSU2Util.validateSig(_context, SSU2Util.RELAY_RESPONSE_PROLOGUE,
                                      bobHash, null, data, spk)) {
                 if (_log.shouldWarn()) {
-                    _log.warn("[SSU] Signature failed RelayResponse (" + parseReason(code) +
-                              ") as Alice from:" + signerRI);
+                    // The signer by hash, not by its RouterInfo: toString() is a
+                    // multi-line block and the finding would land on its last line.
+                    _log.warn("[SSU] RelayResponse signature failed -> Rejecting it" +
+                              " * Signer: [" + signer.toShortBase64() + "]" +
+                              "\n* Reason: " + parseReason(code));
                 }
                 istate = INTRO_STATE_FAILED;
                 charlie2.setIntroState(bobHash, istate);
@@ -3032,13 +3035,24 @@ public class EstablishmentManager {
                 return;
             }
         } else {
-            if (_log.shouldWarn()) {_log.warn("[SSU] RouterInfo not found for Signer: " + signer);}
+            if (_log.shouldWarn()) {
+                // A full digest is 43 characters of base64 the log viewer cannot link;
+                // the bracketed 6-character form is what it parses as a router.
+                _log.warn("[SSU] RelayResponse from an unknown router -> Dropping it" +
+                          " * Signer: [" + signer.toShortBase64() + "]");
+            }
             return;
         }
         if (code == 0) {
             int iplen = SSU2Util.getRelayDataAddrLen(data);
             if (!SSU2Util.isValidRelayDataAddrLen(iplen)) {
-                if (_log.shouldWarn()) {_log.warn("[SSU] BAD IP address length " + iplen + " from " + charlie);}
+                if (_log.shouldWarn()) {
+                    // The peer by hash, not the state object: its toString() is a
+                    // multi-line block and the length would land on its last line.
+                    _log.warn("[SSU] RelayResponse has a bad address length -> Failing the session" +
+                              "\n* Address length: " + iplen + " bytes" +
+                              " * Peer: [" + charlieHash.toShortBase64() + "]");
+                }
                 istate = INTRO_STATE_FAILED;
                 charlie2.setIntroState(bobHash, istate);
                 charlie.fail();
