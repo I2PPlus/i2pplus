@@ -23,7 +23,9 @@
 %>
 <!DOCTYPE HTML>
 <html lang="<%=lang%>">
-<head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title><%=intl._t("Router Console")%></title></head>
+<head><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title><%=intl._t("Router Console")%></title></head>
 <body id=sb>
 <%@include file="xhr1.jsi"%>
 </body>
