@@ -16,9 +16,6 @@ import org.cybergarage.upnp.Device;
  * servers, allowing them to be started, stopped, and configured as a group.
  */
 public class HTTPServerList extends Vector<HTTPServer> {
-    ////////////////////////////////////////////////
-    //  Constructor
-    ////////////////////////////////////////////////
 
     /** <p>Local addresses the servers are opened on, or null to bind all interfaces. */
     private InetAddress[] binds = null;
@@ -38,10 +35,6 @@ public class HTTPServerList extends Vector<HTTPServer> {
         this.binds = list;
         this.port = port;
     }
-
-    ////////////////////////////////////////////////
-    //  Methods
-    ////////////////////////////////////////////////
 
     /**
      * <p>Adds a request listener to all HTTP servers in this list.
@@ -65,10 +58,6 @@ public class HTTPServerList extends Vector<HTTPServer> {
     public HTTPServer getHTTPServer(int n) {
         return get(n);
     }
-
-    ////////////////////////////////////////////////
-    //  open/close
-    ////////////////////////////////////////////////
 
     /** <p>Closes all HTTP servers in this list. */
     public void close() {
@@ -101,14 +90,17 @@ public class HTTPServerList extends Vector<HTTPServer> {
         }
         int j = 0;
         for (int i = 0; i < bindAddresses.length; i++) {
-            HTTPServer httpServer = new HTTPServer();
-            if ((bindAddresses[i] == null) || (httpServer.open(bindAddresses[i], port) == false)) {
-                close();
-                clear();
-            } else {
-                add(httpServer);
-                j++;
+            if (bindAddresses[i] == null) {
+                continue;
             }
+            HTTPServer httpServer = new HTTPServer();
+            // an interface we cannot bind is that interface's problem, not a reason to
+            // tear down the servers already listening on the others
+            if (httpServer.open(bindAddresses[i], port) == false) {
+                continue;
+            }
+            add(httpServer);
+            j++;
         }
         return j;
     }
@@ -123,10 +115,6 @@ public class HTTPServerList extends Vector<HTTPServer> {
         this.port = port;
         return open() != 0;
     }
-
-    ////////////////////////////////////////////////
-    //  start/stop
-    ////////////////////////////////////////////////
 
     /** <p>Starts all HTTP servers in this list. */
     public void start() {

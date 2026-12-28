@@ -16,10 +16,8 @@ public class HTTPServerThread extends Thread {
     private HTTPServer httpServer;
     /** <p>The client connection being served. */
     private Socket sock;
-
-    ////////////////////////////////////////////////
-    //	Constructor
-    ////////////////////////////////////////////////
+    /** <p>Whether the connection holds one of the server's connection permits. */
+    private boolean admitted;
 
     /**
      * <p>Creates a new HTTPServerThread to handle a client connection.
@@ -33,9 +31,18 @@ public class HTTPServerThread extends Thread {
         this.sock = sock;
     }
 
-    ////////////////////////////////////////////////
-    //	run
-    ////////////////////////////////////////////////
+    /**
+     * <p>Creates a thread for a connection the server admitted within its connection cap.
+     *
+     * @param httpServer the HTTPServer that will handle the requests
+     * @param sock the client socket
+     * @param admitted true when the connection holds one of the server's permits, which
+     *                 this thread has to hand back when the connection ends
+     */
+    HTTPServerThread(HTTPServer httpServer, Socket sock, boolean admitted) {
+        this(httpServer, sock);
+        this.admitted = admitted;
+    }
 
     /**
      * <p>Runs the thread to handle HTTP requests from the client. Reads requests continuously until
@@ -53,6 +60,9 @@ public class HTTPServerThread extends Thread {
             }
         } finally {
             httpSock.close();
+            if (admitted) {
+                httpServer.connectionClosed(sock);
+            }
         }
     }
 }

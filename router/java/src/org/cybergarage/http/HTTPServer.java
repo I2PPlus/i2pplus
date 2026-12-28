@@ -9,6 +9,9 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.Semaphore;
 import org.cybergarage.util.Debug;
 import org.cybergarage.util.ListenerList;
 
@@ -71,8 +74,13 @@ public class HTTPServer implements Runnable {
         serverSock = null;
     }
 
-    /** <p>ServerSocket */
-    private ServerSocket serverSock = null;
+    /**
+     * <p>The listening socket, null when the server is not open.
+     *
+     * <p>volatile because close() takes it down on the thread that reconfigures UPnP while
+     * the accept loop reads it on the server thread.
+     */
+    private volatile ServerSocket serverSock = null;
 
     /** <p>Address the server listens on. */
     private InetAddress bindAddr = null;
@@ -176,24 +184,37 @@ public class HTTPServer implements Runnable {
     }
 
     /**
-     * <p>Closes the server socket and cleans up resources.
+     * <p>Stops the accept loop, closes the listening socket and every connection still
+     * being served.
      *
-     * @return true if server was closed successfully, false otherwise
+     * <p>Closing the listening socket alone is not enough: each accepted connection is
+     * held by its own thread, and that thread only ends when the socket does, so a
+     * server that is reconfigured rather than shut down keeps serving the old interface
+     * for as long as the peer keeps the connection open.
+     *
+     * @return true if everything closed cleanly, false if any close threw
      */
-    public boolean close() {
-        if (serverSock == null) {
-            return true;
-        }
-        try {
-            serverSock.close();
+    public synchronized boolean close() {
+        httpServerThread = null;
+        boolean closed = true;
+        if (serverSock != null) {
+            try {
+                serverSock.close();
+            } catch (IOException e) {
+                closed = false;
+            }
             serverSock = null;
-            bindAddr = null;
-            bindPort = 0;
-        } catch (Exception e) {
-            Debug.warning(e);
-            return false;
         }
-        return true;
+        for (Socket socket : activeConnections) {
+            try {
+                socket.close();
+            } catch (IOException e) {
+                closed = false;
+            }
+        }
+        bindAddr = null;
+        bindPort = 0;
+        return closed;
     }
 
     /**
@@ -259,8 +280,29 @@ public class HTTPServer implements Runnable {
         }
     }
 
-    /** <p>run */
-    private Thread httpServerThread = null;
+    /** <p>Most connections this server serves at once, 32. */
+    public static final int MAX_CONNECTIONS = 32;
+
+    /** <p>Permits left for connections, one per slot of {@link #MAX_CONNECTIONS}. */
+    private final Semaphore connections = new Semaphore(MAX_CONNECTIONS);
+
+    /** <p>Connections holding a permit, guarded by this object's monitor. */
+    private final Set<Socket> activeConnections = new HashSet<Socket>();
+
+    /**
+     * <p>Gives back the permit a connection was admitted with, once that connection is
+     * really finished with.
+     *
+     * @param socket the connection that ended
+     */
+    synchronized void connectionClosed(Socket socket) {
+        if (activeConnections.remove(socket)) {
+            connections.release();
+        }
+    }
+
+    /** <p>The accept-loop thread, null when the server is not running. */
+    private volatile Thread httpServerThread = null;
 
     /**
      * <p>Serves queued requests while this thread owns the server.
@@ -285,18 +327,58 @@ public class HTTPServer implements Runnable {
                 Debug.warning(e);
                 break;
             }
-            HTTPServerThread httpServThread = new HTTPServerThread(this, sock);
-            httpServThread.start();
+            // no socket means the listening socket is gone, not that a connection was,
+            // so handing this pass on would start a thread to serve a null
+            if (sock == null) {
+                continue;
+            }
+            synchronized (this) {
+                // a connection we cannot admit is closed here rather than queued: the
+                // peer gets a refused connection instead of an unanswered request
+                if (httpServerThread != thisThread || !connections.tryAcquire()) {
+                    closeQuietly(sock);
+                    continue;
+                }
+                activeConnections.add(sock);
+            }
+            try {
+                new HTTPServerThread(this, sock, true).start();
+            } catch (RuntimeException | Error e) {
+                // the thread never ran, so nothing else will hand the permit back
+                closeQuietly(sock);
+                connectionClosed(sock);
+                throw e;
+            }
             Debug.message("httpServThread ...");
         }
     }
 
     /**
-     * <p>Starts the HTTP server thread.
+     * <p>Closes a connection, reporting but not acting on the failure a socket that is
+     * already closed reports.
      *
-     * @return true if started successfully
+     * @param sock the connection to close
      */
-    public boolean start() {
+    private void closeQuietly(Socket sock) {
+        try {
+            sock.close();
+        } catch (IOException e) {
+            Debug.warning(e);
+        }
+    }
+
+    /**
+     * <p>Starts the accept loop, doing nothing if the server is already running.
+     *
+     * @return true if the loop is running, false if the server is not open
+     */
+    public synchronized boolean start() {
+        if (serverSock == null) {
+            return false;
+        }
+        if (httpServerThread != null) {
+            return true;
+        }
         StringBuffer name = new StringBuffer("Cyber.HTTPServer/");
         // I2P hide address from thread dumps
         httpServerThread = new Thread(this, name.toString());
@@ -306,13 +388,13 @@ public class HTTPServer implements Runnable {
     }
 
     /**
-     * <p>Stops the HTTP server thread.
+     * <p>Stops the accept loop and closes the server, so stopping never leaves a
+     * listening socket behind to be accepted on by a loop that has stopped.
      *
-     * @return true if stopped successfully
+     * @return true if everything closed cleanly, false if any close threw
      */
     public boolean stop() {
-        httpServerThread = null;
-        return true;
+        return close();
     }
 
     /**
