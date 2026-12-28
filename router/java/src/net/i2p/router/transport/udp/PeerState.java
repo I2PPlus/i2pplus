@@ -1253,7 +1253,7 @@ public class PeerState {
                                  boolean shouldLogInfo, boolean shouldLogWarn) {
         boolean logInfo = shouldLogInfo;
         boolean logWarn = shouldLogWarn;
-        Hash hash = getRemoteHostId() != null ? getRemoteHostId().getPeerHash() : null;
+        Hash hash = knownPeerHash(_remotePeer, getRemoteHostId());
         if (hash != null && _context.banlist().isBanlisted(hash)) {
             logInfo = false;
             logWarn = false;
@@ -1306,6 +1306,27 @@ public class PeerState {
             }
         }
         return false;
+    }
+
+    /**
+     * <p>The peer's hash, for the banlist check and the first-message hold-off.
+     * The connection's host id is not the source: it is built from the address and
+     * port of a direct session, and its peer hash is only filled in for the
+     * indirect (relay) form, so asking it for a hash answers null for every peer
+     * we dialed ourselves. That left the hold-off marking nobody and
+     * udp.establishFirstFailBackoff at zero on a live router while this same
+     * failure filled the log ring - 4,165 rows across seven files.
+     *
+     * @param remotePeer the peer's hash as this state knows it, may be null for a
+     *                   peer not identified yet
+     * @param hostId the connection's host id, may be null
+     * @return the hash to key the banlist and hold-off maps by, or null if the
+     *         peer is unknown
+     * @since 0.9.72+
+     */
+    static Hash knownPeerHash(Hash remotePeer, RemoteHostId hostId) {
+        if (remotePeer != null) {return remotePeer;}
+        return hostId != null ? hostId.getPeerHash() : null;
     }
 
     /**

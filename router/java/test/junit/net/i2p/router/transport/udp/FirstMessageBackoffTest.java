@@ -135,6 +135,42 @@ public class FirstMessageBackoffTest {
         assertTrue("window must stay short of a ban: " + window, window < 60 * 60 * 1000L);
     }
 
+    /**
+     * <p>The hash the mark site holds a peer off by is the hash the dial site looks
+     * up: the peer's, not the connection's. A direct session's host id is built from
+     * the address and port and carries no peer hash at all, so asking it for one
+     * answered null for every peer we dialed, the hold-off marked nobody, and
+     * udp.establishFirstFailBackoff stayed at zero on a live router while the drop it
+     * counts filled the log ring - 4,165 rows across seven files.
+     */
+    @Test
+    public void markingByThePeerHashHoldsThePeerOff() {
+        Hash peer = hash((byte) 6);
+        RemoteHostId conn = new RemoteHostId(new byte[] { (byte) 192, 0, 2, 1 }, 12345);
+        assertNull("a direct connection id carries a peer hash and is not the source of it",
+                   conn.getPeerHash());
+        Map<Hash, Long> firstFails = new ConcurrentHashMap<>();
+        EstablishmentManager.markBackoff(firstFails, PeerState.knownPeerHash(peer, conn), NOW,
+                                         EstablishmentManager.FIRST_FAIL_BACKOFF_MS, 512);
+        assertNotNull("the peer was not held off by the hash the dial site looks up",
+                      EstablishmentManager.holdOffForDial(new ConcurrentHashMap<Hash, Long>(),
+                                                          firstFails, peer, NOW));
+    }
+
+    /**
+     * <p>A peer this state has not identified yet falls back to the host id, which
+     * does carry a hash for the indirect (relay) form, and stays unheld-off when
+     * neither side knows who the peer is.
+     */
+    @Test
+    public void anUnidentifiedPeerFallsBackToTheHostId() {
+        Hash peer = hash((byte) 7);
+        assertEquals(peer, PeerState.knownPeerHash(null, new RemoteHostId(peer)));
+        RemoteHostId direct = new RemoteHostId(new byte[] { (byte) 192, 0, 2, 2 }, 555);
+        assertNull(PeerState.knownPeerHash(null, direct));
+        assertNull(PeerState.knownPeerHash(null, null));
+    }
+
     /** <p>A peer hash built from one byte, distinct per value. */
     private static Hash hash(byte b) {
         byte[] data = new byte[32];
