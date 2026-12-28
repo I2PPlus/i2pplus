@@ -4577,7 +4577,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // Read persisted tuned value (clamped to current range) — catches stale
             // autotune.config values from before code changes (e.g. max lowered 512→20)
             int raw = _autotune.getInt(_keyValue, _defaultValue);
-            int initial = Math.max(_min, Math.min(_max, raw));
+            // A band recomputed from live state is not the band this constructor was
+            // handed, so a persisted value outside the placeholder is not a stale one:
+            // clamping against the placeholder threw the tuned value away on every
+            // restart - measured on a live router the RED thresholds' 2,352,751 bytes
+            // became 131,072 and 65,536 at startup, and the ladder started again from
+            // the placeholder ceiling. refreshRanges() runs before the first update()
+            // and clampRestoredValue() clamps against the live band, so that is where
+            // the value belongs.
+            int initial = startupPersistedValue(raw, _min, _max, bandScalesWithLiveState());
             // Heal stale persisted value up to the new default when the default itself
             // was healed. A param removed then re-added (e.g. MaxSendWindow) leaves a
             // ratcheted-down .value in autotune.config from before the removal; without
@@ -4760,6 +4768,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         protected boolean rangeTracksLiveState() {
+            return false;
+        }
+
+        /**
+         * <p>Is this parameter's band recomputed from live state, so the band its
+         * constructor was handed is only a placeholder?
+         * <p>Seven parameters scale their bounds from the bandwidth share a throttle is
+         * sized against, from cores and heap, or from another parameter they are
+         * chained to. At construction time the code band is all there is, and clamping
+         * a persisted value into it discards what the tuning cycle had reached: measured
+         * on a live router the RED queue thresholds lost 2,352,751 bytes to a
+         * 131,072-byte placeholder ceiling at every startup, and the ladder started
+         * again from that ceiling. The live band is in place before the first update,
+         * and the restore path clamps against it, so a value outside the placeholder is
+         * not a stale one and has to be left alone until then.
+         *
+         * @return true when the bounds come from {@link #getDefaultMin} or
+         *         {@link #getDefaultMax} rather than from the constructor
+         * @since 0.9.72+
+         */
+        protected boolean bandScalesWithLiveState() {
             return false;
         }
 
@@ -6038,6 +6067,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         static int revertTarget(int factoryDefault, int min, int max) {
             return Math.max(min, Math.min(max, factoryDefault));
+        }
+
+        /**
+         * <p>Pure decision: the persisted tuned value to start a parameter on.
+         * <p>A parameter whose band is recomputed from live state is built with a
+         * placeholder band, and a value the tuning cycle reached under the live band is
+         * routinely outside it - the two RED queue thresholds sit eight times above
+         * theirs. Clamping that value at construction is what makes a router forget its
+         * own tuning on every restart, so it is kept and clamped later, against the band
+         * that is actually in force.
+         *
+         * @param raw the value stored in autotune.config
+         * @param min the constructor's band floor
+         * @param max the constructor's band ceiling
+         * @param bandScales true when the parameter's bounds come from live state
+         * @return the value to start on, clamped only when the band is a constant
+         * @since 0.9.72+
+         */
+        static int startupPersistedValue(int raw, int min, int max, boolean bandScales) {
+            return bandScales ? raw : Math.max(min, Math.min(max, raw));
         }
 
         /**
@@ -11799,6 +11848,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return redBandStep(getDefaultMin(ctx), getDefaultMax(ctx));
         }
 
+        /**
+         * <p>The band is the participating share bandwidth - the constructor's 1KB to
+         * 64KB is a placeholder for a router whose share is measured in MB/s - so a
+         * tuned threshold outside that placeholder is in range, not stale.
+         *
+         * @return true, the bounds come from the bandwidth share
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
+            return true;
+        }
+
         protected void applyValue(int value) {
             SyntheticREDQueue.updateAllMinThresholds(value);
         }
@@ -11879,6 +11940,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         @Override
         protected int getDefaultStep(RouterContext ctx) {
             return redBandStep(getDefaultMin(ctx), getDefaultMax(ctx));
+        }
+
+        /**
+         * <p>The band is twice the participating share bandwidth - the constructor's
+         * 2KB to 128KB is a placeholder for a router whose share is measured in MB/s -
+         * so a tuned threshold outside that placeholder is in range, not stale.
+         *
+         * @return true, the bounds come from the bandwidth share
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
+            return true;
         }
 
         protected void applyValue(int value) {
@@ -13342,6 +13415,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return true;
         }
 
+        /**
+         * <p>The ceiling is the resend-delay ceiling another parameter holds, so the
+         * constructor's ceiling only bounds a band that starts far below it - a value
+         * near the live ceiling is inside range, not stale.
+         *
+         * @return true, the ceiling is another parameter's applied value
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
+            return true;
+        }
+
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("setMaxRTO", value);
         }
@@ -14648,6 +14733,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return ceil > 0 ? ceil : _defaultMax;
         }
 
+        /**
+         * <p>The ceiling is the streaming module's own limit, read at tuning time, so
+         * the constructor's ceiling is a placeholder for a session that allows more -
+         * a value near the live ceiling is inside range, not stale.
+         *
+         * @return true, the ceiling is the streaming module's limit
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
+            return true;
+        }
+
         /** <p>Apply the tunable value to the streaming override. */
         protected void applyValue(int value) {
             StreamingReflector.invokeSetInt("setMaxStreamsOverride", value);
@@ -15238,6 +15335,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return true;
         }
 
+        /**
+         * <p>The ceiling is the search-time cap another parameter holds, so the
+         * constructor's ceiling only bounds a band that starts far below it - a value
+         * near the live ceiling is inside range, not stale.
+         *
+         * @return true, the ceiling is another parameter's applied value
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
+            return true;
+        }
+
         protected void applyValue(int value) {
             IterativeSearchJob.setMaxLeaseSetLookupTime(value);
         }
@@ -15360,6 +15469,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         @Override
         protected int getDefaultMin(RouterContext ctx) {
             return riLookupFloorMs();
+        }
+
+        /**
+         * <p>The floor is derived from the Router Info search budget the router is
+         * working with, so the constructor's floor is a placeholder for a busier
+         * router - a value above it is inside range, not stale.
+         *
+         * @return true, the floor comes from the live search budget
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
+            return true;
         }
 
         protected void applyValue(int value) {
@@ -18944,6 +19065,18 @@ SendPoolCapacityParam() {
          */
         @Override
         protected boolean rangeTracksLiveState() {
+            return true;
+        }
+
+        /**
+         * <p>Both bounds are derived - the floor from the active peer count, the ceiling
+         * from cores and heap - so the constructor's band is a starting point, not the
+         * band this router runs in.
+         *
+         * @return true, the bounds come from live state
+         */
+        @Override
+        protected boolean bandScalesWithLiveState() {
             return true;
         }
 

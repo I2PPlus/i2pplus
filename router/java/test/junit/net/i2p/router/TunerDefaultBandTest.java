@@ -227,6 +227,47 @@ public class TunerDefaultBandTest {
     }
 
     /**
+     * <p>Does this parameter compute a band bound instead of using the one its
+     * constructor was handed?
+     *
+     * @param param the registered parameter
+     * @param name the band method, {@code getDefaultMin} or {@code getDefaultMax}
+     * @return true when a parameter class, and not the base, declares the method
+     */
+    private static boolean overridesBandMethod(Object param, String name) {
+        for (Class<?> c = param.getClass(); c != null; c = c.getSuperclass()) {
+            if ("BaseParam".equals(c.getSimpleName()))
+                return false;
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals(name) && m.getParameterTypes().length == 1)
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * <p>Every parameter that recomputes its band from live state says so. The band a
+     * constructor is handed is what a persisted value is clamped against at startup,
+     * and for these parameters it is a placeholder: measured on a live router the RED
+     * queue thresholds lost a tuned 2,352,751 bytes to a 131,072-byte placeholder
+     * ceiling on every startup, and the ladder started again from that ceiling.
+     */
+    @Test
+    public void everyScaledBandSaysSo() {
+        Set<String> silent = new TreeSet<String>();
+        for (Object p : params()) {
+            Tuner.TunableParam tp = (Tuner.TunableParam) p;
+            if ((overridesBandMethod(p, "getDefaultMin") ||
+                 overridesBandMethod(p, "getDefaultMax")) &&
+                !hook(p, "bandScalesWithLiveState"))
+                silent.add(tp.getName());
+        }
+        assertEquals("parameters with a band computed from live state that do not say so",
+                     Collections.emptySet(), silent);
+    }
+
+    /**
      * <p>The UDP concurrent-message floor is the cores-scaled figure the exception
      * claims it is, and on a router with enough cores it sits above the cap the
      * transport ships ({@link PeerState#getDefaultMaxConcurrentMessages()}) - which
