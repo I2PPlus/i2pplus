@@ -437,12 +437,10 @@ class ConnectionAcceptor implements Runnable {
             String reason = _badReasons.get(h);
             _log.warnThrottled(
                     "snark-reject-client",
-                    "[Snark] Rejecting a connection from client ["
-                            + h.toShortBase32()
-                            + "] after "
-                            + bad
-                            + "/" + MAX_BAD + " failures -> "
-                            + (reason != null ? reason : "Banlisted"));
+                    "[Snark] Rejecting a client connection -> Too many failures from this client" +
+                            "\n* Client: [" + h.toShortBase32() + "]" +
+                            " * Failures: " + bad + "/" + MAX_BAD +
+                            " * Reason: " + (reason != null ? reason : "Banlisted"));
             try {
                 socket.reset();
             } catch (IOException ioe) { /* ignored */ }
@@ -683,11 +681,12 @@ class ConnectionAcceptor implements Runnable {
             } catch (PeerAcceptor.ProtocolException ihe) {
                 Hash h = _socket.getPeerDestination().calculateHash();
                 _badCounter.increment(h);
-                _badReasons.put(h, "protocol error: " + ihe.getMessage());
+                _badReasons.put(h, "protocol error (" + ihe.getMessage() + ")");
                 if (_log.shouldInfo()) {
                     // the message names the fault; the trace is the same three
                     // frames for every bad handshake
-                    _log.info("Protocol error from a peer -> Peer: " + SnarkLogFormatter.dest(h)
+                    _log.info("Protocol error from a peer -> Closing the connection"
+                              + "\n* Peer: " + SnarkLogFormatter.dest(h)
                               + " * Reason: " + ihe.getMessage());
                 }
                 try {
