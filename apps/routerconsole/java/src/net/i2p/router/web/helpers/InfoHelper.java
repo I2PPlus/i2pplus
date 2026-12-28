@@ -7,6 +7,7 @@ import java.io.UnsupportedEncodingException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.Locale;
 import java.util.SortedMap;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
@@ -302,8 +303,12 @@ public class InfoHelper extends HelperBase {
         }
         if (getUdpIP() != null && getUdpPort() != null) {
             buf.append("<tr><td><b>").append(_t("IP Address")).append(":</b></td><td class=ajax>").append(getUdpIP());
-            if (lastCountry() != null) {
-                buf.append(" &ensp;<img width=20 height=15 src=\"/flags.jsp?c=").append(lastCountry()).append("\">");
+            String country = lastCountry();
+            if (country != null) {
+                // the alt is the country code, sized to fit the 20x15 box it replaces
+                buf.append(" &ensp;<img width=20 height=15 style=font-size:11px alt=\"")
+                   .append(country.toUpperCase(Locale.US)).append("\" src=\"/flags.jsp?c=")
+                   .append(country).append("\">");
             }
             buf.append(" &ensp;<b>").append(_t("UDP Port")).append(":</b> ").append(getUdpPort())
                .append(" &ensp;<b>").append(_t("Status")).append(":</b> ").append(_t(_context.commSystem().getStatus().toStatusString()))
