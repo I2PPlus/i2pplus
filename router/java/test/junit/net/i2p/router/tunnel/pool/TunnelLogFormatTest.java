@@ -114,6 +114,35 @@ public class TunnelLogFormatTest {
     }
 
     /**
+     * <p>A cleanup sweep runs every few seconds, so its row stands for a window of
+     * sweeps and has to say so: a bare count of one read as an event told the reader
+     * nothing about a pool shedding dozens of zombies an hour.
+     */
+    @Test
+    public void zombieCleanupRowCountsTheWindowItStandsFor() {
+        String entry = TunnelPool.zombieCleanupLine("Inbound Client tunnel [ZzzOT]", 37);
+        assertEquals("Inbound Client tunnel [ZzzOT] -> Cleaned up expired zombie tunnels" +
+                     "\n* Removed: 37 since the last row", entry);
+        assertWithinLimit(entry);
+    }
+
+    /**
+     * <p>The past-cap row names how many acceptances it stands for beside the counts
+     * that explain them, and every rendered line still fits the house limit with a
+     * long pool label and four values.
+     */
+    @Test
+    public void pastCapRowCountsTheAcceptancesItStandsFor() {
+        String entry = TunnelPool.pastCapLine("Outbound Client tunnel [ZzzExploratory]", 12,
+                                              3, 6, 6);
+        assertEquals("Outbound Client tunnel [ZzzExploratory] ->" +
+                     " Accepted a build past the cap for tunnels expiring soon" +
+                     "\n* Accepted: 12 since the last row" +
+                     " * Expiring: 3 * Usable: 6 * Maximum: 6", entry);
+        assertWithinLimit(entry);
+    }
+
+    /**
      * <p>A config with its direction fixed, for the gateway-role cases.
      *
      * @param inbound the direction to report

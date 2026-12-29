@@ -243,6 +243,49 @@ public class TunnelPool {
     private long _nextZombieLog;
 
     /**
+     * <p>Minimum gap between "cleaned up expired zombie tunnels" rows from one pool.
+     * <p>The cleanup sweep runs every few seconds and a pool whose tunnels cycle
+     * normally removes about one zombie almost every pass: measured on a live router,
+     * 407 rows in 66 minutes, a third of every WARN row the router wrote, each naming a
+     * count of one the reader could do nothing with. One row per pool per window,
+     * carrying how many removals it stands for, keeps the finding - a pool shedding
+     * dozens of zombies is churning - and drops the rest.
+     *
+     * @since 0.9.72+
+     */
+    private static final long ZOMBIE_CLEANUP_LOG_INTERVAL_MS = 60 * 1000L;
+
+    /** <p>Zombie tunnels removed since the last cleanup row was written. */
+    private int _zombiesSinceCleanupLog;
+
+    /**
+     * <p>Wall-clock guard for the cleanup row; see
+     * {@link #ZOMBIE_CLEANUP_LOG_INTERVAL_MS}.
+     */
+    private long _nextCleanupLog;
+
+    /**
+     * <p>Minimum gap between "accepted a build past the cap" rows from one pool.
+     * <p>A pool at its ceiling with tunnels about to expire admits their replacements
+     * past the cap on purpose, and does it several times a minute: measured on a live
+     * router, 269 rows in 66 minutes across twenty pools, every one a routine
+     * replacement build. One row per pool per window, counting the acceptances it stands
+     * for, keeps the finding - a pool that never gets back under its cap - and drops the
+     * chatter.
+     *
+     * @since 0.9.72+
+     */
+    private static final long PAST_CAP_LOG_INTERVAL_MS = 60 * 1000L;
+
+    /** <p>Builds accepted past the cap since the last past-cap row was written. */
+    private int _pastCapSinceLog;
+
+    /**
+     * <p>Wall-clock guard for the past-cap row; see {@link #PAST_CAP_LOG_INTERVAL_MS}.
+     */
+    private long _nextPastCapLog;
+
+    /**
      * <p>Which peers this pool has already had a lost session credited for, mapped to
      * when that credit was written.
      * <p>The health counts run on the ensure loop, so one zombie tunnel is walked
@@ -5537,11 +5580,17 @@ public class TunnelPool {
                 if (admitsBuildForDyingTunnels(usable, maxUsable, dying)) {
                     _tunnels.add(info);
                     _recentlyAddedTunnels.put(gatewayId, now);
-                    if (_log.shouldWarn()) {
-                        _log.warn(toString() + " -> Accepted a build past the cap for " +
-                                  "tunnels that expire soon" +
-                                  "\n* Expiring: " + dying + " * Usable: " + usable +
-                                  " * Maximum: " + maxUsable);
+                    _pastCapSinceLog++;
+                    if (now >= _nextPastCapLog) {
+                        _nextPastCapLog = now + PAST_CAP_LOG_INTERVAL_MS;
+                        if (_log.shouldWarn())
+                            _log.warn(pastCapLine(toString(), _pastCapSinceLog, dying,
+                                                  usable, maxUsable));
+                        _pastCapSinceLog = 0;
+                    } else if (_log.shouldDebug()) {
+                        _log.debug(toString() + " -> Accepted a build past the cap for " +
+                                   "tunnels expiring soon" +
+                                   "\n* Total since the last row: " + _pastCapSinceLog);
                     }
                     return true;
                 }
@@ -11067,14 +11116,60 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Warn once per cycle when zombie or stale untested tunnels were removed.
+     * <p>Builds the row reporting zombie tunnels removed by a cleanup sweep.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param removed zombie tunnels removed since the last row was written
+     * @return the row, one continuation line naming the count it stands for
+     * @since 0.9.72+
+     */
+    static String zombieCleanupLine(String pool, int removed) {
+        // No "from pool": the pool is the subject of the row already.
+        return pool + " -> Cleaned up expired zombie tunnels" +
+               "\n* Removed: " + removed + " since the last row";
+    }
+
+    /**
+     * <p>Builds the row reporting builds a pool admitted past its tunnel cap to
+     * replace tunnels about to expire.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param accepted builds admitted since the last row was written
+     * @param dying tunnels expiring inside the pre-build window, the reason for the cap
+     * @param usable tunnels a new build would have to fit under
+     * @param maxUsable the cap on usable tunnels
+     * @return the row, one continuation line carrying the counts
+     * @since 0.9.72+
+     */
+    static String pastCapLine(String pool, int accepted, int dying, int usable, int maxUsable) {
+        return pool + " -> Accepted a build past the cap for tunnels expiring soon" +
+               "\n* Accepted: " + accepted + " since the last row" +
+               " * Expiring: " + dying + " * Usable: " + usable +
+               " * Maximum: " + maxUsable;
+    }
+
+    /**
+     * <p>Report the tunnels a cleanup sweep removed, one row per pool per window.
+     * <p>A sweep runs every few seconds, so a row per sweep is a row per second - see
+     * {@link #ZOMBIE_CLEANUP_LOG_INTERVAL_MS}. The removals are carried across the
+     * window so the row that is written says how much it stands for.
      *
      * @param stats the sweep's counters holding the cleanup tallies
      */
     private void logCleanupSummary(TunnelStats stats) {
-        if (stats.expiredZombies > 0 && _log.shouldWarn()) {
-            // No "from pool": the pool is the subject of the row already.
-            _log.warn(toString() + " -> Cleaned up " + stats.expiredZombies + " expired zombie tunnels");
+        if (stats.expiredZombies > 0) {
+            _zombiesSinceCleanupLog += stats.expiredZombies;
+            long now = _context.clock().now();
+            if (now >= _nextCleanupLog) {
+                _nextCleanupLog = now + ZOMBIE_CLEANUP_LOG_INTERVAL_MS;
+                if (_log.shouldWarn())
+                    _log.warn(zombieCleanupLine(toString(), _zombiesSinceCleanupLog));
+                _zombiesSinceCleanupLog = 0;
+            } else if (_log.shouldDebug()) {
+                _log.debug(toString() + " -> Cleaned up " + stats.expiredZombies +
+                           " expired zombie tunnels * Total since the last row: " +
+                           _zombiesSinceCleanupLog);
+            }
         }
         if (stats.staleUntestedCount > 0 && _log.shouldWarn()) {
             _log.warn(toString() + " -> Pruned " + stats.staleUntestedCount +
