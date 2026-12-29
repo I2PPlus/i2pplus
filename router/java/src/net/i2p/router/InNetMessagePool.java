@@ -276,6 +276,41 @@ public class InNetMessagePool implements Service {
                (falsePositive > 0 ? " * False positive rate: " + falsePositive : "");
     }
 
+    /** <p>The longest a rendered log line may run before it wraps. */
+    private static final int LOG_LINE_MAX = 100;
+
+    /**
+     * <p>Joins a drop phrase and its segments into one row.
+     * <p>The pool used to write the phrase, then break to a continuation line, then
+     * write the segments - two rendered lines whatever the content. The commonest drop
+     * on a live router, an expired TunnelDataMessage, has one duration to report, and
+     * the tail line ran 18 characters wide under a 67-character head. Segments go on the
+     * head line while they fit inside the column, and only the overflow starts a
+     * continuation, breaking between segments and never inside a value.
+     *
+     * @param phrase the drop phrase from {@link #dropPhrase}, never null
+     * @param segments each a {@code " * key: value"} run from {@link #expiryClause} or
+     *                 {@link #duplicateClause}, or empty to skip it
+     * @return the row, on one line when the segments fit the column
+     * @since 0.9.72+
+     */
+    static String dropRow(String phrase, String... segments) {
+        StringBuilder rv = new StringBuilder(phrase);
+        int line = phrase.length();
+        for (String seg : segments) {
+            if (seg == null || seg.length() <= 3) {continue;}
+            String body = seg.substring(3);
+            if (line + seg.length() > LOG_LINE_MAX) {
+                rv.append("\n* ").append(body);
+                line = body.length() + 2;
+            } else {
+                rv.append(" * ").append(body);
+                line += seg.length();
+            }
+        }
+        return rv.toString();
+    }
+
     /**
      * <p>The drop as a phrase with its cause after the arrow: the validator's reason
      * folded into what is being dropped rather than repeated verbatim. "Dropping
@@ -337,17 +372,21 @@ public class InNetMessagePool implements Service {
         String name = messageBody.getClass().getSimpleName();
         String phrase = dropPhrase(name, reason);
         if (_log.shouldInfo() || _log.shouldWarn()) {
-            String line = phrase + "\n* XOR MsgID: " + msgID + expiryClause(exp, now);
-            if (reason.startsWith("Duplicate")) {
-                // A full filter calls a message a duplicate without having seen
-                // it, so the running count and the collision rate qualify the
-                // claim. They used to be a second entry from the validator, on
-                // every duplicate, with a message id the reader could not line up
-                // with this one - the pool's id is the XOR'd one.
-                MessageValidator validator = _context.messageValidator();
-                line += duplicateClause(validator.getDuplicateCount(),
-                                        validator.getFalsePositiveRate());
-            }
+            // The segments go on the phrase's line while they fit there. The row used
+            // to start its second line unconditionally, so the commonest drop on a
+            // live router - 258 expired TunnelDataMessages in 21 minutes - wrote 85
+            // characters of finding across two lines, the tail 18 wide.
+            // An expired message's pool id is the one value here no reader can act on:
+            // the finding is how far past its deadline the sender's clock was. Every
+            // other reason keeps the id, which is the handle the message-history entry
+            // is filed under.
+            String line = dropRow(phrase,
+                                  reason.startsWith("Expired") ? "" : " * XOR MsgID: " + msgID,
+                                  expiryClause(exp, now),
+                                  reason.startsWith("Duplicate") ?
+                                  duplicateClause(_context.messageValidator().getDuplicateCount(),
+                                                  _context.messageValidator().getFalsePositiveRate())
+                                  : "");
             if (_log.shouldInfo()) {
                 _log.info(line);
             } else {
