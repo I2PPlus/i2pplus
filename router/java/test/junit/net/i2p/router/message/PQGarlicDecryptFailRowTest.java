@@ -1,0 +1,140 @@
+package net.i2p.router.message;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import net.i2p.crypto.EncType;
+
+/**
+ * <p>The row for a post-quantum garlic decrypt that produced no cloves, and the cause
+ * words it is built from.
+ *
+ * <p>The warning a router actually wrote was "PQ decryption failed for MLKEM768_X25519" -
+ * no cause, no value, nothing to act on, 17 rows in a 21-minute window on a live router.
+ * The debug row beside it carried the tag counts that are the diagnosis, but joined its
+ * segments with bare spaces, put a second arrow in the middle of the row, and wrapped the
+ * payload size in parentheses.
+ *
+ * @since 0.9.72+
+ */
+public class PQGarlicDecryptFailRowTest {
+
+    /** <p>The longest a rendered log line may run. */
+    private static final int MAX_LINE = 100;
+
+    /** <p>A post-quantum key type as the row prints it. */
+    private static final EncType TYPE = EncType.MLKEM768_X25519;
+
+    /** <p>Runs the cases; the row and the cause are statics taking their parts. */
+    public PQGarlicDecryptFailRowTest() {
+    }
+
+    /**
+     * <p>The tag counts decide the words: no tags at all means no one can decrypt it until
+     * a session is built, tags in hand means a key or tag mismatch. Those are different
+     * findings for an operator, and the old wording - "Decryption failed with available
+     * tags" - named the counts without saying what they meant.
+     */
+    @Test
+    public void theCauseFollowsTheTagCounts() {
+        assertEquals("No session tags available", GarlicMessageParser.pqDecryptCause(0, 0));
+        assertEquals("No PQ session tags available", GarlicMessageParser.pqDecryptCause(3, 0));
+        assertEquals("No EC session tags available", GarlicMessageParser.pqDecryptCause(0, 3));
+        assertEquals("No tag matched the message", GarlicMessageParser.pqDecryptCause(3, 3));
+    }
+
+    /**
+     * <p>A key manager with no post-quantum side reports one count, not two, and the
+     * cause still separates "nothing to try" from "tried and missed".
+     */
+    @Test
+    public void aClassicOnlyKeyManagerStillSeparatesTheFindings() {
+        assertEquals("No session tags available", GarlicMessageParser.pqDecryptCause(0, -1));
+        assertEquals("No tag matched the message", GarlicMessageParser.pqDecryptCause(5, -1));
+    }
+
+    /**
+     * <p>The warning carries a cause. The row a live router wrote at WARN named the key
+     * type and nothing else, so 17 of them in 21 minutes told an operator that something
+     * had failed and never what.
+     */
+    @Test
+    public void theWarningCarriesACauseNotJustAFailure() {
+        String row = GarlicMessageParser.pqDecryptFailRow(TYPE, "No PQ session tags available",
+                                                         1400);
+        assertTrue(row, row.startsWith("PQ decryption failed for " + TYPE + " -> "));
+        assertTrue("the cause follows the arrow: " + row,
+                   row.contains("-> No PQ session tags available"));
+        assertTrue("the payload size is a labelled value: " + row,
+                   row.contains(" * Data size: 1400 bytes"));
+    }
+
+    /**
+     * <p>One arrow per row. The debug row used to append a second arrow after its tag
+     * counts, so the row had two findings pointing at different places and the first arrow
+     * no longer meant anything.
+     */
+    @Test
+    public void aRowCarriesExactlyOneArrow() {
+        String row = GarlicMessageParser.pqDecryptFailRow(
+                TYPE, "No tag matched the message", 1400,
+                "Key manager: MuxedPQSKM", "EC tags: 3", "PQ tags: 0");
+        assertEquals("one arrow in the whole row: " + row, 1, row.split(" -> ").length - 1);
+    }
+
+    /**
+     * <p>Segments are separated by the house marker, never by a bare space, and the size
+     * is a segment rather than a parenthetical. The old debug row read "PQ decryption
+     * failed for X SKM type: MuxedPQSKM EC tags: 3 PQ tags: 0 -> ... (Data size: 1400)".
+     */
+    @Test
+    public void segmentsUseTheHouseMarkerNotBareSpaces() {
+        String row = GarlicMessageParser.pqDecryptFailRow(
+                TYPE, "No tag matched the message", 1400,
+                "Key manager: MuxedPQSKM", "EC tags: 3", "PQ tags: 0");
+        for (String part : new String[] {"Key manager: MuxedPQSKM", "EC tags: 3", "PQ tags: 0",
+                                         "Data size: 1400 bytes"}) {
+            assertTrue("named as a segment: " + row,
+                       row.contains(" * " + part) || row.contains("\n* " + part));
+        }
+        assertFalse("no parenthetical values: " + row, row.contains("("));
+    }
+
+    /**
+     * <p>An empty detail is skipped rather than written as an empty segment.
+     */
+    @Test
+    public void emptyDetailsAreSkipped() {
+        String row = GarlicMessageParser.pqDecryptFailRow(TYPE, "Incompatible Session Key Manager",
+                                                         64, "", null);
+        assertFalse("no dangling separator: " + row, row.endsWith("*"));
+        assertFalse(row, row.contains(" * *"));
+        assertTrue(row, row.contains(" * Data size: 64 bytes"));
+    }
+
+    /**
+     * <p>No rendered line runs past the log page, and a break falls between segments,
+     * never inside a value.
+     */
+    @Test
+    public void everyRenderedLineFitsTheColumn() {
+        String[] rows = {GarlicMessageParser.pqDecryptFailRow(TYPE, "No session tags available",
+                                                              1400),
+                         GarlicMessageParser.pqDecryptFailRow(
+                                 TYPE, "No EC session tags available", 999999,
+                                 "Key manager: MuxedPQSKM", "EC tags: 12345", "PQ tags: 23456"),
+                         GarlicMessageParser.pqDecryptFailRow(
+                                 EncType.MLKEM1024_X25519, "No tag matched the message",
+                                 1234, "Key manager: SomeVeryLongSessionKeyManagerName",
+                                 "Tags: 7", "Destination: PQ-only")};
+        for (String row : rows) {
+            for (String line : row.split("\n")) {
+                assertTrue("line runs " + line.length() + " chars: " + line,
+                           line.length() <= MAX_LINE);
+            }
+        }
+    }
+}

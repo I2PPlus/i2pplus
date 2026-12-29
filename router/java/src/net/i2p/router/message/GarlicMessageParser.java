@@ -104,49 +104,46 @@ public class GarlicMessageParser {
                     }
                     return rv;
                 } else {
-                    if (debug) {
-                        StringBuilder buf = new StringBuilder(256);
-                        buf.append("PQ decryption failed for ").append(type);
+                    if (debug || warn) {
+                        // The tag counts are the cause: they say whether the message
+                        // arrived with no tags to try at all, or with tags that did not
+                        // match it. The WARN row used to carry neither the counts nor any
+                        // cause at all - "PQ decryption failed for MLKEM768_X25519", 17
+                        // rows in a 21-minute live window, none of them actionable - and
+                        // the debug row spelled its segments out with bare spaces and put
+                        // a second arrow in the middle of the row. Two map reads per
+                        // failure, and the row is written about once a minute.
+                        String cause;
+                        String manager;
+                        String tagDetail;
                         if (skm instanceof MuxedPQSKM) {
                             MuxedPQSKM mpq = (MuxedPQSKM) skm;
-                            buf.append(" SKM type: MuxedPQSKM");
                             // Convert PrivateKey to PublicKey for tag lookup
                             PublicKey ecPubKey = encryptionKey.toPublic();
                             int ecTags = mpq.getECSKM().getAvailableTags(ecPubKey, null);
                             int pqTags = mpq.getPQSKM().getAvailableTags(ecPubKey, null);
-                            buf.append(" EC tags: ").append(ecTags);
-                            buf.append(" PQ tags: ").append(pqTags);
-                            if (ecTags == 0 && pqTags == 0) {
-                                buf.append(" -> No session tags available");
-                            } else if (pqTags == 0) {
-                                buf.append(" -> No PQ session tags available");
-                            } else if (ecTags == 0) {
-                                buf.append(" -> No EC session tags available");
-                            } else {
-                                buf.append(" -> Decryption failed with available tags");
-                            }
+                            cause = pqDecryptCause(ecTags, pqTags);
+                            manager = "Key manager: MuxedPQSKM";
+                            tagDetail = "EC tags: " + ecTags + " * PQ tags: " + pqTags;
                         } else if (skm instanceof RatchetSKM) {
                             // Convert PrivateKey to PublicKey for tag lookup
                             PublicKey pubKey = encryptionKey.toPublic();
                             int tags = ((RatchetSKM) skm).getAvailableTags(pubKey, null);
-                            buf.append(" Tags: ").append(tags);
-                            if (tags == 0) {
-                                buf.append(" -> No session tags available");
-                            } else {
-                                buf.append(" -> Decryption failed with available tags");
-                            }
-                            buf.append(" (PQ-only destination)");
+                            cause = pqDecryptCause(tags, -1);
+                            manager = "";
+                            tagDetail = "Tags: " + tags + " * Destination: PQ-only";
                         } else {
-                            buf.append(" SKM type: ").append(skm.getClass().getSimpleName());
-                            buf.append(" -> Incompatible Session Key Manager");
+                            cause = "Incompatible Session Key Manager";
+                            manager = "Key manager: " + skm.getClass().getSimpleName();
+                            tagDetail = "";
                         }
-                        buf.append(" (Data size: ").append(encData.length).append(")");
-                        _log.debug(buf.toString());
-                    } else if (warn) {
-                        // Throttled - this fires on every failed PQ garlic
-                        // message. The tag-count enrichment above is debug-only
-                        // detail, skip it here.
-                        _log.warnThrottled("pq-decrypt-fail", "PQ decryption failed for " + type);
+                        String row = pqDecryptFailRow(type, cause, encData.length, manager, tagDetail);
+                        if (debug) {
+                            _log.debug(row);
+                        } else {
+                            // Throttled - this fires on every failed PQ garlic message
+                            _log.warnThrottled("pq-decrypt-fail", row);
+                        }
                     }
                     return null;
                 }
@@ -174,6 +171,75 @@ public class GarlicMessageParser {
                 return null;
             }
         }
+    }
+
+    /** <p>How long one rendered line of a log row may run. */
+    private static final int LOG_LINE_MAX = 100;
+
+    /**
+     * <p>Why a post-quantum garlic decrypt produced no cloves, from the tag counts the
+     * key manager holds for this destination.
+     * <p>The counts are the whole diagnosis: a destination with no tags at all cannot be
+     * decrypted by anyone until a session is built, and one with tags in hand is a key or
+     * tag mismatch. The old debug row said "Decryption failed with available tags", which
+     * named the counts without saying what they meant, and the WARN row said nothing.
+     *
+     * @param ecTags classic tags available, 0 or more
+     * @param pqTags post-quantum tags available, or -1 when the key manager has no
+     *               post-quantum side to report
+     * @return the cause in words, never null
+     * @since 0.9.72+
+     */
+    static String pqDecryptCause(int ecTags, int pqTags) {
+        if (pqTags < 0) {
+            return ecTags == 0 ? "No session tags available" : "No tag matched the message";
+        }
+        if (ecTags == 0 && pqTags == 0) {return "No session tags available";}
+        if (pqTags == 0) {return "No PQ session tags available";}
+        if (ecTags == 0) {return "No EC session tags available";}
+        return "No tag matched the message";
+    }
+
+    /**
+     * <p>The row for a post-quantum garlic decrypt that produced no cloves.
+     * <p>One arrow, one cause, and the values that support it as {@code *}-separated
+     * segments. The debug row used to build itself with bare spaces between segments, put
+     * a second arrow in the middle of the row, and carry the message size in parentheses;
+     * the WARN row carried no cause and no value at all - 17 rows in a 21-minute window on
+     * a live router, none of them actionable.
+     * <p>Pure formatting - no state, safe for unit tests.
+     *
+     * @param type the encryption type the message was addressed to
+     * @param cause the reason in words, from {@link #pqDecryptCause(int, int)}
+     * @param dataSize the encrypted payload, in bytes
+     * @param details each a {@code key: value} segment, empty entries skipped
+     * @return the row, breaking between segments and never inside one
+     * @since 0.9.72+
+     */
+    static String pqDecryptFailRow(EncType type, String cause, int dataSize, String... details) {
+        String head = "PQ decryption failed for " + type + " -> " + cause;
+        StringBuilder rv = new StringBuilder(head.length() + 64);
+        rv.append(head);
+        int line = head.length();
+        String size = "Data size: " + dataSize + " bytes";
+        for (String seg : details) {
+            if (seg == null || seg.isEmpty()) {continue;}
+            // The size goes last and has to fit wherever the row ends up, so it is
+            // charged before the segments that may push the row onto another line.
+            if (line + seg.length() + 3 + size.length() + 3 > LOG_LINE_MAX) {
+                rv.append("\n* ").append(seg);
+                line = seg.length() + 2;
+            } else {
+                rv.append(" * ").append(seg);
+                line += seg.length() + 3;
+            }
+        }
+        if (line + size.length() + 3 > LOG_LINE_MAX) {
+            rv.append("\n* ").append(size);
+        } else {
+            rv.append(" * ").append(size);
+        }
+        return rv.toString();
     }
 
     /**
