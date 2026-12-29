@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.router.RouterContext;
-import net.i2p.router.Tuner;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
@@ -247,7 +246,6 @@ public class Writer {
             if (_log.shouldInfo()) _log.info("Starting writer");
             NTCPConnection con = null;
             while (!_stop) {
-                Tuner.adjustHandlerPriority();
                 try {
                     synchronized (_pendingConnections) {
                         boolean keepWriting = (con != null) && _writeAfterLive.remove(con);

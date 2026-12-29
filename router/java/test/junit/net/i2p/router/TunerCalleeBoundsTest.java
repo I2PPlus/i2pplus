@@ -267,26 +267,19 @@ public class TunerCalleeBoundsTest {
     }
 
     /**
-     * <p>Apply and verify share one field for the params whose consumer reads a Tuner
-     * static. Both of these verified against a config property the tuning path never
-     * writes, so every cycle reported a value that could not move; the setters below
-     * are the only way in, and the getters the consumers use are the only way out.
+     * <p>Apply and verify share one field for the param whose consumer reads a Tuner
+     * static. It verified against a config property the tuning path never writes, so
+     * every cycle reported a value that could not move; the setter below is the only way
+     * in, and the getter the consumer uses is the only way out.
      */
     @Test
-    public void dispatchAgeAndHandlerPriorityHaveOneSource() {
+    public void dispatchAgeHasOneSource() {
         int age = Tuner.getMaxDispatchAgeMs();
         try {
             Tuner.setMaxDispatchAgeMs(age + 500);
             assertEquals(age + 500, Tuner.getMaxDispatchAgeMs());
         } finally {
             Tuner.setMaxDispatchAgeMs(age);
-        }
-        int priority = Tuner.getHandlerThreadPriority();
-        try {
-            Tuner.setHandlerThreadPriority(priority + 1);
-            assertEquals(priority + 1, Tuner.getHandlerThreadPriority());
-        } finally {
-            Tuner.setHandlerThreadPriority(priority);
         }
     }
 }

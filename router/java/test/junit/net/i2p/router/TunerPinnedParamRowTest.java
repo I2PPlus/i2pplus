@@ -75,8 +75,8 @@ public class TunerPinnedParamRowTest {
     public void entryCarriesTheBoundAndEveryReason() {
         assertEquals("udp.peer.maxSendWindow at minimum, fast cycle, signal unmoved",
                      Tuner.pinnedParamEntry("udp.peer.maxSendWindow", true, true, false, false, false, true, 0));
-        assertEquals("i2p.router.handlerThreadPriority at maximum",
-                     Tuner.pinnedParamEntry("i2p.router.handlerThreadPriority", false, false,
+        assertEquals("i2p.router.maxDispatchAge at maximum",
+                     Tuner.pinnedParamEntry("i2p.router.maxDispatchAge", false, false,
                                             false, false, false, false, 0));
     }
 
@@ -174,7 +174,7 @@ public class TunerPinnedParamRowTest {
         String entry = Tuner.pinnedParamEntry(longest, true, true, false, true, true, true, 123456);
         assertFalse(entry, entry.contains("\n"));
         assertTrue(entry, (CONTINUATION + entry).length() <= MAX_LINE);
-        for (String name : new String[] {"i2p.router.handlerThreadPriority", "udp.peer.concurrentMaxMessages",
+        for (String name : new String[] {"i2p.router.maxDispatchAge", "udp.peer.concurrentMaxMessages",
                                          "ntcp.sendFinisher.queueCapacity", "udp.peer.initConcurrentMsgs"}) {
             String line = CONTINUATION + Tuner.pinnedParamEntry(name, true, true, false, true, true, true, 123456);
             assertTrue(line, line.length() <= MAX_LINE);

@@ -222,8 +222,6 @@ public class TuningFormHandler extends FormHandler {
         t = new Tunable("i2cp.internalQueueSize", "i2cpInternalqueuesize");
         TUNED.add(t);
 // Router
-        t = new Tunable("i2p.router.handlerThreadPriority", "i2pRouterHandlerthreadpriority");
-        TUNED.add(t);
         t = new Tunable("i2p.router.maxDispatchAge", "i2pRouterMaxdispatchage");
         TUNED.add(t);
 // Streaming
@@ -2268,36 +2266,6 @@ public class TuningFormHandler extends FormHandler {
      * @param v raw text from the Step input, parsed by saveField()
      */
     public void setI2cpInternalqueuesizeStep(String v) { _formValues.put("i2cpInternalqueuesizeStep", v); }
-    /**
-     * <p>Record the Default control for the {@code i2p.router.handlerThreadPriority} Tuner
-     * param: the default the auto-tuner starts from and reverts toward.
-     * @param v raw text from the Default input, parsed by saveField()
-     */
-    public void setI2pRouterHandlerthreadpriorityDefault(String v) { _formValues.put("i2pRouterHandlerthreadpriorityDefault", v); }
-    /**
-     * <p>Record the Max control for the {@code i2p.router.handlerThreadPriority} Tuner
-     * param: the ceiling the auto-tuner will not go above.
-     * @param v raw text from the Max input, parsed by saveField()
-     */
-    public void setI2pRouterHandlerthreadpriorityMax(String v) { _formValues.put("i2pRouterHandlerthreadpriorityMax", v); }
-    /**
-     * <p>Record the Min control for the {@code i2p.router.handlerThreadPriority} Tuner
-     * param: the floor the auto-tuner will not go below.
-     * @param v raw text from the Min input, parsed by saveField()
-     */
-    public void setI2pRouterHandlerthreadpriorityMin(String v) { _formValues.put("i2pRouterHandlerthreadpriorityMin", v); }
-    /**
-     * <p>Record the Override control for the {@code i2p.router.handlerThreadPriority}
-     * Tuner param: negative resumes auto-tuning, non-negative locks a value.
-     * @param v form value: "-1" = auto, otherwise a manual lock
-     */
-    public void setI2pRouterHandlerthreadpriorityOverride(String v) { _formValues.put("i2pRouterHandlerthreadpriorityOverride", v); }
-    /**
-     * <p>Record the Step control for the {@code i2p.router.handlerThreadPriority} Tuner
-     * param: the largest change the auto-tuner may apply per update.
-     * @param v raw text from the Step input, parsed by saveField()
-     */
-    public void setI2pRouterHandlerthreadpriorityStep(String v) { _formValues.put("i2pRouterHandlerthreadpriorityStep", v); }
     /**
      * <p>Record the Default control for the {@code i2p.router.maxDispatchAge} Tuner param:
      * the default the auto-tuner starts from and reverts toward.

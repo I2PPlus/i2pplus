@@ -1076,20 +1076,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         maxDispatchAgeMs = value;
     }
 
-    /** <p>Priority for I/O handler threads — boosted under load, reduced when idle. */
-    private static volatile int handlerThreadPriority = Thread.NORM_PRIORITY;
-
-    /**
-     * <p>Records the tuned I/O handler thread priority, so the verify and
-     * {@link #getHandlerThreadPriority()} read one value.
-     *
-     * @param priority the thread priority to apply, in {@link Thread} scale
-     * @since 0.9.72+
-     */
-    static void setHandlerThreadPriority(int priority) {
-        handlerThreadPriority = priority;
-    }
-
     /**
      * <p>Per-pool test budget for client tunnels — high enough to never throttle.
      * Global caps (maxQueuedTests, hardLimit) protect the job queue instead.
@@ -1120,29 +1106,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.70+
      */
     private static volatile int initialRtoFloor = 6000;
-
-    /**
-     * <p>The handler thread priority.
-     * @return the target priority for I/O handler threads
-     * @since 0.9.70+
-     */
-    public static int getHandlerThreadPriority() { return handlerThreadPriority; }
-
-    /**
-     * <p>Adjust the current thread's priority to the target handler priority.
-     * Call this from handler thread main loops — lightweight volatile read.
-     * Critical threads (watchdog, event pumper, job queue) should NOT call this.
-     *
-     * @since 0.9.70+
-     */
-    public static void adjustHandlerPriority() {
-        int target = handlerThreadPriority;
-        Thread t = Thread.currentThread();
-        if (t.getPriority() != target) {
-            try { t.setPriority(target); }
-            catch (SecurityException se) { /* ignore */ }
-        }
-    }
 
     /**
      * <p>The max dispatch age in ms.
@@ -1580,7 +1543,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Transport — NTCP/UDP/SSU
         _params.add(new AckFrequencyParam());
         _params.add(new DataMessageTimeoutParam());
-        _params.add(new HandlerThreadPriorityParam());
         _params.add(new IbEstablishTimeParam());
         _params.add(new MaxConcurrentEstablishParam());
         _params.add(new MaxConcurrentMessagesParam());
@@ -1852,11 +1814,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>Apply the configured values at startup, clamped to the tunable ranges
-     * enforced by MaxDispatchAgeParam / HandlerThreadPriorityParam. These
-     * fields feed {@link #adjustHandlerPriority()} and GetBidsJob before the tunable
-     * machinery takes over; an out-of-range priority would make setPriority()
-     * throw in every handler loop, and a negative dispatch age is nonsense.
+     * <p>Apply the configured values at startup, clamped to the range
+     * enforced by MaxDispatchAgeParam. The field feeds GetBidsJob before the
+     * tunable machinery takes over, and a negative dispatch age is nonsense.
      * Kept in a static method (called once from the constructor) so the
      * statics are not written from instance construction.
      *
@@ -1867,9 +1827,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         BaseParam.sharedAutotune = autotune;
         setMaxDispatchAgeMs(Math.max(2000, Math.min(30000,
                 ctx.getProperty("i2p.router.maxDispatchAge", 3000))));
-        setHandlerThreadPriority(Math.max(Thread.MIN_PRIORITY + 2,
-                Math.min(Thread.MAX_PRIORITY - 1,
-                ctx.getProperty("i2p.router.handlerThreadPriority", Thread.NORM_PRIORITY))));
     }
 
     /**
@@ -8228,90 +8185,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double expiredQ = getAdditionalEventCount(_context, "transport.expiredOnQueueCount");
             return maxDispatchAgeTarget(getRuntimeValue(), capDrops, queueDepth, jobLag,
                                         delivered, expiredQ, _min, _step);
-        }
-    }
-
-    /**
-     * <p>Tunes I/O handler thread priority based on dispatch latency and queue backlogs.
-     * Higher priority under load helps handler threads抢占 CPU from idle work.
-     * Lower priority when idle lets other work run.
-     * <p>Primary signal: {@code transport.sendProcessingTime}.
-     * Cross-refs: {@code ntcp.readQueueSize}, {@code ntcp.sendFinisher.queueSize},
-     *             {@code jobQueue.jobLag}.
-     *
-     * @since 0.9.70+
-     */
-    private class HandlerThreadPriorityParam extends BaseParam {
-
-        /** <p>Creates the parameter that tunes the I/O thread priority. */
-        HandlerThreadPriorityParam() {
-            super("i2p.router.handlerThreadPriority", "I/O thread priority",
-                  SUB_TRANSPORT,
-
-                  Thread.MIN_PRIORITY + 2, Thread.MAX_PRIORITY - 1, 1,
-                  "transport.sendProcessingTime", _context);
-        }
-
-        protected void applyValue(int value) {
-            setHandlerThreadPriority(value);
-        }
-
-        /**
-         * <p>Read the live static, not the config property. applyValue writes the static
-         * and {@link #getHandlerThreadPriority()} is what the I/O threads read, so
-         * reading the property here reported a value that never moved even after a
-         * successful apply, and the param looked stuck while it was tuning fine.
-         */
-        protected int getRuntimeValue() {
-            return getHandlerThreadPriority();
-        }
-
-        protected double getObservedStat(RouterContext ctx) {
-            RateStat rs = _ctx.statManager().getRate(_statName);
-            if (rs == null) return Double.NaN;
-            Rate rate = rs.getRate(STAT_PERIOD);
-            if (rate == null || rate.getLastEventCount() == 0) return Double.NaN;
-            return rate.getAverageValue();
-        }
-
-        protected int computeTarget(double observed) {
-            int current = getRuntimeValue();
-            // observed = transport.sendProcessingTime (ms, dispatch latency)
-            // Cross-refs: ntcp.readQueueSize, ntcp.sendFinisher.queueSize, jobQueue.jobLag,
-            //             udp.outboundQueueDepth (outbound pressure)
-            double readQueue = getAdditionalStat(_context, "ntcp.readQueueSize");
-            double finisherQueue = getAdditionalStat(_context, "ntcp.sendFinisher.queueSize");
-            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double queueDepth = getAdditionalStat(_context, "udp.outboundQueueDepth");
-
-            boolean highLatency = observed > 200;
-            boolean moderateLatency = observed > 100;
-            boolean queuesBackedUp = (!Double.isNaN(readQueue) && readQueue > 5) ||
-                                     (!Double.isNaN(finisherQueue) && finisherQueue > 5);
-            boolean cpuPressure = !Double.isNaN(jobLag) && jobLag > 50;
-            boolean deepQueue = !Double.isNaN(queueDepth) && queueDepth > 2000;
-
-            // Deep outbound queue + moderate latency = boost priority to drain faster
-            if (deepQueue && moderateLatency)
-                return Math.min(_max, current + 2);
-
-            // High latency + backed up queues = boost priority hard
-            if (highLatency && queuesBackedUp)
-                return Math.min(_max, current + 2);
-
-            // Moderate latency or queues building = boost slightly
-            if (moderateLatency || queuesBackedUp)
-                return Math.min(_max, current + _step);
-
-            // Low latency + idle queues + no CPU pressure = reduce priority
-            if (observed < 50 && !queuesBackedUp && !cpuPressure)
-                return Math.max(_min, current - _step);
-
-            // CPU pressure = boost (don't let handlers starve)
-            if (cpuPressure && moderateLatency)
-                return Math.min(_max, current + _step);
-
-            return current;
         }
     }
 

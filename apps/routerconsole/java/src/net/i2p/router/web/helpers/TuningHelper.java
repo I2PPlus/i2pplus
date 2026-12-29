@@ -167,7 +167,6 @@ public class TuningHelper extends HelperBase {
         DISPLAY_NAMES.put("i2p.streaming.maxWindowSize", _x("Max Window Size"));
         DISPLAY_NAMES.put("CONNECT_TIMEOUT_MULTIPLIER", _x("Connect Timeout Multiplier"));
         DISPLAY_NAMES.put("i2p.router.maxDispatchAge", _x("Max Message Queue Age"));
-        DISPLAY_NAMES.put("i2p.router.handlerThreadPriority", _x("I/O Thread Priority"));
         DISPLAY_NAMES.put("tunnel.pumper.queueCapacity", _x("Pumper Queue Capacity"));
         DISPLAY_NAMES.put("tunnel.pumper.threads", _x("Pumper Threads"));
         DISPLAY_NAMES.put("i2ptunnel.serverHandler.threads", _x("Server Handler Threads"));
@@ -329,7 +328,6 @@ public class TuningHelper extends HelperBase {
         PARAM_DESCRIPTIONS.put("i2p.streaming.ackDelayRttDivisor",
                                _x("ACK wait capped at RTT divided by this; higher ACKs sooner."));
         PARAM_DESCRIPTIONS.put("i2p.router.maxDispatchAge", _x("Max message age in queue before drop (ms)."));
-        PARAM_DESCRIPTIONS.put("i2p.router.handlerThreadPriority", _x("Dynamic priority for I/O handler threads."));
         PARAM_DESCRIPTIONS.put("tunnel.pumper.queueCapacity", _x("Gateway pumper queue size."));
         PARAM_DESCRIPTIONS.put("tunnel.pumper.threads", _x("Gateway pumper thread count."));
         PARAM_DESCRIPTIONS.put("i2ptunnel.serverHandler.threads", _x("Handler threads for incoming I2PTunnel connections."));

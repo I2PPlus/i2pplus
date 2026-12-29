@@ -73,7 +73,7 @@ public class TunerConditionDrivenParamTest {
      * measurement of this router and must keep being restored.
      */
     private static final String[] MACHINE_DRIVEN = {
-        "TimerThreadsParam", "HandlerThreadPriorityParam", "RdnsPoolSizeParam",
+        "TimerThreadsParam", "RdnsPoolSizeParam",
         "PumperThreadsParam", "PumperQueueCapacityParam", "WriterQueueSizeParam",
         "MaxInboundBufferParam", "MaxStreamsParam", "MaxProfilesParam", "CodelTargetParam",
         "CodelIntervalParam", "REDMinThresholdParam", "REDMaxThresholdParam",

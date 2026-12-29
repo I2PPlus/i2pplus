@@ -8,7 +8,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.I2PAppContext;
 import net.i2p.router.OutNetMessage;
-import net.i2p.router.Tuner;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 import net.i2p.util.ThreadNames;
@@ -266,7 +265,6 @@ class NTCPSendFinisher {
         }
 
         public void run() {
-            Tuner.adjustHandlerPriority();
             try {
                 _transport.afterSend(_msg, true, false, _msg.getSendTime());
             } catch (Exception t) {
