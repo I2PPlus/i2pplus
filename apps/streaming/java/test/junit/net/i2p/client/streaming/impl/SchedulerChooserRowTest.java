@@ -35,6 +35,10 @@ public class SchedulerChooserRowTest {
     /** <p>A stream-ID pair in the form {@link Connection#streamIds()} prints. */
     private static final String STREAM = "3oAw1g/1rIpTQ";
 
+    /** <p>The widest state this site can name, for the line-length case. */
+    private static final String WIDEST_STATE =
+            "Established, no scheduler covers this profile";
+
     /**
      * <p>Builds nothing - the row is a static that takes its inputs as arguments.
      */
@@ -47,7 +51,7 @@ public class SchedulerChooserRowTest {
      */
     @Test
     public void theRowSaysWhatStopsRunning() {
-        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM);
+        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM, "Handshake never completed");
         assertTrue(row, row.startsWith("No streaming scheduler matched this connection -> " +
                                        "Every task it queues is dropped"));
         assertEquals("one arrow on the row: " + row, row.indexOf("->"), row.lastIndexOf("->"));
@@ -60,21 +64,40 @@ public class SchedulerChooserRowTest {
      */
     @Test
     public void theConnectionIsNamedByPeerAndStreamNotByItsTag() {
-        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM);
+        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM, "Handshake never completed");
         assertTrue("the peer is a bracketed hash: " + row, row.contains("* Peer: " + PEER));
         assertTrue("the stream IDs ride unbracketed: " + row, row.contains("* Stream: " + STREAM));
         assertTrue("no toString() tag on the row: " + row, !row.contains("Connection ["));
     }
 
     /**
-     * <p>Two rendered lines, both inside the log page, with the widest values this site
+     * <p>The row names the state that left the connection unmatched. The old row asserted
+     * that every queued task is dropped - true, and useless on its own, because it did not
+     * say whether the stream had stopped working or the connection was already finished.
+     * Measured live, both rows in a 71-minute window were the second kind, each beside a
+     * handshake failure or a "data received after we closed" row, and both read as the
+     * first.
+     */
+    @Test
+    public void theRowNamesTheStateThatMissed() {
+        String row = SchedulerChooser.noSchedulerRow(PEER, STREAM,
+                                                     "Handshake never completed");
+        assertTrue(row, row.contains("\n* State: Handshake never completed"));
+        String other = SchedulerChooser.noSchedulerRow(PEER, STREAM,
+                                                       "Closed 5m ago, past the teardown window");
+        assertTrue(other, other.contains("\n* State: Closed 5m ago, past the teardown window"));
+    }
+
+    /**
+     * <p>Three rendered lines, all inside the log page, with the widest values this site
      * can produce.
      */
     @Test
     public void theRowFitsTheLogPage() {
-        String row = SchedulerChooser.noSchedulerRow(PEER, "3oAw1g/1rIpTQ") + " (1/1000 shown)";
+        String row = SchedulerChooser.noSchedulerRow(PEER, "3oAw1g/1rIpTQ", WIDEST_STATE) +
+                     " (1/1000 shown)";
         String[] lines = row.split("\n");
-        assertEquals(row, 2, lines.length);
+        assertEquals(row, 3, lines.length);
         for (String line : lines) {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
