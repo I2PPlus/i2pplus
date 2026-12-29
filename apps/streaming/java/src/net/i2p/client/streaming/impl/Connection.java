@@ -6075,8 +6075,8 @@ class Connection {
                    "keeping the stream open with ").append(peer);
         // Packed, not fixed: the row has three to five segments and which ones survive
         // depends on the ages, so a fixed break would leave a two-word line whenever a
-        // segment is dropped. The budget leaves room for the collapsed-repeats tally
-        // the throttle appends to the last line.
+        // segment is dropped. The budget is the house column, not the column minus the
+        // throttle's tally - see STALL_SEG_LINE_MAX.
         for (String line : packSegments(segs, STALL_SEG_LINE_MAX)) {
             row.append('\n').append(line);
         }
@@ -6162,13 +6162,20 @@ class Connection {
     }
 
     /**
-     * <p>How much of a rendered line the segments of a stall row may fill, leaving
-     * room for the {@code " (1/N shown)"} tally the log throttle appends to the last
-     * line of a throttled row - sixteen characters measured in the live ring.
+     * <p>How much of a rendered line the segments of a stall row may fill.
+     * <p>This used to be 84, reserving sixteen columns for the {@code " (1/N shown)"}
+     * tally the log throttle appends to a throttled row. That reservation was paid on
+     * every stall row and collected on almost none: the throttle key is per connection,
+     * so a live router wrote 52 stall rows in 24 minutes and not one carried a tally,
+     * while the 84-column budget split the segments of 37 of them across two lines. The
+     * row now packs to within four columns of the house maximum, and when a tally does
+     * land, {@link net.i2p.util.Log} re-wraps the row at a segment boundary rather than
+     * pushing it past the limit - that is where the tally's width is paid for, on the
+     * one row that has one.
      *
      * @since 0.9.72+
      */
-    private static final int STALL_SEG_LINE_MAX = 84;
+    private static final int STALL_SEG_LINE_MAX = 96;
 
     /**
      * <p>This sends all 'normal' packets (acks and data) for the first time.

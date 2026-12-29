@@ -32,10 +32,15 @@ public class ConnectionStallRowTest {
 
     /**
      * <p>The packing budget {@link Connection} fills a stall row's segment lines to -
-     * under {@link #MAX_LINE} by the width of the collapsed-repeats tally in
-     * {@link #TALLY} the throttle appends to the last line.
+     * four columns short of {@link #MAX_LINE}, not short by the width of the
+     * collapsed-repeats tally in {@link #TALLY}. The row used to reserve the tally's
+     * sixteen columns on every line it wrote and almost never collected them: a live
+     * router wrote 52 held rows in 24 minutes and none carried a tally, while the
+     * reservation split the segments of 37 of them across two lines. The tally's width
+     * is paid where it lands instead - {@code Log} re-wraps a row at a segment boundary
+     * rather than pushing it past the column, pinned in the core log tests.
      */
-    private static final int STALL_BUDGET = 84;
+    private static final int STALL_BUDGET = 96;
 
     /** <p>The worst-case collapsed-repeats tally the suppressor appends. */
     private static final String TALLY = " (1/1000 shown)";
@@ -85,13 +90,15 @@ public class ConnectionStallRowTest {
     /**
      * <p>The measured case: one live row read 112s stalled, 114s since progress and
      * 114s since anything was received. The progress age repeated the receipt, so it
-     * is dropped and the row spends its segments on the measurements that differ.
+     * is dropped and the row spends its segments on the measurements that differ - and
+     * the three that remain fit one segment line under the packing budget, so the row
+     * is the finding and one line of numbers.
      */
     @Test
     public void heldRowDropsAnAgeItWouldRepeat() {
         String row = Connection.stallHeldRow(PEER, 112_000L, 114_000L, 50, 0, 114_000L, STREAM);
         String[] lines = row.split("\n");
-        assertEquals("the finding, then the segments: " + row, 3, lines.length);
+        assertEquals("the finding, then the segments: " + row, 2, lines.length);
         assertFalse("the progress age repeats the receipt: " + row,
                     row.contains("Last progress"));
         assertTrue(row, row.contains("Stalled on this path: 112s"));
@@ -170,8 +177,10 @@ public class ConnectionStallRowTest {
     }
 
     /**
-     * <p>No rendered line runs past the log page, even with the suppressor's
-     * worst-case tally appended to the last one.
+     * <p>No rendered line runs past the log page. The suppressor's worst-case tally is
+     * not appended here: it is the caller's throttle that adds it, and the core log
+     * tests pin that a row already at the column is re-wrapped at a segment boundary
+     * when the tally will not fit, rather than pushed over.
      */
     @Test
     public void everyRowFitsTheLogPage() {
@@ -182,7 +191,7 @@ public class ConnectionStallRowTest {
             silentDisconnectRow(true),
         };
         for (String row : rows) {
-            String[] lines = (row + TALLY).split("\n");
+            String[] lines = row.split("\n");
             for (String line : lines) {
                 assertTrue("line runs " + line.length() + " chars: " + line,
                            line.length() <= MAX_LINE);
@@ -220,12 +229,12 @@ public class ConnectionStallRowTest {
         // progress age == path age, so that segment is dropped and four remain
         String row = Connection.stallHeldRow(PEER, 125_000L, 180_000L, 43, 0, 125_000L, STREAM);
         String[] lines = row.split("\n");
-        assertEquals("the finding, then two lines of numbers", 3, lines.length);
+        assertEquals("the finding, then the numbers: " + row, 2, lines.length);
         for (int i = 1; i < lines.length; i++) {
             String[] segs = lines[i].split(" \\* ");
             assertTrue("line " + i + " holds one segment alone: " + lines[i], segs.length >= 2);
         }
-        assertTrue(lines[2], lines[2].contains("Resends: 43"));
+        assertTrue(lines[1], lines[1].contains("Resends: 43"));
     }
 
     /**
@@ -456,21 +465,21 @@ public class ConnectionStallRowTest {
 
     /**
      * <p>The count is one segment more on a row that already carries four to five, so
-     * the worst case - every age differing, a five-digit count, and the suppressor's
-     * tally appended to the last line - still has to fit the log page.
+     * the worst case - every age differing and a five-digit count - still has to fit
+     * the log page, and no segment may be left alone on a line by the packing.
      */
     @Test
-    public void heldRowFitsThePageWithItsCountAndTally() {
+    public void heldRowFitsThePageWithItsCount() {
         String row = Connection.stallHeldRow(PEER, 3_600_000L, 45_000L, 12345, 99_999,
                                              600_000L, STREAM);
         String[] lines = row.split("\n");
-        assertTrue("the finding line: " + lines[0], lines[0].length() <= MAX_LINE);
-        for (int i = 1; i < lines.length; i++) {
-            int budget = i == lines.length - 1 ? STALL_BUDGET + TALLY.length() : STALL_BUDGET;
+        for (int i = 0; i < lines.length; i++) {
             assertTrue("line " + i + " runs " + lines[i].length() + ": " + lines[i],
-                       lines[i].length() <= budget);
-            assertTrue("line " + i + " holds one segment alone: " + lines[i],
-                       lines[i].split(" \\* ").length >= 2);
+                       lines[i].length() <= MAX_LINE);
+            if (i > 0) {
+                assertTrue("line " + i + " holds one segment alone: " + lines[i],
+                           lines[i].split(" \\* ").length >= 2);
+            }
         }
     }
 }
