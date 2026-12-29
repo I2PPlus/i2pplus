@@ -94,12 +94,25 @@ class SchedulerChooser {
                                                    DataHelper.formatDuration(now - anchor) +
                                                    " ago, past the teardown window"));
             } else {
-                String state = missIsUncoveredProfile(con.getHighestAckedThrough(),
-                                                      con.getOptions().getProfile())
+                boolean profileGap = missIsUncoveredProfile(con.getHighestAckedThrough(),
+                                                           con.getOptions().getProfile());
+                String state = profileGap
                                ? "Established, no scheduler covers this profile"
                                : "Handshake never completed";
-                _log.warnThrottled(key, noSchedulerRow("[" + con.remoteTag() + "]",
-                                                       con.streamIds(), state));
+                String row = noSchedulerRow("[" + con.remoteTag() + "]",
+                                            con.streamIds(), state);
+                if (profileGap)
+                    _log.warnThrottled(key, row);
+                else
+                    // Only the profile gap is a WARN - an established connection that
+                    // stopped retransmitting because no scheduler takes its profile is a
+                    // hole in the scheduler set and nothing else says so. A miss on a
+                    // connection whose handshake never completed is the aftermath of a
+                    // handshake the transport already reported: measured live, this row sat
+                    // beside "NewSessionReply did not decrypt -> State already destroyed"
+                    // naming the same peer, and a connection that never carried data has no
+                    // tasks worth warning about.
+                    _log.debugThrottled(key, row);
             }
         }
         public boolean accept(Connection con) { return true; }
