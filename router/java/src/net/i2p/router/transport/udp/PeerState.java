@@ -1268,6 +1268,30 @@ public class PeerState {
     }
 
     /**
+     * <p>The row for a peer dropped when its first outbound message timed out.
+     * <p>The hold-off belongs on the drop's own line, because it is the drop's
+     * consequence: the row used to end its values line with "Dial again in: 5m", and
+     * that says three wrong things at once. Nothing on the line is being dialled - it
+     * is a session with this peer; "again in" reads as a countdown measured from now,
+     * when the value is the fixed back-off window the establisher was just told to
+     * apply; and a reader cannot tell from it whether the router will try the peer at
+     * all. 43 of these rows in a 21-minute live window.
+     *
+     * @param peerSummary the peer's own summary - hash, address and form, from
+     *                    {@link #toShortString()}
+     * @param holdOffMs how long no session will be attempted with this peer, or a
+     *                  negative value when nothing holds the retry off
+     * @return the row on two lines - the drop with its hold-off, then the peer
+     * @since 0.9.72+
+     */
+    static String firstMessageFailRow(String peerSummary, long holdOffMs) {
+        return "[SSU] First outbound message timed out -> Dropping the peer" +
+               (holdOffMs >= 0 ? ", no session retry for " +
+                                 DataHelper.formatDuration(holdOffMs) : "") +
+               "\n* " + peerSummary;
+    }
+
+    /**
      * <p>Process failed outbound messages and their side effects, completely
      * outside _outboundLock. Window bytes for unacked fragments are refunded
      * under _sendWindowBytesRemainingLock (capped at the full window). A total
@@ -1319,11 +1343,9 @@ public class PeerState {
                 if (heldOff)
                     est.markFirstMessageFailure(hash);
                 if (logWarn)
-                    _log.warn("[SSU] First outbound message timed out -> Dropping the peer" +
-                              "\n* " + toShortString() +
-                              (heldOff ? " * Dial again in: " +
-                                       DataHelper.formatDuration(EstablishmentManager.FIRST_FAIL_BACKOFF_MS)
-                                       : ""));
+                    _log.warn(firstMessageFailRow(toShortString(),
+                                                  heldOff ? EstablishmentManager.FIRST_FAIL_BACKOFF_MS
+                                                          : -1));
                 _transport.sendDestroy(this, SSU2Util.REASON_FRAME_TIMEOUT);
                 _transport.dropPeer(this, true, "OB First Message Fail");
                 _cachedOutboundCount = 0;
