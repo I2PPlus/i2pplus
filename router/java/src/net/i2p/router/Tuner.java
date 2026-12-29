@@ -13877,6 +13877,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Pure decision: raise a streaming resend delay by one step, inside the band.
+     * <p>A raise is computed from the runtime value, and for this parameter the value
+     * the first pass reads is below its own floor: the streaming stack ships a 100ms
+     * minimum resend delay and the band starts at 300ms. One step from 100 asks for
+     * 200, still out of range, and the range clamp has to heal the ladder's own
+     * arithmetic back to the floor while reporting it as a range defect. Measured
+     * live: one such row every boot.
+     *
+     * @param current the delay in effect, in ms, possibly below the floor
+     * @param min the band floor, in ms
+     * @param max the band ceiling, in ms
+     * @param step the parameter's own step, in ms
+     * @return the delay to apply, never outside {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int raiseResendDelay(int current, int min, int max, int step) {
+        return Math.min(max, Math.max(min, current + step));
+    }
+
+    /**
      * <p>Min delay between retransmissions.
      * Targets 80% of observed RTT to avoid spurious retransmits on slow paths
      * while staying below RTT for fast loss detection. During congestion the
@@ -13922,11 +13942,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
             // Spurious flood = raise min delay (stop hammering the pipe)
             if (spuriousFlood)
-                return Math.min(_max, current + _step);
+                return raiseResendDelay(current, _min, _max, _step);
 
             // Congestion = raise min delay above RTT target
             if (congested)
-                return Math.min(_max, current + _step);
+                return raiseResendDelay(current, _min, _max, _step);
 
             // Target 80% of observed RTT to avoid spurious retransmits
             // while keeping loss detection faster than one full RTT
