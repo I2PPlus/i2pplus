@@ -1521,7 +1521,8 @@ public class EstablishmentManager {
      * named however long its segment is - a tally that names nothing is not a tally.
      *
      * @param counts reason in words to terminations, non-empty
-     * @return the row to log: the total, then the reasons on one line, never null
+     * @return the row to log: the total, then the reasons on the same line while they
+     *         fit, the overflow on continuation lines - never null
      * @since 0.9.72+
      */
     static String terminationTally(Map<String, Long> counts) {
@@ -1535,10 +1536,11 @@ public class EstablishmentManager {
         });
         long total = 0;
         for (Map.Entry<String, Long> e : sorted) {total += e.getValue().longValue();}
-        StringBuilder reasons = new StringBuilder(128);
+        List<String> segs = new ArrayList<String>(TERMINATION_TALLY_TOP_N + 1);
         long unnamed = 0;
         long namedTotal = 0;
         int named = 0;
+        int reasonsLen = 0;
         for (Map.Entry<String, Long> e : sorted) {
             long n = e.getValue().longValue();
             String seg = e.getKey() + ": " + n;
@@ -1548,21 +1550,40 @@ public class EstablishmentManager {
             long rest = total - namedTotal - n;
             int tail = rest > 0 ?
                        TERMINATION_TALLY_REMAINDER.length() + Long.toString(rest).length() + 3 : 0;
+            // The limit is spent on reasons, not on the total: the total may move to a
+            // line of its own, and charging it here would cost a named reason.
             if (named < TERMINATION_TALLY_TOP_N &&
-                (named == 0 || reasons.length() + seg.length() + 3 + tail <= TERMINATION_TALLY_LINE_MAX)) {
-                if (named++ > 0) {reasons.append(" * ");}
-                reasons.append(seg);
+                (named == 0 || reasonsLen + seg.length() + 3 + tail <= TERMINATION_TALLY_LINE_MAX)) {
+                segs.add(seg);
+                reasonsLen += (named++ > 0 ? 3 : 0) + seg.length();
                 namedTotal += n;
             } else {
                 unnamed += n;
             }
         }
         if (unnamed > 0) {
-            if (named > 0) {reasons.append(" * ");}
-            reasons.append(TERMINATION_TALLY_REMAINDER).append(unnamed);
+            segs.add(TERMINATION_TALLY_REMAINDER + unnamed);
         }
-        return "[SSU] Terminations received -> " + total +
-               (total == 1 ? " block" : " blocks") + "\n* " + reasons;
+        // Reasons go on the total's line while they fit inside the limit, and only the
+        // overflow starts a continuation - breaking between reasons, never inside one.
+        // The row used to break after the total whatever the breakdown held, and 20 of
+        // these rows in a 21-minute window spent a whole second line on one reason
+        // under a 36-character head.
+        String head = "[SSU] Terminations received -> " + total +
+                      (total == 1 ? " block" : " blocks");
+        StringBuilder rv = new StringBuilder(head.length() + reasonsLen + 8);
+        rv.append(head);
+        int line = head.length();
+        for (String seg : segs) {
+            if (line + seg.length() + 3 > TERMINATION_TALLY_LINE_MAX) {
+                rv.append("\n* ").append(seg);
+                line = 2 + seg.length();
+            } else {
+                rv.append(" * ").append(seg);
+                line += 3 + seg.length();
+            }
+        }
+        return rv.toString();
     }
 
     /**

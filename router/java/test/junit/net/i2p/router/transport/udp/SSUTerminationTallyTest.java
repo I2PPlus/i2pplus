@@ -85,12 +85,14 @@ public class SSUTerminationTallyTest {
         assertTrue("limits fired twice and leads the line", limits < banned);
     }
 
-    /** <p>One block is reported as one block, not one blocks. */
+    /** <p>One block is reported as one block, not one blocks, and its reason shares
+     * the total's line. */
     @Test
     public void oneBlockIsSingular() {
         String row = EstablishmentManager.terminationTally(window(SSU2Util.REASON_MSG1));
-        assertTrue(row, row.contains("1 block\n"));
+        assertTrue(row, row.startsWith("[SSU] Terminations received -> 1 block * "));
         assertFalse(row, row.contains("1 blocks"));
+        assertEquals("one rendered line: " + row, 1, row.split("\n").length);
     }
 
     /**
@@ -144,9 +146,22 @@ public class SSUTerminationTallyTest {
     }
 
     /**
-     * <p>No rendered line runs past the log page - the breakdown is one
-     * {@code *}-separated line, and the row is only worth having if the reader
-     * gets all of it.
+     * <p>A breakdown that fits shares the total's line. The row used to break after the
+     * total whatever the breakdown held, so a single reason spent a whole second line
+     * under a 36-character head - 20 of these rows in a 21-minute window on a live
+     * router.
+     */
+    @Test
+    public void reasonsThatFitShareTheTotalLine() {
+        String row = EstablishmentManager.terminationTally(
+                window(SSU2Util.REASON_LIMITS, SSU2Util.REASON_BANNED));
+        assertEquals("one rendered line: " + row, 1, row.split("\n").length);
+    }
+
+    /**
+     * <p>No rendered line runs past the log page - the breakdown may span
+     * continuation lines, and the row is only worth having if the reader gets all
+     * of it.
      */
     @Test
     public void everyRowFitsTheLogPage() {
