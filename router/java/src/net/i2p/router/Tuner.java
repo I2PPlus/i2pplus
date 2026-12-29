@@ -2311,6 +2311,60 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final String PARAM_WINDOW_REUSE_STAT = "tuner.paramWindowReuse";
 
     /**
+     * <p>Counts cycles on which a parameter's target was held by one of its brakes,
+     * one count per parameter per cycle, whether or not a row was written for it.
+     * <p>The hold rows are DEBUG and are deduplicated - a hold that has not changed
+     * its ask or its value is one row, not one per cycle - so the rows cannot answer
+     * the question the counters can: how much of the Tuner's work ends in a brake.
+     * Measured over 24 minutes with DEBUG on, 1,451 hold and walk rows came from the
+     * three brakes below; with DEBUG off, which is how the router runs, this is the
+     * only trace of them, and the ratio of these four to
+     * {@link #PARAM_APPLIED_STAT} says whether the Tuner is tuning or shaking.
+     *
+     * @see #holdStat(int)
+     * @since 0.9.72+
+     */
+    static final String PARAM_HELD_PAIR_STAT = "tuner.paramHeld.pair";
+
+    /** <p>See {@link #PARAM_HELD_PAIR_STAT}. Counts the dead band holding a target. */
+    static final String PARAM_HELD_DEADBAND_STAT = "tuner.paramHeld.deadband";
+
+    /** <p>See {@link #PARAM_HELD_PAIR_STAT}. Counts a spent stat window holding a target. */
+    static final String PARAM_HELD_STALE_STAT = "tuner.paramHeld.staleWindow";
+
+    /**
+     * <p>See {@link #PARAM_HELD_PAIR_STAT}. Counts the reversal gate holding a target -
+     * the one brake that writes its own row every cycle and so needs no deduplication,
+     * and the one whose progress a counter has to carry because the row is DEBUG.
+     *
+     * @since 0.9.72+
+     */
+    static final String PARAM_HELD_REVERSAL_STAT = "tuner.paramHeld.reversal";
+
+    /**
+     * <p>Counts cycles on which a parameter's value was actually written. Read beside
+     * the four hold counters, it is the Tuner's output: a router whose parameters are
+     * all applied is being tuned by whatever its rules read, and one whose applies are
+     * a small share of the total is being driven by a signal that asks for more than
+     * the brakes allow.
+     *
+     * @see BaseParam#applyTarget(int)
+     * @since 0.9.72+
+     */
+    static final String PARAM_APPLIED_STAT = "tuner.paramApplied";
+
+    /**
+     * <p>Counts parameters whose own stat did not move after they moved - the dead
+     * levers, per tuning cycle. A parameter that changes a value and leaves the
+     * measurement its rule reads unchanged is tuned on a stat that does not measure
+     * what the parameter does, and no amount of further tuning reaches it.
+     *
+     * @see BaseParam#getDeadLeverMoves()
+     * @since 0.9.72+
+     */
+    static final String PARAM_UNANSWERED_STAT = "tuner.paramUnanswered";
+
+    /**
      * <p>How long a parameter runs before a signal that has never fired is reported.
      * Every signal is read through a {@code RateStat} bucket, and the slowest rules
      * read the one-hour bucket, so a bucket that empty is what a freshly started
@@ -2483,6 +2537,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
         try {
             _context.statManager().addRateData(PARAM_PINNED_STAT, pinned);
+            _context.statManager().addRateData(PARAM_UNANSWERED_STAT, deadLever);
         } catch (RuntimeException ignored) {
             // The counter is best effort; never let it mask the tuning cycle.
         }
@@ -4118,6 +4173,31 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /** <p>See {@link #HOLD_PAIR_CLAMP}. */
     static final int HOLD_STALE_WINDOW = 3;
+
+    /**
+     * <p>The counter a brake's holds are recorded under, by which brake it was.
+     * <p>A name per brake rather than one counter carrying the brake: the brakes fire
+     * for different reasons and what to do about each is different - widen a band,
+     * slow a ladder, move a pair - so a single total says which is busiest and nothing
+     * else.
+     *
+     * @param kind the brake, one of {@link #HOLD_PAIR_CLAMP}, {@link #HOLD_DEADBAND}
+     *             or {@link #HOLD_STALE_WINDOW}
+     * @return the stat name, null when the kind names no brake
+     * @since 0.9.72+
+     */
+    static String holdStat(int kind) {
+        switch (kind) {
+            case HOLD_PAIR_CLAMP:
+                return PARAM_HELD_PAIR_STAT;
+            case HOLD_DEADBAND:
+                return PARAM_HELD_DEADBAND_STAT;
+            case HOLD_STALE_WINDOW:
+                return PARAM_HELD_STALE_STAT;
+            default:
+                return null;
+        }
+    }
 
     /**
      * <p>Whether this hold earns a row, given the hold the last row for this parameter
@@ -7207,13 +7287,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (_floors != null)
                 for (BaseParam lower : _floors)
                     rv = clampFloor(rv, lower.getRuntimeValue(), gap);
-            if (rv != target && holdIsNew(_holdKind, _holdAsked, _holdHeld,
-                                          HOLD_PAIR_CLAMP, target, rv)) {
-                _holdKind = HOLD_PAIR_CLAMP;
-                _holdAsked = target;
-                _holdHeld = rv;
-                if (_log.shouldDebug())
-                    _log.debug("Held target " + target + " to " + rv + " for " + _name);
+            if (rv != target) {
+                countHold(HOLD_PAIR_CLAMP);
+                if (holdIsNew(_holdKind, _holdAsked, _holdHeld,
+                                              HOLD_PAIR_CLAMP, target, rv)) {
+                    _holdKind = HOLD_PAIR_CLAMP;
+                    _holdAsked = target;
+                    _holdHeld = rv;
+                    if (_log.shouldDebug())
+                        _log.debug("Held target " + target + " to " + rv + " for " + _name);
+                }
             }
             return rv;
         }
@@ -7271,6 +7354,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                               heldCycles - 1)) {
                 _heldAskTarget = target;
                 _heldAskCount = heldCycles;
+                countHold(HOLD_DEADBAND);
                 if (holdIsNew(_holdKind, _holdAsked, _holdHeld, HOLD_DEADBAND, target, current)) {
                     _holdKind = HOLD_DEADBAND;
                     _holdAsked = target;
@@ -7293,6 +7377,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // about whether the evidence behind it is new.
             if (!stepIsEvidenceBacked(signalIsFresh(getStatPeriodStamp(_ctx, _statName),
                                                    _lastMoveStamp), target, _defaultValue)) {
+                countHold(HOLD_STALE_WINDOW);
                 if (holdIsNew(_holdKind, _holdAsked, _holdHeld, HOLD_STALE_WINDOW,
                               target, current)) {
                     _holdKind = HOLD_STALE_WINDOW;
@@ -7328,6 +7413,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 // say nothing: a move that was not made has no reason line to report.
                 _reversalCycles++;
                 _holdKind = NO_HOLD_REPORTED;
+                _ctx.statManager().addRateData(PARAM_HELD_REVERSAL_STAT, 1);
                 if (_log.shouldDebug()) {
                     // This row names its own progress - pass N/M - so it is never a
                     // repeat, and it is the last hold reported from here.
@@ -7370,6 +7456,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             }
             applyValue(target);
             persistValue(_ctx, target);
+            _ctx.statManager().addRateData(PARAM_APPLIED_STAT, 1);
             if (getRuntimeValue() == current) {
                 _lastAppliedTarget = target;
                 if (!_noEffectReported) {
@@ -7426,6 +7513,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (!signalIsFresh(stamp, _lastMoveStamp))
                 _windowReuse++;
             _lastMoveStamp = stamp;
+        }
+
+        /**
+         * <p>Count this cycle's held target under the brake that held it.
+         * <p>Counted before the row gate, not inside it: the row is written once per
+         * changed hold while the brake fires every cycle, so a counter taken beside the
+         * row would report the row's rate, not the brake's.
+         *
+         * @param kind which brake held the target, {@link Tuner#HOLD_PAIR_CLAMP} or
+         *             its friends
+         */
+        private void countHold(int kind) {
+            String stat = holdStat(kind);
+            if (stat != null)
+                _ctx.statManager().addRateData(stat, 1);
         }
 
         /**
