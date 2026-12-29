@@ -3053,7 +3053,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (signalUnmoved)
             appendReason(buf, ", signal unmoved");
         if (pushedCycles > 0)
-            appendReason(buf, ", pushed " + pushedCycles + " cycles");
+            appendReason(buf, ", pushed " + cycleCount(pushedCycles));
         return buf.toString();
     }
 
@@ -3980,6 +3980,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         String one = head + " from " + lastReported + reason;
         if (one.length() <= LOG_LINE_MAX) {return one;}
         return head + reason + "\n* From " + lastReported;
+    }
+
+    /**
+     * <p>A count of Tuner cycles in words, agreeing with the number in front of it.
+     * <p>Every hold row prints how long it has held, and the count is one far more
+     * often than not - all 142 deadband hold rows in a 21-minute live window read
+     * "Held for: 1 cycles". A count of objects names the object and agrees with it.
+     *
+     * @param cycles the count of Tuner cycles, 0 or more
+     * @return the count and the noun it agrees with, never null
+     * @since 0.9.72+
+     */
+    static String cycleCount(long cycles) {
+        return cycles == 1 ? "1 cycle" : cycles + " cycles";
     }
 
     /**
@@ -7263,8 +7277,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     _holdHeld = current;
                     if (_log.shouldDebug()) {
                         _log.debug("Held " + _name + " at " + current + " -> Asked for " +
-                                   target + " inside the deadband * Held for: " + heldCycles +
-                                   " cycles");
+                                   target + " inside the deadband * Held for: " +
+                                   cycleCount(heldCycles));
                     }
                 }
                 return false;
