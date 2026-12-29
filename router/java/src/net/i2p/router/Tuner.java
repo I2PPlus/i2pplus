@@ -244,12 +244,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.72+
      */
     static int clampCeiling(int target, int ceiling) {
-        return ceiling > 0 && target > ceiling ? ceiling : target;
+        return clampCeiling(target, ceiling, 0);
+    }
+
+    /**
+     * <p>Hold a target below a paired parameter's value by at least {@code gap}.
+     * <p>A gap of 0 lets the pair meet, which is what the streaming delay trio and the
+     * peer-count pairs mean - their subsystems accept equal bounds. Where a subsystem
+     * refuses a value that merely meets its partner, the caller asks for a gap: the RED
+     * queue applies a low threshold only while it stays strictly below the high one, so a
+     * pair walked together drops the second write in silence. The gap is never taken past
+     * 1, because a threshold at 0 switches the subsystem off rather than narrowing it.
+     *
+     * @param target the proposed target
+     * @param ceiling the paired parameter's current value
+     * @param gap how far below {@code ceiling} the target must stay; 0 to allow a meet
+     * @return the target, lowered to keep the gap if it sat too close
+     * @since 0.9.72+
+     */
+    static int clampCeiling(int target, int ceiling, int gap) {
+        if (ceiling <= 0)
+            return target;
+        int limit = Math.max(1, ceiling - gap);
+        return target > limit ? limit : target;
     }
 
     /**
      * <p>Hold a target at or above a paired parameter's current value. See
-     * {@link #clampCeiling} for the unreadable-partner case.
+     * {@link #clampCeiling(int, int)} for the unreadable-partner case.
      *
      * @param target the proposed target
      * @param floor the paired parameter's current value
@@ -257,7 +279,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.72+
      */
     static int clampFloor(int target, int floor) {
-        return floor > 0 && target < floor ? floor : target;
+        return clampFloor(target, floor, 0);
+    }
+
+    /**
+     * <p>Hold a target above a paired parameter's value by at least {@code gap} - see
+     * {@link #clampCeiling(int, int, int)} for what a gap is for and
+     * {@link #clampCeiling(int, int)} for the unreadable-partner case.
+     *
+     * @param target the proposed target
+     * @param floor the paired parameter's current value
+     * @param gap how far above {@code floor} the target must stay; 0 to allow a meet
+     * @return the target, raised to keep the gap if it sat too close
+     * @since 0.9.72+
+     */
+    static int clampFloor(int target, int floor, int gap) {
+        if (floor <= 0) {return target;}
+        int limit = floor + gap;
+        return target < limit ? limit : target;
     }
 
     /**
@@ -4782,6 +4821,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private int _heldAskCount;
 
         /**
+         * <p>Whether this parameter has to keep a gap from its order partner rather than
+         * being allowed to meet it.
+         * <p>Ordering alone is not enough for the RED queue thresholds:
+         * {@code SyntheticREDQueue.updateAllMinThresholds()} applies a low threshold only
+         * while it is strictly below that queue's high threshold, and
+         * {@code updateAllMaxThresholds()} likewise, so a pair the tuning has walked
+         * together drops the second write in silence. Measured on a live router: 76 rows of
+         * {@code Held target 2899723 to 2352751 for RED_MIN_THRESHOLD} in 21 minutes, and
+         * both thresholds left persisted at 2,352,751 - the marking ramp had no width at
+         * all, and the low threshold had stopped taking effect while the tuning read its own
+         * asked value back and recorded a move.
+         * <p>Where a gap is required it is one step of this parameter, so the ladder keeps
+         * its full range of motion against its partner.
+         *
+         * @since 0.9.72+
+         */
+        boolean _strictPairOrder;
+
+        /**
          * <p>How often this parameter is retuned, in ms.
          * <p>The Tuner runs two cycles, and the confirmation gates are held in time,
          * so a parameter has to know which cycle it runs on to convert a gate into
@@ -6983,12 +7041,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         private int clampPairs(int target) {
             int rv = target;
+            // One step of this parameter, where its subsystem refuses a value that only
+            // meets the partner - see _strictPairOrder. Read here, not in the constructor,
+            // because the step is scaled with the bandwidth share after construction.
+            int gap = _strictPairOrder ? _step : 0;
             if (_ceilings != null)
                 for (BaseParam upper : _ceilings)
-                    rv = clampCeiling(rv, upper.getRuntimeValue());
+                    rv = clampCeiling(rv, upper.getRuntimeValue(), gap);
             if (_floors != null)
                 for (BaseParam lower : _floors)
-                    rv = clampFloor(rv, lower.getRuntimeValue());
+                    rv = clampFloor(rv, lower.getRuntimeValue(), gap);
             if (rv != target && _log.shouldDebug())
                 _log.debug("Held target " + target + " to " + rv + " for " + _name);
             return rv;
@@ -12255,6 +12317,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   "RED min queue threshold",
                    SUB_CONGESTION, 1024, 65536, 512,
                    "bwLimiter.participatingBandwidthQueue", _context);
+            // The queue applies this threshold only while it stays below the high one, so
+            // meeting it would silently drop the write - see _strictPairOrder.
+            _strictPairOrder = true;
         }
 
         /**
@@ -12361,6 +12426,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   "RED max queue threshold",
                    SUB_CONGESTION, 2048, 131072, 1024,
                    "bwLimiter.participatingBandwidthQueue", _context);
+            // The queue applies this threshold only while it stays above the low one, so
+            // meeting it would silently drop the write - see _strictPairOrder.
+            _strictPairOrder = true;
         }
 
         /**
