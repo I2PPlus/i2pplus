@@ -2289,10 +2289,12 @@ public class EstablishmentManager {
             // TokenRequests would otherwise put any address the attacker chose
             // on the no-expiry blocklist of every router that received them.
             if (_log.shouldWarn()) {
-                // One line: the count and the peer are both facts about this
-                // peer, and the second line carried only the peer.
-                _log.warn("[SSU] " + count + " termination packets in 3m to " + to +
-                          ", limit " + MAX_TERMINATIONS + " -> Not sending any more");
+                // One line, and the limit named as the threshold it is: the row used to
+                // run "3 termination packets in 3m to <addr>, limit 2", a comma joining
+                // three facts about one peer into a sentence nobody can search on.
+                _log.warn("[SSU] Termination limit of " + MAX_TERMINATIONS + " reached for " +
+                          to + " -> Not sending any more * Sent: " + count + " in " +
+                          DataHelper.formatDuration(Establisher.FAILSAFE_INTERVAL));
             }
             return;
         }
