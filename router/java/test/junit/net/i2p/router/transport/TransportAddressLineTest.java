@@ -24,12 +24,26 @@ public class TransportAddressLineTest {
 
     /**
      * <p>A complete address is written as host:port with its advertised options
-     * and cost beside it.
+     * and cost beside it, and the option keys in their protocol's own case - the wire
+     * map spells {@code mtu} lowercase and the live row printed it that way beside a
+     * {@code Cost} segment this method writes itself.
      */
     @Test
     public void testCompleteAddressIsWrittenInFull() {
         String line = TransportImpl.addressSegments(address("SSU2", "192.0.2.1", "12345", "1280", 5));
-        assertEquals("192.0.2.1:12345 * mtu: 1280 * Cost: 5", line);
+        assertEquals("192.0.2.1:12345 * MTU: 1280 * Cost: 5", line);
+    }
+
+    /**
+     * <p>A protocol abbreviation is upper-cased and a key with no abbreviation of its
+     * own is left exactly as the wire spells it, so the row stays searchable against
+     * the address's own options.
+     */
+    @Test
+    public void testOptionKeysKeepTheirProtocolCase() {
+        assertEquals("MTU", TransportImpl.addressOptionKey("mtu"));
+        assertEquals("IPv6", TransportImpl.addressOptionKey("ipv6"));
+        assertEquals("hidden", TransportImpl.addressOptionKey("hidden"));
     }
 
     /**

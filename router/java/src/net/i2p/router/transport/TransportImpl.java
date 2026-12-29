@@ -1369,10 +1369,32 @@ public abstract class TransportImpl implements Transport {
                 "v".equals(key) || "caps".equals(key) || "pq".equals(key)) {
                 continue;
             }
-            buf.append(" * ").append(key).append(": ").append(e.getValue());
+            buf.append(" * ").append(addressOptionKey(key)).append(": ").append(e.getValue());
         }
         buf.append(" * Cost: ").append(address.getCost());
         return buf.toString();
+    }
+
+    /**
+     * <p>An address option's wire key as a log segment key.
+     * <p>The wire keys are lowercase because they travel in a properties map; a log
+     * row writes a protocol abbreviation in its own case, and the measured row read
+     * {@code * mtu: 1280} beside a {@code * Cost:} segment written by this method
+     * itself. A key with no abbreviation of its own is left exactly as the wire
+     * spells it, so the row stays searchable against the address's own options.
+     *
+     * @param key the option key as the address stores it, non-null
+     * @return the key as the row writes it, never null
+     * @since 0.9.72+
+     */
+    static String addressOptionKey(String key) {
+        if ("mtu".equals(key)) {
+            return "MTU";
+        }
+        if ("ipv6".equals(key)) {
+            return "IPv6";
+        }
+        return key;
     }
 
     /**
