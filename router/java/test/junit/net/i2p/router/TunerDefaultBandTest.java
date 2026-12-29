@@ -53,6 +53,11 @@ public class TunerDefaultBandTest {
     /**
      * <p>Parameters whose band deliberately does not hold the shipped default on
      * any machine, and why. Keyed by parameter name.
+     * <p>A parameter whose untuned value the Tuner reads through a band clamp is not
+     * listed: the clamp makes the default the Tuner records an in-band value, so there
+     * is no violation to excuse. {@code router.tunnel.perTunnelBweDivisor} is that
+     * case - the dispatcher derives a divisor of 100, the band stops at 40, and
+     * {@link TunerPerTunnelDivisorBandTest} pins the cap instead of this list.
      */
     private static final Map<String, String> DELIBERATE = new HashMap<String, String>();
 
@@ -68,8 +73,6 @@ public class TunerDefaultBandTest {
     static {
         DELIBERATE.put("i2p.tunnel.targetBuffer",
                        "the shipped 0 means unset; the rule never parks a pool at zero spares");
-        DELIBERATE.put("router.tunnel.perTunnelBweDivisor",
-                       "the band ceiling is a deliberate cap so each tunnel keeps a usable share");
         DELIBERATE.put("ntcp.sendPool.capacity",
                        "the band floor is scaled from cores, above the shipped pool size");
         DELIBERATE.put("crypto.x25519.precalcMin",

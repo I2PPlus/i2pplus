@@ -13109,6 +13109,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Higher divisor = less bandwidth per tunnel = conservative transit.
      * Auto-scales with capacity: lower when spare, higher when near limits.
      */
+    /**
+     * <p>Pure decision: the per-tunnel bandwidth divisor as this parameter's band
+     * governs it.
+     * <p>The dispatcher derives the divisor itself when nothing has tuned it -
+     * {@code min(max tunnels, 100)} - and that derived figure sits above the ceiling
+     * this band holds on purpose. Measured live the first pass after a boot read 98,
+     * asked to hold 98, and the range clamp pulled it back to 40 while reporting the
+     * ladder's own starting point as a range defect. The derived value is a starting
+     * point, never a target: report it inside the band.
+     *
+     * @param derived the divisor in effect, tuned, configured or derived
+     * @param min the band floor
+     * @param max the band ceiling, the deliberate cap on how thin a tunnel's share may get
+     * @return the divisor, never outside {@code [min, max]}
+     * @since 0.9.72+
+     */
+    static int divisorInBand(int derived, int min, int max) {
+        return Math.max(min, Math.min(max, derived));
+    }
+
     private class PerTunnelBweDivisorParam extends ConditionDrivenParam {
 
         /** <p>Creates the parameter that divides bandwidth estimates across tunnels. */
@@ -13138,7 +13158,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected int getRuntimeValue() {
-            return TunnelDispatcher.getPerTunnelBweDivisor(_context);
+            // Inside the band, or the derived 98 of an untuned router is asked for
+            // verbatim on the first pass and the range clamp has to answer it.
+            return divisorInBand(TunnelDispatcher.getPerTunnelBweDivisor(_context), _min, _max);
         }
 
         protected double getObservedStat(RouterContext ctx) {
