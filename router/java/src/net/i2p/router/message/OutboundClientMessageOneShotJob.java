@@ -1168,6 +1168,61 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
+     * <p>The row for a send refused after the LeaseSet checks, for every reason
+     * {@link #getNextLease()} returns a code for - no LeaseSet at all, one held only as
+     * published, an expired or malformed one, no encryption type in common.
+     * <p>This is the only row for a refused send, so it carries the nickname the
+     * operator gave the destination, the part of the row they can act on, and it names
+     * both sides of an encryption mismatch. A peer's types are left off entirely when we
+     * hold no LeaseSet: printing "none" beside "No LeaseSet" reads as a contradiction,
+     * when the truth is that we know nothing of the peer at all.
+     *
+     * @param dest the target as this job renders it, in brackets
+     * @param nick the destination's nickname from the address book, null when it has
+     *             none
+     * @param rc the failure code from {@link #getNextLease()}, never 0
+     * @param peerTypes the types the peer's LeaseSet offers, or null when we hold no
+     *                  LeaseSet and so know nothing about them
+     * @param ourTypes the types our own destination can decrypt, as
+     *                 {@link #encryptionTypes(Set)} renders them
+     * @param ourTag our own destination, as {@link #localTag()} renders it
+     * @return the row - the refusal on the first line, the two sides on the second
+     * @since 0.9.72+
+     */
+    static String cannotSendRow(String dest, String nick, int rc, String peerTypes,
+                                String ourTypes, String ourTag) {
+        StringBuilder sides = new StringBuilder(96);
+        if (peerTypes != null) {
+            sides.append("* Peer encryption: ").append(peerTypes).append(' ');
+        }
+        sides.append("* Our encryption: ").append(ourTypes)
+             .append(" * Our destination: ").append(ourTag);
+        return "Cannot send to " + dest + (nick != null ? " ('" + nick + "')" : "") +
+               " -> " + sendFailureName(rc) + " * Status: " + rc +
+               "\n" + sides;
+    }
+
+    /**
+     * <p>The row for a send refused because the only LeaseSet we hold was received as
+     * published, which cannot be sent to.
+     * <p>The row used to stop at the condition and name no outcome, so nothing on the
+     * line said the send was refused. It stays beside the caller's refusal row because
+     * the caller sees only the failure code, and that code reads "No LeaseSet" - true of
+     * a destination we hold nothing for, false of one whose LeaseSet we hold as
+     * published.
+     *
+     * @param dest the target as this job renders it, in brackets
+     * @param nick the destination's nickname from the address book, null when it has
+     *             none
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String publishedOnlyRow(String dest, String nick) {
+        return "Only a LeaseSet received as published for " + dest +
+               (nick != null ? " ('" + nick + "')" : "") + " -> Failing the send";
+    }
+
+    /**
      * <p>The tunnel this job is routing a message through, named by its role and the
      * nickname of the session it belongs to, with no destination and no brackets.
      * <p>No destination: a reply that goes back out the tunnel the message arrived
@@ -1583,13 +1638,15 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 send();
             }
             else {
-                // The lease set is in hand and the message still cannot be sent, so
-                // name the reason in words and print both sides of an encryption
-                // mismatch. The old line asked "Unsupported encryption?" with a
-                // question mark and a bare status: neither type appeared, so the
-                // reader could not tell whether the peer publishes no ElGamal key
-                // or our own destination is the ElGamal-only one, and those need
-                // opposite fixes.
+                // The send was refused and the reason is a number, so name it in words
+                // and print both sides of an encryption mismatch. The old line asked
+                // "Unsupported encryption?" with a question mark and a bare status:
+                // neither type appeared, so the reader could not tell whether the peer
+                // publishes no ElGamal key or our own destination is the ElGamal-only
+                // one, and those need opposite fixes. This is the row for every code
+                // getNextLease() refuses a send for, including a missing LeaseSet. A
+                // LeaseSet held only as published writes its own row there too, because
+                // the code cannot tell "no LeaseSet" from "one we may not use".
                 if (_log.shouldWarn()) {
                     // Throttled per destination and reason: the mismatch is a
                     // property of the destination, not of the message, and an
@@ -1599,16 +1656,13 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     // minutes of app activity - collapsed to one per destination
                     // per window, with the count on the line.
                     _log.warnThrottled(debugKey(_toString, "unbuildable-" + rc),
-                                       "Cannot send to " + _toString + " -> " + sendFailureName(rc) +
-                                       " * Status: " + rc +
-                                       // No lease set means the peer's types are unknown,
-                                       // not "none", so the segment is left out and the
-                                       // continuation line opens on our own side.
-                                       "\n" +
-                                       (_leaseSet != null ? "* Peer encryption: " +
-                                        encryptionTypes(_leaseSet) + " " : "") +
-                                       "* Our encryption: " + encryptionTypes(localSupportedTypes()) +
-                                       " * Our destination: " + localTag());
+                                       cannotSendRow(_toString,
+                                                     getDestNickname(_to.calculateHash()),
+                                                     rc,
+                                                     _leaseSet != null ?
+                                                     encryptionTypes(_leaseSet) : null,
+                                                     encryptionTypes(localSupportedTypes()),
+                                                     localTag()));
                 }
                 dieFatal(rc);
             }
@@ -1793,20 +1847,19 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // shouldn't happen
                 _leaseSet = kndf.lookupLeaseSetLocally(_to.calculateHash());
                 if (_leaseSet == null) {
-                    if (_log.shouldWarn()) {
-                        String nick = getDestNickname(_to.calculateHash());
-                        _log.warn("No LeaseSet for the destination " + _toString +
-                                  (nick != null ? " ('" + nick + "')" : "") +
-                                  " locally -> Failing the send");
-                    }
+                    // No row here. The caller writes one for every nonzero code this
+                    // method returns, throttled per destination and status, and it
+                    // already says "No LeaseSet" with the status beside it. This event
+                    // was being written twice: 61 rows here and 40 there in 21 minutes
+                    // on a live router, and for one send both rows carried the same
+                    // millisecond and the same thread.
                     return MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET;
                 }
             }
             if (!kndf.isClientDb() && _leaseSet.getReceivedAsPublished()) {
                 if (_log.shouldWarn()) {
                     String nick = getDestNickname(_to.calculateHash());
-                    _log.warn("Only a ReceivedAsPublished LeaseSet for " + _toString +
-                              (nick != null ? " ('" + nick + "')" : ""));
+                    _log.warn(publishedOnlyRow(_toString, nick));
                 }
                 return MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET;
             }
