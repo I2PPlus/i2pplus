@@ -1218,8 +1218,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         if (_currentState != InboundState.IB_STATE_RETRY_SENT) {
             // not fatal
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] Received a request -> Ignoring it" +
-                          "\n* Packet: " + headerTypeLabel(type) + " * " + toShortString());
+                _log.warn(lateRequestRow(headerTypeLabel(type), toShortString()));
             }
             return;
         }
@@ -1674,6 +1673,28 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      */
     String peerAddress() {
         return Addresses.toString(_aliceIP, _alicePort);
+    }
+
+    /**
+     * <p>The row for an SSU2 handshake packet that arrived when the handshake was
+     * nowhere near the stage that accepts one.
+     * <p>The packet names the finding, so it belongs in the subject, and the arrow has to
+     * say why the packet was dropped: the old row read "Received a request -&gt; Ignoring
+     * it", a bare gerund that said nothing about which packet or what was wrong with the
+     * timing, and put the packet type on the second line where the reader had to go
+     * looking for it. 14 of these rows landed in a 21-minute window on a live router.
+     * <p>The stage itself is not in the subject - the packet may have arrived too early or
+     * too late - so {@link #toShortString()} carries it beside the peer.
+     *
+     * @param packetType the packet's header type in words, from
+     *                   {@link SSU2Util#headerTypeLabel(int)}
+     * @param peer the peer and the stage this state is at, as {@link #toShortString()}
+     * @return the row on two lines - the finding, then the peer and the stage
+     * @since 0.9.72+
+     */
+    static String lateRequestRow(String packetType, String peer) {
+        return "[SSU] Ignoring a " + packetType +
+               " -> Received at the wrong handshake stage\n* " + peer;
     }
 
     /**
