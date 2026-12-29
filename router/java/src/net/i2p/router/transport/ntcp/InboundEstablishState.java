@@ -224,8 +224,13 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 // Stay in the IB_INIT state, and wait for more data.
                 src.get(_X, _received, remaining);
                 _received += remaining;
-                if (_log.shouldWarn()) {
-                    _log.warn("[NTCP] Insufficient data for handshake -> Received " + _received + " bytes, need " + MSG1_SIZE + " * " + this);
+                if (_log.shouldDebug()) {
+                    // A first read shorter than the 32-byte X key is how TCP delivers a
+                    // handshake split across segments, not a failure: the bytes are
+                    // buffered, the state stays where it is, and the decode runs when
+                    // the rest arrives. The rest of message 1 arriving in pieces - the
+                    // branch below - has always been a debug line; this one was a WARN.
+                    _log.debug(partialMsg1Row(_received, MSG1_SIZE, toString()));
                 }
                 return;
             }
@@ -1254,6 +1259,28 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             _dataReadBufs.release(_payloadTmp, false);
             _payloadTmp = null;
         }
+    }
+
+    /**
+     * <p>The row for a first handshake message that arrived in pieces.
+     * <p>TCP hands over a handshake in whatever segments it has, so a read shorter than
+     * the message is the normal path and not a failure: the bytes are buffered and the
+     * decode runs when the rest arrives. The row used to be a warning reading
+     * {@code Insufficient data for handshake -> Received 1 bytes, need 64 * Inbound: ...}
+     * - a failure's words for a routine read, two counts joined by a comma instead of
+     * labelled, "1 bytes" for a single byte, and 145 characters on one line.
+     *
+     * @param received bytes of message 1 held so far, in bytes
+     * @param needed the size message 1 has to reach, in bytes
+     * @param peer this state as it renders itself - direction, address and the
+     *             handshake stage reached
+     * @return the row on two lines, never null
+     * @since 0.9.72+
+     */
+    static String partialMsg1Row(int received, int needed, String peer) {
+        return "[NTCP] First handshake message incomplete -> Buffering it" +
+               " * Received: " + received + (received == 1 ? " byte" : " bytes") +
+               " * Needed: " + needed + " bytes\n* " + peer;
     }
 
     /**
