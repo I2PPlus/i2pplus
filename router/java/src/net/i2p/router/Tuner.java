@@ -7131,11 +7131,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     }
                 } else if (!_clampWarned && _log.shouldWarn()) {
                     _clampWarned = true;
-                    _log.warn("Clamped target " + unclamped + " to " + target +
-                              " for " + _name + " (range " + _min + '-' + _max + ')');
+                    _log.warn(Log.packRow("Clamped " + _name + " from " + unclamped +
+                                          " to " + target +
+                                          " -> The ask was outside its range",
+                                          "Range: " + _min + '-' + _max));
                 } else if (_log.shouldDebug()) {
-                    _log.debug("Clamped target " + unclamped + " to " + target +
-                               " for " + _name);
+                    _log.debug("Clamped " + _name + " from " + unclamped + " to " + target +
+                               " -> The ask was outside its range");
                 }
             }
             // Raise to the RTT-derived floor last, so a param whose range allows a
@@ -7145,8 +7147,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             int floor = Math.min(rttFloor(_ctx), _max);
             if (floor > target) {
                 if (_log.shouldDebug() && floor != getRuntimeValue())
-                    _log.debug("Raised target " + target + " to RTT floor " + floor +
-                               " for " + _name);
+                    _log.debug(rttFloorRow(_name, target, floor));
                 target = floor;
                 // The floor is a constraint the network imposes, not a signal straddling
                 // a threshold, and its ask does not change size from cycle to cycle - so
@@ -7281,24 +7282,83 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // meets the partner - see _strictPairOrder. Read here, not in the constructor,
             // because the step is scaled with the bandwidth share after construction.
             int gap = _strictPairOrder ? _step : 0;
+            // The partner's own value, kept for the row: the clamp tracks it, so a
+            // reader who sees a value pinned between two parameters needs the number
+            // the pin is pressed against, not just the pair's names.
+            int partnerValue = 0;
             if (_ceilings != null)
-                for (BaseParam upper : _ceilings)
-                    rv = clampCeiling(rv, upper.getRuntimeValue(), gap);
+                for (BaseParam upper : _ceilings) {
+                    int pv = upper.getRuntimeValue();
+                    int clamped = clampCeiling(rv, pv, gap);
+                    if (clamped != rv) {
+                        rv = clamped;
+                        partnerValue = pv;
+                    }
+                }
             if (_floors != null)
-                for (BaseParam lower : _floors)
-                    rv = clampFloor(rv, lower.getRuntimeValue(), gap);
+                for (BaseParam lower : _floors) {
+                    int pv = lower.getRuntimeValue();
+                    int clamped = clampFloor(rv, pv, gap);
+                    if (clamped != rv) {
+                        rv = clamped;
+                        partnerValue = pv;
+                    }
+                }
             if (rv != target) {
                 countHold(HOLD_PAIR_CLAMP);
                 if (holdIsNew(_holdKind, _holdAsked, _holdHeld,
-                                              HOLD_PAIR_CLAMP, target, rv)) {
+                              HOLD_PAIR_CLAMP, target, rv)) {
                     _holdKind = HOLD_PAIR_CLAMP;
                     _holdAsked = target;
                     _holdHeld = rv;
                     if (_log.shouldDebug())
-                        _log.debug("Held target " + target + " to " + rv + " for " + _name);
+                        _log.debug(pairClampRow(_name, target, rv, partnerValue));
                 }
             }
             return rv;
+        }
+
+        /**
+         * <p>The row for a target the pair ordering moved rather than the rule that
+         * asked for it.
+         * <p>Both numbers, in the order they happened: the row used to read {@code Held
+         * target 500 to 850 for udp.peer.initRTO}, which never said which of the two was
+         * the ask, which was the result, or that a second parameter was what moved it -
+         * 72 such rows in a 24-minute window, the Tuner's second-largest family. The
+         * partner's own value is the finding's cause: the clamp is pressed against it, so
+         * a value pinned between two parameters is explained by the number beside it, not
+         * by the pair's names.
+         *
+         * @param name the parameter whose target was moved
+         * @param asked what the rule asked for
+         * @param clamped what the pair ordering left
+         * @param partnerValue the partner's current value, what the clamp is pressed
+         *                     against
+         * @return the row, on one line for any parameter name the Tuner carries
+         * @since 0.9.72+
+         */
+        static String pairClampRow(String name, int asked, int clamped, int partnerValue) {
+            return "Clamped " + name + " from " + asked + " to " + clamped +
+                   " -> Its order partner is at " + partnerValue;
+        }
+
+        /**
+         * <p>The row for a target raised to the floor its own RTT signal imposes.
+         * <p>The old form, {@code Raised target 900 to RTT floor 3000 for …}, named the
+         * floor twice and never said which number had been asked for and which one the
+         * network insisted on. The floor is the second number here, and the arrow says
+         * where it comes from.
+         *
+         * @param name the parameter whose target was raised
+         * @param asked what the rule asked for
+         * @param floor the RTT-derived floor it was raised to, already capped at the
+         *              parameter's own ceiling
+         * @return the row, on one line for any parameter name the Tuner carries
+         * @since 0.9.72+
+         */
+        static String rttFloorRow(String name, int asked, int floor) {
+            return "Raised " + name + " from " + asked + " to " + floor +
+                   " -> The measured RTT floor";
         }
 
         /**
