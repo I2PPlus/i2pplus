@@ -21,12 +21,31 @@ import org.junit.Test;
  * lag, and that a parameter which does not ask for a deadband is untouched by any
  * of it.
  *
+ * <p>A band is measured as a share of the running value, so on a parameter whose band
+ * runs to six figures it can exceed every move its rule can make, and a demand that
+ * never changes size is then held forever. The last tests pin the exemption for a
+ * target the RTT floor raised: measured at a 60,000ms retransmit ceiling with a 12%
+ * band, the slowest peer's own estimate asked for 3,248ms inside a 7,200ms band, cycle
+ * after cycle, while peers were being clamped under that ceiling.
+ *
  * @since 0.9.72+
  */
 public class TunerDeadbandTest {
 
     /** <p>The deadband the three shaking parameters are given. */
     private static final int ONE_STEP = 0;
+
+    /** <p>The UDP retransmit ceiling the router held at its shipped default. */
+    private static final int CEILING = 60_000;
+
+    /** <p>The slowest peer's own retransmit estimate, from the transport's tail stat. */
+    private static final int TAIL_FLOOR = 63_248;
+
+    /** <p>The ceiling parameter's own tuning step, in ms. */
+    private static final int CEILING_STEP = 1_000;
+
+    /** <p>The percentage deadband the ceiling parameter asks for. */
+    private static final int CEILING_DEADBAND_PCT = 12;
 
     /** <p>Runs the rule; it holds no state. */
     public TunerDeadbandTest() {}
@@ -134,5 +153,52 @@ public class TunerDeadbandTest {
     public void aMovePastTheBandIsNotHeld() {
         assertFalse(Tuner.withinDeadband(100, 40, 1, ONE_STEP));
         assertFalse(Tuner.withinDeadband(100, 160, 1, ONE_STEP));
+    }
+
+    /**
+     * <p>The band on its own would have held the floor's ask: 3,248ms against a 12% band
+     * of 7,200ms at the 60,000ms ceiling. That is the live state that never moved - the
+     * ask does not change size, so nothing ever clears the band.
+     */
+    @Test
+    public void theBandAloneWouldHoldAFloorDemand() {
+        assertTrue(Tuner.withinDeadband(CEILING, TAIL_FLOOR, CEILING_STEP,
+                                        CEILING_DEADBAND_PCT));
+        assertTrue(Tuner.withinDeadband(CEILING, CEILING + 1, CEILING_STEP,
+                                        CEILING_DEADBAND_PCT));
+    }
+
+    /**
+     * <p>A target the RTT floor raised is applied anyway. The floor is the slowest peer's
+     * own retransmit estimate, not a signal straddling a threshold, and holding it left
+     * peers clamped under a ceiling the rule had already agreed was too low.
+     */
+    @Test
+    public void aFloorDemandIsNotHeld() {
+        assertFalse(Tuner.deadbandHolds(CEILING, TAIL_FLOOR, CEILING_STEP,
+                                        CEILING_DEADBAND_PCT, true));
+    }
+
+    /**
+     * <p>The exemption covers a floor that moved this cycle's target and nothing else: a
+     * one-step shake from the rule is held exactly as it was.
+     */
+    @Test
+    public void aRuleShakeIsStillHeld() {
+        assertTrue(Tuner.deadbandHolds(CEILING, CEILING - CEILING_STEP, CEILING_STEP,
+                                       CEILING_DEADBAND_PCT, false));
+        assertTrue(Tuner.deadbandHolds(6, 5, 1, ONE_STEP, false));
+        assertFalse(Tuner.deadbandHolds(6, 4, 1, ONE_STEP, false));
+    }
+
+    /**
+     * <p>The flag removes a hold, it never adds one - a parameter with no deadband, or a
+     * target that is where it already is, is unaffected by it.
+     */
+    @Test
+    public void theFlagNeverHoldsAnythingItself() {
+        assertFalse(Tuner.deadbandHolds(100, 101, 1, -1, false));
+        assertFalse(Tuner.deadbandHolds(100, 101, 1, -1, true));
+        assertFalse(Tuner.deadbandHolds(100, 100, 1, 50, true));
     }
 }

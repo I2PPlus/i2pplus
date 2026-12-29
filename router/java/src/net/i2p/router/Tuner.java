@@ -3918,6 +3918,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * of the running value the parameter asks for, is held where it is. A signal
      * that keeps drifting still moves the parameter, one step behind: the deadband
      * costs a cycle of lag, not the trend.
+     * <p>A floor is not held by it. The percentage is measured against the running
+     * value, so on a parameter whose band runs to six figures the band is wider than
+     * any move its rule can make, and a demand that never changes size is then held
+     * forever: {@code udp.peer.maxRTO} carries a 12% band, 7,200ms at the 60,000ms
+     * default it was sitting on, while the slowest peer's own retransmit estimate ran
+     * to 63,248ms - a 3,248ms ask, inside the band every cycle, with peers measured
+     * being clamped under the ceiling the whole time. A target the RTT floor raised is
+     * therefore not held - see the floor flag in {@code clampTarget()}.
      *
      * @param current the value the param holds now
      * @param target the value this cycle's {@code computeTarget()} asked for
@@ -3934,6 +3942,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         long allowed = Math.max(Math.max(step, 1),
                                 Math.abs((long) current) * deadbandPct / 100L);
         return distance <= allowed;
+    }
+
+    /**
+     * <p>Whether this cycle's move is held where it is - the deadband and the floor
+     * together, which is the question {@code applyTarget()} actually asks.
+     * <p>A target the RTT floor raised is not held. The floor is the slowest peer's own
+     * retransmit estimate, it asks for the same size every cycle, and a band measured as a
+     * share of the running value holds a constant ask forever: measured at a 60,000ms
+     * ceiling with a 12% band, a 63,248ms floor asked for 3,248ms inside a 7,200ms band,
+     * cycle after cycle, while peers were being clamped under that ceiling.
+     *
+     * @param current the value the param holds now
+     * @param target the value this cycle asked for
+     * @param step the parameter's tuning step; less than 1 counts as 1
+     * @param deadbandPct how far from the running value, as a percentage, still counts as
+     *                    "not moved"; negative disables the deadband altogether
+     * @param floorRaised true when the RTT floor, not the rule, chose {@code target}
+     * @return true to leave the parameter where it is
+     * @since 0.9.72+
+     */
+    static boolean deadbandHolds(int current, int target, int step, int deadbandPct,
+                                 boolean floorRaised) {
+        return !floorRaised && withinDeadband(current, target, step, deadbandPct);
     }
 
     /**
@@ -6571,6 +6602,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Set when this cycle's target was raised to an RTT floor rather than chosen by
+         * the rule itself.
+         * <p>The deadband holds a move that keeps asking for the same size, because a signal
+         * straddling a threshold is what it exists to stop. A floor is not that: it is the
+         * slowest peer's own retransmit estimate, and it asks again for the same step every
+         * cycle until it is satisfied. Written by {@link #clampTarget}, read once by
+         * {@code applyTarget()} on the same cycle.
+         */
+        private boolean _floorRaisedTarget;
+
+        /**
          * <p>Hard clamp the target to [min, max] before comparison.
          *
          * @param target the proposed target, possibly outside the param's range
@@ -6582,6 +6624,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // from exceeding caps after code changes, even when computeTarget() returns
             // unclamped current or dampening pushes target outside range
             int unclamped = target;
+            _floorRaisedTarget = false;
             target = Math.max(_min, Math.min(_max, target));
             // Only warn on a clamp that actually moved the value. The target often
             // lands inside [min, max] but within a step of the current value, where
@@ -6625,12 +6668,20 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // Raise to the RTT-derived floor last, so a param whose range allows a
             // sub-RTT value still cannot be tuned below the RTT it guards. Capped at
             // _max so the floor can never push the value outside the param's range.
+            int ladderTarget = target;
             int floor = Math.min(rttFloor(_ctx), _max);
             if (floor > target) {
                 if (_log.shouldDebug() && floor != getRuntimeValue())
                     _log.debug("Raised target " + target + " to RTT floor " + floor +
                                " for " + _name);
                 target = floor;
+                // The floor is a constraint the network imposes, not a signal straddling
+                // a threshold, and its ask does not change size from cycle to cycle - so
+                // the deadband, measured as a share of the running value, can hold it
+                // forever. Measured live: udp.peer.maxRTO held at the 60,000ms default
+                // against a 63,248ms slow-peer estimate, a 3,248ms ask inside a 12% band
+                // of 7,200ms, with peers clamped under the ceiling throughout.
+                _floorRaisedTarget = floor > ladderTarget;
             }
             // The pair ordering is the last word, so a target can never be the one
             // that inverts a pair.
@@ -6806,8 +6857,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // A parameter whose signal straddles a threshold asks for the opposite
             // value on every other pass and is shaken, not tuned - see
             // withinDeadband(). Held before the reversal gate, which is about the
-            // direction a move goes and has nothing to say about its size.
-            if (withinDeadband(current, target, _step, _deadbandPct)) {
+            // direction a move goes and has nothing to say about its size. A target the
+            // RTT floor raised is exempt, for the reason given on deadbandHolds().
+            if (deadbandHolds(current, target, _step, _deadbandPct, _floorRaisedTarget)) {
                 if (_log.shouldDebug()) {
                     _log.debug("Held " + _name + " at " + current +
                                " -> Asked for " + target + " inside the deadband");
@@ -18659,6 +18711,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // pass. Every one of those moves was applied at full speed because a
             // param below its default treats an upward move as a rollback - see
             // recoveryStep() - so the reversal gate never engaged.
+            // 12% of the 60,000ms default is 7,200ms, wider than any move this ladder
+            // makes, so the slow-peer floor under udp.peer.maxRTO is exempt from the
+            // band - see deadbandHolds().
             _deadbandPct = MAX_RTO_DEADBAND_PCT;
         }
 
