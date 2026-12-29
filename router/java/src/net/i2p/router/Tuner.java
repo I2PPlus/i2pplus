@@ -7054,12 +7054,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                              "setMaxSYNQueueSize", "setAcceptWorkerThreads");
 
         bindReflectorTargets("net.i2p.client.streaming.impl.ConnectionOptions",
+                             "getAckDelayRttDivisorStatic",
                              "getDefaultCongestionAvoidanceGrowthRateFactorStatic",
                              "getDefaultResendDelayStatic",
                              "getDefaultSlowStartGrowthRateFactorStatic",
                              "getImmediateAckDelayStatic", "getMaxResendDelayStatic",
                              "getMaxRTOStatic", "getMaxRttStatic", "getMaxSlowStartWindowStatic",
                              "getMinPacingRateKBps", "getMinResendDelayStatic", "getRTOMultiplier",
+                             "setAckDelayRttDivisor",
                              "setDefaultCongestionAvoidanceGrowthRateFactor",
                              "setDefaultResendDelay", "setDefaultSlowStartGrowthRateFactor",
                              "setImmediateAckDelay", "setMaxResendDelay", "setMaxRTO", "setMaxRtt",

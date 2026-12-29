@@ -8,11 +8,15 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.Test;
 
@@ -36,11 +40,33 @@ import static org.junit.Assert.*;
  */
 public class TunerReflectorTargetTest {
 
+    /**
+     * <p>Runs the reflector target table checks; nothing here touches the router.
+     */
+    public TunerReflectorTargetTest() {
+    }
+
     /** <p>Module build output to fall back to, keyed by package prefix. */
     private static final String[][] MODULE_DIRS = {
         {"net.i2p.client.streaming", "apps/streaming/java/build/obj"},
         {"net.i2p.i2ptunnel", "apps/i2ptunnel/java/build/obj"},
     };
+
+    /** <p>Where the tuner lives in the source tree, below the repository root. */
+    private static final String TUNER_SOURCE = "router/java/src/net/i2p/router/Tuner.java";
+
+    /**
+     * <p>A reflector call and its first argument - a method name as a literal, or as the
+     * named constant one call site passes.
+     */
+    private static final Pattern REFLECTOR_CALL =
+        Pattern.compile("invoke(?:Get|Set)(?:Int|Long|Double|Boolean|String)\\(\\s*([^,)]+)");
+
+    /**
+     * <p>Fewer call sites than this means the scan is broken, not the tuner - the
+     * difference between a passing check and a vacuous one.
+     */
+    private static final int MIN_REFLECTOR_SITES = 40;
 
     /**
      * <p>Every bound name must be a static method on the class it is bound to, with
@@ -145,6 +171,8 @@ public class TunerReflectorTargetTest {
      * does not declare a method the source tree just added, so that name is
      * invisible here; {@link #theServerHandlerPoolCountIsBound()} pins such a
      * name directly.
+     *
+     * @throws IOException if the running build does not carry its own class file
      */
     @Test
     public void everyNamedStaticIsBound() throws IOException {
@@ -168,6 +196,55 @@ public class TunerReflectorTargetTest {
             System.out.println("TunerReflectorTargetTest partial, module not built: " + skipped);
         if (!problems.isEmpty())
             fail("Tuner calls a static the reflector table does not bind:" + join(problems));
+    }
+
+    /**
+     * <p>Every name the tuner hands to a reflector must be bound in the target table.
+     * <p>The check above can only see a method on a module class this environment can
+     * load, so a module that was never built skips its whole class, and a method the
+     * source tree just added is missing from an older jar. Both hide the same mistake: a
+     * call site with no binding, which tunes nothing while its getter hands back a
+     * fallback that reads like a live value. {@code setAckDelayRttDivisor} shipped that
+     * way - the parameter was registered, its ladder ran every cycle and reported a
+     * value, and neither of its two module calls was ever looked up successfully.
+     * <p>The call sites are read out of the source instead, so this check needs no built
+     * module and sees a name the moment it is written, including the one site that
+     * passes a named constant rather than a literal.
+     *
+     * @throws IOException if the tuner source cannot be read
+     */
+    @Test
+    public void everyReflectorCallIsBound() throws IOException {
+        File src = findTunerSource();
+        if (src == null) {
+            System.out.println("TunerReflectorTargetTest partial, no Tuner source under " +
+                               System.getProperty("user.dir"));
+            return;
+        }
+        String text = new String(Files.readAllBytes(src.toPath()), StandardCharsets.UTF_8);
+        Map<String, String> constants = stringConstants(text);
+        List<String> problems = new ArrayList<String>();
+        int sites = 0;
+        Matcher m = REFLECTOR_CALL.matcher(text);
+        while (m.find()) {
+            String arg = m.group(1).trim();
+            String name = literal(arg);
+            if (name == null)
+                name = constants.get(arg);
+            if (name == null) {
+                // The reflectors' own declarations take a parameter, not a name
+                if (!arg.startsWith("String "))
+                    problems.add("reflector argument " + arg + " names no constant here");
+                continue;
+            }
+            sites++;
+            if (!Tuner.reflectorTargets().containsKey(name))
+                problems.add(name + " is passed to a reflector but is not bound");
+        }
+        assertTrue("the scan found only " + sites + " reflector call sites in " + src,
+                   sites >= MIN_REFLECTOR_SITES);
+        if (!problems.isEmpty())
+            fail("Tuner calls a reflector name the target table does not bind:" + join(problems));
     }
 
     /**
@@ -328,6 +405,65 @@ public class TunerReflectorTargetTest {
         return null;
     }
 
+    /**
+     * <p>Finds the tuner's source file, so the call-site scan can run against a build tree
+     * with no module compiled.
+     * <p>Walked from the working directory upward because ant starts in a module directory
+     * and the suite runs from the repository root; {@code i2p.source.root} overrides both.
+     *
+     * @return the file, or null if no parent of the working directory holds it
+     */
+    private static File findTunerSource() {
+        String override = System.getProperty("i2p.source.root");
+        if (override != null) {
+            File pinned = new File(override, TUNER_SOURCE);
+            if (pinned.isFile())
+                return pinned;
+        }
+        File dir = new File(System.getProperty("user.dir"));
+        for (int up = 0; up <= 4 && dir != null; up++, dir = dir.getParentFile()) {
+            File candidate = new File(dir, TUNER_SOURCE);
+            if (candidate.isFile())
+                return candidate;
+        }
+        return null;
+    }
+
+    /**
+     * <p>The name inside a string literal argument.
+     *
+     * @param arg the first argument of a reflector call, as written
+     * @return the name it spells out, or null if the argument is not a literal
+     */
+    private static String literal(String arg) {
+        if (!arg.startsWith("\""))
+            return null;
+        int end = arg.indexOf('"', 1);
+        return end > 0 ? arg.substring(1, end) : null;
+    }
+
+    /**
+     * <p>The string constants of the source, so a call site that passes a named constant
+     * is checked against the name that constant holds.
+     *
+     * @param text the tuner's source
+     * @return constant name to its literal value
+     */
+    private static Map<String, String> stringConstants(String text) {
+        Map<String, String> byName = new LinkedHashMap<String, String>();
+        Matcher m = Pattern.compile("String\\s+([A-Z][A-Z0-9_]*)\\s*=\\s*\"([^\"]+)\"")
+                             .matcher(text);
+        while (m.find())
+            byName.put(m.group(1), m.group(2));
+        return byName;
+    }
+
+    /**
+     * <p>One problem per line, in the log's continuation-line form.
+     *
+     * @param items the findings to render
+     * @return the items joined with a leading newline and a star
+     */
     private static String join(List<String> items) {
         StringBuilder sb = new StringBuilder();
         for (String s : items)
