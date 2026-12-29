@@ -18424,9 +18424,62 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How much of the distance to the window peers run at one pass closes when that
+     * distance is more than a few steps - a divisor, so the approach slows as it nears the
+     * window and cannot overshoot it.
+     *
+     * @since 0.9.72+
+     */
+    static final int WINDOW_TRACK_STRIDE_DIVISOR = 4;
+
+    /**
+     * <p>Where to put the window a UDP peer starts at, given the window peers actually run
+     * at.
+     * <p>The start only matters while a new peer is ramping toward the window its traffic
+     * earns, so the window peers run at is the value the start should track: below it, new
+     * peers spend round trips climbing to where the network has already put their
+     * neighbours; above it, the router starts peers with more in flight than the path
+     * holds. Measured live, the start climbed from the shipped 64 to 136 on heap headroom
+     * alone while peers ran 3.5 to 8.7 messages in flight, and no branch in the rule could
+     * bring it back.
+     *
+     * @param current the start in effect, in messages per peer
+     * @param windowGranted average window peers actually hold, NaN when the transport
+     *                      reported no round in the window
+     * @param min band floor the start may take, in messages per peer
+     * @param max band ceiling the start may take, in messages per peer
+     * @param step the parameter's own step, in messages per peer
+     * @return the start to apply, never outside {@code [min, max]} and never past the
+     *         window it is tracking
+     * @since 0.9.72+
+     */
+    static int initialWindowTarget(int current, double windowGranted, int min, int max,
+                                   int step) {
+        if (Double.isNaN(windowGranted)) {
+            return current;
+        }
+        int target = (int) Math.min(max, Math.max(min, windowGranted));
+        int distance = Math.abs(target - current);
+        if (distance == 0) {
+            return current;
+        }
+        // A step when the two are close, a quarter of the way when they are far, so a
+        // network whose working window moves takes its start with it in a few cycles
+        // instead of the twenty a fixed step of four would need.
+        int stride = Math.max(step, distance / WINDOW_TRACK_STRIDE_DIVISOR);
+        return target > current ? Math.min(target, current + stride)
+                                : Math.max(target, current - stride);
+    }
+
+    /**
      * <p>Initial concurrent messages per peer — starting point for new connections.
-     * Lower = conservative start, higher = aggressive start.
-     * Primary signal: {@code udp.sendConfirmTime} (RTT).
+     * Tracks the window peers actually run at: a start below it leaves a new peer
+     * climbing for round trips, a start above it hands a peer more in flight than the
+     * path holds.
+     * Primary signal: {@code udp.avgConcurrentMsgs}, the window the per-peer ramp
+     * reached - see {@link #initialWindowTarget}.
+     * Cross-refs: {@code udp.sendConfirmTime} (RTT), {@code udp.allowConcurrentActive}
+     * (depth in transit when a send is accepted).
      *
      * @since 0.9.70+
      */
@@ -18444,7 +18497,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
                   // PeerState.setInitConcurrentMsgs clamps to [16, 256]; a tuner range
                   // above that only produced targets the setter rewrote back.
-                  16, initConcurrentMsgsMax(), 4, "udp.sendConfirmTime", _context);
+                  16, initConcurrentMsgsMax(), 4, "udp.avgConcurrentMsgs", _context);
         }
 
         protected void applyValue(int value) {
@@ -18479,25 +18532,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             double memPressure = getMemoryPressure();
-            boolean cpuFree = jobLag < 10 || Double.isNaN(jobLag);
-            boolean lowRTT = !Double.isNaN(observed) && observed < 500;
-            boolean highRTT = !Double.isNaN(observed) && observed > 2000;
-            boolean memOk = memPressure < 0.75;
+            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
             int memMax = memoryScaledMax();
 
-            // Memory critical: shrink immediately regardless of other signals
+            // Memory critical: shrink immediately regardless of what peers are running at
             if (memPressure > 0.85) { return Math.max(_min, current - _step * 2); }
-            // Free heap too low to support another concurrent message: hold or shrink
-            if (current >= memMax) {
-                if (memPressure > 0.6 && current > _min)
-                    return Math.max(_min, current - _step);
-                return current;
-            }
-            if (lowRTT && cpuFree && memOk) { return Math.min(memMax, current + _step); }
-            if (highRTT && current > _min) { return Math.max(_min, current - _step); }
-            return current;
+            // Free heap too low to support another concurrent message: back off
+            if (current > memMax) { return Math.max(_min, current - _step); }
+            // The router falling behind its own job queue is no reason to hand a new peer
+            // more in flight, but it is no reason to take the start down either - the
+            // window peers run at is still the right place to be, we just do not chase it
+            // upward while the router is catching up.
+            boolean cpuFree = Double.isNaN(jobLag) || jobLag < CPU_FREE_LAG_MS;
+            int ceiling = cpuFree ? memMax : Math.min(current, memMax);
+            // observed is udp.avgConcurrentMsgs, the window the per-peer ramp actually
+            // reached. The start tracks it, up or down - see initialWindowTarget().
+            return initialWindowTarget(current, observed, _min, ceiling, _step);
         }
     }
 
