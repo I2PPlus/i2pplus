@@ -10,6 +10,7 @@ import java.lang.management.ThreadMXBean;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -1939,6 +1940,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                         _log.warn("Updating tuner parameter failed -> Keeping its current value" +
                                   " * Parameter: " + param.getName() + Log.errorWords(e));
                 }
+                tallyCycleHold(param);
             }
         }
     }
@@ -1957,6 +1959,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             _lastHealthScore = health.getScore();
             _lastSubsystemScores = health.computeSubsystemScores();
             updateSlowParams(health);
+            // One row for every move the brakes refused since the last such row - both
+            // cycles' parameters, because the fast pass runs between slow ones.
+            reportHeldChanges();
             // Say which values the ladder has run out of room to move.
             reportPinnedParams();
             // Say which values never moved because the rule could not read
@@ -1998,6 +2003,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             } catch (Exception e) {
                 noteParamUpdateFailure(param, e);
             }
+            tallyCycleHold(param);
         }
     }
 
@@ -4158,11 +4164,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static final int NO_HOLD_REPORTED = 0;
 
     /**
-     * <p>Which brake a hold row named: {@link #HOLD_PAIR_CLAMP} an order partner,
+     * <p>Which brake held a target: {@link #HOLD_PAIR_CLAMP} an order partner,
      * {@link #HOLD_DEADBAND} the dead band, {@link #HOLD_STALE_WINDOW} a stat window
-     * this parameter had already acted on. Part of the reported state, because a
-     * parameter held by the dead band and then held by its partner is two findings,
-     * not one repeat.
+     * this parameter had already acted on. The clamp is part of the reported state,
+     * because a target clamped by one partner and then by another is two findings, not
+     * one repeat; the other two brakes are counted per cycle and reported together, so
+     * their kind is not remembered on the parameter.
      *
      * @since 0.9.72+
      */
@@ -4173,6 +4180,32 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /** <p>See {@link #HOLD_PAIR_CLAMP}. */
     static final int HOLD_STALE_WINDOW = 3;
+
+    /**
+     * <p>One past the last brake the aggregate row tallies, the size of the tally
+     * arrays. Index 0 is {@link #NO_HOLD_REPORTED}, which is not a brake, and the
+     * reversal gate is past the end: it reports its own progress per parameter and is
+     * not folded into the tally.
+     */
+    private static final int HOLD_CAUSES = HOLD_STALE_WINDOW + 1;
+
+    /**
+     * <p>How often the aggregate held-changes row may be written.
+     * <p>A minute: the brakes fire on every cycle, 5s or 15s depending on the parameter,
+     * so a row per cycle would be one more per-minute row than the per-parameter rows it
+     * replaces. The window is what makes the row a summary - it is long enough to hold a
+     * whole cycle's worth of decisions from every parameter and short enough that a
+     * reader sees a brake start within a minute of it starting.
+     */
+    private static final long HOLD_REPORT_INTERVAL_MS = 4 * SLOW_CYCLE_MS;
+
+    /**
+     * <p>How many parameters the aggregate row names.
+     * <p>Three: the row's job is to point at the parameters worth opening, and past
+     * three the names are a list the reader scans instead of a finding. The cause tally
+     * above them still says how many holds went to parameters the row does not name.
+     */
+    private static final int HOLD_TOP_NAMES = 3;
 
     /**
      * <p>The counter a brake's holds are recorded under, by which brake it was.
@@ -4223,6 +4256,178 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                              int kind, int asked, int held) {
         return lastKind == NO_HOLD_REPORTED || lastKind != kind ||
                lastAsked != asked || lastHeld != held;
+    }
+
+    /**
+     * <p>Add this parameter's pass to the aggregate row's tally, if a brake held it.
+     *
+     * @param param the parameter the cycle just ran
+     */
+    private void tallyCycleHold(TunableParam param) {
+        if (!(param instanceof BaseParam)) {return;}
+        noteHold(param.getName(), ((BaseParam) param).takeCycleHold());
+    }
+
+    /** <p>Cycles a brake held a parameter since the last aggregate row, by brake. */
+    private final int[] _holdCauses = new int[HOLD_CAUSES];
+
+    /** <p>Cycles a brake held a parameter since the last row, by name then brake. */
+    private final Map<String, int[]> _holdParams = new HashMap<>();
+
+    /** <p>When the last aggregate held-changes row was written, 0 before the first. */
+    private long _lastHoldReportMs;
+
+    /**
+     * <p>Count one cycle in which a brake kept a parameter at the value it already had.
+     * <p>Counted on every cycle, not only on the cycles that wrote a row: the row is one
+     * summary of the window and the counter is the window's real total. The Tuner's own
+     * job thread is the only caller, so the tally needs no lock.
+     *
+     * @param name the parameter that was held
+     * @param kind which brake held it, {@link #HOLD_DEADBAND} or its friends
+     */
+    void noteHold(String name, int kind) {
+        if (kind <= NO_HOLD_REPORTED || kind >= HOLD_CAUSES || name == null) {return;}
+        _holdCauses[kind]++;
+        int[] per = _holdParams.get(name);
+        if (per == null) {
+            per = new int[HOLD_CAUSES];
+            _holdParams.put(name, per);
+        }
+        per[kind]++;
+    }
+
+    /**
+     * <p>Pure decision: is the aggregate held-changes row due?
+     * <p>The first window is always due - a reader who turns the Tuner on should see what
+     * its brakes are doing without waiting out a whole interval for the first row.
+     *
+     * @param now current time in ms
+     * @param lastMs when the last row was written, 0 or negative before the first
+     * @param intervalMs how often the row may be written
+     * @return true to write the row and start the next window
+     * @since 0.9.72+
+     */
+    static boolean holdReportDue(long now, long lastMs, long intervalMs) {
+        return lastMs <= 0 || now - lastMs >= intervalMs;
+    }
+
+    /**
+     * <p>How many cycles the tally holds in total.
+     *
+     * @param causes cycles per brake, indexed by the {@code HOLD_*} constants
+     * @return the total over the brakes that keep a value where it is
+     * @since 0.9.72+
+     */
+    static int heldCycles(int[] causes) {
+        int total = 0;
+        for (int kind = HOLD_DEADBAND; kind < HOLD_CAUSES && kind < causes.length; kind++) {
+            total += causes[kind];
+        }
+        return total;
+    }
+
+    /**
+     * <p>The brake in the words a reader acts on.
+     *
+     * @param kind which brake held the parameter
+     * @return the phrase, after {@code held N times by}
+     * @since 0.9.72+
+     */
+    static String holdCauseWords(int kind) {
+        switch (kind) {
+            case HOLD_PAIR_CLAMP:
+                return "its order partner";
+            case HOLD_DEADBAND:
+                return "the dead band";
+            case HOLD_STALE_WINDOW:
+                return "a spent stat window";
+            default:
+                return "a brake";
+        }
+    }
+
+    /**
+     * <p>The one row that replaces the per-parameter rows for the two brakes that refuse a
+     * move outright.
+     * <p>Measured on a live router over 24 minutes: 749 rows of {@code Held <name> at N ->
+     * Asked for M …}, 21 % of everything the router logged, for 64 parameters. The dedup
+     * gate already collapsed a hold that had not changed, so what was left was one row per
+     * parameter per change of ask - four a minute for a parameter on the fast cycle, for
+     * as long as its signal kept asking for a move the brake refused. Both brakes answer
+     * the same question - why did the value not move - and the answer is the brake, so the
+     * row tallies the brakes and names the parameters the reader would open.
+     * <p>Two brakes stay per-parameter. The order-partner clamp moves the target rather
+     * than refusing to, and its row names the partner's value, which a tally cannot carry.
+     * The reversal gate reports a countdown - pass 3 of 4 - that is a different state on
+     * every cycle and means nothing as a count.
+     *
+     * @param causes cycles per brake, indexed by the {@code HOLD_*} constants
+     * @param holds cycles per parameter, indexed by the same constants, keyed by name
+     * @param limit how many parameters the row names before it stops
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String heldChangesRow(int[] causes, Map<String, int[]> holds, int limit) {
+        List<String> segs = new ArrayList<>(4 + limit);
+        segs.add("Stat window already acted on: " + causes[HOLD_STALE_WINDOW]);
+        segs.add("Dead band: " + causes[HOLD_DEADBAND]);
+        List<Map.Entry<String, int[]>> top = new ArrayList<>(holds.entrySet());
+        top.sort(new Comparator<Map.Entry<String, int[]>>() {
+            @Override
+            public int compare(Map.Entry<String, int[]> a, Map.Entry<String, int[]> b) {
+                int rv = Integer.compare(heldCycles(b.getValue()), heldCycles(a.getValue()));
+                return rv != 0 ? rv : a.getKey().compareTo(b.getKey());
+            }
+        });
+        for (int i = 0; i < top.size() && i < limit; i++) {
+            Map.Entry<String, int[]> e = top.get(i);
+            int[] per = e.getValue();
+            int cycles = heldCycles(per);
+            segs.add(e.getKey() + ": held " + cycles + " times by " +
+                     holdCauseWords(dominantBrake(per)));
+        }
+        return Log.packRow("Tuner held " + heldCycles(causes) + " parameter changes -> " +
+                           "Brakes kept the values where they were",
+                           segs.toArray(new String[0]));
+    }
+
+    /**
+     * <p>Which brake held a parameter most often.
+     * <p>One brake per parameter in the row, because the fix differs by brake - widen a
+     * band, slow a ladder, wait out a reversal - and naming two for one parameter turns a
+     * finding into a tally. Ties go to the lower-numbered brake, so the row is stable.
+     *
+     * @param per cycles per brake, indexed by the {@code HOLD_*} constants
+     * @return the brake with the most cycles, {@link #NO_HOLD_REPORTED} if none
+     * @since 0.9.72+
+     */
+    static int dominantBrake(int[] per) {
+        int best = NO_HOLD_REPORTED;
+        for (int kind = HOLD_DEADBAND; kind < HOLD_CAUSES && kind < per.length; kind++) {
+            if (per[kind] > (best == NO_HOLD_REPORTED ? 0 : per[best])) {best = kind;}
+        }
+        return best;
+    }
+
+    /**
+     * <p>Write the aggregate held-changes row if the window is full, and start the next
+     * one. Called from the slow cycle, after both cycles have updated their parameters,
+     * so the window covers fast and slow parameters alike.
+     *
+     * @since 0.9.72+
+     */
+    private void reportHeldChanges() {
+        int total = heldCycles(_holdCauses);
+        if (total == 0) {return;}
+        long now = _context.clock().now();
+        if (!holdReportDue(now, _lastHoldReportMs, HOLD_REPORT_INTERVAL_MS)) {return;}
+        _lastHoldReportMs = now;
+        if (_log.shouldDebug()) {
+            _log.debug(heldChangesRow(_holdCauses, _holdParams, HOLD_TOP_NAMES));
+        }
+        Arrays.fill(_holdCauses, 0);
+        _holdParams.clear();
     }
 
     /**
@@ -7479,16 +7684,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _heldAskTarget = target;
                 _heldAskCount = heldCycles;
                 countHold(HOLD_DEADBAND);
-                if (holdIsNew(_holdKind, _holdAsked, _holdHeld, HOLD_DEADBAND, target, current)) {
-                    _holdKind = HOLD_DEADBAND;
-                    _holdAsked = target;
-                    _holdHeld = current;
-                    if (_log.shouldDebug()) {
-                        _log.debug("Held " + _name + " at " + current + " -> Asked for " +
-                                   target + " inside the deadband * Held for: " +
-                                   cycleCount(heldCycles));
-                    }
-                }
                 return false;
             }
             // The ask is being acted on, so the run of held asks is over whatever the
@@ -7502,17 +7697,6 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (!stepIsEvidenceBacked(signalIsFresh(getStatPeriodStamp(_ctx, _statName),
                                                    _lastMoveStamp), target, _defaultValue)) {
                 countHold(HOLD_STALE_WINDOW);
-                if (holdIsNew(_holdKind, _holdAsked, _holdHeld, HOLD_STALE_WINDOW,
-                              target, current)) {
-                    _holdKind = HOLD_STALE_WINDOW;
-                    _holdAsked = target;
-                    _holdHeld = current;
-                    if (_log.shouldDebug()) {
-                        _log.debug("Held " + _name + " at " + current +
-                                   " -> Asked for " + target +
-                                   " on a stat window already acted on");
-                    }
-                }
                 return false;
             }
             boolean statMovedAgainst = (divergedUp && target < current) ||
@@ -7652,7 +7836,32 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             String stat = holdStat(kind);
             if (stat != null)
                 _ctx.statManager().addRateData(stat, 1);
+            _cycleHold = kind;
         }
+
+        /**
+         * <p>Which brake held this parameter on the pass that just ran, and clears the
+         * record so the next pass starts clean.
+         * <p>Handed up rather than tallied here: this class is static, so it has no
+         * Tuner to report to, and the cycle that ran the parameter is the one place that
+         * knows the pass is over.
+         *
+         * @return the brake, {@link Tuner#NO_HOLD_REPORTED} when nothing held it
+         * @since 0.9.72+
+         */
+        int takeCycleHold() {
+            int rv = _cycleHold;
+            _cycleHold = NO_HOLD_REPORTED;
+            return rv;
+        }
+
+        /**
+         * <p>Which brake held this parameter on the pass that just ran.
+         * <p>One field, not a counter: a pass refuses a move at most once - each brake
+         * returns from {@link #applyTarget} - and the order partner's clamp is set first,
+         * so the brake the cycle reports is the one that refused the move outright.
+         */
+        private int _cycleHold;
 
         /**
          * <p>How many steps this parameter has taken on a window it had already read.
