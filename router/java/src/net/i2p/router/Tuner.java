@@ -18128,13 +18128,106 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>Tunes max concurrent outbound messages per peer.
-     * Higher values allow more parallelism. Lower values reduce congestion.
-     * Primary signal: {@code udp.rejectConcurrentActive}, whose value is a peer's
-     * queue depth at the moment it was refused - see {@link #rejectionsBindTheCap}
-     * for when that depth says this ceiling, rather than the peer's own limit, is the
+     * <p>Fraction of the ceiling the window granted to peers has to reach before the
+     * ceiling is what stops a peer sending more.
+     */
+    static final double WINDOW_CAP_FRACTION = 0.5;
+
+    /**
+     * <p>Fraction of the bidding this router does that has to fail before a bid failure
+     * says the router is short of transport capacity rather than talking to unreachable
+     * peers.
+     */
+    static final double BID_FAIL_FRACTION = 0.02;
+
+    /**
+     * <p>Fraction of the ceiling a peer's in-flight depth has to stay under for the
+     * ceiling to count as idle.
+     */
+    static final double IDLE_CAP_FRACTION = 0.3;
+
+    /**
+     * <p>Whether the window the per-peer ramp actually grants is near the ceiling this
+     * parameter sets.
+     * <p>The ceiling is a clamp on the ramp, not a target: a peer starts at 64 messages and
+     * is widened by ACKs up to this ceiling. Measured live, peers held a window of 153 while
+     * the ceiling stood at 512, so the ceiling was three times above anything a peer reached,
+     * and widening it changed nothing. The window the ramp reached is the demand signal for a
+     * clamp.
+     *
+     * @param windowGranted average window granted per peer, NaN when the transport reported
+     *                      no round in the window
+     * @param cap the ceiling in effect, in messages per peer
+     * @return true when peers are ramped close enough to the ceiling for it to bind
+     * @since 0.9.72+
+     */
+    static boolean windowReachesTheCap(double windowGranted, int cap) {
+        return !Double.isNaN(windowGranted) && windowGranted >= cap * WINDOW_CAP_FRACTION;
+    }
+
+    /**
+     * <p>Whether bid failures are large enough, against the bids that succeeded, to say the
+     * router is short of transport capacity rather than talking to peers it cannot reach.
+     * <p>Measured live: 500 failures against 198,254 accepted bids in one session, a quarter
+     * of one per cent, and a rule that read the count alone (over 20) grew the ceiling on
+     * every cycle of that session.
+     *
+     * @param bidFails bids no transport would take in the window, NaN when unknown
+     * @param bidAccepts bids a transport took in the window, NaN when unknown
+     * @return true when the failures are a real fraction of this router's bidding
+     * @since 0.9.72+
+     */
+    static boolean bidFailuresAreASignal(double bidFails, double bidAccepts) {
+        if (Double.isNaN(bidFails) || bidFails <= 0
+                || Double.isNaN(bidAccepts) || bidAccepts <= 0) {
+            // Without a denominator a bare count says nothing, and the bare count is what
+            // grew this ceiling past every signal that mattered.
+            return false;
+        }
+        return bidFails / (bidFails + bidAccepts) >= BID_FAIL_FRACTION;
+    }
+
+    /**
+     * <p>Whether the ceiling stands far above what peers actually send, so it can come back
+     * down without cutting a working window.
+     * <p>The branch this replaces asked for an RTT over 500ms as well as idle peers, so a
+     * router confirming a 77ms round trip could never return: the ceiling only climbed, from
+     * the 256 the transport ships to 512 and on toward its band end, while peers held 3.5
+     * messages in flight and nobody was refused. Idle peers with nothing refused is the
+     * condition to return under, whatever the RTT.
+     *
+     * @param inFlight average messages already in transit to a peer when another is accepted,
+     *                 NaN when the window recorded no accepted send
+     * @param windowGranted average window granted per peer, NaN when unknown
+     * @param cap the ceiling in effect, in messages per peer
+     * @param refusalsBindCap true when refusals happened at a depth this ceiling governs
+     * @return true when the ceiling is idle and should be brought back
+     * @since 0.9.72+
+     */
+    static boolean capIsFarAboveDemand(double inFlight, double windowGranted, int cap,
+                                       boolean refusalsBindCap) {
+        if (refusalsBindCap || Double.isNaN(inFlight)) {
+            return false;
+        }
+        // A window the transport never reported is a window that reached nothing, so the
+        // quiet case is idle by the same reading.
+        return inFlight < cap * IDLE_CAP_FRACTION && !windowReachesTheCap(windowGranted, cap);
+    }
+
+    /**
+     * <p>Tunes max concurrent outbound messages per peer - the ceiling on the per-peer
+     * ramp, not the window itself. Higher values allow more parallelism, lower values
+     * reduce congestion.
+     * Primary signal: {@code udp.avgConcurrentMsgs}, the window the per-peer ramp actually
+     * reached - see {@link #windowReachesTheCap} for when that says the ceiling is the
      * constraint.
-     * Cross-refs: {@code udp.sendConfirmTime} (RTT), {@code tunnel.participating} InBps (bandwidth).
+     * Secondary: {@code udp.rejectConcurrentActive}, whose value is a peer's queue depth at
+     * the moment it was refused - see {@link #rejectionsBindTheCap} for when that depth says
+     * this ceiling, rather than the peer's own limit, is what blocked the send.
+     * Cross-refs: {@code udp.allowConcurrentActive}, the depth in transit when a send is
+     * accepted; {@code transport.bidAccepted} beside
+     * {@code transport.bidFailAllTransports} - see {@link #bidFailuresAreASignal};
+     * {@code udp.sendConfirmTime} (RTT); {@code tunnel.participating} InBps (bandwidth).
      *
      * @since 0.9.70+
      */
@@ -18180,10 +18273,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         protected int computeTarget(double observed) {
             int current = getRuntimeValue();
-            // observed = udp.allowConcurrentActive (avg concurrent messages per peer)
-            // Cross-refs: udp.sendConfirmTime (RTT), tunnel.participating InBps (transit load),
+            // observed = udp.allowConcurrentActive: the messages already in transit to a
+            // peer at the moment another send is accepted, not the window that peer holds.
+            // Cross-refs: udp.avgConcurrentMsgs (the window the per-peer ramp reached),
+            //             udp.sendConfirmTime (RTT), tunnel.participating InBps (transit load),
             //             udp.rejectConcurrentActive (queue depth at refusal), jobQueue.jobLag (CPU),
-            //             udp.outboundQueueDepth (total outbound pressure)
+            //             udp.outboundQueueDepth (total outbound pressure),
+            //             transport.bidAccepted (the denominator for the bid-failure count)
             double rtt = getAdditionalStat(_context, "udp.sendConfirmTime");
             double transitBps = getAdditionalStat(_context, "tunnel.participating InBps");
             double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
@@ -18193,6 +18289,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             double rejectEvents = getAdditionalEventCount(_context, "udp.rejectConcurrentActive");
             double sendPoolUtil = getAdditionalStat(_context, "ntcp.sendPool.utilization");
             double queueDepth = getAdditionalStat(_context, "udp.outboundQueueDepth");
+            // What the per-peer ramp actually reached - the demand this ceiling clamps.
+            double windowGranted = getAdditionalStat(_context, "udp.avgConcurrentMsgs");
             double memPressure = getMemoryPressure();
             boolean cpuFree = jobLag < 5 || Double.isNaN(jobLag);
             boolean lowRTT = !Double.isNaN(rtt) && rtt < 200;
@@ -18209,6 +18307,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // this cap, and raising the ceiling cannot relieve it
             boolean capBindsRefusals = rejectionsBindTheCap(rejectDepth, current);
             double bidFails = getAdditionalEventCount(_context, "transport.bidFailAllTransports");
+            // The denominator the failure count needs - see bidFailuresAreASignal().
+            double bidAccepts = getAdditionalEventCount(_context, "transport.bidAccepted");
             boolean highBidFails = !Double.isNaN(bidFails) && bidFails > 20;
 
             // Memory critical: shrink immediately regardless of other signals
@@ -18235,6 +18335,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (heavyTransit && lowRTT && cpuFree && memOk)
                 return Math.min(_max, current + _step * 2);
 
+            // Peers ramped up to this ceiling + low RTT + headroom = grow: the ceiling, not
+            // the peer's own ramp, is what is holding the window down.
+            if (windowReachesTheCap(windowGranted, current) && lowRTT && cpuFree && memOk)
+                return Math.min(_max, current + _step * 2);
+
             // Moderate usage + low RTT + CPU free + memory OK = grow proactively
             if (!Double.isNaN(observed) && observed > current * 0.4 && lowRTT && cpuFree && memOk)
                 return Math.min(_max, current + _step);
@@ -18244,12 +18349,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (capBindsRefusals && cpuFree && memOk)
                 return Math.min(_max, current + _step);
 
-            // High bid failures + CPU free + memory OK = grow (more parallelism when bidding fails)
-            if (highBidFails && cpuFree && memOk)
+            // Bid failures that are a real share of the bidding, at a ceiling peers
+            // actually reach = grow. A quarter of one per cent of bids failing says the
+            // peer is unreachable, not that the window is too small.
+            if (highBidFails && bidFailuresAreASignal(bidFails, bidAccepts)
+                    && windowReachesTheCap(windowGranted, current) && cpuFree && memOk)
                 return Math.min(_max, current + _step);
 
-            // Low usage + high RTT + no transit = decrease to reduce pressure
-            if ((!Double.isNaN(observed) && observed < current * 0.3) && !heavyTransit && !moderateRTT && current > _min)
+            // Nothing refused and the ceiling far above what peers send = come back down,
+            // whatever the RTT: a fast round trip is exactly the condition under which a
+            // window 145 times what the router uses has no reason to be held.
+            if (capIsFarAboveDemand(observed, windowGranted, current, capBindsRefusals)
+                    && !heavyTransit && current > _min)
                 return Math.max(_min, current - _step);
 
             // High RTT + nothing being refused = decrease to reduce pressure
