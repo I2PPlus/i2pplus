@@ -2565,14 +2565,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * at?
      * <p>Some bands deliberately do not contain the value the code ships, and the bound
      * nearest that value is a floor or ceiling chosen on purpose. {@code
-     * i2p.tunnel.targetBuffer} ships 0, meaning "unset - use the pool's own sizing", and
-     * its band starts at 2 because the rule never parks a pool at zero spares; measured
-     * live it was counted among the parameters pinned at a range bound, with nothing in the
-     * row to tell that deliberate floor from a lever that had stuck. A band scaled from
-     * cores or heap can leave its shipped default behind the same way.
-     * <p>Only the bound the shipped default lies beyond counts: a parameter that has walked
-     * to the far end of such a band has still used up the span the band allows, and that is
-     * the band-end finding reported beside it.
+     * RED_MIN_THRESHOLD} ships 65,536B and its band starts at 583,437B, because the band is
+     * derived from the queue this router actually set; a value parked on that floor has been
+     * stopped by a bound that is correct by construction, not by a band that should have
+     * been wider. Measured live the row counted two parameters at a band floor and named
+     * neither, with nothing to tell a chosen bound from a lever that had stuck.
+     * <p>Only the bound the shipped default lies beyond counts, and only when it lies
+     * strictly beyond it: a band whose default sits exactly on the bound is the untuned
+     * state, already reported as held at the default by {@link #pinnedAtDefault}. A
+     * parameter that has walked to the far end of such a band has still used up the span
+     * the band allows, and that is the band-end finding reported beside it.
      *
      * @param pinnedBound the end it has been sitting at, negative for the floor, positive
      *                    for the ceiling
@@ -2587,7 +2589,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static boolean pinnedAtDeliberateBound(int pinnedBound, int factoryDefault, int min,
                                            int max, boolean bandExcludesShippedDefault) {
         return bandExcludesShippedDefault &&
-               (pinnedBound < 0 ? factoryDefault <= min : factoryDefault >= max);
+               (pinnedBound < 0 ? factoryDefault < min : factoryDefault > max);
     }
 
     /**

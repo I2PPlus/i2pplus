@@ -218,19 +218,21 @@ public class TunerPinnedParamRowTest {
 
     /**
      * <p>A band built to exclude its shipped default holds the value at the bound nearest
-     * that default on purpose. {@code i2p.tunnel.targetBuffer} ships 0, meaning "unset - use
-     * the pool's own sizing", with a band of 2-8, because the rule never parks a pool at
-     * zero spares; measured live it was counted among the pinned parameters with nothing to
-     * tell that floor from a stuck lever.
+     * that default on purpose: {@code RED_MIN_THRESHOLD} ships 65,536B with a band starting
+     * at 583,437B, because the band is derived from the queue this router set. A value
+     * parked there is stopped by a bound that is correct by construction, not by a band that
+     * should have been wider.
      */
     @Test
     public void aDeliberateFloorIsNotAStuckLever() {
-        assertTrue(Tuner.pinnedAtDeliberateBound(-1, 0, 2, 8, true));
+        assertTrue(Tuner.pinnedAtDeliberateBound(-1, 65_536, 583_437, 9_335_000, true));
         // the far end of the same band is still the band-end finding
-        assertFalse(Tuner.pinnedAtDeliberateBound(1, 0, 2, 8, true));
-        // a band that contains its default says nothing of the kind
+        assertFalse(Tuner.pinnedAtDeliberateBound(1, 65_536, 583_437, 9_335_000, true));
+        // a default sitting exactly on the bound is the untuned state, which
+        // pinnedAtDefault() already reports as held at the default
+        assertFalse(Tuner.pinnedAtDeliberateBound(-1, 2, 2, 8, true));
+        // and a band that contains its default says nothing of the kind
         assertFalse(Tuner.pinnedAtDeliberateBound(-1, 4, 2, 8, false));
-        assertFalse(Tuner.pinnedAtDeliberateBound(-1, 2, 2, 8, false));
     }
 
     /**
