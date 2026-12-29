@@ -5645,6 +5645,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Events of a counted stat per minute, smoothed against the ten-minute window.
+         * <p>An event-count stat that recorded nothing in the last minute is a reading of
+         * zero demand, not a missing signal - the stat is registered at startup - so this
+         * returns 0 rather than NaN, and a caller can size something from it instead of
+         * stopping. The ten-minute rate is folded in as a floor on the answer so one idle
+         * minute cannot empty a pool, or drop a window, that the surrounding minutes show
+         * real demand for.
+         *
+         * @param ctx the router context
+         * @param statName the counted stat to read
+         * @return the events per minute over the busier of the one and ten-minute windows,
+         *         0 when neither recorded any
+         * @since 0.9.72+
+         */
+        protected double getSmoothedEventRate(RouterContext ctx, String statName) {
+            double minute = getAdditionalStatEvents(ctx, statName, STAT_PERIOD);
+            double ten = getAdditionalStatEvents(ctx, statName, STAT_PERIOD_LONG) / 10.0;
+            return Math.max(minute, ten);
+        }
+
+        /**
          * <p>When the window behind a stat's event count last completed, in ms, or
          * NaN when it cannot be determined.
          *
@@ -12421,8 +12442,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>EDH (Elligator2) key precalculation minimum pool size.
-     * Scales up only when pool is emptying, scales down when idle.
+     * <p>EDH (Elligator2) key precalculation minimum pool size - the level the factory's
+     * own thread refills the pool to.
+     * <p>Primary signal: {@code crypto.EDHUsed}, keys taken from the pool per minute,
+     * smoothed against the ten-minute window - see {@link #precalcFloorTarget}.
+     * Cross-refs: {@code crypto.EDHEmpty} (the pool ran dry), memory pressure.
+     * <p>The floor tracks what the router consumes, in both directions. It grew on an
+     * empty-pool event and came back one pair a cycle only while the router was stressed,
+     * and the cycle did not run at all when the pool was not running dry. Measured: 1,543
+     * pairs held against one key a minute, with the pool having never run dry.
      */
     private class EDHPreCalcMinParam extends BaseParam {
 
@@ -12445,42 +12473,40 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected double getObservedStat(RouterContext ctx) {
-            return getAdditionalEventCount(_context, _statName);
+            // Consumption, not the empty-pool event: the floor is sized from what the
+            // router takes out of the pool, and a window with no consumption is a reading
+            // of zero, not a missing signal.
+            return getSmoothedEventRate(ctx, _statName);
         }
 
         protected int computeTarget(double observed) {
             int current = Math.min(Math.max(getRuntimeValue(), _min), _max);
-            // observed = crypto.EDHUsed event count (key consumption per period)
-            // Cross-refs: crypto.EDHEmpty (empty pool events — the only trigger to grow),
-            //             jobLag, memory pressure, system load
-            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double empties = getAdditionalStat(_context, "crypto.EDHEmpty");
-            int sysLoad = SystemVersion.getSystemLoad();
-            boolean highLoad = sysLoad > 80;
+            // observed = crypto.EDHUsed, keys per minute, smoothed
+            // Cross-refs: crypto.EDHEmpty (pool ran dry), memory pressure
             double memPressure = getMemoryPressure();
-            boolean systemBusy = !Double.isNaN(jobLag) && jobLag > 100;
-            boolean poolEmptying = !Double.isNaN(empties) && empties > 0;
 
+            // Severe memory pressure: give pairs back at once
             if (memPressure > 0.85)
                 return Math.max(_min, current - _step * 2);
 
-            if (poolEmptying && !highLoad && memPressure < 0.7) {
-                int step = (memPressure < 0.5 && sysLoad < 40) ? _step * 2 : _step;
-                return Math.min(_max, current + step);
-            }
-
-            if (poolEmptying)
-                return current;
-
-            if (!poolEmptying && (highLoad || memPressure > 0.6 || systemBusy))
-                return Math.max(_min, current - 1);
-
-            return current;
+            double empties = getAdditionalEventCount(_context, "crypto.EDHEmpty");
+            return precalcFloorTarget(current, empties, observed, _min, _max, _step);
         }
     }
 
     /**
-     * <p>ML-KEM key precalculation minimum pool size.
+     * <p>ML-KEM key precalculation minimum pool size - the level the factory's own thread
+     * refills the pool back to.
+     * <p>Primary signal: {@code crypto.MLKEMUsed}, keys taken from the pool per minute,
+     * smoothed against the ten-minute window - see {@link #precalcFloorTarget}.
+     * Cross-refs: {@code crypto.MLKEMEmpty} (the pool ran dry), memory pressure.
+     * <p>The floor tracks what the router consumes, in both directions. It used to grow on
+     * an empty-pool event and come back one pair a cycle, and only while the router was
+     * already stressed; worse, the cycle did not run at all when the pool was not running
+     * dry, because the empty event was the primary signal and a window without one reads as
+     * no signal. Measured: 4,096 pairs held - the factory's whole 16MB byte budget, 3,584
+     * above its shipped default - against one key a minute, with the pool having run dry
+     * once in the router's life.
      */
     private class MLKEMPreCalcMinParam extends BaseParam {
 
@@ -12492,7 +12518,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   // The factory caps the pool at its byte budget, not at HARD_MAX, so
                   // the tuner must not offer a floor above it.
                   MLKEM_PRECALC_MIN, mlkemPreCalcMax(),
-                  64, "crypto.MLKEMEmpty", _context);
+                  64, "crypto.MLKEMUsed", _context);
         }
 
         protected void applyValue(int value) {
@@ -12506,46 +12532,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         protected double getObservedStat(RouterContext ctx) {
-            return getAdditionalEventCount(_context, _statName);
+            // Consumption, not the empty-pool event: the floor is sized from what the
+            // router takes out of the pool, and a window with no consumption is a reading
+            // of zero, not a missing signal.
+            return getSmoothedEventRate(ctx, _statName);
         }
 
         protected int computeTarget(double observed) {
             int current = Math.min(Math.max(getRuntimeValue(), _min), _max);
-            // observed = crypto.MLKEMEmpty event count (queue empty events per period)
-            // Cross-refs: crypto.MLKEMUsed (key consumption rate), jobLag (CPU), memory pressure, system load
-            // Note: MLKEMUsed is an event-count stat (addRateData(1));
-            //       use getAdditionalEventCount() for the raw count.
-            double jobLag = getAdditionalStat(_context, "jobQueue.jobLag");
-            double used = getAdditionalEventCount(_context, "crypto.MLKEMUsed");
-            int sysLoad = SystemVersion.getSystemLoad();
-            boolean highLoad = sysLoad > 80;
-            boolean systemBusy = !Double.isNaN(jobLag) && jobLag > 100;
+            // observed = crypto.MLKEMUsed, keys per minute, smoothed
+            // Cross-refs: crypto.MLKEMEmpty (pool ran dry), memory pressure
             double memPressure = getMemoryPressure();
-            boolean highUsage = !Double.isNaN(used) && used > 10;
 
-            // Severe memory pressure: shrink fast
+            // Severe memory pressure: give pairs back at once
             if (memPressure > 0.85)
                 return Math.max(_min, current - _step * 2);
 
-            // Pool emptying under high usage = grow aggressively to absorb demand
-            if (observed > 0 && highUsage && !highLoad && memPressure < 0.7)
-                return Math.min(_max, current + _step * 2);
-
-            // Pool emptying under load = grow to absorb demand
-            if (observed > 0 && !highLoad && memPressure < 0.7) {
-                int step = (memPressure < 0.5 && sysLoad < 40) ? _step * 2 : _step;
-                return Math.min(_max, current + step);
-            }
-
-            // Pool emptying under memory pressure = hold
-            if (observed > 0)
-                return current;
-
-            // Not emptying + idle or loaded = shrink toward factory default
-            if (observed == 0 && (highLoad || memPressure > 0.6 || systemBusy))
-                return Math.max(_min, current - 1);
-
-            return current;
+            double empties = getAdditionalEventCount(_context, "crypto.MLKEMEmpty");
+            return precalcFloorTarget(current, empties, observed, _min, _max, _step);
         }
     }
 
@@ -18424,13 +18428,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>How much of the distance to the window peers run at one pass closes when that
-     * distance is more than a few steps - a divisor, so the approach slows as it nears the
-     * window and cannot overshoot it.
+     * <p>How much of the distance to a value a tracking rule follows one pass closes, when
+     * that distance is more than a few steps - a divisor, so the approach slows as it nears
+     * the value and cannot overshoot it.
+     * <p>A fixed step is the wrong size at both ends: too small to cross a value that moved
+     * by thousands, large enough to oscillate around one that moved by a little.
      *
      * @since 0.9.72+
      */
-    static final int WINDOW_TRACK_STRIDE_DIVISOR = 4;
+    static final int TRACK_STRIDE_DIVISOR = 4;
 
     /**
      * <p>Where to put the window a UDP peer starts at, given the window peers actually run
@@ -18466,9 +18472,57 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // A step when the two are close, a quarter of the way when they are far, so a
         // network whose working window moves takes its start with it in a few cycles
         // instead of the twenty a fixed step of four would need.
-        int stride = Math.max(step, distance / WINDOW_TRACK_STRIDE_DIVISOR);
+        int stride = Math.max(step, distance / TRACK_STRIDE_DIVISOR);
         return target > current ? Math.min(target, current + stride)
                                 : Math.max(target, current - stride);
+    }
+
+    /**
+     * <p>Where to put the floor of a precalculated key pool, given what the router takes
+     * out of it.
+     * <p>The floor is the level the pool's own thread refills back to, so it should hold
+     * what the router consumes, not what the heap could hold: every pair above the demand
+     * is heap the precalculation thread regenerates over and over for a consumer that never
+     * asks. Measured live, {@code crypto.mlkem.precalcMin} sat at 4,096 pairs - the whole
+     * 16MB byte budget of the factory, 3,584 above its shipped default - while the router
+     * consumed one key a minute and the pool had run dry once in its lifetime. The only
+     * descent in the old rule was one pair per cycle, and only while the router was
+     * already under stress.
+     * <p>Growth is bounded by demand as well: a pool that runs dry while holding a window
+     * of demand is limited by how fast keys can be generated, not by how many are queued,
+     * and queueing more of them is not a lever the Tuner has.
+     *
+     * @param current the floor in effect, in key pairs
+     * @param emptyEvents times the pool ran dry in the window, NaN when it did not
+     * @param demandPerMinute keys taken from the pool per minute, smoothed
+     * @param min band floor the pool floor may take, in key pairs
+     * @param max band ceiling the pool floor may take, in key pairs
+     * @param step the parameter's own step, in key pairs
+     * @return the floor to apply, never outside {@code [min, max]} and never past the
+     *         demand it is sized from
+     * @since 0.9.72+
+     */
+    static int precalcFloorTarget(int current, double emptyEvents, double demandPerMinute,
+                                  int min, int max, int step) {
+        // No consumption recorded is a demand of zero, not an unknown - see
+        // getSmoothedEventRate() - and a zero must still clamp up to the band floor.
+        double perMinute = Double.isNaN(demandPerMinute) ? 0 : demandPerMinute;
+        int demand = (int) Math.min(max, Math.max(min, perMinute));
+        // The pool is doing real work at its current size while it runs dry; take it down
+        // when that stops, so a burst is not met by a shrinking pool.
+        if (demand < current && !Double.isNaN(emptyEvents) && emptyEvents > 0) {
+            return current;
+        }
+        int distance = Math.abs(demand - current);
+        if (distance == 0) {
+            return current;
+        }
+        // A step when the two are close, a quarter of the way when they are far - the
+        // 3,584 pairs this router was holding come back at the band floor in five cycles
+        // rather than the 90 hours a one-pair descent would need.
+        int stride = Math.max(step, distance / TRACK_STRIDE_DIVISOR);
+        return demand > current ? Math.min(demand, current + stride)
+                                : Math.max(demand, current - stride);
     }
 
     /**

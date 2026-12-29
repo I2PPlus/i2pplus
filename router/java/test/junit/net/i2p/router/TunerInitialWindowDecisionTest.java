@@ -69,7 +69,7 @@ public class TunerInitialWindowDecisionTest {
                                                    MIN, MAX, STEP));
         assertEquals(64 + STEP, Tuner.initialWindowTarget(64, 68, MIN, MAX, STEP));
         int far = Tuner.initialWindowTarget(16, 200, MIN, MAX, STEP);
-        assertEquals(16 + (200 - 16) / Tuner.WINDOW_TRACK_STRIDE_DIVISOR, far);
+        assertEquals(16 + (200 - 16) / Tuner.TRACK_STRIDE_DIVISOR, far);
     }
 
     /**
