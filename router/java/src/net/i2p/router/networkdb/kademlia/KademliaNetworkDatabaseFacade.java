@@ -5210,7 +5210,9 @@ return false;
      * @param keyMismatch true when the rejection was the key check; a rejection
      *                    for any other reason prints nothing extra
      * @return {@code "\n* "} continuation lines, or an empty string when the
-     *         first line already tells the story
+     *         first line already tells the story. None of them carries an arrow:
+     *         the rejection's own spine is on the first line, and a second arrow
+     *         below it reads as a second event. An aside goes in parentheses.
      * @since 0.9.72+
      */
     static String hashMismatchClause(Hash key, Hash lsHash, boolean keyMismatch) {
@@ -5222,7 +5224,7 @@ return false;
         int i = 0;
         while (i < len && a[i] == b[i]) {i++;}
         if (i >= a.length && i >= b.length) {
-            return "\n* The two hashes are byte-identical -> The key check disagrees with the entry";
+            return "\n* The two hashes are byte-identical (the key check disagrees with the entry)";
         }
         StringBuilder sb = new StringBuilder(96);
         // Eight characters of each are on the first line. When those agree and
@@ -5230,7 +5232,7 @@ return false;
         // of truncation, not the line being wrong.
         if (liveShortBase32(key).equals(liveShortBase32(lsHash))) {
             sb.append("\n* Differ at byte ").append(i).append(" of ").append(a.length)
-              .append(" -> The first 8 characters match");
+              .append(" (the first 8 characters match)");
         }
         // A cached form that no longer describes its bytes is the one finding
         // worth a row of its own: it says the two hashes may not differ at all,
@@ -5238,11 +5240,11 @@ return false;
         boolean keyStale = staleFormClause(key) != null;
         boolean lsStale = staleFormClause(lsHash) != null;
         if (keyStale && lsStale) {
-            sb.append("\n* Key and LeaseSet forms are stale -> Their bytes changed after rendering");
+            sb.append("\n* Key and LeaseSet forms are stale (their bytes changed after rendering)");
         } else if (keyStale) {
-            sb.append("\n* Key form is stale -> Its bytes changed after rendering");
+            sb.append("\n* Key form is stale (its bytes changed after rendering)");
         } else if (lsStale) {
-            sb.append("\n* LeaseSet form is stale -> Its bytes changed after rendering");
+            sb.append("\n* LeaseSet form is stale (its bytes changed after rendering)");
         }
         return sb.toString();
     }

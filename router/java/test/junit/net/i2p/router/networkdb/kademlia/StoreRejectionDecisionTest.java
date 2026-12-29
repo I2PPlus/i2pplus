@@ -138,8 +138,10 @@ public class StoreRejectionDecisionTest {
         String clause = clause(key, same, true);
         assertTrue("the verdict is there: " + clause,
                    clause.contains("The two hashes are byte-identical"));
-        assertTrue("and it points at what disagrees: " + clause,
-                   clause.contains("-> The key check disagrees"));
+        assertTrue("and it names what disagrees: " + clause,
+                   clause.contains("(the key check disagrees with the entry)"));
+        assertFalse("no second arrow below the rejection's own: " + clause,
+                    clause.contains("->"));
         assertFalse("no byte offset when there is none: " + clause,
                     clause.contains("Differ at byte"));
     }
@@ -283,8 +285,8 @@ public class StoreRejectionDecisionTest {
         key.toByteArray()[0] = (byte) 0x7f;
         ls.toByteArray()[31] = (byte) 0x55;
         String clause = clause(key, ls, true);
-        assertEquals("\n* Key and LeaseSet forms are stale -> Their bytes" +
-                     " changed after rendering", clause);
+        assertEquals("\n* Key and LeaseSet forms are stale (their bytes changed " +
+                     "after rendering)", clause);
     }
 
     /**
@@ -334,8 +336,7 @@ public class StoreRejectionDecisionTest {
      * @return the continuation row the clause is expected to produce
      */
     private static String differs(int at) {
-        return "\n* Differ at byte " + at + " of 32 -> The first 8 characters" +
-               " match";
+        return "\n* Differ at byte " + at + " of 32 (the first 8 characters match)";
     }
 
     /**
@@ -345,8 +346,7 @@ public class StoreRejectionDecisionTest {
      * @return the continuation row the clause is expected to produce
      */
     private static String stale(String who) {
-        return "\n* " + who + " form is stale -> Its bytes changed after" +
-               " rendering";
+        return "\n* " + who + " form is stale (its bytes changed after rendering)";
     }
 
     /**
