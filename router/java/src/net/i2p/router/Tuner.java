@@ -6507,6 +6507,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Pure decision: is the value in effect outside the band this parameter
+         * tunes?
+         * <p>A value below the floor or above the ceiling is an input the band is
+         * handed - the code ships it, or an operator configured it - before the first
+         * pass has run. Telling that apart from a target the ladder pushed past a bound
+         * is what decides whether the row reads as a healed input or as a band too
+         * narrow to tune inside.
+         *
+         * @param runtime the value in effect before this pass
+         * @param min the band floor
+         * @param max the band ceiling
+         * @return true when {@code runtime} sits outside {@code [min, max]}
+         * @since 0.9.72+
+         */
+        static boolean outOfBandRuntimeValue(int runtime, int min, int max) {
+            return runtime < min || runtime > max;
+        }
+
+        /**
          * <p>Hard clamp the target to [min, max] before comparison.
          *
          * @param target the proposed target, possibly outside the param's range
@@ -6526,10 +6545,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // identical lines an hour.
             // The runtime read is only needed to tell a real clamp from a deadband
             // no-op, so it is deferred until the value was actually clamped.
-            if (unclamped != target && target != getRuntimeValue()) {
+            int runtime = getRuntimeValue();
+            if (unclamped != target && target != runtime) {
                 // A static out-of-range config would otherwise repeat
                 // this every cycle; warn once per target, then debug.
-                if (!_clampWarned && _log.shouldWarn()) {
+                if (outOfBandRuntimeValue(runtime, _min, _max)) {
+                    // The value the router started from was already outside the band -
+                    // an operator's config, or a default the code moved - so this is the
+                    // band healing its input on the first pass, not a ladder pushing past
+                    // a bound it has room inside. Measured live, four of the five clamp
+                    // rows a boot wrote were of this kind, and all five read as though
+                    // the band were the defect.
+                    if (!_clampWarned && _log.shouldWarn()) {
+                        _clampWarned = true;
+                        _log.warn("Runtime value outside the tuning range for " + _name +
+                                  (runtime < _min ? " -> Raised to the floor"
+                                                  : " -> Lowered to the ceiling") +
+                                  "\n* Was: " + runtime + " * Now: " + target +
+                                  " * Range: " + _min + '-' + _max);
+                    } else if (_log.shouldDebug()) {
+                        _log.debug("Runtime value outside the tuning range for " + _name +
+                                   " -> Moved inside the band" +
+                                   "\n* Was: " + runtime + " * Range: " + _min + '-' + _max);
+                    }
+                } else if (!_clampWarned && _log.shouldWarn()) {
                     _clampWarned = true;
                     _log.warn("Clamped target " + unclamped + " to " + target +
                               " for " + _name + " (range " + _min + '-' + _max + ')');
