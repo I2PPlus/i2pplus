@@ -24,6 +24,13 @@ import net.i2p.router.transport.udp.PeerState;
  */
 public class TunerUdpRtoLadderTest {
 
+    /**
+     * <p>Runs the ladder helpers; every test drives a static, so the instance carries
+     * no state.
+     */
+    public TunerUdpRtoLadderTest() {
+    }
+
     /** <p>The ceiling's band and step, as {@code UdpMaxRtoParam} is constructed.</p> */
     private static final int CEIL_MIN = PeerState.MAX_RTO_FLOOR;
     private static final int CEIL_MAX = PeerState.MAX_RTO_CEILING;
@@ -147,6 +154,47 @@ public class TunerUdpRtoLadderTest {
     }
 
     // ----- the other branches, unchanged in meaning -----
+
+    /**
+     * <p>The floor cannot ratchet past what the measured RTT justifies. Measured on a
+     * live router: confirm RTT 131ms, a retransmit in every one of 3,571 samples, and
+     * the floor at 1,000ms - 7.6x the RTT - with the raise branch firing every cycle
+     * because a router with 2,500 active peers always has a retransmit to see.
+     */
+    @Test
+    public void floorAboveTheRttBoundWalksDown() {
+        assertEquals(524, Tuner.rttJustifiedFloorCeiling(131d, FLOOR_MIN, FLOOR_MAX));
+        assertEquals(1_000 - FLOOR_STEP * 3,
+                     Tuner.udpMinRtoTarget(1_000, FLOOR_MIN, FLOOR_MAX, FLOOR_STEP,
+                                           131d, 3_571d, HEALTHY_WINDOW,
+                                           Double.NaN, Double.NaN, Double.NaN));
+    }
+
+    /** <p>The raise branch stops at the RTT bound, not at the band ceiling.</p> */
+    @Test
+    public void raiseBranchStopsAtTheRttBound() {
+        assertEquals(524, Tuner.udpMinRtoTarget(500, FLOOR_MIN, FLOOR_MAX, FLOOR_STEP,
+                                                131d, 3_571d, HEALTHY_WINDOW,
+                                                Double.NaN, Double.NaN, Double.NaN));
+    }
+
+    /** <p>A slow network is not a ratchet: at 900ms RTT the bound sits above the band.</p> */
+    @Test
+    public void aSlowRttLeavesTheFloorFreeToRaise() {
+        assertEquals(FLOOR_MAX, Tuner.rttJustifiedFloorCeiling(900d, FLOOR_MIN, FLOOR_MAX));
+        assertEquals(FLOOR_MAX,
+                     Tuner.udpMinRtoTarget(1_975, FLOOR_MIN, FLOOR_MAX, FLOOR_STEP,
+                                           900d, 3_571d, HEALTHY_WINDOW,
+                                           Double.NaN, Double.NaN, Double.NaN));
+    }
+
+    /** <p>No RTT reading is no bound - the ladder keeps the shape it had.</p> */
+    @Test
+    public void noRttReadingLeavesTheFloorUnbounded() {
+        assertEquals(FLOOR_MAX,
+                     Tuner.rttJustifiedFloorCeiling(Double.NaN, FLOOR_MIN, FLOOR_MAX));
+        assertEquals(FLOOR_MAX, Tuner.rttJustifiedFloorCeiling(0d, FLOOR_MIN, FLOOR_MAX));
+    }
 
     /** <p>A collapsed peer-set window tightens the ceiling at the hard rate.</p> */
     @Test

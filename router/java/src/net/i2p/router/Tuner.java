@@ -19526,11 +19526,45 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How far above the measured RTT the UDP retransmit floor may sit, as a multiple.
+     * <p>{@code PeerState.recalculateTimeouts} sets each peer's timer to
+     * {@code max(MIN_RTO, rtt + 4 * rttDeviation)}, so a floor past a few multiples of
+     * the RTT protects nothing the estimate does not already cover - it is just the wait
+     * before the first retransmit. Measured on a live router: confirm RTT 131ms, a
+     * retransmit in every one of 3,571 samples, and the floor ratcheted to 1,000ms,
+     * 7.6x the RTT, because the raise branch of {@link #udpMinRtoTarget} fires on any
+     * retransmit and a router with 2,500 active peers always has one. Four multiples is
+     * the shape of the subsystem's own expression, deviation included.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_RTO_RTT_MULTIPLE = 4;
+
+    /**
+     * <p>The highest retransmit floor the measured RTT justifies, in ms.
+     *
+     * @param observedRttMs {@code udp.sendConfirmTime}, the peer-confirm RTT in ms
+     * @param min the band floor - the bound never asks for less than the band allows
+     * @param max the band ceiling; with no reading there is no bound
+     * @return the ceiling for the floor value, {@code max} when the RTT is unreadable
+     * @since 0.9.72+
+     */
+    static int rttJustifiedFloorCeiling(double observedRttMs, int min, int max) {
+        if (Double.isNaN(observedRttMs) || observedRttMs <= 0)
+            return max;
+        long bound = (long) observedRttMs * MIN_RTO_RTT_MULTIPLE;
+        return (int) Math.max((long) min, Math.min((long) max, bound));
+    }
+
+    /**
      * <p>Pure decision ladder for the UDP retransmit floor
      * ({@code udp.peer.minRTO}), extracted from {@code MinRTOParam#computeTarget}.
      * <p>The death-spiral branch is stepped for the same reason as
      * {@link #udpMaxRtoTarget}: a jump to the band minimum rewrites every peer's
      * timer in one cycle and outranks the raise-below branch sitting under it.
+     * <p>A floor the measured RTT does not justify comes down on its own branch, and
+     * the raise branch stops at that bound - see {@link #MIN_RTO_RTT_MULTIPLE} for why
+     * the raise cannot be trusted to bring the floor back.
      *
      * @param current        the current floor in ms
      * @param min            band floor, in ms
@@ -19553,6 +19587,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         boolean congestionActive = transportCongested(congCWIN);
         boolean rtoInflated = !Double.isNaN(congestedRTO) && congestedRTO > current * 2d;
         boolean deathSpiral = streamDeathSpiral(streamLoss);
+        int rttCeiling = rttJustifiedFloorCeiling(observedRttMs, min, max);
 
         // CWIN collapse = lower minRTO for faster loss detection (aggressive)
         if (cwinCollapsed) {
@@ -19567,8 +19602,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (deathSpiral) {
             return Math.max(min, current - step * 3);
         }
-        // Normal retransmits without a collapsed window = raise to avoid storms
-        if (retransmitting) { return Math.min(max, current + step); }
+        // A floor above what the measured RTT justifies is only a longer wait for the
+        // first retransmit, and the raise branch below cannot be counted on to undo it.
+        if (current > rttCeiling)
+            return Math.max(rttCeiling, current - step * 3);
+        // Normal retransmits without a collapsed window = raise to avoid storms,
+        // stopped at the RTT bound rather than at the band ceiling
+        if (retransmitting) { return Math.min(rttCeiling, current + step); }
         // No retransmits + low RTT = can safely lower
         if (!Double.isNaN(observedRttMs) && observedRttMs < 300 && !retransmitting) {
             return Math.max(min, current - step);
