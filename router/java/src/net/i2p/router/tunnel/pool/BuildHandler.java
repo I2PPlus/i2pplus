@@ -1532,6 +1532,66 @@ public class BuildHandler implements Runnable {
     }
 
     /**
+     * <p>The key the collapsed row for a banned sender is tracked under.
+     * <p>One key per peer and nothing that varies per request: the suppressor writes the
+     * first occurrence and then one per window, so a key carrying the request id or the
+     * clock would let every occurrence through under its own name and collapse nothing.
+     *
+     * @param peer the peer that sent the build request, not null
+     * @return the suppression key, stable for one peer
+     * @since 0.9.72+
+     */
+    static String bannedSenderKey(Hash peer) {
+        return "build-req-sender-banned-" + peer.toShortBase64();
+    }
+
+    /**
+     * <p>The row for a build request dropped because the peer that sent it is banned.
+     * <p>The peer is named by the six-character base64 the log viewer links as a router,
+     * and the ban is the outcome the reader acts on - the request itself is one of many
+     * the same banned peer keeps sending.
+     *
+     * @param peer the banned peer that sent the request, not null
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String bannedSenderRow(Hash peer) {
+        return "Dropping Tunnel Request -> Previous peer [" + peer.toShortBase64() +
+               "] is banned";
+    }
+
+    /**
+     * <p>The key the collapsed row for a throttled previous hop is tracked under. See
+     * {@link #bannedSenderKey(Hash)} for why it names the peer and nothing else.
+     *
+     * @param peer the peer that sent the build request, not null
+     * @return the suppression key, stable for one peer
+     * @since 0.9.72+
+     */
+    static String throttledHopKey(Hash peer) {
+        return "build-req-hop-throttled-" + peer.toShortBase64();
+    }
+
+    /**
+     * <p>The row for a build request dropped because its previous hop is over the
+     * per-peer request limit.
+     * <p>The request id stays on the row: it is the one value that ties this refusal to
+     * the originator's own build log, and the collapsed repeats still name the peer and
+     * the limit they ran into.
+     *
+     * @param peer the throttled peer that sent the request, not null
+     * @param reqId the request's id, as the originator knows it
+     * @return the row, with the id moved to a continuation line only when the row would
+     *         otherwise run past the column
+     * @since 0.9.72+
+     */
+    static String throttledHopRow(Hash peer, long reqId) {
+        return Log.packRow("Dropping tunnel request -> Previous hop [" +
+                           peer.toShortBase64() + "] is being throttled",
+                           "Request ID: " + reqId);
+    }
+
+    /**
      * <p>Decrypt the request, lookup the RI locally,
      * and call {@link #handleReq(RouterInfo, BuildMessageState, BuildRequestRecord, Hash)} if found or queue a lookup job.
      *
@@ -1545,10 +1605,11 @@ public class BuildHandler implements Runnable {
 
         if (from == null && state.from != null) {from = state.from.calculateHash();}
         if (from != null && _context.banlist().isBanlisted(from)) {
-            // Usually won't have connected, but may have been banlisted after connect
-            if (_log.shouldWarn()) {
-                _log.warn("Dropping Tunnel Request -> Previous peer [" + from.toShortBase64() + "] is banned");
-            }
+            // Usually won't have connected, but may have been banlisted after connect.
+            // Collapsed per peer: one banned peer keeps sending build requests, and a
+            // live router wrote 61 of these from 3 peers in 10 minutes - the ban is the
+            // finding, not each request that ran into it.
+            _log.warnThrottled(bannedSenderKey(from), bannedSenderRow(from));
             mayDisconnectUnlessOurHop(from);
             return -1;
         }
@@ -2546,11 +2607,10 @@ public class BuildHandler implements Runnable {
                         Hash fh = fromHash;
                         if (fh == null && from != null) {fh = from.calculateHash();}
                         if (fh != null && _requestThrottler.shouldThrottle(fh)) {
-                            if (_log.shouldWarn()) {
-                                _log.warn("Dropping tunnel request -> Previous hop [" +
-                                          fh.toShortBase64() + "] is being throttled" +
-                                          " * Request ID: " + reqId);
-                            }
+                            // Collapsed per peer, for the same reason as the banned
+                            // sender above: the throttle, not the request, is the
+                            // finding, and one peer's requests arrive in a burst.
+                            _log.warnThrottled(throttledHopKey(fh), throttledHopRow(fh, reqId));
                             _context.statManager().addRateData("tunnel.dropReqThrottle", 1);
                             _context.throttle().setTunnelStatus("[rejecting/transit]" + _x("Transit request throttle"));
                             accept = false;
