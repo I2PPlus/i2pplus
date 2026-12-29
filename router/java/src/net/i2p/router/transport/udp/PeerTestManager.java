@@ -253,6 +253,62 @@ class PeerTestManager {
     static int peerTestMinLength(int iplen) {
         return iplen == 0 ? PEERTEST_HEADER_LENGTH : PEERTEST_HEADER_LENGTH + iplen;
     }
+
+    /**
+     * <p>The key the collapsed rows for one Alice address claim are tracked under.
+     * <p>One key per claimed address: the same Alice telling us the same wrong thing
+     * twice is one finding, while two different claims are two. Nothing that varies
+     * per test or per packet is in the key, or every repeat would arrive under its own
+     * name and nothing would be collapsed.
+     *
+     * @param claimedIP the address Alice says we have, 4 or 16 bytes, not null
+     * @param claimedPort the port Alice says we use
+     * @return the suppression key, stable for one claim
+     * @since 0.9.72+
+     */
+    static String aliceAddressKey(byte[] claimedIP, int claimedPort) {
+        return "peer-test-alice-address-" + Addresses.toString(claimedIP, claimedPort);
+    }
+
+    /**
+     * <p>The row for an Alice that reports our address as something other than what we
+     * advertise.
+     * <p>The old row ended with "on " plus the whole test state, and that state is a
+     * multi-line dump of every participant's address and port, the test's wall-clock
+     * start time and the entire Bob peer state - 120 characters of continuation for a
+     * one-line finding, with the address we actually advertise nowhere in it. The claim
+     * and the advertised address are the two values the reader compares, so both are
+     * named, and the test is named by its nonce, family and role alone.
+     *
+     * @param claimed the address Alice says we have, in host:port form
+     * @param advertised the external address we currently advertise, in host:port form
+     * @param state the peer test the claim arrived on, not null
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String aliceAddressRow(String claimed, String advertised, PeerTestState state) {
+        return Log.packRow("Alice reported our address differently -> Not the address we advertise",
+                           "Alice claims: " + claimed,
+                           "We advertise: " + advertised,
+                           "Test: " + state.toShortString());
+    }
+
+    /**
+     * <p>The row for an Alice that reports an address which cannot be an external
+     * address at all - a loopback, local or otherwise unusable form, or a port outside
+     * the valid range.
+     *
+     * @param claimed the address Alice says we have, in host:port form
+     * @param state the peer test the claim arrived on, not null
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String invalidAliceAddressRow(String claimed, PeerTestState state) {
+        return Log.packRow("Alice reported our address differently -> Not a usable address",
+                           "Alice claims: " + claimed,
+                           "Test: " + state.toShortString());
+    }
+
     /**
      * <p>Last hash whose RouterInfo lookup missed, with the time it was recorded.
      * Both in one immutable holder: read as two separate volatiles a writer
@@ -1975,16 +2031,24 @@ class PeerTestManager {
                     if (_transport.isValid(addrBlockIP) &&
                         TransportUtil.isValidPort(addrBlockPort)) {
                         RouterAddress ra = _transport.getCurrentExternalAddress(isIPv6);
-                        if (ra != null && (addrBlockPort != ra.getPort() || !DataHelper.eq(addrBlockIP, ra.getIP())) && _log.shouldWarn())
-                            _log.warn("Alice said we had a different IP/port: " +
-                                      Addresses.toString(addrBlockIP, addrBlockPort) + " on " + state);
+                        if (ra != null && (addrBlockPort != ra.getPort() || !DataHelper.eq(addrBlockIP, ra.getIP()))) {
+                            // Collapsed per claimed address, and the test named by its
+                            // nonce, role and family rather than by its whole state: the row
+                            // used to append toString() behind a one-line finding, and that
+                            // dump is the participants' addresses, wall-clock start times and
+                            // the entire Bob peer state.
+                            _log.warnThrottled(aliceAddressKey(addrBlockIP, addrBlockPort),
+                                               aliceAddressRow(Addresses.toString(addrBlockIP, addrBlockPort),
+                                                               Addresses.toString(ra.getIP(), ra.getPort()),
+                                                               state));
+                        }
                         // We already call externalAddressReceived() for every outbound connection from EstablishmentManager
                         // and we don't do SNAT detection there
                         // _transport.externalAddressReceived(state.getAliceHash(), addrBlockIP, addrBlockPort)
                     } else {
-                        if (_log.shouldWarn())
-                            _log.warn("Alice said we had an invalid IP/port: " +
-                                      Addresses.toString(addrBlockIP, addrBlockPort) + " on " + state);
+                        _log.warnThrottled(aliceAddressKey(addrBlockIP, addrBlockPort),
+                                           invalidAliceAddressRow(Addresses.toString(addrBlockIP, addrBlockPort),
+                                                                  state));
                         // Tracked limitation: Alice is not banned or recorded.
                         // The claim arrives unauthenticated, so banning on it
                         // would let any peer ban any other. The warning and the
