@@ -1289,6 +1289,28 @@ public class Blocklist {
     }
 
     /**
+     * <p>Which of a peer's addresses put it on the blocklist, if any.
+     * <p>The check that bans the peer finds the address and throws it away, so a row
+     * about a blocklisted peer can only name the peer - and the address is the half an
+     * operator can act on, because it is the entry in the blocklist file that matched.
+     * <p>No side effect: unlike {@link #isBlocklisted(RouterInfo)} this does not ban the
+     * peer, so a caller that has already done that check can name the address without
+     * banning twice.
+     *
+     * @param pinfo the router info to check, non-null
+     * @return the matching address in string form, null when none of its addresses is
+     *         blocklisted
+     * @since 0.9.72+
+     */
+    public String blocklistedAddress(RouterInfo pinfo) {
+        List<byte[]> ips = getAddresses(pinfo);
+        for (byte[] ip : ips) {
+            if (isBlocklisted(ip)) {return Addresses.toString(ip);}
+        }
+        return null;
+    }
+
+    /**
      * <p>Check if an IP address is blocklisted.
      * Calling this externally won't banlist the peer, this is just an IP check.
      *

@@ -29,6 +29,7 @@ import net.i2p.router.BanLogger;
 import net.i2p.router.Banlist;
 import net.i2p.router.TunnelInfo;
 import net.i2p.router.message.SendMessageDirectJob;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.util.I2PThread;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
@@ -582,10 +583,10 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     }
                     if (prevNetDb == null) {
                         if (!forever && getContext().blocklist().isBlocklisted(ri)) {
-                            // toString() opens with its own "\n* " line, so a newline
-                            // here rendered as a blank row above the first segment.
-                            if (_log.shouldDebug()) {_log.debug("Blocklisting new peer [" + key.toShortBase64() + "]" + ri);}
-                            else if (_log.shouldWarn()) {_log.warn("Blocklisting new peer [" + key.toShortBase64() + "]");}
+                            if (_log.shouldWarn()) {
+                                _log.warn(blocklistedPeerRow(true, blocklistPeerTag(key),
+                                              getContext().blocklist().blocklistedAddress(ri), -1, -1));
+                            }
                             wasNew = false; // don't flood
                             shouldStore = false; // don't call heardAbout()
                         }
@@ -593,11 +594,10 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                         Collection<RouterAddress> oldAddr = prevNetDb.getAddresses();
                         Collection<RouterAddress> newAddr = ri.getAddresses();
                         if ((!newAddr.equals(oldAddr)) && getContext().blocklist().isBlocklisted(ri)) {
-                            if (_log.shouldInfo()) {
-                                _log.info("New address received, blocklisting the old peer [" + key.toShortBase32() + "]" +
-                                          "\n* Addresses: " + newAddr.size() + " new, " + oldAddr.size() + " old");
-                            } else if (_log.shouldWarn()) {
-                                _log.warn("New address received, blocklisting the old peer [" + key.toShortBase32() + "]");
+                            if (_log.shouldWarn()) {
+                                _log.warn(blocklistedPeerRow(false, blocklistPeerTag(key),
+                                              getContext().blocklist().blocklistedAddress(ri),
+                                              newAddr.size(), oldAddr.size()));
                             }
                             wasNew = false; // don't flood
                             shouldStore = false; // don't call heardAbout()
@@ -770,6 +770,50 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     static String senderLabel(Hash key, Hash from) {
         if (from == null) {return null;}
         return from.equals(key) ? SELF_SENDER : "[" + from.toShortBase64() + "]";
+    }
+
+    /**
+     * <p>The peer of a refused store, in the form a log row carries a router.
+     *
+     * @param key the peer's hash
+     * @return the bracketed six-character hash, or {@code [Us]} for this router
+     */
+    private String blocklistPeerTag(Hash key) {
+        return PeerLogFormatter.routerHashTag(key, getContext().routerHash());
+    }
+
+    /**
+     * <p>The row for a RouterInfo refused because an address in it is on the blocklist.
+     * <p>The address is the finding. The old row read {@code Blocklisting new peer
+     * [vvnfV7]} - 27 of them in a 24-minute window, each naming a peer and nothing else:
+     * not which address matched, so an operator could not tell which entry in the
+     * blocklist file had fired, and not what the router did about it, which is to refuse
+     * the store and flood nothing. The DEBUG form appended the whole RouterInfo, a
+     * multi-line block that buried the row's own subject twenty lines down.
+     * <p>The peer hash is a router, so it is the six-character Base64 form - the second
+     * row used to print eight characters of Base32, which the console linkifier reads as
+     * a lease set and links to a destination that does not exist.
+     *
+     * @param isNewPeer true when this is the peer's first RouterInfo here, false when
+     *                  it already had one and the addresses changed
+     * @param routerTag the peer, from {@link PeerLogFormatter#routerHashTag}
+     * @param address the address that matched the blocklist, null when it is not known
+     * @param newAddresses how many addresses the new RouterInfo holds, negative to leave
+     *                     the segment off, as it is for a first RouterInfo where there
+     *                     is no old set
+     * @param oldAddresses how many addresses the RouterInfo we held before it
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String blocklistedPeerRow(boolean isNewPeer, String routerTag, String address,
+                                     int newAddresses, int oldAddresses) {
+        return Log.packRow("Refusing " + (isNewPeer ? "a new peer's RouterInfo"
+                                                    : "a peer that changed address") +
+                           " -> Its address is on the blocklist",
+                           "Router: " + routerTag,
+                           address != null ? "Address: " + address : null,
+                           newAddresses >= 0 ? "New addresses: " + newAddresses : null,
+                           oldAddresses >= 0 ? "Previous addresses: " + oldAddresses : null);
     }
 
     /**
