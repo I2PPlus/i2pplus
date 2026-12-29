@@ -2341,6 +2341,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // The parameters whose stored range excludes the value the code ships.
         StringBuilder outsideBand = new StringBuilder(128);
         int atDefault = 0;
+        // The parameters sitting on the bound a band was built to hold them at - a floor
+        // above an "unset" shipped default, or one scaled from cores or heap. Not a stuck
+        // lever: see pinnedAtDeliberateBound().
+        int deliberateBound = 0;
+        StringBuilder deliberateBoundNames = new StringBuilder(128);
         int bandEnd = 0;
         // The parameters whose band runs from the shipped default to the bound the
         // value is stuck at. The fix is a wider band, and a count alone does not say
@@ -2377,6 +2382,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // tuning result - see pinnedAtDefault().
             if (pinnedAtDefault(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max)) {
                 atDefault++;
+                continue;
+            }
+            // Sitting on a bound the band was built to hold it at is the band working, not
+            // a lever stuck - see pinnedAtDeliberateBound().
+            if (pinnedAtDeliberateBound(bp.getPinnedBound(), bp._factoryDefault, bp._min,
+                                        bp._max, bp.bandExcludesShippedDefault())) {
+                deliberateBound++;
+                // Named, like every other category: the reader needs the parameter to tell
+                // a chosen floor from a band that should have been wider.
+                appendPinnedName(deliberateBoundNames, deliberateBound, BLIND_LIST_LIMIT,
+                                 param.getName() + " ships " + bp._factoryDefault +
+                                 " range " + bp._min + '-' + bp._max);
                 continue;
             }
             pinned++;
@@ -2459,19 +2476,25 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                       "\n* Criterion: held at one bound for " +
                       DataHelper.formatDuration(PINNED_SETTLE_MS) + " of the last " +
                       pinnedWindowMinutes() + " min" +
-                      "\n* At minimum: " + atMin + " params * At maximum: " + atMax + " params" +
-                      (blind > 0 ? "\n* No signal read since startup: " + blind + " params" : "") +
+                      "\n* At minimum: " + atMin + paramNoun(atMin) +
+                      " * At maximum: " + atMax + paramNoun(atMax) +
+                      (blind > 0 ? "\n* No signal read since startup: " + blind +
+                                   paramNoun(blind) : "") +
                       (defaultOutside > 0 ?
                        "\n* Factory default outside the range: " + defaultOutside +
-                       " params\n* " + outsideBand : "") +
+                       paramNoun(defaultOutside) + "\n* " + outsideBand : "") +
                       (deadLever > 0 ?
                        "\n* Signal unmoved by its own moves: " + deadLever +
-                       " params\n* " + deadLeverNames : "") +
+                       paramNoun(deadLever) + "\n* " + deadLeverNames : "") +
                       (atDefault > 0 ?
-                       "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
+                       "\n* Held at the default, not counted above: " + atDefault +
+                       paramNoun(atDefault) : "") +
+                      (deliberateBound > 0 ?
+                       "\n* Held at a bound the band sets on purpose: " + deliberateBound +
+                       paramNoun(deliberateBound) + "\n* " + deliberateBoundNames : "") +
                       (bandEnd > 0 ?
                        "\n* Band ends where the tuner wants to go: " + bandEnd +
-                       " params\n* " + bandEndNames : "") +
+                       paramNoun(bandEnd) + "\n* " + bandEndNames : "") +
                       (fastPinned > 0 ?
                        "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
                         " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", held for " +
@@ -2535,6 +2558,50 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     static boolean pinnedAtDefault(int pinnedBound, int factoryDefault, int min, int max) {
         return BaseParam.revertTarget(factoryDefault, min, max) ==
                (pinnedBound < 0 ? min : max);
+    }
+
+    /**
+     * <p>Pure decision: is this parameter sitting on a bound its band was built to hold it
+     * at?
+     * <p>Some bands deliberately do not contain the value the code ships, and the bound
+     * nearest that value is a floor or ceiling chosen on purpose. {@code
+     * i2p.tunnel.targetBuffer} ships 0, meaning "unset - use the pool's own sizing", and
+     * its band starts at 2 because the rule never parks a pool at zero spares; measured
+     * live it was counted among the parameters pinned at a range bound, with nothing in the
+     * row to tell that deliberate floor from a lever that had stuck. A band scaled from
+     * cores or heap can leave its shipped default behind the same way.
+     * <p>Only the bound the shipped default lies beyond counts: a parameter that has walked
+     * to the far end of such a band has still used up the span the band allows, and that is
+     * the band-end finding reported beside it.
+     *
+     * @param pinnedBound the end it has been sitting at, negative for the floor, positive
+     *                    for the ceiling
+     * @param factoryDefault the shipped default, outside the band in this case
+     * @param min the band floor
+     * @param max the band ceiling
+     * @param bandExcludesShippedDefault whether the band leaves the shipped default out on
+     *                                   purpose - see {@code bandExcludesShippedDefault()}
+     * @return true when the bound is the one the band was set to hold the value at
+     * @since 0.9.72+
+     */
+    static boolean pinnedAtDeliberateBound(int pinnedBound, int factoryDefault, int min,
+                                           int max, boolean bandExcludesShippedDefault) {
+        return bandExcludesShippedDefault &&
+               (pinnedBound < 0 ? factoryDefault <= min : factoryDefault >= max);
+    }
+
+    /**
+     * <p>The noun that agrees with a count of parameters.
+     * <p>The pinned row is a list of tallies, and a tally of one rendered "1 params" is a
+     * defect in every row that names a single parameter - measured live, "At maximum: 1
+     * params" and "Band ends where the tuner wants to go: 1 params" in the same row.
+     *
+     * @param count how many parameters the segment counts
+     * @return " param" for one, " params" for any other count
+     * @since 0.9.72+
+     */
+    static String paramNoun(int count) {
+        return count == 1 ? " param" : " params";
     }
 
     /**
