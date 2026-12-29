@@ -5842,6 +5842,31 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
+         * <p>Pure decision: the same coherence target, held at the band floor.
+         * <p>The rule above walks the value down to what the code ships, and for a
+         * demand knob whose shipped value means "unset - size it yourself" that is
+         * below the floor the band holds on purpose. Measured live, the spare tunnel
+         * buffer ships 0 and its band starts at 2, so while builds were timing out the
+         * rule asked for 0 on every pass and the range clamp had to heal it back to 2 -
+         * an ask the pinned-parameter row then counted as pressure against a bound the
+         * rule was never really pushing past.
+         *
+         * @param current the runtime value
+         * @param factoryDefault the code-level default, possibly below the floor
+         * @param min the parameter's band floor
+         * @param step the parameter's own step
+         * @param timeoutRatePct hourly build timeout rate, 0-100, NaN when it
+         *                       recorded no events
+         * @return the value to apply, or -1 when the ladder decides on its own
+         * @since 0.9.72+
+         */
+        static int coherentDemandTarget(int current, int factoryDefault, int min, int step,
+                                        double timeoutRatePct) {
+            return demandTimeoutTarget(current, Math.max(factoryDefault, min), step,
+                                       timeoutRatePct);
+        }
+
+        /**
          * <p>Fetch the total CoDel drop event count across all priority levels.
          * <p>CoDelPriorityBlockingQueue emits per-priority stats with names like
          * {@code codel.UDP-Sender.drop.0}, {@code codel.UDP-Sender.drop.100}, etc.
@@ -23296,7 +23321,7 @@ protected int computeTarget(double observed) {
             // Demand and supply move together: while the builds are timing out,
             // extra demand deepens the loss instead of covering it.
             double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
-            int coherent = demandTimeoutTarget(current, _factoryDefault, _step, timeoutRate);
+            int coherent = coherentDemandTarget(current, _factoryDefault, _min, _step, timeoutRate);
             if (coherent >= 0)
                 return coherent;
 
@@ -23371,7 +23396,7 @@ protected int computeTarget(double observed) {
             // Demand and supply move together: while the builds are timing out,
             // a larger untested backlog adds attempts that will not answer.
             double timeoutRate = getAdditionalStatClosedWindow(_context, "tunnel.buildTimeoutRate");
-            int coherent = demandTimeoutTarget(current, _factoryDefault, _step, timeoutRate);
+            int coherent = coherentDemandTarget(current, _factoryDefault, _min, _step, timeoutRate);
             if (coherent >= 0)
                 return coherent;
 

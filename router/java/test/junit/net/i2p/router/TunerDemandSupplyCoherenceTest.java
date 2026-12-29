@@ -1,6 +1,7 @@
 package net.i2p.router;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -17,6 +18,9 @@ import org.junit.Test;
  * <p>These tests pin the coherence rule: while the timeout rate is above the
  * limit, the shipped default is the ceiling - a value above it steps back down,
  * a value at it holds, and a value below it is left to the normal ladder.
+ * <p>And they pin what happens when that default is not a value the band allows:
+ * the rule holds at the band floor instead of asking for an out-of-range value
+ * every pass.
  *
  * @since 0.9.72+
  */
@@ -121,5 +125,51 @@ public class TunerDemandSupplyCoherenceTest {
         assertEquals(20, limit, 0.001);
         assertEquals(-1, Tuner.BaseParam.demandTimeoutTarget(8, DEFAULT, STEP, limit - 0.1));
         assertEquals(7, Tuner.BaseParam.demandTimeoutTarget(8, DEFAULT, STEP, limit + 0.1));
+    }
+
+    /** <p>What the spare tunnel buffer ships: 0 means "unset - size it per pool". */
+    private static final int BUFFER_SHIPPED = 0;
+
+    /** <p>The band floor that spare buffer holds, in tunnels per pool. */
+    private static final int BUFFER_FLOOR = 2;
+
+    /**
+     * <p>A knob shipping an unset default is walked down to its band floor, not to
+     * the unset value.
+     * <p>The spare tunnel buffer ships 0 and its band starts at 2, because a pool with
+     * no spares collapses on its first expiry. Measured live the pool sizing handed the
+     * rule a 1 while 40% of builds were timing out, so the rule asked for 0 - out of
+     * range on every pass, healed back to 2 by the clamp, and counted by the pinned
+     * report as pressure against a bound the rule never meant to push past.
+     */
+    @Test
+    public void testHeldAtTheBandFloorNotTheUnsetDefault() {
+        // at the floor it holds there, rather than stepping off it toward the unset 0
+        assertEquals(BUFFER_FLOOR,
+                     Tuner.BaseParam.coherentDemandTarget(BUFFER_FLOOR, BUFFER_SHIPPED,
+                                                          BUFFER_FLOOR, STEP, 40));
+        // below the floor the rule has no opinion, and the ladder below it holds at _min
+        assertEquals(-1, Tuner.BaseParam.coherentDemandTarget(1, BUFFER_SHIPPED,
+                                                              BUFFER_FLOOR, STEP, 40));
+        // what HEAD asked from that same state: the unset default, outside the band
+        assertEquals(0, Tuner.BaseParam.demandTimeoutTarget(1, BUFFER_SHIPPED, STEP, 40));
+    }
+
+    /**
+     * <p>Repeated passes walk a high buffer down to the floor and hold it there, and
+     * the rate still has to say "timing out" before the rule has an opinion at all.
+     */
+    @Test
+    public void testWalksBackToTheFloorAndHolds() {
+        int value = 8;
+        for (int i = 0; i < 20; i++) {
+            int next = Tuner.BaseParam.coherentDemandTarget(value, BUFFER_SHIPPED,
+                                                            BUFFER_FLOOR, STEP, 40);
+            value = next < 0 ? value : next;
+            assertTrue("the rule asked below the band floor: " + value, value >= BUFFER_FLOOR);
+        }
+        assertEquals(BUFFER_FLOOR, value);
+        assertEquals(-1, Tuner.BaseParam.coherentDemandTarget(8, BUFFER_SHIPPED, BUFFER_FLOOR,
+                                                              STEP, Double.NaN));
     }
 }
