@@ -1566,9 +1566,9 @@ public class EstablishmentManager {
         }
         // Reasons go on the total's line while they fit inside the limit, and only the
         // overflow starts a continuation - breaking between reasons, never inside one.
-        // The row used to break after the total whatever the breakdown held, and 20 of
-        // these rows in a 21-minute window spent a whole second line on one reason
-        // under a 36-character head.
+        // The row used to break after the total whatever the breakdown held, so a
+        // one-reason tally spent a whole second line under a 36-character head, and a
+        // four-segment one left the total alone on the first line with nothing beside it.
         String head = "[SSU] Terminations received -> " + total +
                       (total == 1 ? " block" : " blocks");
         StringBuilder rv = new StringBuilder(head.length() + reasonsLen + 8);

@@ -1304,9 +1304,9 @@ public class Banlist {
         }
         // Causes go on the total's line while they fit inside the limit, and only the
         // overflow starts a continuation - breaking between causes, never inside one.
-        // The row used to break after the total whatever the breakdown held, and 20
-        // of these rows in a 21-minute window spent a whole second line on one cause
-        // under a 25-character head.
+        // The row used to break after the total whatever the breakdown held, so a
+        // one-cause tally spent a whole second line under a 25-character head, and a
+        // four-segment one left the total alone on the first line with nothing beside it.
         StringBuilder rv = new StringBuilder(head.length() + causesLen + 8);
         rv.append(head);
         int line = head.length();

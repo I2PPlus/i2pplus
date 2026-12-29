@@ -148,8 +148,8 @@ public class SSUTerminationTallyTest {
     /**
      * <p>A breakdown that fits shares the total's line. The row used to break after the
      * total whatever the breakdown held, so a single reason spent a whole second line
-     * under a 36-character head - 20 of these rows in a 21-minute window on a live
-     * router.
+     * under a 36-character head - one of the 21 such rows in a 21-minute window on a
+     * live router, and the other 20 left the total alone on the first line.
      */
     @Test
     public void reasonsThatFitShareTheTotalLine() {
