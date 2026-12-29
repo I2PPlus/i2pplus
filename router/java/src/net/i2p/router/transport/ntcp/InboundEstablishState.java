@@ -529,32 +529,29 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 // the coalesced bytes out of the buffer.
                 int coalesced = src.remaining();
                 boolean delayed = delayMsg1Failure(src,
-                        "Bad handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE) +
-                        " remaining = " + coalesced, gse);
+                        msg1FailReason(Base64.encode(_X, 0, KEY_SIZE), coalesced), gse);
                 if (delayed) {
                     // Delayed fail for probing resistance - need more bytes before failure
                     if (_log.shouldDebug()) {
-                        _log.debug("[NTCP] Bad handshake message #1 -> X: " + Base64.encode(_X, 0, 8)
-                                   + " * Received: " + coalesced + " bytes"
-                                   + "\n* Waiting for " + _padlen1 + " bytes");
+                        _log.debug(msg1ProbeRow(Base64.encode(_X, 0, 8), coalesced, _padlen1));
                     } else if (_log.shouldWarn()) {
                         String ip = remoteIPString();
-                        _log.warnThrottled("ntcp2-probe", "[NTCP] Bad handshake #1 from " + ip +
-                                  ", waiting for " + _padlen1 + " more bytes -> Probable probe");
+                        _log.warnThrottled("ntcp2-probe",
+                                           msg1FailRow("Probable probe", ip, coalesced, _padlen1));
                         // Track probe attempts for repeat offender detection
                         _context.banlist().badPacket(ip, null);
                     }
                 } else {
                     // Got all we need, fail now
-                    _log.warnThrottled("ntcp2-invalid-enc", "[NTCP] Bad handshake #1 from " + remoteIPString() +
-                              " -> Invalid encryption" +
-                              "\n* All bytes received but the handshake failed");
+                    _log.warnThrottled("ntcp2-invalid-enc",
+                                       msg1FailRow("Invalid encryption", remoteIPString(),
+                                                   coalesced, 0));
                     _transport.getPumper().trackInvalidEncryption(_con.getRemoteIP(), null);
                 }
                 _transport.getPumper().blockIP(_con.getRemoteIP());
                 return;
             } catch (RuntimeException re) {
-                fail("Bad handshake message #1: X = " + Base64.encode(_X, 0, KEY_SIZE), re);
+                fail(msg1FailReason(Base64.encode(_X, 0, KEY_SIZE), src.remaining()), re);
                 return;
             }
             if (_log.shouldDebug()) {
@@ -1281,6 +1278,68 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
         return "[NTCP] First handshake message incomplete -> Buffering it" +
                " * Received: " + received + (received == 1 ? " byte" : " bytes") +
                " * Needed: " + needed + " bytes\n* " + peer;
+    }
+
+    /**
+     * <p>The row for an inbound NTCP2 message 1 that failed its own AEAD check.
+     * <p>The stage is named in words, not as a message number: both rows used to read
+     * "Bad handshake #1", and "#1" is the specification's numbering, which a reader with
+     * no spec open cannot resolve. The peer and the byte counts go on house segments
+     * beside the outcome - the fail-now row spent its second line on "All bytes received
+     * but the handshake failed", a sentence that restated the subject and named no value,
+     * and the delayed row joined the address and its clause with a comma. 27 of the two
+     * rows landed in a 21-minute window on a live router.
+     * <p>The two outcomes share the subject because they are the same event read two ways:
+     * the check failed, and what happens next depends only on whether enough bytes are in
+     * hand to decide it.
+     *
+     * @param outcome what the failure is taken for, in words, after the arrow
+     * @param peer the remote address, as {@link #remoteIPString()} renders it
+     * @param received bytes of message 1 in hand, in bytes
+     * @param needed bytes still wanted before the failure can be decided, 0 when the
+     *               bytes in hand are already enough to fail now
+     * @return the row on two lines - the finding, then the peer and the counts
+     * @since 0.9.72+
+     */
+    static String msg1FailRow(String outcome, String peer, int received, int needed) {
+        return "[NTCP] First handshake message failed its check -> " + outcome +
+               "\n* Peer: " + peer + " * Received: " + received + " bytes" +
+               (needed > 0 ? " * Still needed: " + needed + " bytes" : "");
+    }
+
+    /**
+     * <p>The same failure at debug, where the bytes themselves are the point: the first
+     * eight of the initiator's X, so two rows from one address can be seen to be the
+     * same probe, and how far the read is from being decidable.
+     *
+     * @param xHead the first eight bytes of X, Base 64 encoded
+     * @param received bytes of message 1 in hand, in bytes
+     * @param needed bytes still wanted before the failure can be decided, in bytes
+     * @return the row on two lines - the finding, then the three values
+     * @since 0.9.72+
+     */
+    static String msg1ProbeRow(String xHead, int received, int needed) {
+        return "[NTCP] First handshake message failed its check -> Waiting for more bytes" +
+               "\n* X: " + xHead + " * Received: " + received + " bytes" +
+               " * Still needed: " + needed + " bytes";
+    }
+
+    /**
+     * <p>The failure reason for a handshake that message 1 could not complete, as it is
+     * carried by {@link #getFailReason()} and the row {@code fail()} writes.
+     * <p>It used to read "Bad handshake message #1: X = ... remaining = N" - a message
+     * number no reader can resolve, and two {@code key=value} pairs where the house form
+     * is a labelled segment. The reason goes into a row after that row's own arrow, so
+     * its segments have to be the same shape as the row's.
+     *
+     * @param xHead the first bytes of X, Base 64 encoded, as far as the row prints them
+     * @param remaining bytes still in the buffer when the check failed, in bytes
+     * @return the reason and its two values, never null
+     * @since 0.9.72+
+     */
+    static String msg1FailReason(String xHead, int remaining) {
+        return "First handshake message failed its check * X: " + xHead +
+               " * Remaining: " + remaining + " bytes";
     }
 
     /**
