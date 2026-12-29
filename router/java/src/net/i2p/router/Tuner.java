@@ -2564,6 +2564,60 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>Fewest positions a band wider than {@link #SMALL_BAND_SPAN} must offer the
+     * tuner and the operator on the tuning page.
+     */
+    static final int MIN_BAND_POSITIONS = 6;
+
+    /**
+     * <p>A band spanning no more than this many whole values is sized by those values -
+     * a multiplier of 1 to 4 has four positions whatever its step - so the position floor
+     * does not apply to it.
+     */
+    static final int SMALL_BAND_SPAN = 5;
+
+    /**
+     * <p>How many distinct values a tuning band offers.
+     *
+     * @param min the band floor
+     * @param max the band ceiling
+     * @param step the change one tuning pass makes
+     * @return the count of reachable values, 1 for a band with no span or a step that
+     *         cannot move
+     * @since 0.9.72+
+     */
+    static int bandPositions(int min, int max, int step) {
+        if (step <= 0 || max <= min)
+            return 1;
+        return (max - min) / step + 1;
+    }
+
+    /**
+     * <p>Pure decision: is this band's step so coarse that the band offers almost
+     * nothing to choose between?
+     * <p>The step is the quantum of every move the ladder makes and the increment the
+     * tuning page offers an operator, so a band of five positions is a switch, not a
+     * range: the tuner either takes the whole step or does not move, and a signal that
+     * wants a tenth of the span cannot be met at all. Measured on the live router's
+     * stored ranges, {@code tunnel.build.firstHopCooldown} ran 60,000-180,000ms in
+     * 30,000ms steps - five values, a quarter of the span each - and
+     * {@code udp.peer.concurrentMaxMessages} ran 768-1,024 in steps of 64, the same
+     * five positions. Both bands are wide enough to be tuned and were not.
+     *
+     * @param min the band floor
+     * @param max the band ceiling
+     * @param step the change one tuning pass makes
+     * @return true when a band with real span offers fewer than
+     *         {@link #MIN_BAND_POSITIONS} values
+     * @since 0.9.72+
+     */
+    static boolean stepTooCoarse(int min, int max, int step) {
+        if (step <= 0 || max <= min || max - min <= SMALL_BAND_SPAN)
+            return false;
+        return bandPositions(min, max, step) < MIN_BAND_POSITIONS;
+    }
+
+    /**
      * <p>Pure decision: does this parameter's pin belong in the tally?
      * <p>Both conditions have to hold: enough of the window spent at one end that
      * the range, not a walk still in progress, is what holds the value, and an end
@@ -18004,7 +18058,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                   // Scale max with memory: 1 concurrent msg per 4MB heap, clamped
                   Math.max(1024, Math.min(32768,
                       (int) (SystemVersion.getMaxMemory() / (4 * 1024 * 1024)))),
-                  64, "udp.allowConcurrentActive", _context);
+                  // Step lowered from 64. On a 4GB heap the band is 768-1,024, and a
+                  // 64-message quantum is five positions - a quarter of the range per
+                  // pass, so the ladder either took the whole step or did not move.
+                  32, "udp.allowConcurrentActive", _context);
         }
 
         /**
@@ -23408,8 +23465,14 @@ protected int computeTarget(double observed) {
                     // the pool recovery depends on. 180s spans several build cycles:
                     // enough to avoid re-selecting a peer that is genuinely down,
                     // without stranding one that was merely busy.
+                    //
+                    // Step lowered from 30_000. A 30s quantum over a 120s span is five
+                    // values, a quarter of the range per pass, so the ladder either took
+                    // the whole step or did not move, and a build-success signal that
+                    // wanted a tenth of the span could not be met at all. 5s gives the
+                    // tuner, and the operator on the tuning page, 25 positions.
                     "First-hop cooldown",
-                    SUB_TUNNEL, 60_000, 180_000, 30_000,
+                    SUB_TUNNEL, 60_000, 180_000, 5_000,
                     "tunnel.buildSuccessRate", _context);
         }
         protected void applyValue(int value) {
