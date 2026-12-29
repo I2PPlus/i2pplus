@@ -2323,6 +2323,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * sixteen, so a pin there is a much shorter hold than a pin in the headline
      * count, and folding the two together would report one number that means two
      * things.
+     *
+     * <p>The two categories an operator can act on are named, not just counted: the
+     * parameters whose band ends where the tuner wants to go, which need a wider
+     * band, and the parameters that moved on a signal that never changed, which need
+     * a rule corrected. Measured live the row counted 9 of the first and 4 of the
+     * second and named none of them, while the names sat in a DEBUG row the default
+     * log level never writes.
      */
     private void reportPinnedParams() {
         int atMin = 0;
@@ -2335,7 +2342,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         StringBuilder outsideBand = new StringBuilder(128);
         int atDefault = 0;
         int bandEnd = 0;
+        // The parameters whose band runs from the shipped default to the bound the
+        // value is stuck at. The fix is a wider band, and a count alone does not say
+        // which band to widen.
+        StringBuilder bandEndNames = new StringBuilder(128);
         int deadLever = 0;
+        // The parameters moved again and again on a signal that never changed. The fix
+        // is the rule, not the band, and the rule is named by the parameter.
+        StringBuilder deadLeverNames = new StringBuilder(128);
         int fastPinned = 0;
         int fastTotal = 0;
         String longestName = null;
@@ -2369,8 +2383,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (bp.getPinnedBound() < 0) { atMin++; } else { atMax++; }
             // The band, not the ladder, is what stops this one: the shipped default
             // sits on the other end, so the span from the shipped value is used up.
-            if (defaultAtTheOtherBound(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max))
+            if (defaultAtTheOtherBound(bp.getPinnedBound(), bp._factoryDefault, bp._min, bp._max)) {
                 bandEnd++;
+                // Named, not just counted: the fix is widening one band, and a tally
+                // gives nobody the band to widen. The shipped value sits beside the
+                // range because the gap between them is the finding.
+                appendPinnedName(bandEndNames, bandEnd, BLIND_LIST_LIMIT,
+                                 param.getName() + " ships " + bp._factoryDefault +
+                                 " range " + bp._min + '-' + bp._max);
+            }
             if (BaseParam.pinnedWithoutSignal(bp._statName, bp.getEvidenceCycles()))
                 blind++;
             if (bp._factoryDefault != BaseParam.revertTarget(bp._factoryDefault, bp._min, bp._max) &&
@@ -2388,16 +2409,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 // and a tally of 2 gives nobody the parameter to edit. The stored band
                 // is printed beside the shipped value because the two are what the
                 // reader compares.
-                if (outsideBand.length() > 0)
-                    outsideBand.append(" * ");
-                if (defaultOutside <= BLIND_LIST_LIMIT)
-                    outsideBand.append(param.getName()).append(" default ").append(bp._factoryDefault)
-                                .append(" outside ").append(bp._min).append('-').append(bp._max);
-                else if (defaultOutside == BLIND_LIST_LIMIT + 1)
-                    outsideBand.append("and more");
+                appendPinnedName(outsideBand, defaultOutside, BLIND_LIST_LIMIT,
+                                 param.getName() + " default " + bp._factoryDefault +
+                                 " outside " + bp._min + '-' + bp._max);
             }
-            if (bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES)
+            if (bp.getDeadLeverMoves() >= DEAD_LEVER_MOVES) {
                 deadLever++;
+                // Named for the same reason: the fix is one rule's arithmetic, and the
+                // parameter names the rule.
+                appendPinnedName(deadLeverNames, deadLever, BLIND_LIST_LIMIT,
+                                 param.getName() + " moved " + bp.getDeadLeverMoves() + " times");
+            }
             if (cycles > longestCycles) {
                 longestCycles = cycles;
                 longestName = param.getName();
@@ -2443,11 +2465,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                        "\n* Factory default outside the range: " + defaultOutside +
                        " params\n* " + outsideBand : "") +
                       (deadLever > 0 ?
-                       "\n* Signal unmoved by its own moves: " + deadLever + " params" : "") +
+                       "\n* Signal unmoved by its own moves: " + deadLever +
+                       " params\n* " + deadLeverNames : "") +
                       (atDefault > 0 ?
                        "\n* Held at the default, not counted above: " + atDefault + " params" : "") +
                       (bandEnd > 0 ?
-                       "\n* Band ends where the tuner wants to go: " + bandEnd + " params" : "") +
+                       "\n* Band ends where the tuner wants to go: " + bandEnd +
+                       " params\n* " + bandEndNames : "") +
                       (fastPinned > 0 ?
                        "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
                         " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", held for " +
@@ -2461,6 +2485,27 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
         if (_log.shouldDebug())
             _log.debug(listPinnedParams());
+    }
+
+    /**
+     * <p>Adds one parameter to a capped list of names in a pinned-parameter row.
+     * <p>A tally of a category nobody can act on is a number, not a finding: the row
+     * that counted 9 parameters whose band ends where the tuner wants to go named none
+     * of them, and the band to widen is one edit. The list is capped because the row is
+     * one log entry, and past the cap the count above it still says how many there are.
+     *
+     * @param buf the list being built, segments joined by the house separator
+     * @param count how many entries the category holds, this one included
+     * @param limit how many entries the row names before it says {@code and more}
+     * @param entry the entry to add, in {@code name detail} form
+     * @since 0.9.72+
+     */
+    static void appendPinnedName(StringBuilder buf, int count, int limit, String entry) {
+        if (count > limit + 1)
+            return;
+        if (buf.length() > 0)
+            buf.append(" * ");
+        buf.append(count <= limit ? entry : "and more");
     }
 
     /**

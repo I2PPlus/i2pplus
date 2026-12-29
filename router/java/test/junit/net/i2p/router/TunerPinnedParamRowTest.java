@@ -7,14 +7,16 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * <p>How the pinned-parameter DEBUG row is written, as opposed to what makes a
- * parameter count as pinned.
- * <p>The row names up to a screenful of parameters, and a row that puts them all
+ * <p>How the pinned-parameter rows are written, as opposed to what makes a parameter
+ * count as pinned.
+ * <p>The DEBUG row names up to a screenful of parameters, and a row that puts them all
  * on one rendered line is unreadable: measured on a live router, twelve names with
  * their reasons ran to 470 characters on a single line, past the point where the
  * log page wraps a value out of sight. One parameter per continuation line keeps
  * every rendered line inside the house limit, and the header has to say how many
  * of the pinned set the row names, or a capped list reads as the whole set.
+ * <p>The WARN row's category lists are capped the same way, and a capped list that
+ * runs past its cap must not leave a separator behind with nothing after it.
  *
  * @since 0.9.72+
  */
@@ -179,5 +181,38 @@ public class TunerPinnedParamRowTest {
             String line = CONTINUATION + Tuner.pinnedParamEntry(name, true, true, false, true, true, true, 123456);
             assertTrue(line, line.length() <= MAX_LINE);
         }
+    }
+
+    /** <p>How many entries a capped category list names before it says so. */
+    private static final int LIST_LIMIT = 8;
+
+    /**
+     * <p>A category the row can act on names its parameters, joined by the house
+     * separator, up to the cap. The count above the list says how many there are; the
+     * names are what the reader edits.
+     */
+    @Test
+    public void namesUpToTheCapAreJoined() {
+        StringBuilder buf = new StringBuilder();
+        for (int i = 1; i <= LIST_LIMIT; i++)
+            Tuner.appendPinnedName(buf, i, LIST_LIMIT, "param" + i);
+        assertEquals("param1 * param2 * param3 * param4 * param5 * param6 * param7 * param8",
+                     buf.toString());
+    }
+
+    /**
+     * <p>The first entry takes no separator, and the entry past the cap says the list
+     * is capped - once. Every entry after that adds nothing: a separator with no value
+     * behind it is clutter on the rendered line.
+     */
+    @Test
+    public void theCapSaysItIsACapOnce() {
+        StringBuilder buf = new StringBuilder();
+        Tuner.appendPinnedName(buf, 1, LIST_LIMIT, "only");
+        assertEquals("only", buf.toString());
+        for (int i = 2; i <= LIST_LIMIT + 3; i++)
+            Tuner.appendPinnedName(buf, i, LIST_LIMIT, "param" + i);
+        assertEquals("only * param2 * param3 * param4 * param5 * param6 * param7 * param8 * and more",
+                     buf.toString());
     }
 }
