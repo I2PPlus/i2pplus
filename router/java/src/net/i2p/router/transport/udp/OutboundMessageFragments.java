@@ -664,6 +664,10 @@ class OutboundMessageFragments {
                         // across the whole peer set, the total the dispatch-age
                         // and pump rules cross-reference.
                         _context.statManager().addRateData(PeerState.STAT_OUTBOUND_QUEUE_DEPTH, agg[6]);
+                        // The tail beside the mean: refusals arrive one peer at a time,
+                        // and a mean of 330 is compatible with half the peer set pinned
+                        // at the per-peer cap while the rest sit idle.
+                        _context.statManager().addRateData(PeerState.STAT_WORST_CONCURRENT_MSGS, agg[7]);
                     }
                 }
             }

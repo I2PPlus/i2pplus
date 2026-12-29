@@ -375,13 +375,27 @@ public class PeerState {
     public static final String STAT_OUTBOUND_QUEUE_FULL = "udp.outboundQueueFull";
 
     /**
+     * <p>Stat carrying index 7 of {@link #getAggregateStats(Collection)} — the highest
+     * number of messages in flight on any single peer, the tail beside
+     * {@code udp.avgConcurrentMsgs}. The mean is what the concurrency rules read, and a
+     * mean of 330 messages is compatible with half the peer set sitting at the per-peer
+     * cap while the rest are idle: the 167,737 concurrency refusals this router recorded
+     * in 21 minutes arrive one peer at a time, and no average can show that. Named here
+     * so the emitter in {@link OutboundMessageFragments} and the registration cannot
+     * drift apart.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_WORST_CONCURRENT_MSGS = "udp.worstConcurrentMsgs";
+
+    /**
      * <p>Compute aggregate transport stats across all peers for tuner visibility.
      * Called periodically from {@link OutboundMessageFragments}.
      *
      * @param peers collection of active peer states
      * @return array: [avgSendWindow, avgRTO, avgConcurrentMsgs, avgEffectiveRTO,
-     *         worstRTOEstimate, clampedPeers, queuedMessages], or null if no
-     *         peers. Index 1 is
+     *         worstRTOEstimate, clampedPeers, queuedMessages, worstConcurrentMsgs],
+     *         or null if no peers. Index 1 is
      *         the raw per-peer estimate (the historical series, unchanged for
      *         existing readers); index 3 is the clamped [MIN_RTO, MAX_RTO] value
      *         each peer actually uses to schedule retransmits, so the two can be
@@ -393,8 +407,11 @@ public class PeerState {
      *         total, not an average: the messages sitting in every peer's
      *         outbound queue, waiting for window and concurrency to come free -
      *         the outbound pressure the dispatch-age and pump rules size against.
+     *         Index 7 is the busiest peer's in-flight count, the tail of the
+     *         concurrency mean at index 2, so a rule can tell a peer set pinned at
+     *         its per-peer cap from one evenly spread across it.
      * @since 0.9.70+; index 3 added 0.9.71+; indices 4 and 5 added 0.9.72+;
-     *        index 6 added 0.9.72+
+     *        index 6 added 0.9.72+; index 7 added 0.9.72+
      */
     public static long[] getAggregateStats(Collection<PeerState> peers) {
         if (peers == null || peers.isEmpty()) { return null; }
@@ -403,6 +420,7 @@ public class PeerState {
         long totalConcurrent = 0;
         long totalEffectiveRTO = 0;
         long worstEstimate = 0;
+        long worstConcurrent = 0;
         long totalQueued = 0;
         int clamped = 0;
         int count = 0;
@@ -412,6 +430,9 @@ public class PeerState {
             totalRTO += ps._rto;
             totalEffectiveRTO += ps.getRTO();
             totalConcurrent += ps._concurrentMessagesAllowed;
+            if (ps._concurrentMessagesAllowed > worstConcurrent) {
+                worstConcurrent = ps._concurrentMessagesAllowed;
+            }
             int estimate = rtoEstimate(ps._rtt, ps._rttDeviation);
             if (estimate > worstEstimate) { worstEstimate = estimate; }
             if (estimate > MAX_RTO) { clamped++; }
@@ -426,7 +447,8 @@ public class PeerState {
             totalEffectiveRTO / count,
             worstEstimate,
             clamped,
-            totalQueued
+            totalQueued,
+            worstConcurrent
         };
     }
 
@@ -1765,6 +1787,19 @@ public class PeerState {
      */
     public int getConcurrentSendWindow() {
         synchronized(_outboundLock) {return _concurrentMessagesAllowed;}
+    }
+
+    /**
+     * <p>Records the peer's in-flight limit directly. The latency AIMD in
+     * {@code locked_messageACKed} is what sets it in production; this exists so the
+     * per-peer spread behind {@link #getAggregateStats(Collection)} index 7 can be
+     * tested against known values instead of against whatever the AIMD leaves behind.
+     *
+     * @param count the in-flight limit, messages
+     * @since 0.9.72+
+     */
+    void setConcurrentLimit(int count) {
+        _concurrentMessagesAllowed = count;
     }
 
     /**

@@ -608,6 +608,11 @@ public class UDPTransport extends TransportImpl {
         // above; the name is PeerState's, so emitter and registration cannot drift.
         stats.createRequiredRateStat(PeerState.STAT_OUTBOUND_QUEUE_DEPTH,
             "Total outbound messages queued across all UDP peers", "Transport [UDP]", RATES);
+        // The tail of udp.avgConcurrentMsgs above - the busiest single peer, not the
+        // mean. Concurrency refusals arrive one peer at a time, and a mean cannot show
+        // a peer set pinned at the per-peer cap. Emitted by the same aggregate round.
+        stats.createRequiredRateStat(PeerState.STAT_WORST_CONCURRENT_MSGS,
+            "Most messages in flight on any one UDP peer", "Transport [UDP]", RATES);
         // One event per message dropped because a peer's outbound queue was full - the
         // only direct measurement of the cap router.peerOutboundQueueSize sets. Emitted
         // by PeerState.add(); the name is PeerState's, so emitter and registration
