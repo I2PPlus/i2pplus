@@ -100,16 +100,16 @@ public class TunerPinnedParamRowTest {
      * <p>A band that runs from the shipped default to the bound the value is stuck at
      * needs a different fix from a band with room the ladder has not used: the first is
      * widened, the second is a rule to correct. Measured on a live router eight
-     * parameters sat at the end of such a band - {@code udp.peer.concurrentMaxMessages}
-     * ships 768 with a band of 768-1,024 and was pinned at 1,024, {@code
+     * parameters sat at the end of such a band - {@code MAX_RI_LOOKUP_TIME} ships
+     * 5,000ms with a band of 5,000-12,000 and was pinned at 12,000, {@code
      * netdb.resendTimeout} ships 30,000ms with a band of 15,000-30,000 and was pinned at
      * 15,000 - and the row said only "at maximum" or "at minimum", which is equally true
      * of a pin in a band that has room left.
      */
     @Test
     public void entrySaysWhenTheBandEndsAtTheDefault() {
-        assertEquals("udp.peer.concurrentMaxMessages at maximum, default at the other bound",
-                     Tuner.pinnedParamEntry("udp.peer.concurrentMaxMessages", false, false, false,
+        assertEquals("MAX_RI_LOOKUP_TIME at maximum, default at the other bound",
+                     Tuner.pinnedParamEntry("MAX_RI_LOOKUP_TIME", false, false, false,
                                             false, true, false, 0));
         assertEquals("netdb.resendTimeout at minimum, default at the other bound",
                      Tuner.pinnedParamEntry("netdb.resendTimeout", true, false, false, false,

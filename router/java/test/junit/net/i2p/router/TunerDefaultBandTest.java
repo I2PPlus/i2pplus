@@ -14,7 +14,6 @@ import java.util.TreeSet;
 
 import net.i2p.router.transport.ntcp.NTCPTransport;
 import net.i2p.router.transport.udp.PeerState;
-import net.i2p.util.SystemVersion;
 
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -71,8 +70,6 @@ public class TunerDefaultBandTest {
                        "the shipped 0 means unset; the rule never parks a pool at zero spares");
         DELIBERATE.put("router.tunnel.perTunnelBweDivisor",
                        "the band ceiling is a deliberate cap so each tunnel keeps a usable share");
-        DELIBERATE.put("udp.peer.concurrentMaxMessages",
-                       "the band floor is scaled from cores, and the shipped value is a starting window, not a cap");
         DELIBERATE.put("ntcp.sendPool.capacity",
                        "the band floor is scaled from cores, above the shipped pool size");
         DELIBERATE.put("crypto.x25519.precalcMin",
@@ -285,20 +282,21 @@ public class TunerDefaultBandTest {
     }
 
     /**
-     * <p>The UDP concurrent-message floor is the cores-scaled figure the exception
-     * claims it is, and on a router with enough cores it sits above the cap the
-     * transport ships ({@link PeerState#getDefaultMaxConcurrentMessages()}) - which
-     * is what makes the exception a decision rather than a band that drifted.
+     * <p>The UDP concurrent-message floor is the cap the transport ships, not a figure
+     * scaled from cores.
+     * <p>The floor was {@code cores * 32} - 768 on a 24-core router - for a per-peer
+     * flow-control window, and the transport ships 256. A persisted 288 was therefore
+     * out of range and every pass raised it to 768, while the peers on that router held
+     * 1.8 messages in flight. A floor above the shipped cap means the ladder can never
+     * return the cap the stack chose, whatever its signals say.
      */
     @Test
-    public void concurrentMessagesFloorIsTheCoresScaledFigure() {
+    public void concurrentMessagesFloorIsTheShippedCap() {
         Tuner.TunableParam tp = param("udp.peer.concurrentMaxMessages");
-        int scaled = Math.max(128, SystemVersion.getCores() * 32);
-        assertEquals("floor is not the cores-scaled figure", scaled, tp.getMin());
         int shipped = PeerState.getDefaultMaxConcurrentMessages();
-        if (scaled > shipped)
-            assertTrue("floor " + scaled + " should sit above the shipped cap " + shipped,
-                       tp.getMin() > shipped);
+        assertEquals("floor is not the cap the transport ships", shipped, tp.getMin());
+        assertTrue("ceiling " + tp.getMax() + " must still leave the ladder room",
+                   tp.getMax() > shipped);
     }
 
     /**

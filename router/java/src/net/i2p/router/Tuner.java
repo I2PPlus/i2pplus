@@ -17994,31 +17994,21 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             super("udp.peer.concurrentMaxMessages", "Max UDP concurrent messages",
                   SUB_TRANSPORT,
 
-                  // Scale min with cores: at least 128, more on multi-core. This
-                  // deliberately sits above the cap the transport ships - see
-                  // bandExcludesShippedDefault().
-                  Math.max(128, SystemVersion.getCores() * 32),
+                  // The cap the transport ships, as the floor. It was scaled from
+                  // cores - 768 on a 24-core router - for a per-peer flow-control
+                  // window that has nothing to do with cores: measured live, peers
+                  // held 1.8 messages in flight and the transport ran with 256, while
+                  // the floor forced a persisted 288 up to 768 and kept the value from
+                  // ever coming back to the cap the stack chose.
+                  PeerState.getDefaultMaxConcurrentMessages(),
                   // Scale max with memory: 1 concurrent msg per 4MB heap, clamped
                   Math.max(1024, Math.min(32768,
                       (int) (SystemVersion.getMaxMemory() / (4 * 1024 * 1024)))),
-                  // Step lowered from 64. On a 4GB heap the band is 768-1,024, and a
-                  // 64-message quantum is five positions - a quarter of the range per
-                  // pass, so the ladder either took the whole step or did not move.
+                  // Step lowered from 64. On a 4GB heap the band is 256-1,024, and a
+                  // 64-message quantum is twelve positions across it: a pass either
+                  // took the whole quantum or could not express what its signal asked
+                  // for at all.
                   32, "udp.allowConcurrentActive", _context);
-        }
-
-        /**
-         * <p>The floor is scaled from cores - 768 on a 24-core router - while the
-         * transport ships 256 ({@link PeerState#getDefaultMaxConcurrentMessages()}),
-         * so the band sits above the shipped cap by design: a machine with that many
-         * cores is not parked at the window a small one starts with. The shipped cap
-         * is still what the transport runs with until a pass asks for more.
-         *
-         * @return true, the floor is scaled above the shipped cap on purpose
-         */
-        @Override
-        protected boolean bandExcludesShippedDefault() {
-            return true;
         }
 
         protected void applyValue(int value) {

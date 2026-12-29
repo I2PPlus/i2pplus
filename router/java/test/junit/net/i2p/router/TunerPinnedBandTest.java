@@ -13,10 +13,9 @@ import org.junit.Test;
  * the whole span the band allows and cannot move the value any further in the direction
  * its own signals point. Measured on a live router, 34 of 149 parameters ship their
  * default on an end of their band and eight of those were pinned at the other end -
- * {@code udp.peer.concurrentMaxMessages} ships 768 with a band of 768-1,024 and sat at
- * 1,024, {@code netdb.resendTimeout} ships 30,000ms with a band of 15,000-30,000 and sat
- * at 15,000, {@code MAX_RI_LOOKUP_TIME} ships 5,000ms with a band of 5,000-12,000 and sat
- * at 12,000. The row said only "at maximum" or "at minimum", which is equally true of a
+ * {@code MAX_RI_LOOKUP_TIME} ships 5,000ms with a band of 5,000-12,000 and sat at
+ * 12,000, {@code netdb.resendTimeout} ships 30,000ms with a band of 15,000-30,000 and sat
+ * at 15,000. The row said only "at maximum" or "at minimum", which is equally true of a
  * pin in a wide band, so the band was never named as the limit an operator can widen.
  *
  * @since 0.9.72+
@@ -30,11 +29,11 @@ public class TunerPinnedBandTest {
     public TunerPinnedBandTest() {
     }
 
-    /** <p>The live ceiling of the UDP per-peer concurrency cap, in messages. */
-    private static final int CONCURRENT_CAP = 1_024;
+    /** <p>The live ceiling of the RouterInfo lookup budget, in ms. */
+    private static final int LOOKUP_CAP = 12_000;
 
-    /** <p>The value that cap ships with, and its band floor. */
-    private static final int CONCURRENT_SHIPPED = 768;
+    /** <p>The lookup budget ships with, and its band floor, in ms. */
+    private static final int LOOKUP_SHIPPED = 5_000;
 
     /** <p>The live floor of the NetDb resend timeout, in ms. */
     private static final int RESEND_FLOOR = 15_000;
@@ -45,12 +44,11 @@ public class TunerPinnedBandTest {
     /**
      * <p>Pinned at the ceiling of a band whose floor is the shipped value: the tuner has
      * used the whole span above the shipped value and the band, not the ladder, is what
-     * stops it. This is the live {@code udp.peer.concurrentMaxMessages}.
+     * stops it. This is the live {@code MAX_RI_LOOKUP_TIME}.
      */
     @Test
     public void pinnedAboveAShippedFloorIsTheBand() {
-        assertTrue(Tuner.defaultAtTheOtherBound(1, CONCURRENT_SHIPPED, CONCURRENT_SHIPPED,
-                                                CONCURRENT_CAP));
+        assertTrue(Tuner.defaultAtTheOtherBound(1, LOOKUP_SHIPPED, LOOKUP_SHIPPED, LOOKUP_CAP));
     }
 
     /**
@@ -80,8 +78,8 @@ public class TunerPinnedBandTest {
      */
     @Test
     public void pinnedWhereTheDefaultSitsIsNotThis() {
-        assertFalse(Tuner.defaultAtTheOtherBound(-1, CONCURRENT_SHIPPED, CONCURRENT_SHIPPED,
-                                                 CONCURRENT_CAP));
+        assertFalse(Tuner.defaultAtTheOtherBound(-1, LOOKUP_SHIPPED, LOOKUP_SHIPPED,
+                                                 LOOKUP_CAP));
         assertFalse(Tuner.defaultAtTheOtherBound(1, RESEND_SHIPPED, RESEND_FLOOR, RESEND_SHIPPED));
         assertFalse(Tuner.defaultAtTheOtherBound(-1, 300, 300, 5_000));
         assertFalse(Tuner.defaultAtTheOtherBound(1, 5_000, 300, 5_000));
@@ -93,8 +91,8 @@ public class TunerPinnedBandTest {
      */
     @Test
     public void notPinnedAndASinglePositionBandAreNeither() {
-        assertFalse(Tuner.defaultAtTheOtherBound(0, CONCURRENT_SHIPPED, CONCURRENT_SHIPPED,
-                                                 CONCURRENT_CAP));
+        assertFalse(Tuner.defaultAtTheOtherBound(0, LOOKUP_SHIPPED, LOOKUP_SHIPPED,
+                                                 LOOKUP_CAP));
         assertFalse(Tuner.defaultAtTheOtherBound(0, RESEND_SHIPPED, RESEND_FLOOR, RESEND_SHIPPED));
         assertFalse(Tuner.defaultAtTheOtherBound(-1, 64, 64, 64));
         // an inverted band, which the range refresh collapses rather than leaves
