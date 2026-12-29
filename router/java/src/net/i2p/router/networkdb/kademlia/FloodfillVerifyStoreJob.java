@@ -732,6 +732,10 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 if (cert.getCertificateType() == Certificate.CERTIFICATE_TYPE_KEY) {keyCert = cert;}
             }
         }
+        // How far the search got before it fell back: the floodfills it examined and
+        // refused. The row below carries the count, and "no candidates" and "every
+        // candidate refused" are different findings.
+        int rejected = 0;
         if (keyCert != null) {
             int limit = 0;
             while (limit++ < 100) {
@@ -745,11 +749,13 @@ class FloodfillVerifyStoreJob extends JobImpl {
                         _ipSet.addAll(peerIPs);
                         return peer;
                     } else {
+                        rejected++;
                         if (_log.shouldDebug()) {
                             _log.debug("Skipping Floodfill Verify for Router [" + peer.toShortBase64() + "] -> Too close to the store");
                         }
                     }
                 } else {
+                    rejected++;
                     if (_log.shouldDebug()) {
                         _log.debug("Skipping Floodfill Verify for Router [" + peer.toShortBase64() + "] -> Router is too old");
                     }
@@ -764,8 +770,46 @@ class FloodfillVerifyStoreJob extends JobImpl {
             }
         }
 
-        if (_log.shouldWarn()) {_log.warn("No other peers to verify the store with -> Using the peer we sent to");}
+        if (_log.shouldWarn()) {
+            _log.warn(noVerifierRow(_key, _isRouterInfo, _sentTo, rejected));
+        }
         return _sentTo;
+    }
+
+    /**
+     * <p>The row for a store whose verification found no peer but the one it was stored to.
+     * <p>The row used to name nothing at all - no entry, no peer, no reason - so a router
+     * that could not verify independently wrote the same sentence over and over: 52 rows in
+     * 26 minutes on a live router, eight of them inside five milliseconds, and no reader
+     * could tell one store from another, or whether the search had run out of candidates or
+     * never had any. The entry says which store is going unverified, the peer says who is
+     * being asked the same question twice, and the count says how far the search got before
+     * it fell back.
+     * <p>With no peer to fall back to the outcome is different, and the row says so: the
+     * verification ends rather than asking the same peer again.
+     *
+     * @param key the entry being verified, never null
+     * @param isRouterInfo true when the entry is a RouterInfo, whose log form is the
+     *                     six-character base64 rather than a lease set's
+     *                     eight-character base32
+     * @param sentTo the peer the store went to, null when there was none
+     * @param rejected floodfills examined and refused as too close to the store or too old
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String noVerifierRow(Hash key, boolean isRouterInfo, Hash sentTo, int rejected) {
+        String tag = isRouterInfo ? key.toShortBase64() : key.toShortBase32();
+        String outcome = sentTo != null ? "Asking the peer we stored it to" :
+                                        "No peer left to ask, ending the check";
+        List<String> segs = new ArrayList<>(2);
+        if (sentTo != null) {
+            segs.add("Stored to: [" + sentTo.toShortBase64() + "]");
+        }
+        if (rejected > 0) {
+            segs.add("Candidates rejected: " + rejected);
+        }
+        return Log.packRow("Verifying the store for [" + tag + "] -> " + outcome,
+                           segs.toArray(new String[0]));
     }
 
     /**
