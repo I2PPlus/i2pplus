@@ -2895,7 +2895,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 // arithmetic. Two lines: the second carries the shape and the
                 // dates, which belong together. The lease-date range is only
                 // worth naming when the leases have dates - with none, both
-                // bounds are unset and saying so twice says nothing.
+                // bounds are unset and saying so twice says nothing - and the
+                // expiry is only named when it is not that range's end under a
+                // second label, see reportsExpiry().
                 // Collapsed per key: the condition belongs to the destination,
                 // and an application that keeps sending at it writes one line
                 // per attempt.
@@ -2911,8 +2913,10 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 }
                 if (leaseSet instanceof LeaseSet2) {
                     LeaseSet2 ls2 = (LeaseSet2) leaseSet;
-                    sb.append(" * Published: ").append(leaseDate(ls2.getPublished(), now))
-                      .append(" * Expires: ").append(leaseDate(ls2.getExpires(), now));
+                    sb.append(" * Published: ").append(leaseDate(ls2.getPublished(), now));
+                    // Named only when it is not the last lease end under another label
+                    if (reportsExpiry(ls2.getExpires(), latest, now))
+                        sb.append(" * Expires: ").append(leaseDate(ls2.getExpires(), now));
                 }
                 sb.append(hashMismatchClause(key, leaseSet.getHash(),
                                              !key.equals(leaseSet.getHash())));
@@ -3562,6 +3566,26 @@ return false;
         if (date <= 0) {return "unset";}
         long d = date - now;
         return d >= 0 ? "in " + DataHelper.formatDuration(d) : DataHelper.formatDuration(-d) + " ago";
+    }
+
+    /**
+     * <p>Whether a store-refusal row should name the LeaseSet's own expiry.
+     * <p>The row already carries the end of the last lease as the upper bound of its
+     * {@code Valid:} range, and an LS2's expiry is normally that same instant: the
+     * live row read {@code Valid: in 3m to in 9m * Expires: in 9m}, one value written
+     * twice, and the second copy pushed the segments line past what the console fits
+     * on one line. Compare the rendered forms rather than the epoch values - the row
+     * prints a coarse offset, so two dates a few seconds apart are one fact.
+     *
+     * @param expires the LS2 expiry in epoch ms, zero or negative when unset
+     * @param latest the end of the last lease in epoch ms, zero or negative when unset
+     * @param now current timestamp in milliseconds
+     * @return true when the expiry says something the lease range does not already
+     * @since 0.9.72+
+     */
+    static boolean reportsExpiry(long expires, long latest, long now) {
+        if (expires <= 0) {return false;}
+        return latest <= 0 || !leaseDate(expires, now).equals(leaseDate(latest, now));
     }
 
     /**

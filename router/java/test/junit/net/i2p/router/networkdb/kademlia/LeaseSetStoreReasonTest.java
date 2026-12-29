@@ -1,5 +1,6 @@
 package net.i2p.router.networkdb.kademlia;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -36,6 +37,9 @@ public class LeaseSetStoreReasonTest {
 
     /** <p>One hour, the unit the two clock-skew windows are compared in. */
     private static final long HOUR = 60L*60*1000;
+
+    /** <p>One minute, the unit lease dates are written to in the refusal row.</p> */
+    private static final long MINUTE = 60L*1000;
 
     /**
      * <p>A destination to publish a LeaseSet under.
@@ -163,5 +167,43 @@ public class LeaseSetStoreReasonTest {
                         DatabaseEntry.KEY_TYPE_LEASESET, when, now));
         assertNull(KademliaNetworkDatabaseFacade.checkFutureExpiration(
                      DatabaseEntry.KEY_TYPE_META_LS2, when, now));
+    }
+
+    // ----- the expiry segment of the store-refusal row -----
+
+    /**
+     * <p>An LS2's expiry is normally the end of its last lease, which the row has
+     * already printed as the upper bound of {@code Valid:}. The live row read
+     * {@code Valid: in 3m to in 9m * Expires: in 9m} - one value twice, and the
+     * second copy pushed the segments line onto a third rendered line.
+     */
+    @Test
+    public void anExpiryThatRepeatsTheLeaseRangeIsNotWritten() {
+        long now = 1_700_000_000_000L;
+        long latest = now + 9 * MINUTE;
+        assertFalse(KademliaNetworkDatabaseFacade.reportsExpiry(latest, latest, now));
+        // a few seconds apart is one fact at the resolution the row prints
+        assertFalse(KademliaNetworkDatabaseFacade.reportsExpiry(latest + 4 * 1000L,
+                                                                latest, now));
+    }
+
+    /**
+     * <p>An expiry past the last lease end is a fact the lease range does not carry,
+     * and with no lease dates at all it is the only date the row can give.
+     */
+    @Test
+    public void anExpiryBeyondTheLeaseRangeIsWritten() {
+        long now = 1_700_000_000_000L;
+        assertTrue(KademliaNetworkDatabaseFacade.reportsExpiry(now + 20 * MINUTE,
+                                                               now + 9 * MINUTE, now));
+        assertTrue(KademliaNetworkDatabaseFacade.reportsExpiry(now + 20 * MINUTE, 0, now));
+    }
+
+    /** <p>An unset expiry is not a date, and "unset" beside a real range is clutter.</p> */
+    @Test
+    public void anUnsetExpiryIsNotWritten() {
+        long now = 1_700_000_000_000L;
+        assertFalse(KademliaNetworkDatabaseFacade.reportsExpiry(0, now + 9 * MINUTE, now));
+        assertFalse(KademliaNetworkDatabaseFacade.reportsExpiry(-1, 0, now));
     }
 }
