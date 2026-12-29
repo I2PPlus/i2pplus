@@ -45,21 +45,29 @@ final class MuxedPQEngine {
      * matched no key we hold - and without it the reader cannot tell which of the
      * two the row is reporting. The minimum is left off that row: it is a constant
      * of the key type, already printed by the row that names it.
+     * <p>The row that names it prints the floor inside the finding, not as a segment
+     * beside it. It is one number per key type and it never varies between rows of
+     * the same shape, so as a segment it bought nothing and cost a line: 23 of these
+     * rows in a 24-minute window broke after the received size and spent the second
+     * line on the floor plus the throttle's repeat tally, which together do not fit
+     * the column once the row is written out in full.
      * <p>Each outcome is one clause after the arrow. The failure used to read "No
      * tag matched, after every attempt", a comma joining two fragments where the
-     * prose should say it once.
+     * prose should say it once, and the trailing clause went away altogether: every
+     * tag table has been tried by the time the row is written, so "on any attempt"
+     * restated the finding and cost the repeat tally its line.
      *
      * @param tooSmall true if the message is below the PQ new-session minimum
      * @param size the message size, in bytes
      * @param minSize the PQ new-session minimum, in bytes
-     * @return the row, one line, with the sizes it reports on the house segments
+     * @return the row, one line, with the sizes it reports carried in words
      * @since 0.9.72+
      */
     static String pqNewSessionRow(boolean tooSmall, int size, int minSize) {
         return tooSmall
-               ? "PQ new session stage skipped -> Below the PQ minimum" +
-                 " * Received: " + size + " bytes * Minimum: " + minSize + " bytes"
-               : "PQ new session decryption failed -> No tag matched on any attempt" +
+               ? "PQ new session stage skipped -> Below the " + minSize +
+                 "-byte PQ minimum * Received: " + size + " bytes"
+               : "PQ new session decryption failed -> No tag matched" +
                  " * Received: " + size + " bytes";
     }
 
