@@ -1198,9 +1198,10 @@ public class Banlist {
     private static final int MINT_TALLY_TOP_N = 3;
 
     /**
-     * <p>How long the cause line may run before the remaining causes are collapsed
-     * into it. The breakdown sits on one {@code *}-separated line, so the house
-     * limit for an emitted line is what caps how many causes get named.
+     * <p>How long the cause breakdown may run before the remaining causes are collapsed
+     * into it. The house limit for an emitted line is what caps how many causes get
+     * named; the total is charged to the line the causes start on, not to this budget,
+     * so a short total buys causes rather than costing them.
      */
     private static final int MINT_TALLY_LINE_MAX = 90;
 
@@ -1242,7 +1243,7 @@ public class Banlist {
 
     /**
      * <p>The bans minted since the last tally line: how many peers were banned, then
-     * the causes, busiest first, on one {@code *}-separated line.
+     * the causes, busiest first, as {@code *}-separated segments.
      * <p>
      * A ban is a per-peer event and a router mints hundreds a minute, so the
      * per-peer records - which name the peer - are not a view of what is happening.
@@ -1254,7 +1255,8 @@ public class Banlist {
      * banlist page still shows every cause in full.
      *
      * @param counts cause in words to bans minted, non-empty
-     * @return the line to log: the total, then the causes on one line, never null
+     * @return the row to log: the total, then the causes on the same line while they
+     *         fit, the overflow on continuation lines - never null
      * @since 0.9.72+
      */
     static String banMintedTally(Map<String, Long> counts) {
@@ -1269,10 +1271,12 @@ public class Banlist {
         }
         List<Map.Entry<String, Long>> sorted = new ArrayList<Map.Entry<String, Long>>(merged.entrySet());
         Collections.sort(sorted, (a, b) -> Long.compare(b.getValue().longValue(), a.getValue().longValue()));
-        StringBuilder causes = new StringBuilder(128);
+        String head = "Bans recorded -> " + total + (total == 1 ? " peer" : " peers");
+        List<String> segs = new ArrayList<String>(MINT_TALLY_TOP_N + 1);
         long unnamed = 0;
         long namedBans = 0;
         int named = 0;
+        int causesLen = 0;
         for (Map.Entry<String, Long> e : sorted) {
             long bans = e.getValue().longValue();
             String seg = e.getKey() + ": " + bans;
@@ -1283,21 +1287,39 @@ public class Banlist {
             int tail = rest > 0 ?
                        MINT_TALLY_REMAINDER.length() + Long.toString(rest).length() + 3 : 0;
             // The busiest cause is always named, however long it is - a row that
-            // names nothing is not a tally. The rest stop at the line limit.
+            // names nothing is not a tally. The rest stop at the line limit. The
+            // limit is spent on causes, not on the total: the total may move to a
+            // line of its own, and charging it here would cost a named cause.
             if (named < MINT_TALLY_TOP_N &&
-                (named == 0 || causes.length() + seg.length() + 3 + tail <= MINT_TALLY_LINE_MAX)) {
-                if (named++ > 0) {causes.append(" * ");}
-                causes.append(seg);
+                (named == 0 || causesLen + seg.length() + 3 + tail <= MINT_TALLY_LINE_MAX)) {
+                segs.add(seg);
+                causesLen += (named++ > 0 ? 3 : 0) + seg.length();
                 namedBans += bans;
             } else {
                 unnamed += bans;
             }
         }
         if (unnamed > 0) {
-            if (named > 0) {causes.append(" * ");}
-            causes.append(MINT_TALLY_REMAINDER).append(unnamed);
+            segs.add(MINT_TALLY_REMAINDER + unnamed);
         }
-        return "Bans recorded -> " + total + (total == 1 ? " peer" : " peers") + "\n* " + causes;
+        // Causes go on the total's line while they fit inside the limit, and only the
+        // overflow starts a continuation - breaking between causes, never inside one.
+        // The row used to break after the total whatever the breakdown held, and 20
+        // of these rows in a 21-minute window spent a whole second line on one cause
+        // under a 25-character head.
+        StringBuilder rv = new StringBuilder(head.length() + causesLen + 8);
+        rv.append(head);
+        int line = head.length();
+        for (String seg : segs) {
+            if (line + seg.length() + 3 > MINT_TALLY_LINE_MAX) {
+                rv.append("\n* ").append(seg);
+                line = 2 + seg.length();
+            } else {
+                rv.append(" * ").append(seg);
+                line += 3 + seg.length();
+            }
+        }
+        return rv.toString();
     }
 
     /**

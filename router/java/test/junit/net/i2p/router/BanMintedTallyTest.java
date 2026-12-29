@@ -31,7 +31,7 @@ public class BanMintedTallyTest {
     public void testSingleBanNamesTheCause() {
         Map<String, Long> counts = new LinkedHashMap<String, Long>();
         counts.put("More than 5 introducers", Long.valueOf(1));
-        assertEquals("Bans recorded -> 1 peer\n* More than 5 introducers: 1",
+        assertEquals("Bans recorded -> 1 peer * More than 5 introducers: 1",
                      Banlist.banMintedTally(counts));
     }
 
@@ -46,9 +46,8 @@ public class BanMintedTallyTest {
         counts.put("More than 5 introducers", Long.valueOf(96));
         counts.put("LU Router", Long.valueOf(22));
         String line = Banlist.banMintedTally(counts);
-        assertEquals("Bans recorded -> 125 peers" +
-                     "\n* More than 5 introducers: 96 * LU Router: 22" +
-                     " * Invalid publication date: 7", line);
+        assertEquals("Bans recorded -> 125 peers * More than 5 introducers: 96" +
+                     " * LU Router: 22\n* Invalid publication date: 7", line);
     }
 
     /**
@@ -68,8 +67,8 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * <p>A long tail of causes is collapsed into one segment so the row stays two
-     * lines, and the collapsed count keeps the arithmetic honest.
+     * <p>A long tail of causes is collapsed into one segment so the row stays short,
+     * and the collapsed count keeps the arithmetic honest.
      */
     @Test
     public void testLongTailIsCollapsed() {
@@ -77,7 +76,7 @@ public class BanMintedTallyTest {
         for (int i = 1; i <= 9; i++)
             counts.put("Cause " + i, Long.valueOf(10 - i));
         String line = Banlist.banMintedTally(counts);
-        assertEquals(line, 2, line.split("\n").length);
+        assertEquals(line, 1, line.split("\n").length);
         assertTrue(line, line.endsWith("Remaining causes: 21"));
         assertTrue(line, line.contains("Cause 1: 9"));
         assertFalse(line, line.contains("Cause 4:"));
@@ -93,8 +92,8 @@ public class BanMintedTallyTest {
         for (int i = 1; i <= 6; i++)
             counts.put("Cause " + i, Long.valueOf(10 - i));
         String line = Banlist.banMintedTally(counts);
-        assertEquals(line, 2, line.split("\n").length);
-        assertEquals(line, 3, line.split(" \\* ").length - 1);
+        assertEquals(line, 1, line.split("\n").length);
+        assertEquals(line, 3, line.split("Cause ").length - 1);
         assertTrue(line, line.endsWith("Remaining causes: 15"));
     }
 
@@ -126,7 +125,7 @@ public class BanMintedTallyTest {
     public void testUnnamedCauseStillCounts() {
         Map<String, Long> counts = new LinkedHashMap<String, Long>();
         counts.put("No cause recorded", Long.valueOf(2));
-        assertEquals("Bans recorded -> 2 peers\n* No cause recorded: 2",
+        assertEquals("Bans recorded -> 2 peers * No cause recorded: 2",
                      Banlist.banMintedTally(counts));
     }
 
@@ -142,7 +141,7 @@ public class BanMintedTallyTest {
         counts.put("Old and slow (0.9.61 / LU)", Long.valueOf(4));
         counts.put("LU Router (0.9.68)", Long.valueOf(92));
         counts.put("LU Router (0.9.67)", Long.valueOf(9));
-        assertEquals("Bans recorded -> 123 peers\n* LU Router: 123",
+        assertEquals("Bans recorded -> 123 peers * LU Router: 123",
                      Banlist.banMintedTally(counts));
     }
 
@@ -169,8 +168,7 @@ public class BanMintedTallyTest {
         Map<String, Long> counts = new LinkedHashMap<String, Long>();
         counts.put("Excessive lookups", Long.valueOf(6));
         counts.put("Excessive lookups (Floodfill)", Long.valueOf(3));
-        assertEquals("Bans recorded -> 9 peers" +
-                     "\n* Excessive lookups: 6" +
+        assertEquals("Bans recorded -> 9 peers * Excessive lookups: 6" +
                      " * Excessive lookups (Floodfill): 3",
                      Banlist.banMintedTally(counts));
     }
@@ -214,7 +212,45 @@ public class BanMintedTallyTest {
                    Long.valueOf(2));
         counts.put("RouterInfo from the future (Fri Feb 02 03:04:05 UTC 2031)",
                    Long.valueOf(3));
-        assertEquals("Bans recorded -> 5 peers\n* RouterInfo from the future: 5",
+        assertEquals("Bans recorded -> 5 peers * RouterInfo from the future: 5",
                      Banlist.banMintedTally(counts));
+    }
+
+    /**
+     * <p>The breakdown shares the total's line while it fits there. The row used to
+     * break after the total whatever the breakdown held, so a single cause spent a
+     * whole second line under a 25-character head - 20 of these rows in a 21-minute
+     * window on a live router.
+     */
+    @Test
+    public void testOneCauseSharesTheTotalLine() {
+        Map<String, Long> counts = new LinkedHashMap<String, Long>();
+        counts.put("Invalid Hash", Long.valueOf(1));
+        String line = Banlist.banMintedTally(counts);
+        assertEquals("one rendered line: " + line, 1, line.split("\n").length);
+        assertEquals("Bans recorded -> 1 peer * Invalid Hash: 1", line);
+    }
+
+    /**
+     * <p>A breakdown too wide for the total's line still names every cause it can,
+     * breaks between causes rather than inside one, and keeps each rendered line
+     * inside the house limit.
+     */
+    @Test
+    public void testAWideBreakdownBreaksBetweenCauses() {
+        Map<String, Long> counts = new LinkedHashMap<String, Long>();
+        counts.put("More than 5 introducers", Long.valueOf(96));
+        counts.put("LU Router", Long.valueOf(22));
+        counts.put("Invalid publication date", Long.valueOf(7));
+        String line = Banlist.banMintedTally(counts);
+        String[] lines = line.split("\n");
+        assertTrue("expected a wrap: " + line, lines.length > 1);
+        for (String part : lines) {
+            assertTrue(part.length() + " " + part, part.length() <= 100);
+        }
+        // no cause is split across the break, and none is lost
+        assertTrue(line, line.contains("More than 5 introducers: 96"));
+        assertTrue(line, line.contains("LU Router: 22"));
+        assertTrue(line, line.contains("Invalid publication date: 7"));
     }
 }
