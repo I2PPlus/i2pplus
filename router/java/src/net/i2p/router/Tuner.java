@@ -3984,9 +3984,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * breadth, a lookup candidate count - and then undone a cycle later, so the
      * router is not being tuned, it is being shaken.
      * <p>A move no larger than the parameter's own tuning step, plus any percentage
-     * of the running value the parameter asks for, is held where it is. A signal
-     * that keeps drifting still moves the parameter, one step behind: the deadband
-     * costs a cycle of lag, not the trend.
+     * of the running value the parameter asks for, is held where it is. The floor of that
+     * band is the step itself, so an ask of exactly one step is inside it whatever the
+     * percentage says - and most of these ladders ask for exactly one step, being written as
+     * {@code current - step}. A band therefore cannot be the only brake: an ask that
+     * repeats is released, for the reason given on
+     * {@link #deadbandHolds(int, int, int, int, boolean, int)}.
      * <p>A floor is not held by it. The percentage is measured against the running
      * value, so on a parameter whose band runs to six figures the band is wider than
      * any move its rule can make, and a demand that never changes size is then held
@@ -4033,8 +4036,77 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     static boolean deadbandHolds(int current, int target, int step, int deadbandPct,
                                  boolean floorRaised) {
-        return !floorRaised && withinDeadband(current, target, step, deadbandPct);
+        return deadbandHolds(current, target, step, deadbandPct, floorRaised, 0);
     }
+
+    /**
+     * <p>Whether this cycle's move is held, with the parameter's own history in front of
+     * it: the same ask, held {@code heldCycles} times in a row already, is not held again.
+     * <p>The band's floor is the parameter's step, so an ask of exactly one step - which is
+     * what most of these ladders produce, being written as {@code current - step} - is
+     * inside the band whatever the percentage says. Measured on a live router over 21
+     * minutes: 424 dead-band holds, and {@code udp.peer.maxRTO} accounted for 133 of them,
+     * asking 59,000ms against a 60,000ms ceiling every cycle for the whole window, with
+     * {@code netdb.searchLimit}, {@code tunnel.pool.failureThreshold},
+     * {@code router.exploreBredth}, {@code netdb.singleSearchTime} and
+     * {@code netdb.maxSearchTime} held the same way. The tuning stopped; the signal kept
+     * pointing.
+     * <p>An ask that flips direction is the noise the band exists for, and it never counts
+     * twice in a row - see {@link #heldAskCycles(int, int, int)}.
+     *
+     * @param current the value the param holds now
+     * @param target the value this cycle asked for
+     * @param step the parameter's tuning step; less than 1 counts as 1
+     * @param deadbandPct how far from the running value, as a percentage, still counts as
+     *                    "not moved"; negative disables the deadband altogether
+     * @param floorRaised true when the RTT floor, not the rule, chose {@code target}
+     * @param heldCycles how many cycles in a row this param has asked for this same target
+     *                   and been held by the band, not counting this one
+     * @return true to leave the parameter where it is
+     * @since 0.9.72+
+     */
+    static boolean deadbandHolds(int current, int target, int step, int deadbandPct,
+                                 boolean floorRaised, int heldCycles) {
+        return !floorRaised && heldCycles < PERSISTENT_ASK_CYCLES &&
+               withinDeadband(current, target, step, deadbandPct);
+    }
+
+    /**
+     * <p>How many cycles in a row this parameter has asked for {@code target} and been held
+     * by the dead band, counting this cycle.
+     * <p>A different ask starts the run over at one, which is what keeps an oscillating
+     * signal - one that asks 5,750ms on one pass and 6,250ms on the next, measured on
+     * {@code netdb.singleSearchTime} - from ever accumulating enough persistence to be
+     * released.
+     *
+     * @param heldTarget the target of the previous held ask, {@link #NO_HELD_ASK} if none
+     * @param heldCount how many cycles that ask has been held for
+     * @param target the target this cycle asks for
+     * @return the run length including this cycle
+     * @since 0.9.72+
+     */
+    static int heldAskCycles(int heldTarget, int heldCount, int target) {
+        return heldTarget == target ? heldCount + 1 : 1;
+    }
+
+    /**
+     * <p>Sentinel for a parameter that has not been held by the dead band: a target no
+     * rule can ask for, so it cannot collide with a real one.
+     *
+     * @since 0.9.72+
+     */
+    static final int NO_HELD_ASK = Integer.MIN_VALUE;
+
+    /**
+     * <p>How many consecutive cycles the same ask has to be held before the band lets it
+     * through. Two is enough to tell a trend from a flip-flop and costs one extra cycle of
+     * lag on a ladder that is genuinely trying to move; the stat-window gate beside it
+     * still holds the move to one per fresh window, so releasing the band cannot run the
+     * value away.
+     *
+     * @since 0.9.72+
+     */
+    static final int PERSISTENT_ASK_CYCLES = 2;
 
     /**
      * <p>Pure decision: does this cycle's step rest on evidence the parameter has
@@ -4691,6 +4763,23 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         int _deadbandPct = -1;
+
+        /**
+         * <p>The target of the last ask the dead band held, {@link #NO_HELD_ASK} when the
+         * param is not in a run of held asks. Together with {@link #_heldAskCount} this is
+         * what lets a persistent ask through the band - see
+         * {@link #deadbandHolds(int, int, int, int, boolean, int)}.
+         *
+         * @since 0.9.72+
+         */
+        private int _heldAskTarget = NO_HELD_ASK;
+
+        /**
+         * <p>How many cycles in a row {@link #_heldAskTarget} has been asked for and held.
+         *
+         * @since 0.9.72+
+         */
+        private int _heldAskCount;
 
         /**
          * <p>How often this parameter is retuned, in ms.
@@ -6940,6 +7029,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _reversalCycles = 0;
                 _reportDir = 0;
                 _lastReported = NO_PREVIOUS_MOVE;
+                _heldAskTarget = NO_HELD_ASK;
+                _heldAskCount = 0;
                 return false;
             }
             boolean divergedUp = current > _defaultValue;
@@ -6948,14 +7039,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // value on every other pass and is shaken, not tuned - see
             // withinDeadband(). Held before the reversal gate, which is about the
             // direction a move goes and has nothing to say about its size. A target the
-            // RTT floor raised is exempt, for the reason given on deadbandHolds().
-            if (deadbandHolds(current, target, _step, _deadbandPct, _floorRaisedTarget)) {
+            // RTT floor raised is exempt, and so is an ask the band has already held
+            // twice - both for the reason given on deadbandHolds().
+            int heldCycles = heldAskCycles(_heldAskTarget, _heldAskCount, target);
+            if (deadbandHolds(current, target, _step, _deadbandPct, _floorRaisedTarget,
+                              heldCycles - 1)) {
+                _heldAskTarget = target;
+                _heldAskCount = heldCycles;
                 if (_log.shouldDebug()) {
-                    _log.debug("Held " + _name + " at " + current +
-                               " -> Asked for " + target + " inside the deadband");
+                    _log.debug("Held " + _name + " at " + current + " -> Asked for " +
+                               target + " inside the deadband * Held for: " + heldCycles +
+                               " cycles");
                 }
                 return false;
             }
+            // The ask is being acted on, so the run of held asks is over whatever the
+            // other brakes do with the move from here.
+            _heldAskTarget = NO_HELD_ASK;
+            _heldAskCount = 0;
             // A step taken on a window this parameter has already acted on is one
             // reading spent twice - see stepIsEvidenceBacked(). Asked before the
             // recovery exemption below, which is about how far a move may go, not
