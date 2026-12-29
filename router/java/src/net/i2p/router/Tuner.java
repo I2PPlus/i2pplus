@@ -61,6 +61,7 @@ import net.i2p.router.util.DecayingBloomFilter;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
+import net.i2p.stat.StatManager;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
@@ -540,6 +541,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
     /** <p>Stat prefix for per-stage CPU usage (pct of one core, 100 = full core). */
     static final String STAGE_STAT_PREFIX = "tuner.stageCpu.";
+
+    /**
+     * <p>The buckets a Tuner gauge counter is kept in: minute, hour and day.
+     * <p>The Tuner writes its counters once per slow cycle, four to the minute, so
+     * the minute bucket alone moves with the load and a range or pacing change has
+     * to be judged against the hour and day buckets. RateStat copies the periods it
+     * is given, so one array is safe for every stat created from it.
+     */
+    private static final long[] GAUGE_RATES = {
+        RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY
+    };
 
     /**
      * <p>Transport worker thread name prefixes tracked for CPU saturation. Each
@@ -1796,15 +1808,36 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
         // Purge stale tuner.* keys from router.config (one-time cleanup)
         purgeOldTunerProps(ctx);
+        registerStats(ctx);
+    }
+
+    /**
+     * <p>Create every stat this class writes to.
+     * <p>StatManager looks a name up when it is written and throws the write away
+     * if no such stat exists, logging only a DEBUG line, so a counter that was
+     * written but never created recorded nothing while reading, at the write site
+     * and on the stats page, like a working counter. Six of the Tuner's own were
+     * in that state - the four brake holds, the applied count and the dead-lever
+     * count - which is the whole of the "is the Tuner tuning or just shaking"
+     * measurement, and it was measured only by grepping DEBUG rows that the
+     * router does not write in normal operation.
+     * <p>Kept as a static method taking the context so a test can register the
+     * family on a bare StatManager and assert every written name is present.
+     *
+     * @param ctx the router context whose stat manager holds the counters
+     * @since 0.9.72+
+     */
+    static void registerStats(RouterContext ctx) {
+        StatManager stats = ctx.statManager();
         // Per-stage CPU usage stats, one per tracked transport worker stage
         long[] cpuRates = new long[] { RateConstants.ONE_MINUTE };
         for (String stage : CPU_STAGES) {
-            _context.statManager().createRequiredRateStat(STAGE_STAT_PREFIX + stage,
+            stats.createRequiredRateStat(STAGE_STAT_PREFIX + stage,
                 "CPU usage of " + stage + " worker threads (pct of one core)", "Tuner", cpuRates);
         }
         // A param that throws every cycle is otherwise invisible: the cycle
         // handler swallows it and the param silently never tunes.
-        _context.statManager().createRequiredRateStat(PARAM_UPDATE_FAILED_STAT,
+        stats.createRequiredRateStat(PARAM_UPDATE_FAILED_STAT,
             "Tunable params whose update threw during a tuning cycle", "Tuner", cpuRates);
         // How many params are held at one end of their range. Written every slow
         // cycle since it was added, and never created: StatManager drops an unknown
@@ -1812,16 +1845,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // Tuner has stopped optimizing recorded nothing while looking like a working
         // counter. The hour and day buckets are what a range change gets judged
         // against - the minute bucket is four cycles and moves with the load.
-        _context.statManager().createRequiredRateStat(PARAM_PINNED_STAT,
-            "Tunable params held at one end of their range", "Tuner",
-            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        stats.createRequiredRateStat(PARAM_PINNED_STAT,
+            "Tunable params held at one end of their range", "Tuner", GAUGE_RATES);
         // How many params never read a number from the stat they are tuned on.
         // Written every slow cycle once the stat windows have filled; a param
         // whose signal is missing is not optimizing either, and the pinned
         // counter above cannot tell that case from a range that is too tight.
-        _context.statManager().createRequiredRateStat(PARAM_BLIND_STAT,
-            "Tunable params whose signal produced no value since startup", "Tuner",
-            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        stats.createRequiredRateStat(PARAM_BLIND_STAT,
+            "Tunable params whose signal produced no value since startup", "Tuner", GAUGE_RATES);
         // Steps taken on a stat window the Tuner had already acted on. It began as
         // a counter for a suspicion: the cycle is 15s and the shortest bucket a rule
         // reads is a minute. The suspicion was right - 707 param moves in 34 minutes
@@ -1830,14 +1861,13 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // taken on a window already acted on. What this counts since then is the
         // steps that still land: the return to a factory default, which needs no new
         // evidence. A figure near 0 is the pacing working, not the signal being quiet.
-        _context.statManager().createRequiredRateStat(PARAM_WINDOW_REUSE_STAT,
-            "Tunable param steps taken on an already-read stat window", "Tuner",
-            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        stats.createRequiredRateStat(PARAM_WINDOW_REUSE_STAT,
+            "Tunable param steps taken on an already-read stat window", "Tuner", GAUGE_RATES);
         // The throttle target as the rule computed it. The units of the Tuner's
         // raw integers had only ever been inferred from a logged clamp, and this
         // gauge is what settles them from the next window - written every cycle
         // since it was added, and never created, so it settled nothing.
-        _context.statManager().createRequiredRateStat(
+        stats.createRequiredRateStat(
             MessageProcessingThrottleParam.THROTTLE_TARGET_STAT,
             "Message processing throttle target as the rule computed it", "Tuner", cpuRates);
         // The handler-thread rule reads the queue and busy-handler counts summed
@@ -1845,12 +1875,33 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // stats are per-tunnel samples taken one connection at a time. The two
         // numbers were never both recorded, so no change row could be checked
         // against /stats. Record the summed readings the rule actually used.
-        _context.statManager().createRequiredRateStat(HANDLER_QUEUE_TOTAL_STAT,
-            "Server handler tasks waiting across every pool", "I2PTunnel",
-            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
-        _context.statManager().createRequiredRateStat(HANDLER_ACTIVE_TOTAL_STAT,
-            "Server handler threads busy across every pool", "I2PTunnel",
-            new long[] { RateConstants.ONE_MINUTE, RateConstants.ONE_HOUR, RateConstants.ONE_DAY });
+        stats.createRequiredRateStat(HANDLER_QUEUE_TOTAL_STAT,
+            "Server handler tasks waiting across every pool", "I2PTunnel", GAUGE_RATES);
+        stats.createRequiredRateStat(HANDLER_ACTIVE_TOTAL_STAT,
+            "Server handler threads busy across every pool", "I2PTunnel", GAUGE_RATES);
+        // What the brakes stopped, one series per brake. The hold rows are DEBUG
+        // and deduplicated, so with the router running at its normal level the
+        // counters are the only trace of a target being held, and read beside
+        // PARAM_APPLIED_STAT they say whether the Tuner is tuning or shaking.
+        stats.createRequiredRateStat(PARAM_HELD_PAIR_STAT,
+            "Tunable param targets held by an order partner's clamp", "Tuner", GAUGE_RATES);
+        stats.createRequiredRateStat(PARAM_HELD_DEADBAND_STAT,
+            "Tunable param targets held by the dead band", "Tuner", GAUGE_RATES);
+        stats.createRequiredRateStat(PARAM_HELD_STALE_STAT,
+            "Tunable param targets held by a spent stat window", "Tuner", GAUGE_RATES);
+        stats.createRequiredRateStat(PARAM_HELD_REVERSAL_STAT,
+            "Tunable param targets held while a reversal is confirmed", "Tuner", GAUGE_RATES);
+        // The other half of that ratio: the targets that were written. A router
+        // whose applies are a small share of applies plus holds is being driven
+        // by a signal asking for more than its brakes allow.
+        stats.createRequiredRateStat(PARAM_APPLIED_STAT,
+            "Tunable param targets written during a tuning cycle", "Tuner", GAUGE_RATES);
+        // The dead levers: parameters that moved and left the measurement their
+        // rule reads where it was. Counted per slow cycle beside the pinned tally
+        // because a parameter in that state is not tuning and no further tuning
+        // reaches it.
+        stats.createRequiredRateStat(PARAM_UNANSWERED_STAT,
+            "Tunable params whose own stat did not move after they moved", "Tuner", GAUGE_RATES);
     }
 
     /**
