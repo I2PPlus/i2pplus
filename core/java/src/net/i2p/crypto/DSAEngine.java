@@ -201,6 +201,11 @@ public final class DSAEngine {
      * characters as a router and a bracketed eight as a lease set, and a signing
      * key is neither, so the bracketed form this line used to carry sent every
      * reader who clicked it to a netdb page for an object that does not exist.
+     * <p>The size of the signed data is stated in the finding, not as a segment
+     * beside it. It is fixed by the object being signed - every one of the 20 such
+     * rows a live router logged in 24 minutes read 64 bytes - and as a segment it
+     * pushed the row past what the repeat tally can ride, so the family spent a
+     * second line on the size and the tally together.
      *
      * @param type the signature type that was checked
      * @param size the number of signed bytes, in bytes
@@ -209,8 +214,8 @@ public final class DSAEngine {
      * @since 0.9.72+
      */
     static String verifyFailureMessage(SigType type, int size, SigningPublicKey verifyingKey) {
-        return type + " signature verification failed -> Key hash: " +
-               keyFingerprint(verifyingKey) + " * Signed data: " + size + 'B';
+        return type + " signature over " + size + " bytes did not verify -> Key hash: " +
+               keyFingerprint(verifyingKey);
     }
 
     /**

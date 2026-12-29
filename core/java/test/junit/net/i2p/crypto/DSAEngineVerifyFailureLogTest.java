@@ -12,6 +12,7 @@ import org.junit.Test;
 import net.i2p.data.Base64;
 import net.i2p.data.Hash;
 import net.i2p.data.SigningPublicKey;
+import net.i2p.util.Log;
 
 /**
  * <p>Unit tests for how {@link DSAEngine} names the key and the data of a signature
@@ -90,8 +91,10 @@ public class DSAEngineVerifyFailureLogTest {
     }
 
     /**
-     * <p>The signed size carries its unit, and the signature type names the check
-     * that failed, so the line reads without the source open.
+     * <p>The signature type names the check that failed and the size of the signed data
+     * carries its unit, stated in the finding rather than on a segment of its own - a
+     * live router logged 20 of these rows in 24 minutes, every one of them 64 bytes, and
+     * the segment pushed the repeat tally onto a second line.
      */
     @Test
     public void theFailureLineNamesTheTypeAndUnitsTheSize() {
@@ -100,7 +103,27 @@ public class DSAEngineVerifyFailureLogTest {
         spk.setData(key);
         String msg = DSAEngine.verifyFailureMessage(TYPE, 64, spk);
         assertTrue(msg, msg.startsWith(TYPE.toString()));
-        assertTrue(msg, msg.contains("Signed data: 64B"));
+        assertTrue(msg, msg.contains("signature over 64 bytes did not verify"));
+        assertFalse("no segment for a size the finding already states: " + msg,
+                    msg.contains(" * "));
+    }
+
+    /**
+     * <p>The line stays on one row of the log page with the suppressor's repeat tally
+     * appended - a four-digit total, well past the 131 in 19 minutes that made this
+     * family a throttled one. A count too big to ride the line is re-wrapped by the
+     * suppressor at a segment boundary, and this row has no segment to break at, so
+     * the size has to earn its place inside the finding.
+     */
+    @Test
+    public void theFailureLineCarriesTheTallyOnOneRow() {
+        byte[] key = new byte[TYPE.getPubkeyLen()];
+        SigningPublicKey spk = new SigningPublicKey(TYPE);
+        spk.setData(key);
+        String msg = DSAEngine.verifyFailureMessage(TYPE, 64, spk);
+        String tallied = msg + Log.suppressedTally(9_999);
+        assertFalse(tallied, tallied.contains("\n"));
+        assertTrue(tallied.length() + " chars: " + tallied, tallied.length() <= 100);
     }
 
     /**
