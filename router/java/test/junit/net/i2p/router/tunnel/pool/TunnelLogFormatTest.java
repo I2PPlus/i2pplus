@@ -134,12 +134,37 @@ public class TunnelLogFormatTest {
     @Test
     public void pastCapRowCountsTheAcceptancesItStandsFor() {
         String entry = TunnelPool.pastCapLine("Outbound Client tunnel [ZzzExploratory]", 12,
-                                              3, 6, 6);
+                                              TunnelPool.PAST_CAP_LOG_INTERVAL_MS, 3, 6, 6);
         assertEquals("Outbound Client tunnel [ZzzExploratory] ->" +
                      " Accepted a build past the cap for tunnels expiring soon" +
-                     "\n* Accepted: 12 since the last row" +
-                     " * Expiring: 3 * Usable: 6 * Maximum: 6", entry);
+                     "\n* Accepted: 12 in 5m * Expiring: 3 * Usable: 6 * Maximum: 6", entry);
         assertWithinLimit(entry);
+    }
+
+    /**
+     * <p>A pool that stays at its ceiling writes one row per window, and the window it
+     * prints is the real gap between rows, which can run past the nominal interval when
+     * acceptances are sparse. The count and its window render as a measurement either way.
+     */
+    @Test
+    public void pastCapRowPrintsTheWindowTheCountAccumulatedIn() {
+        String entry = TunnelPool.pastCapLine("Inbound Client tunnel [ZzzOT]", 7,
+                                              12 * 60 * 1000L, 1, 5, 5);
+        assertEquals("Inbound Client tunnel [ZzzOT] ->" +
+                     " Accepted a build past the cap for tunnels expiring soon" +
+                     "\n* Accepted: 7 in 12m * Expiring: 1 * Usable: 5 * Maximum: 5", entry);
+        assertWithinLimit(entry);
+    }
+
+    /**
+     * <p>The window has to be wider than the gap between the events it counts. Measured
+     * after the first aggregation fix: 9.1 rows per 10 minutes, and every row carried
+     * exactly one acceptance, so a 60s window wrote a count of one and a pool that grazes
+     * its cap read the same as one pinned at it.
+     */
+    @Test
+    public void pastCapWindowIsWideEnoughToCarryMoreThanOneBuild() {
+        assertTrue(TunnelPool.PAST_CAP_LOG_INTERVAL_MS >= 5 * 60 * 1000L);
     }
 
     /**

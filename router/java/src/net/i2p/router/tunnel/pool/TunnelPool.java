@@ -272,13 +272,25 @@ public class TunnelPool {
      * replacement build. One row per pool per window, counting the acceptances it stands
      * for, keeps the finding - a pool that never gets back under its cap - and drops the
      * chatter.
+     * <p>The window has to be wider than the gap between the events it counts. Measured
+     * again after that first fix: 9.1 rows per 10 minutes, and every row carried exactly
+     * one acceptance - a 60s window at that rate is one event, so the row reported a
+     * count of one and the reader could not tell a pool that grazes its cap from one
+     * pinned at it. Five minutes collects the handful of replacement builds a pool admits
+     * in that time and writes about one row per pool per 10 minutes.
      *
      * @since 0.9.72+
      */
-    private static final long PAST_CAP_LOG_INTERVAL_MS = 60 * 1000L;
+    static final long PAST_CAP_LOG_INTERVAL_MS = 5 * 60 * 1000L;
 
     /** <p>Builds accepted past the cap since the last past-cap row was written. */
     private int _pastCapSinceLog;
+
+    /**
+     * <p>When the last past-cap row was written, 0 before the first one. The row prints
+     * how long the count it carries took to accumulate.
+     */
+    private long _pastCapRowMs;
 
     /**
      * <p>Wall-clock guard for the past-cap row; see {@link #PAST_CAP_LOG_INTERVAL_MS}.
@@ -5583,9 +5595,16 @@ public class TunnelPool {
                     _pastCapSinceLog++;
                     if (now >= _nextPastCapLog) {
                         _nextPastCapLog = now + PAST_CAP_LOG_INTERVAL_MS;
+                        // The real gap since the last row, not the nominal window: rows
+                        // are written when an acceptance arrives after the guard passes,
+                        // so a pool that grazes its cap once a minute writes a row whose
+                        // count covers more than the interval.
+                        long window = _pastCapRowMs == 0 ? PAST_CAP_LOG_INTERVAL_MS
+                                                        : now - _pastCapRowMs;
+                        _pastCapRowMs = now;
                         if (_log.shouldWarn())
-                            _log.warn(pastCapLine(toString(), _pastCapSinceLog, dying,
-                                                  usable, maxUsable));
+                            _log.warn(pastCapLine(toString(), _pastCapSinceLog, window,
+                                                  dying, usable, maxUsable));
                         _pastCapSinceLog = 0;
                     } else if (_log.shouldDebug()) {
                         _log.debug(toString() + " -> Accepted a build past the cap for " +
@@ -11132,18 +11151,24 @@ public class TunnelPool {
     /**
      * <p>Builds the row reporting builds a pool admitted past its tunnel cap to
      * replace tunnels about to expire.
+     * <p>The window is part of the measurement: a bare count of acceptances says nothing
+     * about whether the pool grazes its cap now or sits on it, and the row is written once
+     * per window, so the reader needs to know how long the count took to accumulate.
      *
      * @param pool the pool's own label, the subject of the row
      * @param accepted builds admitted since the last row was written
+     * @param windowMs how long those acceptances took to accumulate, in ms
      * @param dying tunnels expiring inside the pre-build window, the reason for the cap
      * @param usable tunnels a new build would have to fit under
      * @param maxUsable the cap on usable tunnels
      * @return the row, one continuation line carrying the counts
      * @since 0.9.72+
      */
-    static String pastCapLine(String pool, int accepted, int dying, int usable, int maxUsable) {
+    static String pastCapLine(String pool, int accepted, long windowMs, int dying,
+                              int usable, int maxUsable) {
         return pool + " -> Accepted a build past the cap for tunnels expiring soon" +
-               "\n* Accepted: " + accepted + " since the last row" +
+               "\n* Accepted: " + accepted + " in " +
+               DataHelper.formatDuration(windowMs) +
                " * Expiring: " + dying + " * Usable: " + usable +
                " * Maximum: " + maxUsable;
     }
