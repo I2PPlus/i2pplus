@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -104,9 +105,21 @@ public class TunerHandlerPriorityLeverTest {
                 me.setPriority(priority);
                 try {
                     for (Path task : Files.newDirectoryStream(Paths.get("/proc/self/task"))) {
-                        if (!new String(Files.readAllBytes(task.resolve("comm"))).trim().equals(name))
+                        String comm;
+                        String stat;
+                        try {
+                            comm = new String(Files.readAllBytes(task.resolve("comm"))).trim();
+                            if (!comm.equals(name))
+                                continue;
+                            stat = new String(Files.readAllBytes(task.resolve("stat")));
+                        } catch (IOException gone) {
+                            // Another thread exited while this scan was walking the task
+                            // list, so its directory vanished between the listing and the
+                            // read. Skipping the entry is right; aborting the scan loses a
+                            // match this thread had not reached yet, which is what made
+                            // this case fail under load.
                             continue;
-                        String stat = new String(Files.readAllBytes(task.resolve("stat")));
+                        }
                         // the comm field may hold spaces, so count from the closing paren
                         String[] fields = stat.substring(stat.lastIndexOf(')') + 1).trim().split(" ");
                         kernel[0] = Integer.parseInt(fields[15]);
