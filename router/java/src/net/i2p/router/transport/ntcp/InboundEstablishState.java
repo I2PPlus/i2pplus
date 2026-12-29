@@ -885,9 +885,11 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 // Throttled: one failing or spoofed peer drives this into the
                 // thousands per hour. No shouldWarn() guard - the suppressor has
                 // to see every occurrence for its collapsed count to be right.
-                _log.warnThrottled("ntcp2-handshake-fail",
-                                   "[NTCP] Handshake failure -> " + reason
-                                   + "\n* " + this);
+                // The reason is part of the key: one key for every reason hides a
+                // rare one - a signature error, a clock skew - behind whichever
+                // reason happened to be first in the window.
+                _log.warnThrottled(handshakeFailKey(reason),
+                                   handshakeFailRow(reason, toString()));
             }
             _con.failInboundEstablishment(sender, sip_ba, _msg3p2FailReason);
             changeState(State.CORRUPT);
@@ -1252,6 +1254,45 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             _dataReadBufs.release(_payloadTmp, false);
             _payloadTmp = null;
         }
+    }
+
+    /**
+     * <p>The row for an inbound handshake refused while its third message was read.
+     * <p>The row used to read {@code Handshake failure -> Handshake confirmation
+     * failed}: both halves of the arrow said the same thing, because the reason string
+     * already names the handshake stage. What the reader needs on the left is what the
+     * router did with the peer, and the reason belongs after the arrow, where it is the
+     * cause and not a restatement of the subject.
+     * <p>The peer goes on its own line. An address is one indivisible value, and with a
+     * v6 address and a peer hash the head and the peer together run past the house
+     * limit for an emitted line.
+     *
+     * @param reason the failure in words, from {@link #parseReason(int)}
+     * @param peer this state as it renders itself - direction, address, peer hash and
+     *             the handshake stage reached
+     * @return the row on two lines, never null
+     * @since 0.9.72+
+     */
+    static String handshakeFailRow(String reason, String peer) {
+        return "[NTCP] Rejecting an inbound connection -> " + reason +
+               "\n* " + peer;
+    }
+
+    /**
+     * <p>The suppression key for that row: one per reason, not one for the whole
+     * family.
+     * <p>A single key collapses every reason into one row, and the row printed is the
+     * first one seen in the window - so a signature error or an excessive clock skew is
+     * hidden behind whichever reason happened to arrive first, and the collapsed count
+     * claims they were the same finding. Two reasons are two findings about two
+     * different parts of the handshake.
+     *
+     * @param reason the failure in words, from {@link #parseReason(int)}
+     * @return the key to hand to the {@code *Throttled} log methods, never null
+     * @since 0.9.72+
+     */
+    static String handshakeFailKey(String reason) {
+        return "ntcp2-handshake-fail-" + reason;
     }
 
     /**
