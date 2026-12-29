@@ -1326,9 +1326,11 @@ public class PeerState {
                 msg.timestamp("Expired in the active pool");
                 _transport.failed(state);
                 if (logInfo)
-                    _log.info("[" + _shortHash + "] Message expired (MsgID " + state.getMessageId() + ") -> Failing it");
+                    _log.info("Message expired before it reached [" + _shortHash +
+                              "] -> Failing it * MsgID: " + state.getMessageId());
             } else if (logWarn) {
-                _log.warn("[" + _shortHash + "] Unable to send a direct message (MsgID " + state.getMessageId() + ") -> Dropping it");
+                _log.warn("Unable to send a direct message to [" + _shortHash +
+                          "] -> Dropping it * MsgID: " + state.getMessageId());
             }
         }
 
@@ -1997,7 +1999,8 @@ public class PeerState {
         _rto = nextCongestionRTO(_rto, _rtt, _rttDeviation, MIN_RTO, MAX_RTO);
         _retransmitTimer.set(now + _rto);
         if (_log.shouldInfo()) {
-            _log.info("[" + _shortHash + "] Congestion occurred -> Collapsing the send window" +
+            _log.info("Outbound congestion with [" + _shortHash +
+                      "] -> Collapsing the send window" +
                       (_fastRetransmit.get() ? " * Fast retransmit" :
                        " * Bandwidth estimate: " +
                        DataHelper.formatSize2Decimal((long) (bwe * 1000), false) + "b/s") +
