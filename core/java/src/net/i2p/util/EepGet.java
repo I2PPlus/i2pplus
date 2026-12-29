@@ -2225,21 +2225,22 @@ public class EepGet {
         for (int i = 0; i < _listeners.size(); i++)
             _listeners.get(i).transferFailed(_url, _bytesTransferred, _bytesRemaining, _currentAttempt);
         // The reason is a single scalar and the fact an operator acts on, so line 1
-        // carries it. The host is the other half of what to act on, but a .i2p
-        // hostname and a reason together run past one line, so it gets a line of its
-        // own. The path is what says what was being fetched, and a tracker announce's
-        // query is 800 characters of destination - long enough to push the reason off
-        // the log page - so the path gets a line of its own, shortened to fit one. The
-        // attempt counts are a breakdown of the failure, so they follow on the next
-        // line, and "without data" names the count that ended the loop - the attempt
-        // total alone does not show it.
+        // carries it. The host is the other half of what to act on, so it goes on that
+        // line too - it fits beside a measured reason of 62 characters with room left -
+        // and only moves down when the reason is long enough to push it past the column.
+        // The path is what says what was being fetched, and a tracker announce's query is
+        // 800 characters of destination - long enough to push the reason off the log page -
+        // so it is shortened to fit one line of its own. The attempt counts are a
+        // breakdown of the failure, so they follow, and "without data" names the count
+        // that ended the loop - the attempt total alone does not show it.
         if (_log.shouldWarn())
-            _log.warn("[Eepget] Fetch failed -> " +
-                      (lastReason != null ? lastReason : "No attempt completed") +
-                      "\n* Host: " + hostLabel(_url) +
-                      "\n* URL: " + pathLabel(_url) +
-                      "\n* Attempts: " + _currentAttempt + " * Without data: " + _unproductiveAttempts +
-                      (lastStatusCode > 0 ? " * Status: " + lastStatusCode : ""));
+            _log.warn(Log.packRow("[Eepget] Fetch failed -> " +
+                                  (lastReason != null ? lastReason : "No attempt completed"),
+                                  "Host: " + hostLabel(_url),
+                                  "URL: " + pathLabel(_url),
+                                  "Attempts: " + _currentAttempt,
+                                  "Without data: " + _unproductiveAttempts,
+                                  lastStatusCode > 0 ? "Status: " + lastStatusCode : ""));
         return false;
     }
 

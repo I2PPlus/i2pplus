@@ -349,6 +349,38 @@ public class Log {
     }
 
     /**
+     * <p>A log row: its head, then its segments, packed onto as few lines as the column
+     * allows.
+     * <p>A row that breaks after its head whatever the segments hold spends a whole line
+     * on a short breakdown - one ban cause under a 25-character head, one expiry duration
+     * under a 45-character one, one host under a 62-character one - and the reader pays a
+     * line for it. Segments go on the head's line while they fit inside
+     * {@value #LINE_LIMIT} columns, and only the overflow starts a continuation, breaking
+     * between segments and never inside a value.
+     *
+     * @param head the row up to its first segment, never null
+     * @param segments each a {@code key: value} pair; null or empty entries are skipped
+     * @return the row, on one line when the segments fit the column, never null
+     * @since 0.9.72+
+     */
+    public static String packRow(String head, String... segments) {
+        StringBuilder rv = new StringBuilder(head.length() + 64);
+        rv.append(head);
+        int line = head.length();
+        for (String seg : segments) {
+            if (seg == null || seg.isEmpty()) {continue;}
+            if (line + seg.length() + SEGMENT.length() > LINE_LIMIT) {
+                rv.append('\n').append(CONTINUATION).append(seg);
+                line = CONTINUATION.length() + seg.length();
+            } else {
+                rv.append(SEGMENT).append(seg);
+                line += SEGMENT.length() + seg.length();
+            }
+        }
+        return rv.toString();
+    }
+
+    /**
      * <p>Why an operation failed, for a row that does not pass the throwable to the
      * logger. A stack trace exists to locate a bug, and at WARN the frames under a
      * routine failure - a closed socket, a refused connection, a short read - are the
