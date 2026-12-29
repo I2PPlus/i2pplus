@@ -11151,13 +11151,16 @@ public class TunnelPool {
      *
      * @param pool the pool's own label, the subject of the row
      * @param removed zombie tunnels removed since the last row was written
-     * @return the row, one continuation line naming the count it stands for
+     * @return the row on one line, naming the count it stands for
      * @since 0.9.72+
      */
     static String zombieCleanupLine(String pool, int removed) {
-        // No "from pool": the pool is the subject of the row already.
-        return pool + " -> Cleaned up expired zombie tunnels" +
-               "\n* Removed: " + removed + " since the last row";
+        // One line: the whole row is a subject, an outcome and one count, and a
+        // continuation line for a single number spends the layout on nothing. No
+        // "from pool": the pool is the subject of the row already.
+        return pool + " -> Removed " + removed +
+               (removed == 1 ? " expired zombie tunnel" : " expired zombie tunnels") +
+               " since the last row";
     }
 
     /**

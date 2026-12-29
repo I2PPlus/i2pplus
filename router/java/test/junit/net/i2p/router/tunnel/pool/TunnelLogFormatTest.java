@@ -123,9 +123,16 @@ public class TunnelLogFormatTest {
     @Test
     public void zombieCleanupRowCountsTheWindowItStandsFor() {
         String entry = TunnelPool.zombieCleanupLine("Inbound Client tunnel [ZzzOT]", 37);
-        assertEquals("Inbound Client tunnel [ZzzOT] -> Cleaned up expired zombie tunnels" +
-                     "\n* Removed: 37 since the last row", entry);
+        assertEquals("Inbound Client tunnel [ZzzOT] -> Removed 37 expired zombie tunnels " +
+                     "since the last row", entry);
         assertWithinLimit(entry);
+        // one line: the row is a subject, an outcome and one count, and a
+        // continuation line for a single number spends the layout on nothing
+        assertEquals("one rendered line: " + entry, 1, entry.split("\n").length);
+        // the count is the whole finding, so it reads as a count of tunnels
+        entry = TunnelPool.zombieCleanupLine("Client pool ZzzOT", 1);
+        assertEquals("Client pool ZzzOT -> Removed 1 expired zombie tunnel since the " +
+                     "last row", entry);
     }
 
     /**
