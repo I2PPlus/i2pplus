@@ -5277,6 +5277,11 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // and clampRestoredValue() clamps against the live band, so that is where
             // the value belongs.
             int initial = startupPersistedValue(raw, _min, _max, bandScalesWithLiveState());
+            // What the heal below moved, or -1 when it did not run. Kept so the one row
+            // this startup writes can say which of the two corrections applied: a value
+            // below both the shipped default and the range floor is one finding about one
+            // stored value, and the boot used to write two rows for it.
+            int healedFrom = -1;
             // Heal stale persisted value up to the new default when the default itself
             // was healed. A param removed then re-added (e.g. MaxSendWindow) leaves a
             // ratcheted-down .value in autotune.config from before the removal; without
@@ -5285,9 +5290,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (defaultHealed && initial < _defaultValue) {
                 int prev = initial;
                 initial = _defaultValue;
-                if (_log.shouldWarn())
-                    _log.warn("Healed persisted value " + prev +
-                              " up to default " + initial + " for " + _name);
+                healedFrom = prev;
                 _autotune.setProperty(_keyValue, String.valueOf(initial));
                 changed = true;
             }
@@ -5296,9 +5299,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // (prevents stale out-of-range values lingering in the file)
             if (raw != _initialValue) {
                 if (_log.shouldWarn())
-                    _log.warn("Clamped persisted value " + raw +
-                              " to " + _initialValue + " for " + _name +
-                              " (range " + _min + "-" + _max + ")");
+                    _log.warn(persistedFixRow(_name, raw, _initialValue, _defaultValue,
+                                              _min, _max, healedFrom >= 0));
                 _autotune.setProperty(_keyValue, String.valueOf(_initialValue));
                 changed = true;
             }
@@ -6858,6 +6860,34 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         static int startupPersistedValue(int raw, int min, int max, boolean bandScales) {
             return bandScales ? raw : Math.max(min, Math.min(max, raw));
+        }
+
+        /**
+         * <p>The row for a stored value the Tuner corrected on the way in.
+         * <p>One row for one stored value. A value sitting below both the shipped default
+         * and the range floor is a single finding about one entry in the store, and the
+         * boot used to write "Healed persisted value 308 up to default 384 for
+         * ntcp.sendPool.capacity" and then "Clamped persisted value 308 to 384 for
+         * ntcp.sendPool.capacity (range 384-12288)" - the same parameter, the same before
+         * value and the same after value, in two rows that read as two defects.
+         *
+         * @param name the parameter whose stored value was corrected
+         * @param raw the value as the store held it
+         * @param now the value the Tuner runs with
+         * @param defaultValue the shipped default, named when the heal is part of this row
+         * @param min the parameter's current lower bound
+         * @param max the parameter's current upper bound
+         * @param healed true when the value was also raised to the shipped default
+         * @return the row, its values on the same line while the page holds them
+         * @since 0.9.72+
+         */
+        static String persistedFixRow(String name, int raw, int now, int defaultValue,
+                                      int min, int max, boolean healed) {
+            return Log.packRow("Corrected " + name + "'s stored value -> " +
+                               (healed ? "Below its default" : "Outside its range"),
+                               "Was: " + raw, "Now: " + now,
+                               healed ? "Default: " + defaultValue : null,
+                               "Range: " + min + '-' + max);
         }
 
         /**
