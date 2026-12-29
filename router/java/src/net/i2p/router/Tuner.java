@@ -4014,6 +4014,56 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>No hold has been reported for this parameter since it last moved.
+     *
+     * @since 0.9.72+
+     */
+    static final int NO_HOLD_REPORTED = 0;
+
+    /**
+     * <p>Which brake a hold row named: {@link #HOLD_PAIR_CLAMP} an order partner,
+     * {@link #HOLD_DEADBAND} the dead band, {@link #HOLD_STALE_WINDOW} a stat window
+     * this parameter had already acted on. Part of the reported state, because a
+     * parameter held by the dead band and then held by its partner is two findings,
+     * not one repeat.
+     *
+     * @since 0.9.72+
+     */
+    static final int HOLD_PAIR_CLAMP = 1;
+
+    /** <p>See {@link #HOLD_PAIR_CLAMP}. */
+    static final int HOLD_DEADBAND = 2;
+
+    /** <p>See {@link #HOLD_PAIR_CLAMP}. */
+    static final int HOLD_STALE_WINDOW = 3;
+
+    /**
+     * <p>Whether this hold earns a row, given the hold the last row for this parameter
+     * named.
+     * <p>Measured on a live router over 21 minutes: 504 rows of {@code Held target … for
+     * udp.peer.initRTO}, {@code minRTO} and {@code RED_MIN_THRESHOLD}, and 265 rows of
+     * {@code … on a stat window already acted on}. Every one of them repeated the row
+     * before it - the same parameter, the same ask, the same value it was held at, four
+     * times a minute, for the whole window. A hold that has not changed is one finding,
+     * not one per cycle.
+     * <p>Logging only: the brake is applied on every cycle regardless.
+     *
+     * @param lastKind which brake the last row named, {@link #NO_HOLD_REPORTED} if none
+     * @param lastAsked the ask the last row named
+     * @param lastHeld the value the last row said it was held at
+     * @param kind which brake is holding now
+     * @param asked the ask this cycle
+     * @param held the value it is being held at
+     * @return true to write the row, false when this is the same hold as the last one
+     * @since 0.9.72+
+     */
+    static boolean holdIsNew(int lastKind, int lastAsked, int lastHeld,
+                             int kind, int asked, int held) {
+        return lastKind == NO_HOLD_REPORTED || lastKind != kind ||
+               lastAsked != asked || lastHeld != held;
+    }
+
+    /**
      * <p>Whether a requested move is too small to be worth making at all.
      * <p>Three parameters were measured straddling one threshold in their signal and
      * answering every pass with the opposite value: {@code tunnel.pool.failureThreshold}
@@ -4819,6 +4869,30 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * @since 0.9.72+
          */
         private int _heldAskCount;
+
+        /**
+         * <p>Which brake the last hold row for this parameter named,
+         * {@link #NO_HOLD_REPORTED} when no hold has been reported since it last moved.
+         *
+         * @since 0.9.72+
+         */
+        private int _holdKind;
+
+        /**
+         * <p>The ask named by the last hold row, part of the state
+         * {@link #holdIsNew} compares against.
+         *
+         * @since 0.9.72+
+         */
+        private int _holdAsked;
+
+        /**
+         * <p>The value named by the last hold row as the one being held, part of the
+         * state {@link #holdIsNew} compares against.
+         *
+         * @since 0.9.72+
+         */
+        private int _holdHeld;
 
         /**
          * <p>Whether this parameter has to keep a gap from its order partner rather than
@@ -7051,8 +7125,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (_floors != null)
                 for (BaseParam lower : _floors)
                     rv = clampFloor(rv, lower.getRuntimeValue(), gap);
-            if (rv != target && _log.shouldDebug())
-                _log.debug("Held target " + target + " to " + rv + " for " + _name);
+            if (rv != target && holdIsNew(_holdKind, _holdAsked, _holdHeld,
+                                          HOLD_PAIR_CLAMP, target, rv)) {
+                _holdKind = HOLD_PAIR_CLAMP;
+                _holdAsked = target;
+                _holdHeld = rv;
+                if (_log.shouldDebug())
+                    _log.debug("Held target " + target + " to " + rv + " for " + _name);
+            }
             return rv;
         }
 
@@ -7093,6 +7173,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _lastReported = NO_PREVIOUS_MOVE;
                 _heldAskTarget = NO_HELD_ASK;
                 _heldAskCount = 0;
+                _holdKind = NO_HOLD_REPORTED;
                 return false;
             }
             boolean divergedUp = current > _defaultValue;
@@ -7108,10 +7189,15 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                               heldCycles - 1)) {
                 _heldAskTarget = target;
                 _heldAskCount = heldCycles;
-                if (_log.shouldDebug()) {
-                    _log.debug("Held " + _name + " at " + current + " -> Asked for " +
-                               target + " inside the deadband * Held for: " + heldCycles +
-                               " cycles");
+                if (holdIsNew(_holdKind, _holdAsked, _holdHeld, HOLD_DEADBAND, target, current)) {
+                    _holdKind = HOLD_DEADBAND;
+                    _holdAsked = target;
+                    _holdHeld = current;
+                    if (_log.shouldDebug()) {
+                        _log.debug("Held " + _name + " at " + current + " -> Asked for " +
+                                   target + " inside the deadband * Held for: " + heldCycles +
+                                   " cycles");
+                    }
                 }
                 return false;
             }
@@ -7125,10 +7211,16 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // about whether the evidence behind it is new.
             if (!stepIsEvidenceBacked(signalIsFresh(getStatPeriodStamp(_ctx, _statName),
                                                    _lastMoveStamp), target, _defaultValue)) {
-                if (_log.shouldDebug()) {
-                    _log.debug("Held " + _name + " at " + current +
-                               " -> Asked for " + target +
-                               " on a stat window already acted on");
+                if (holdIsNew(_holdKind, _holdAsked, _holdHeld, HOLD_STALE_WINDOW,
+                              target, current)) {
+                    _holdKind = HOLD_STALE_WINDOW;
+                    _holdAsked = target;
+                    _holdHeld = current;
+                    if (_log.shouldDebug()) {
+                        _log.debug("Held " + _name + " at " + current +
+                                   " -> Asked for " + target +
+                                   " on a stat window already acted on");
+                    }
                 }
                 return false;
             }
@@ -7153,6 +7245,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 // Held. Count the cycle so a reversal that persists still lands, and
                 // say nothing: a move that was not made has no reason line to report.
                 _reversalCycles++;
+                // This row names its own progress - pass N of M - so it is never a
+                // repeat, and it is the last hold reported from here.
+                _holdKind = NO_HOLD_REPORTED;
                 if (_log.shouldDebug()) {
                     _log.debug("Held the reversal for " + _name + " -> Asked for " + target +
                                " again, pass " + (_reversalCycles + 1) + " of " + needed +
@@ -7165,6 +7260,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             _preMoveValue = current;
             _lastMoveDir = target > current ? 1 : -1;
             _reversalCycles = 0;
+            // The param moved, so any hold reported earlier is over and the next one
+            // is news again.
+            _holdKind = NO_HOLD_REPORTED;
             noteSignalWindowReuse();
             // Retrying a target that already failed to take effect is not tuning:
             // it emits the same log line every cycle while the value never moves.
