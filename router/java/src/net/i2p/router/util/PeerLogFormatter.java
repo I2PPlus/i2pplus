@@ -64,22 +64,35 @@ public class PeerLogFormatter {
     public static final String US = "[Us]";
 
     /**
+     * <p>What stands in for a router the line cannot name yet - no hash before the
+     * handshake identifies a peer, or a tunnel with no gateway. Deliberately
+     * unbracketed: brackets are reserved for hashes, and the console linkifier
+     * turns a bracketed token into a link to a router that does not exist.
+     */
+    public static final String NONE = "none";
+
+    /**
      * <p>A router info hash in the form a log line should carry it: bracketed, so
      * the console log viewer linkifies it, and six characters of Base64, the
      * house truncation for a router. Our own hash is replaced by {@link #US},
      * both because it is a constant in these lines and because a shared log
      * would otherwise carry a permanent identifier for this router.
+     * <p>A missing router is named without brackets. Brackets in a log line are
+     * reserved for hashes, and the linkifier reads a bracketed token as a router
+     * or a lease set, so {@code [none]} renders as a broken link to a peer that
+     * does not exist - nine rows on a live router, all of them an SSU handshake
+     * that had not identified a peer yet.
      *
      * @param hash the router to name, may be null
      * @param us this router's own hash, may be null when the caller has no
      *           context to ask
-     * @return {@code [Us]} for our own hash, {@code [none]} for null, otherwise
-     *         the bracketed six-character hash
+     * @return {@code [Us]} for our own hash, {@code none} for null, otherwise the
+     *         bracketed six-character hash
      * @since 0.9.72+
      */
     public static String routerHashTag(Hash hash, Hash us) {
         if (hash == null) {
-            return "[none]";
+            return NONE;
         }
         if (us != null && us.equals(hash)) {
             return US;

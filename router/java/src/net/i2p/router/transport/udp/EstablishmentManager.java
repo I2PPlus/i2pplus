@@ -607,7 +607,7 @@ public class EstablishmentManager {
 
     /**
      * <p>The peer an establish state is about, as a log row names it: a bracketed
-     * short hash, or {@code [none]} before the handshake has identified a peer.
+     * short hash, or {@code none} before the handshake has identified a peer.
      * <p>The state objects themselves are not printed - their toString() is a
      * multi-line block of stats, and a row that ends in one has its own values
      * glued onto the block's last line.

@@ -6504,15 +6504,20 @@ public class BuildExecutor implements Runnable {
      * rendering ends in the word Tunnel, so a label restated the value.
      *
      * @param cfg the expired build's config, non-null
-     * @param peer the hop that was contacted and stayed silent, null names none
+     * @param peer the hop that was contacted and stayed silent, null when the build
+     *             never reached one
      * @param us this router's hash, rendered as {@code [Us]} in the hop list
      * @return the row, with the tunnel and its hops on continuation lines
      * @since 0.9.72+
      */
     static String unansweredBuildRow(PooledTunnelCreatorConfig cfg, Hash peer, Hash us) {
         StringBuilder buf = new StringBuilder(160);
-        buf.append("Build request unanswered -> No reply from [")
-           .append(peer != null ? peer.toShortBase64() : "none").append(']')
+        // A build that never reached a hop has no hop to name, and "No reply from
+        // none" reads as a formatting glitch instead of the fact that nothing was
+        // contacted at all.
+        buf.append("Build request unanswered -> ")
+           .append(peer != null ? "No reply from " + PeerLogFormatter.routerHashTag(peer, us)
+                                : "No hop was contacted")
            .append("\n* ").append(cfg.toShortString())
            .append(" * Reply ID: ").append(cfg.getReplyMessageId());
         buf.append(buildHopList(cfg, us));

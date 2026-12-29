@@ -5455,7 +5455,8 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @since 0.9.72+
      */
     static String partnerTag(TunnelInfo partner, Hash us) {
-        return partner != null ? PeerLogFormatter.routerHashTag(partner.getGateway(), us) : "none";
+        return partner != null ? PeerLogFormatter.routerHashTag(partner.getGateway(), us) :
+                                 PeerLogFormatter.NONE;
     }
 
     /**

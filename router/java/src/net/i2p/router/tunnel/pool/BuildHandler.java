@@ -51,6 +51,7 @@ import net.i2p.router.BanLogger;
 import net.i2p.router.tunnel.HopConfig;
 import net.i2p.router.transport.TransportImpl;
 import net.i2p.router.util.CDQEntry;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 import net.i2p.util.VersionComparator;
@@ -736,10 +737,13 @@ public class BuildHandler implements Runnable {
             // The hop is the subject of the row and was never named: the only
             // destination printed is the requester's, so the 2,180 rejects of a
             // 162-minute window could not be grouped by the peer they were about.
+            // Both hashes go through the formatter: brackets are reserved for
+            // hashes, so an unknown requester is the word none, unbracketed, and
+            // our own hash is never printed.
             _log.info(outcome + " -> Rejecting the build" +
                       lookupWaitSegment(state.getLookupStartTime(), now) +
-                      "\n* From: [" + (from != null ? from.toShortBase64() : "none") +
-                      "] * Next hop: [" + nextPeer.toShortBase64() + "]" +
+                      "\n* From: " + PeerLogFormatter.routerHashTag(from, _context.routerHash()) +
+                      " * Next hop: " + PeerLogFormatter.routerHashTag(nextPeer, _context.routerHash()) +
                       req);
         }
         _context.messageHistory().tunnelRejected(state.fromHash,

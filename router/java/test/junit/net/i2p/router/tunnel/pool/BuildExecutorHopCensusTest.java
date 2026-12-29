@@ -105,7 +105,7 @@ public class BuildExecutorHopCensusTest {
     public void missingHopIsNamedAsNone() {
         Hash peer = hash((byte) 9);
         String s = BuildExecutor.buildHopList(cfgWith(peer, null), hash((byte) 0));
-        assertEquals(" * Hops: [" + peer.toShortBase64() + "] -> [none]", s);
+        assertEquals(" * Hops: [" + peer.toShortBase64() + "] -> none", s);
     }
 
     /**
@@ -173,7 +173,7 @@ public class BuildExecutorHopCensusTest {
         Hash us = hash((byte) 26);
         Hash gateway = hash((byte) 27);
         String s = BuildExecutor.unansweredBuildRow(cfgForExpiry(8L, gateway, us), null, us);
-        assertTrue(s, s.startsWith("Build request unanswered -> No reply from [none]"));
+        assertTrue(s, s.startsWith("Build request unanswered -> No hop was contacted"));
     }
 
     /** <p>A single-hop build has no path to name, so the hops segment is left off. */

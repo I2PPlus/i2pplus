@@ -212,7 +212,7 @@ public class TestJobPartnerAttributionTest {
     public void aPartnerWithNoGatewayIsNamedNone() {
         TunnelInfo partner = mock(TunnelInfo.class);
         when(partner.getGateway()).thenReturn(null);
-        assertEquals("[none]", TestJob.partnerTag(partner, hash(9)));
+        assertEquals("none", TestJob.partnerTag(partner, hash(9)));
     }
 
     /**
