@@ -43,6 +43,10 @@ public class SyntheticREDQueue implements BandwidthEstimator {
 
     /** <p>Largest drop probability used. */
     private static volatile float _maxDropProbability = 0.005f;
+    /** <p>Low queue threshold last asked of every instance, or -1 before the first. */
+    private static volatile int _lastMinThresholdBytes = -1;
+    /** <p>High queue threshold last asked of every instance, or -1 before the first. */
+    private static volatile int _lastMaxThresholdBytes = -1;
     /** <p>Divisor of the queue size decay. */
     private static final int DECAY_FACTOR = 8;
     /** <p>Smallest round trip time assumed, in ms. */
@@ -92,11 +96,16 @@ public class SyntheticREDQueue implements BandwidthEstimator {
 
     /**
      * <p>Update min threshold on all active instances.
+     * <p>An instance whose own maximum is at or below the value keeps the pair it was
+     * built with - a queue with a 4 KB ceiling cannot take a 2 MB floor - so the update
+     * is what was asked for, not what every queue ends up holding. The value is recorded
+     * for {@link #getCurrentMinThreshold()} for the same reason.
      *
      * @param threshold new minimum threshold in bytes (must be less than max)
      * @since 0.9.70+
      */
     public static void updateAllMinThresholds(int threshold) {
+        _lastMinThresholdBytes = threshold;
         expungeStaleInstances();
         for (WeakReference<SyntheticREDQueue> ref : INSTANCES) {
             SyntheticREDQueue q = ref.get();
@@ -108,11 +117,14 @@ public class SyntheticREDQueue implements BandwidthEstimator {
 
     /**
      * <p>Update max threshold on all active instances.
+     * <p>An instance whose own minimum is at or above the value keeps the pair it was
+     * built with, as {@link #updateAllMinThresholds} does.
      *
      * @param threshold new maximum threshold in bytes (must be greater than min)
      * @since 0.9.70+
      */
     public static void updateAllMaxThresholds(int threshold) {
+        _lastMaxThresholdBytes = threshold;
         expungeStaleInstances();
         for (WeakReference<SyntheticREDQueue> ref : INSTANCES) {
             SyntheticREDQueue q = ref.get();
@@ -133,12 +145,25 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * <p>Returns the minimum threshold from the first active instance, or -1 if none.
+     * <p>Returns the minimum threshold last asked of every instance.
+     * <p>Reading it back off one instance does not measure the update. Every queue is
+     * built with thresholds derived from its own bandwidth, the update leaves a queue
+     * whose ceiling is too small alone, and a queue built after the update starts from
+     * its own pair again - so the first live instance reports a number that may never
+     * have been asked for. That read made the tuner log "Target 2352751 did not take
+     * effect -&gt; Runtime still reports 2270320" for an update that landed on every
+     * queue that could take it.
+     * <p>Before the first update there is nothing asked for, so the instance value is
+     * the only thing to report.
      *
-     * @return the current min threshold
+     * @return the min threshold last set in bytes, or that of the first active instance
+     *         before any update, or -1 if there is none
      * @since 0.9.70+
      */
     public static int getCurrentMinThreshold() {
+        int asked = _lastMinThresholdBytes;
+        if (asked > 0)
+            return asked;
         for (WeakReference<SyntheticREDQueue> ref : INSTANCES) {
             SyntheticREDQueue q = ref.get();
             if (q != null) return q._minThresholdBytes;
@@ -147,12 +172,17 @@ public class SyntheticREDQueue implements BandwidthEstimator {
     }
 
     /**
-     * <p>Returns the maximum threshold from the first active instance, or -1 if none.
+     * <p>Returns the maximum threshold last asked of every instance, on the same terms
+     * as {@link #getCurrentMinThreshold()}.
      *
-     * @return the current max threshold
+     * @return the max threshold last set in bytes, or that of the first active instance
+     *         before any update, or -1 if there is none
      * @since 0.9.70+
      */
     public static int getCurrentMaxThreshold() {
+        int asked = _lastMaxThresholdBytes;
+        if (asked > 0)
+            return asked;
         for (WeakReference<SyntheticREDQueue> ref : INSTANCES) {
             SyntheticREDQueue q = ref.get();
             if (q != null) return q._maxThresholdBytes;
