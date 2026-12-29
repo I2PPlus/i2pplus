@@ -21425,6 +21425,38 @@ protected int computeTarget(double observed) {
      * BuildHandler processes incoming tunnel build requests. More threads reduce
      * backlog when under load; fewer threads save resources when idle.
      */
+    /**
+     * <p>Pure decision: are the build handler threads running?
+     * <p>The manager creates them in {@code startup()} and clears them on shutdown, so
+     * a count of zero is the state before the pool starts and after it stops - not a
+     * pool the tuner can resize.
+     *
+     * @param actual handler threads running now
+     * @return true when at least one handler thread exists
+     * @since 0.9.72+
+     */
+    static boolean handlerPoolIsRunning(int actual) {
+        return actual > 0;
+    }
+
+    /**
+     * <p>Pure decision: does the running handler pool disagree with the thread count
+     * that was asked for?
+     * <p>Reconciling against a pool that has not started yet is not a repair. Measured
+     * at boot: the first pass reconciled a stored 4 down to 0, the floor rule then
+     * wrote 2, and 30s later the started pool wrote 4 back - three WARN rows, two
+     * writes that answered nothing, and a thread count the operator had set changed
+     * under them.
+     *
+     * @param stored the thread count the manager holds
+     * @param actual handler threads running now
+     * @return true when the pool is running and the two counts differ
+     * @since 0.9.72+
+     */
+    static boolean handlerCountDisagrees(int stored, int actual) {
+        return handlerPoolIsRunning(actual) && stored != actual;
+    }
+
     private class BuildHandlerThreadsParam extends BaseParam {
 
         /** <p>Creates the parameter that tunes the tunnel build handler threads. */
@@ -21446,13 +21478,13 @@ protected int computeTarget(double observed) {
             if (_context.tunnelManager() instanceof TunnelPoolManager) {
                 TunnelPoolManager mgr = (TunnelPoolManager) _context.tunnelManager();
                 int actual = mgr.getBuildHandlerThreadCount();
-                if (actual != stored) {
+                if (handlerCountDisagrees(stored, actual)) {
                     if (_log.shouldWarn())
                         _log.warn("BuildHandler thread mismatch: stored: " + stored + " * actual: " + actual + " -> Reconciled to " + actual);
                     TunnelPoolManager.setBuildHandlerThreads(actual);
                     stored = actual;
                 }
-                if (stored < 2) {
+                if (handlerPoolIsRunning(actual) && stored < 2) {
                     if (_log.shouldWarn())
                         _log.warn("BuildHandler thread count " + stored + " below floor 2 -> Rescaled to 2");
                     stored = 2;
