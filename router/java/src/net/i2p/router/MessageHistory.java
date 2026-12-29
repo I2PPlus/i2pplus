@@ -133,8 +133,17 @@ public class MessageHistory {
                 File f = new File(_historyFile);
                 if (!f.isAbsolute())
                     f = new File(_context.getLogDir(), _historyFile);
-                if (!f.delete())
-                    _log.warn("Failed to delete history file " + f.getName());
+                // A file that is not there is not a failed delete: a fresh log dir has no
+                // history file at all, and delete() answers false for it. Measured on a
+                // live router, this row was written at every startup and no history file
+                // existed in the log directory or the data directory's logs/ - the router
+                // was warning about a delete it had never been refused.
+                if (f.exists() && !f.delete()) {
+                    _log.warn("Clearing the message history at startup -> Delete refused," +
+                              " the file is kept" +
+                              "\n* File: " + f.getName() +
+                              " * New entries are appended to what is left");
+                }
                 _writeJob.getTiming().setStartAfter(_context.clock().now() + WRITE_DELAY);
                 _context.jobQueue().addJob(_writeJob);
                 _firstPass = false;
