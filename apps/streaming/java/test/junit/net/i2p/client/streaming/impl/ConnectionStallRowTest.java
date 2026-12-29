@@ -77,7 +77,9 @@ public class ConnectionStallRowTest {
         assertTrue("the destination is on the first line: " + first, first.contains(PEER));
         assertTrue("the outcome follows the arrow: " + first,
                    first.startsWith("Oldest unacked packet stalled -> Peer still answering, " +
-                                   "holding the stream for "));
+                                    "keeping the stream open with "));
+        assertFalse("\"for\" reads as a duration and the value is a destination: " + first,
+                    first.contains(" for ["));
     }
 
     /**

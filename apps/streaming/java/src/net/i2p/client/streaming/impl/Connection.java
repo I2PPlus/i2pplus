@@ -6015,7 +6015,9 @@ class Connection {
      * router-wide statement about a stream nobody can identify, and one badly-behaved
      * destination owns the throttle: measured over 115 minutes, 91 of these rows all
      * named nobody and all belonged to a single destination, while the collapsed
-     * counts beside them hid every other stalled stream.
+     * counts beside them hid every other stalled stream. The preposition names the
+     * relationship, not a span - the row read "holding the stream for [hash]", where
+     * "for" makes the reader expect a duration and the value is a destination.
      * <p>The reason for holding is words in the arrow, not a label of its own. It used
      * to be a segment with no value - "Silence under the inactivity window" - beside
      * the two ages, and the resend count stood on a third line: 9,719 rows of this one
@@ -6069,8 +6071,8 @@ class Connection {
             segs.add("Earlier stalls not shown: " + collapsed);
         }
         StringBuilder row = new StringBuilder(192);
-        row.append("Oldest unacked packet stalled -> Peer still answering, holding the stream for ").
-           append(peer);
+        row.append("Oldest unacked packet stalled -> Peer still answering, " +
+                   "keeping the stream open with ").append(peer);
         // Packed, not fixed: the row has three to five segments and which ones survive
         // depends on the ages, so a fixed break would leave a two-word line whenever a
         // segment is dropped. The budget leaves room for the collapsed-repeats tally
