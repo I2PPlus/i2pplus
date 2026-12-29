@@ -3957,6 +3957,32 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>The row for a parameter that moved again without a full report row.
+     * <p>The row-throttle writes the first step of a run in full and stays quiet for
+     * the steps that follow, so this row is the only trace of a run still walking: the
+     * value it was last reported at is what makes "continuing" mean something - which
+     * way it is going and how far it has come. The live router wrote 419 of these in
+     * 21 minutes, each one putting that single number on a continuation line of its
+     * own, 20 characters wide, under a head that said only "the run the last row
+     * reported".
+     * <p>The row is one line for every parameter name the Tuner ships except its
+     * longest handful; those break between segments, never inside a value.
+     *
+     * @param name the parameter that moved, never null
+     * @param target the value it holds now
+     * @param lastReported the value the last full report row named
+     * @return the row, on one line when it fits the log column
+     * @since 0.9.72+
+     */
+    static String walkRunRow(String name, int target, int lastReported) {
+        String head = "Walked " + name + " to " + target;
+        String reason = " -> Continuing a run already reported";
+        String one = head + " from " + lastReported + reason;
+        if (one.length() <= LOG_LINE_MAX) {return one;}
+        return head + reason + "\n* From " + lastReported;
+    }
+
+    /**
      * <p>How far one cycle may move when rolling back a divergence the signal has
      * turned against.
      * <p>The rollback used to be capped at twice the parameter's own tuning step,
@@ -7322,9 +7348,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                               " (default: " + _defaultValue + ")");
                 }
             } else if (!report && _log.shouldDebug()) {
-                _log.debug("Walked " + _name + " to " + target +
-                           " -> Continuing the run the last row reported" +
-                           "\n* Last reported: " + _lastReported);
+                _log.debug(walkRunRow(_name, target, _lastReported));
             }
             if (report && !repeatingNoEffect) {
                 _reportDir = target > current ? 1 : -1;
