@@ -14,6 +14,7 @@ import net.i2p.data.i2np.GarlicMessage;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.i2np.OutboundTunnelBuildReplyMessage;
 import net.i2p.data.i2np.TunnelBuildReplyMessage;
+import net.i2p.util.Log;
 import net.i2p.data.i2np.VariableTunnelBuildReplyMessage;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.ClientMessage;
@@ -115,9 +116,8 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         // We handle this safely, so we don't ask him again.
                         // Todo: if peer was ff and RI is not ff, queue for exploration in netdb (but that isn't part of the facade now)
                         if (_log.shouldWarn()) {
-                            _log.warn("Inbound DbStoreMessage received down a tunnel for " + _clientNickname +
-                                      " [" + _client.toShortBase32() + "] -> Key: [" +
-                                      dsm.getKey().toShortBase64() + "]\n* MsgID: " + msg.getUniqueId());
+                            _log.warn(dbStoreRow(_clientNickname, dsm.getKey().toShortBase64(),
+                                                 msg.getUniqueId()));
                         }
                         // Handle safely by just updating the caps table, after doing basic validation
                         Hash key = dsm.getKey();
@@ -599,5 +599,29 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                     _log.error("Unknown delivery mode " + instructions.getDeliveryMode() + " for inbound tunnel message");
                 return;
         }
+    }
+
+    /**
+     * <p>The row for a RouterInfo store that arrived down a client tunnel - a peer
+     * pushing us its RouterInfo when we never asked for one down that tunnel.
+     * <p>The tunnel is a keyed segment, not a bare bracketed base32. The old row printed
+     * the tunnel's destination hash beside the nickname, which for a client tunnel is our
+     * own destination: a permanent identifier of ours in a log a browser can read, and
+     * redundant with the nickname that already names the tunnel. 13 of these rows landed
+     * in a 21-minute window on a live router, each spending a second line on one MsgID
+     * under an 82-character head, and its arrow pointed at a value instead of a finding.
+     * <p>Pure formatting - no state, safe for unit tests.
+     *
+     * @param tunnelNickname the client tunnel's name as the console shows it
+     * @param keyHash the stored key as a 6-character base64 router-info hash, unbracketed
+     * @param msgId the message's unique ID, for correlating with other rows
+     * @return the row, packed onto as few lines as the column allows, never null
+     * @since 0.9.72+
+     */
+    static String dbStoreRow(String tunnelNickname, String keyHash, long msgId) {
+        return Log.packRow("RouterInfo DbStoreMessage down a client tunnel",
+                           "Tunnel: " + tunnelNickname,
+                           "Key: [" + keyHash + ']',
+                           "MsgID: " + msgId);
     }
 }
