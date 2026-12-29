@@ -140,13 +140,30 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void rotationEntriesStayInsideTheLogWidth() {
-        String label = "From: [abcdefgh] * To: [ijklmno]";
+        String label = "Connection [abcdefgh] to [ijklmno]";
         for (String line : Connection.synRotationLine(label, true, 12, 4000L).split("\n")) {
             assertTrue("[" + line.length() + " " + line + "]", line.length() <= 100);
         }
         for (String line : Connection.stallRotationLine(label, 185000L, 999).split("\n")) {
             assertTrue("[" + line.length() + " " + line + "]", line.length() <= 100);
         }
+    }
+
+    /**
+     * <p>The connection's one-line label names the object and orders the two ends by who
+     * opened the stream. It used to be two segments, "From: [x] * To: [y]", and a row that
+     * opens with segments has no subject - 33 rows in a 21-minute window led with two
+     * identifiers and then pointed an arrow at the outcome.
+     */
+    @Test
+    public void labelNamesTheConnectionAndOrdersTheEndsByDirection() {
+        assertEquals("Connection [ab12cd34] to [ef56gh78]",
+                     Connection.shortLabel("[ab12cd34]", "[ef56gh78]", false));
+        assertEquals("an inbound stream is named from the peer who opened it: ",
+                     "Connection [ef56gh78] to [ab12cd34]",
+                     Connection.shortLabel("[ab12cd34]", "[ef56gh78]", true));
+        assertFalse("no segment marker inside the subject: ",
+                    Connection.shortLabel("[ab12cd34]", "[ef56gh78]", true).contains("*"));
     }
 
     /**
@@ -169,9 +186,9 @@ public class ConnectionLogFormatTest {
      */
     @Test
     public void stallEntryNamesTheStreamAndTheGraceThatExpired() {
-        assertEquals("From: [ab12cd34] * To: [ef56gh78] -> Stream stalled, " +
+        assertEquals("Connection [ab12cd34] to [ef56gh78] -> Stream stalled, " +
                      "nothing acknowledged for 30s",
-                     Connection.stallLine("From: [ab12cd34] * To: [ef56gh78]", 30000L));
+                     Connection.stallLine("Connection [ab12cd34] to [ef56gh78]", 30000L));
     }
 
     /**

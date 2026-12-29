@@ -575,8 +575,9 @@ class ConnectionPacketHandler {
             // so the stream IDs go too.
             //
             // The labels do not say "inbound": shortLabel() already reads
-            // `From: [peer] * To: [us]`, and the extra word pushed the longest of
-            // these lines, a duplicate with a payload, to 101 characters.
+            // `Connection [peer] to [us]`, ordered by who opened the stream, and the
+            // extra word pushed the longest of these lines, a duplicate with a
+            // payload, to 101 characters.
             String what = inboundPacketLabel(allowAck, isNew, seqNum, isSYN,
                                              packet.getPayloadSize());
             // streamTag() carries the sequence number as well as the stream

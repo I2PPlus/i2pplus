@@ -8588,14 +8588,38 @@ class Connection {
      * built from it buries the log — the tail loss probe alone emitted 17,700
      * dumps in one log rotation.
      *
-     * @return a single-line label, e.g. {@code From: [462diuko] * To: [4bpcp4fm]}
+     * @return a single-line label, e.g. {@code Connection [462diuko] to [4bpcp4fm]}
      * @since 0.9.72+
      */
     String shortLabel() {
-        // The stream-ID pair stays out of the label: it is raw base64 sitting
-        // between the two bracketed hashes that already name the connection, and
-        // toString() carries it for the times the IDs themselves matter.
-        return "From: [" + localTag() + "] * To: " + getRemotePeerString();
+        return shortLabel(localTag(), getRemotePeerString(), _isInbound);
+    }
+
+    /**
+     * <p>The two ends of a connection, ordered by who opened it.
+     * <p>The pair used to be two segments — {@code From: [x] * To: [y]} — and a row that
+     * opens with segments has no subject: the reader meets two identifiers before any
+     * words, and the arrow then points from values at an outcome. 33 rows in a
+     * 21-minute window on a live router opened this way, "From: [x] * To: [y] ->
+     * Established stream given up, closing" among them. Naming the object gives those
+     * rows a subject, and ordering the pair by direction says which end opened a stream
+     * we are tearing down — the old form named our own destination first whatever the
+     * direction was.
+     * <p>The stream-ID pair stays out: it is raw base64 sitting between the two
+     * bracketed hashes that already name the connection, and {@link #toString()} carries
+     * it for the times the IDs themselves matter.
+     *
+     * @param localTag our end, bracketed, as {@link #localTag()} renders it
+     * @param remoteTag the peer's end, bracketed, as {@link #getRemotePeerString()}
+     *                  renders it
+     * @param inbound true when the peer opened this connection - the pair is then
+     *                ordered from the peer, not from us
+     * @return the label, on one line, never null
+     * @since 0.9.72+
+     */
+    static String shortLabel(String localTag, String remoteTag, boolean inbound) {
+        return inbound ? "Connection " + remoteTag + " to " + localTag
+                       : "Connection " + localTag + " to " + remoteTag;
     }
 
     /**
