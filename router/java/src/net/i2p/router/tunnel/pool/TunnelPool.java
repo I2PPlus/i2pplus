@@ -234,13 +234,17 @@ public class TunnelPool {
      * one pool. These counts run on the ensure loop rather than once a second, so
      * without a throttle a persistently dead local hop would emit a warning per
      * pass. Zombies are a steady-state condition rather than an event, which is
-     * also why this warns once a minute at most instead of on every change.
+     * also why this warns once a minute at most instead of on every change. The gap is
+     * measured on the wall clock - see {@link #logClockMs()}.
      *
      * @since 0.9.71+
      */
     private static final long ZOMBIE_LOG_INTERVAL_MS = 60 * 1000L;
-    /** <p>Wall-clock guard for the zombie warning; see {@link #ZOMBIE_LOG_INTERVAL_MS}. */
-    private long _nextZombieLog;
+    /**
+     * <p>When the last zombie-health row was written, on the wall clock; 0 before the
+     * first one. See {@link #ZOMBIE_LOG_INTERVAL_MS} and {@link #logClockMs()}.
+     */
+    private long _lastZombieRowMs;
 
     /**
      * <p>Minimum gap between "cleaned up expired zombie tunnels" rows from one pool.
@@ -249,7 +253,8 @@ public class TunnelPool {
      * 407 rows in 66 minutes, a third of every WARN row the router wrote, each naming a
      * count of one the reader could do nothing with. One row per pool per window,
      * carrying how many removals it stands for, keeps the finding - a pool shedding
-     * dozens of zombies is churning - and drops the rest.
+     * dozens of zombies is churning - and drops the rest. The gap is measured on the wall
+     * clock - see {@link #logClockMs()}.
      *
      * @since 0.9.72+
      */
@@ -259,10 +264,10 @@ public class TunnelPool {
     private int _zombiesSinceCleanupLog;
 
     /**
-     * <p>Wall-clock guard for the cleanup row; see
-     * {@link #ZOMBIE_CLEANUP_LOG_INTERVAL_MS}.
+     * <p>When the last zombie-cleanup row was written, on the wall clock; 0 before the
+     * first one. See {@link #ZOMBIE_CLEANUP_LOG_INTERVAL_MS} and {@link #logClockMs()}.
      */
-    private long _nextCleanupLog;
+    private long _lastCleanupRowMs;
 
     /**
      * <p>Minimum gap between "accepted a build past the cap" rows from one pool.
@@ -278,6 +283,10 @@ public class TunnelPool {
      * count of one and the reader could not tell a pool that grazes its cap from one
      * pinned at it. Five minutes collects the handful of replacement builds a pool admits
      * in that time and writes about one row per pool per 10 minutes.
+     * <p>The gap is measured on the wall clock - see {@link #logClockMs()}. Measured again
+     * after the widening: 17 rows in 13 minutes across eight pools, and one pool's four of
+     * them sat 2m34s apart while each still claimed a five-minute window, because the
+     * estimated clock the guard read had jumped forward.
      *
      * @since 0.9.72+
      */
@@ -287,15 +296,11 @@ public class TunnelPool {
     private int _pastCapSinceLog;
 
     /**
-     * <p>When the last past-cap row was written, 0 before the first one. The row prints
-     * how long the count it carries took to accumulate.
+     * <p>When the last past-cap row was written, on the wall clock, 0 before the first
+     * one. The row prints how long the count it carries took to accumulate, so this also
+     * carries the window - see {@link #logClockMs()} for why it is not the estimated clock.
      */
     private long _pastCapRowMs;
-
-    /**
-     * <p>Wall-clock guard for the past-cap row; see {@link #PAST_CAP_LOG_INTERVAL_MS}.
-     */
-    private long _nextPastCapLog;
 
     /**
      * <p>Which peers this pool has already had a lost session credited for, mapped to
@@ -2739,8 +2744,12 @@ public class TunnelPool {
         }
         if (excluded == 0) {return;}
         long now = _context.clock().now();
-        if (!_log.shouldInfo() || now < _nextZombieLog) {return;}
-        _nextZombieLog = now + ZOMBIE_LOG_INTERVAL_MS;
+        if (!_log.shouldInfo()) {return;}
+        // The throttle is wall clock; the estimated reading above is what the tunnel ages
+        // on this row are measured against - see logClockMs().
+        long rowNow = logClockMs();
+        if (!rowDue(_lastZombieRowMs, rowNow, ZOMBIE_LOG_INTERVAL_MS)) {return;}
+        _lastZombieRowMs = rowNow;
         // The sample is one of the tunnels this count actually held out, so the hop,
         // the transport and the age on the last line describe the finding rather than
         // any tunnel that merely had a session go away.
@@ -5593,15 +5602,18 @@ public class TunnelPool {
                     _tunnels.add(info);
                     _recentlyAddedTunnels.put(gatewayId, now);
                     _pastCapSinceLog++;
-                    if (now >= _nextPastCapLog) {
-                        _nextPastCapLog = now + PAST_CAP_LOG_INTERVAL_MS;
+                    // Cadence on the wall clock, not the "now" this method carries: that
+                    // reading is the router's estimated clock, what tunnel ages are
+                    // measured against, and it moves in jumps - see logClockMs().
+                    long rowNow = logClockMs();
+                    if (rowDue(_pastCapRowMs, rowNow, PAST_CAP_LOG_INTERVAL_MS)) {
                         // The real gap since the last row, not the nominal window: rows
                         // are written when an acceptance arrives after the guard passes,
                         // so a pool that grazes its cap once a minute writes a row whose
                         // count covers more than the interval.
-                        long window = _pastCapRowMs == 0 ? PAST_CAP_LOG_INTERVAL_MS
-                                                        : now - _pastCapRowMs;
-                        _pastCapRowMs = now;
+                        long window = rowWindowMs(_pastCapRowMs, rowNow,
+                                                  PAST_CAP_LOG_INTERVAL_MS);
+                        _pastCapRowMs = rowNow;
                         if (_log.shouldWarn())
                             _log.warn(pastCapLine(toString(), _pastCapSinceLog, window,
                                                   dying, usable, maxUsable));
@@ -11149,6 +11161,58 @@ public class TunnelPool {
     }
 
     /**
+     * <p>The clock every throttled per-pool row is measured on: the wall clock.
+     * <p>A row that reports "7 in 5m" makes a claim about real elapsed time, so its
+     * throttle has to be measured in real time too. The router's estimated clock - what
+     * tunnel ages, expiries and the pre-build window are all measured against - does not
+     * track real time, it is revised in jumps as peers report their own clocks. Measured on
+     * a live router whose peers logged 203s and 262s of clock skew inside one window, a
+     * pool with a five-minute row floor wrote four of those rows 2m34s apart and the last
+     * printed "in 6m": the estimate had advanced six minutes while the wall clock had
+     * advanced two and a half. Reading the cadence off the estimate releases the throttle
+     * early and prints a window that never elapsed.
+     *
+     * @return the current wall time in ms
+     * @since 0.9.72+
+     */
+    static long logClockMs() {
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * <p>Pure decision: is a throttled per-pool row due?
+     * <p>A pool that has never written the row writes it on the first event rather than
+     * waiting out the interval, so a {@code lastRowMs} of 0 is always due.
+     *
+     * @param lastRowMs when the previous row was written, in ms, 0 for none written yet
+     * @param nowMs the current time on the same clock, in ms
+     * @param intervalMs the minimum gap between rows, in ms
+     * @return true to write the row
+     * @since 0.9.72+
+     */
+    static boolean rowDue(long lastRowMs, long nowMs, long intervalMs) {
+        return nowMs - lastRowMs >= intervalMs;
+    }
+
+    /**
+     * <p>Pure decision: the window a throttled per-pool row may claim to cover.
+     * <p>The first row has no predecessor to measure against, so it claims the interval it
+     * was written on. Every later row claims the real gap since the last one, which is what
+     * makes its count readable as a rate - and is the figure that read "in 6m" for two and
+     * a half minutes of real time when the cadence was measured on the estimated clock.
+     *
+     * @param lastRowMs when the previous row was written, in ms, 0 for none written yet
+     * @param nowMs the current time on the same clock, in ms
+     * @param intervalMs the minimum gap between rows, in ms - the window the first row
+     *                   claims
+     * @return the window in ms, never below 1 once a row has been written
+     * @since 0.9.72+
+     */
+    static long rowWindowMs(long lastRowMs, long nowMs, long intervalMs) {
+        return lastRowMs <= 0 ? intervalMs : Math.max(1L, nowMs - lastRowMs);
+    }
+
+    /**
      * <p>Builds the row reporting builds a pool admitted past its tunnel cap to
      * replace tunnels about to expire.
      * <p>The window is part of the measurement: a bare count of acceptances says nothing
@@ -11184,9 +11248,9 @@ public class TunnelPool {
     private void logCleanupSummary(TunnelStats stats) {
         if (stats.expiredZombies > 0) {
             _zombiesSinceCleanupLog += stats.expiredZombies;
-            long now = _context.clock().now();
-            if (now >= _nextCleanupLog) {
-                _nextCleanupLog = now + ZOMBIE_CLEANUP_LOG_INTERVAL_MS;
+            long rowNow = logClockMs();
+            if (rowDue(_lastCleanupRowMs, rowNow, ZOMBIE_CLEANUP_LOG_INTERVAL_MS)) {
+                _lastCleanupRowMs = rowNow;
                 if (_log.shouldWarn())
                     _log.warn(zombieCleanupLine(toString(), _zombiesSinceCleanupLog));
                 _zombiesSinceCleanupLog = 0;

@@ -1,7 +1,9 @@
 package net.i2p.router.tunnel.pool;
 
+import net.i2p.I2PAppContext;
 import net.i2p.data.Hash;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
+import net.i2p.util.Clock;
 
 import org.junit.Test;
 
@@ -193,6 +195,57 @@ public class TunnelLogFormatTest {
         data[0] = (byte) b;
         data[Hash.HASH_LENGTH - 1] = (byte) (b + 1);
         return Hash.create(data);
+    }
+
+    /**
+     * <p>A row throttled to one per window is due on the first event, and then not until
+     * the window has actually elapsed - one ms short of it is not a window.
+     */
+    @Test
+    public void rowThrottleHoldsUntilTheIntervalElapses() {
+        long interval = TunnelPool.PAST_CAP_LOG_INTERVAL_MS;
+        long first = 1_700_000_000_000L;
+        assertTrue(TunnelPool.rowDue(0, first, interval));
+        assertFalse(TunnelPool.rowDue(first, first + interval - 1, interval));
+        assertTrue(TunnelPool.rowDue(first, first + interval, interval));
+    }
+
+    /**
+     * <p>The count a row carries is only readable against the window it accumulated in.
+     * The first row has no predecessor, so it claims the interval; every later row claims
+     * the real gap - which is what let one row print "in 6m" for 2m34s of real time.
+     */
+    @Test
+    public void rowWindowIsTheRealGapNotTheNominalInterval() {
+        long interval = TunnelPool.PAST_CAP_LOG_INTERVAL_MS;
+        long first = 1_700_000_000_000L;
+        assertEquals(interval, TunnelPool.rowWindowMs(0, first, interval));
+        assertEquals(154_000L, TunnelPool.rowWindowMs(first, first + 154_000L, interval));
+        // a clock that stepped back still cannot print a window of zero
+        assertEquals(1L, TunnelPool.rowWindowMs(first + 60_000L, first, interval));
+    }
+
+    /**
+     * <p>The cadence is the wall clock, not the router's estimated one. Measured live, the
+     * estimate advanced 6m while the wall clock advanced 2m34s - peers logged 203s and 262s
+     * of clock skew in the same window - and a pool with a five-minute row floor wrote four
+     * rows 2m34s apart, every one claiming a five-minute window.
+     */
+    @Test
+    public void theRowCadenceIgnoresTheEstimatedClock() {
+        Clock clock = I2PAppContext.getGlobalContext().clock();
+        clock.setOffset(210_000L);
+        try {
+            long wall = System.currentTimeMillis();
+            long now = TunnelPool.logClockMs();
+            assertTrue("the row clock tracks the estimate, not the wall: " + (now - wall) +
+                       "ms off", Math.abs(now - wall) < 50);
+            // and the guard built on it holds the row the estimate released early
+            assertFalse(TunnelPool.rowDue(now - 154_000L, now,
+                                          TunnelPool.PAST_CAP_LOG_INTERVAL_MS));
+        } finally {
+            clock.setOffset(0);
+        }
     }
 
     /**
