@@ -18,6 +18,10 @@ import static org.junit.Assert.*;
  */
 public class TransportAddressLineTest {
 
+    /** <p>Holds no state; each case builds its own address. */
+    public TransportAddressLineTest() {
+    }
+
     /**
      * <p>A complete address is written as host:port with its advertised options
      * and cost beside it.
@@ -25,7 +29,7 @@ public class TransportAddressLineTest {
     @Test
     public void testCompleteAddressIsWrittenInFull() {
         String line = TransportImpl.addressSegments(address("SSU2", "192.0.2.1", "12345", "1280", 5));
-        assertEquals(" * 192.0.2.1:12345 * mtu: 1280 * Cost: 5", line);
+        assertEquals("192.0.2.1:12345 * mtu: 1280 * Cost: 5", line);
     }
 
     /**
@@ -72,15 +76,30 @@ public class TransportAddressLineTest {
 
     /**
      * <p>The joined row stays inside the log column for a normal address, so the
-     * segments need no wrapping.
+     * segments need no wrapping, and the arrow has words after it: the segments
+     * carry no leading separator, so the row cannot end on a dangling "->".
      */
     @Test
     public void testTheJoinedRowFitsTheColumn() {
         String head = "Replacing IPv4 address ->";
-        String line = head + TransportImpl.addressSegments(
+        String line = head + ' ' + TransportImpl.addressSegments(
             address("SSU2", "192.0.2.1", "12345", "1280", 5));
         assertTrue("over the column: " + line.length() + ' ' + line, line.length() <= 100);
         assertFalse("no brackets for the linkifier to misread: " + line, line.contains("["));
+        assertFalse("the arrow must point at words: " + line, line.contains("-> *"));
+    }
+
+    /**
+     * <p>An address with no host still gives the arrow something to point at - the
+     * measured row read "Replacing IPv4 address -> * No host in the address", an
+     * arrow with nothing after it on the rendered line.
+     */
+    @Test
+    public void testTheNoHostRowKeepsItsArrowFilled() {
+        String line = "Removing the address -> " +
+                      TransportImpl.addressSegments(address("NTCP2", null, "37435", null, 14));
+        assertTrue(line, line.startsWith("Removing the address -> No host in the address"));
+        assertFalse("no arrow ending the line: " + line, line.contains("-> *"));
     }
 
     /**

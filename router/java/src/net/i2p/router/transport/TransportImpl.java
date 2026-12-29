@@ -1313,7 +1313,7 @@ public abstract class TransportImpl implements Transport {
         if (address != null) {
             isIPv6 = TransportUtil.isIPv6(address);
             if (_log.shouldWarn()) {
-                _log.warn("Replacing IPv" + (isIPv6 ? '6' : '4') + " address ->" + addressSegments(address));
+                _log.warn("Replacing IPv" + (isIPv6 ? '6' : '4') + " address -> " + addressSegments(address));
             }
         } else {isIPv6 = false;}
         int sz;
@@ -1339,7 +1339,10 @@ public abstract class TransportImpl implements Transport {
 
     /**
      * <p>The address's host, port and advertised options as log segments, for the
-     * rows that report a transport's address being replaced or removed.
+     * rows that report a transport's address being replaced or removed. The first
+     * segment carries no separator: the caller's arrow points at it, so the line
+     * reads "Replacing IPv4 address -> 192.0.2.1:12345 * Cost: 14" rather than
+     * ending on a dangling arrow with no words after it.
      * <p>{@link RouterAddress#toString()} is not usable here: it leads with the
      * transport's own style, which the row already names, and it renders a
      * missing host as a bare colon - the measured rows read
@@ -1347,14 +1350,13 @@ public abstract class TransportImpl implements Transport {
      * host is the whole finding and nothing on the line said so.
      *
      * @param address the address being advertised, non-null
-     * @return {@code " * key: value"} segments, never null
+     * @return the first segment then {@code " * key: value"} segments, never null
      * @since 0.9.72+
      */
     static String addressSegments(RouterAddress address) {
         StringBuilder buf = new StringBuilder(96);
         Object host = address.getOption("host");
         Object port = address.getOption("port");
-        buf.append(" * ");
         if (host != null) {
             buf.append(host);
             if (port != null) {buf.append(':').append(port);}
@@ -1402,7 +1404,7 @@ public abstract class TransportImpl implements Transport {
      * @since 0.9.20
      */
     protected void removeAddress(RouterAddress address) {
-        if (_log.shouldWarn()) {_log.warn("Removing the address ->" + addressSegments(address));}
+        if (_log.shouldWarn()) {_log.warn("Removing the address -> " + addressSegments(address));}
         boolean changed;
         int sz;
         synchronized(_currentAddresses) {
