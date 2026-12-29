@@ -32,6 +32,21 @@ public class SSU2TypeLabelRowTest {
     }
 
     /**
+     * <p>Terminations are throttled per reason and packet type, not per packet: 138
+     * rows in 21 minutes came from about a hundred different addresses, all of them the
+     * same routine event. Two keys keep findings apart that must stay apart.
+     */
+    @Test
+    public void terminationRowsThrottlePerFindingNotPerPacket() {
+        String token = EstablishmentManager.terminationThrottleKey("Handshake request failed", 10);
+        String holePunch = EstablishmentManager.terminationThrottleKey("Handshake request failed", 11);
+        String other = EstablishmentManager.terminationThrottleKey("Session destroyed", 10);
+        assertFalse("a hole punch is not a token request: " + token, token.equals(holePunch));
+        assertFalse("a different reason is a different finding: " + token, token.equals(other));
+        assertTrue(token, token.startsWith("ssu2-termination-"));
+    }
+
+    /**
      * <p>A Token Request - a packet this router sends itself - is named, not
      * reported as unknown.
      */

@@ -2288,8 +2288,13 @@ public class EstablishmentManager {
         long rcvConnID = DataHelper.fromLong8(data, off);
         long sendConnID = DataHelper.fromLong8(data, off + SRC_CONN_ID_OFFSET);
         if (rcvConnID == 0 || sendConnID == 0 || rcvConnID == sendConnID) {return;}
+        String why = parseReason(terminationCode);
         if (_log.shouldWarn()) {
-            _log.warn(terminationRow(parseReason(terminationCode), type, to.toString()));
+            // One row per reason and packet type per suppression window, not one per
+            // packet - see terminationThrottleKey(). The suppressor's own tally says
+            // how many the one row stands for.
+            _log.warnThrottled(terminationThrottleKey(why, type),
+                               terminationRow(why, type, to.toString()));
         }
         UDPPacket packet = _builder2.buildRetryPacket(to, pkt.getSocketAddress(), sendConnID, rcvConnID, 2, terminationCode);
         _transport.send(packet);
@@ -2311,6 +2316,26 @@ public class EstablishmentManager {
     static String terminationRow(String reason, int type, String peer) {
         return "[SSU] Sending termination -> " + reason +
                "\n* Packet: " + SSU2Util.headerTypeLabel(type) + " * Peer: " + peer;
+    }
+
+    /**
+     * <p>The suppression key for that row: one row per reason and packet type per
+     * window, not one per packet.
+     * <p>A per-address counter already caps what one peer can cause, but the volume
+     * here is many addresses at once - 138 of these rows in 21 minutes from about a
+     * hundred different peers, all of them the routine churn of a handshake answered
+     * after its session was gone. Keying on the reason and the packet type collapses
+     * that flood to one row per finding while keeping the two facts that separate
+     * findings: a Token Request answered late is not the same event as a Hole Punch
+     * from the same address, and neither is the same event as a different reason.
+     *
+     * @param reason the termination code in words, from {@link #parseReason(int)}
+     * @param type the header type byte of the packet being answered, 0 to 255
+     * @return the throttle key, never null
+     * @since 0.9.72+
+     */
+    static String terminationThrottleKey(String reason, int type) {
+        return "ssu2-termination-" + reason + '-' + type;
     }
 
     /**
