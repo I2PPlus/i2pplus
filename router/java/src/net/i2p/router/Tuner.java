@@ -2620,6 +2620,74 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
+     * <p>How many steps away the pool has to sit from its target before a stride is
+     * worth taking instead of one step.
+     */
+    private static final int STRIDE_NEAR_STEPS = 8;
+
+    /**
+     * <p>What fraction of a far distance one pass closes. A divisor, so the approach is
+     * geometric: it slows as it nears the target and cannot overshoot it.
+     */
+    private static final int STRIDE_DIVISOR = 8;
+
+    /**
+     * <p>How many times the peer-scaled target the pool has to be before it counts as
+     * oversized rather than as tuned high for a reason.
+     */
+    private static final int OVERSHOOT_FACTOR = 4;
+
+    /**
+     * <p>Pool utilization above which an oversized pool is still doing work, in per cent
+     * of the slots in use.
+     */
+    private static final int OVERSHOOT_UTILIZATION_PCT = 40;
+
+    /**
+     * <p>Pure decision: the change one pass makes toward a target.
+     * <p>A step sized for the last few slots of a band is a crawl across the first few
+     * thousand: the NTCP send pool sat at 12,288 slots against a 192-slot peer target,
+     * and one 64-slot step per 15s pass left it there for 46 minutes.
+     *
+     * @param current the value in effect
+     * @param target the value the ladder is heading for
+     * @param step the band's step, the floor of the stride
+     * @return the distance to move this pass, never below {@code step}
+     * @since 0.9.72+
+     */
+    static int approachStride(int current, int target, int step) {
+        long distance = Math.abs((long) current - (long) target);
+        if (distance <= (long) STRIDE_NEAR_STEPS * step)
+            return step;
+        return (int) Math.max((long) step, distance / STRIDE_DIVISOR);
+    }
+
+    /**
+     * <p>Pure decision: is the send pool many times the slots the peers need, with
+     * nothing queued against it?
+     * <p>Both shrink paths are gated on the send queue being healthy, and a router
+     * carrying a transit backlog that ages past that gate keeps the pool it grew to for
+     * a load that has gone: measured live at 12,288 slots with the pool at 0%
+     * utilization and nothing evicted, while the message ages on the peer's own outbound
+     * queue said nothing about this pool at all.
+     *
+     * @param current the pool capacity in effect, in slots
+     * @param peerTarget slots for the peers the transport is carrying
+     * @param utilization pool utilization in per cent, NaN when it recorded no events
+     * @param evicted sends dropped because the pool was full, NaN when none
+     * @return true when the pool is far above its target and not the bottleneck
+     * @since 0.9.72+
+     */
+    static boolean oversizedSendPool(int current, int peerTarget, double utilization,
+                                     double evicted) {
+        if (current <= (long) peerTarget * OVERSHOOT_FACTOR)
+            return false;
+        boolean poolIdle = Double.isNaN(utilization) || utilization < OVERSHOOT_UTILIZATION_PCT;
+        boolean nothingDropped = Double.isNaN(evicted) || evicted < 1;
+        return poolIdle && nothingDropped;
+    }
+
+    /**
      * <p>Pure decision: does the queue-lifetime stat say the send queue is not stalling?
      * <p>The stat records a reading only when a message is dropped for sitting too long,
      * so a window with no events is a queue that dropped nothing - the healthy case
@@ -19288,6 +19356,15 @@ protected int computeTarget(double observed) {
             if (!Double.isNaN(observed) && observed < 40 && !cpuPressure && lowLatency &&
                 lowRTT && memOk)
                 return healthySendPoolTarget(current, peerTarget, _max, _step);
+
+            // Oversized: many times the slots the peers need, and the pool is not where
+            // the backlog is. Neither shrink path below reaches this state - one needs
+            // the queue healthy, one needs the pool busy - so a pool grown for a load
+            // that has gone stays grown however long the transit backlog ages.
+            if (oversizedSendPool(current, peerTarget, observed, evicted)) {
+                int floor = Math.max(_min, peerTarget);
+                return Math.max(floor, current - approachStride(current, floor, _step));
+            }
 
             // Low utilization + no backlog + no evictions + queue healthy = shrink toward peer target
             if ((observed < 20 || Double.isNaN(observed)) && !cpuPressure
