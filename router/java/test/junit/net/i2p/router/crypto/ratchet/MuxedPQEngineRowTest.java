@@ -2,7 +2,6 @@ package net.i2p.router.crypto.ratchet;
 
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -17,6 +16,13 @@ public class MuxedPQEngineRowTest {
 
     /** <p>ML-KEM-768 new-session minimum, 1184 + 112 + 7 = 1303 bytes. */
     private static final int MIN768 = ECIESAEADEngine.MIN_NS_MLKEM768_SIZE;
+
+    /**
+     * <p>Runs the cases. The row builder is a static taking the size and the branch
+     * as arguments, so no engine or key is needed.
+     */
+    public MuxedPQEngineRowTest() {
+    }
 
     /**
      * <p>A message below the PQ minimum is reported as skipped, not as a failed
@@ -45,12 +51,29 @@ public class MuxedPQEngineRowTest {
 
     /**
      * <p>A message at or above the minimum was decrypted, so the row keeps the
-     * greppable finding the operators already search for.
+     * greppable finding the operators already search for - and says it once, as one
+     * clause. The old wording joined two fragments with a comma: "No tag matched,
+     * after every attempt".
      */
     @Test
     public void theAttemptedRowKeepsTheNoTagFinding() {
         String row = MuxedPQEngine.pqNewSessionRow(false, MIN768, MIN768);
-        assertEquals("PQ new session decryption failed -> No tag matched, after every attempt", row);
+        assertTrue(row, row.startsWith("PQ new session decryption failed -> No tag matched"));
+        assertFalse("no comma-joined fragments: " + row, row.contains(","));
+    }
+
+    /**
+     * <p>The size that was attempted goes on the failure row. It is the one
+     * measurement that separates a message too short to hold the encapsulation key
+     * from one that held it and matched no key we hold, and without it the reader
+     * cannot tell which failure the row reports.
+     */
+    @Test
+    public void theAttemptedRowCarriesTheSizeItAttempted() {
+        String row = MuxedPQEngine.pqNewSessionRow(false, 1400, MIN768);
+        assertTrue(row, row.contains(" * Received: 1400 bytes"));
+        assertFalse("the minimum is a constant of the key type: " + row,
+                    row.contains("Minimum:"));
     }
 
     /**

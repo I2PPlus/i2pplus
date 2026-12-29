@@ -39,18 +39,28 @@ final class MuxedPQEngine {
      * "Data too small, before any tag attempt", which was never true - both tag
      * lookups and the ratchet new-session attempt have already run by the time
      * this stage is reached.
+     * <p>The size that was attempted goes on the failure row too. It is the one
+     * measurement that separates the two ways a PQ new session fails to arrive - a
+     * message too short to hold the encapsulation key, and one that held it but
+     * matched no key we hold - and without it the reader cannot tell which of the
+     * two the row is reporting. The minimum is left off that row: it is a constant
+     * of the key type, already printed by the row that names it.
+     * <p>Each outcome is one clause after the arrow. The failure used to read "No
+     * tag matched, after every attempt", a comma joining two fragments where the
+     * prose should say it once.
      *
      * @param tooSmall true if the message is below the PQ new-session minimum
      * @param size the message size, in bytes
      * @param minSize the PQ new-session minimum, in bytes
-     * @return the row, one line, with both sizes on the house segments
+     * @return the row, one line, with the sizes it reports on the house segments
      * @since 0.9.72+
      */
     static String pqNewSessionRow(boolean tooSmall, int size, int minSize) {
         return tooSmall
                ? "PQ new session stage skipped -> Below the PQ minimum" +
                  " * Received: " + size + " bytes * Minimum: " + minSize + " bytes"
-               : "PQ new session decryption failed -> No tag matched, after every attempt";
+               : "PQ new session decryption failed -> No tag matched on any attempt" +
+                 " * Received: " + size + " bytes";
     }
 
     /**
