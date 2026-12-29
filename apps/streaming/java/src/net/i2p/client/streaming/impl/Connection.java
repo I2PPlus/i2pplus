@@ -6600,9 +6600,7 @@ class Connection {
             _context.statManager().addRateData("streaming.duplicateCloseSent", 1);
             if (_log.shouldWarn() && shouldLogDuplicateClose(now)) {
                 long suppressed = _duplicateCloseSuppressed.getAndSet(0);
-                _log.warn("Duplicate CLOSE sent -> Total duplicates: " + duplicate
-                          + Log.suppressedTally(suppressed)
-                          + "\n* " + shortLabel());
+                _log.warn(duplicateCloseRow(duplicate, suppressed, shortLabel()));
             }
         }
         // that's it, wait for notifyLastPacketAcked() or closeReceived()
@@ -6634,6 +6632,34 @@ class Connection {
         }
         _lastDuplicateCloseLog.set(now);
         return true;
+    }
+
+    /** <p>How long one rendered line of a log row may run. */
+    private static final int LOG_LINE_MAX = 100;
+
+    /**
+     * <p>The row for a CLOSE flag reported more than once on one connection.
+     * <p>The count is the finding, so it goes after the arrow as a tally total, and the
+     * connection it happened on is a segment beside it. The old form wrote
+     * {@code Duplicate CLOSE sent -> Total duplicates: 1} and then broke to a
+     * continuation line for the connection: the arrow pointed back at its own subject -
+     * "duplicate", then "Total duplicates" - and the second line ran 36 characters wide
+     * under a 42-character head, 20 of these rows in a 21-minute window on a live router.
+     * <p>Pure formatting - no state, safe for unit tests.
+     *
+     * @param duplicate duplicate CLOSE notifications since startup, 1 or more
+     * @param suppressed how many of them this row stands in for, 0 for none
+     * @param connection the connection it happened on, as {@link #shortLabel()} renders it
+     * @return the row, on one line when the connection fits the log column, never null
+     * @since 0.9.72+
+     */
+    static String duplicateCloseRow(long duplicate, long suppressed, String connection) {
+        String head = "Duplicate CLOSE sent -> " + duplicate +
+                      (duplicate == 1 ? " duplicate" : " duplicates") +
+                      Log.suppressedTally(suppressed);
+        // Only the connection moves down a line, and never in the middle of it.
+        return head.length() + connection.length() + 3 <= LOG_LINE_MAX ?
+               head + " * " + connection : head + "\n* " + connection;
     }
 
     /**
