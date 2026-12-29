@@ -13,6 +13,13 @@ import org.junit.Test;
  */
 public class PeerLogFormatterNicknameTest {
 
+    /**
+     * <p>Runs the cases. The nickname cap is a static taking the name as an
+     * argument, so no formatter, pool or context is needed.
+     */
+    public PeerLogFormatterNicknameTest() {
+    }
+
     private static String fill(int n, char c) {
         StringBuilder sb = new StringBuilder(n);
         for (int i = 0; i < n; i++) {sb.append(c);}
@@ -79,5 +86,29 @@ public class PeerLogFormatterNicknameTest {
             assertEquals("[" + c + " " + cut + "]", keep, cut);
         }
         assertEquals(keep + 'x', PeerLogFormatter.nickname(keep + "x more"));
+    }
+
+    /**
+     * <p>The measured case: a pool named "I2PSnark - Cryptography Collection" was
+     * written "Cryptography Collecti" - a word in no log line and no name. The cut
+     * falls back to the last whole word that fits.
+     */
+    @Test
+    public void testCutFallsBackToAWholeWord() {
+        assertEquals("I2PSnark - Cryptography",
+                     PeerLogFormatter.nickname("I2PSnark - Cryptography Collection"));
+    }
+
+    /**
+     * <p>A name with no word inside the cap is cut at the cap - a whole word of two
+     * characters is worse than the longest prefix the client's own name matches.
+     */
+    @Test
+    public void testNoUsableWordKeepsTheHardCut() {
+        String name = "ab " + fill(PeerLogFormatter.NICKNAME_MAX + 4, 'c');
+        assertEquals(fill(PeerLogFormatter.NICKNAME_MAX, 'c').length(),
+                     PeerLogFormatter.nickname(name).length());
+        String hard = fill(PeerLogFormatter.NICKNAME_MAX, 'd');
+        assertEquals(hard, PeerLogFormatter.nickname(hard + " tail"));
     }
 }

@@ -145,23 +145,38 @@ public class PeerLogFormatter {
     public static final int NICKNAME_MAX = 32;
 
     /**
+     * <p>How much of a nickname a word-boundary cut has to leave to be worth taking.
+     * Half the cap: below that the cut has removed most of the name it is keeping, and
+     * a shorter whole word is worse than the longer partial one, which at least matches
+     * what the client sent character for character.
+     */
+    static final int NICKNAME_MIN_KEEP = 16;
+
+    /**
      * <p>Shorten a client-supplied destination nickname so it cannot push a row
      * past the logging guide's width.
      * <p>The cut is silent: no ellipsis, because the guide bans one, and no
      * marker at all reads better than a fake word ending. A name that has to be
      * cut is a name the reader cannot use to grep the log anyway, so the rows
      * that need an exact identity carry the destination hash beside it.
-     * Trailing separator punctuation is dropped with the cut, so a name broken
-     * after a dash does not end on one.
+     * <p>The cut falls back to the last word boundary inside the cap when there is
+     * one and it still leaves a usable name: a live router named a pool
+     * {@code I2PSnark - Cryptography Collection} and the row read {@code Cryptography
+     * Collecti}, a word that exists in no log line and no name. Trailing separator
+     * punctuation is dropped with the cut, so a name broken after a dash does not end
+     * on one.
      *
      * @param nickname the nickname as the client sent it, null for none
-     * @return the nickname at most {@link #NICKNAME_MAX} characters, or null
+     * @return the nickname at most {@link #NICKNAME_MAX} characters, cut on a word
+     *         where one fits, or null
      * @since 0.9.72+
      */
     public static String nickname(String nickname) {
         if (nickname == null || nickname.length() <= NICKNAME_MAX) {return nickname;}
         String cut = nickname.substring(0, NICKNAME_MAX);
         int end = cut.length();
+        int word = cut.lastIndexOf(' ');
+        if (word >= NICKNAME_MIN_KEEP) {end = word;}
         while (end > 0 && (Character.isWhitespace(cut.charAt(end - 1)) ||
                            cut.charAt(end - 1) == '-' || cut.charAt(end - 1) == ',' ||
                            cut.charAt(end - 1) == '.' || cut.charAt(end - 1) == '_')) {
