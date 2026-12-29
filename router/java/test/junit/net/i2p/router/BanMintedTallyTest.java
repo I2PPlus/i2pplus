@@ -52,7 +52,8 @@ public class BanMintedTallyTest {
 
     /**
      * <p>The total is the sum of the causes, so a reader can see that the named
-     * causes and the collapsed remainder account for every ban.
+     * the causes named on the line summarise the worst offenders, and the total
+     * counts every ban whether its cause is named or not.
      */
     @Test
     public void testTotalIsTheSumOfTheCauses() {
@@ -67,19 +68,42 @@ public class BanMintedTallyTest {
     }
 
     /**
-     * <p>A long tail of causes is collapsed into one segment so the row stays short,
-     * and the collapsed count keeps the arithmetic honest.
+     * <p>A long tail of causes is left off the line rather than counted on it. The row
+     * is a summary of the worst offenders: the total already counts every ban, and a
+     * segment tallying causes nobody can act on spent a line of its own - a live router
+     * wrote "Remaining causes: 9" under a breakdown that fitted on the line above it.
      */
     @Test
-    public void testLongTailIsCollapsed() {
+    public void testLongTailIsLeftOffNotCounted() {
         Map<String, Long> counts = new LinkedHashMap<String, Long>();
         for (int i = 1; i <= 9; i++)
             counts.put("Cause " + i, Long.valueOf(10 - i));
         String line = Banlist.banMintedTally(counts);
         assertEquals(line, 1, line.split("\n").length);
-        assertTrue(line, line.endsWith("Remaining causes: 21"));
+        assertTrue(line, line.startsWith("Bans recorded -> 45 peers"));
         assertTrue(line, line.contains("Cause 1: 9"));
         assertFalse(line, line.contains("Cause 4:"));
+        assertFalse("no tally of what is not shown: " + line,
+                    line.contains("Remaining causes"));
+    }
+
+    /**
+     * <p>The measured live row - 201 peers, three named causes and nine smaller ones -
+     * fits one line once the row stops reserving room for a segment it never writes.
+     * It used to break after the third cause and spend a second line counting the rest.
+     */
+    @Test
+    public void testMeasuredLiveTallyFitsOneLine() {
+        Map<String, Long> counts = new LinkedHashMap<String, Long>();
+        counts.put("LU Router", Long.valueOf(180));
+        counts.put("XG Floodfill", Long.valueOf(7));
+        counts.put("Too many introducers", Long.valueOf(5));
+        for (int i = 1; i <= 9; i++)
+            counts.put("Small cause " + i, Long.valueOf(1));
+        String line = Banlist.banMintedTally(counts);
+        assertEquals("one line: " + line, 1, line.split("\n").length);
+        assertEquals("Bans recorded -> 201 peers * LU Router: 180 * XG Floodfill: 7" +
+                     " * Too many introducers: 5", line);
     }
 
     /**
@@ -94,14 +118,13 @@ public class BanMintedTallyTest {
         String line = Banlist.banMintedTally(counts);
         assertEquals(line, 1, line.split("\n").length);
         assertEquals(line, 3, line.split("Cause ").length - 1);
-        assertTrue(line, line.endsWith("Remaining causes: 15"));
+        assertTrue(line, line.startsWith("Bans recorded -> 39 peers"));
     }
 
     /**
      * <p>The breakdown is one line the reader scans once, so it stays inside the
-     * house limit for an emitted line however many causes there are, and the
-     * collapsed remainder is counted against that limit before the last cause
-     * is named, not appended past it.
+     * house limit for an emitted line however many causes there are - the limit is
+     * charged before a cause is named, never spent and then trimmed back.
      */
     @Test
     public void testCauseLineStaysInsideTheLimit() {
@@ -114,7 +137,10 @@ public class BanMintedTallyTest {
         for (String part : line.split("\n")) {
             assertTrue(part.length() + " " + part, part.length() <= 100);
         }
-        assertTrue(line, line.contains("Remaining causes: "));
+        // Two of these names do not fit beside the total, and the row stops rather
+        // than running past the column to name the third.
+        int named = line.split("A cause with quite a long name ").length - 1;
+        assertTrue(line, named >= 1 && named <= 3);
     }
 
     /**

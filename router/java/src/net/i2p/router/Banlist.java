@@ -1191,22 +1191,21 @@ public class Banlist {
     static final long MINT_TALLY_INTERVAL_MS = 60 * 1000L;
 
     /**
-     * <p>Causes named on a tally line before the rest are collapsed into one. Three
-     * is what fits on the one line the breakdown gets, alongside the collapsed
-     * remainder, and a ban flood is almost always driven by two or three rules.
+     * <p>Causes named on a tally line, busiest first. Three is what fits on the line
+     * the breakdown gets, and a ban flood is almost always driven by two or three
+     * rules. The line is a summary of the worst offenders, not an accounting: the
+     * total counts every ban whether or not its cause is named, and the banlist page
+     * lists every cause in full.
      */
     private static final int MINT_TALLY_TOP_N = 3;
 
     /**
-     * <p>How long the cause breakdown may run before the remaining causes are collapsed
-     * into it. The house limit for an emitted line is what caps how many causes get
-     * named; the total is charged to the line the causes start on, not to this budget,
-     * so a short total buys causes rather than costing them.
+     * <p>How long the cause breakdown may run before causes stop being named. The
+     * house limit for an emitted line is what caps how many causes get named; the
+     * total is charged to the line the causes start on, not to this budget, so a
+     * short total buys causes rather than costing them.
      */
     private static final int MINT_TALLY_LINE_MAX = 90;
-
-    /** <p>The segment that carries the causes too many or too small to name. */
-    private static final String MINT_TALLY_REMAINDER = "Remaining causes: ";
 
     /** <p>Cause keys kept before the zero-count ones are pruned. */
     private static final int MINT_TALLY_PRUNE_AT = 64;
@@ -1243,7 +1242,7 @@ public class Banlist {
 
     /**
      * <p>The bans minted since the last tally line: how many peers were banned, then
-     * the causes, busiest first, as {@code *}-separated segments.
+     * the busiest causes as {@code *}-separated segments.
      * <p>
      * A ban is a per-peer event and a router mints hundreds a minute, so the
      * per-peer records - which name the peer - are not a view of what is happening.
@@ -1252,7 +1251,10 @@ public class Banlist {
      * {@link #banCauseKey(String)} - because {@code Old and slow (0.9.56 / LU)}
      * and {@code Old and slow (0.9.61 / LU)} are one rule firing on peers of two
      * ages, and three rows for it spend the one line the other causes get. The
-     * banlist page still shows every cause in full.
+     * breakdown names the worst offenders only: the total counts every ban, named
+     * or not, and a row that also accounted for the causes it left out spent a
+     * second line on a count of nothing the reader could act on. The banlist page
+     * still shows every cause in full.
      *
      * @param counts cause in words to bans minted, non-empty
      * @return the row to log: the total, then the causes on the same line while they
@@ -1272,35 +1274,22 @@ public class Banlist {
         List<Map.Entry<String, Long>> sorted = new ArrayList<Map.Entry<String, Long>>(merged.entrySet());
         Collections.sort(sorted, (a, b) -> Long.compare(b.getValue().longValue(), a.getValue().longValue()));
         String head = "Bans recorded -> " + total + (total == 1 ? " peer" : " peers");
-        List<String> segs = new ArrayList<String>(MINT_TALLY_TOP_N + 1);
-        long unnamed = 0;
-        long namedBans = 0;
-        int named = 0;
+        List<String> segs = new ArrayList<String>(MINT_TALLY_TOP_N);
         int causesLen = 0;
         for (Map.Entry<String, Long> e : sorted) {
-            long bans = e.getValue().longValue();
-            String seg = e.getKey() + ": " + bans;
-            // Room for the remainder this cause may end up in, counted before the
-            // cause is named rather than appended after it - the line the reader
-            // gets is the one that has to fit, collapsed segment included.
-            long rest = total - namedBans - bans;
-            int tail = rest > 0 ?
-                       MINT_TALLY_REMAINDER.length() + Long.toString(rest).length() + 3 : 0;
+            String seg = e.getKey() + ": " + e.getValue().longValue();
             // The busiest cause is always named, however long it is - a row that
             // names nothing is not a tally. The rest stop at the line limit. The
             // limit is spent on causes, not on the total: the total may move to a
             // line of its own, and charging it here would cost a named cause.
-            if (named < MINT_TALLY_TOP_N &&
-                (named == 0 || causesLen + seg.length() + 3 + tail <= MINT_TALLY_LINE_MAX)) {
-                segs.add(seg);
-                causesLen += (named++ > 0 ? 3 : 0) + seg.length();
-                namedBans += bans;
-            } else {
-                unnamed += bans;
+            if (!segs.isEmpty() && causesLen + seg.length() + 3 > MINT_TALLY_LINE_MAX) {
+                break;
             }
-        }
-        if (unnamed > 0) {
-            segs.add(MINT_TALLY_REMAINDER + unnamed);
+            segs.add(seg);
+            causesLen += (segs.size() > 1 ? 3 : 0) + seg.length();
+            if (segs.size() == MINT_TALLY_TOP_N) {
+                break;
+            }
         }
         // Causes go on the total's line while they fit inside the limit, and only the
         // overflow starts a continuation - breaking between causes, never inside one.
