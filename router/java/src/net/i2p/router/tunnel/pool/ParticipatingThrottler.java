@@ -710,7 +710,13 @@ public class ParticipatingThrottler {
         if (VersionComparator.comp(version, MIN_VERSION) < 0 && isUnreachable && shouldBlockOldRouters && !isFast) {
             if (shouldDisconnect) {context.simpleTimer2().addEvent(new Disconnector(h, version), 11*60*1000L);}
             if (_log.shouldWarn()) {
-                _log.warn("Ignoring Tunnel Request from Router [" + h.toShortBase64() + "] -> " + version + (caps.isEmpty() ? "" : " / " + caps));
+                // The reason in words, not the version string: the arrow used to point at
+                // "0.9.66 / NU", which says what the peer runs and nothing about why that
+                // is a reason to drop the request.
+                _log.warn(Log.packRow("Ignoring Tunnel Request from [" + h.toShortBase64() +
+                                      "] -> Older than " + MIN_VERSION + " and unreachable",
+                                      "Version: " + version,
+                                      caps.isEmpty() ? null : "Caps: " + caps));
             }
             return true;
         }
