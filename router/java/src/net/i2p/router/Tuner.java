@@ -1902,6 +1902,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         // reaches it.
         stats.createRequiredRateStat(PARAM_UNANSWERED_STAT,
             "Tunable params whose own stat did not move after they moved", "Tuner", GAUGE_RATES);
+        // The steps still walking a run the log already named. The per-parameter rows
+        // for these are gone, replaced by one summary per window, and this is the
+        // volume they carried - the number that says whether a run finished or is
+        // still going.
+        stats.createRequiredRateStat(PARAM_WALKED_STAT,
+            "Tunable param steps continuing a run the log already reported", "Tuner", GAUGE_RATES);
     }
 
     /**
@@ -2013,6 +2019,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             // One row for every move the brakes refused since the last such row - both
             // cycles' parameters, because the fast pass runs between slow ones.
             reportHeldChanges();
+            // And one for the moves that continued a run the log had already reported,
+            // which used to be one row per parameter per cycle.
+            reportWalkRuns();
             // Say which values the ladder has run out of room to move.
             reportPinnedParams();
             // Say which values never moved because the rule could not read
@@ -2420,6 +2429,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * @since 0.9.72+
      */
     static final String PARAM_UNANSWERED_STAT = "tuner.paramUnanswered";
+
+    /**
+     * <p>Counts steps a parameter took on a run the log had already reported, one point
+     * per aggregate row's window. Those steps are the Tuner still moving toward a target
+     * it has said once, so the counter is what survives turning the Tuner's DEBUG rows
+     * off: read beside {@link #PARAM_APPLIED_STAT} it says whether a run finished or is
+     * still walking, and its size is the log volume the per-parameter rows used to cost -
+     * 298 rows in 14 minutes on a live router, 18 % of everything it logged.
+     *
+     * @see #walkedChangesRow(int, Map, int)
+     * @since 0.9.72+
+     */
+    static final String PARAM_WALKED_STAT = "tuner.paramWalked";
 
     /**
      * <p>How long a parameter runs before a signal that has never fired is reported.
@@ -4069,29 +4091,61 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>The row for a parameter that moved again without a full report row.
-     * <p>The row-throttle writes the first step of a run in full and stays quiet for
-     * the steps that follow, so this row is the only trace of a run still walking: the
-     * value it was last reported at is what makes "continuing" mean something - which
-     * way it is going and how far it has come. The live router wrote 419 of these in
-     * 21 minutes, each one putting that single number on a continuation line of its
-     * own, 20 characters wide, under a head that said only "the run the last row
-     * reported".
-     * <p>The row is one line for every parameter name the Tuner ships except its
-     * longest handful; those break between segments, never inside a value.
+     * <p>The one row for the runs the log has already reported.
+     * <p>The row throttle writes the first step of a run in full and stays quiet for the
+     * steps that follow - see {@code shouldReportMove()} - and each of those quiet steps
+     * used to buy its own DEBUG row naming one parameter and the one number it had
+     * reached: 298 of them in a 14-minute live window, 18 % of everything the router
+     * logged, and the largest single family in the log. One row per window names the runs
+     * still walking, how far each has come since the report row that named it, and how
+     * many steps it took to get there - which is what those rows were for.
+     * <p>The parameters named are the ones taking the most steps: a run that moves every
+     * cycle is the one worth knowing is still moving, and the total in the head says how
+     * much of the row the unnamed ones account for.
      *
-     * @param name the parameter that moved, never null
-     * @param target the value it holds now
-     * @param lastReported the value the last full report row named
-     * @return the row, on one line when it fits the log column
+     * @param steps steps taken on an already-reported run since the last row, over every
+     *              parameter
+     * @param runs steps per parameter since the last row, keyed by parameter name, each
+     *             value being the last reported value, the value it holds now, and the
+     *             steps taken in this window
+     * @param limit how many parameters the row names before it stops
+     * @return the row, its segments broken between lines to fit the page
      * @since 0.9.72+
      */
-    static String walkRunRow(String name, int target, int lastReported) {
-        String head = "Walked " + name + " to " + target;
-        String reason = " -> Continuing a run already reported";
-        String one = head + " from " + lastReported + reason;
-        if (one.length() <= LOG_LINE_MAX) {return one;}
-        return head + reason + "\n* From " + lastReported;
+    static String walkedChangesRow(int steps, Map<String, int[]> runs, int limit) {
+        List<Map.Entry<String, int[]>> top = new ArrayList<>(runs.entrySet());
+        top.sort(new Comparator<Map.Entry<String, int[]>>() {
+            @Override
+            public int compare(Map.Entry<String, int[]> a, Map.Entry<String, int[]> b) {
+                int rv = Integer.compare(b.getValue()[WALK_STEPS], a.getValue()[WALK_STEPS]);
+                return rv != 0 ? rv : a.getKey().compareTo(b.getKey());
+            }
+        });
+        List<String> segs = new ArrayList<>(limit + 1);
+        for (int i = 0; i < top.size() && i < limit; i++) {
+            Map.Entry<String, int[]> e = top.get(i);
+            int[] per = e.getValue();
+            segs.add(e.getKey() + ": " + per[WALK_FROM] + " to " + per[WALK_TO] +
+                     " in " + stepCount(per[WALK_STEPS]));
+        }
+        if (top.size() > limit) {
+            segs.add("And " + (top.size() - limit) + " more parameters");
+        }
+        return Log.packRow("Tuner walked " + steps + " parameter " +
+                           (steps == 1 ? "step" : "steps") + " -> " +
+                           "Continuing runs the log already reported",
+                           segs.toArray(new String[0]));
+    }
+
+    /**
+     * <p>A count of steps, with the noun agreeing with it.
+     *
+     * @param steps the count, 1 or more
+     * @return the count and the noun it agrees with, never null
+     * @since 0.9.72+
+     */
+    static String stepCount(int steps) {
+        return steps == 1 ? "1 step" : steps + " steps";
     }
 
     /**
@@ -4259,6 +4313,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     private static final int HOLD_TOP_NAMES = 3;
 
     /**
+     * <p>How many parameters the aggregate walked-changes row names.
+     * <p>Six, twice the held row's three: a held row's finding is the brake, which its
+     * tally carries, while a walked row's finding is which runs are still moving, so its
+     * names are its content. The parameters it does not name are still in the head's
+     * total and in the trailing count.
+     */
+    private static final int WALK_TOP_NAMES = 6;
+
+    /** <p>Index of the last reported value in a parameter's walk record. */
+    private static final int WALK_FROM = 0;
+
+    /** <p>Index of the value the parameter holds now in its walk record. */
+    private static final int WALK_TO = 1;
+
+    /** <p>Index of the steps taken this window in a parameter's walk record. */
+    private static final int WALK_STEPS = 2;
+
+    /**
      * <p>The counter a brake's holds are recorded under, by which brake it was.
      * <p>A name per brake rather than one counter carrying the brake: the brakes fire
      * for different reasons and what to do about each is different - widen a band,
@@ -4310,13 +4382,19 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     }
 
     /**
-     * <p>Add this parameter's pass to the aggregate row's tally, if a brake held it.
+     * <p>Add this parameter's pass to the aggregate rows' tallies: the brake that held
+     * it, and the step it took on a run the log has already reported.
      *
      * @param param the parameter the cycle just ran
      */
     private void tallyCycleHold(TunableParam param) {
         if (!(param instanceof BaseParam)) {return;}
-        noteHold(param.getName(), ((BaseParam) param).takeCycleHold());
+        BaseParam bp = (BaseParam) param;
+        noteHold(param.getName(), bp.takeCycleHold());
+        int[] walk = bp.takeCycleWalk();
+        if (walk != null) {
+            noteWalkRun(param.getName(), walk[WALK_FROM], walk[WALK_TO]);
+        }
     }
 
     /** <p>Cycles a brake held a parameter since the last aggregate row, by brake. */
@@ -4346,6 +4424,65 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             _holdParams.put(name, per);
         }
         per[kind]++;
+    }
+
+    /** <p>Steps on an already-reported run, per parameter, since the last row. */
+    private final Map<String, int[]> _walkRuns = new HashMap<>();
+
+    /** <p>Steps on an already-reported run since the last row, over every parameter. */
+    private int _walkSteps;
+
+    /** <p>When the last aggregate walked-changes row was written, 0 before the first. */
+    private long _lastWalkReportMs;
+
+    /**
+     * <p>Count one step a parameter took on a run the log has already reported.
+     * <p>Counted whether or not the row is written, for the same reason as the holds: the
+     * row is one summary of the window and the counter beside it is the window's real
+     * total, so a reader who turns the Tuner's DEBUG on mid-window sees the volume that
+     * was there. The Tuner's own job thread is the only caller, so this needs no lock.
+     * <p>The first call for a parameter in a window keeps its {@code from}; later calls
+     * move only the current value and the step count, so the row names the run from the
+     * value the last full report row left it at.
+     *
+     * @param name the parameter that moved, never null
+     * @param from the value the last full report row named for it
+     * @param to the value this pass moved it to
+     */
+    void noteWalkRun(String name, int from, int to) {
+        _walkSteps = noteWalkRun(_walkRuns, name, from, to);
+    }
+
+    /**
+     * <p>Add one step to a window's walk tally, in place, and return the new total.
+     * <p>The first step recorded for a parameter keeps its {@code from}; later steps move
+     * only the current value and the count, so the row names the run from the value the
+     * last full report row left it at, not from wherever the previous summary row ended.
+     * <p>Kept as a static over the map so the accumulation can be tested without a Tuner,
+     * a job queue or a clock.
+     *
+     * @param runs steps per parameter so far this window, keyed by name, updated in place
+     * @param name the parameter that moved; null counts as nothing to record
+     * @param from the value the last full report row named for it
+     * @param to the value this pass moved it to
+     * @return the window's step total over every parameter, after this step
+     * @since 0.9.72+
+     */
+    static int noteWalkRun(Map<String, int[]> runs, String name, int from, int to) {
+        if (name != null) {
+            int[] per = runs.get(name);
+            if (per == null) {
+                per = new int[] {from, to, 0};
+                runs.put(name, per);
+            }
+            per[WALK_TO] = to;
+            per[WALK_STEPS]++;
+        }
+        int total = 0;
+        for (int[] p : runs.values()) {
+            total += p[WALK_STEPS];
+        }
+        return total;
     }
 
     /**
@@ -4479,6 +4616,28 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
         Arrays.fill(_holdCauses, 0);
         _holdParams.clear();
+    }
+
+    /**
+     * <p>Write the aggregate walked-changes row if the window is full, and start the next
+     * one. Called from the slow cycle, after both cycles have updated their parameters,
+     * so the window covers fast and slow parameters alike, and it shares the held row's
+     * interval so the two summaries of what the Tuner did and what stopped it land
+     * together.
+     *
+     * @since 0.9.72+
+     */
+    private void reportWalkRuns() {
+        if (_walkSteps == 0) {return;}
+        long now = _context.clock().now();
+        if (!holdReportDue(now, _lastWalkReportMs, HOLD_REPORT_INTERVAL_MS)) {return;}
+        _lastWalkReportMs = now;
+        _context.statManager().addRateData(PARAM_WALKED_STAT, _walkSteps);
+        if (_log.shouldDebug()) {
+            _log.debug(walkedChangesRow(_walkSteps, _walkRuns, WALK_TOP_NAMES));
+        }
+        _walkSteps = 0;
+        _walkRuns.clear();
     }
 
     /**
@@ -7806,8 +7965,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     _log.info("Changing " + _name + " from " + current + " to " + target +
                               " (default: " + _defaultValue + ")");
                 }
-            } else if (!report && _log.shouldDebug()) {
-                _log.debug(walkRunRow(_name, target, _lastReported));
+            } else if (!report) {
+                // Collected, not written: one row per window names the runs still
+                // walking and how far each has come - see walkedChangesRow(). This was
+                // one DEBUG row per parameter per cycle, 298 in 14 minutes on a live
+                // router, the largest family in the log.
+                noteCycleWalk(_lastReported, target);
             }
             if (report && !repeatingNoEffect) {
                 _reportDir = target > current ? 1 : -1;
@@ -7913,6 +8076,47 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          * so the brake the cycle reports is the one that refused the move outright.
          */
         private int _cycleHold;
+
+        /**
+         * <p>The step this parameter took on a run the log has already reported, and
+         * clears the record so the next pass starts clean.
+         * <p>Handed up for the same reason as the hold: this class is static, so it has
+         * no Tuner to report to, and the cycle that ran the parameter is the one place
+         * that knows the pass is over. The pair is what the aggregate row prints - the
+         * value the last full report row named, and where the run has reached now.
+         *
+         * @return the reported value then the current target, null when this pass took no
+         *         such step
+         * @since 0.9.72+
+         */
+        int[] takeCycleWalk() {
+            if (_cycleWalkTo == NO_PREVIOUS_MOVE) {return null;}
+            int[] rv = new int[] {_cycleWalkFrom, _cycleWalkTo};
+            _cycleWalkTo = NO_PREVIOUS_MOVE;
+            return rv;
+        }
+
+        /**
+         * <p>Records the step taken on a run already reported, for
+         * {@link #takeCycleWalk()}.
+         *
+         * @param from the value the last full report row named for this parameter
+         * @param to the value this pass moved it to
+         */
+        private void noteCycleWalk(int from, int to) {
+            _cycleWalkFrom = from;
+            _cycleWalkTo = to;
+        }
+
+        /**
+         * <p>The pair {@link #takeCycleWalk()} hands up. {@link #NO_PREVIOUS_MOVE} in the
+         * target slot means this pass took no step on a reported run; no parameter's real
+         * value is ever that low.
+         */
+        private int _cycleWalkFrom;
+
+        /** <p>The current-target half of {@link #_cycleWalkFrom}. */
+        private int _cycleWalkTo = NO_PREVIOUS_MOVE;
 
         /**
          * <p>How many steps this parameter has taken on a window it had already read.
