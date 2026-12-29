@@ -20,6 +20,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.peermanager.ProfileOrganizer;
 import net.i2p.router.util.CachedIteratorCollection;
 import net.i2p.router.util.PriBlockingQueue;
+import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 import net.i2p.util.SystemVersion;
 import java.util.Collection;
@@ -1417,7 +1418,10 @@ public class PeerState {
         _lastReceiveTime = now;
         _slowStartThreshold = MAX_SEND_WINDOW_BYTES/2;
         _receivePeriodBegin = now;
-        _remoteIP = addr.getAddress().getAddress();
+        // A dual-stack socket delivers an IPv4 peer as an IPv4-mapped IPv6 address, and
+        // the family test two lines below is a length check, so keep the IPv4 bytes:
+        // unnormalized, an IPv4 session asks for the IPv6 MTU.
+        _remoteIP = Addresses.normalize(addr.getAddress().getAddress());
         _remotePort = addr.getPort();
         _mtu = PeerState2.MIN_MTU;
         _mtuReceive = PeerState2.MIN_MTU;

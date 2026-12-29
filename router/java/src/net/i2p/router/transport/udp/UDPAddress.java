@@ -144,7 +144,11 @@ class UDPAddress {
             _isIPv6 = false;
             return;
         }
-        _host = addr.getHost();
+        // An IPv4-mapped host ("::ffff:a.b.c.d", what i2pd up to 0.9.64 publishes for an
+        // IPv4 address) is IPv4. Collapsing it here keeps _isIPv4/_isIPv6, the MTU
+        // rectification below and the host the socket is built from all agreeing on the
+        // family — unnormalized, both flags come out true.
+        _host = Addresses.normalizeHost(addr.getHost());
         _port = addr.getPort();
         String caps = addr.getOption(PROP_CAPACITY);
         _isIPv4 = (_host != null && _host.contains(".")) || (caps != null && caps.contains("4"));

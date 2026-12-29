@@ -3,6 +3,7 @@ package net.i2p.router.transport.udp;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.i2p.router.RouterContext;
+import net.i2p.util.Addresses;
 import net.i2p.util.I2PThread;
 import net.i2p.util.Log;
 
@@ -143,7 +144,11 @@ class PacketPusher implements Runnable {
      * @param packet the non-null UDPPacket to send
      */
     public void send(UDPPacket packet) {
-        boolean isIPv4 = packet.getPacket().getAddress().getAddress().length == 4;
+        byte[] ip = packet.getPacket().getAddress().getAddress();
+        // An IPv4-mapped address is an IPv4 peer, so it goes out the IPv4 endpoint.
+        // Tested on the bytes rather than through normalize() to keep the array copy out
+        // of this per-packet path.
+        boolean isIPv4 = ip.length == 4 || Addresses.isIPv4Mapped(ip);
 
         // Iterate over endpoints safely via CopyOnWriteArrayList avoiding concurrent modification issues
         for (UDPEndpoint ep : _endpoints) {

@@ -3,7 +3,6 @@ package net.i2p.router.transport.ntcp;
 import com.southernstorm.noise.protocol.CipherState;
 import java.io.Closeable;
 import java.io.IOException;
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.CancelledKeyException;
@@ -474,12 +473,15 @@ public class NTCPConnection implements Closeable {
 
     /**
      * <p>Whether the connection is over IPv6.
+     * <p>Off the normalized remote address, so an IPv4 peer that arrived on a dual-stack
+     * listener is counted as IPv4, not as the IPv4-mapped IPv6 address Java hands us.
      *
      * @return true if IPv6
      * @since IPv6
      */
     public boolean isIPv6() {
-        return _chan != null && _chan.socket().getInetAddress() instanceof Inet6Address;
+        byte[] ip = getRemoteIP();
+        return ip != null && ip.length == 16;
     }
 
     /**
@@ -494,7 +496,7 @@ public class NTCPConnection implements Closeable {
         InetAddress addr = _chan.socket().getInetAddress();
         if (addr == null)
             return null;
-        return addr.getAddress();
+        return Addresses.normalize(addr.getAddress());
     }
 
     /**
@@ -3106,8 +3108,8 @@ void noteEstablishmentRtt(int rttMs) {
         if (_isInbound) {
             SocketChannel ch = _chan;
             if (ch == null) {return "null_channel";}
-            InetAddress ia = ch.socket().getInetAddress();
-            return (ia != null ? ia.getHostAddress() : "Unknown") + ':' + ch.socket().getPort();
+            byte[] ip = getRemoteIP();
+            return (ip != null ? Addresses.toString(ip) : "Unknown") + ':' + ch.socket().getPort();
         }
         return _remAddr.getHost() + ':' + _remAddr.getPort();
     }

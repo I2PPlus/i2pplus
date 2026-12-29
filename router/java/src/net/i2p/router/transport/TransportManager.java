@@ -1403,7 +1403,8 @@ public class TransportManager implements TransportEventListener {
     static String peerIPFromRI(RouterInfo ri) {
         for (RouterAddress ra : ri.getAddresses()) {
             if (ra != null && ra.getHost() != null && ra.getPort() > 0) {
-                String host = ra.getHost();
+                // collapse ::ffff:a.b.c.d so an IPv4 peer is not bracketed as IPv6 here
+                String host = Addresses.normalizeHost(ra.getHost());
                 return host.contains(":") && !host.startsWith("[")
                     ? "[" + host + "]:" + ra.getPort()
                     : host + ":" + ra.getPort();

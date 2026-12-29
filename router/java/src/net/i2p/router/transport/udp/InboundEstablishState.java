@@ -155,7 +155,11 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
     protected InboundEstablishState(RouterContext ctx, InetSocketAddress addr) {
         _context = ctx;
         _log = ctx.logManager().getLog(getClass());
-        _aliceIP = addr.getAddress().getAddress();
+        // A dual-stack socket delivers an IPv4 peer as an IPv4-mapped IPv6 address.
+        // Keep the IPv4 bytes: every family test downstream is a length check, and the
+        // blocklist and remote-host id are keyed on these bytes, so an unnormalized
+        // 16-byte value makes an IPv4 session look like an IPv6 one to all of them.
+        _aliceIP = Addresses.normalize(addr.getAddress().getAddress());
         _alicePort = addr.getPort();
         _remoteHostId = new RemoteHostId(_aliceIP, _alicePort);
         _bobPort = 0;

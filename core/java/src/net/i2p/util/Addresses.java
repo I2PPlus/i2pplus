@@ -639,13 +639,17 @@ public abstract class Addresses {
         synchronized (_IPAddress) {
             rv = _IPAddress.get(host);
         }
-        if (rv == null && isIPAddress(host)) {
-            if (host.indexOf('.') > 0) {
-                rv = getIPv4(host);
+        // An IPv4-mapped host such as "::ffff:1.2.3.4" is not a valid IPv6 literal to
+        // isIPAddress(), and getIPv4() rejects it at the colons, so collapse it first —
+        // otherwise the address parses as null and the peer is unreachable.
+        String norm = normalizeHost(host);
+        if (rv == null && isIPAddress(norm)) {
+            if (norm.indexOf('.') > 0) {
+                rv = getIPv4(norm);
                 if (rv == null)
                     return null;
-            } else if (host.indexOf(':') >= 0 && !host.contains("::")) {
-                rv = getIPv6(host);
+            } else if (norm.indexOf(':') >= 0 && !norm.contains("::")) {
+                rv = getIPv6(norm);
                 if (rv == null)
                     return null;
             } else {
@@ -656,6 +660,97 @@ public abstract class Addresses {
             }
         }
         return rv;
+    }
+
+/**
+ * <p>
+ * Collapse an IPv4-mapped IPv6 address to its IPv4 form. A dual-stack socket hands these
+ * to us for every IPv4 peer that reaches it, and {@link java.net.Inet6Address#getHostAddress()}
+ * renders one as {@code ::ffff:a.b.c.d}, which every family test in the tree then reads
+ * as IPv6. Ref: RFC 4291 sec. 2.5.5.2.
+ * <p>
+ * See {@link #isIPv4Mapped(byte[])} for why the deprecated {@code ::a.b.c.d} form is left alone.
+ *
+ * @param ip 4 or 16 byte address, null ok
+ * @return 4 bytes if the address is IPv4-mapped, otherwise ip unchanged
+ * @since 0.9.72+
+ */
+    public static byte[] normalize(byte[] ip) {
+        if (isIPv4Mapped(ip)) {
+            byte[] rv = new byte[4];
+            System.arraycopy(ip, 12, rv, 0, 4);
+            return rv;
+        }
+        return ip;
+    }
+
+/**
+ * <p>
+ * Whether the address is an IPv4-mapped IPv6 address, the {@code ::ffff:a.b.c.d} form.
+ * Not the deprecated IPv4-compatible form {@code ::a.b.c.d} — that one is a real IPv6
+ * address, and Java renders it as {@code 0:0:0:0:0:0:a.b.c.d}, so collapsing it would
+ * change which address we mean. Ref: RFC 4291 sec. 2.5.5.2.
+ *
+ * @param ip 4 or 16 byte address, null ok
+ * @return true if the address is 16 bytes and IPv4-mapped
+ * @since 0.9.72+
+ */
+    public static boolean isIPv4Mapped(byte[] ip) {
+        if (ip == null || ip.length != 16)
+            return false;
+        for (int i = 0; i < 10; i++) {
+            if (ip[i] != 0)
+                return false;
+        }
+        return (ip[10] & 0xff) == 0xff && (ip[11] & 0xff) == 0xff;
+    }
+
+/**
+ * <p>
+ * {@link #normalize(byte[])} for the textual form of an address: {@code ::ffff:a.b.c.d}
+ * becomes {@code a.b.c.d}. A hostname, a plain IPv4 address and a genuine IPv6 address
+ * are all returned unchanged, so this is safe to apply to any host option.
+ *
+ * @param host host string, null ok
+ * @return the address in IPv4 form if it is IPv4-mapped, otherwise host unchanged; null for null
+ * @since 0.9.72+
+ */
+    public static String normalizeHost(String host) {
+        if (host == null)
+            return null;
+        // "::ffff:" is 7 characters, and only collapse when a dotted quad follows it,
+        // so a hex IPv6 group that happens to spell ffff is never truncated
+        if (host.length() > 7 && host.charAt(0) == ':' && host.charAt(1) == ':' &&
+            host.regionMatches(true, 2, "ffff:", 0, 5) && isDottedQuad(host.substring(7)))
+            return host.substring(7);
+        return host;
+    }
+
+/**
+ * <p>
+ * Whether the string is four dot-separated decimal groups, the tail of an IPv4-mapped
+ * host string. Deliberately lax about values over 255 — {@link #getIPv4(String)} rejects
+ * those, and this only decides whether the {@code ::ffff:} prefix may be dropped.
+ *
+ * @param s the string to test, non-null
+ * @return true if s is shaped like a dotted quad
+ */
+    private static boolean isDottedQuad(String s) {
+        int dots = 0;
+        int digits = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '.') {
+                if (digits == 0 || ++dots > 3)
+                    return false;
+                digits = 0;
+            } else if (c < '0' || c > '9') {
+                return false;
+            } else if (++digits > 3) {
+                return false;
+            }
+        }
+        return dots == 3 && digits > 0;
     }
 
 /**

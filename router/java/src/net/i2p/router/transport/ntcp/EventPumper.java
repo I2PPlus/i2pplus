@@ -1,7 +1,6 @@
 package net.i2p.router.transport.ntcp;
 
 import java.io.IOException;
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
@@ -1541,7 +1540,11 @@ class EventPumper implements Runnable {
      * @return true to enable keep-alive
      */
     private boolean shouldSetKeepAlive(SocketChannel chan) {
-        if (chan.socket().getInetAddress() instanceof Inet6Address) return false;
+        // An IPv4 peer on a dual-stack listener arrives as an IPv4-mapped IPv6 address,
+        // and it still wants keep-alive, so test the family off the bytes, not the class.
+        InetAddress ia = chan.socket().getInetAddress();
+        byte[] ip = ia != null ? Addresses.normalize(ia.getAddress()) : null;
+        if (ip != null && ip.length == 16) return false;
         Status status = _context.commSystem().getStatus();
         return !STATUS_OK.contains(status);
     }

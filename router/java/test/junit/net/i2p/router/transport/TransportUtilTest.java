@@ -344,4 +344,48 @@ public class TransportUtilTest {
         assertTrue(TransportUtil.isValidPort(9151));
         assertTrue(TransportUtil.isValidPort(30777));
     }
+
+    /**
+     * <p>An IPv4-mapped host is IPv4. i2pd up to 0.9.64 publishes {@code ::ffff:a.b.c.d}
+     * for an IPv4 address; before this it read as IPv6 here and IPv4 in getType(), so the
+     * same peer was presented as both families depending on the caller.
+     */
+    @Test
+    public void testIsIPv6WithMappedHostIsIPv4() {
+        RouterAddress addr = makeAddress("::ffff:122.250.183.87");
+        assertFalse(TransportUtil.isIPv6(addr));
+        assertEquals(AddressType.IPV4, TransportUtil.getType(addr));
+    }
+
+    /**
+     * <p>The two family tests must never disagree — that disagreement is the bug, not the
+     * mapped host. Yggdrasil rides an IPv6 socket, so it counts as IPv6 in both.
+     */
+    @Test
+    public void testIsIPv6AndGetTypeAgree() {
+        String[] hosts = {"::ffff:122.250.183.87", "::FFFF:1.2.3.4", "122.250.183.87",
+                          "2001:db8::1", "::1", "::1.2.3.4", "200:abcd::1", "example.org"};
+        for (String host : hosts) {
+            RouterAddress addr = makeAddress(host);
+            AddressType type = TransportUtil.getType(host);
+            boolean v6 = TransportUtil.isIPv6(addr);
+            boolean v6FromType = type == AddressType.IPV6 || type == AddressType.YGG;
+            assertEquals("family disagreement for host: " + host, v6FromType, v6);
+        }
+    }
+
+    /**
+     * <p>The reachability half: a mapped host used to parse as no IP at all, so the
+     * address was silently unusable for every transport.
+     */
+    @Test
+    public void testUsableRouterAddressWithMappedHost() {
+        net.i2p.util.OrderedProperties props = new net.i2p.util.OrderedProperties();
+        props.setProperty("host", "::ffff:122.250.183.87");
+        props.setProperty("port", "28088");
+        RouterAddress addr = new RouterAddress("SSU2", props, 10);
+        assertNotNull(addr.getIP());
+        assertEquals(4, addr.getIP().length);
+        assertTrue(TransportUtil.isUsableRouterAddress(addr));
+    }
 }

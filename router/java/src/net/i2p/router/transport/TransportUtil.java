@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import net.i2p.I2PAppContext;
 import net.i2p.data.router.RouterAddress;
 import net.i2p.router.RouterContext;
+import net.i2p.util.Addresses;
 import net.i2p.util.AddressType;
 import net.i2p.util.Log;
 
@@ -215,6 +216,10 @@ public abstract class TransportUtil {
     /**
      * <p>Addresses without a host (i.e. w/introducers)
      * are assumed to be IPv4 unless a '6' cap is present.
+     * <p>Delegates to {@link #getType(String)} so that the two family tests cannot drift
+     * apart again: they used to read the same host by different rules — a colon here, a
+     * dot there — and one peer was presented as IPv4 in one place and IPv6 in another.
+     * A Yggdrasil address rides an IPv6 socket, so it counts as IPv6 here as it always did.
      *
      * @param addr non-null
      * @return whether IPv6
@@ -222,8 +227,10 @@ public abstract class TransportUtil {
     public static boolean isIPv6(RouterAddress addr) {
         // do this the fast way, without calling getIP() to parse the host string
         String host = addr.getHost();
-        if (host != null)
-            return host.contains(":");
+        if (host != null) {
+            AddressType type = getType(host);
+            return type == AddressType.IPV6 || type == AddressType.YGG;
+        }
         String caps = addr.getOption("caps");
         return caps != null && caps.contains(TransportImpl.CAP_IPV6) && !caps.contains(TransportImpl.CAP_IPV4);
     }
@@ -307,6 +314,10 @@ public abstract class TransportUtil {
 
     /**
      * <p>Address type of the given host string.
+     * <p>An IPv4-mapped host ({@code ::ffff:a.b.c.d}) is IPv4, so it is collapsed before
+     * the shape is read. The colon is then tested first: a host with a colon is IPv6 even
+     * when it carries a dot, which the deprecated IPv4-compatible form {@code ::a.b.c.d}
+     * and the NAT64 form {@code 64:ff9b::a.b.c.d} both do.
      *
      * @param host the host string to classify
      * @return null if unknown
@@ -315,13 +326,14 @@ public abstract class TransportUtil {
     public static AddressType getType(String host) {
         if (host == null)
             return null;
-        if (host.indexOf('.') >= 0)
-            return AddressType.IPV4;
-        if (host.indexOf(':') >= 0) {
-            if (YGGDRASIL_PATTERN.matcher(host).matches())
+        String norm = Addresses.normalizeHost(host);
+        if (norm.indexOf(':') >= 0) {
+            if (YGGDRASIL_PATTERN.matcher(norm).matches())
                 return AddressType.YGG;
             return AddressType.IPV6;
         }
+        if (norm.indexOf('.') >= 0)
+            return AddressType.IPV4;
         return null;
     }
 
