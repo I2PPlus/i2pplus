@@ -4,6 +4,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.doReturn;
 
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -43,6 +44,19 @@ public class SchedulerHardDisconnectedAcceptTest {
 
     /** <p>The TIME-WAIT window, as the router runs it. */
     private static final long TIMEOUT = 60_000L;
+
+    /**
+     * <p>Installs the fixed clock in the context the scheduler reads.
+     * <p>The scheduler takes its "now" from the context, not from the test, and the context's
+     * clock carries the offset the router's timestamp sync left on it - measured at 64ms on a
+     * development system. A case that sits exactly on the edge of the TIME-WAIT window then
+     * lands on the wrong side of it, and only when some other test has run first to leave that
+     * offset behind.
+     */
+    @Before
+    public void installTheFixedClock() {
+        doReturn(clock).when(context).clock();
+    }
 
     /**
      * <p>Runs the accept cases; holds no state.
