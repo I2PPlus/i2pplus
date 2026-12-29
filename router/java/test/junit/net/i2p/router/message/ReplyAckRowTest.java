@@ -1,6 +1,7 @@
 package net.i2p.router.message;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -16,6 +17,13 @@ import org.junit.Test;
  * on a live router, the late form wrote 1,455 rows, the message itself up to 103
  * characters - long because the message ID is, with a key that had to be read to
  * know what the number meant.
+ *
+ * <p>The margin past the deadline is also what decides the level. The live router
+ * wrote 19 of these rows in a single millisecond, for one destination, at WARN,
+ * differing only in the message ID, every one of them 0s to 15s past a 55s budget
+ * the router had set for itself. A reply a hair past that budget is the budget being
+ * tight, not a peer failing, so only a real margin stays at WARN - see
+ * {@link OutboundClientMessageOneShotJob#lateReplyIsWarn(long, long)}.
  *
  * @since 0.9.72+
  */
@@ -36,7 +44,7 @@ public class ReplyAckRowTest {
     @Test
     public void theElapsedSendIsWrittenAsAnAge() {
         assertEquals("Reply arrived after the timeout -> Acknowledged by a DatabaseStoreMessage for " + PEER +
-                     "\n* Message ID: 34789852 * Sent: 90s ago * Timeout: 60s",
+                     "\n* Message ID: 34789852 * Sent: 90s ago * Timeout: 60s * Late by: 30s",
                      OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 34789852L,
                                                                        90_000L, 60_000L));
         assertEquals("Reply received -> Acknowledged by a DatabaseStoreMessage for " + PEER +
@@ -122,6 +130,59 @@ public class ReplyAckRowTest {
         String row = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 7L, 62_000L,
                                                                        60_000L);
         assertTrue(row, row.contains("* Sent: 62s ago * Timeout: 60s"));
+        // written out, not left for the reader to subtract, because the same number
+        // decides the level the row is written at. The unit is the formatter's: under
+        // 5s it renders ms, which is the resolution these sub-5s margins need.
+        assertTrue(row, row.contains("* Late by: 2000ms"));
+    }
+
+    /**
+     * <p>A reply is never written as arriving before its own deadline, so a send
+     * whose age sits under the budget - clock skew, or a deadline recomputed after
+     * the timeout job fired - prints a zero margin rather than a negative duration.
+     */
+    @Test
+    public void aMarginUnderZeroPrintsZero() {
+        String row = OutboundClientMessageOneShotJob.replyAckedMessage(true, PEER, 7L, 58_000L,
+                                                                       60_000L);
+        assertTrue(row, row.contains("* Late by: 0ms"));
+        assertTrue("no negative duration: " + row, !row.contains("Late by: -"));
+    }
+
+    // ----- the level the late row is written at -----
+
+    /**
+     * <p>A reply a hair past the deadline is the router's own budget being tight, and
+     * the live router wrote 19 of them in one millisecond for one destination at WARN,
+     * all of them 0s to 15s past a 55s budget it had set itself. Those belong at DEBUG
+     * beside the ordinary success of the same send.
+     */
+    @Test
+    public void aHairLateIsNotAWarn() {
+        assertFalse(OutboundClientMessageOneShotJob.lateReplyIsWarn(55_000L, 55_000L));
+        assertFalse(OutboundClientMessageOneShotJob.lateReplyIsWarn(56_000L, 55_000L));
+        assertFalse(OutboundClientMessageOneShotJob.lateReplyIsWarn(59_999L, 55_000L));
+    }
+
+    /**
+     * <p>A reply well past the window says this peer does not answer inside it, which
+     * is the finding worth a WARN - the threshold is the margin, not the age, so a
+     * long budget does not hide a long overrun.
+     */
+    @Test
+    public void aRealMarginIsAWarn() {
+        assertTrue(OutboundClientMessageOneShotJob.lateReplyIsWarn(60_000L, 55_000L));
+        assertTrue(OutboundClientMessageOneShotJob.lateReplyIsWarn(120_000L, 55_000L));
+        assertTrue(OutboundClientMessageOneShotJob.lateReplyIsWarn(65_000L, 60_000L));
+    }
+
+    /**
+     * <p>A send with no deadline to compare against cannot be measured, and the
+     * unmeasurable case stays at WARN rather than being silently demoted.
+     */
+    @Test
+    public void noDeadlineStaysAtWarn() {
+        assertTrue(OutboundClientMessageOneShotJob.lateReplyIsWarn(62_000L, -1L));
     }
 
     /**

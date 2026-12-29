@@ -1284,7 +1284,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      *                  or a negative value when the send had no timeout to name
      * @return the row on two lines - the finding with the destination it acknowledges,
      *         then the ID (when there is one), the age, and beside it the deadline a
-     *         late reply missed
+     *         late reply missed and by how much it missed it
      * @since 0.9.72+
      */
     static String replyAckedMessage(boolean afterTimeout, String peer, long messageId,
@@ -1295,15 +1295,45 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         return finding + " -> Acknowledged by a DatabaseStoreMessage for " + peer +
                "\n* " + (messageId >= 0 ? "Message ID: " + messageId + " * " : "") +
                "Sent: " + DataHelper.formatDuration(sendAgeMs) + " ago" +
-               // The deadline the reply missed. The two ages side by side are the
-               // margin: "Sent: 62s ago" alone cannot say whether that is 2s late or
-               // 40s, and the margin is the number that says whether the timeout needs
-               // tuning or the peer is simply slow. Measured over 11h28m, 2,329 of
-               // these rows landed 55s to 65s after the send, crowded around one
-               // timeout, and none of them named it.
+               // The deadline the reply missed and the margin past it. The two ages
+               // side by side are the margin: "Sent: 62s ago" alone cannot say whether
+               // that is 2s late or 40s, and the margin is the number that says whether
+               // the timeout needs tuning or the peer is simply slow. Measured over
+               // 11h28m, 2,329 of these rows landed 55s to 65s after the send, crowded
+               // around one timeout, and none of them named it. The margin is written
+               // out rather than left to be subtracted, because it is also what decides
+               // the level - see lateReplyIsWarn().
                (afterTimeout && timeoutMs >= 0
-                ? " * Timeout: " + DataHelper.formatDuration(timeoutMs)
+                ? " * Timeout: " + DataHelper.formatDuration(timeoutMs) +
+                  " * Late by: " + DataHelper.formatDuration(Math.max(0, sendAgeMs - timeoutMs))
                 : "");
+    }
+
+    /**
+     * <p>How far past its deadline a late reply has to be to be worth a WARN.
+     * <p>A reply that lands a second past the deadline says the budget is tight, not
+     * that a peer failed, and the deadline is a timeout the router chose itself.
+     */
+    static final long LATE_WARN_MARGIN_MS = 5 * 1000L;
+
+    /**
+     * <p>Whether a reply that arrived after its send was written off as failed is a
+     * WARN or a trace-level detail.
+     * <p>The live router wrote 19 of these in a single millisecond, for one
+     * destination, at WARN, differing only in the message ID: every one of them 0s to
+     * 15s past a 55s budget the router had set itself. A reply a hair past that budget
+     * is the budget being tight, and the reader has no action in it, so it belongs at
+     * DEBUG beside the ordinary success of the same send. A reply well past it says
+     * this peer does not answer inside the window, which is a finding.
+     *
+     * @param sendAgeMs how long ago the send went out, in ms
+     * @param timeoutMs the deadline that send was given, or a negative value when it
+     *                  had none - the unmeasurable case stays at WARN
+     * @return true when the margin past the deadline is worth a WARN
+     * @since 0.9.72+
+     */
+    static boolean lateReplyIsWarn(long sendAgeMs, long timeoutMs) {
+        return timeoutMs < 0 || sendAgeMs - timeoutMs >= LATE_WARN_MARGIN_MS;
     }
 
     /**
@@ -3612,10 +3642,24 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             long waitMs = replyWaitMs(_replyTimeout != null ?
                                       _replyTimeout.getTiming().getStartAfter() : 0, _start);
             if (old == Result.FAIL) {
-                if (_log.shouldWarn()) {
-                    _log.warn(replyAckedMessage(true, _toString,
-                                                _clientMessageId.getMessageId(), sendTime,
-                                                waitMs));
+                // A reply that lands a hair past the deadline is the router's own
+                // budget being tight, not a peer failing to answer, and the burst
+                // shape is what makes it noise: 19 rows in one millisecond for one
+                // destination, every one 0s to 15s past a 55s budget. Only a real
+                // margin is a finding. Both forms are throttled per destination, so a
+                // burst writes one row standing in for the rest.
+                if (lateReplyIsWarn(sendTime, waitMs)) {
+                    if (_log.shouldWarn()) {
+                        _log.warnThrottled(debugKey(_toString, "late-reply-ack"),
+                                           replyAckedMessage(true, _toString,
+                                                             _clientMessageId.getMessageId(),
+                                                             sendTime, waitMs));
+                    }
+                } else {
+                    _log.debugThrottled(debugKey(_toString, "reply-late"),
+                                        replyAckedMessage(true, _toString,
+                                                          _clientMessageId.getMessageId(),
+                                                          sendTime, waitMs));
                 }
             } else {
                 // The ordinary success of every guaranteed send - 792 rows in one
