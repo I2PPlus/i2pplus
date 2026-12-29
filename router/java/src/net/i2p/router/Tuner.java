@@ -3914,6 +3914,48 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                target <= Math.max(current, preMoveValue);
     }
 
+    /** <p>The longest a Tuner row may run on one rendered line. */
+    private static final int LOG_LINE_MAX = 100;
+
+    /**
+     * <p>The row for a reversal the Tuner is holding rather than applying.
+     * <p>Two kinds of reversal are held for different lengths - one that would land
+     * back on the value the last move walked away from is an undo and waits a whole
+     * stat window, one that goes clear of it is a real turnaround and waits two
+     * cycles - so the row has to say which, and the pass counter alone reads the same
+     * either way. The value being retraced goes on the row with it: the old form wrote
+     * "Retraces the last move" on a continuation line of its own, three words naming
+     * no value, and left the reader to have the previous row on screen to check the
+     * claim at all.
+     * <p>The row is one line wherever the parameter's own name allows it. The old form
+     * spent 76 characters on "Held the reversal for X -> Asked for 238 again, pass 10
+     * of 12", where "again" restates the pass counter and "pass 10 of 12" is a
+     * progress read; the tightened form carries the retraced value inside the same
+     * width.
+     *
+     * @param name the parameter being held, never null
+     * @param target the value this cycle asked for
+     * @param pass which confirmation pass this hold is, 1-based
+     * @param needed how many passes the hold wants before the ask lands
+     * @param preMoveValue the value the parameter held before its last applied move,
+     *                     or {@link #NO_PREVIOUS_MOVE} when this reversal does not
+     *                     retrace it
+     * @return the row, on one line when it fits the log column
+     * @since 0.9.72+
+     */
+    static String reversalHoldRow(String name, int target, int pass, int needed,
+                                  int preMoveValue) {
+        String head = "Held reversal for " + name;
+        String reason = preMoveValue == NO_PREVIOUS_MOVE ?
+                        "Reversing the last move" : "Undoing the move from " + preMoveValue;
+        String values = ", asked for " + target + ", pass " + pass + '/' + needed;
+        String one = head + " -> " + reason + values;
+        if (one.length() <= LOG_LINE_MAX) {return one;}
+        // Only the values move down a line, and never in the middle of one.
+        return head + " -> " + reason + "\n* Asked for " + target + " * Pass " + pass +
+               '/' + needed;
+    }
+
     /**
      * <p>How far one cycle may move when rolling back a divergence the signal has
      * turned against.
@@ -7245,13 +7287,12 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 // Held. Count the cycle so a reversal that persists still lands, and
                 // say nothing: a move that was not made has no reason line to report.
                 _reversalCycles++;
-                // This row names its own progress - pass N of M - so it is never a
-                // repeat, and it is the last hold reported from here.
                 _holdKind = NO_HOLD_REPORTED;
                 if (_log.shouldDebug()) {
-                    _log.debug("Held the reversal for " + _name + " -> Asked for " + target +
-                               " again, pass " + (_reversalCycles + 1) + " of " + needed +
-                               (undoes ? "\n* Retraces the last move" : ""));
+                    // This row names its own progress - pass N/M - so it is never a
+                    // repeat, and it is the last hold reported from here.
+                    _log.debug(reversalHoldRow(_name, target, _reversalCycles + 1, needed,
+                                               undoes ? _preMoveValue : NO_PREVIOUS_MOVE));
                 }
                 return false;
             }
