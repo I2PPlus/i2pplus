@@ -6550,6 +6550,32 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         private boolean _reverted;
 
         /**
+         * <p>The row for the first tuning pass after a restart, saying whether the value
+         * this router left in its store was applied and why.
+         * <p>One row per parameter, and the policy that chose is the finding: a boot
+         * writes 72 of these, and the pair of them - restore, do not restore - is the
+         * only place the Tuner says which of its parameters describe this machine and
+         * which describe the traffic it carried. The store's file name is left out: it is
+         * one name for every parameter, the {@code Persisted} segment already says what
+         * the store holds, and the 21 columns it cost put every one of the 72 rows past
+         * the log page.
+         *
+         * @param apply true when the persisted value is being applied
+         * @param name the parameter being restored
+         * @param cause the policy's reason, after the arrow
+         * @param persisted the value the store holds
+         * @param runtime the value the parameter is running at now
+         * @return the row, its values on the same line while the page holds them
+         * @since 0.9.72+
+         */
+        static String persistedRestoreRow(boolean apply, String name, String cause,
+                                          int persisted, int runtime) {
+            return Log.packRow((apply ? "Restoring " : "Not restoring ") + name +
+                               " -> " + cause,
+                               "Persisted: " + persisted, "Runtime: " + runtime);
+        }
+
+        /**
          * <p>Whether the value left in autotune.config is applied on the first
          * tuning pass after a restart.
          * <p>
@@ -6611,9 +6637,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                         applyValue(_override);
                         persistValue(_ctx, _override);
                         if (_log.shouldInfo())
-                            _log.info("Restoring the pinned value for " + _name +
-                                      " -> Operator override" +
-                                      "\n* Pinned: " + _override + " * Runtime: " + current);
+                            _log.info(Log.packRow("Restoring the pinned value for " + _name +
+                                                  " -> Operator override",
+                                                  "Pinned: " + _override,
+                                                  "Runtime: " + current));
                     }
                 } else if (_initialValue != current) {
                     if (restorePersistedValue()) {
@@ -6624,22 +6651,29 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                         // has not taken yet.
                         int restored = clampRestoredValue(_initialValue, _min, _max);
                         if (restored != _initialValue && _log.shouldInfo()) {
-                            _log.info("Restored value outside the range for " + _name +
-                                      " -> Clamped to the parameter's bounds" +
-                                      "\n* Persisted: " + _initialValue + " * Applied: " + restored +
-                                      " * Bounds: " + _min + " to " + _max);
+                            _log.info(Log.packRow("Restoring " + _name +
+                                                  " -> Outside its tuning range, clamped",
+                                                  "Persisted: " + _initialValue,
+                                                  "Applied: " + restored,
+                                                  "Bounds: " + _min + '-' + _max));
                         }
                         if (restored != current) {
                             if (_log.shouldInfo())
-                                _log.info("Restoring persisted value " + restored + " for " + _name +
-                                          " (current: " + current + ")");
+                                _log.info(persistedRestoreRow(true, _name,
+                                                              "This router's own load drives it",
+                                                              restored, current));
                             applyValue(restored);
                             persistValue(_ctx, restored);
                         }
                     } else if (_log.shouldInfo()) {
-                        _log.info("Not restoring " + _name + " from autotune.config" +
-                                  " -> Remote peers drive it\n* Persisted: " + _initialValue +
-                                  " * Runtime: " + current);
+                        // The two restore rows are twins and say which policy chose, not
+                        // which file the value came from: autotune.config is one name for
+                        // every parameter and the Persisted segment already names the
+                        // value it holds. Writing the file name cost 21 columns on all 72
+                        // of these rows a boot produced, and the row plus its two values
+                        // did not fit the page with it.
+                        _log.info(persistedRestoreRow(false, _name, "Remote peers drive it",
+                                                      _initialValue, current));
                     }
                 }
             }
