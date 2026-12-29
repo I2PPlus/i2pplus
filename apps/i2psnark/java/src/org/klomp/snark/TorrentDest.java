@@ -1,7 +1,9 @@
 package org.klomp.snark;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
 import net.i2p.I2PAppContext;
@@ -39,6 +41,20 @@ public class TorrentDest {
     private final I2PServerSocket _serverSocket;
     /** <p>Session property carrying the pool's torrent names, for the /tunnels pool tooltip. */
     public static final String PROP_POOL_MEMBERS = "i2psnark.poolMembers";
+
+    /**
+     * <p>The longest value this property may carry, in characters.
+     * <p>The router drops any session config property longer than this: the session config
+     * is serialized before it is signed, and a longer value cannot be carried at all. A
+     * snark pool of a dozen torrents runs past it - measured live, one pool pushed 263,
+     * 287 and 304 characters as torrents joined - and each push was dropped, so the pool
+     * tooltip the property exists for never appeared, and the router warned about it six
+     * times per session.
+     *
+     * @see "I2CPMessageProducer.getRouterOptions()"
+     * @since 0.9.72+
+     */
+    static final int MAX_MEMBERS_CHARS = 255;
     /**
      * <p>
      * Tunnel quantity most recently pushed to this pool's session by {@link IdleChecker}, so each
@@ -50,8 +66,12 @@ public class TorrentDest {
 
     /** <p>Assigned torrents by Base64-encoded info hash key, guarded by synchronized methods. */
     private final Map<String, InfoHash> _torrents = new HashMap<>(1);
-    /** <p>Assigned torrent names by Base64-encoded info hash key, for the pool tooltip. */
-    private final Map<String, String> _names = new HashMap<>(1);
+    /**
+     * <p>Assigned torrent names by Base64-encoded info hash key, for the pool tooltip.
+     * <p>Kept in assignment order: the tooltip value is truncated to what the router can
+     * carry, and an unordered map would drop a different set of torrents on every push.
+     */
+    private final Map<String, String> _names = new LinkedHashMap<>(1);
     /** <p>The DHT node serving the torrent, if any. */
     private TorrentKRPC _dht;
     /** <p>The UDP tracker client, if any. */
@@ -223,16 +243,10 @@ public class TorrentDest {
         if (sess == null) {
             return;
         }
-        StringBuilder buf = new StringBuilder(_names.size() * 16);
-        for (String name : _names.values()) {
-            if (buf.length() > 0) {
-                buf.append('|');
-            }
-            buf.append(name.replace("|", " "));
-        }
+        String members = poolMembers(_names.values(), MAX_MEMBERS_CHARS);
         Properties props = new Properties();
-        props.setProperty("inbound." + PROP_POOL_MEMBERS, buf.toString());
-        props.setProperty("outbound." + PROP_POOL_MEMBERS, buf.toString());
+        props.setProperty("inbound." + PROP_POOL_MEMBERS, members);
+        props.setProperty("outbound." + PROP_POOL_MEMBERS, members);
         String nick;
         if (_torrents.size() == 1 && !_names.isEmpty()) {
             nick = I2PSnarkUtil.getNickname(_names.values().iterator().next());
@@ -246,6 +260,80 @@ public class TorrentDest {
             props.setProperty("outbound.nickname", nick);
         }
         sess.updateOptions(props);
+    }
+
+    /**
+     * <p>Joins the pool's torrent names into the value of the poolMembers property, kept
+     * inside the length the router can carry.
+     * <p>A pool of a dozen torrents runs past that limit, and the router drops the whole
+     * property rather than shortening it - so the tooltip the property exists for never
+     * appeared. Names are taken in assignment order until the limit is reached and the rest
+     * are named by how many there are, so a reader can tell a short list from a complete
+     * one. A name holding the separator is rewritten with a space, as it always was.
+     *
+     * @param names the pool's torrent names, in assignment order
+     * @param limit the longest value the property may carry, in characters
+     * @return the joined names, never longer than {@code limit}
+     * @since 0.9.72+
+     */
+    static String poolMembers(Collection<String> names, int limit) {
+        if (namesFitting(names, limit) >= names.size()) {
+            return joinNames(names, names.size());
+        }
+        // Refit with room reserved for the marker naming the names left out, sized for the
+        // widest marker this pool could need, so the result cannot pass the limit.
+        int reserve = (" (+" + names.size() + ')').length();
+        int shown = namesFitting(names, limit - reserve);
+        String joined = joinNames(names, shown);
+        String marker = " (+" + (names.size() - shown) + ')';
+        return joined.length() > 0 ? joined + marker : marker.trim();
+    }
+
+    /**
+     * <p>How many of the names fit a joined value no longer than the given budget.
+     *
+     * @param names the pool's torrent names, in assignment order
+     * @param budget the longest joined value allowed, in characters
+     * @return how many names fit, stopping at the first that does not
+     */
+    private static int namesFitting(Collection<String> names, int budget) {
+        int used = 0;
+        int shown = 0;
+        for (String name : names) {
+            int len = name.replace("|", " ").length();
+            if (shown > 0) {
+                len++;
+            }
+            if (used + len > budget) {
+                break;
+            }
+            used += len;
+            shown++;
+        }
+        return shown;
+    }
+
+    /**
+     * <p>Joins the first {@code count} names with the separator.
+     *
+     * @param names the pool's torrent names, in assignment order
+     * @param count how many of them to include
+     * @return the joined value, an empty string when {@code count} is zero
+     */
+    private static String joinNames(Collection<String> names, int count) {
+        StringBuilder buf = new StringBuilder(count * 16);
+        int i = 0;
+        for (String name : names) {
+            if (i >= count) {
+                break;
+            }
+            if (i > 0) {
+                buf.append('|');
+            }
+            buf.append(name.replace("|", " "));
+            i++;
+        }
+        return buf.toString();
     }
 
     /**
