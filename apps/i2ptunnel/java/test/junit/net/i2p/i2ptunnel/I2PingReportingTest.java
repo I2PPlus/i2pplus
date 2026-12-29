@@ -64,7 +64,7 @@ public class I2PingReportingTest {
     @Test
     public void testAnEarlyReturnIsNotCalledATimeout() {
         String why = I2Ping.failureReason(true, true, 3_000, TIMEOUT);
-        assertTrue(why, why.contains("3000ms"));
+        assertTrue(why, why.contains("3s"));
         assertTrue(why, why.contains("15s"));
     }
 

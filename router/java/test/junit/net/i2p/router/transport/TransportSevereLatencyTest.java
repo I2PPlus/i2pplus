@@ -99,7 +99,7 @@ public class TransportSevereLatencyTest {
         assertTrue(head, head.startsWith("Severe send latency -> 75s from creation to completion"));
         assertTrue(head, head.contains("Type: VariableTunnelBuildMessage"));
         assertTrue(head, head.contains("MsgID: 42"));
-        assertTrue(head, head.contains("Send: 1500ms"));
+        assertTrue(head, head.contains("Send: 1.5s"));
         assertTrue(head, head.contains("Queued: 40s"));
     }
 }

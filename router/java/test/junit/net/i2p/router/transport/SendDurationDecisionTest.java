@@ -91,7 +91,7 @@ public class SendDurationDecisionTest {
     @Test
     public void testKnownDurationKeepsTheSegment() {
         assertEquals(" * Send: 62s", sendClause(62_000L));
-        assertEquals(" * Time taken: 1500ms",
+        assertEquals(" * Time taken: 1.5s",
                      TransportImpl.durationClause("Time taken", 1500L));
         assertEquals(" * Send: 5s", sendClause(5000L));
         assertEquals(" * Send: 3m", sendClause(200_000L));

@@ -1735,15 +1735,27 @@ public class DataHelper {
     /**
      * <p>Format a duration in milliseconds to a human-readable string.
      * NOTE: {@link #formatDuration2} recommended in most cases for readability.
+     * <p>A duration of a second or more is seconds, to one decimal at most - "1.6s", not
+     * "1613ms". Milliseconds are only used below a second, where they are the unit the
+     * reader needs. The seconds band runs to three minutes and the minute band to two
+     * hours, as they always did, and a coarser unit carries no decimals at all.
      *
-     * @param ms the duration in milliseconds
-     * @return a compact string like "5s", "30m", "2h", "3d"
+     * @param ms the duration in milliseconds; a negative one renders with a leading "-"
+     * @return a compact string like "500ms", "1.6s", "30m", "2h", "3d"
      */
     public static String formatDuration(long ms) {
-        if (ms < 5 * 1000) {
+        if (ms < 0) {
+            // Callers subtract two clocks and do not always know which is ahead, and the
+            // tenth rounding below would turn -5s into "-4.-9s".
+            return ms == Long.MIN_VALUE ? "n/a" : '-' + formatDuration(-ms);
+        } else if (ms < 1000) {
             return ms + "ms";
         } else if (ms < 3 * 60 * 1000) {
-            return (ms / 1000) + "s";
+            // Whole tenths, rounded - a tenth of a second is the finest grain a reader
+            // acts on, and a whole second prints without a decimal point.
+            long tenths = (ms + 50) / 100;
+            long rest = tenths % 10;
+            return rest == 0 ? (tenths / 10) + "s" : (tenths / 10) + "." + rest + "s";
         } else if (ms < 120 * 60 * 1000) {
             return (ms / (60 * 1000)) + "m";
         } else if (ms < 3 * 24 * 60 * 60 * 1000) {
