@@ -2,9 +2,11 @@ package net.i2p.router.web;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.SortedMap;
 import net.i2p.router.CommSystemFacade;
 import net.i2p.router.Tuner;
@@ -25,366 +27,513 @@ public class TuningFormHandler extends FormHandler {
      */
     public TuningFormHandler() {}
 
-    /** <p>Tunable accepts Min/Max/Step range fields. */
-    private static final int HAS_RANGE = 1;
-    /** <p>Tunable accepts a Default field. */
-    private static final int HAS_DEFAULT = 2;
-    /** <p>Tunable accepts an Override (auto/manual) field. */
-    private static final int HAS_OVERRIDE = 4;
-
-    /** <p>A tunable parameter: property name, form-field prefix, and accepted suffix fields. */
-    private static final class Tunable {
+    /**
+     * <p>A tunable parameter: the property it names and the field-name prefix its row
+     * posts. Every parameter the Tuner registers has a band, a default and an auto-tuning
+     * toggle, so every row carries all five controls and the save path reads all five -
+     * there is nothing per-parameter left to declare.
+     */
+    static final class Tunable {
         /** <p>The property being tuned. */
         final String prop;
-        /** <p>Property prefix for per-destination overrides, if any. */
+        /** <p>Prefix of the property's Min, Max, Step, Default and Override fields. */
         final String prefix;
-        /** <p>How the property is shown and applied. */
-        final int flags;
 
         /**
          * <p>Names one tunable property.
          *
          * @param prop the property's name
-         * @param prefix the per-destination prefix, or null
-         * @param flags how the property is shown and applied
+         * @param prefix the field-name prefix of the row's controls
          */
-        Tunable(String prop, String prefix, int flags) {
+        Tunable(String prop, String prefix) {
             this.prop = prop;
             this.prefix = prefix;
-            this.flags = flags;
         }
     }
 
-    /** <p>The properties the tuner page manages. */
+    /**
+     * <p>The parameters the tuner page manages, as property name and form-field prefix.
+     * Every parameter the Tuner registers is editable whether or not it appears here -
+     * one generated for it if not - so this table only fixes the prefix for the entries
+     * whose field names do not follow the dot-stripped convention, and those names must
+     * stay stable because the setters below carry them.
+     */
     private static final List<Tunable> TUNED = new ArrayList<>(64);
     static {
         Tunable t;
         // Transport
-        t = new Tunable("ACK_FREQUENCY", "ackFrequency", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ACK_FREQUENCY", "ackFrequency");
         TUNED.add(t);
-        t = new Tunable("DATA_MESSAGE_TIMEOUT", "dataMessageTimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("DATA_MESSAGE_TIMEOUT", "dataMessageTimeout");
         TUNED.add(t);
-        t = new Tunable("MAX_OB_ESTABLISH_TIME", "obEstablishTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_OB_ESTABLISH_TIME", "obEstablishTime");
         TUNED.add(t);
-        t = new Tunable("MAX_IB_ESTABLISH_TIME", "ibEstablishTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_IB_ESTABLISH_TIME", "ibEstablishTime");
         TUNED.add(t);
-        t = new Tunable("i2np.udp.maxConcurrentEstablish", "maxConcurrentEstablish", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2np.udp.maxConcurrentEstablish", "maxConcurrentEstablish");
         TUNED.add(t);
         // Tunnel
-        t = new Tunable("REQUEUE_TIME", "requeueTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("REQUEUE_TIME", "requeueTime");
         TUNED.add(t);
-        t = new Tunable("REPLENISH_FREQUENCY", "replenishFrequency", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("REPLENISH_FREQUENCY", "replenishFrequency");
         TUNED.add(t);
-        t = new Tunable("SELECTOR_LOOP_DELAY", "selectorLoopDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("SELECTOR_LOOP_DELAY", "selectorLoopDelay");
         TUNED.add(t);
-        t = new Tunable("MAX_OB_MSGS_PER_PUMP", "obMsgsPerPump", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_OB_MSGS_PER_PUMP", "obMsgsPerPump");
         TUNED.add(t);
-        t = new Tunable("MAX_IB_MSGS_PER_PUMP", "ibMsgsPerPump", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_IB_MSGS_PER_PUMP", "ibMsgsPerPump");
         TUNED.add(t);
         // Streaming
-        t = new Tunable("INITIAL_WINDOW_SIZE", "initialWindowSize", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("INITIAL_WINDOW_SIZE", "initialWindowSize");
         TUNED.add(t);
-        t = new Tunable("INITIAL_RTO", "initialRTO", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("INITIAL_RTO", "initialRTO");
         TUNED.add(t);
-        t = new Tunable("INITIAL_ACK_DELAY", "initialAckDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("INITIAL_ACK_DELAY", "initialAckDelay");
         TUNED.add(t);
-        t = new Tunable("PASSIVE_FLUSH_DELAY", "passiveFlushDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("PASSIVE_FLUSH_DELAY", "passiveFlushDelay");
         TUNED.add(t);
-        t = new Tunable("MAX_STREAMS", "maxStreams", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_STREAMS", "maxStreams");
         TUNED.add(t);
         // I2CP
-        t = new Tunable("CLIENT_WRITER_QUEUE_SIZE", "writerQueueSize", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("CLIENT_WRITER_QUEUE_SIZE", "writerQueueSize");
         TUNED.add(t);
         // CoDel
-        t = new Tunable("CODEL_TARGET", "codelTarget", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("CODEL_TARGET", "codelTarget");
         TUNED.add(t);
-        t = new Tunable("CODEL_INTERVAL", "codelInterval", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("CODEL_INTERVAL", "codelInterval");
         TUNED.add(t);
         // Westwood
-        t = new Tunable("WESTWOOD_DECAY_FACTOR", "westwoodDecayFactor", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("WESTWOOD_DECAY_FACTOR", "westwoodDecayFactor");
         TUNED.add(t);
         // Streaming (continued)
-        t = new Tunable("i2p.streaming.maxSlowStartWindow", "maxSlowStartWindow", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxSlowStartWindow", "maxSlowStartWindow");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.maxInboundBuffer", "maxInboundBuffer", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxInboundBuffer", "maxInboundBuffer");
         TUNED.add(t);
         // Buffers & Threads
-        t = new Tunable("crypto.x25519.precalcMin", "xdhPreCalcMin", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("crypto.x25519.precalcMin", "xdhPreCalcMin");
         TUNED.add(t);
-        t = new Tunable("crypto.edh.precalcMin", "edhPrecalcMin", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("crypto.edh.precalcMin", "edhPrecalcMin");
         TUNED.add(t);
-        t = new Tunable("crypto.mlkem.precalcMin", "mlkemPrecalcMin", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("crypto.mlkem.precalcMin", "mlkemPrecalcMin");
         TUNED.add(t);
-        t = new Tunable("ntcp.sendFinisher.threads", "ntcpThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.sendFinisher.threads", "ntcpThreads");
         TUNED.add(t);
-        t = new Tunable("ntcp.sendFinisher.queueCapacity", "ntcpQueueCapacity", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.sendFinisher.queueCapacity", "ntcpQueueCapacity");
         TUNED.add(t);
-        t = new Tunable("udp.packetHandler.maxThreads", "udpHandlerThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.packetHandler.maxThreads", "udpHandlerThreads");
         TUNED.add(t);
-        t = new Tunable("router.peerOutboundQueueSize", "peerOutboundQueue", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.peerOutboundQueueSize", "peerOutboundQueue");
         TUNED.add(t);
         // Router Core
-        t = new Tunable("router.transitThrottleFactor", "transitThrottleFactor", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.transitThrottleFactor", "transitThrottleFactor");
         TUNED.add(t);
-        t = new Tunable("router.throttleRejectExponent", "throttleRejectExponent", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.throttleRejectExponent", "throttleRejectExponent");
         TUNED.add(t);
-        t = new Tunable("router.maxParticipatingTunnels", "maxParticipatingTunnels", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.maxParticipatingTunnels", "maxParticipatingTunnels");
         TUNED.add(t);
-        t = new Tunable("router.buildHandlerMaxQueue", "buildHandlerMaxQueue", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.buildHandlerMaxQueue", "buildHandlerMaxQueue");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.goodDeficitThrottle", "goodDeficitThrottle", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.goodDeficitThrottle", "goodDeficitThrottle");
         TUNED.add(t);
-        t = new Tunable("router.tunnel.perTunnelBweDivisor", "perTunnelBweDivisor", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.tunnel.perTunnelBweDivisor", "perTunnelBweDivisor");
         TUNED.add(t);
-        t = new Tunable("router.tunnelGrowthFactor", "tunnelGrowthFactor", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.tunnelGrowthFactor", "tunnelGrowthFactor");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.serverHandler.threads", "threads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.serverHandler.threads", "threads");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.serverHandler.queueCapacity", "serverBacklogQueue", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.serverHandler.queueCapacity", "serverBacklogQueue");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.server.threads", "serverThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.server.threads", "serverThreads");
         TUNED.add(t);
         // Streaming congestion
-        t = new Tunable("i2p.streaming.maxRTO", "maxRTO", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxRTO", "maxRTO");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.maxResendDelay", "maxResendDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxResendDelay", "maxResendDelay");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.maxRetransmissions", "maxRetransmissions", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxRetransmissions", "maxRetransmissions");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.maxRtt", "maxRtt", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxRtt", "maxRtt");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.initialResendDelay", "initialResendDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.initialResendDelay", "initialResendDelay");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.immediateAckDelay", "immediateAckDelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.immediateAckDelay", "immediateAckDelay");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.ackDelayRttDivisor", "ackDelayRttDivisor", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.ackDelayRttDivisor", "ackDelayRttDivisor");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.minResendDelay", "minResendDelay", HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.minResendDelay", "minResendDelay");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.congestionAvoidanceGrowthRateFactor", "congestionAvoidanceGrowth", HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.congestionAvoidanceGrowthRateFactor", "congestionAvoidanceGrowth");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.slowStartGrowthRateFactor", "slowStartGrowth", HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.slowStartGrowthRateFactor", "slowStartGrowth");
         TUNED.add(t);
         // NetDB
-        t = new Tunable("netdb.searchLimit", "netDBSearchLimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("netdb.searchLimit", "netDBSearchLimit");
         TUNED.add(t);
-        t = new Tunable("netdb.maxConcurrent", "netDBMaxConcurrent", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("netdb.maxConcurrent", "netDBMaxConcurrent");
         TUNED.add(t);
-        t = new Tunable("netdb.singleSearchTime", "netDBSingleSearchTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("netdb.singleSearchTime", "netDBSingleSearchTime");
         TUNED.add(t);
-        t = new Tunable("netdb.maxSearchTime", "netDBMaxSearchTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("netdb.maxSearchTime", "netDBMaxSearchTime");
         TUNED.add(t);
-        t = new Tunable("netdb.resendTimeout", "netDBResendTimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("netdb.resendTimeout", "netDBResendTimeout");
         TUNED.add(t);
-        t = new Tunable("netdb.leaseResendCount", "netDBLeaseResend", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("netdb.leaseResendCount", "netDBLeaseResend");
         TUNED.add(t);
-        t = new Tunable("router.exploreBredth", "exploreBredth", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.exploreBredth", "exploreBredth");
         TUNED.add(t);
         // Peer management
-        t = new Tunable("profileOrganizer.maxProfiles", "maxProfiles", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("profileOrganizer.maxProfiles", "maxProfiles");
         TUNED.add(t);
-        t = new Tunable("profileOrganizer.minFastPeers", "minFastPeers", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("profileOrganizer.minFastPeers", "minFastPeers");
         TUNED.add(t);
-        t = new Tunable("profileOrganizer.lossyThreshold", "lossyThreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("profileOrganizer.lossyThreshold", "lossyThreshold");
         TUNED.add(t);
-        t = new Tunable("profileOrganizer.maxFastPeers", "maxFastPeers", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("profileOrganizer.maxFastPeers", "maxFastPeers");
         TUNED.add(t);
-        t = new Tunable("profileOrganizer.minHighCapacityPeers", "minHighCapPeers", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("profileOrganizer.minHighCapacityPeers", "minHighCapPeers");
         TUNED.add(t);
-        t = new Tunable("profileOrganizer.maxHighCapacityPeers", "maxHighCapPeers", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("profileOrganizer.maxHighCapacityPeers", "maxHighCapPeers");
         TUNED.add(t);
         // Build timeouts
-        t = new Tunable("i2p.tunnel.build.requestTimeout", "buildRequestTimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.build.requestTimeout", "buildRequestTimeout");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.build.firstHopTimeout", "buildFirstHopTimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.build.firstHopTimeout", "buildFirstHopTimeout");
         TUNED.add(t);
 // Streaming
-        t = new Tunable("CONNECT_TIMEOUT_MULTIPLIER", "connectTimeoutMultiplier", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("CONNECT_TIMEOUT_MULTIPLIER", "connectTimeoutMultiplier");
         TUNED.add(t);
 // NetDB
-        t = new Tunable("MAX_LS_LOOKUP_TIME", "maxLsLookupTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_LS_LOOKUP_TIME", "maxLsLookupTime");
         TUNED.add(t);
-        t = new Tunable("MAX_RI_LOOKUP_TIME", "maxRiLookupTime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("MAX_RI_LOOKUP_TIME", "maxRiLookupTime");
         TUNED.add(t);
 // Transport
-        t = new Tunable("NTCP_ESTABLISH_TIMEOUT", "ntcpEstablishTimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("NTCP_ESTABLISH_TIMEOUT", "ntcpEstablishTimeout");
         TUNED.add(t);
 // Congestion
-        t = new Tunable("RED_MAX_DROP_PROB", "redMaxDropProb", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("RED_MAX_DROP_PROB", "redMaxDropProb");
         TUNED.add(t);
-        t = new Tunable("RED_MAX_THRESHOLD", "redMaxThreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("RED_MAX_THRESHOLD", "redMaxThreshold");
         TUNED.add(t);
-        t = new Tunable("RED_MIN_THRESHOLD", "redMinThreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("RED_MIN_THRESHOLD", "redMinThreshold");
         TUNED.add(t);
 // I2CP
-        t = new Tunable("i2cp.internalQueueSize", "i2cpInternalqueuesize", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2cp.internalQueueSize", "i2cpInternalqueuesize");
         TUNED.add(t);
 // Router
-        t = new Tunable("i2p.router.handlerThreadPriority", "i2pRouterHandlerthreadpriority", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.router.handlerThreadPriority", "i2pRouterHandlerthreadpriority");
         TUNED.add(t);
-        t = new Tunable("i2p.router.maxDispatchAge", "i2pRouterMaxdispatchage", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.router.maxDispatchAge", "i2pRouterMaxdispatchage");
         TUNED.add(t);
 // Streaming
-        t = new Tunable("i2p.streaming.inactivityTimeout", "i2pStreamingInactivitytimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.inactivityTimeout", "i2pStreamingInactivitytimeout");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.maxSynResends", "i2pStreamingMaxsynresends", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxSynResends", "i2pStreamingMaxsynresends");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.maxWindowSize", "i2pStreamingMaxwindowsize", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.maxWindowSize", "i2pStreamingMaxwindowsize");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.minPacingRate", "i2pStreamingMinpacingrate", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.minPacingRate", "i2pStreamingMinpacingrate");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.rtoMultiplier", "i2pStreamingRtomultiplier", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.rtoMultiplier", "i2pStreamingRtomultiplier");
         TUNED.add(t);
 // Tunnel
-        t = new Tunable("i2p.tunnel.build.maxLookupLimit", "i2pTunnelBuildMaxlookuplimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.build.maxLookupLimit", "i2pTunnelBuildMaxlookuplimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.build.percentLookupLimit", "i2pTunnelBuildPercentlookuplimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.build.percentLookupLimit", "i2pTunnelBuildPercentlookuplimit");
         TUNED.add(t);
 // Transit throttles
-        t = new Tunable("i2p.tunnel.participatingThrottle.loadWeight", "i2pTunnelParticipatingthrottleLoadweight", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.participatingThrottle.loadWeight", "i2pTunnelParticipatingthrottleLoadweight");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.participatingThrottle.maxLimit", "i2pTunnelParticipatingthrottleMaxlimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.participatingThrottle.maxLimit", "i2pTunnelParticipatingthrottleMaxlimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.participatingThrottle.minLimit", "i2pTunnelParticipatingthrottleMinlimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.participatingThrottle.minLimit", "i2pTunnelParticipatingthrottleMinlimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.participatingThrottle.percentLimit", "i2pTunnelParticipatingthrottlePercentlimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.participatingThrottle.percentLimit", "i2pTunnelParticipatingthrottlePercentlimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.participatingThrottle.rejectSteepness", "i2pTunnelParticipatingthrottleRejectsteepness", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.participatingThrottle.rejectSteepness", "i2pTunnelParticipatingthrottleRejectsteepness");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.participatingThrottle.rejectThreshold", "i2pTunnelParticipatingthrottleRejectthreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.participatingThrottle.rejectThreshold", "i2pTunnelParticipatingthrottleRejectthreshold");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.burst1sThreshold", "i2pTunnelRequestthrottleBurst1sthreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.burst1sThreshold", "i2pTunnelRequestthrottleBurst1sthreshold");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.highLoadCpuPct", "i2pTunnelRequestthrottleHighloadcpupct", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.highLoadCpuPct", "i2pTunnelRequestthrottleHighloadcpupct");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.highLoadLagMs", "i2pTunnelRequestthrottleHighloadlagms", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.highLoadLagMs", "i2pTunnelRequestthrottleHighloadlagms");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.loadWeight", "i2pTunnelRequestthrottleLoadweight", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.loadWeight", "i2pTunnelRequestthrottleLoadweight");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.maxLimit", "i2pTunnelRequestthrottleMaxlimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.maxLimit", "i2pTunnelRequestthrottleMaxlimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.minLimit", "i2pTunnelRequestthrottleMinlimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.minLimit", "i2pTunnelRequestthrottleMinlimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.moderateLoadCpuPct", "i2pTunnelRequestthrottleModerateloadcpupct", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.moderateLoadCpuPct", "i2pTunnelRequestthrottleModerateloadcpupct");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.moderateLoadLagMs", "i2pTunnelRequestthrottleModerateloadlagms", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.moderateLoadLagMs", "i2pTunnelRequestthrottleModerateloadlagms");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.percentLimit", "i2pTunnelRequestthrottlePercentlimit", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.percentLimit", "i2pTunnelRequestthrottlePercentlimit");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.rejectSteepness", "i2pTunnelRequestthrottleRejectsteepness", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.rejectSteepness", "i2pTunnelRequestthrottleRejectsteepness");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.rejectThreshold", "i2pTunnelRequestthrottleRejectthreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.rejectThreshold", "i2pTunnelRequestthrottleRejectthreshold");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.requestThrottle.sustainedModerateLoadMs", "i2pTunnelRequestthrottleSustainedmoderateloadms", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.requestThrottle.sustainedModerateLoadMs", "i2pTunnelRequestthrottleSustainedmoderateloadms");
         TUNED.add(t);
 // Tunnel
-        t = new Tunable("i2p.tunnel.socketConnectTimeout", "i2pTunnelSocketconnecttimeout", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.socketConnectTimeout", "i2pTunnelSocketconnecttimeout");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.targetBuffer", "i2pTunnelTargetbuffer", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.targetBuffer", "i2pTunnelTargetbuffer");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.untestedMultiplier", "i2pTunnelUntestedmultiplier", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.untestedMultiplier", "i2pTunnelUntestedmultiplier");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.clientRunner.max", "i2ptunnelClientrunnerMax", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.clientRunner.max", "i2ptunnelClientrunnerMax");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.maxConnections", "i2ptunnelMaxconnections", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.maxConnections", "i2ptunnelMaxconnections");
         TUNED.add(t);
 // Transport
-        t = new Tunable("ntcp.failsafe.iterationFreq", "ntcpFailsafeIterationfreq", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.failsafe.iterationFreq", "ntcpFailsafeIterationfreq");
         TUNED.add(t);
-        t = new Tunable("ntcp.maxWriteBufs", "ntcpMaxwritebufs", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.maxWriteBufs", "ntcpMaxwritebufs");
         TUNED.add(t);
-        t = new Tunable("ntcp.reader.threads", "ntcpReaderThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.reader.threads", "ntcpReaderThreads");
         TUNED.add(t);
-        t = new Tunable("ntcp.sendPool.capacity", "ntcpSendpoolCapacity", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.sendPool.capacity", "ntcpSendpoolCapacity");
         TUNED.add(t);
-        t = new Tunable("ntcp.writer.threads", "ntcpWriterThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.writer.threads", "ntcpWriterThreads");
         TUNED.add(t);
-        t = new Tunable("rdns.corePoolSize", "rdnsCorepoolsize", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("rdns.corePoolSize", "rdnsCorepoolsize");
         TUNED.add(t);
 // Router
-        t = new Tunable("router.buildHandlerThreads", "routerBuildhandlerthreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.buildHandlerThreads", "routerBuildhandlerthreads");
         TUNED.add(t);
-        t = new Tunable("i2p.timer.threads", "timerThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.timer.threads", "timerThreads");
         TUNED.add(t);
 // Transit throttles
-        t = new Tunable("router.defaultProcessingTimeThrottle", "routerDefaultprocessingtimethrottle", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("router.defaultProcessingTimeThrottle", "routerDefaultprocessingtimethrottle");
         TUNED.add(t);
 // Tunnel
-        t = new Tunable("tunnel.build.maxConcurrent", "tunnelBuildMaxconcurrent", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.build.maxConcurrent", "tunnelBuildMaxconcurrent");
         TUNED.add(t);
-        t = new Tunable("tunnel.peerSelection.activityWindowMultiplier", "tunnelPeerselectionActivitywindowmultiplier", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.peerSelection.activityWindowMultiplier", "tunnelPeerselectionActivitywindowmultiplier");
         TUNED.add(t);
-        t = new Tunable("tunnel.pool.backoffMs", "tunnelPoolBackoffms", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.pool.backoffMs", "tunnelPoolBackoffms");
         TUNED.add(t);
-        t = new Tunable("tunnel.pool.failureThreshold", "tunnelPoolFailurethreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.pool.failureThreshold", "tunnelPoolFailurethreshold");
         TUNED.add(t);
-        t = new Tunable("tunnel.pool.rotationReserve", "tunnelPoolRotationreserve", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.pool.rotationReserve", "tunnelPoolRotationreserve");
         TUNED.add(t);
-        // Params that were Tuner-tunable but absent from this whitelist, so the
-        // console rendered their rows read-only: getFormPrefix() returned null
-        // and no input was emitted. Listed here to make them editable. Prefixes
+        // Params added to this table after the fact: they were Tuner-tunable but
+        // absent from it, so the console rendered their rows read-only. Prefixes
         // follow the existing lower-case, dot-stripped convention and must stay
         // unique across TUNED because the POST handler maps field -> property
         // through this same list.
-        t = new Tunable("i2p.tunnel.ivFilterM", "i2ptunnelivFilterM", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.ivFilterM", "i2ptunnelivFilterM");
         TUNED.add(t);
-        t = new Tunable("tunnel.build.staleThreshold", "tunnelbuildstaleThreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.build.staleThreshold", "tunnelbuildstaleThreshold");
         TUNED.add(t);
-        t = new Tunable("tunnel.build.concurrencyThrottle", "tunnelbuildconcurrencyThrottle", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.build.concurrencyThrottle", "tunnelbuildconcurrencyThrottle");
         TUNED.add(t);
-        t = new Tunable("tunnel.build.firstHopCooldown", "tunnelbuildfirstHopCooldown", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.build.firstHopCooldown", "tunnelbuildfirstHopCooldown");
         TUNED.add(t);
-        t = new Tunable("tunnel.build.firstHopThreshold", "tunnelbuildfirstHopThreshold", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.build.firstHopThreshold", "tunnelbuildfirstHopThreshold");
         TUNED.add(t);
-        t = new Tunable("i2p.streaming.receiveWorkerThreads", "i2pstreamingreceiveWorkerThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.streaming.receiveWorkerThreads", "i2pstreamingreceiveWorkerThreads");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.serverIO.threads", "i2ptunnelserverIOthreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.serverIO.threads", "i2ptunnelserverIOthreads");
         TUNED.add(t);
-        t = new Tunable("i2ptunnel.serverIO.stallTimeoutMs", "i2ptunnelserverIOstallTimeoutMs", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2ptunnel.serverIO.stallTimeoutMs", "i2ptunnelserverIOstallTimeoutMs");
         TUNED.add(t);
-        t = new Tunable("ntcp.pumper.maxIdleLps", "ntcppummermaxIdleLps", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("ntcp.pumper.maxIdleLps", "ntcppummermaxIdleLps");
         TUNED.add(t);
-        t = new Tunable("tunnel.pumper.queueCapacity", "tunnelPumperQueuecapacity", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.pumper.queueCapacity", "tunnelPumperQueuecapacity");
         TUNED.add(t);
-        t = new Tunable("tunnel.pumper.threads", "tunnelPumperThreads", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.pumper.threads", "tunnelPumperThreads");
         TUNED.add(t);
-        t = new Tunable("tunnel.testJob.maxQueued", "tunnelTestjobMaxqueued", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.testJob.maxQueued", "tunnelTestjobMaxqueued");
         TUNED.add(t);
-        t = new Tunable("tunnel.testJob.maxTestDelay", "tunnelTestjobMaxtestdelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.testJob.maxTestDelay", "tunnelTestjobMaxtestdelay");
         TUNED.add(t);
-        t = new Tunable("tunnel.testJob.minTestDelay", "tunnelTestjobMintestdelay", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("tunnel.testJob.minTestDelay", "tunnelTestjobMintestdelay");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.testJob.maxTestPeriod", "tunnelTestjobMaxtestperiod", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.testJob.maxTestPeriod", "tunnelTestjobMaxtestperiod");
         TUNED.add(t);
-        t = new Tunable("i2p.tunnel.testJob.minTestPeriod", "tunnelTestjobMintestperiod", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("i2p.tunnel.testJob.minTestPeriod", "tunnelTestjobMintestperiod");
         TUNED.add(t);
 // Transport
-        t = new Tunable("udp.establish.maxQueuedOutbound", "udpEstablishMaxqueuedoutbound", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.establish.maxQueuedOutbound", "udpEstablishMaxqueuedoutbound");
         TUNED.add(t);
-        t = new Tunable("udp.peer.concurrentMaxMessages", "udpPeerConcurrentmaxmessages", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.concurrentMaxMessages", "udpPeerConcurrentmaxmessages");
         TUNED.add(t);
-        t = new Tunable("udp.peer.initConcurrentMsgs", "udpPeerInitconcurrentmsgs", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.initConcurrentMsgs", "udpPeerInitconcurrentmsgs");
         TUNED.add(t);
-        t = new Tunable("udp.peer.initRTO", "udpPeerInitrto", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.initRTO", "udpPeerInitrto");
         TUNED.add(t);
-        t = new Tunable("udp.peer.maxRTO", "udpPeerMaxrto", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.maxRTO", "udpPeerMaxrto");
         TUNED.add(t);
-        t = new Tunable("udp.peer.maxSendWindow", "udpPeerMaxsendwindow", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.maxSendWindow", "udpPeerMaxsendwindow");
         TUNED.add(t);
-        t = new Tunable("udp.peer.minConcurrentMsgs", "udpPeerMinconcurrentmsgs", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.minConcurrentMsgs", "udpPeerMinconcurrentmsgs");
         TUNED.add(t);
-        t = new Tunable("udp.peer.minRTO", "udpPeerMinrto", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.minRTO", "udpPeerMinrto");
         TUNED.add(t);
-        t = new Tunable("udp.peer.outboundMsgExpiration", "udpPeerOutboundmsgexpiration", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.outboundMsgExpiration", "udpPeerOutboundmsgexpiration");
         TUNED.add(t);
-        t = new Tunable("udp.peer.postRTOWindowMTUs", "udpPeerPostrtowindowmtus", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.postRTOWindowMTUs", "udpPeerPostrtowindowmtus");
         TUNED.add(t);
-        t = new Tunable("udp.peer.sentMessagesCleanTime", "udpPeerSentmessagescleantime", HAS_RANGE | HAS_DEFAULT | HAS_OVERRIDE);
+        t = new Tunable("udp.peer.sentMessagesCleanTime", "udpPeerSentmessagescleantime");
         TUNED.add(t);
     }
 
     /** <p>Form field values submitted via jsp:setProperty, keyed by field name. */
     private final Map<String, String> _formValues = new HashMap<>(128);
+
+    /**
+     * <p>Field prefixes the table already uses, so a generated prefix can be checked
+     * against them. Built once from {@link #TUNED}.
+     */
+    private static final Set<String> TABLE_PREFIXES = new HashSet<>(128);
+    static {
+        for (Tunable t : TUNED)
+            TABLE_PREFIXES.add(t.prefix);
+    }
+
+    /**
+     * <p>Field prefix generated for a parameter the table does not name: the name
+     * with its dots removed and the first letter lowered, the convention the newer table
+     * entries follow. If the table already owns that prefix for another parameter, the
+     * name with its dots kept is used instead, since parameter names are unique.
+     *
+     * @param prop the Tuner param name
+     * @return a prefix for the row's Min, Max, Step, Default and Override fields
+     * @since 0.9.72+
+     */
+    static String generatedPrefix(String prop) {
+        String gen = prop.replace(".", "");
+        gen = Character.toLowerCase(gen.charAt(0)) + gen.substring(1);
+        return TABLE_PREFIXES.contains(gen) ? prop : gen;
+    }
+
+    /**
+     * <p>The tunable entry for a parameter: the table's if it names one, otherwise one
+     * generated for it. The rule is stateless, so the page that renders a row's input
+     * names and the save path that reads them always agree.
+     *
+     * @param prop the Tuner param name
+     * @return the entry that decides the row's field names, never null
+     * @since 0.9.72+
+     */
+    static Tunable tunableFor(String prop) {
+        for (Tunable t : TUNED) {
+            if (t.prop.equals(prop))
+                return t;
+        }
+        return new Tunable(prop, generatedPrefix(prop));
+    }
+
+    /**
+     * <p>The hand-maintained table of parameters, for the checks that its prefixes stay
+     * unique and that a generated prefix does not land on one it already owns.
+     *
+     * @return one entry per parameter the table names
+     * @since 0.9.72+
+     */
+    static List<Tunable> tableTunables() {
+        return TUNED;
+    }
+
+    /**
+     * <p>Every parameter the page can write: the table, then every parameter the Tuner
+     * registers that the table does not name.
+     * <p>The table is a hand-maintained list and the Tuner's parameter list is not, so a
+     * parameter added to the Tuner without an entry here used to render read-only, and an
+     * entry added here without the matching setters rendered editable inputs whose values
+     * were thrown away. Neither is a choice any more: the row controls come from the
+     * parameter, and the submitted values are read from the request as well as from the
+     * setters.
+     *
+     * @param tuner the router's tuner, or null when the autotuner is not running
+     * @return one entry per editable parameter, table entries first, prefixes unique
+     * @since 0.9.72+
+     */
+    static List<Tunable> editableTunables(Tuner tuner) {
+        List<Tunable> all = new ArrayList<>(TUNED);
+        if (tuner == null)
+            return all;
+        Set<String> named = new HashSet<>(TUNED.size() * 2);
+        for (Tunable t : TUNED)
+            named.add(t.prop);
+        for (Tuner.ParamSnapshot s : tuner.getSnapshots()) {
+            if (named.contains(s.name))
+                continue;
+            named.add(s.name);
+            all.add(tunableFor(s.name));
+        }
+        return all;
+    }
+
+    /**
+     * <p>The submitted value of one form field.
+     * <p>A field whose parameter has no setter in this class never reaches
+     * {@link #_formValues} - {@code jsp:setProperty property="*"} skips a parameter with
+     * no matching setter, silently - so fall back to the parameter map the page include
+     * hands over. Without that, an input rendered for such a parameter accepts a value,
+     * reports "Tuning ranges saved", and writes nothing.
+     *
+     * @param name the field name, e.g. {@code tunnelbuildfirstHopCooldownMin}
+     * @return the submitted text, or null when the field was not posted
+     * @since 0.9.72+
+     */
+    private String field(String name) {
+        String v = _formValues.get(name);
+        if (v != null)
+            return v;
+        if (_settings == null)
+            return null;
+        Object o = _settings.get(name);
+        if (o instanceof String[]) {
+            String[] arr = (String[]) o;
+            return arr.length > 0 ? arr[0] : null;
+        }
+        return o != null ? o.toString() : null;
+    }
+
+    /**
+     * <p>Collect the band, default and auto-tuning fields of the given parameters into
+     * autotune property keys, without touching the tuner or the session. Every parameter
+     * has all five, so all five are read.
+     *
+     * @param tunables the parameters whose fields to read
+     * @return property key to validated value, empty when nothing was submitted
+     * @since 0.9.72+
+     */
+    Map<String, String> collectChanges(List<Tunable> tunables) {
+        Map<String, String> changes = new HashMap<>();
+        for (Tunable t : tunables) {
+            saveField(changes, t.prop, "Min", field(t.prefix + "Min"));
+            saveField(changes, t.prop, "Max", field(t.prefix + "Max"));
+            saveField(changes, t.prop, "Step", field(t.prefix + "Step"));
+            saveField(changes, t.prop, "Default", field(t.prefix + "Default"));
+        }
+        return changes;
+    }
+
+    /**
+     * <p>The auto-tuning toggle of each given parameter, as a tuner call, or null when the
+     * field was not posted for it.
+     *
+     * @param tunables the parameters whose toggles to read
+     * @return parameter name to the posted text, empty when nothing was submitted
+     * @since 0.9.72+
+     */
+    Map<String, String> collectOverrides(List<Tunable> tunables) {
+        Map<String, String> overrides = new HashMap<>();
+        for (Tunable t : tunables) {
+            String v = field(t.prefix + "Override");
+            if (v != null)
+                overrides.put(t.prop, v);
+        }
+        return overrides;
+    }
 
     /**
      * <p>Record the Default control for the ACK_FREQUENCY Tuner param: the default
@@ -4264,16 +4413,16 @@ public class TuningFormHandler extends FormHandler {
     /**
      * <p>Form-field prefix for a tunable param, used by TuningHelper to render the
      * row's input names so they match the setters in this class.
-     * Params not listed here have no user overrides and are rendered read-only.
+     * <p>A parameter the table does not name gets a generated prefix rather than null, so
+     * every parameter the Tuner registers is editable: the table is maintained by hand and
+     * the Tuner's list is not, and a parameter that fell out of it rendered as a read-only
+     * row with an empty Auto column - six of them on a live router, including two whose
+     * values the Tuner had already moved well away from their defaults.
      * @param prop the Tuner param name
-     * @return the prefix, or null if the param has no form controls
+     * @return the prefix, never null
      */
     public static String getFormPrefix(String prop) {
-        for (Tunable t : TUNED) {
-            if (t.prop.equals(prop))
-                return t.prefix;
-        }
-        return null;
+        return tunableFor(prop).prefix;
     }
 
     /**
@@ -4350,24 +4499,14 @@ public class TuningFormHandler extends FormHandler {
         if (!_action.equals(_t("Save")))
             return;
 
-        Map<String, String> changes = new HashMap<>();
-        for (Tunable t : TUNED) {
-            if ((t.flags & HAS_RANGE) != 0) {
-                saveField(changes, t.prop, "Min", _formValues.get(t.prefix + "Min"));
-                saveField(changes, t.prop, "Max", _formValues.get(t.prefix + "Max"));
-                saveField(changes, t.prop, "Step", _formValues.get(t.prefix + "Step"));
-            }
-            if ((t.flags & HAS_DEFAULT) != 0)
-                saveField(changes, t.prop, "Default", _formValues.get(t.prefix + "Default"));
-        }
+        Tuner tuner = getTuner();
+        List<Tunable> tunables = editableTunables(tuner);
+        Map<String, String> changes = collectChanges(tunables);
 
         // Process auto-tuning overrides (checkbox toggle)
-        Tuner tuner = getTuner();
         if (tuner != null) {
-            for (Tunable t : TUNED) {
-                if ((t.flags & HAS_OVERRIDE) != 0)
-                    applyOverride(tuner, t.prop, _formValues.get(t.prefix + "Override"));
-            }
+            for (Map.Entry<String, String> entry : collectOverrides(tunables).entrySet())
+                applyOverride(tuner, entry.getKey(), entry.getValue());
         }
 
         if (!changes.isEmpty()) {

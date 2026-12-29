@@ -495,16 +495,17 @@ public class TuningHelper extends HelperBase {
             buf.append("<tbody>");
 
             for (ParamSnapshot s : params) {
+                // Every parameter the Tuner registers has form controls, so every row is
+                // editable - see TuningFormHandler.getFormPrefix().
                 String prefix = TuningFormHandler.getFormPrefix(s.name);
                 // The delta and the chart are measured against the default the
                 // band can hold, not the shipped one - see reachableDefault().
                 int bandDefault = reachableDefault(s.defaultValue, s.min, s.max);
                 String sparkSvg = renderSparkline(s.valueHistory, bandDefault);
 
-                buf.append("<tr");
-                if (prefix != null)
-                    buf.append(" data-prefix=\"").append(prefix).append("\"");
-                buf.append(" data-current=\"").append(s.currentValue).append("\">")
+                buf.append("<tr")
+                   .append(" data-prefix=\"").append(prefix).append("\"")
+                   .append(" data-current=\"").append(s.currentValue).append("\">")
                    .append("<td class=parameter title=\"").append(esc(s.name)).append("\">").append(esc(getDisplayName(s.name)));
                 String desc = PARAM_DESCRIPTIONS.get(s.name);
                 if (desc != null) {
@@ -520,29 +521,19 @@ public class TuningHelper extends HelperBase {
                 }
                 buf.append("</td>");
 
-                if (prefix != null) {
-                    // col3: editable default value
-                    buf.append("<td class=default><input type=number size=6 name=\"").append(prefix).append("Default\" value=\"").append(s.defaultValue).append("\"></td>");
+                // col3: editable default value
+                buf.append("<td class=default><input type=number size=6 name=\"").append(prefix).append("Default\" value=\"").append(s.defaultValue).append("\"></td>");
 
-                    buf.append("<td class=min><input type=number size=6 name=\"").append(prefix).append("Min\" value=\"").append(s.min).append("\"></td>")
-                       .append("<td class=max><input type=number size=6 name=\"").append(prefix).append("Max\" value=\"").append(s.max).append("\"></td>")
-                       .append("<td class=step><input type=number size=4 name=\"").append(prefix).append("Step\" value=\"").append(s.step).append("\"></td>")
-                       .append("<td class=history>").append(sparkSvg).append("</td>")
-                       .append("<td class=auto>")
-                       // hidden field sends current value when checkbox unchecked
-                       .append("<input type=hidden name=\"").append(prefix).append("Override\" value=\"").append(s.currentValue).append("\">")
-                       // checkbox sends -1 when checked (auto-tuning on)
-                       .append("<input type=checkbox class=\"optbox slider tuning-toggle\" name=\"").append(prefix).append("Override\" value=\"-1\"")
-                       .append(s.autoTuning ? " checked" : "").append("></td>");
-                } else {
-                    // autotuner-only param: no user overrides, display read-only
-                    buf.append("<td class=default>").append(s.defaultValue).append("</td>")
-                       .append("<td class=min>").append(s.min).append("</td>")
-                       .append("<td class=max>").append(s.max).append("</td>")
-                       .append("<td class=step>").append(s.step).append("</td>")
-                       .append("<td class=history>").append(sparkSvg).append("</td>")
-                       .append("<td class=auto></td>");
-                }
+                buf.append("<td class=min><input type=number size=6 name=\"").append(prefix).append("Min\" value=\"").append(s.min).append("\"></td>")
+                   .append("<td class=max><input type=number size=6 name=\"").append(prefix).append("Max\" value=\"").append(s.max).append("\"></td>")
+                   .append("<td class=step><input type=number size=4 name=\"").append(prefix).append("Step\" value=\"").append(s.step).append("\"></td>")
+                   .append("<td class=history>").append(sparkSvg).append("</td>")
+                   .append("<td class=auto>")
+                   // hidden field sends current value when checkbox unchecked
+                   .append("<input type=hidden name=\"").append(prefix).append("Override\" value=\"").append(s.currentValue).append("\">")
+                   // checkbox sends -1 when checked (auto-tuning on)
+                   .append("<input type=checkbox class=\"optbox slider tuning-toggle\" name=\"").append(prefix).append("Override\" value=\"-1\"")
+                   .append(s.autoTuning ? " checked" : "").append("></td>");
                 buf.append("</tr>");
             }
 
