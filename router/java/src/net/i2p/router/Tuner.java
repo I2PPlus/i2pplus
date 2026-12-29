@@ -12518,8 +12518,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * Cross-refs: {@code crypto.EDHEmpty} (the pool ran dry), memory pressure.
      * <p>The floor tracks what the router consumes, in both directions. It grew on an
      * empty-pool event and came back one pair a cycle only while the router was stressed,
-     * and the cycle did not run at all when the pool was not running dry. Measured: 1,543
-     * pairs held against one key a minute, with the pool having never run dry.
+     * and the cycle did not run at all when the pool was not running dry. Measured before
+     * the fix: 1,543 pairs held. Measured against what the same router consumes: 39,279
+     * keys in 13 minutes, about 3,000 a minute, with the pool running dry twice in that
+     * window - that floor was half a minute of supply, not a surplus.
      */
     private class EDHPreCalcMinParam extends BaseParam {
 
@@ -12573,9 +12575,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * an empty-pool event and come back one pair a cycle, and only while the router was
      * already stressed; worse, the cycle did not run at all when the pool was not running
      * dry, because the empty event was the primary signal and a window without one reads as
-     * no signal. Measured: 4,096 pairs held - the factory's whole 16MB byte budget, 3,584
-     * above its shipped default - against one key a minute, with the pool having run dry
-     * once in the router's life.
+     * no signal. Measured before the fix: 4,096 pairs held - the factory's whole 16MB byte
+     * budget, 3,584 above its shipped default - against 6,272 keys taken from the pool in
+     * 13 minutes, about 480 a minute.
      */
     private class MLKEMPreCalcMinParam extends BaseParam {
 
@@ -18553,10 +18555,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * what the router consumes, not what the heap could hold: every pair above the demand
      * is heap the precalculation thread regenerates over and over for a consumer that never
      * asks. Measured live, {@code crypto.mlkem.precalcMin} sat at 4,096 pairs - the whole
-     * 16MB byte budget of the factory, 3,584 above its shipped default - while the router
-     * consumed one key a minute and the pool had run dry once in its lifetime. The only
-     * descent in the old rule was one pair per cycle, and only while the router was
-     * already under stress.
+     * 16MB byte budget of the factory, 3,584 above its shipped default - while the same
+     * router took 6,272 keys out of that pool in 13 minutes, about 480 a minute: over
+     * eight minutes of supply held against a demand that size. The only descent in the old
+     * rule was one pair per cycle, and only while the router was already under stress.
+     * <p>Demand is the event count, never the stat average. {@code crypto.MLKEMUsed} and
+     * {@code crypto.EDHUsed} carry one {@code addRateData(1)} per key, so their average is
+     * 1.0 whatever the rate - reading it as a rate sized these floors at one pair a minute
+     * against a router taking 480 and 3,000.
      * <p>Growth is bounded by demand as well: a pool that runs dry while holding a window
      * of demand is limited by how fast keys can be generated, not by how many are queued,
      * and queueing more of them is not a lever the Tuner has.

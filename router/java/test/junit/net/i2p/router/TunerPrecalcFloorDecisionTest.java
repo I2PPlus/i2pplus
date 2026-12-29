@@ -14,11 +14,12 @@ import org.junit.Test;
  * regenerates over and over for a consumer that never asks.
  * <p>
  * Measured live, {@code crypto.mlkem.precalcMin} sat at 4,096 pairs - the whole 16MB byte
- * budget of the factory, 3,584 above its shipped default - while the router consumed one
- * key a minute and the pool had run dry once in its life. The only descent was one pair per
- * cycle and only while the router was already under stress, which is 90 hours of cycles to
- * give the heap back. These tests pin the demand-sized target, the stride that returns it,
- * and the hold that keeps a pool which is running dry from shrinking under a burst.
+ * budget of the factory, 3,584 above its shipped default - while the same router took
+ * 6,272 keys out of that pool in 13 minutes, about 480 a minute. The only descent was one
+ * pair per 15s cycle and only while the router was already under stress, which is fifteen
+ * hours of cycles to give the heap back. These tests pin the demand-sized target, the
+ * stride that returns it, and the hold that keeps a pool which is running dry from
+ * shrinking under a burst.
  *
  * @since 0.9.72+
  */
