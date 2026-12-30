@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.crypto.AEADBadTagException;
+
 import com.southernstorm.noise.crypto.x25519.Curve25519;
 import com.southernstorm.noise.protocol.ChaChaPolyCipherState;
 import com.southernstorm.noise.protocol.CipherState;
@@ -542,7 +544,7 @@ public final class ECIESAEADEngine {
             } else {
                 decrypted = null;
                 if (_log.shouldWarn()) {
-                    String suffix = nsrWarnSuffix("Below the minimum for the type", key);
+                    String suffix = decryptWarnSuffix("Below the minimum for the type", key);
                     if (suffix != null) {
                         _log.warn(Log.placeTally(nsrTooSmallLine(st, key, data.length, min), suffix));
                     }
@@ -564,10 +566,11 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Name the peer a NewSessionReply decryption was for. An undecrypted reply
-     * proves nothing about its sender, so this is the static key of the session we
-     * started, carried in from the tag set - the only identity available before the
-     * payload opens. It is not a router hash, so it is deliberately not bracketed.
+     * <p>Name the peer a decryption was for - a NewSessionReply or an existing-session
+     * message. An undecrypted message proves nothing about its sender, so this is the static
+     * key of the session we started or the one the key manager holds for the tag, the only
+     * identity available before the payload opens. It is not a router hash, so it is
+     * deliberately not bracketed.
      *
      * @param key the key and nonce the tag was consumed with
      * @return 8 characters of the peer's Base 64 static key, or unknown
@@ -642,8 +645,9 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Minimum gap between NewSessionReply failure warnings for one peer and one
-     * reason.
+     * <p>Minimum gap between decryption failure warnings for one peer and one reason -
+     * a handshake reply that will not decrypt or an existing-session message whose MAC
+     * does not verify.
      * <p>
      * A peer that cannot finish a handshake answers every attempt with a reply
      * that will not decrypt, and every attempt carries its own session tag, so
@@ -653,20 +657,22 @@ public final class ECIESAEADEngine {
      * - a third of everything the ring held that minute, for a finding that
      * changes nothing about what the router does next. The first failure of a
      * kind is written in full and the rest are counted onto the next one.
+     * <p>An existing session fails the same way in bursts: 24 MAC failures arrived in
+     * under a second, 48 rows, every pair identical and none of them naming a peer.
      *
      * @since 0.9.72+
      */
-    static final long NSR_WARN_INTERVAL_MS = 60 * 1000L;
+    static final long DECRYPT_WARN_INTERVAL_MS = 60 * 1000L;
 
     /**
      * <p>How long a peer's failure record is kept after its last row. A peer that
      * stops failing stops holding a record, so the map tracks current offenders
      * rather than every peer ever handshake-failed with.
      */
-    static final long NSR_WARN_TTL_MS = 10 * 60 * 1000L;
+    static final long DECRYPT_WARN_TTL_MS = 10 * 60 * 1000L;
 
     /** <p>Records held before the stale ones are pruned. @since 0.9.72+ */
-    static final int NSR_WARN_MAX_RECORDS = 64;
+    static final int DECRYPT_WARN_MAX_RECORDS = 64;
 
     /**
      * <p>Peer-and-reason key to {when the row was last written, rows counted since
@@ -674,11 +680,13 @@ public final class ECIESAEADEngine {
      * minute, so the lock costs nothing and it keeps the read-modify-write of the
      * counter atomic, which an unguarded map would race on.
      */
-    private static final Map<String, long[]> _nsrWarns = new HashMap<>(16);
+    private static final Map<String, long[]> _decryptWarns = new HashMap<>(16);
 
     /**
-     * <p>Whether a NewSessionReply failure of this reason for this peer is written
-     * now, and what has been counted away since the last time it was.
+     * <p>Whether a decryption failure of this reason for this peer is written now, and
+     * what has been counted away since the last time it was. Shared by the handshake
+     * rows and the existing-session rows: both are one peer failing the same way over and
+     * over, and one limiter per message type would let each family write its own burst.
      *
      * @param peerKey the peer's static-key fingerprint, as the row prints it,
      *                never null
@@ -689,16 +697,16 @@ public final class ECIESAEADEngine {
      *         failure is only counted and no row is written
      * @since 0.9.72+
      */
-    static String nsrWarnSuffix(String peerKey, String reason, long now) {
+    static String decryptWarnSuffix(String peerKey, String reason, long now) {
         String key = peerKey + ' ' + reason;
-        synchronized (_nsrWarns) {
-            long[] rec = _nsrWarns.get(key);
+        synchronized (_decryptWarns) {
+            long[] rec = _decryptWarns.get(key);
             if (rec == null) {
-                pruneNSRWarns(now);
-                _nsrWarns.put(key, new long[] {now, 0});
+                pruneDecryptWarns(now);
+                _decryptWarns.put(key, new long[] {now, 0});
                 return "";
             }
-            if (now - rec[0] < NSR_WARN_INTERVAL_MS) {
+            if (now - rec[0] < DECRYPT_WARN_INTERVAL_MS) {
                 rec[1]++;
                 return null;
             }
@@ -710,17 +718,17 @@ public final class ECIESAEADEngine {
     }
 
     /**
-     * <p>Drops records that have not written a row for {@link #NSR_WARN_TTL_MS}, and
+     * <p>Drops records that have not written a row for {@link #DECRYPT_WARN_TTL_MS}, and
      * clears the rest if the map is still over the cap, so a router that
      * handshakes with thousands of peers cannot grow it without bound. Call with
      * the map's monitor held.
      *
      * @param now current time in ms
      */
-    private static void pruneNSRWarns(long now) {
-        if (_nsrWarns.size() < NSR_WARN_MAX_RECORDS) {return;}
-        _nsrWarns.values().removeIf(rec -> now - rec[0] > NSR_WARN_TTL_MS);
-        if (_nsrWarns.size() >= NSR_WARN_MAX_RECORDS) {_nsrWarns.clear();}
+    private static void pruneDecryptWarns(long now) {
+        if (_decryptWarns.size() < DECRYPT_WARN_MAX_RECORDS) {return;}
+        _decryptWarns.values().removeIf(rec -> now - rec[0] > DECRYPT_WARN_TTL_MS);
+        if (_decryptWarns.size() >= DECRYPT_WARN_MAX_RECORDS) {_decryptWarns.clear();}
     }
 
     /**
@@ -729,8 +737,8 @@ public final class ECIESAEADEngine {
      * @return the number of records, for the tests that pin the cap and the pruning
      * @since 0.9.72+
      */
-    static int nsrWarnRecordCount() {
-        synchronized (_nsrWarns) {return _nsrWarns.size();}
+    static int decryptWarnRecordCount() {
+        synchronized (_decryptWarns) {return _decryptWarns.size();}
     }
 
     /**
@@ -742,8 +750,8 @@ public final class ECIESAEADEngine {
      * @return the suffix to append to the row, or null to write no row
      * @since 0.9.72+
      */
-    private String nsrWarnSuffix(String reason, SessionKeyAndNonce key) {
-        return nsrWarnSuffix(peerKeyOf(key), reason, _context.clock().now());
+    private String decryptWarnSuffix(String reason, SessionKeyAndNonce key) {
+        return decryptWarnSuffix(peerKeyOf(key), reason, _context.clock().now());
     }
 
     /**
@@ -1333,7 +1341,7 @@ public final class ECIESAEADEngine {
             state = oldState.clone();
         } catch (CloneNotSupportedException e) {
             if (_log.shouldWarn()) {
-                String suffix = nsrWarnSuffix("State clone failed", key);
+                String suffix = decryptWarnSuffix("State clone failed", key);
                 if (suffix != null) {
                     _log.warn(Log.placeTally(nsrFailureLine("State clone failed", st, key) +
                                               Log.errorWords(e), suffix));
@@ -1352,7 +1360,7 @@ public final class ECIESAEADEngine {
             if (_log.shouldDebug()) {
                 _log.debug(nsrFailureLine(NSR_STATE_DESTROYED, st, key), e);
             } else if (_log.shouldWarn()) {
-                String suffix = nsrWarnSuffix(NSR_STATE_DESTROYED, key);
+                String suffix = decryptWarnSuffix(NSR_STATE_DESTROYED, key);
                 if (suffix != null) {
                     _log.warn(nsrWarnLine(NSR_STATE_DESTROYED, st, key, suffix));
                 }
@@ -1369,7 +1377,7 @@ public final class ECIESAEADEngine {
         if (k == null) {
             // very unlikely
             if (_log.shouldWarn()) {
-                String suffix = nsrWarnSuffix("Ephemeral key did not decode", key);
+                String suffix = decryptWarnSuffix("Ephemeral key did not decode", key);
                 if (suffix != null) {
                     _log.warn(nsrWarnLine("Ephemeral key did not decode", st, key, suffix));
                 }
@@ -1393,7 +1401,7 @@ public final class ECIESAEADEngine {
         try {
             state.readMessage(data, 8, tmplen, ZEROLEN, 0);
         } catch (GeneralSecurityException gse) {
-            String suffix = _log.shouldWarn() ? nsrWarnSuffix("MAC check failed on part 1", key) : null;
+            String suffix = _log.shouldWarn() ? decryptWarnSuffix("MAC check failed on part 1", key) : null;
             if (suffix != null) {
                 // The AEAD tag exception carries no message on most JDKs, so the
                 // reason is written here and the message is only added when it says
@@ -1522,10 +1530,16 @@ public final class ECIESAEADEngine {
                                           throws DataFormatException {
         int nonce = key.getNonce();
         // this decrypts in-place
-        boolean ok = decryptAEADBlock(tag, data, TAGLEN, data.length - TAGLEN, key, nonce);
-        if (!ok) {
-            if (_log.shouldWarn())
-                _log.warn("Decryption of ExistingSession failed");
+        String failure = decryptAEADBlock(tag, data, TAGLEN, data.length - TAGLEN, key, nonce);
+        if (failure != null) {
+            if (_log.shouldWarn()) {
+                String peerKey = peerKeyOf(key);
+                String suffix = decryptWarnSuffix(peerKey, failure, _context.clock().now());
+                if (suffix != null) {
+                    _log.warn(Log.placeTally(existingSessionFailureRow(tag, peerKey, failure),
+                                             suffix));
+                }
+            }
             return null;
         }
         if (data.length == TAGLEN + MACLEN) {
@@ -1585,38 +1599,87 @@ public final class ECIESAEADEngine {
      * @param encryptedLen bytes to decrypt at offset, including the 16-byte MAC
      * @param key the 32-byte ChaCha20-Poly1305 key to decrypt with
      * @param n the nonce for this message, taken from the session key's counter
-     * @return true if the MAC verified and the data was decrypted in place
+     * @return null if the MAC verified and the data was decrypted in place, otherwise the
+     *         words for why it did not, from {@link #aeadFailureWords}
      */
-    private boolean decryptAEADBlock(byte[] ad, byte[] encrypted, int offset, int encryptedLen, SessionKey key,
+    private String decryptAEADBlock(byte[] ad, byte[] encrypted, int offset, int encryptedLen, SessionKey key,
                                     long n) {
         ChaChaPolyCipherState chacha = _chachaLocal.get();
         chacha.initializeKey(key.getData(), 0);
         chacha.setNonce(n);
         try {
             chacha.decryptWithAd(ad, encrypted, offset, encrypted, offset, encryptedLen);
-            return true;
+            return null;
         } catch (GeneralSecurityException e) {
-            if (_log.shouldWarn()) {
-                String failureType = e.getMessage();
-                if (failureType != null) {
-                    if (failureType.contains("MAC") || failureType.contains("mac")) {
-                        failureType = "AEAD MAC verification failed";
-                    } else if (failureType.contains("decrypt") || failureType.contains("Decrypt")) {
-                        failureType = "AEAD decryption failed";
-                    } else if (failureType.contains("nonce") || failureType.contains("Nonce")) {
-                        failureType = "AEAD nonce error";
-                    } else {
-                        failureType = "AEAD cryptographic error: " + failureType;
-                    }
-                } else {
-                    failureType = "AEAD unknown error";
-                }
-                _log.warn("Unable to decrypt AEAD block -> " + failureType + Log.errorWords(e));
-            }
-            return false;
+            // Silent on purpose. This method knows the cipher failure and nothing about the
+            // message it came from, and a row worth reading has to name the peer - only the
+            // caller can do that. It used to write its own WARN, so one failed message cost
+            // two rows, 48 of them for 24 failures in one second.
+            return aeadFailureWords(e);
         } finally {
             chacha.destroy();
         }
+    }
+
+    /**
+     * <p>Words for why an AEAD block refused to decrypt, from the exception the cipher
+     * threw.
+     * <p>The message alone is not enough. {@link AEADBadTagException} carries no message at
+     * all, so the mapping that read only the message fell through to "AEAD unknown error"
+     * for the one failure that says the most - the MAC did not verify - and all 24 rows of
+     * one burst read that way. The exception type is checked first; the message only
+     * separates the cases the type leaves open.
+     *
+     * @param e the failure from the cipher, never null
+     * @return the reason, capitalized, to sit after the arrow, never null
+     * @since 0.9.72+
+     */
+    static String aeadFailureWords(GeneralSecurityException e) {
+        if (e instanceof AEADBadTagException) {return "MAC check failed";}
+        String msg = e.getMessage();
+        if (msg == null || msg.isEmpty())
+            {return "Cipher failure with no reason (" + e.getClass().getSimpleName() + ')';}
+        if (msg.contains("MAC") || msg.contains("mac")) {return "MAC check failed";}
+        if (msg.contains("decrypt") || msg.contains("Decrypt")) {return "Payload did not decrypt";}
+        if (msg.contains("nonce") || msg.contains("Nonce")) {return "Nonce error";}
+        return "Cipher error: " + msg;
+    }
+
+    /**
+     * <p>The one row for an existing-session message that would not decrypt.
+     * <p>Two rows used to describe one message: the cipher helper wrote the crypto failure
+     * and this caller then wrote "Decryption of ExistingSession failed", which repeated the
+     * first row and added nothing to it. Neither named anyone. 24 failures in under a second
+     * cost 48 rows and left the reader with nothing to act on, because the row never said
+     * which session broke. The tag and the peer's static key are what make it worth writing.
+     *
+     * @param tag the 8 bytes of tag the message was addressed to, the first bytes of the
+     *            ciphertext, may be null or short
+     * @param peerKey the peer's static-key fingerprint, from {@link #peerKeyOf}
+     * @param reason the failure, capitalized, from {@link #aeadFailureWords}
+     * @return the row, on the house segments, never null
+     * @since 0.9.72+
+     */
+    static String existingSessionFailureRow(byte[] tag, String peerKey, String reason) {
+        return "ExistingSession did not decrypt -> " + reason +
+               " * Tag: " + tagFingerprint(tag) + " * Peer key: " + peerKey;
+    }
+
+    /**
+     * <p>Six bytes of the message's tag as eight Base 64 characters - enough to match one
+     * broken session across rows without putting a live key in the log.
+     * <p>
+     * Unbracketed, as {@link RatchetSessionTag#fingerprint()} is: eight characters of I2P
+     * Base 64 is exactly the shape the console log viewer parses as a lease-set hash, and the
+     * link it builds points at a destination that does not exist.
+     *
+     * @param tag the tag bytes, may be null or shorter than six
+     * @return the eight-character prefix, or {@code unknown} when there are not six bytes
+     *         to take
+     * @since 0.9.72+
+     */
+    static String tagFingerprint(byte[] tag) {
+        return tag != null && tag.length >= 6 ? Base64.encode(tag, 0, 6) : "unknown";
     }
 
 
