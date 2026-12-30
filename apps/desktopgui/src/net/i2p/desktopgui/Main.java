@@ -197,7 +197,7 @@ public class Main implements RouterApp, NotificationService {
             setDockIconImage.invoke(application, image);
         } catch (Exception e) {
             if (log.shouldWarn())
-                log.warn("Can't set OSX Dock icon", e);
+                log.warn("Setting the OSX Dock icon failed" + Log.errorWords(e));
         }
     }
 
