@@ -3850,16 +3850,38 @@ public class BuildExecutor implements Runnable {
      */
     private void logExpiredBuildWarn(TunnelCreatorConfig cfg) {
         int length = cfg.getLength();
-        String destination = cfg.getDestinationNickname();
-        StringBuilder buf = new StringBuilder(96);
-        buf.append(cfg.isInbound() ? "Inbound" : "Outbound")
-           .append(" build expired unanswered -> ")
-           .append(poolSegment(destination))
-           .append(hopSegment(length))
-           .append(" * Gateway: ").append(gatewayRole(cfg, length))
-           .append(askedPeerSegment(contactedHop(cfg)));
-        appendRequestMsgId(buf, cfg);
-        _log.warn(buf.toString());
+        _log.warn(expiredBuildRow(cfg.isInbound(), cfg.getDestinationNickname(), length,
+                                  gatewayRole(cfg, length), contactedHop(cfg),
+                                  requestMsgIdSegment(cfg)));
+    }
+
+    /**
+     * <p>The WARN row for a build that got no reply, laid out by the shared packer.
+     * <p>The row was joined by hand, and the one part of it the operator chose is the
+     * longest: a pool nickname is free text. "Inbound build expired unanswered -&gt; Pool:
+     * I2P INTERNAL PROXY 6 * Tunnel length: 4 hops * Gateway: The remote peer" ran 113
+     * columns on 73 rows of one 78-minute window, before the asked peer was even reached.
+     * Hand-joining assumes the parts are short; the packer breaks between segments and never
+     * inside a value, so the row keeps its shape at any nickname.
+     *
+     * @param inbound true for a build of one of our own inbound tunnels
+     * @param nickname the pool's nickname, null for an exploratory build
+     * @param length the configured tunnel length including this router, 0 or less when
+     *               unknown
+     * @param gateway who had to relay the request, from {@link #gatewayRole}
+     * @param asked the peer the request was dispatched to, null when there was none
+     * @param msgIdSegment the request's I2NP message ID segment, null when unset
+     * @return the row, every line inside the log page
+     * @since 0.9.72+
+     */
+    static String expiredBuildRow(boolean inbound, String nickname, int length,
+                                  String gateway, Hash asked, String msgIdSegment) {
+        return Log.packRow((inbound ? "Inbound" : "Outbound") +
+                           " build expired unanswered -> " + poolSegment(nickname),
+                           hopSegment(length),
+                           "Gateway: " + gateway,
+                           askedPeerSegment(asked),
+                           msgIdSegment);
     }
 
     /**
@@ -3889,12 +3911,12 @@ public class BuildExecutor implements Runnable {
      *
      * @param length the configured tunnel length including this router, 0 or less when
      *               unknown
-     * @return the segment, leading with the house separator, never null
+     * @return the bare segment, with no leading separator, never null
      * @since 0.9.72+
      */
     static String hopSegment(int length) {
-        if (length <= 0) {return " * Tunnel length: unknown";}
-        return " * Tunnel length: " + length + (length == 1 ? " hop" : " hops");
+        if (length <= 0) {return "Tunnel length: unknown";}
+        return "Tunnel length: " + length + (length == 1 ? " hop" : " hops");
     }
 
     /**
@@ -3914,24 +3936,27 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>The peer that was asked, as a continuation line of its own.
+     * <p>The peer that was asked, as a labelled segment.
      * <p>Every other fact on the expiry report describes the build; this one names
      * the router that took the request and never answered it, which is the fact a
      * reader needs in order to do anything about it. It was available only on the
      * {@code Sending build request} line, at INFO, and the ring keeps INFO for
      * minutes - a build expires 15s after that send, so the two lines never meet in
-     * a log anyone can read. It goes on the second line because the first is
-     * already at the house length with the pool, the hop count and the gateway.
+     * a log anyone can read. It used to force its own continuation line because the
+     * first was assumed to be full; the packer now decides where the break falls, so
+     * a short pool name keeps the peer on the head's line and a long one does not
+     * push it off the page.
      * <p>
      * Pure decision: no context access, safe for unit tests.
      *
      * @param asked the peer that had to answer, or null when there was none
-     * @return the segment, or an empty string when there is no peer to name
+     * @return the bare segment, with no leading separator, or an empty string when
+     *         there is no peer to name
      * @since 0.9.72+
      */
     static String askedPeerSegment(Hash asked) {
         if (asked == null) {return "";}
-        return "\n* Asked: [" + asked.toShortBase64() + ']';
+        return "Asked: [" + asked.toShortBase64() + ']';
     }
 
     /**
@@ -3954,7 +3979,8 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
-     * <p>Append the build request's I2NP message ID, when known.
+     * <p>The build request's I2NP message ID, as a labelled segment, or null when there
+     * is no ID to name.
      * <p>This is the join key to the {@code (MsgID ...)} emitted by
      * {@code BuildRequestor} on send. With it, an expiring build can be traced
      * to a specific send and the "hop never answered" and "reply lost" cases
@@ -3962,19 +3988,19 @@ public class BuildExecutor implements Runnable {
      * silent}. Omitted entirely when unset rather than printed as 0, so a zero
      * is never mistaken for a real message ID.
      *
-     * @param buf the line being assembled
      * @param cfg the expired build's config
+     * @return the bare segment, with no leading separator, or null when the ID is unset
      * @since 0.9.71+
      */
-    private static void appendRequestMsgId(StringBuilder buf, TunnelCreatorConfig cfg) {
-        if (!(cfg instanceof PooledTunnelCreatorConfig)) {return;}
+    static String requestMsgIdSegment(TunnelCreatorConfig cfg) {
+        if (!(cfg instanceof PooledTunnelCreatorConfig)) {return null;}
         long msgId = ((PooledTunnelCreatorConfig)cfg).getLastRequestMsgId();
         // Labelled "Request MsgID", not replyId: replyId is already this class's
         // duplicate-detection key (set in buildTunnel(), read by
         // wasRecentlyBuilding()), a different value from the I2NP message ID.
         // Reusing that token for a second ID would make the two ambiguous in
         // the same log stream.
-        if (msgId != 0) {buf.append(" * Request MsgID: ").append(msgId);}
+        return msgId != 0 ? "Request MsgID: " + msgId : null;
     }
 
     /**
@@ -4162,7 +4188,8 @@ public class BuildExecutor implements Runnable {
         String destination = cfg.getDestinationNickname();
         StringBuilder buf = new StringBuilder(192);
         buf.append(expiredBuildHeader(cfg.isInbound(), destination, length));
-        appendRequestMsgId(buf, cfg);
+        String msgId = requestMsgIdSegment(cfg);
+        if (msgId != null) {buf.append(" * ").append(msgId);}
         for (int hop = 0; hop < length; hop++) {
             Hash peer = cfg.getPeer(hop);
             buf.append("\n* Hop ").append(hop);

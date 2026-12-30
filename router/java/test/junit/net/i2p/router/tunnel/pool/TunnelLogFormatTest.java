@@ -135,10 +135,10 @@ public class TunnelLogFormatTest {
      */
     @Test
     public void expiredBuildLabelsItsTunnelLength() {
-        assertEquals(" * Tunnel length: 1 hop", BuildExecutor.hopSegment(1));
-        assertEquals(" * Tunnel length: 4 hops", BuildExecutor.hopSegment(4));
-        assertEquals(" * Tunnel length: unknown", BuildExecutor.hopSegment(0));
-        assertEquals(" * Tunnel length: unknown", BuildExecutor.hopSegment(-1));
+        assertEquals("Tunnel length: 1 hop", BuildExecutor.hopSegment(1));
+        assertEquals("Tunnel length: 4 hops", BuildExecutor.hopSegment(4));
+        assertEquals("Tunnel length: unknown", BuildExecutor.hopSegment(0));
+        assertEquals("Tunnel length: unknown", BuildExecutor.hopSegment(-1));
     }
 
     /**

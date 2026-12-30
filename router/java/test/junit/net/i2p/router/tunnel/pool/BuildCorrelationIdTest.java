@@ -1,9 +1,9 @@
 package net.i2p.router.tunnel.pool;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import net.i2p.router.TunnelPoolSettings;
+import net.i2p.router.tunnel.TCConfig;
 import net.i2p.router.tunnel.TunnelCreatorConfig;
 import org.junit.Test;
 
@@ -126,79 +126,66 @@ public class BuildCorrelationIdTest {
     }
 
     /**
-     * <p>Both expiry reporters carry the ID, so the WARN summary and the DEBUG
-     * per-hop breakdown can be joined to the same send.
-     * @throws Exception if the reporter helper cannot be reached or invoked
+     * <p>The ID segment both expiry reporters print. The WARN summary and the DEBUG per-hop
+     * breakdown are joined to the same send by this one value, so it is built once and both
+     * call sites take it from here.
      */
     @Test
-    public void bothExpiryReportersEmitTheId() throws Exception {
-        PooledTunnelCreatorConfig cfg = config();
-        cfg.setLastRequestMsgId(0x7FFFFFFFFFFFFFFFL);
-
-        String warn = invokeAppend(new StringBuilder(), cfg).toString();
-        String peers = invokeAppend(new StringBuilder(), cfg).toString();
-
-        assertTrue("WARN reporter must carry the ID, got: " + warn,
-                   warn.contains("Request MsgID: " + cfg.getLastRequestMsgId()));
-        assertTrue("DEBUG reporter must carry the ID too, got: " + peers,
-                   peers.contains("Request MsgID: " + cfg.getLastRequestMsgId()));
+    public void theIdSegmentCarriesTheId() {
+        PooledTunnelCreatorConfig cfg = configWithId(0x7FFFFFFFFFFFFFFFL);
+        assertEquals("Request MsgID: " + cfg.getLastRequestMsgId(),
+                     BuildExecutor.requestMsgIdSegment(cfg));
     }
 
     /**
-     * <p>An unset ID is left out of the entry entirely, so a printed 0 can never be
-     * read as a real message ID.
-     * @throws Exception if the reporter helper cannot be reached or invoked
+     * <p>An unset ID is left out of the entry entirely, so a printed 0 can never be read as a
+     * real message ID.
      */
     @Test
-    public void unsetIdIsOmittedNotZero() throws Exception {
-        String out = invokeAppend(new StringBuilder(), config()).toString();
-        assertFalse("an unset ID must be omitted entirely so a real zero is never "
-                    + "mistaken for a message ID, got: " + out,
-                    out.contains("Request MsgID: "));
+    public void unsetIdIsOmittedNotZero() {
+        assertNull("an unset ID must be omitted entirely so a real zero is never "
+                   + "mistaken for a message ID",
+                   BuildExecutor.requestMsgIdSegment(config()));
     }
 
     /**
      * <p>The ID is labelled "Request MsgID". The token {@code replyId} is already
      * this package's duplicate-detection key, a different value, and reusing it
      * would make two IDs ambiguous in one log stream.
-     * @throws Exception if the reporter helper cannot be reached or invoked
      */
     @Test
-    public void tokenDoesNotCollideWithExistingReplyIdMeaning() throws Exception {
+    public void tokenDoesNotCollideWithExistingReplyIdMeaning() {
         // BuildExecutor.replyId is this package's duplicate-detection key, set in
         // buildTunnel() and read by wasRecentlyBuilding(long). Emitting the I2NP
         // message ID under that same token would make two different IDs
         // ambiguous in one log stream.
-        String out = invokeAppend(new StringBuilder(), configWithId(99L)).toString();
+        String out = BuildExecutor.requestMsgIdSegment(configWithId(99L));
+        assertNotNull(out);
         assertFalse("must not reuse the replyId token, got: " + out,
                     out.contains("replyId="));
         assertTrue("must use the Request MsgID token, got: " + out, out.contains("Request MsgID: "));
     }
 
     /**
-     * <p>The appended fragment stays bounded: it is built once per expiry and the
-     * entry is meant to stay one line.
-     * @throws Exception if the reporter helper cannot be reached or invoked
+     * <p>The segment stays bounded: a 64-bit ID in decimal is at most 20 characters, and the
+     * row it rides is meant to stay short.
      */
     @Test
-    public void appendedFieldIsBounded() throws Exception {
-        // Built once per expiry and the line is meant to stay one line.
-        String out = invokeAppend(new StringBuilder(), configWithId(Long.MAX_VALUE)).toString();
-        assertTrue("appended fragment grew unexpectedly: " + out,
-                   out.length() <= " * Request MsgID: ".length() + MAX_ID_CHARS);
+    public void theIdSegmentIsBounded() {
+        String out = BuildExecutor.requestMsgIdSegment(configWithId(Long.MAX_VALUE));
+        assertNotNull(out);
+        assertTrue("the ID segment grew unexpectedly: " + out,
+                   out.length() <= "Request MsgID: ".length() + MAX_ID_CHARS);
     }
 
     /**
-     * <p>The helper is static and guards on the pooled type, so a plain config with
-     * no ID is never probed blindly.
-     * @throws Exception if the reporter helper is missing, which means it was renamed
+     * <p>A config that never belonged to a pool has no request ID to report, and the helper
+     * does not probe for one it cannot have.
      */
     @Test
-    public void nonPooledConfigIsSkipped() throws Exception {
-        // The helper guards on the concrete type; a plain TunnelCreatorConfig has
-        // no ID and must not be probed blindly.
-        Method m = findAppendHelper();
-        assertTrue(Modifier.isStatic(m.getModifiers()));
+    public void nonPooledConfigReportsNoId() {
+        assertNull("a plain config has no request ID and must not be probed blindly",
+                   BuildExecutor.requestMsgIdSegment(plainConfig()));
     }
 
     // -- helpers ------------------------------------------------------------
@@ -208,38 +195,20 @@ public class BuildCorrelationIdTest {
      *
      * @param id the ID to record
      * @return a fresh config carrying that ID
-     * @throws Exception if the config cannot be built
      */
-    private PooledTunnelCreatorConfig configWithId(long id) throws Exception {
+    private PooledTunnelCreatorConfig configWithId(long id) {
         PooledTunnelCreatorConfig cfg = config();
         cfg.setLastRequestMsgId(id);
         return cfg;
     }
 
     /**
-     * <p>The expiry reporters' shared ID helper, reached by reflection because it is
-     * private and the reporters themselves need a running router.
+     * <p>A build config that never belonged to a pool - the case the ID helper guards on,
+     * since only a pooled config records a request ID.
      *
-     * @return the helper, already made accessible
-     * @throws Exception if the helper is missing, which means it was renamed
+     * @return a fresh three-hop outbound config
      */
-    private static Method findAppendHelper() throws Exception {
-        Method m = BuildExecutor.class.getDeclaredMethod(
-            "appendRequestMsgId", StringBuilder.class, TunnelCreatorConfig.class);
-        m.setAccessible(true);
-        return m;
-    }
-
-    /**
-     * <p>Runs the ID helper and returns what it appended.
-     *
-     * @param buf the buffer the helper appends to
-     * @param cfg the config whose ID is reported
-     * @return the fragment the helper appended, empty when it appended nothing
-     * @throws Exception if the helper cannot be reached
-     */
-    private static String invokeAppend(StringBuilder buf, TunnelCreatorConfig cfg) throws Exception {
-        findAppendHelper().invoke(null, buf, cfg);
-        return buf.toString();
+    private TunnelCreatorConfig plainConfig() {
+        return new TCConfig(null, 3, false);
     }
 }
