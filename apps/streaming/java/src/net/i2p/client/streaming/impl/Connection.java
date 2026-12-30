@@ -1388,6 +1388,21 @@ class Connection {
     static final String CAUSE_DATA_AFTER_LOCAL_CLOSE = "Data received after local close";
 
     /**
+     * <p>Cause named by the activity timer when a stream went quiet in both directions
+     * for the whole inactivity window and the timer closed it. The application is told
+     * through the two stream error paths; the disconnect row is written from what is
+     * recorded on the connection, and until now nothing was, so every one of those
+     * closes read "No cause recorded on the connection" - 262 of them in 11 minutes on a
+     * live router on 2026-12-30, the largest single family of hard disconnects the router
+     * wrote, with no reason on any of them. It is deliberately not one of the causes
+     * {@link #isPathFailureCause(String, String)} accepts: the timer fires on our own
+     * silence as much as the peer's, and a quiet application is not a broken path.
+     *
+     * @since 0.9.72+
+     */
+    static final String CAUSE_INACTIVITY_TIMEOUT = "No traffic for the full inactivity window";
+
+    /**
      * <p>Minimum SYN retransmit interval (ms) ever used once positive RTT evidence for
      * the path exists.  Keeps a fresh SYN from re-firing faster than the fabric can
      * plausibly round-trip even on a very fast tunnel, avoiding a retransmit storm on
@@ -8574,6 +8589,12 @@ class Connection {
                     IOException ioe = new IOException("Inactivity timeout");
                     _inputStream.streamErrorOccurred(ioe);
                     _outputStream.streamErrorOccurred(ioe);
+                    // Name the reason on the connection as well as on the two streams.
+                    // disconnect() writes its row from what the connection carries, and
+                    // the INFO row above this is not a level this router runs at, so the
+                    // only thing an operator saw of 262 of these in 11 minutes was that a
+                    // stream had been torn down.
+                    setDisconnectCause(CAUSE_INACTIVITY_TIMEOUT);
                     // Clean disconnect if we have already scheduled one
                     // (generally because we already sent a close)
                     disconnect(_disconnectScheduledOn.get() > 0);

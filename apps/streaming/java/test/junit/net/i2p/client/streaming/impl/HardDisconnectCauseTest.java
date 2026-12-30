@@ -118,6 +118,64 @@ public class HardDisconnectCauseTest {
     }
 
     /**
+     * <p>The inactivity timer names its reason. It was the one close path that recorded
+     * nothing at all: it told the application through the two stream error paths and left
+     * the connection carrying no reason, so the disconnect row fell back to saying that
+     * nothing had been recorded - 262 of them in 11 minutes on a live router on
+     * 2026-12-30, the largest family of hard disconnects in the window and the only one
+     * that named nothing.
+     */
+    @Test
+    public void theInactivityTimerNamesItsCause() {
+        String cause = Connection.hardDisconnectCause(Connection.CAUSE_INACTIVITY_TIMEOUT,
+                                                      null);
+        assertEquals(Connection.CAUSE_INACTIVITY_TIMEOUT, cause);
+        assertNotEquals("No cause recorded on the connection", cause);
+        assertTrue(cause, cause.contains("inactivity window"));
+    }
+
+    /**
+     * <p>A stream that went quiet in both directions is not a path failure. The timer
+     * fires on our own silence as much as the peer's - an application that stopped
+     * reading or sending is what usually ends a stream this way - so the close must not
+     * be filed with the closes that say the tunnels are broken, or every idle client
+     * would read as a fabric problem.
+     */
+    @Test
+    public void anInactivityTimeoutIsNotAPathFailure() {
+        assertFalse(Connection.isPathFailureCause(Connection.CAUSE_INACTIVITY_TIMEOUT, null));
+        String cls = Connection.closeBacklogClass(true, 4, Connection.CAUSE_INACTIVITY_TIMEOUT,
+                                                  null, false);
+        assertNotEquals(Connection.BACKLOG_PATH, cls);
+    }
+
+    /**
+     * <p>The cause words do not blame the peer. The timer measures activity in both
+     * directions, and a row that said "the peer went quiet" would send the operator after
+     * a destination that was answering fine.
+     */
+    @Test
+    public void theInactivityCauseDoesNotBlameThePeer() {
+        String cause = Connection.hardDisconnectCause(Connection.CAUSE_INACTIVITY_TIMEOUT,
+                                                      null);
+        assertFalse(cause, cause.toLowerCase().contains("peer"));
+        assertFalse(cause, cause.toLowerCase().contains("timeout:"));
+    }
+
+    /**
+     * <p>The row with the new cause still fits one line with its suppression tally -
+     * 262 events share one key, so the tally is always on the row.
+     */
+    @Test
+    public void theInactivityRowFitsOneLine() {
+        String line = Connection.hardDisconnectLine("[abcdefgh]",
+                                                    Connection.CAUSE_INACTIVITY_TIMEOUT,
+                                                    true) + " (1/262 shown)";
+        assertTrue("over 100 chars (" + line.length() + "): " + line, line.length() <= 100);
+        assertTrue(line, line.startsWith("Hard disconnect from [abcdefgh] -> "));
+    }
+
+    /**
      * <p>The entry itself is the cause and the peer, and nothing else: the RESET is
      * what a hard disconnect <em>is</em>, and dropping the connection is what
      * every caller but ConnectionManager does, so neither is a finding.
