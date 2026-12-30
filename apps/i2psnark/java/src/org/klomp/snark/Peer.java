@@ -621,8 +621,7 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
             din = new DataInputStream(in);
             byte b = din.readByte();
             if (b != HANDSHAKE.length) {
-                throw new PeerAcceptor.ProtocolException(
-                        "Handshake failure, expected 19, got " + (b & 0xff) + " on " + sock);
+                throw new PeerAcceptor.ProtocolException(handshakeLengthMessage(b));
             }
 
             bs = new byte[HANDSHAKE.length];
@@ -657,6 +656,26 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
 
         return bs;
     }
+
+    /**
+     * <p>The message for a handshake whose first byte is not the length of the protocol
+     * identifier.
+     * <p>Both numbers are labelled and the socket is left out. The old message ran
+     * {@code expected 19, got 72 on Connection [bwtgh5n3]: zAjXDg/2wWQeg to [by7luzwh]} -
+     * two bare numbers a reader has to guess the meaning of, then 45 characters of
+     * connection and stream identifiers that repeat the peer the row already names. It put
+     * the row at 103 characters, and the byte that says what the peer actually sent was the
+     * only new fact in it.
+     *
+     * @param firstByte the first byte of the handshake as read, unsigned
+     * @return the message, on one line, short enough to ride as an error segment
+     * @since 0.9.72+
+     */
+    static String handshakeLengthMessage(int firstByte) {
+        return "Handshake failure -> The protocol identifier length was the byte " +
+               (firstByte & 0xff) + ", not " + HANDSHAKE.length;
+    }
+
 
     /**
      * <p>Returns whether the peer supports the FAST protocol extension (BEP 6).
