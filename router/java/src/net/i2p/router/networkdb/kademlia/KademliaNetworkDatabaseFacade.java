@@ -514,6 +514,18 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     static final String STAT_STORE_KEY_MISMATCH = "netDb.storeKeyMismatch";
 
     /**
+     * <p>Counts every store a LeaseSet validation refused, one stat per cause. The
+     * key-mismatch counter above covers one cause only; the rest - an expired LeaseSet, a
+     * bad signature, a future expiry, a clock-skewed publish - were visible only as log
+     * rows, so the mix of refusals could not be added up or graphed at all. The stat name
+     * carries the cause, so a graph reads as a list of causes and each one is a name a log
+     * grep can be checked against.
+     *
+     * @since 0.9.72+
+     */
+    static final String STAT_STORE_REFUSED = "netDb.storeRefused.";
+
+    /**
      * <p>Initializes the Kademlia-based network database facade.
      *
      * @param context the router context
@@ -597,6 +609,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         // and invisible unless something adds them up. See implicatesKey().
         context.statManager().createRateStat(STAT_STORE_KEY_MISMATCH,
             "Stores whose LeaseSet belongs to another destination than the key",
+            "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
+        // One counter for every refused store, with the reason as the value, so the mix
+        // of refusals is a number and not only a log grep. See STAT_STORE_REFUSED.
+        context.statManager().createRateStat(STAT_STORE_REFUSED,
+            "Stores refused by LeaseSet validation, by reason",
             "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
         context.statManager().createRateStat("netDb.storeNoTunnel", "Store attempts that found no tunnel to send on", "NetworkDatabase", RATES); // StoreJob
         context.statManager().createRateStat("netDb.storeFailedPeers", "Peers each NetDb must be sent to before failing completely", "NetworkDatabase", RATES);
@@ -2873,6 +2890,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         String err = validate(key, leaseSet);
         if (err != null) {
             long now = _context.clock().now();
+            // Counted before anything else decides what to do with it: the refusal mix
+            // is otherwise only in the log, and the log is throttled per key.
+            addRefusedStat(refusalCause(err));
             // A LeaseSet that fails validation under this key does not become
             // valid by being fetched again. The store leaves the NetDb empty,
             // so the next send re-probes and the same bad entry comes back:
@@ -3623,6 +3643,61 @@ return false;
         if (!(leaseSet instanceof LeaseSet2)) {return null;}
         long expires = ((LeaseSet2) leaseSet).getExpires();
         return reportsExpiry(expires, latest, now) ? "Expires: " + leaseDate(expires, now) : null;
+    }
+
+    /**
+     * <p>Counts one refused store against the stat for its cause, creating that stat the
+     * first time the cause is seen.
+     * <p>The causes cannot be enumerated at startup: they are the sentences the validators
+     * return, and a refusal reason added next release must still be counted rather than
+     * land in a catch-all that hides it. A stat created on first use is how the rest of the
+     * router's counters work.
+     *
+     * @param cause the label from {@link #refusalCause(String)}
+     * @since 0.9.72+
+     */
+    void addRefusedStat(String cause) {
+        String name = STAT_STORE_REFUSED + cause;
+        if (_context.statManager().getRate(name) == null) {
+            _context.statManager().createRateStat(name,
+                "Stores refused by LeaseSet validation: " + cause,
+                "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
+        }
+        _context.statManager().addRateData(name, 1);
+    }
+
+    /**
+     * <p>The cause label for a refused store, as the {@link #STAT_STORE_REFUSED} counter
+     * records it.
+     * <p>A refusal reason is a sentence, and several of them carry a duration or a hash in
+     * the middle - "LeaseSet expired 4m ago", "Key does not match the LeaseSet destination
+     * [xxxxxxxx]" - so the whole string cannot be a stat key. The leading words up to the
+     * first variable part are what identifies the cause, and they are stable across every
+     * occurrence of the same refusal. Unknown causes fall back to the first word rather
+     * than to a bucket that would hide a new cause inside an old one.
+     *
+     * @param err the reason from {@link #validate(Hash, LeaseSet)}, non-null
+     * @return the cause label, never null or empty
+     * @since 0.9.72+
+     */
+    static String refusalCause(String err) {
+        if (err.startsWith(KEY_MISMATCH_PREFIX)) {return "key-mismatch";}
+        // The variable part of each reason starts at a digit, a bracket, or a
+        // parenthetical aside: the duration in an expiry reason, the hash in a family or
+        // RouterInfo reason, the explanation a stale-form reason appends. Cut there.
+        int cut = err.length();
+        for (int i = 0; i < err.length(); i++) {
+            char c = err.charAt(i);
+            if (c >= '0' && c <= '9' || c == '[' || c == '(') {cut = i; break;}
+        }
+        String cause = err.substring(0, cut).trim().toLowerCase();
+        // A stat name is one token everywhere the dump is read - a graph legend, a grep, a
+        // dashboard key - so the words of the reason are joined, not left as a sentence.
+        cause = cause.replaceAll("[ ,.;:]+", "-");
+        while (cause.endsWith("-")) {
+            cause = cause.substring(0, cause.length() - 1);
+        }
+        return cause.isEmpty() ? "unknown" : cause;
     }
 
     /**
