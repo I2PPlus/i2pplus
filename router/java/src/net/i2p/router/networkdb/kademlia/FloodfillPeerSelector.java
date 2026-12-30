@@ -408,10 +408,16 @@ public class FloodfillPeerSelector extends PeerSelector {
         // each: a selection walks up to two candidates per slot and the router
         // makes one of these per flood and per lookup.
         Map<FloodfillRejection, Integer> rejects = new HashMap<FloodfillRejection, Integer>(8);
+        // How many candidates the walk actually looked at. The row that reports an empty
+        // selection quotes the candidate list, and a reader who is told 2,000 candidates
+        // were refused and then sees five reasons cannot tell that the walk stopped at
+        // the nearest handful.
+        int examined = 0;
         for (int i = 0; found < howMany && i < limit; i++) {
             Hash entry = sorted.get(i);
             if (entry == null) {continue;} // shouldn't happen
             if (uptime < 45*1000L) {break;}
+            examined++;
             long cooldownEnd = _facade.getQueryCooldownEnd(entry);
             // Skip recently-queried floodfills to spread load across concurrent
             // searches - but keep them, in case the search needs them after all.
@@ -492,11 +498,8 @@ public class FloodfillPeerSelector extends PeerSelector {
             now - _lastEmptySelectionWarn > EMPTY_WARN_INTERVAL_MS) {
             _lastEmptySelectionWarn = now;
             String tally = rejectionTally(rejects);
-            _log.warn("Floodfill selection found nobody to ask -> Every candidate was refused" +
-                      "\n* Candidates: " + sorted.size() +
-                      " * Recently queried: " + recentff.size() +
-                      " * Cannot answer: " + unqueryable +
-                      (tally.isEmpty() ? "" : "\n* Rejected: " + tally));
+            _log.warn(emptySelectionRow(examined, sorted.size(), recentff.size(),
+                                        unqueryable, tally));
         }
         // The two numbers that say whether the rotation is starving lookups: how
         // many floodfills it held back from this selection, and how many it then
@@ -545,6 +548,49 @@ public class FloodfillPeerSelector extends PeerSelector {
      */
     static int walkLimit(int howMany, int candidates) {
         return Math.min(Math.max(5, howMany * 2), candidates);
+    }
+
+    /**
+     * <p>The row for a floodfill selection that walked its candidates and asked none of
+     * them.
+     * <p>The examined count is the denominator of the finding. The row used to quote the
+     * whole candidate list - {@code * Candidates: 2000 * Recently queried: 0 * Cannot
+     * answer: 3 * Rejected: Bad reply history: 2} - and on a live router all 176 of these
+     * rows in 9h52m read that way: five reasons offered for two thousand refusals, with
+     * 1,961 candidates unaccounted for. The walk stops at {@link #walkLimit(int, int)}
+     * candidates, because a LeaseSet lives only on the floodfills nearest the
+     * destination's own hash, so the row now names how many the walk looked at and the
+     * reasons beside it account for every one of them. The list size stays on the row, as
+     * the count the selection was drawn from, so a router short of floodfills is still
+     * distinguishable from one with plenty and none usable.
+     *
+     * <p>The startup case is separate. The walk gives up on its first candidate while the
+     * router has been up under 45s, so an empty selection then examined nothing at all and
+     * "refused all 0" would be a refusal that never happened.
+     *
+     * @param examined candidates the walk examined, 0 when it stopped before any of them
+     * @param candidates floodfills the selection was drawn from, including those the
+     *                   walk never reached
+     * @param rotated candidates the query cooldown held back and the fallback could not
+     *                give back
+     * @param unqueryable candidates that cannot answer a lookup at all
+     * @param tally the refusal reasons from {@link #rejectionTally(Map)}, empty when
+     *              nothing was refused for a classifiable reason
+     * @return the row on two lines - the refusal and its count, then the counts that
+     *         account for it
+     * @since 0.9.72+
+     */
+    static String emptySelectionRow(int examined, int candidates, int rotated,
+                                    int unqueryable, String tally) {
+        String why = examined <= 0 ?
+                     "Examined no candidates yet" :
+                     "Refused all " + examined +
+                     (examined == 1 ? " candidate it examined" : " candidates it examined");
+        return "Floodfill selection found nobody to ask -> " + why +
+               "\n* Recently queried: " + rotated +
+               " * Cannot answer: " + unqueryable +
+               (tally.isEmpty() ? "" : " * Rejected: " + tally) +
+               " * Floodfills known: " + candidates;
     }
 
     /**
