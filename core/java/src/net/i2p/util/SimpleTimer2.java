@@ -934,6 +934,13 @@ public class SimpleTimer2 {
         private int _fuzz;
         /** <p>Default fuzz threshold in milliseconds. */
         protected static final int DEFAULT_FUZZ = 100;
+        /**
+         * <p>How long a run may take before it is reported as long. A run this slow holds
+         * a pool worker and pushes out every event queued behind it, so the threshold is
+         * also the point where a reader should start asking which timer is hogging the
+         * pool.
+         */
+        static final int SLOW_RUN_MS = 500;
         /** <p>The pending schedule for this event, null if not scheduled. */
         private ScheduledFuture<?> _future;
 
@@ -1197,18 +1204,16 @@ public class SimpleTimer2 {
                 if (_future != null) {
                     long delay = _future.getDelay(TimeUnit.MILLISECONDS);
                     if (delay > 100)
-                        _log.warnThrottled("st2-early-exec",
-                                           "Running " + this + " " + delay + "ms early");
+                        _log.warnThrottled("st2-early-exec", earlyRow(this, delay));
                     else if (delay < -1000) {
                         // Recorded whether or not anything is logged: the backlog
                         // reading drives the worker count, so it must not depend on a
                         // log level being enabled.
                         _pool.recordDelay(-delay);
-                        _log.warnThrottled("st2-late-exec",
-                                           "Running " + this + " " + (0 - delay) + "ms late");
+                        _log.warnThrottled("st2-late-exec", lateRow(this, -delay));
                     }
                 } else {
-                    _log.warn("No future: " + this);
+                    _log.warn(noFutureRow(this));
                 }
             }
             try {
@@ -1291,14 +1296,86 @@ public class SimpleTimer2 {
         }
 
         /**
+         * <p>The row for a timed event that ran before its scheduled time.
+         * <p>The old form was a bare sentence with a millisecond count in it - "Running
+         * HashlistRenderer 1500ms early" - which named no outcome and put a raw int where
+         * the reader wants a duration. The row says what the router did about it: nothing,
+         * the run still happened, and what is worth knowing is how far off schedule it was
+         * and which timer drifted.
+         *
+         * @param event the event that ran early
+         * @param earlyMs how many milliseconds before its scheduled time it ran, over
+         *                the 100ms tolerance, so always over 100
+         * @return the row, never null
+         * @since 0.9.72+
+         */
+        static String earlyRow(TimedEvent event, long earlyMs) {
+            return "Timer ran before its scheduled time -> " + event +
+                   " * Early by: " + DataHelper.formatDuration(earlyMs);
+        }
+
+        /**
+         * <p>The row for a timed event that ran late.
+         * <p>"Running HashlistRenderer 5000ms late" named no cause and no consequence,
+         * and a run this far off schedule is the symptom the pool scaler acts on - the
+         * backlog of late runs is what grows the worker count. Naming the backlog is what
+         * makes the row readable next to the scaling decision it belongs to.
+         *
+         * @param event the event that ran late
+         * @param lateMs how many milliseconds after its scheduled time it started, over
+         *               the 1s tolerance, so always over 1000
+         * @return the row, never null
+         * @since 0.9.72+
+         */
+        static String lateRow(TimedEvent event, long lateMs) {
+            return "Timer ran after its scheduled time -> " + event +
+                   " * Late by: " + DataHelper.formatDuration(lateMs);
+        }
+
+        /**
+         * <p>The row for a timed event that reached its worker with no scheduled time at
+         * all - a state only a race in the scheduler can leave, since the worker takes
+         * events off the queue by their deadline.
+         * <p>"No future: HashlistRenderer" reads as a comment on the calendar, not as a
+         * defect: it says nothing happened to the event and nothing about the state being
+         * unexpected. The event still ran, which is what the row has to say.
+         *
+         * @param event the event with no scheduled time
+         * @return the row, never null
+         * @since 0.9.72+
+         */
+        static String noFutureRow(TimedEvent event) {
+            return "Timer had no scheduled time -> Running it anyway * Timer: " + event;
+        }
+
+        /**
+         * <p>The row for a timed event that took longer to run than its budget.
+         * <p>"Slow event (760ms): HashlistRenderer" put the duration in parentheses
+         * outside the sentence, named no threshold, and said nothing about what slow
+         * means for this pool - a long run holds a worker and delays every other event
+         * queued behind it, which is the thing a reader could act on. The threshold is
+         * stated so the reader knows how far past it the run went.
+         *
+         * @param event the event that ran long
+         * @param runMs how long the run took, over the 500ms budget, so always over 500
+         * @return the row, never null
+         * @since 0.9.72+
+         */
+        static String slowRow(TimedEvent event, long runMs) {
+            return "Timer ran long -> " + event +
+                   " * Run time: " + DataHelper.formatDuration(runMs) +
+                   " * Budget: " + DataHelper.formatDuration(SLOW_RUN_MS);
+        }
+
+        /**
          * <p>Log execution duration and periodic stats.
          *
          * @param before the time the event started running, in ms since the epoch
          */
         private void logTimingAndStats(long before) {
             long time = System.currentTimeMillis() - before;
-            if (time > 500 && _log.shouldWarn())
-                _log.warn("Slow event (" + time + "ms): " + this);
+            if (time > SLOW_RUN_MS && _log.shouldWarn())
+                _log.warnThrottled("st2-slow-exec", slowRow(this, time));
             else if (_log.shouldDebug())
                 _log.debug("Execution finished in " + time + "ms: " + this);
             if (_log.shouldInfo()) {
