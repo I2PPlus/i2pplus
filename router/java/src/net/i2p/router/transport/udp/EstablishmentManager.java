@@ -2348,12 +2348,8 @@ public class EstablishmentManager {
             // TokenRequests would otherwise put any address the attacker chose
             // on the no-expiry blocklist of every router that received them.
             if (_log.shouldWarn()) {
-                // One line, and the limit named as the threshold it is: the row used to
-                // run "3 termination packets in 3m to <addr>, limit 2", a comma joining
-                // three facts about one peer into a sentence nobody can search on.
-                _log.warn("[SSU] Termination limit of " + MAX_TERMINATIONS + " reached for " +
-                          to + " -> Not sending any more * Sent: " + count + " in " +
-                          DataHelper.formatDuration(Establisher.FAILSAFE_INTERVAL));
+                _log.warn(terminationLimitRow(MAX_TERMINATIONS, terminationPeerSegment(to), count,
+                                              DataHelper.formatDuration(Establisher.FAILSAFE_INTERVAL)));
             }
             return;
         }
@@ -5081,6 +5077,48 @@ public class EstablishmentManager {
             _log.warn(failsafeRemovalRow(what, limit, removed, oldest, hashes));
         }
     }
+
+    /**
+     * <p>The row for a peer that has been sent the termination limit and will not be sent
+     * another - the counter is a send cap, not evidence to ban on, so the outcome is silence
+     * rather than a ban.
+     * <p>The address is a segment. It used to sit in the middle of the sentence, which put a
+     * 21-character IPv4 endpoint past the page on a 102-character row and would put an IPv6
+     * endpoint there outright; 137 of these rows in one 592-minute window were over the page.
+     *
+     * @param limit the send cap that was reached
+     * @param peer the peer segment from {@link #terminationPeerSegment(RemoteHostId)}
+     * @param sent how many terminations were sent to it
+     * @param window the interval those sends fall in, already formatted with its unit
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String terminationLimitRow(int limit, String peer, int sent, String window) {
+        return Log.packRow("[SSU] Termination limit of " + limit +
+                           " reached -> Not sending any more terminations",
+                           peer,
+                           "Sent: " + sent + " in " + window);
+    }
+
+    /**
+     * <p>The peer of a termination limit, as one labelled segment.
+     * <p>A {@link RemoteHostId} is either an endpoint or a hash, never both, and its own
+     * {@code toString()} says which it is holding - a bare {@code ip:port} and a bare
+     * base64 hash render identically. The key names the value, and the hash keeps the
+     * bracketed six-character form the console linkifier parses.
+     *
+     * @param peer the peer the limit was reached for, not null
+     * @return one labelled segment, never empty
+     * @since 0.9.72+
+     */
+    static String terminationPeerSegment(RemoteHostId peer) {
+        if (peer.getIP() != null) {
+            return "Address: " + peer;
+        }
+        Hash hash = peer.getPeerHash();
+        return "Router: [" + (hash != null ? hash.toShortBase64() : "unknown") + "]";
+    }
+
 
     /**
      * <p>One failsafe sweep's row for one map: the event, the limit it applied, then
