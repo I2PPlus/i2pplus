@@ -427,12 +427,15 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                                              "" + _x("Excessive clock skew ({0})"));
             _transport.setLastBadSkew(_peerSkew);
             if (_log.shouldWarn()) {
-                _log.warn("Excessive clock skew (" + diff + "ms) from [" + aliceHash.toShortBase64() + "]");
+                _log.warn(skewRow("Banning the peer", diff, _peerSkew > 0,
+                                  "Peer: [" + aliceHash.toShortBase64() + ']',
+                                  "Address: " + ipPort));
             }
             _msg3p2FailReason = NTCPConnection.REASON_SKEW;
             return false;
         } else if (_log.shouldDebug()) {
-            _log.debug(prefix() + "Clock skew (" + diff + "ms) from [" + aliceHash.toShortBase64() + "]");
+            _log.debug(prefix() + " -> Clock skew within the limit * " +
+                       skewWords(diff, _peerSkew > 0));
         }
         return true;
     }
@@ -592,7 +595,8 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 _context.statManager().addRateData("ntcp.invalidInboundSkew", diff);
                 _transport.setLastBadSkew(_peerSkew);
                 if (_log.shouldWarn())
-                    _log.warn("[NTCP] Excessive clock skew (" + diff + "ms) on " + this);
+                    _log.warn(skewRow("Sending our time anyway", diff, _peerSkew > 0,
+                                      _con != null ? _con.shortTag() : "no connection"));
                 /*
                  * Do them a favor, keep going with msg 2 so they get our timestamp.
                  * They should disconnect after that.
@@ -1379,6 +1383,54 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
      */
     static String handshakeFailKey(String reason) {
         return "ntcp2-handshake-fail-" + reason;
+    }
+
+    /**
+     * <p>The skew as a labelled segment, in the direction the peer's clock sits from
+     * ours.
+     * <p>The direction is part of the finding, not decoration: a peer four minutes behind
+     * has a drifted clock, one four minutes ahead is set wrong or is replaying an old
+     * handshake, and the two numbers were identical in the row. The value goes through
+     * {@link DataHelper#formatDuration} because a raw millisecond count is not a duration -
+     * 58 of these rows on a live router in 9h52m read {@code (277000ms)}, which the reader
+     * has to divide by a thousand before they know whether the peer is minutes or hours
+     * out.
+     *
+     * @param skewMs how far the peer's clock sits from ours, in ms, never negative
+     * @param peerBehind true when the peer's clock is behind ours
+     * @return the {@code Skew: 4m behind} segment, never null
+     * @since 0.9.72+
+     */
+    static String skewWords(long skewMs, boolean peerBehind) {
+        return "Skew: " + DataHelper.formatDuration(skewMs) +
+               (peerBehind ? " behind" : " ahead");
+    }
+
+    /**
+     * <p>The row for a handshake timestamp this router cannot accept.
+     * <p>The old row named nothing it could act on: {@code [NTCP] Excessive clock skew
+     * (277000ms) on Inbound: 87.240.240.102:8907 (first message received)} - no arrow to
+     * say what the router did about the skew, the size as a raw millisecond count, and the
+     * peer reached through the establish state's own {@code toString()} rather than by a
+     * label. The outcome differs between the two places a skew is caught - a skew seen in
+     * message 1 is answered anyway, so the peer learns our time, while a skew still
+     * standing at message 3 bans the peer - so the caller names it.
+     *
+     * @param outcome what the router does about the skew, capitalized, after the arrow
+     * @param skewMs how far the peer's clock sits from ours, in ms, never negative
+     * @param peerBehind true when the peer's clock is behind ours
+     * @param peerSegs the peer, each segment already in its house form - a truncated hash
+     *                 in brackets, or the connection's direction and address
+     * @return the row, its segments packed onto as few lines as the column allows
+     * @since 0.9.72+
+     */
+    static String skewRow(String outcome, long skewMs, boolean peerBehind,
+                          String... peerSegs) {
+        String[] segs = new String[peerSegs.length + 1];
+        segs[0] = skewWords(skewMs, peerBehind);
+        System.arraycopy(peerSegs, 0, segs, 1, peerSegs.length);
+        return Log.packRow("[NTCP] Inbound handshake clock skew too large -> " + outcome,
+                           segs);
     }
 
     /**
