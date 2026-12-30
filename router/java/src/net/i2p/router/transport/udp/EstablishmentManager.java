@@ -461,10 +461,10 @@ public class EstablishmentManager {
      */
     static String inboundGiveupRow(String peer, long budgetMs,
                                    InboundEstablishState.InboundState istate, long suppressed) {
-        return "[SSU] Giving up on inbound establishment from " + peer +
-               " -> Timed out after " + DataHelper.formatDuration(budgetMs) +
-               "\n* State: " + Log.capitalized(InboundEstablishState.stateWords(istate)) +
-               Log.suppressedTally(suppressed);
+        return Log.placeTally("[SSU] Giving up on inbound establishment from " + peer +
+                              " -> Timed out after " + DataHelper.formatDuration(budgetMs) +
+                              "\n* State: " + Log.capitalized(InboundEstablishState.stateWords(istate)),
+                              Log.suppressedTally(suppressed));
     }
     /** <p>When a corrupt confirm was last logged. */
     private static final AtomicLong _lastCorruptConfirmLog = new AtomicLong();
@@ -2444,11 +2444,11 @@ public class EstablishmentManager {
                 } else {
                     if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
                         long suppressed = takeCorruptConfirmSuppressed();
-                        _log.warn("[SSU] Corrupt SessionConfirmed received -> " +
+                        _log.warn(Log.placeTally("[SSU] Corrupt SessionConfirmed received -> " +
                                   corruptConfirmOutcome(holdOff)
                                   + "\n* " + state.toShortString()
-                                  + "\n* Reason: " + corruptConfirmReason(e)
-                                  + Log.suppressedTally(suppressed));
+                                  + "\n* Reason: " + corruptConfirmReason(e),
+                                  Log.suppressedTally(suppressed)));
                     }
                     // Track probing attempts, keyed on the bare address: the
                     // blocklist takes no port, and one tracker entry per port would

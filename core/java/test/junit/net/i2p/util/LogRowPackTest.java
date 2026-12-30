@@ -7,13 +7,18 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 /**
- * <p>Packing a log row's segments onto the head's line before breaking for a continuation.
+ * <p>Packing a log row's segments onto the head's line before breaking for a continuation,
+ * and placing a suppressed-repeats tally on the line it counts.
  *
  * <p>A row that breaks after its head whatever the segments hold spends a whole line on a
  * short breakdown: a live router wrote 20 ban tallies whose second line carried one cause
  * under a 25-character head, 258 dropped-message rows whose second line carried one
  * duration, and 19 fetch-failure rows whose second line carried one hostname under a
  * 62-character reason.
+ *
+ * <p>The other half is the opposite failure: a row already at the column with a tally
+ * appended to it. 8,018 rows across 1,022 shapes of one ring's log got past the column
+ * that way - more than half of every over-long row the router writes.
  *
  * @since 0.9.72+
  */
@@ -124,5 +129,75 @@ public class LogRowPackTest {
                            line.length() <= MAX_LINE);
             }
         }
+    }
+
+    /**
+     * <p>A value of {@code n} {@code x} characters, to build rows of an exact width.
+     *
+     * @param n how many characters
+     * @return the value, never null
+     */
+    private static String value(int n) {
+        StringBuilder sb = new StringBuilder(n);
+        for (int i = 0; i < n; i++) {
+            sb.append('x');
+        }
+        return sb.toString();
+    }
+
+    /**
+     * <p>A tally rides the line it counts whenever it fits there - a tally alone on a row
+     * reads as a separate finding, and 947 of them spent a whole row of one ring's log on
+     * two words.
+     */
+    @Test
+    public void aTallyThatFitsStaysOnItsLine() {
+        String row = Log.placeTally("[SSU] Hole punch rejected -> Peer is banned\n" +
+                                    "* Punches: 3 * Peer: 198.51.100.7:17616",
+                                    Log.suppressedTally(1));
+        assertEquals("[SSU] Hole punch rejected -> Peer is banned\n" +
+                     "* Punches: 3 * Peer: 198.51.100.7:17616 (1/2 shown)", row);
+    }
+
+    /**
+     * <p>A row already at the column plus the tally is over it, and that is how 8,018 rows
+     * across 1,022 shapes of one ring got there. The last line is re-wrapped at its last
+     * segment boundary: the tally stays with a segment, the event stays one event, and
+     * both lines come back inside the limit.
+     */
+    @Test
+    public void aTallyThatWouldOverflowRewrapsTheLastLine() {
+        String row = Log.placeTally("[SSU] Corrupt SessionConfirmed received -> Rejected\n" +
+                                    "* Reason: " + value(60) + " * Peer: 198.51.100.7:17616",
+                                    Log.suppressedTally(4));
+        String[] lines = row.split("\n");
+        assertEquals("head, reason, peer with the tally: " + row, 3, lines.length);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+        assertTrue("the tally stays with a segment: " + lines[2],
+                   lines[2].equals("* Peer: 198.51.100.7:17616 (1/5 shown)"));
+        assertTrue("the reason keeps its own line: " + lines[1],
+                   lines[1].startsWith("* Reason: " + value(60)));
+    }
+
+    /**
+     * <p>A row with no segment boundary to break at - one long indivisible value, a base64
+     * blob, a path - keeps the tally inline and goes over by the clause's length. Cutting
+     * the value to save the column would cost more than the overage.
+     */
+    @Test
+    public void aRowWithNoBoundaryKeepsTheTallyInline() {
+        String row = Log.placeTally("* Payload: " + value(88), Log.suppressedTally(2));
+        assertEquals(1, row.split("\n").length);
+        assertTrue(row, row.endsWith("(1/3 shown)"));
+    }
+
+    /** <p>No suppressed repeats leaves the row exactly as the caller wrote it. */
+    @Test
+    public void noRepeatsLeavesTheRowAlone() {
+        String row = "[SSU] Hole punch rejected -> Peer is banned * Punches: 3";
+        assertEquals(row, Log.placeTally(row, Log.suppressedTally(0)));
     }
 }

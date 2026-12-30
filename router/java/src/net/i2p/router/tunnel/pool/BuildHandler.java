@@ -1712,10 +1712,11 @@ public class BuildHandler implements Runnable {
                         .append(" * Next peer [").append(nextPeer.toShortBase64()).append(']');
                     if (cause != null) {line.append("\n* Cause: ").append(cause);}
                     // One tally form everywhere: the shorthand rides the line it
-                    // counts. suppressed includes the rejection being reported,
-                    // so the hidden repeats are one fewer.
-                    line.append(Log.suppressedTally(suppressed - 1));
-                    _log.info(line.toString());
+                    // counts, and the line it rides is re-wrapped at its last
+                    // segment boundary when the tally would push it over the column.
+                    // suppressed includes the rejection being reported, so the hidden
+                    // repeats are one fewer.
+                    _log.info(Log.placeTally(line.toString(), Log.suppressedTally(suppressed - 1)));
                 }
             }
             countNextHopOutcome(NEXT_HOP_DROPPED, _log, _context.clock().now());

@@ -544,7 +544,7 @@ public final class ECIESAEADEngine {
                 if (_log.shouldWarn()) {
                     String suffix = nsrWarnSuffix("Below the minimum for the type", key);
                     if (suffix != null) {
-                        _log.warn(nsrTooSmallLine(st, key, data.length, min) + suffix);
+                        _log.warn(Log.placeTally(nsrTooSmallLine(st, key, data.length, min), suffix));
                     }
                 }
             }
@@ -601,6 +601,27 @@ public final class ECIESAEADEngine {
     static String nsrFailureLine(String reason, RatchetSessionTag st, SessionKeyAndNonce key) {
         return "NewSessionReply did not decrypt -> " + reason +
                " * Tag: " + st.fingerprint() + " * Peer key: " + peerKeyOf(key);
+    }
+
+    /**
+     * <p>The throttled WARN form of the line above: the same row with the collapsed-repeat
+     * tally placed on the line it fits on.
+     * <p>The row is 94 characters with a tag and a peer key, so a 14-character tally
+     * appended to it lands at 108 - over the column, and 227 of these rows in 9h52m read
+     * that way. The tally goes through {@link Log#placeTally}, which re-wraps the row at
+     * its last segment boundary instead of running it over.
+     *
+     * @param reason what failed, capitalized, after the arrow
+     * @param st the session tag from the message
+     * @param key the key and nonce the tag was consumed with
+     * @param tally the collapsed-repeat tally, from {@link Log#suppressedTally}, empty for
+     *              none
+     * @return the row, every emitted line inside the column
+     * @since 0.9.72+
+     */
+    static String nsrWarnLine(String reason, RatchetSessionTag st, SessionKeyAndNonce key,
+                              String tally) {
+        return Log.placeTally(nsrFailureLine(reason, st, key), tally);
     }
 
     /**
@@ -1314,8 +1335,8 @@ public final class ECIESAEADEngine {
             if (_log.shouldWarn()) {
                 String suffix = nsrWarnSuffix("State clone failed", key);
                 if (suffix != null) {
-                    _log.warn(nsrFailureLine("State clone failed", st, key) + suffix +
-                              Log.errorWords(e));
+                    _log.warn(Log.placeTally(nsrFailureLine("State clone failed", st, key) +
+                                              Log.errorWords(e), suffix));
                 }
             }
             return null;
@@ -1333,7 +1354,7 @@ public final class ECIESAEADEngine {
             } else if (_log.shouldWarn()) {
                 String suffix = nsrWarnSuffix(NSR_STATE_DESTROYED, key);
                 if (suffix != null) {
-                    _log.warn(nsrFailureLine(NSR_STATE_DESTROYED, st, key) + suffix);
+                    _log.warn(nsrWarnLine(NSR_STATE_DESTROYED, st, key, suffix));
                 }
             }
             return null;
@@ -1350,7 +1371,7 @@ public final class ECIESAEADEngine {
             if (_log.shouldWarn()) {
                 String suffix = nsrWarnSuffix("Ephemeral key did not decode", key);
                 if (suffix != null) {
-                    _log.warn(nsrFailureLine("Ephemeral key did not decode", st, key) + suffix);
+                    _log.warn(nsrWarnLine("Ephemeral key did not decode", st, key, suffix));
                 }
             }
             data[TAGLEN + KEYLEN - 1] = yy31;
@@ -1379,7 +1400,8 @@ public final class ECIESAEADEngine {
                 // something.
                 String why = gse.getMessage() != null && !gse.getMessage().isEmpty()
                              ? "\n* Error: " + gse.getMessage() : "";
-                _log.warn(nsrFailureLine("MAC check failed on part 1", st, key) + why + suffix);
+                _log.warn(Log.placeTally(nsrFailureLine("MAC check failed on part 1", st, key) + why,
+                                         suffix));
             }
             if (_log.shouldDebug()) {_log.debug("State at failure: " + state);}
             // restore original data for subsequent ElG attempt

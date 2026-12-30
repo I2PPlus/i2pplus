@@ -348,7 +348,7 @@ public class Log {
      *         the last line re-wrapped around it
      * @since 0.9.72+
      */
-    static String placeTally(String msg, String tally) {
+    public static String placeTally(String msg, String tally) {
         if (tally.isEmpty()) {
             return msg;
         }

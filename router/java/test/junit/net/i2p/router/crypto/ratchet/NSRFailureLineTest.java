@@ -191,4 +191,31 @@ public class NSRFailureLineTest {
             }
         }
     }
+
+    /**
+     * <p>The throttled form keeps the tally inside the column. The row is 94 characters
+     * with a tag and a peer key, so the 14-character tally appended to it lands at 108 -
+     * 227 of these rows in 9h52m read that way. The tally re-wraps the row at its last
+     * segment boundary instead.
+     */
+    @Test
+    public void theThrottledFormKeepsTheTallyInsideTheColumn() {
+        String row = ECIESAEADEngine.nsrWarnLine(ECIESAEADEngine.NSR_STATE_DESTROYED, TAG,
+                                                 new SessionKeyAndNonce(null, REMOTE),
+                                                 net.i2p.util.Log.suppressedTally(1));
+        assertTrue(row, row.contains("(1/2 shown)"));
+        for (String part : row.split("\n")) {
+            assertTrue(part + " (" + part.length() + ")", part.length() <= 100);
+        }
+    }
+
+    /** <p>A throttled row with nothing suppressed is the plain row, tally-free. */
+    @Test
+    public void aThrottledRowWithNothingSuppressedCarriesNoTally() {
+        String plain = ECIESAEADEngine.nsrFailureLine(ECIESAEADEngine.NSR_STATE_DESTROYED, TAG,
+                                                      new SessionKeyAndNonce(null, REMOTE));
+        assertEquals(plain, ECIESAEADEngine.nsrWarnLine(ECIESAEADEngine.NSR_STATE_DESTROYED, TAG,
+                                                        new SessionKeyAndNonce(null, REMOTE),
+                                                        net.i2p.util.Log.suppressedTally(0)));
+    }
 }
