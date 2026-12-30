@@ -12,6 +12,7 @@ import net.i2p.crypto.SessionKeyManager;
 import net.i2p.data.Certificate;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
+import net.i2p.data.Destination;
 import net.i2p.data.PrivateKey;
 import net.i2p.data.PublicKey;
 import net.i2p.data.i2np.GarlicClove;
@@ -132,7 +133,7 @@ public class GarlicMessageParser {
                         _context.statManager().updateFrequency(pqDecryptStat(ecTags, pqTags));
                         manager = "Key manager: MuxedPQSKM";
                         tagDetail = pqTagDetail(ecTags, pqTags);
-                        destDetail = "";
+                        destDetail = pqDecryptDestSegment(mpq.getPQSKM().getDestination());
                     } else if (skm instanceof RatchetSKM) {
                         // Convert PrivateKey to PublicKey for tag lookup
                         PublicKey pubKey = encryptionKey.toPublic();
@@ -141,12 +142,7 @@ public class GarlicMessageParser {
                         _context.statManager().updateFrequency(pqDecryptStat(tags, -1));
                         manager = "";
                         tagDetail = pqTagDetail(tags, -1);
-                        // The message is addressed to a post-quantum type and the only
-                        // session we hold with this destination is the classic ratchet,
-                        // which is the whole reason there are no tags to try. Say what we
-                        // hold - "PQ-only" named the peer with an abbreviation and left the
-                        // reader to work out which side of the session was missing.
-                        destDetail = "Our session with it: classic only";
+                        destDetail = pqDecryptDestSegment(((RatchetSKM) skm).getDestination());
                     } else {
                         cause = "Incompatible Session Key Manager";
                         manager = "Key manager: " + skm.getClass().getSimpleName();
@@ -273,6 +269,31 @@ public class GarlicMessageParser {
             }
         }
         return buf.toString();
+    }
+
+    /**
+     * <p>Which of our own destinations the message was addressed to.
+     * <p>The row used to describe the session instead, in words the branch had not
+     * established: {@code Our session with it: classic only} is written by the plain-ratchet
+     * branch, and a plain {@link RatchetSKM} holding a post-quantum key is exactly what a
+     * PQ-only destination is built with, so the row asserted the opposite of the session it was
+     * holding. And 681,832 of these failures on a live router in 3h30m named nothing at all -
+     * no destination, no peer - so a reader could not tell which of their services the traffic
+     * was aimed at. The destination is the one value this parser holds that answers that, in
+     * the 8-character base32 form the console links to the lease set page. The cause already
+     * says what is missing from the session, so nothing is lost with the claim.
+     *
+     * @param dest our destination for this key manager, null for the router's own
+     * @return the segment, empty when the decrypt was for the router itself
+     * @since 0.9.72+
+     */
+    static String pqDecryptDestSegment(Destination dest) {
+        if (dest == null) {return "";}
+        // A destination with no keys yet renders no base32 at all, and this runs on a log
+        // path - a substring that overruns would replace the finding with an exception.
+        String b32 = dest.toBase32();
+        if (b32 == null) {return "";}
+        return "Destination: [" + b32.substring(0, Math.min(8, b32.length())) + "]";
     }
 
     /**
