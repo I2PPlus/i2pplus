@@ -265,16 +265,21 @@ jobs:
 
       # Documentation is a bonus artifact, not a gate. The driver carries its own
       # fallback to the host JDK's javadoc, so this step goes red only when both
-      # generators fail. javadoc-zip is the standalone tree as dist/javadoc.zip;
-      # javadocWithSource-zip depends on javadocWithSource, so the with-source tree
-      # is generated once and archived as dist/javadoc-with-source.zip. Only the
-      # standalone variants are published: the console variant reaches a router
-      # through the updater targets, which stage it into the install.
+      # generators fail. Each -zip target depends on its plain target, so a variant's
+      # tree is generated once and archived straight after: javadoc-zip is the
+      # standalone tree as dist/javadoc.zip, javadocWithSource-zip the same with
+      # each class's source embedded as dist/javadoc-with-source.zip, and
+      # javadocWithSource-console-zip the console-framed with-source tree as
+      # dist/javadoc-console-with-source.zip. All three are published - the console
+      # frame is the one a reader browses, and the updater targets are not the only
+      # way to get it. The driver replaces dist/javadoc rather than merging into it,
+      # so each archive holds its own variant, and the generator check below reads
+      # the last one built.
       - name: Build javadoc
         continue-on-error: true
         env:
           JAVADOC_FORK_JDK: ${{ steps.doclet-jdk.outputs.path }}
-        run: ant javadoc-zip javadocWithSource-zip
+        run: ant javadoc-zip javadocWithSource-zip javadocWithSource-console-zip
 
       # A spent fallback is a green step and an unthemed artifact, which is how a
       # toolchain too old for the fork went unnoticed. The kind marks on the class
@@ -377,6 +382,7 @@ jobs:
             dist/i2psnark-standalone.zip
             dist/javadoc.zip
             dist/javadoc-with-source.zip
+            dist/javadoc-console-with-source.zip
             dist/jsdoc.zip
             dist/devdocs.zip
             dist/i2p-src-*.zip
@@ -398,6 +404,7 @@ jobs:
             dist/i2psnark-standalone.zip
             dist/javadoc.zip
             dist/javadoc-with-source.zip
+            dist/javadoc-console-with-source.zip
             dist/jsdoc.zip
             dist/devdocs.zip
             dist/i2p-src-*.zip
