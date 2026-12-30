@@ -21,6 +21,7 @@ import net.i2p.data.Destination;
 import net.i2p.util.Addresses;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.Log;
+import net.i2p.util.LogSuppressor;
 
 /**
  * <p>Base class for SAM protocol handlers.  It implements common
@@ -326,20 +327,90 @@ abstract class SAMHandler implements Runnable, Handler {
      * client will act on is worth a warn row; the rest of the conversation -
      * every PING REPLY, every successful status - is what a chatty client
      * generates continuously and belongs at debug.
+     * <p>A failure reply is the protocol echo of a row the producer has already
+     * written, so it is throttled per result code and written without the
+     * {@code MESSAGE=} it carries. A live router wrote 592 pairs of these rows in
+     * 592 minutes: {@code STREAM CONNECT to [qglp4jpr] failed -> Connection
+     * failed: No LeaseSet for destination * Result: CANT_REACH_PEER} and then
+     * {@code Reply to 127.0.0.1:33728 -> STREAM STATUS * Result: CANT_REACH_PEER *
+     * Message: Connection failed: No LeaseSet for destination} - the same reason
+     * twice, one row naming no destination at all, and the local port varying per
+     * connection so no per-row key could ever collapse it. The producer's row keeps
+     * the destination and the reason; this one keeps the result the client was
+     * handed, and says how many of them the window holds.
      *
      * @param str the reply about to be written, not null
      * @since 0.9.72+
      */
     private void logReply(String str) {
-        boolean failure = errorStatus(str) != null;
+        String result = errorStatus(str);
+        boolean failure = result != null;
         if (failure ? !_log.shouldWarn() : !_log.shouldDebug()) {return;}
         String lead = "Reply to " + getRemoteAddrPort() + " -> ";
-        String row = lead + loggable(str, lead.length());
         if (failure) {
-            _log.warn(row);
+            _log.warnThrottled(REPLY_ROW_SUPPRESSOR, failureReplyKey(result),
+                               replyRow(str, lead));
         } else {
-            _log.debug(row);
+            _log.debug(lead + loggable(str, lead.length()));
         }
+    }
+
+    /**
+     * <p>The throttle key for a failure reply row - one per result code, not one per
+     * reply. A row keyed on the reply text can never collapse: it carries the local
+     * port, and a client reconnecting gets a new one every time. 584 distinct local
+     * ports appeared on these rows in 592 minutes on a live router.
+     *
+     * @param result the SAM result code from {@link #errorStatus(String)}, non-null
+     * @return the key to hand to the {@code *Throttled} log methods, never null
+     * @since 0.9.72+
+     */
+    static String failureReplyKey(String result) {
+        return "sam-failure-reply-" + result;
+    }
+
+    /**
+     * <p>A failure reply as a row: the reply words and its result code, with the
+     * {@code MESSAGE=} left off.
+     * <p>The message is the exception text the producer of the failure logged a
+     * moment earlier, on its own row, beside the destination it happened to - so on
+     * the reply row it is a second copy of a finding already in the log, and it is
+     * the half that pushes the row past the column.
+     *
+     * @param str the reply about to be written, not null
+     * @param lead the row up to its first segment, including the local address
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String replyRow(String str, String lead) {
+        return lead + loggable(dropMessage(str), lead.length());
+    }
+
+    /**
+     * <p>The reply with its {@code MESSAGE=} parameter cut out, for the log only -
+     * the wire text the client receives is untouched.
+     * <p>The value is quoted in every reply the router writes, and an unquoted one
+     * runs to the next space, so both forms are cut to their own end and nothing
+     * after them goes with them.
+     *
+     * @param str the reply, not null
+     * @return the reply without its message parameter, or {@code str} unchanged when
+     *         it carries none
+     * @since 0.9.72+
+     */
+    static String dropMessage(String str) {
+        int at = str.indexOf("MESSAGE=");
+        if (at < 0) {return str;}
+        int end = at + "MESSAGE=".length();
+        if (end < str.length() && str.charAt(end) == '"') {
+            int q = str.indexOf('"', end + 1);
+            end = q < 0 ? str.length() : q + 1;
+        } else {
+            int sp = str.indexOf(' ', end);
+            end = sp < 0 ? str.length() : sp;
+        }
+        int from = at > 0 && str.charAt(at - 1) == ' ' ? at - 1 : at;
+        return str.substring(0, from) + str.substring(end);
     }
 
     /**
@@ -573,6 +644,32 @@ abstract class SAMHandler implements Runnable, Handler {
     private static final int DEST_MIN_LEN = 391;
     /** <p>Longest base64 a destination of any signature type reaches. */
     private static final int DEST_MAX_LEN = 1600;
+
+    /**
+     * <p>Failure reply rows for one result code allowed through before suppressing.
+     * <p>Sits at how many replies of one code arrive inside the window below, so the two
+     * pace the row together and a genuine burst of client errors is reported as it
+     * happens. See {@link #REPLY_ROW_SUPPRESSOR}.
+     */
+    static final int REPLY_ROW_BURST = 10;
+
+    /** <p>How long one result code's reply rows stay hidden, in ms. */
+    static final long REPLY_ROW_WINDOW_MS = 10 * 60 * 1000L;
+
+    /**
+     * <p>Collapses the failure reply rows of one result code into a tally.
+     * <p>The row cannot be keyed on its own text: it names the local port of the SAM
+     * connection, and a client that reconnects gets a new one every time - 584 distinct
+     * local ports appeared on these rows on a live router in 592 minutes. Keyed per
+     * result code instead, the family is one condition per code. A live router wrote 592
+     * {@code CANT_REACH_PEER} reply rows in those 592 minutes, exactly one a minute, each
+     * a second copy of a {@code STREAM CONNECT} row written a millisecond earlier; a
+     * ten-minute window writes 59, each standing for the replies it hid.
+     *
+     * @since 0.9.72+
+     */
+    static final LogSuppressor REPLY_ROW_SUPPRESSOR =
+            new LogSuppressor(REPLY_ROW_BURST, REPLY_ROW_WINDOW_MS);
 
     /**
      * <p>Unsynchronized, use with caution.
