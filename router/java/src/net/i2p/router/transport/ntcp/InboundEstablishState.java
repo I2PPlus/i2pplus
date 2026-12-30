@@ -1015,12 +1015,15 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             byte[] ip = _con.getRemoteIP();
             int port = _con.getRemotePort();
             String ipPort = ip != null ? TransportImpl.formatIPPort(ip, port) : "UNKNOWN";
-            _banLogger.logBan(h, ipPort, "Invalid NTCP address", 4*60*60*1000L, ri);            _context.banlist().banlistRouter(h, "Invalid NTCP address",
-                                             null, null, _context.clock().now() + 4*60*60*1000L);
+            _banLogger.logBan(h, ipPort, "Invalid NTCP address", ADDR_BAN_DURATION, ri);
+            _context.banlist().banlistRouter(h, "Invalid NTCP address",
+                                             null, null, _context.clock().now() + ADDR_BAN_DURATION);
             _context.commSystem().forceDisconnect(h, "Invalid NTCP address");
             if (_log.shouldWarn() && !isBanned) {
-                _log.warn("[NTCP] Banning for 4h and disconnecting from Router [" + h.toShortBase64() + "]" +
-                          " -> Invalid address");
+                // One row per minute, not per newly banned peer: 300 of these in a
+                // 3h19m window on a live router, and every banned peer is already in
+                // the ban log file with its hash, IP:port and the term.
+                _log.warnThrottled("ntcp-addr-ban", addrBanRow(h.toShortBase64()));
             }
             _msg3p2FailReason = NTCPConnection.REASON_BANNED;
             throw new DataFormatException(mismatchMessage + ri);
@@ -1132,6 +1135,25 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             throw new DataFormatException("RouterInfo rejected: " + reason, iae);
         }
         _con.setRemotePeer(_aliceIdent);
+    }
+
+    /** <p>How long an identity whose router info does not describe its address bans. */
+    private static final long ADDR_BAN_DURATION = 4 * 60 * 60 * 1000L;
+
+    /**
+     * <p>The row for an identity banned over an address its router info does not describe.
+     * <p>The term used to be a literal - {@code "Banning for 4h"} beside a ban written with
+     * {@code 4*60*60*1000L} two statements earlier - so retuning the term left the log
+     * claiming a duration the ban list had never granted. It comes from the value the ban is
+     * written with now, and {@link DataHelper#formatDuration} picks the unit.
+     *
+     * @param shortHash the peer's 6-character base64 hash, as the row names it
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    static String addrBanRow(String shortHash) {
+        return "[NTCP] Banning for " + DataHelper.formatDuration(ADDR_BAN_DURATION) +
+               " and disconnecting from Router [" + shortHash + "] -> Invalid address";
     }
 
     /**

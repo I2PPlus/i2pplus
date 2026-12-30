@@ -1904,8 +1904,13 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         // four-hour term.
         boolean already = _context.banlist().isBanlisted(key);
         if (!already && _log.shouldWarn()) {
-            _log.warn("Banning for 4h and removing Router [" + key.toShortBase64() +
-                      "] -> More than " + MAX_INTRO_SLOTS + " introducers on one address");
+            // One row per minute, not per newly banned router: 283 of these in a 3h19m
+            // window on a live router, naming 551 routers over 13h30m, and every banned
+            // router is already in the ban log file with its hash, IP:port and the
+            // term. The guard above stops one finding being printed once per
+            // encounter; it cannot stop a new finding every time a term expires.
+            _log.warnThrottled("netdb-introducer-ban",
+                               introducerBanRow(key.toShortBase64(), banDuration));
         }
         if (!already) {
             _context.banlist().banlistRouter(key, reason, null, null,
@@ -1917,6 +1922,25 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         if (onFailedLookupJob != null) {
             _context.jobQueue().addJob(onFailedLookupJob);
         }
+    }
+
+    /**
+     * <p>The row for a router the netdb bans over an address advertising more introducers than
+     * the spec allows.
+     * <p>The term used to be a literal - {@code "Banning for 4h"} beside a {@code banDuration}
+     * handed to the ban list three statements later - so retuning the term left the log
+     * claiming a duration the ban list had never granted. It comes from that value now, and
+     * {@link DataHelper#formatDuration} picks the unit.
+     *
+     * @param shortHash the router's 6-character base64 hash, as the row names it
+     * @param duration how long the ban runs, in ms, the same value handed to the ban list
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    static String introducerBanRow(String shortHash, long duration) {
+        return "Banning for " + DataHelper.formatDuration(duration) +
+               " and removing Router [" + shortHash + "] -> More than " + MAX_INTRO_SLOTS +
+               " introducers on one address";
     }
 
     /**

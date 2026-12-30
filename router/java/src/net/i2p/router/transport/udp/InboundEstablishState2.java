@@ -718,12 +718,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
 
         if (mismatchMessage != null) {
             _context.banlist().banlistRouter(h, "Invalid SSU address",
-                                             null, null, _context.clock().now() + 4 * 60 * 60 * 1000L);
-            _banLogger.logBan(h, ipPort, "Invalid SSU address", 4 * 60 * 60 * 1000L, ri);
+                                             null, null, _context.clock().now() + ADDR_BAN_DURATION);
+            _banLogger.logBan(h, ipPort, "Invalid SSU address", ADDR_BAN_DURATION, ri);
             _context.commSystem().forceDisconnect(h, "Invalid SSU address");
             if (_log.shouldWarn() && !isBanned) {
-                _log.warn("Banning for 4h and disconnecting from Router [" +
-                          h.toShortBase64() + "] -> Invalid SSU address");
+                // One row per minute, not per newly banned peer: 129 of these in a
+                // 3h19m window on a live router, and every banned peer is already in
+                // the ban log file with its hash, IP:port and the duration.
+                _log.warnThrottled("ssu2-addr-ban", addrBanRow(h.toShortBase64()));
             }
             if (ri.verifySignature()) {
                 _context.blocklist().add(_aliceIP);
@@ -743,17 +745,14 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             boolean ban = _context.banlist().isIntroducerBanEnabled();
             if (ban) {
                 _context.banlist().banlistRouter(h, "Too many introducers", null, null,
-                                                 _context.clock().now() + 4 * 60 * 60 * 1000L);
-                _banLogger.logBan(h, ipPort, "Too many introducers", 4 * 60 * 60 * 1000L, ri);
+                                                 _context.clock().now() + ADDR_BAN_DURATION);
+                _banLogger.logBan(h, ipPort, "Too many introducers", ADDR_BAN_DURATION, ri);
             }
             if (ban && _log.shouldWarn() && !isBanned) {
                 // One row per minute, not per newly banned peer: 357 peers hit
                 // this limit in 92 minutes, and every one of them is already in
-                // the ban log file with hash, IP:port and the 4h duration.
-                _log.warnThrottled("introducer-ban",
-                                   "Banning for 4h and disconnecting from Router [" +
-                                   h.toShortBase64() + "] -> More than " +
-                                   UDPAddress.MAX_INTRODUCERS + " introducers");
+                // the ban log file with hash, IP:port and the term.
+                _log.warnThrottled("introducer-ban", introducerBanRow(h.toShortBase64()));
             } else if (!ban && _log.shouldInfo()) {
                 _log.infoThrottled("introducer-drop",
                                    "Disconnecting from Router [" + h.toShortBase64() +
@@ -846,6 +845,9 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     /** <p>How long a router info with an unusable publication date bans the identity. */
     private static final long PUB_DATE_BAN_DURATION = 24 * 60 * 60 * 1000L;
 
+    /** <p>How long an address the router info does not describe bans the identity. */
+    private static final long ADDR_BAN_DURATION = 4 * 60 * 60 * 1000L;
+
     /**
      * <p>Drops the session over a router info whose publication date is not
      * usable: a negative date in a parsed router info, or the -1 the SSU2
@@ -881,13 +883,81 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             _banLogger.logBan(h, ipPort, "Invalid publication date", PUB_DATE_BAN_DURATION, ri);
         }
         if (ban && _log.shouldWarn() && !isBanned) {
-            _log.warn("Banning for 24h and disconnecting from Router [" +
-                      h.toShortBase64() + "] -> Invalid publication date");
+            // One row per minute, not per newly banned peer: 95 of these in a 3h19m
+            // window on a live router, and every banned peer is already in the ban log
+            // file with its hash, IP:port and the term.
+            _log.warnThrottled("ssu2-pubdate-ban", pubDateBanRow(h.toShortBase64()));
         } else if (!ban && _log.shouldInfo()) {
-            _log.info("Disconnecting from Router [" + h.toShortBase64() +
-                      "] -> Invalid publication date");
+            _log.infoThrottled("ssu2-pubdate-drop", pubDateDropRow(h.toShortBase64()));
         }
         return new RIException("Invalid publication date in RouterInfo", REASON_BANNED);
+    }
+
+    /**
+     * <p>The row for an identity banned over an address its router info does not describe.
+     *
+     * @param shortHash the peer's 6-character base64 hash, as the row names it
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    static String addrBanRow(String shortHash) {
+        return banRow(shortHash, ADDR_BAN_DURATION, "Invalid SSU address");
+    }
+
+    /**
+     * <p>The row for an identity banned over an address advertising more introducers than the
+     * spec allows.
+     *
+     * @param shortHash the peer's 6-character base64 hash, as the row names it
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    static String introducerBanRow(String shortHash) {
+        return banRow(shortHash, ADDR_BAN_DURATION,
+                      "More than " + UDPAddress.MAX_INTRODUCERS + " introducers");
+    }
+
+    /**
+     * <p>The row for an identity banned over an unusable publication date.
+     *
+     * @param shortHash the peer's 6-character base64 hash, as the row names it
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    static String pubDateBanRow(String shortHash) {
+        return banRow(shortHash, PUB_DATE_BAN_DURATION, "Invalid publication date");
+    }
+
+    /**
+     * <p>The row for a peer dropped over an unusable publication date while the ban toggle is
+     * off, so the only finding is that the session went away.
+     *
+     * @param shortHash the peer's 6-character base64 hash, as the row names it
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    static String pubDateDropRow(String shortHash) {
+        return "Disconnecting from Router [" + shortHash + "] -> Invalid publication date";
+    }
+
+    /**
+     * <p>The shared shape of the three ban rows this class writes: the term in words, the peer
+     * by its bracketed hash, then the finding after the arrow.
+     * <p>The term used to be a literal - {@code "Banning for 4h"} beside a ban written with
+     * {@code 4 * 60 * 60 * 1000L} three statements earlier - so changing the term changed the
+     * log to say something the ban list did not. Taking it from the duration the ban is
+     * written with is what keeps the two in step, and {@link DataHelper#formatDuration} picks
+     * the unit, so a term under an hour does not print as {@code 0s}.
+     *
+     * @param shortHash the peer's 6-character base64 hash, as the row names it
+     * @param duration how long the ban runs, in ms, the same value handed to the ban list
+     * @param finding what was wrong with the router info
+     * @return the row, one line, never null
+     * @since 0.9.72+
+     */
+    private static String banRow(String shortHash, long duration, String finding) {
+        return "Banning for " + DataHelper.formatDuration(duration) +
+               " and disconnecting from Router [" + shortHash + "] -> " + finding;
     }
 
     /**
