@@ -1057,6 +1057,10 @@
              jetty-util.jar for the LifeCycle/ContainerLifeCycle above it. -->
         <pathelement location="../../../apps/jetty/jettylib/org.mortbay.jetty.jar"/>
         <pathelement location="../../../apps/jetty/jettylib/jetty-util.jar"/>
+        <!-- SameSiteContainerCookieTest builds the container's cookie queue out of
+             HttpField/HttpFields, which live in jetty-http.jar - the mortbay jar
+             carries the server classes but not the http package. -->
+        <pathelement location="../../../apps/jetty/jettylib/jetty-http.jar"/>
       </classpath>
     </javac>
   </target>
@@ -1118,6 +1122,9 @@
              needs its supertype on the classpath as well. -->
         <pathelement location="../../../apps/jetty/jettylib/org.mortbay.jetty.jar"/>
         <pathelement location="../../../apps/jetty/jettylib/jetty-util.jar"/>
+        <!-- The cookie queue the SameSite test asserts on is a jetty-http HttpFields,
+             so the fork needs that jar loaded as well as compiled against it. -->
+        <pathelement location="../../../apps/jetty/jettylib/jetty-http.jar"/>
       </classpath>
       <formatter type="xml"/>
       <batchtest todir="${junit.reports.dir}/routerconsole/junit">
