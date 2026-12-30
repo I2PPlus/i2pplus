@@ -312,6 +312,10 @@ final class SSU2Header {
          * wrapped the packet number in square brackets - the one form the console
          * log viewer parses as a hash - printed the type as a bare byte, and
          * dumped the whole 44-character Base 64 ephemeral key.
+         * <p>The connection ids and the token are hex, not decimal - see
+         * {@link SSU2Util#hexId(long)}. The packet number stays decimal: it is a four-byte
+         * counter, so it is a quantity and never negative. Every line fits the log page
+         * under the {@code "* Packet header: "} label the callers write.
          *
          * @return the fragment to log, on two lines, never null
          * @since 0.9.72+
@@ -319,17 +323,21 @@ final class SSU2Header {
         @Override
         public String toString() {
             if (data.length >= SESSION_HEADER_SIZE) {
-                return "Handshake header * Dest ID: " + getDestConnID() + " * Src ID: " + getSrcConnID() +
-                       " * Packet: " + getPacketNumber() +
-                       "\n* Type: " + SSU2Util.headerTypeLabel(getType()) + " * Token: " + getToken() +
-                       " * Key: " + keyFingerprint();
+                return "Handshake header * Dest conn: " + SSU2Util.hexId(getDestConnID()) +
+                       " * Src conn: " + SSU2Util.hexId(getSrcConnID()) +
+                       "\n* Packet: " + getPacketNumber() +
+                       " * Type: " + SSU2Util.headerTypeLabel(getType()) +
+                       " * Token: " + SSU2Util.hexId(getToken()) + " * Key: " + keyFingerprint();
             }
             if (data.length >= LONG_HEADER_SIZE) {
-                return "Long header * Dest ID: " + getDestConnID() + " * Src ID: " + getSrcConnID() +
-                       " * Packet: " + getPacketNumber() +
-                       "\n* Type: " + SSU2Util.headerTypeLabel(getType()) + " * Token: " + getToken();
+                return "Long header * Dest conn: " + SSU2Util.hexId(getDestConnID()) +
+                       " * Src conn: " + SSU2Util.hexId(getSrcConnID()) +
+                       "\n* Packet: " + getPacketNumber() +
+                       " * Type: " + SSU2Util.headerTypeLabel(getType()) +
+                       " * Token: " + SSU2Util.hexId(getToken());
             }
-            return "Short header * Dest ID: " + getDestConnID() + " * Packet: " + getPacketNumber() +
+            return "Short header * Dest conn: " + SSU2Util.hexId(getDestConnID()) +
+                   " * Packet: " + getPacketNumber() +
                    " * Flags: 0x" + Integer.toHexString(getShortHeaderFlags());
         }
     }

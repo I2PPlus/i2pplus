@@ -731,16 +731,16 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         byte[] data = pkt.getData();
         long rid = DataHelper.fromLong8(data, off);
         if (rid != _rcvConnID)
-            throw new GeneralSecurityException("Connection ID mismatch -> 1: " + _rcvConnID + " 2: " + rid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _rcvConnID, rid));
         long sid = DataHelper.fromLong8(data, off + SRC_CONN_ID_OFFSET);
         if (sid != _sendConnID)
-            throw new GeneralSecurityException("Connection ID mismatch -> 1: " + _sendConnID + " 2: " + sid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _sendConnID, sid));
         long token = DataHelper.fromLong8(data, off + TOKEN_OFFSET);
         // continue and decrypt even if token == 0 to get and log termination reason
         if (token != 0 && token != _token) {
             if (_currentState == OutboundState.OB_STATE_REQUEST_SENT_NEW_TOKEN) {
                 // we already got a retry with a different token
-                throw new GeneralSecurityException("Token mismatch -> Expected: " + _token + " Received: " + token);
+                throw new GeneralSecurityException(SSU2Util.idMismatch("Token", _token, token));
             }
             _token = token;
         }
@@ -843,10 +843,10 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         byte[] data = pkt.getData();
         long rid = DataHelper.fromLong8(data, off);
         if (rid != _rcvConnID)
-            throw new GeneralSecurityException("Connection ID mismatch -> 1: " + _rcvConnID + " 2: " + rid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _rcvConnID, rid));
         long sid = DataHelper.fromLong8(data, off + SRC_CONN_ID_OFFSET);
         if (sid != _sendConnID)
-            throw new GeneralSecurityException("Connection ID mismatch -> 1: " + _sendConnID + " 2: " + sid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _sendConnID, sid));
 
         _handshakeState.mixHash(data, off, LONG_HEADER_SIZE);
 

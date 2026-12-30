@@ -1229,11 +1229,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         byte[] data = pkt.getData();
         long rid = DataHelper.fromLong8(data, off);
         if (rid != _rcvConnID) {
-            throw new GeneralSecurityException("Connection ID mismatch -> 1: " + _rcvConnID + " 2: " + rid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _rcvConnID, rid));
         }
         long sid = DataHelper.fromLong8(data, off + 16);
         if (sid != _sendConnID) {
-            throw new GeneralSecurityException("Connection ID mismatch -> 1: " + _sendConnID + " 2: " + sid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _sendConnID, sid));
         }
 
         int type = data[off + TYPE_OFFSET] & 0xff;
@@ -1263,7 +1263,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         if (token != _token) {
             // most likely a retransmitted session request with the old invalid token
             // TODO should we retransmit retry in this case?
-            throw new GeneralSecurityException("Token mismatch -> Expected: " + _token + " Received: " + token);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Token", _token, token));
         }
         _handshakeState.start();
         int overhead = LONG_HEADER_SIZE + KEY_LEN + MAC_LEN;
@@ -1401,7 +1401,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         byte[] data = pkt.getData();
         long rid = DataHelper.fromLong8(data, off);
         if (rid != _rcvConnID) {
-            throw new GeneralSecurityException("Connection ID mismatch -> Request: " + _rcvConnID + " Conf: " + rid);
+            throw new GeneralSecurityException(SSU2Util.idMismatch("Connection ID", _rcvConnID, rid) +
+                                                                       " in the confirmation");
         }
 
         byte fragbyte = data[off + SHORT_HEADER_FLAGS_OFFSET];

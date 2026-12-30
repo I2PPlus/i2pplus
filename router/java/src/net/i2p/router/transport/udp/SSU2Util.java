@@ -255,6 +255,42 @@ final class SSU2Util {
         return (words != null ? words : "Not a defined type") + " (" + type + ')';
     }
 
+    /**
+     * <p>An opaque 64-bit SSU2 identifier - a connection ID or a Retry token - as sixteen
+     * hex digits.
+     * <p>Not a quantity, so not a decimal number. These ids are random 64-bit values and a
+     * Java long prints half of them negative: a live router logged {@code ConnID:
+     * -7151825711813521182}, which reads as an error, is 20 characters wide, and is not the
+     * value on the wire. A fixed 18-character field also keeps a header block inside the log
+     * page, which a 20-character signed value does not.
+     *
+     * @param id the identifier, signed as it was read from the wire
+     * @return {@code 0x} and the unsigned value in sixteen lower-case hex digits
+     * @since 0.9.72+
+     */
+    static String hexId(long id) {
+        String hex = Long.toHexString(id);
+        return "0x" + "0000000000000000".substring(hex.length()) + hex;
+    }
+
+    /**
+     * <p>The message for an identifier that does not match the one we hold, both values in
+     * the hex form above and labelled so the reader can tell which side is ours.
+     * <p>The old form was {@code "Connection ID mismatch -> 1: -7151825711813521182 2:
+     * 5241665311957534871"} - "1" and "2" never said which value came from the packet, and
+     * both were signed decimals.
+     *
+     * @param what the identifier in words, e.g. {@code "Connection ID"}
+     * @param expected the value we hold
+     * @param actual the value the packet carried
+     * @return the message, on one line
+     * @since 0.9.72+
+     */
+    static String idMismatch(String what, long expected, long actual) {
+        return what + " mismatch -> Expected " + hexId(expected) + " got " + hexId(actual);
+    }
+
+
     /** <p>HKDF info string for session created header key derivation. */
     public static final String INFO_CREATED =   "SessCreateHeader";
     /** <p>HKDF info string for session confirmed key derivation. */

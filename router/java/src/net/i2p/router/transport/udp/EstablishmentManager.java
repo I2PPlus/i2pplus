@@ -2505,13 +2505,14 @@ public class EstablishmentManager {
                 // RouterAddress we hold for this peer. That is not remote junk and
                 // does not belong at debug.
                 if (_log.shouldWarn())
-                    _log.warn("[SSU] SessionCreated could not be read -> " +
-                              DataHelper.messageOf(gse) + " * Peer: " + state);
+                    _log.warn(Log.packRow("[SSU] SessionCreated could not be read -> " +
+                                          "Dropping the handshake attempt",
+                                          Log.errorSegment(gse)) + state);
             } else if (_log.shouldDebug() && !shouldSuppressException(gse)) {
                 // Debug, not warn: remote junk on a path a peer can trigger per
                 // packet. The guard said shouldDebug() and called _log.warn().
-                _log.debug("[SSU] Corrupt SessionCreated from " + state + " -> " +
-                           DataHelper.messageOf(gse), gse);
+                _log.debug("[SSU] Corrupt SessionCreated -> Dropping the handshake attempt" +
+                           state, gse);
             }
             _outboundStates.remove(state.getRemoteHostId());
             RouterIdentity rid = state.getRemoteIdentity();
@@ -2522,7 +2523,7 @@ public class EstablishmentManager {
         notifyActivity();
 
         if (_log.shouldDebug()) {
-            _log.debug("[SSU] Received SessionCreated -> Router: " + state);
+            _log.debug("[SSU] Received SessionCreated -> Continuing the handshake" + state);
         }
     }
 
@@ -2553,10 +2554,10 @@ public class EstablishmentManager {
                 // needs the SSU2 static key out of the RouterAddress we hold for
                 // this peer. That is not remote junk and does not belong at debug.
                 if (_log.shouldWarn())
-                    _log.warn("[SSU] Retry could not be read -> " +
-                              DataHelper.messageOf(gse) + " * Peer: " + state);
+                    _log.warn(Log.packRow("[SSU] Retry could not be read -> Dropping the handshake attempt",
+                                              Log.errorSegment(gse)) + state);
             } else if (_log.shouldDebug() && !shouldSuppressException(gse)) {
-                _log.debug("[SSU] Corrupt Retry from " + state + " -> " + DataHelper.messageOf(gse), gse);
+                _log.debug("[SSU] Corrupt Retry -> Dropping the handshake attempt" + state, gse);
             }
             _outboundStates.remove(state.getRemoteHostId());
             RouterIdentity rid = state.getRemoteIdentity();
@@ -2566,7 +2567,8 @@ public class EstablishmentManager {
 
         notifyActivity();
         if (_log.shouldDebug()) {
-            _log.debug("[SSU] Received Retry with token " + state.getToken() + " -> Router: " + state);
+            _log.debug("[SSU] Received Retry -> Continuing the handshake" +
+                       "\n* Token: " + SSU2Util.hexId(state.getToken()) + state);
         }
     }
 
