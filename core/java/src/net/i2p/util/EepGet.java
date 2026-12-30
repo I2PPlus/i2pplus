@@ -2224,24 +2224,43 @@ public class EepGet {
 
         for (int i = 0; i < _listeners.size(); i++)
             _listeners.get(i).transferFailed(_url, _bytesTransferred, _bytesRemaining, _currentAttempt);
-        // The reason is a single scalar and the fact an operator acts on, so line 1
-        // carries it. The host is the other half of what to act on, so it goes on that
-        // line too - it fits beside a measured reason of 62 characters with room left -
-        // and only moves down when the reason is long enough to push it past the column.
-        // The path is what says what was being fetched, and a tracker announce's query is
-        // 800 characters of destination - long enough to push the reason off the log page -
-        // so it is shortened to fit one line of its own. The attempt counts are a
-        // breakdown of the failure, so they follow, and "without data" names the count
-        // that ended the loop - the attempt total alone does not show it.
         if (_log.shouldWarn())
-            _log.warn(Log.packRow("[Eepget] Fetch failed -> " +
-                                  (lastReason != null ? lastReason : "No attempt completed"),
-                                  "Host: " + hostLabel(_url),
-                                  "URL: " + pathLabel(_url),
-                                  "Attempts: " + _currentAttempt,
-                                  "Without data: " + _unproductiveAttempts,
-                                  lastStatusCode > 0 ? "Status: " + lastStatusCode : ""));
+            _log.warn(failureRow(lastReason, _url, _currentAttempt,
+                                   _unproductiveAttempts, lastStatusCode));
         return false;
+    }
+
+    /**
+     * <p>The row for a fetch that ended without success - the reason and the host it
+     * failed against, then the path, the attempt counts and the last HTTP status.
+     * <p>The reason is a single scalar and the fact an operator acts on, so line 1 carries
+     * it. The host is the other half of what to act on, so it goes on that line too - it
+     * fits beside a measured reason of 62 characters with room left - and only moves down
+     * when the reason is long enough to push it past the column. The path is what says what
+     * was being fetched, and a tracker announce's query is 800 characters of destination -
+     * long enough to push the reason off the log page - so it is shortened to fit one line
+     * of its own. The attempt counts are a breakdown of the failure, so they follow, and
+     * "without data" names the count that ended the loop - the attempt total alone does not
+     * show it.
+     *
+     * @param reason why the last attempt failed, from {@link #failureReason} or
+     *               {@link #statusFailureReason}, null when no attempt completed
+     * @param url the URL that was fetched, not null
+     * @param attempts how many attempts the fetch made
+     * @param unproductive attempts that transferred no data, the count that ended the loop
+     * @param statusCode the last HTTP status received, 0 when none was
+     * @return the packed row, every line inside {@link Log#LINE_LIMIT}
+     * @since 0.9.72+
+     */
+    static String failureRow(String reason, String url, int attempts,
+                             int unproductive, int statusCode) {
+        return Log.packRow("[Eepget] Fetch failed -> " +
+                           (reason != null ? reason : "No attempt completed"),
+                           "Host: " + hostLabel(url),
+                           URL_SEGMENT + pathLabel(url),
+                           "Attempts: " + attempts,
+                           "Without data: " + unproductive,
+                           statusCode > 0 ? "Status: " + statusCode : "");
     }
 
     /**
@@ -2561,12 +2580,15 @@ public class EepGet {
         buf.append(path, 0, q + 1);
         int from = q + 1;
         boolean dropped = false;
+        // The "&..." that marks the dropped parameters is part of the budget, not an
+        // addition to it: a label that fills max and then takes the marker lands 4 over
+        // the column the budget was meant to keep it inside.
         while (from < path.length()) {
             int amp = path.indexOf('&', from);
             if (amp < 0) { amp = path.length(); }
             String param = shortenValue(path.substring(from, amp));
             if (buf.length() > q + 1) {
-                if (buf.length() + 1 + param.length() > max) {
+                if (buf.length() + 1 + param.length() + DROPPED_MARKER.length() > max) {
                     dropped = true;
                     break;
                 }
@@ -2575,7 +2597,12 @@ public class EepGet {
             buf.append(param);
             from = amp + 1;
         }
-        if (dropped) { buf.append("&..."); }
+        // The marker only goes on while there is room for it - the first parameter is
+        // kept whole even when it alone is over budget, and four more characters on top
+        // of a label that is already over is not information.
+        if (dropped && buf.length() + DROPPED_MARKER.length() <= max) {
+            buf.append(DROPPED_MARKER);
+        }
         return buf.toString();
     }
 
@@ -2617,11 +2644,22 @@ public class EepGet {
     /** <p>How much of a long query value a URL label keeps at each end. */
     private static final int URL_VALUE_TAIL = 8;
 
+    /** <p>Marks that a URL label left whole query parameters out at the end. */
+    private static final String DROPPED_MARKER = "&...";
+
+    /** <p>The segment label the URL rides the row under. */
+    private static final String URL_SEGMENT = "URL: ";
+
     /**
      * <p>How much path and query a URL label holds before whole parameters are
      * dropped, leaving the row it is a segment of inside the log page.
+     * <p>The budget is the column less the segment's own label, not a round number: the
+     * label is what the packer measures, and a 96-character path under a 5-character
+     * {@code URL: } lands at 101 - over by one, which is how 150 of the 1,047 over-long
+     * rows in one 592-minute window got there, every one of them a tracker announce whose
+     * path and parameters filled the budget exactly.
      */
-    private static final int URL_LABEL_MAX = 96;
+    private static final int URL_LABEL_MAX = Log.LINE_LIMIT - URL_SEGMENT.length();
 
     /**
      * <p>Least query the whole-label form keeps when the host in front of it leaves it no

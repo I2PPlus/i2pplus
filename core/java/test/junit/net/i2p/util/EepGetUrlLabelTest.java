@@ -185,4 +185,72 @@ public class EepGetUrlLabelTest {
         assertEquals("/", EepGet.pathLabel("plain.example"));
         assertEquals("plain.example", EepGet.urlLabel("plain.example"));
     }
+
+    /**
+     * <p>The path label is measured as a segment, not on its own. The row writes it under
+     * a five-character {@code URL: } label, and the budget was 96 - so a tracker announce
+     * that filled the budget landed at 101, one character over the column. 150 of the
+     * 1,047 over-long rows in one 592-minute window read exactly that way.
+     */
+    @Test
+    public void theUrlSegmentFitsTheColumnWithItsLabel() {
+        String[] urls = {"http://tracker.i2p" + announce(),
+                         "http://opentracker.bt.i2p/a?" + announce().substring(announce().indexOf('?') + 1),
+                         "http://sigmatracker.i2p/announce?" + announce().substring(announce().indexOf('?') + 1)};
+        for (String url : urls) {
+            String segment = "URL: " + EepGet.pathLabel(url);
+            assertTrue("segment runs " + segment.length() + " chars: " + segment,
+                       segment.length() <= MAX_LINE);
+        }
+    }
+
+    /**
+     * <p>The whole row, not just the URL segment. The live failure was a tracker announce -
+     * a reason of 45 characters, a base32 host and a path whose query carries our own
+     * destination - and its URL line ran to 105 characters, one of 150 such rows among the
+     * 1,047 over-long rows in one 592-minute window. Every line of the packed row stays
+     * inside the column whatever the host and the path do.
+     */
+    @Test
+    public void theWholeFailureRowStaysInsideTheColumn() {
+        String row = EepGet.failureRow("Connection failed: No LeaseSet for destination",
+                                       announce(), 5, 5, 0);
+        for (String line : row.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+        assertTrue(row, row.startsWith("[Eepget] Fetch failed -> Connection failed: No LeaseSet"));
+        assertTrue(row, row.contains("Host: sigmatracker.i2p"));
+        assertTrue(row, row.contains("Attempts: 5 * Without data: 5"));
+    }
+
+    /**
+     * <p>A host too long to fit beside the reason moves onto a continuation line rather
+     * than off the row, and an HTTP status is a segment of its own - never a bare number
+     * glued to the reason. The live rows reached 100 characters this way: the reason and a
+     * 25-character tracker host and the start of the path on one line.
+     */
+    @Test
+    public void aLongHostMovesDownTheRowNotOffIt() {
+        String url = "http://tracker.insulaocculta.i2p/scrape?info_hash=hidden";
+        String row = EepGet.failureRow("Connection failed: No LeaseSet for destination",
+                                       url, 1, 1, 503);
+        assertTrue(row, row.contains("Host: tracker.insulaocculta.i2p"));
+        assertTrue(row, row.contains("Status: 503"));
+        for (String line : row.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+    }
+
+    /**
+     * <p>A fetch that never completed an attempt says so in words - the row must not read
+     * as a failure reason the router never had.
+     */
+    @Test
+    public void noCompletedAttemptSaysSo() {
+        String row = EepGet.failureRow(null, announce(), 0, 0, 0);
+        assertTrue(row, row.contains("-> No attempt completed"));
+        assertFalse(row, row.contains("Status:"));
+    }
 }
