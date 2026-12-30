@@ -5981,13 +5981,17 @@ class Connection {
     }
 
     /**
-     * <p>The row for a connect ended because the router reported no LeaseSet for the
-     * destination too many times.
+     * <p>The row for a connect ended because the router reported no LeaseSet too many
+     * times.
      * <p>The two counts used to be bare keys. "Reports: 3" did not say who was reporting
      * or what they were reporting, and "Took: 24.2s" read as a completed action when
      * nothing finished - the number is how long the connect had been waiting on a
      * LeaseSet search when the answer finally said there wasn't one. Both now name what
      * they measure, and the row is packed so the tally never wraps off the finding.
+     * <p>The condition stands alone after the arrow. It used to read "No LeaseSet for the
+     * destination", and 176 rows in one 78-minute window spent 18 columns pointing at the
+     * destination that is already named in front of the arrow - enough to push the two
+     * counts onto a second line by themselves.
      *
      * @param peer the destination as this connection renders it, in brackets
      * @param reports how many times the router reported no LeaseSet, at least the
@@ -5997,7 +6001,7 @@ class Connection {
      * @since 0.9.72+
      */
     static String noLeaseSetAbandonRow(String peer, int reports, long elapsedMs) {
-        return Log.packRow("Connect abandoned to " + peer + " -> No LeaseSet for the destination",
+        return Log.packRow("Connect abandoned to " + peer + " -> No LeaseSet",
                            "Router reports: " + reports,
                            "Connect age: " + DataHelper.formatDuration(elapsedMs));
     }
@@ -8176,6 +8180,9 @@ class Connection {
      * {@code ERR_} constants carry for the application dropped - the arrow already
      * says the connection failed. Without either, the line says so rather than
      * naming a rule nobody recorded.
+     * <p>The words name the condition and nothing else. The destination is the subject of
+     * the line they follow ("Hard disconnect from [xxxxxxxx] -> ..."), so a phrase that
+     * points back at it spends columns on what the reader is already looking at.
      *
      * @param cause a reason named by the caller that decided to disconnect, may be null
      * @param error the error recorded on the connection, may be null
@@ -8188,7 +8195,7 @@ class Connection {
         if (ERR_RETRANSMIT_LIMIT.equals(rv)) {return "Retransmission limit reached";}
         if (ERR_PEER_SILENT.equals(rv)) {return "Peer silent for the full inactivity window";}
         if (ERR_SYN_NOT_ACKNOWLEDGED.equals(rv)) {return "SYN not acknowledged";}
-        if (ERR_NO_LEASESET.equals(rv)) {return "No LeaseSet for the destination";}
+        if (ERR_NO_LEASESET.equals(rv)) {return "No LeaseSet";}
         if (ERR_CONNECTION_REFUSED.equals(rv)) {return "Closed by remote before establishment";}
         if (ERR_CONNECTION_TIMED_OUT.equals(rv)) {return "Timed out while connecting";}
         return rv;

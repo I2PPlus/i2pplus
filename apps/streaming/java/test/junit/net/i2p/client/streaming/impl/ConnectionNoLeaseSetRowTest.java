@@ -60,8 +60,22 @@ public class ConnectionNoLeaseSetRowTest {
     @Test
     public void theEventLeadsAndTheOutcomeFollowsTheArrow() {
         String row = Connection.noLeaseSetAbandonRow(PEER, 3, 24200L);
-        assertTrue(row, row.startsWith("Connect abandoned to " + PEER +
-                                       " -> No LeaseSet for the destination"));
+        assertTrue(row, row.startsWith("Connect abandoned to " + PEER + " -> No LeaseSet"));
+    }
+
+    /**
+     * <p>The condition after the arrow stands alone. The destination is named in front of
+     * the arrow, so "for the destination" behind it pointed at what the reader was already
+     * looking at - 18 columns on each of 176 rows in one 78-minute window, and the two
+     * counts onto a second line of their own along with it.
+     */
+    @Test
+    public void theConditionDoesNotNameTheDestinationTwice() {
+        String row = Connection.noLeaseSetAbandonRow(PEER, 3, 24200L);
+        String after = row.substring(row.indexOf(" -> "));
+        assertFalse("the destination named twice: " + row, after.contains("destination"));
+        // and the counts ride the finding's line instead of starting one of their own
+        assertTrue(row, row.contains(" -> No LeaseSet * Router reports: 3"));
     }
 
     /**

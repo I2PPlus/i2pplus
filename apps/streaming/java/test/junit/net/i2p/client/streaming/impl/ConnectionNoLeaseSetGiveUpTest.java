@@ -91,7 +91,7 @@ public class ConnectionNoLeaseSetGiveUpTest {
      */
     @Test
     public void reportsTheMissingLeaseSetAsTheCause() {
-        assertEquals("No LeaseSet for the destination",
+        assertEquals("No LeaseSet",
                      Connection.hardDisconnectCause(null, Connection.ERR_NO_LEASESET));
         // a caller-named reason still wins over the recorded error
         assertEquals("Peer reset",
