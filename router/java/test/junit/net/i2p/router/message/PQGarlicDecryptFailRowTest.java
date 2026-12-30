@@ -57,6 +57,64 @@ public class PQGarlicDecryptFailRowTest {
     }
 
     /**
+     * <p>A count the cause has already called zero is not printed again. The live row read
+     * "No session tags available * Tags: 0 * Destination: PQ-only" - 20 of them in eleven
+     * minutes on a live router on 2026-12-30 - and the only number on the row restated the
+     * words beside the arrow.
+     */
+    @Test
+    public void aZeroCountIsNotPrintedBesideTheCauseThatSaysZero() {
+        assertEquals("", GarlicMessageParser.pqTagDetail(0, 0));
+        assertEquals("", GarlicMessageParser.pqTagDetail(0, -1));
+        assertEquals("EC tags: 4", GarlicMessageParser.pqTagDetail(4, 0));
+        assertEquals("PQ tags: 4", GarlicMessageParser.pqTagDetail(0, 4));
+    }
+
+    /**
+     * <p>A count above zero is the half the cause is silent about - the tags that were
+     * available and still did not match - so it stays, and both sides are named separately
+     * when both have tags.
+     */
+    @Test
+    public void aNonZeroCountStaysBecauseTheCauseDoesNotStateIt() {
+        assertEquals("EC tags: 3 * PQ tags: 7", GarlicMessageParser.pqTagDetail(3, 7));
+        assertEquals("Tags: 5", GarlicMessageParser.pqTagDetail(5, -1));
+    }
+
+    /**
+     * <p>The classic-only manager labels its single count "Tags", not "EC tags": there is no
+     * post-quantum side to distinguish it from, and a reader shown "EC tags" for a
+     * post-quantum failure is invited to conclude the PQ side was tried and had none.
+     */
+    @Test
+    public void aClassicOnlyManagerLabelsItsCountWithoutAPQSplit() {
+        String detail = GarlicMessageParser.pqTagDetail(5, -1);
+        assertEquals("Tags: 5", detail);
+        assertFalse(detail, detail.contains("EC tags"));
+        assertFalse(detail, detail.contains("PQ tags"));
+    }
+
+    /**
+     * <p>The detail and the cause come from the same two numbers, so the pair has to stay
+     * consistent: no row may state a count that contradicts the words beside the arrow.
+     */
+    @Test
+    public void theDetailNeverContradictsTheCause() {
+        int[][] counts = {{0, 0}, {0, -1}, {4, 0}, {0, 4}, {3, 7}, {5, -1}};
+        for (int[] c : counts) {
+            String cause = GarlicMessageParser.pqDecryptCause(c[0], c[1]);
+            String detail = GarlicMessageParser.pqTagDetail(c[0], c[1]);
+            if (cause.equals("No session tags available")) {
+                assertEquals("cause says none, detail repeats it: " + detail, "", detail);
+            }
+            if (cause.equals("No tag matched the message")) {
+                assertTrue("cause says tags existed, detail must show them: " + detail,
+                           detail.length() > 0);
+            }
+        }
+    }
+
+    /**
      * <p>The warning carries a cause. The row a live router wrote at WARN named the key
      * type and nothing else, so 17 of them in 21 minutes told an operator that something
      * had failed and never what.

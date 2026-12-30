@@ -116,6 +116,7 @@ public class GarlicMessageParser {
                         String cause;
                         String manager;
                         String tagDetail;
+                        String destDetail;
                         if (skm instanceof MuxedPQSKM) {
                             MuxedPQSKM mpq = (MuxedPQSKM) skm;
                             // Convert PrivateKey to PublicKey for tag lookup
@@ -124,20 +125,24 @@ public class GarlicMessageParser {
                             int pqTags = mpq.getPQSKM().getAvailableTags(ecPubKey, null);
                             cause = pqDecryptCause(ecTags, pqTags);
                             manager = "Key manager: MuxedPQSKM";
-                            tagDetail = "EC tags: " + ecTags + " * PQ tags: " + pqTags;
+                            tagDetail = pqTagDetail(ecTags, pqTags);
+                            destDetail = "";
                         } else if (skm instanceof RatchetSKM) {
                             // Convert PrivateKey to PublicKey for tag lookup
                             PublicKey pubKey = encryptionKey.toPublic();
                             int tags = ((RatchetSKM) skm).getAvailableTags(pubKey, null);
                             cause = pqDecryptCause(tags, -1);
                             manager = "";
-                            tagDetail = "Tags: " + tags + " * Destination: PQ-only";
+                            tagDetail = pqTagDetail(tags, -1);
+                            destDetail = "Destination: PQ-only";
                         } else {
                             cause = "Incompatible Session Key Manager";
                             manager = "Key manager: " + skm.getClass().getSimpleName();
                             tagDetail = "";
+                            destDetail = "";
                         }
-                        String row = pqDecryptFailRow(type, cause, encData.length, manager, tagDetail);
+                        String row = pqDecryptFailRow(type, cause, encData.length,
+                                                      manager, tagDetail, destDetail);
                         if (debug) {
                             _log.debug(row);
                         } else {
@@ -198,6 +203,39 @@ public class GarlicMessageParser {
         if (pqTags == 0) {return "No PQ session tags available";}
         if (ecTags == 0) {return "No EC session tags available";}
         return "No tag matched the message";
+    }
+
+    /**
+     * <p>The tag-count segments beside that cause, keeping only the counts the cause does
+     * not already state.
+     * <p>The cause is derived from these same two numbers, so printing a count the cause has
+     * already called zero spends a segment repeating itself: the live row read "No session
+     * tags available * Tags: 0 * Destination: PQ-only", and 20 of those in eleven minutes
+     * each carried one number that said nothing the arrow had not said. A non-zero count is
+     * different - it is the half the cause is silent about, the tags that were available and
+     * still did not match, which is what separates a destination with no session from a key
+     * or tag mismatch.
+     *
+     * @param ecTags classic tags available, 0 or more
+     * @param pqTags post-quantum tags available, or -1 when the key manager has no
+     *               post-quantum side to report
+     * @return the segments joined with the house separator, empty when no count is worth
+     *         printing
+     * @since 0.9.72+
+     */
+    static String pqTagDetail(int ecTags, int pqTags) {
+        StringBuilder buf = new StringBuilder(40);
+        // A count of zero is the cause restated; only a count above zero adds a fact.
+        if (pqTags < 0) {
+            if (ecTags > 0) {buf.append("Tags: ").append(ecTags);}
+        } else {
+            if (ecTags > 0) {buf.append("EC tags: ").append(ecTags);}
+            if (pqTags > 0) {
+                if (buf.length() > 0) {buf.append(" * ");}
+                buf.append("PQ tags: ").append(pqTags);
+            }
+        }
+        return buf.toString();
     }
 
     /**
