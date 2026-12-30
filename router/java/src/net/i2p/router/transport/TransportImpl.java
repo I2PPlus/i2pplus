@@ -1417,6 +1417,34 @@ public abstract class TransportImpl implements Transport {
     }
 
     /**
+     * <p>The row for an external address a source has just told this transport about.
+     * <p>The two transports wrote this sentence themselves, and it read
+     * {@code Received address No address, port only from config} - the word "address"
+     * twice, with the finding ("there is no host in this") buried in the middle of it.
+     * A port-only report is a different event from an address report: it means a port
+     * changed or one family went away, and the row has to say which it received rather
+     * than put the word "address" in front of a value that has none.
+     * <p>No arrow: the sentence is the finding and the value after the colon is what it
+     * is about, not a second measurement.
+     *
+     * @param source the reporter, as {@code AddressSource.display()} renders it
+     * @param ip the address reported, null when the source named no address
+     * @param port the port reported, 0 when unknown
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    protected static String receivedAddressRow(String source, byte[] ip, int port) {
+        if (ip != null) {
+            return "Received an external address from " + source + ": " +
+                   Addresses.toString(ip, port);
+        }
+        if (port > 0) {
+            return "Received a port with no address from " + source + ": " + port;
+        }
+        return "Received an address with no host or port from " + source;
+    }
+
+    /**
      * <p>Remove only this address.
      * Calls listener.transportAddressChanged().
      * To remove all IPv4 or IPv6 addresses, use removeAddress(boolean).

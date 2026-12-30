@@ -2225,7 +2225,7 @@ public int getEstimatedRTT(Hash peer) {
     @Override
     public void externalAddressReceived(AddressSource source, byte[] ip, int port) {
         if (_log.shouldWarn()) {
-            _log.warn("Received address " + reportedAddress(ip, port) + " from " + source.display());
+            _log.warn(receivedAddressRow(source.display(), ip, port));
         }
         if ((source == SOURCE_INTERFACE || source == SOURCE_SSU)
              && ip != null && ip.length == 16) {_haveIPv6Address = true;} // must be set before isValid() call
