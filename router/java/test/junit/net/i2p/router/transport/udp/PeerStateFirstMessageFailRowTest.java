@@ -25,7 +25,8 @@ public class PeerStateFirstMessageFailRowTest {
     private static final int MAX_LINE = 100;
 
     /** <p>A peer summary in the form {@code toShortString()} writes. */
-    private static final String PEER = "Router [tfpG1X] * Address: 192.0.2.1:17894 * SSU2 outbound";
+    private static final String PEER =
+            "Router: [tfpG1X] * Address: 192.0.2.1:17894 * Transport: SSU2 * Direction: Outbound";
 
     /** <p>Holds no state; the row is a static that takes its inputs as arguments. */
     public PeerStateFirstMessageFailRowTest() {

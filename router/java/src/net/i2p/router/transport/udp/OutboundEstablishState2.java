@@ -1110,14 +1110,14 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
      * @since 0.9.71+
      */
     String toShortString() {
-        return "Router [" + _remotePeer.getHash().toShortBase64() + "] * State: " +
+        return "Router: [" + _remotePeer.getHash().toShortBase64() + "] * State: " +
                Log.capitalized(stateWords(_currentState));
     }
 
     @Override
     public String toString() {
         int count = _introducers != null ? _introducers.size() : 0;
-        return "Router [" + _remotePeer.getHash().toShortBase64() + "]" +
+        return "Router: [" + _remotePeer.getHash().toShortBase64() + "]" +
                (count > 0 ? " * Introducers: " + count : "") +
                "\n* Lifetime: " + DataHelper.formatDuration(getLifetime()) +
                " * State: " + Log.capitalized(stateWords(_currentState));

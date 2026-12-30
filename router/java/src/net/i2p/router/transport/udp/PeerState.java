@@ -3072,13 +3072,19 @@ public class PeerState {
      * <p>Compact peer identifier for log output: the peer as key-value segments -
      * hash, address, transport and direction. No stats, and one line, so a caller
      * can put it after an arrow or a {@code " * "} and not start a paragraph.
+     * <p>Every part carries its key. The row used to read {@code Router [hBwvos] *
+     * Address: 101.200.181.47:11948 * SSU2 outbound} - 485 of these on a live router
+     * in 9h52m - where "Router" was a label with no colon and the last segment was two
+     * bare words with no label at all, so the reader had to know that SSU2 is a
+     * transport and outbound is a direction before the line said anything.
      *
      * @return the peer named in segments, on one line
      * @since 0.9.71+
      */
     String toShortString() {
-        return "Router [" + _shortHash + "] * Address: " + _remoteHostId +
-               " * SSU" + getVersion() + ' ' + (_isInbound ? "inbound" : "outbound");
+        return "Router: [" + _shortHash + "] * Address: " + _remoteHostId +
+               " * Transport: SSU" + getVersion() +
+               " * Direction: " + (_isInbound ? "Inbound" : "Outbound");
     }
 
     @Override
