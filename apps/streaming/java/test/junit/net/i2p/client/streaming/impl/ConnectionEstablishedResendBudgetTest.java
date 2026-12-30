@@ -253,7 +253,8 @@ public class ConnectionEstablishedResendBudgetTest {
      * <p>The hold row says what was passed, how deep the hole is, how long the
      * packet has held the head of line on the path being tried, how long the remote
      * has been silent and how much longer that silence may run - and stays inside the
-     * log's width on every line it renders.
+     * log's width on every line it renders. The durations come from the house
+     * formatter, so a four-second silence reads as "4s", not "4000ms".
      */
     @Test
     public void testHoldLineStatesTheHoldAndFitsTheLog() {
@@ -262,7 +263,7 @@ public class ConnectionEstablishedResendBudgetTest {
         assertTrue("[" + line + "]", line.contains("held past its bounds"));
         assertTrue("[" + line + "]", line.contains("Sends: 121 * Cap: 120"));
         assertTrue("[" + line + "]", line.contains("Held on this path: 95s"));
-        assertTrue("[" + line + "]", line.contains("Peer silent: 4000ms"));
+        assertTrue("[" + line + "]", line.contains("Peer silent: 4s"));
         assertTrue("[" + line + "]", line.contains("Silence bound: 60s"));
         for (String seg : line.split("\n")) {
             assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
