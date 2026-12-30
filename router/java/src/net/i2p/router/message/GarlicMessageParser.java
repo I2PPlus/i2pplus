@@ -17,6 +17,7 @@ import net.i2p.data.PublicKey;
 import net.i2p.data.i2np.GarlicClove;
 import net.i2p.data.i2np.GarlicMessage;
 import net.i2p.router.RouterContext;
+import net.i2p.router.crypto.ratchet.ECIESAEADEngine;
 import net.i2p.router.crypto.ratchet.MuxedPQSKM;
 import net.i2p.router.crypto.ratchet.MuxedSKM;
 import net.i2p.router.crypto.ratchet.RatchetSKM;
@@ -104,43 +105,50 @@ public class GarlicMessageParser {
                     }
                     return rv;
                 } else {
+                    // The tag counts are the cause: they say whether the message
+                    // arrived with no tags to try at all, or with tags that did not
+                    // match it. The WARN row used to carry neither the counts nor any
+                    // cause at all - "PQ decryption failed for MLKEM768_X25519", 17
+                    // rows in a 21-minute live window, none of them actionable - and
+                    // the debug row spelled its segments out with bare spaces and put
+                    // a second arrow in the middle of the row.
+                    // <p>
+                    // Counted whether or not anything is logged: the row is throttled a
+                    // thousand to one, so the log cannot show the size of this
+                    // population. 385,982 of these failures in 159 minutes on a live
+                    // router wrote 396 rows, and no counter held the difference. The tag
+                    // reads are a session-map lookup each.
+                    String cause;
+                    String manager;
+                    String tagDetail;
+                    String destDetail;
+                    if (skm instanceof MuxedPQSKM) {
+                        MuxedPQSKM mpq = (MuxedPQSKM) skm;
+                        // Convert PrivateKey to PublicKey for tag lookup
+                        PublicKey ecPubKey = encryptionKey.toPublic();
+                        int ecTags = mpq.getECSKM().getAvailableTags(ecPubKey, null);
+                        int pqTags = mpq.getPQSKM().getAvailableTags(ecPubKey, null);
+                        cause = pqDecryptCause(ecTags, pqTags);
+                        _context.statManager().updateFrequency(pqDecryptStat(ecTags, pqTags));
+                        manager = "Key manager: MuxedPQSKM";
+                        tagDetail = pqTagDetail(ecTags, pqTags);
+                        destDetail = "";
+                    } else if (skm instanceof RatchetSKM) {
+                        // Convert PrivateKey to PublicKey for tag lookup
+                        PublicKey pubKey = encryptionKey.toPublic();
+                        int tags = ((RatchetSKM) skm).getAvailableTags(pubKey, null);
+                        cause = pqDecryptCause(tags, -1);
+                        _context.statManager().updateFrequency(pqDecryptStat(tags, -1));
+                        manager = "";
+                        tagDetail = pqTagDetail(tags, -1);
+                        destDetail = "Destination: PQ-only";
+                    } else {
+                        cause = "Incompatible Session Key Manager";
+                        manager = "Key manager: " + skm.getClass().getSimpleName();
+                        tagDetail = "";
+                        destDetail = "";
+                    }
                     if (debug || warn) {
-                        // The tag counts are the cause: they say whether the message
-                        // arrived with no tags to try at all, or with tags that did not
-                        // match it. The WARN row used to carry neither the counts nor any
-                        // cause at all - "PQ decryption failed for MLKEM768_X25519", 17
-                        // rows in a 21-minute live window, none of them actionable - and
-                        // the debug row spelled its segments out with bare spaces and put
-                        // a second arrow in the middle of the row. Two map reads per
-                        // failure, and the row is written about once a minute.
-                        String cause;
-                        String manager;
-                        String tagDetail;
-                        String destDetail;
-                        if (skm instanceof MuxedPQSKM) {
-                            MuxedPQSKM mpq = (MuxedPQSKM) skm;
-                            // Convert PrivateKey to PublicKey for tag lookup
-                            PublicKey ecPubKey = encryptionKey.toPublic();
-                            int ecTags = mpq.getECSKM().getAvailableTags(ecPubKey, null);
-                            int pqTags = mpq.getPQSKM().getAvailableTags(ecPubKey, null);
-                            cause = pqDecryptCause(ecTags, pqTags);
-                            manager = "Key manager: MuxedPQSKM";
-                            tagDetail = pqTagDetail(ecTags, pqTags);
-                            destDetail = "";
-                        } else if (skm instanceof RatchetSKM) {
-                            // Convert PrivateKey to PublicKey for tag lookup
-                            PublicKey pubKey = encryptionKey.toPublic();
-                            int tags = ((RatchetSKM) skm).getAvailableTags(pubKey, null);
-                            cause = pqDecryptCause(tags, -1);
-                            manager = "";
-                            tagDetail = pqTagDetail(tags, -1);
-                            destDetail = "Destination: PQ-only";
-                        } else {
-                            cause = "Incompatible Session Key Manager";
-                            manager = "Key manager: " + skm.getClass().getSimpleName();
-                            tagDetail = "";
-                            destDetail = "";
-                        }
                         String row = pqDecryptFailRow(type, cause, encData.length,
                                                       manager, tagDetail, destDetail);
                         if (debug) {
@@ -203,6 +211,30 @@ public class GarlicMessageParser {
         if (pqTags == 0) {return "No PQ session tags available";}
         if (ecTags == 0) {return "No EC session tags available";}
         return "No tag matched the message";
+    }
+
+    /**
+     * <p>Which counter a pair of tag counts feeds - the same diagnosis as
+     * {@link #pqDecryptCause(int, int)}, in stat-name form, so the row and the counter can
+     * never disagree about which failure this was.
+     * <p>The split is the one the causes already draw: a destination with no tags on one
+     * side or the other has no session to decrypt with, while tags in hand on both sides and
+     * no match is a session that has fallen out of step. They are counted apart because the
+     * answers differ - the first is a peer we cannot reach, the second a session to reset.
+     *
+     * @param ecTags classic tags available, 0 or more
+     * @param pqTags post-quantum tags available, or -1 when the key manager has no
+     *               post-quantum side to report
+     * @return the frequency stat name, never null
+     * @since 0.9.72+
+     */
+    static String pqDecryptStat(int ecTags, int pqTags) {
+        if (pqTags < 0) {
+            return ecTags == 0 ? ECIESAEADEngine.STAT_PQ_GARLIC_NO_TAGS :
+                                 ECIESAEADEngine.STAT_PQ_GARLIC_NO_MATCH;
+        }
+        return ecTags == 0 || pqTags == 0 ? ECIESAEADEngine.STAT_PQ_GARLIC_NO_TAGS :
+                                            ECIESAEADEngine.STAT_PQ_GARLIC_NO_MATCH;
     }
 
     /**

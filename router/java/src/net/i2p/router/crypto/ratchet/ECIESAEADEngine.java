@@ -196,6 +196,32 @@ public final class ECIESAEADEngine {
      */
     static final String STAT_PQ_NS_TOO_SMALL = "crypto.eciesAEAD.pqNewSessionTooSmall";
     /**
+     * <p>Frequency stat for a post-quantum garlic message that arrived with no session
+     * tags to try at all, for either half of a muxed destination.
+     * <p>Public because {@link net.i2p.router.message.GarlicMessageParser} writes it, in
+     * another package. That parser is where a PQ message ends when no engine produced
+     * cloves, and its count is far above the new-session counters above: 385,982 failures in
+     * 159 minutes on a live router, against 1,092 in {@link #STAT_PQ_DECRYPT_FAILED} over the
+     * same boot. The parser's own row is throttled a thousand to one, so nothing in the log
+     * or on the stats page showed the size of it.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_PQ_GARLIC_NO_TAGS = "crypto.eciesAEAD.pqGarlicNoTags";
+
+    /**
+     * <p>Frequency stat for a post-quantum garlic message whose tag matched no session even
+     * though tags were in hand - a key or tag mismatch, not a missing session.
+     * <p>Written by {@link net.i2p.router.message.GarlicMessageParser}. Split from
+     * {@link #STAT_PQ_GARLIC_NO_TAGS} because the two need different answers: one is a
+     * destination we have no session with, the other is a session that has fallen out of
+     * step.
+     *
+     * @since 0.9.72+
+     */
+    public static final String STAT_PQ_GARLIC_NO_MATCH = "crypto.eciesAEAD.pqGarlicNoMatch";
+
+    /**
      * <p>Frequency stat for a decryption that matched no tag and no new session.
      *
      * @since 0.9.72+
@@ -261,6 +287,10 @@ public final class ECIESAEADEngine {
                 "PQ new-session decrypt failures", "Encryption", RATES);
         stats.createRequiredFrequencyStat(STAT_PQ_NS_TOO_SMALL,
                 "PQ new-session attempts skipped as too small", "Encryption", RATES);
+        stats.createRequiredFrequencyStat(STAT_PQ_GARLIC_NO_TAGS,
+                "PQ garlic messages with no tags to try", "Encryption", RATES);
+        stats.createRequiredFrequencyStat(STAT_PQ_GARLIC_NO_MATCH,
+                "PQ garlic messages with no matching tag", "Encryption", RATES);
     }
 
     /**

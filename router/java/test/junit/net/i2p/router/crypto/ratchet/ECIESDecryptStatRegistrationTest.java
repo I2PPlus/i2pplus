@@ -95,6 +95,34 @@ public class ECIESDecryptStatRegistrationTest {
     }
 
     /**
+     * <p>A post-quantum garlic message that reached us with no session tags at all is
+     * counted where it ends, at the garlic parser. The parser's row is throttled a
+     * thousand to one, so the log cannot carry the population: 385,982 of these in 159
+     * minutes on a live router wrote 396 rows, and the new-session PQ counters above held
+     * 1,092 for the whole boot.
+     */
+    @Test
+    public void thePQGarlicNoTagsCounterIsRegistered() {
+        StatManager sm = mock(StatManager.class);
+        ECIESAEADEngine.createDecryptStats(sm);
+        verify(sm).createRequiredFrequencyStat(eq("crypto.eciesAEAD.pqGarlicNoTags"), anyString(),
+                                               eq("Encryption"), any(long[].class));
+    }
+
+    /**
+     * <p>Tags in hand and no match is a different failure from no tags at all, and is
+     * counted apart from it: one is a destination we have no session with, the other a
+     * session that has fallen out of step.
+     */
+    @Test
+    public void thePQGarlicNoMatchCounterIsRegistered() {
+        StatManager sm = mock(StatManager.class);
+        ECIESAEADEngine.createDecryptStats(sm);
+        verify(sm).createRequiredFrequencyStat(eq("crypto.eciesAEAD.pqGarlicNoMatch"), anyString(),
+                                               eq("Encryption"), any(long[].class));
+    }
+
+    /**
      * <p>Every counter carries a description an operator can read, and short enough
      * to survive a graph label: the stats page and the graph images both render it,
      * and a long one comes back truncated to an unreadable prefix.
@@ -105,10 +133,10 @@ public class ECIESDecryptStatRegistrationTest {
         ECIESAEADEngine.createDecryptStats(sm);
         ArgumentCaptor<String> names = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> descriptions = ArgumentCaptor.forClass(String.class);
-        verify(sm, times(5)).createRequiredFrequencyStat(names.capture(),
+        verify(sm, times(7)).createRequiredFrequencyStat(names.capture(),
                                                          descriptions.capture(),
                                                          eq("Encryption"), any(long[].class));
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 7; i++) {
             String name = names.getAllValues().get(i);
             String desc = descriptions.getAllValues().get(i);
             assertTrue(name + " has no description", desc.length() > 10);
