@@ -111,6 +111,12 @@ class ClientConnectionRunner {
     private ClientWriterRunner _writer;
     /** <p>True once the connection has been shut down. */
     private volatile boolean _dead;
+    /**
+     * <p>Whether the shutdown was caused from the client side - a disconnect message or a
+     * client socket that went away - as opposed to the router closing the runner itself.
+     * Only the row naming the shutdown needs it, and it is set before that row is written.
+     */
+    private volatile boolean _disconnected;
     /** <p>For outbound traffic. True if {@code i2cp.messageReliability} = "none". @since 0.8.1. */
     private boolean _dontSendMSM;
     /** <p>For inbound traffic. True if {@code i2cp.fastReceive} = "true". @since 0.9.4. */
@@ -248,7 +254,7 @@ class ClientConnectionRunner {
         // router may be null in unit tests
         if ((_context.router() == null || _context.router().isAlive()) &&
             _log.shouldWarn())
-            _log.warn("Stopping the I2CP connection");
+            _log.warn(stopRow(getDestHash(), _disconnected));
         _dead = true;
         // we need these keys to unpublish the leaseSet
         if (_reader != null) _reader.stopReading();
@@ -909,6 +915,9 @@ class ClientConnectionRunner {
         catch (InterruptedException ie) {
             Thread.currentThread().interrupt();
         }
+        // The client is being dropped, not the router shutting a runner down on its own
+        // initiative, so the shutdown row says so.
+        _disconnected = true;
         stopRunning();
     }
 
@@ -1267,8 +1276,32 @@ class ClientConnectionRunner {
         }
     }
 
+    /**
+     * <p>The row for an I2CP connection being torn down.
+     * <p>"Stopping the I2CP connection" named no destination and no reason, and it
+     * followed a row that had already given both - "Client disconnected -> Stopping the
+     * connection runner", "Cannot send an I2CP message to the client -> Closing
+     * connection" - so the pair read as two unrelated events and the second added nothing.
+     * Naming the destination makes it the same connection the earlier row was about, and
+     * naming the cause as a client disconnect or a router-side close tells the reader
+     * whether their application hung up or the router did.
+     *
+     * @param dest the destination this runner holds, null when the client never sent one
+     * @param byClient true when a client disconnect or a lost client socket caused the
+     *                 shutdown, false when the router closed the runner itself
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String stopRow(Hash dest, boolean byClient) {
+        return "I2CP connection closed -> " +
+               (byClient ? "The client disconnected" : "The router closed the runner") +
+               " * Destination: " + (dest != null ? "[" + dest.toShortBase32() + ']'
+                                                  : "No destination sent yet");
+    }
+
     /** <p>The client was disconnected. */
     void disconnected() {
+        _disconnected = true;
         if (_log.shouldWarn())
             _log.warn("Client disconnected -> Stopping the connection runner");
         stopRunning();
@@ -1299,10 +1332,12 @@ class ClientConnectionRunner {
             // only warn if client went away
             if (_log.shouldWarn())
                 _log.warn("Cannot send an I2CP message to the client -> The client disappeared: " + eofe.getMessage());
+            _disconnected = true;
             stopRunning();
         } catch (IOException ioe) {
             if (_log.shouldWarn())
                 _log.warn("Cannot send an I2CP message to the client -> Closing connection: " + ioe.getMessage());
+            _disconnected = true;
             stopRunning();
         } catch (Exception t) {
             _log.log(Log.CRIT, "Unhandled exception sending I2CP message to client", t);
