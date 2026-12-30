@@ -22,10 +22,12 @@ abstract class IRCFilter {
      IRCFilter() {}
 
     /**
-     * <p>Why a stream call failed, as one log segment and no stack trace. The class
-     * name is the diagnosis: SocketTimeoutException is our read timeout,
-     * SocketException is the peer hanging up, and Socket closed is a session the
-     * other filter already ended.
+     * <p>Why a stream call failed, as one log segment and no stack trace. The
+     * exception's own words are the finding when it has any: "Read timed out" is our read
+     * timeout, "Socket closed" is a session the other filter already ended. A failure
+     * with no message is named by its class, which is the only diagnosis the JDK left -
+     * SocketTimeoutException and SocketException are different findings and both are
+     * IOExceptions.
      * <p>The cause is carried too, because streaming wraps what it knows: the
      * socket's input stream throws {@code IOException("Input stream error")} with
      * the real reason - a reset, an inactivity timeout, a hard disconnect -
@@ -33,8 +35,8 @@ abstract class IRCFilter {
      * reading as the same four words.
      *
      * @param e the failure to name, non-null
-     * @return the class name, with the message after a colon when there is one,
-     *         then the same for the cause after a {@code * Cause: } segment
+     * @return the message, or the class name when there is none, then the same for the
+     *         cause after a {@code * Cause: } segment
      * @since 0.9.72+
      */
     static String failureReason(IOException e) {
@@ -46,18 +48,24 @@ abstract class IRCFilter {
     }
 
     /**
-     * <p>One throwable as a class name and message, on one line: a cause's message
-     * may itself carry newlines, and the result goes after an arrow.
+     * <p>One throwable as its own words, on one line: a cause's message may itself
+     * carry newlines, and the result goes after an arrow.
+     * <p>The class name is dropped when the throwable speaks for itself. A teardown read
+     * {@code -> IOException: Input stream error * Cause: I2PSocketException: Connection
+     * was reset} - the finding was in the words both sides already had, and the two class
+     * names were 25 characters of noise that pushed the row past the column limit.
      *
      * @param t the throwable to name, non-null
-     * @return the class name, with the message after a colon when there is one
+     * @return the message, capitalised, or the class name when there is no message
      */
     private static String failureName(Throwable t) {
-        String cls = t.getClass().getSimpleName();
         String msg = t.getMessage();
-        if (msg == null || msg.isEmpty())
-            return cls;
-        return cls + ": " + msg.replace('\n', ' ').replace('\r', ' ');
+        if (msg != null) {
+            msg = msg.replace('\n', ' ').replace('\r', ' ').trim();
+            if (!msg.isEmpty())
+                return Log.capitalized(msg);
+        }
+        return t.getClass().getSimpleName();
     }
 
     /**
