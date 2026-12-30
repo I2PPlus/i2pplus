@@ -181,14 +181,50 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
     boolean needsService() {return registered && in.pending() > 0;}
 
     /**
-     * <p>Name for diagnostics; identifies the session without depending on its internals.
+     * <p>The client that owns this reader, named by its listener class - the actor a reader
+     * can act on, since the listener class is what the client application is built around.
+     * <p>The identity hash that used to be glued to it with {@code @} is a per-JVM value that
+     * identifies nothing: it changes on every restart, matches no log line elsewhere, and read
+     * as part of the class name.
      *
-     * @return the listener class name (or "none") and this reader's identity hash
+     * @return the listener's simple class name, or {@code none} if it has no listener
      */
-    String describe() {
-        String lsnr = _listener == null ? "none" : _listener.getClass().getSimpleName();
-        return lsnr + '@' + Integer.toHexString(System.identityHashCode(this));
+    String handlerName() {
+        return _listener == null ? "none" : _listener.getClass().getSimpleName();
     }
+
+    /**
+     * <p>This reader's identity hash, for telling two readers of the same client apart in one
+     * log window. Labelled where it is printed, so it is not mistaken for part of the name.
+     *
+     * @return the identity hash in hex, never null
+     */
+    String readerId() {
+        return Integer.toHexString(System.identityHashCode(this));
+    }
+
+    /**
+     * <p>The row for a dispatch pass over one reader that ran long enough to look like a
+     * blocked client handler.
+     * <p>The reader used to be spliced into the middle of the sentence as
+     * {@code ClientMessageEventListener@11c7addc} - a class name with a per-JVM identity hash
+     * stuck on it, which read as part of the name and matched nothing else in the log. The
+     * handler and the reader are labelled segments now, and the duration and what it means are
+     * the head line: 3 of these rows on one live router ran to 116 characters with the outcome,
+     * which is the part an operator acts on, at the far end.
+     *
+     * @param handler the client that owns the reader, by its listener class name
+     * @param readerId the reader's identity hash in hex, to tell two readers of one client apart
+     * @param elapsedMs how long the pass took, in ms, always over the report floor
+     * @return the row, every emitted line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String slowPassRow(String handler, String readerId, long elapsedMs) {
+        return Log.packRow("I2CP dispatch pass took " + elapsedMs + "ms" +
+                           " -> A client handler is blocking the I2CP pool",
+                           "Handler: " + handler, "Reader: " + readerId);
+    }
+
 
     /**
      * <p>Shared dispatcher pool that multiplexes all internal I2CP message readers.
@@ -425,8 +461,7 @@ public class QueuedI2CPMessageReader extends I2CPMessageReader {
             if (elapsed <= SLOW_PASS_WARN_MS) return;
             Log log = I2PAppContext.getGlobalContext().logManager().getLog(QueuedI2CPMessageReader.class);
             if (log.shouldWarn()) {
-                log.warn("I2CP dispatch pass for " + reader.describe() + " took " + elapsed + "ms"
-                         + " -> A client handler is blocking the I2CP pool");
+                log.warn(slowPassRow(reader.handlerName(), reader.readerId(), elapsed));
             }
         }
     }

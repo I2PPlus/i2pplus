@@ -1,6 +1,7 @@
 package net.i2p.internal;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -30,6 +31,14 @@ import org.junit.Test;
  * a real session, or another test's dispatcher state.
  */
 public class QueuedI2CPMessageReaderTest {
+
+    /**
+     * <p>Runs the cases. Each one builds its own reader over its own stub queue, so no test
+     * depends on another's dispatcher state.
+     */
+    public QueuedI2CPMessageReaderTest() {
+    }
+
 
     /** <p>How long to wait for the pool to do something it is supposed to do promptly. */
     private static final long TIMEOUT = 10000L;
@@ -268,6 +277,23 @@ public class QueuedI2CPMessageReaderTest {
             idleReader.stopReading();
             busyReader.stopReading();
         }
+    }
+
+    /**
+     * <p>The handler is named by its class alone. The identity hash used to be glued on with
+     * {@code @}, where it read as part of the name, changed on every restart, and matched no
+     * other line in the log. It is available separately, and labelled, for the one case it
+     * helps with - telling two readers of the same client apart in one window.
+     */
+    @Test
+    public void testHandlerIsNamedWithoutAnIdentityHash() {
+        QueuedI2CPMessageReader reader =
+                new QueuedI2CPMessageReader(new StubQueue(), new CountingListener());
+        assertEquals("CountingListener", reader.handlerName());
+        assertFalse("an identity hash glued to the name: " + reader.handlerName(),
+                    reader.handlerName().contains("@"));
+        assertTrue("not a hex id: " + reader.readerId(),
+                   reader.readerId().matches("[0-9a-f]{1,8}"));
     }
 
     /**
