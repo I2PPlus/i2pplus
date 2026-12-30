@@ -253,12 +253,18 @@ public class TunnelPool {
      * 407 rows in 66 minutes, a third of every WARN row the router wrote, each naming a
      * count of one the reader could do nothing with. One row per pool per window,
      * carrying how many removals it stands for, keeps the finding - a pool shedding
-     * dozens of zombies is churning - and drops the rest. The gap is measured on the wall
-     * clock - see {@link #logClockMs()}.
+     * dozens of zombies is churning - and drops the rest.
+     * <p>Measured again after that first throttle: 1,067 rows in 159 minutes across 17
+     * pools, 9.5% of everything the router logged, and 884 of them carried exactly one
+     * removal. A one-minute window at that event rate is one event, so the row reported a
+     * count of one and a pool quietly cycling its tunnels looked identical to one losing
+     * ten a minute. Ten minutes collects the removals a pool makes in that time and the
+     * row names the window it counted, so its number reads as a rate.
+     * <p>The gap is measured on the wall clock - see {@link #logClockMs()}.
      *
      * @since 0.9.72+
      */
-    private static final long ZOMBIE_CLEANUP_LOG_INTERVAL_MS = 60 * 1000L;
+    static final long ZOMBIE_CLEANUP_LOG_INTERVAL_MS = 10 * 60 * 1000L;
 
     /** <p>Zombie tunnels removed since the last cleanup row was written. */
     private int _zombiesSinceCleanupLog;
@@ -11178,19 +11184,24 @@ public class TunnelPool {
 
     /**
      * <p>Builds the row reporting zombie tunnels removed by a cleanup sweep.
+     * <p>The window is part of the measurement: the sweep runs every few seconds and the
+     * row is written once per window, so a bare count says nothing until the reader knows
+     * how long it took to accumulate - a pool that removed one tunnel in ten minutes is
+     * cycling normally, one that removed one a minute is churning.
      *
      * @param pool the pool's own label, the subject of the row
      * @param removed zombie tunnels removed since the last row was written
-     * @return the row on one line, naming the count it stands for
+     * @param windowMs how long those removals took to accumulate, in ms
+     * @return the row on one line, naming the count and the window it stands for
      * @since 0.9.72+
      */
-    static String zombieCleanupLine(String pool, int removed) {
-        // One line: the whole row is a subject, an outcome and one count, and a
-        // continuation line for a single number spends the layout on nothing. No
+    static String zombieCleanupLine(String pool, int removed, long windowMs) {
+        // One line: the whole row is a subject, an outcome and two values, and a
+        // continuation line for a pair of numbers spends the layout on nothing. No
         // "from pool": the pool is the subject of the row already.
         return pool + " -> Removed " + removed +
                (removed == 1 ? " expired zombie tunnel" : " expired zombie tunnels") +
-               " since the last row";
+               " in " + DataHelper.formatDuration(windowMs);
     }
 
     /**
@@ -11283,9 +11294,10 @@ public class TunnelPool {
             _zombiesSinceCleanupLog += stats.expiredZombies;
             long rowNow = logClockMs();
             if (rowDue(_lastCleanupRowMs, rowNow, ZOMBIE_CLEANUP_LOG_INTERVAL_MS)) {
+                long windowMs = rowWindowMs(_lastCleanupRowMs, rowNow, ZOMBIE_CLEANUP_LOG_INTERVAL_MS);
                 _lastCleanupRowMs = rowNow;
                 if (_log.shouldWarn())
-                    _log.warn(zombieCleanupLine(toString(), _zombiesSinceCleanupLog));
+                    _log.warn(zombieCleanupLine(toString(), _zombiesSinceCleanupLog, windowMs));
                 _zombiesSinceCleanupLog = 0;
             } else if (_log.shouldDebug()) {
                 _log.debug(toString() + " -> Cleaned up " + stats.expiredZombies +
@@ -11295,7 +11307,8 @@ public class TunnelPool {
         }
         if (stats.staleUntestedCount > 0 && _log.shouldWarn()) {
             _log.warn(toString() + " -> Pruned " + stats.staleUntestedCount +
-                      " stale untested tunnels the test queue never reached");
+                      (stats.staleUntestedCount == 1 ? " stale untested tunnel" :
+                       " stale untested tunnels") + " the test queue never reached");
         }
     }
 

@@ -122,17 +122,36 @@ public class TunnelLogFormatTest {
      */
     @Test
     public void zombieCleanupRowCountsTheWindowItStandsFor() {
-        String entry = TunnelPool.zombieCleanupLine("Inbound Client tunnel [ZzzOT]", 37);
+        String entry = TunnelPool.zombieCleanupLine("Inbound Client tunnel [ZzzOT]", 37,
+                                                    10 * 60 * 1000L);
         assertEquals("Inbound Client tunnel [ZzzOT] -> Removed 37 expired zombie tunnels " +
-                     "since the last row", entry);
+                     "in 10m", entry);
         assertWithinLimit(entry);
-        // one line: the row is a subject, an outcome and one count, and a
-        // continuation line for a single number spends the layout on nothing
+        // one line: the row is a subject, an outcome and two values, and a
+        // continuation line for a pair of numbers spends the layout on nothing
         assertEquals("one rendered line: " + entry, 1, entry.split("\n").length);
-        // the count is the whole finding, so it reads as a count of tunnels
-        entry = TunnelPool.zombieCleanupLine("Client pool ZzzOT", 1);
-        assertEquals("Client pool ZzzOT -> Removed 1 expired zombie tunnel since the " +
-                     "last row", entry);
+        // the count is the whole finding, so it reads as a count of tunnels, and the
+        // window is the real gap since the last row, not the nominal one
+        entry = TunnelPool.zombieCleanupLine("Client pool ZzzOT", 1, 12 * 60 * 1000L);
+        assertEquals("Client pool ZzzOT -> Removed 1 expired zombie tunnel in 12m", entry);
+    }
+
+    /**
+     * <p>The cleanup window has to be wide enough to hold more than the one removal a
+     * normally-cycling pool makes, or the row it writes still reports a count of one.
+     * Measured on a live router on 2026-12-30 over 159 minutes: 1,067 of these rows,
+     * 9.5% of everything the router logged, 884 of them naming exactly one removal.
+     */
+    @Test
+    public void zombieCleanupWindowIsWideEnoughToCountMoreThanOne() {
+        assertTrue("window: " + TunnelPool.ZOMBIE_CLEANUP_LOG_INTERVAL_MS,
+                   TunnelPool.ZOMBIE_CLEANUP_LOG_INTERVAL_MS >= 10 * 60 * 1000L);
+        // the first row claims the window it was written on, so it never prints "in 0m"
+        long interval = TunnelPool.ZOMBIE_CLEANUP_LOG_INTERVAL_MS;
+        assertEquals(interval, TunnelPool.rowWindowMs(0, interval, interval));
+        assertTrue(TunnelPool.zombieCleanupLine("Client pool ZzzOT", 1,
+                                                TunnelPool.rowWindowMs(0, 1, interval))
+                   .endsWith("in 10m"));
     }
 
     /**
