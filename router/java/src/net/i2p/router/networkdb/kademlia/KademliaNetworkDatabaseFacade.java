@@ -4351,6 +4351,40 @@ return false;
     }
 
     /**
+     * <p>The bracketed tag for a NetDb entry's key, in the form the console log viewer
+     * links.
+     * <p>A router info hash and a destination hash are different objects to the linkifier:
+     * it parses a 6-character base64 tag as a router and an 8-character base32 tag as a
+     * lease set, so a RouterInfo key rendered in the lease-set form links to an entry that
+     * does not exist, and the row looks like it names something when it links to nothing.
+     * Rows that hold an entry in hand must choose by the entry's type rather than defaulting
+     * to one form - the flood row did exactly that and named every entry, router infos
+     * included, in the lease-set form.
+     *
+     * @param key the entry's key, null when the message carried none
+     * @param isRouterInfo whether the entry is a RouterInfo rather than a LeaseSet
+     * @return the tag without brackets, never null
+     * @since 0.9.72+
+     */
+    static String entryTag(Hash key, boolean isRouterInfo) {
+        if (key == null) {return "unknown";}
+        return isRouterInfo ? key.toShortBase64() : key.toShortBase32();
+    }
+
+    /**
+     * <p>The bracketed tag for an entry's key, choosing the form from the entry itself.
+     * See {@link #entryTag(Hash, boolean)} for why the form matters.
+     *
+     * @param key the entry's key, null when the message carried none
+     * @param entry the entry the key was written under, null when it was not parsed
+     * @return the tag without brackets, never null
+     * @since 0.9.72+
+     */
+    static String entryTag(Hash key, DatabaseEntry entry) {
+        return entryTag(key, entry instanceof RouterInfo);
+    }
+
+    /**
      * <p>Insert a newly-stored peer into the routing buckets, gated on two
      * local-only checks (no wire-format change):
      * <ol>

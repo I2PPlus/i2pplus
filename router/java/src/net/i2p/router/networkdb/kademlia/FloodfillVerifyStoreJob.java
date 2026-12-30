@@ -597,7 +597,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             String name = !tunnelName.isEmpty() ? " of \'" + tunnelName + "\'" : " of key";
             String phase = _phase == PHASE_STORE_CHECK ? "Store check" : "Flood check";
             _log.info(phase + name + " -> Querying the floodfill" +
-                      "\n* Entry: [" + _key.toShortBase32() + "]" +
+                      "\n* Entry: [" + keyTag() + "]" +
                       " * Sent to: [" + (_sentTo != null ? _sentTo.toShortBase64() : "unknown") + "]" +
                       " * Now asking: [" + _target.toShortBase64() + "]");
         }
@@ -678,7 +678,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
         getContext().statManager().addRateData("netDb.floodfillVerifyRetry", 1);
         final long readyAt = getContext().clock().now() + _retryDelayMs;
         if (_log.shouldInfo()) {
-            _log.info("Flood check retry for [" + _key.toShortBase32() + "] -> " +
+            _log.info("Flood check retry for [" + keyTag() + "] -> " +
                       (_target != null ? "Requerying [" + _target.toShortBase64() + "]" : "Selecting a new peer") +
                       " * Delay: " + _retryDelayMs + "ms");
         }
@@ -777,6 +777,21 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
+     * <p>This job's entry key, in the bracketed form the console log viewer links for its
+     * type - six characters of base64 for a RouterInfo, eight of base32 for a LeaseSet.
+     * The job verifies either kind, so every row it writes has to pick the form from
+     * {@link #_isRouterInfo} rather than defaulting to one. See
+     * {@link KademliaNetworkDatabaseFacade#entryTag(Hash, boolean)} for why the wrong form
+     * is a link to an entry that does not exist.
+     *
+     * @return the tag without brackets, never null
+     * @since 0.9.72+
+     */
+    private String keyTag() {
+        return KademliaNetworkDatabaseFacade.entryTag(_key, _isRouterInfo);
+    }
+
+    /**
      * <p>The row for a store whose verification found no peer but the one it was stored to.
      * <p>The row used to name nothing at all - no entry, no peer, no reason - so a router
      * that could not verify independently wrote the same sentence over and over: 52 rows in
@@ -798,7 +813,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * @since 0.9.72+
      */
     static String noVerifierRow(Hash key, boolean isRouterInfo, Hash sentTo, int rejected) {
-        String tag = isRouterInfo ? key.toShortBase64() : key.toShortBase32();
+        String tag = KademliaNetworkDatabaseFacade.entryTag(key, isRouterInfo);
         String outcome = sentTo != null ? "Asking the peer we stored it to" :
                                         "No peer left to ask, ending the check";
         List<String> segs = new ArrayList<>(2);
@@ -883,7 +898,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     private void failStoreCheck(StoreCheckResult result, long delayMs) {
         if (_log.shouldInfo()) {
-            _log.info("Floodfill store check failed for [" + _key.toShortBase32() +
+            _log.info("Floodfill store check failed for [" + keyTag() +
                       "] -> Store peer [" + _target.toShortBase64() + "] " +
                       (result == StoreCheckResult.MISSING ? "doesn't have the key"
                                                           : "returned a stale entry"));
@@ -909,7 +924,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             LeaseSet ls = _facade.lookupLeaseSetLocally(_key);
             String tunnelName = ls != null ? _facade.getTunnelName(ls.getDestination()) : "";
             String name = !tunnelName.isEmpty() ? " for \'" + tunnelName + "\'" : " for key";
-            _log.info("Floodfill Verify succeeded" + name + " [" + _key.toShortBase32() + "]");
+            _log.info("Floodfill Verify succeeded" + name + " [" + keyTag() + "]");
         }
         if (_isRouterInfo) {_facade.routerInfoPublishSuccessful();}
         finishVerify();
@@ -999,18 +1014,18 @@ class FloodfillVerifyStoreJob extends JobImpl {
             getContext().statManager().addRateData("netDb.floodfillVerifyFailNoKey", delayMs);
             if (_log.shouldInfo()) {
                 if (republish) {
-                    _log.info("Floodfill verify of [" + _key.toShortBase32() + "] -> Peer [" +
+                    _log.info("Floodfill verify of [" + keyTag() + "] -> Peer [" +
                               _target.toShortBase64() + "] does not hold the key" +
                               " * Charged: " + (blameVerify ? "yes" : "no"));
                 } else {
-                    _log.info("Floodfill verify of [" + _key.toShortBase32() + "] -> Peer [" +
+                    _log.info("Floodfill verify of [" + keyTag() + "] -> Peer [" +
                               _target.toShortBase64() + "] was never offered the key, not re-publishing");
                 }
             }
         } else {
             getContext().statManager().addRateData("netDb.floodfillVerifyFailStale", delayMs);
             if (_log.shouldInfo()) {
-                _log.info("Floodfill verify failed for [" + _key.toShortBase32() +
+                _log.info("Floodfill verify failed for [" + keyTag() +
                           "] -> Peer still has an older copy");
             }
         }
@@ -1077,7 +1092,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             }
             getContext().statManager().addRateData("netDb.floodfillVerifyPhase1OK", delayMs);
             if (_log.shouldInfo()) {
-                _log.info("Floodfill store check OK for [" + _key.toShortBase32() +
+                _log.info("Floodfill store check OK for [" + keyTag() +
                           "] -> Store peer still holds the entry");
             }
             enterFloodCheck();
@@ -1169,7 +1184,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             if (newDate > _published) {
                 if (_log.shouldInfo()) {
                     _log.info("Floodfill verify failed" + name + " -> A newer store already succeeded" +
-                              "\n* Entry: [" + _key.toShortBase32() + "]");
+                              "\n* Entry: [" + keyTag() + "]");
                 }
                 return;
             }
@@ -1181,7 +1196,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
             if (_ignore.size() < 50) {toSkip.addAll(_ignore);}
             if (_log.shouldInfo()) {
                 _log.info("Floodfill Verify failed" + name +
-                          " [" + _key.toShortBase32() + "]" +
+                          " [" + keyTag() + "]" +
                           " -> Starting new NetDbStore");
             }
             _facade.sendStore(_key, ds, null, null, FloodfillNetworkDatabaseFacade.PUBLISH_TIMEOUT, toSkip);
@@ -1205,7 +1220,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 // store peer lost the entry — do not blame; still flood-check.
                 getContext().statManager().addRateData("netDb.floodfillVerifyPhase1Timeout", elapsed);
                 if (_log.shouldInfo()) {
-                    _log.info("Floodfill store check timed out for [" + _key.toShortBase32() +
+                    _log.info("Floodfill store check timed out for [" + keyTag() +
                               "] -> Proceeding to the flood check without blaming" +
                               "\n* Router: " +
                               (_target != null ? "[" + _target.toShortBase64() + "]" : "None selected yet"));
@@ -1220,8 +1235,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 String tunnelName = ls != null ? _facade.getTunnelName(ls.getDestination()) : "";
                 // The lease set hash is what this store was for and the only part of the
                 // line the console links; the tunnel name is a convenience beside it, when known.
-                String what = tunnelName.isEmpty() ? '[' + _key.toShortBase32() + ']'
-                                                   : '\'' + tunnelName + "' [" + _key.toShortBase32() + ']';
+                String what = tunnelName.isEmpty() ? '[' + keyTag() + ']'
+                                                   : '\'' + tunnelName + "' [" + keyTag() + ']';
                 _log.warn("Floodfill Verify of " + what + " timed out -> Trying another floodfill" +
                           "\n* Ignored: [" + _target.toShortBase64() + ']');
             }

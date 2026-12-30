@@ -893,6 +893,9 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         final SigType lsSigType = (isls && type != DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2) ?
                                   ds.getKeysAndCert().getSigningPublicKey().getType() :
                                   null;
+        // One tag for every row this pass writes, in the entry's own form: a RouterInfo key
+        // written in the lease-set form links to an entry that does not exist. See entryTag().
+        final String tag = entryTag(key, ds);
         int max = MAX_TO_FLOOD;
         // increase candidates because we will be skipping some
         if (type == DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2) {max *= 4;}
@@ -904,7 +907,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             // spreads, which is the floodfill failing at its one job.
             _context.statManager().addRateData("netDb.floodNoPeers", 1);
             if (_log.shouldWarn()) {
-                _log.warn("Flooding the entry for [" + key.toShortBase32() + "] -> No floodfill candidates");
+                _log.warn("Flooding the entry for [" + tag + "] -> No floodfill candidates");
             }
             return 0;
         }
@@ -932,7 +935,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
                 if (i >= MAX_TO_FLOOD) {break;}
             }
             if (i > 0 && _log.shouldDebug()) {
-                _log.debug("Flooding the entry for [" + key.toShortBase32() + "] to " + i + " more, just before midnight");
+                _log.debug("Flooding the entry for [" + tag + "] to " + i + " more, just before midnight");
             }
         }
         int flooded = 0;
@@ -952,7 +955,7 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             RouterInfo target = lookupRIUnvalidated(peer);
             if (!shouldFloodTo(key, type, lsSigType, peer, target)) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Not flooding [" + key.toShortBase32() + "] to [" + peer.toShortBase64() + "] -> Too old");
+                    _log.debug("Not flooding [" + tag + "] to [" + peer.toShortBase64() + "] -> Too old");
                 }
                 continue;
             }
@@ -970,15 +973,15 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
             if (_log.shouldDebug()) {
                 // Collapsed per entry and peer: 8,550 rows in 53 minutes, one per floodfill
                 // we hand the same entry to, up to twenty per entry.
-                _log.debugThrottled("flood-send " + key.toShortBase32() + ' ' + peer.toShortBase64(),
-                                    "Flooding the entry for [" + key.toShortBase32() + "] -> Sending to [" +
+                _log.debugThrottled("flood-send " + tag + ' ' + peer.toShortBase64(),
+                                    "Flooding the entry for [" + tag + "] -> Sending to [" +
                                     peer.toShortBase64() + "]");
             }
             if (flooded >= MAX_TO_FLOOD) {break;}
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Flooded the entry for [" + key.toShortBase32() + "] to " + flooded + " of " + peers.size() + " peers");
+            _log.debug("Flooded the entry for [" + tag + "] to " + flooded + " of " + peers.size() + " peers");
         }
         return flooded;
     }

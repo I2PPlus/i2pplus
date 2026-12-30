@@ -931,12 +931,11 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
     }
 
     /**
-     * <p>The key a store message names, in the bracketed form the console
-     * linkifier resolves for that entry type: six characters of base64 for a
-     * RouterInfo, eight of base32 for a LeaseSet. An eight-character base32
-     * string is parsed as a lease set, so a RouterInfo key rendered that way
-     * links to the wrong object, and an unbracketed or mis-sized hash is dead
-     * text in the log viewer.
+     * <p>The key a store message names, in the bracketed form the console linkifier
+     * resolves for that entry type: six characters of base64 for a RouterInfo, eight of
+     * base32 for a LeaseSet. An eight-character base32 string is parsed as a lease set, so
+     * a RouterInfo key rendered that way links to the wrong object, and an unbracketed or
+     * mis-sized hash is dead text in the log viewer.
      *
      * @param key the key from the store message, null if the message carried none
      * @param entry the entry the store carries, null if it was not parsed
@@ -944,8 +943,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      * @since 0.9.72+
      */
     static String storeKeyLabel(Hash key, DatabaseEntry entry) {
-        if (key == null) {return "unknown";}
-        return entry instanceof RouterInfo ? key.toShortBase64() : key.toShortBase32();
+        return KademliaNetworkDatabaseFacade.entryTag(key, entry);
     }
 
     /**
