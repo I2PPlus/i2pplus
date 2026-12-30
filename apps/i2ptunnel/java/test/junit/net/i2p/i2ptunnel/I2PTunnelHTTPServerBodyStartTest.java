@@ -186,11 +186,19 @@ public class I2PTunnelHTTPServerBodyStartTest {
      * <p>Saturation is established with a latch rather than a sleep, so
      * rejection is deterministic and the test costs no wall-clock time.
      *
+     * <p>The budget is pinned to this pool's own maximum as well. A submit first asks
+     * the server to grow the pool for the demand through {@link
+     * I2PTunnelHTTPServer#growIOExecutorForDemand}, and the pool is only refused once it
+     * has reached the global budget - left at its default of 32 or more, a one-worker
+     * pool is simply grown to two and the body goes async. A saturated pool that cannot
+     * grow is the whole precondition, so the test says so.
+     *
      * @throws Exception if the test thread is interrupted while awaiting workerBusy, the latch
      *                   that waits for the pool's single worker to start
      */
     @Test
     public void testHandOffAbortsBodyWhenPoolRejects() throws Exception {
+        I2PTunnelHTTPServer.ioTransferThreads = 1;
         final CountDownLatch holdWorker = new CountDownLatch(1);
         final CountDownLatch workerBusy = new CountDownLatch(1);
         ThreadPoolExecutor full = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
