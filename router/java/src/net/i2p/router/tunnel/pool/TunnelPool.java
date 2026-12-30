@@ -5785,9 +5785,9 @@ public class TunnelPool {
         if (replacee == null) {return false;}
         swapInReplacement(replacee, info, gatewayId, now);
         if (_log.shouldWarn()) {
-            _log.warn(toString() + " -> Replaced a non-GOOD tunnel at the cap" +
-                      " (usable " + usable + ", maximum " + maxUsable + ", target " + target + ")" +
-                      "\n* Removed: " + replaceeReason(replacee) + " * Added: " + info.getTestStatus());
+            _log.warn(capReplacementRow(toString(), usable, maxUsable, target,
+                                        replaceeReason(replacee),
+                                        info.getTestStatus().toString()));
         }
         return true;
     }
@@ -5832,6 +5832,36 @@ public class TunnelPool {
      */
     static String replaceeReason(TunnelInfo replacee) {
         return replacee.getTunnelFailed() ? "Failed outright" : replacee.getTestStatus().toString();
+    }
+
+    /**
+     * <p>The row for a replacement made at the pool's capacity ceiling.
+     * <p>The three counts used to sit in one aside - usable 7, maximum 6, target 4 - a
+     * parenthetical the reader has to unpack, written in the bracket form the console
+     * linkifier reserves for hashes, and unlabelled enough that the pool's budget and the
+     * number of tunnels in it could not be told apart. As segments they are the evidence for
+     * the finding: usable equal to maximum is what "at the cap" means, and the target beside
+     * them is what shows the pool is over its own budget rather than merely full - the case
+     * the prune pass and this replacement keep producing together.
+     *
+     * @param pool the pool, as {@link #toString()} renders it
+     * @param usable usable tunnels in the pool before the swap
+     * @param maxUsable the capacity ceiling that put the pool at capacity
+     * @param target the ordinary active-count target
+     * @param removed why the swapped-out tunnel was eligible, from
+     *                {@link #replaceeReason(TunnelInfo)}
+     * @param added the replacement tunnel's test status
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String capReplacementRow(String pool, int usable, int maxUsable, int target,
+                                    String removed, String added) {
+        return Log.packRow(pool + " -> Replaced a non-GOOD tunnel at the cap",
+                           "Usable tunnels: " + usable,
+                           "Maximum: " + maxUsable,
+                           "Target: " + target,
+                           "Removed: " + removed,
+                           "Added: " + added);
     }
 
     /**
