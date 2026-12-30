@@ -62,7 +62,7 @@ public class FloodfillVerifyRowTest {
         Hash sentTo = hash((byte) 7);
         String row = FloodfillVerifyStoreJob.noVerifierRow(key, false, sentTo, 0);
         assertTrue(row, row.contains("[" + key.toShortBase32() + "]"));
-        assertTrue(row, row.contains("Stored to: [" + sentTo.toShortBase64() + "]"));
+        assertTrue(row, row.contains("[" + sentTo.toShortBase64() + "]"));
         assertEquals("a lease set tag is eight characters", 8, key.toShortBase32().length());
         assertEquals("a router tag is six characters", 6, sentTo.toShortBase64().length());
     }
@@ -84,15 +84,34 @@ public class FloodfillVerifyRowTest {
     /**
      * <p>The outcome names the peer we already stored to, so the reader can see the same
      * floodfill being asked about the entry twice - the finding the old row hid behind
-     * "the peer we sent to".
+     * "the peer we sent to". The hash sits in the sentence: a "Stored to:" segment beside
+     * it said "stored" twice over one value.
      */
     @Test
     public void theOutcomeNamesThePeerBeingAskedAgain() {
         Hash sentTo = hash((byte) 17);
         String row = FloodfillVerifyStoreJob.noVerifierRow(hash((byte) 5), false, sentTo, 0);
         assertTrue(row, row.startsWith("Verifying the store for ["));
-        assertTrue(row, row.contains("-> Asking the peer we stored it to"));
-        assertTrue(row, row.contains("Stored to: [" + sentTo.toShortBase64() + "]"));
+        assertTrue(row, row.contains("-> Asking the peer we stored it to [" +
+                                     sentTo.toShortBase64() + ']'));
+        assertFalse("no second mention of the store: " + row, row.contains("Stored to:"));
+    }
+
+    /**
+     * <p>The fallback row is throttled per entry, so the key has to identify the entry and
+     * nothing else - not the peer it fell back to, not the count of refused candidates -
+     * or the repeats it is meant to collapse never match. A RouterInfo and a LeaseSet of
+     * the same hash are different conditions.
+     */
+    @Test
+    public void theThrottleKeyIdentifiesTheEntryAlone() {
+        Hash key = hash((byte) 41);
+        String ls = FloodfillVerifyStoreJob.noVerifierKey(key, false);
+        String ri = FloodfillVerifyStoreJob.noVerifierKey(key, true);
+        String other = FloodfillVerifyStoreJob.noVerifierKey(hash((byte) 43), false);
+        assertEquals(ls, FloodfillVerifyStoreJob.noVerifierKey(key, false));
+        assertFalse("a lease set is not a router: " + ls + " / " + ri, ls.equals(ri));
+        assertFalse("one entry is not another: " + ls, ls.equals(other));
     }
 
     /**

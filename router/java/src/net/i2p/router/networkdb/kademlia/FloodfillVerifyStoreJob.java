@@ -771,7 +771,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
         }
 
         if (_log.shouldWarn()) {
-            _log.warn(noVerifierRow(_key, _isRouterInfo, _sentTo, rejected));
+            _log.warnThrottled(noVerifierKey(_key, _isRouterInfo),
+                               noVerifierRow(_key, _isRouterInfo, _sentTo, rejected));
         }
         return _sentTo;
     }
@@ -800,6 +801,11 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * never had any. The entry says which store is going unverified, the peer says who is
      * being asked the same question twice, and the count says how far the search got before
      * it fell back.
+     * <p>The peer goes in the sentence, not in a segment beside it: "Asking the peer we
+     * stored it to [x] * Stored to: [y]" said "stored" twice over one value, and on a live
+     * router 377 of these rows named four entries - our own tunnels' leasesets, re-published
+     * every minute - so the row is a steady condition, not an event, and it is throttled per
+     * entry by {@link #noVerifierKey(Hash, boolean)}.
      * <p>With no peer to fall back to the outcome is different, and the row says so: the
      * verification ends rather than asking the same peer again.
      *
@@ -814,17 +820,33 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     static String noVerifierRow(Hash key, boolean isRouterInfo, Hash sentTo, int rejected) {
         String tag = KademliaNetworkDatabaseFacade.entryTag(key, isRouterInfo);
-        String outcome = sentTo != null ? "Asking the peer we stored it to" :
-                                        "No peer left to ask, ending the check";
-        List<String> segs = new ArrayList<>(2);
-        if (sentTo != null) {
-            segs.add("Stored to: [" + sentTo.toShortBase64() + "]");
-        }
+        String outcome = sentTo != null ? "Asking the peer we stored it to [" +
+                                          sentTo.toShortBase64() + ']' :
+                                          "No peer left to ask, ending the check";
+        List<String> segs = new ArrayList<>(1);
         if (rejected > 0) {
             segs.add("Candidates rejected: " + rejected);
         }
         return Log.packRow("Verifying the store for [" + tag + "] -> " + outcome,
                            segs.toArray(new String[0]));
+    }
+
+    /**
+     * <p>The throttle key for {@link #noVerifierRow(Hash, boolean, Hash, int)} - one entry
+     * falling back to the same peer is one condition, however many stores of it run.
+     * <p>A live router wrote 377 of these rows in 159 minutes over four entries, 14 of them
+     * inside one second, because every publish of a lease set starts a verify job and each
+     * job reports its own fallback. Keyed by the entry, not the peer: the peer is on the
+     * row, and a fallback that changed peer is still the same finding about the same entry.
+     *
+     * @param key the entry being verified, never null
+     * @param isRouterInfo true when the entry is a RouterInfo, so a RouterInfo and a
+     *                     LeaseSet of the same hash are not one condition
+     * @return the key for {@link net.i2p.util.Log#warnThrottled}, stable per entry
+     * @since 0.9.72+
+     */
+    static String noVerifierKey(Hash key, boolean isRouterInfo) {
+        return "no-verifier:" + (isRouterInfo ? "ri:" : "ls:") + key.toBase64();
     }
 
     /**
