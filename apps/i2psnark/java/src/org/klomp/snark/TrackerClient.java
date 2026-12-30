@@ -1595,6 +1595,29 @@ public class TrackerClient implements Runnable {
     }
 
     /**
+     * <p>The row for an announce that could not be completed, with the tracker it was
+     * sent to and what went wrong.
+     * <p>The tracker is a segment, not the middle of the sentence. A base32 tracker host
+     * translated to its <code>.i2p</code> name runs to 68 characters with the port, so the
+     * finding and its outcome were what fell off the page - 9 of these rows on one live
+     * router reached 124 characters, and the reason for the failure is the part an operator
+     * acts on.
+     *
+     * @param host the tracker as {@link #trackerHost(String)} renders it, empty when the
+     *             announce URL has no host to name
+     * @param failure what the announce hit, as {@link #trackerFailure(String, Throwable)}
+     *                trims it, capitalized
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String communicateFailureRow(String host, String failure) {
+        return Log.packRow("Error communicating with the tracker -> " + failure,
+                           host != null && !host.isEmpty() ? "Tracker: " + host
+                                                           : "Tracker: not named");
+    }
+
+
+    /**
      * <p>Whether a tracker problem means this tracker will never accept the torrent,
      * as opposed to a transient failure worth retrying.
      *
@@ -1978,8 +2001,8 @@ public class TrackerClient implements Runnable {
                         // backstop; a tracker outage is per-announce.
                         String host = trackerHost(tr.announce);
                         _log.warnThrottled("tracker-communicate",
-                                           "Error communicating with " + host + " -> "
-                                           + trackerFailure(tr.announce, ioe));
+                                           communicateFailureRow(host,
+                                                                 trackerFailure(tr.announce, ioe)));
                     }
                     tr.trackerProblems = ioe.getMessage();
                     String tplc = normalizeTrackerProblem(tr.trackerProblems);
