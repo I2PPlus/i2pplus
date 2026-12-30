@@ -1677,6 +1677,27 @@ public class RepublishLeaseSetJob extends JobImpl {
     Hash getDestHash() {return _dest;}
 
     /**
+     * <p>The row for a publish whose floodfill verifications have run out - the store keeps
+     * timing out and asking the floodfills again is no longer worth the round trip.
+     * <p>The tunnel and the lease set are segments, not the middle of the sentence. A tunnel
+     * nickname runs to 24 characters and the bracketed lease-set hash to 11 more, and one
+     * live router wrote 25 of these rows at 101 characters - past the log page - because both
+     * were spliced between the finding and what the router did about it.
+     *
+     * @param tunnel the tunnel the lease set belongs to, empty when it has no nickname
+     * @param leaseSetHash the lease set as eight base32 characters, the bracketed form the
+     *                     console log viewer links
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String verificationExhaustedRow(String tunnel, String leaseSetHash) {
+        return Log.packRow("Floodfill verification maxed out -> Retrying the publish directly",
+                           "LeaseSet: [" + leaseSetHash + ']',
+                           tunnel != null && !tunnel.isEmpty() ? "Tunnel: '" + tunnel + '\''
+                                                               : "Tunnel: not named");
+    }
+
+    /**
      * <p>Handles a publish timeout, retrying with floodfill verification
      * on recurring failures, or cancelling when a newer lease set
      * appeared locally.
@@ -1728,9 +1749,8 @@ public class RepublishLeaseSetJob extends JobImpl {
                 Long lastVerifyLog = _lastVerifyLogTime.get(_ls.getHash());
                 if (globalCount / 3 > MAX_FLOODFILL_VERIFICATIONS) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Floodfill verification maxed out" + name + " [" +
-                                  _ls.getHash().toShortBase32() +
-                                  "] -> Falling back to retry directly");
+                        _log.warn(verificationExhaustedRow(tunnelName,
+                                                          _ls.getHash().toShortBase32()));
                     }
                     _lookupInProgress.set(false);
                     requeueRepublish();
