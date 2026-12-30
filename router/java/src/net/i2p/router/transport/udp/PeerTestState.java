@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.SessionKey;
+import net.i2p.util.Log;
 
 /**
  * <p>Track the state of a peer test.
@@ -386,53 +387,91 @@ class PeerTestState {
     }
 
     /**
-     * <p>String representation of this test state.
+     * <p>The whole test state as a block of {@code * } continuation lines - the test,
+     * then Alice, Bob and Charlie, then the timings. Every part carries its key and every
+     * age carries its unit, so the block reads without the source open.
+     * <p>The old form was one run of bracketed groups, 160 columns on a live router:
+     * {@code [Alice:  LOCAL: /109.152.63.208:17616] [Auhqs-] [from Charlie: ...] [Bob:
+     * <peer dump>]}. The brackets held addresses and an address family rather than hashes,
+     * so the log viewer rendered them as broken links and left the real hashes dead; an
+     * age was a bare count of milliseconds ({@code Received from Bob after 425}); and
+     * Bob's entire multi-line peer dump sat inside one pair of brackets, so everything
+     * after it landed on the dump's own last line.
+     *
+     * @return the test state as continuation lines, never empty
      */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(256);
-        buf.append("\n* PeerTest ").append(_testNonce)
-           .append(_isIPv6 ? " [IPv6]" : " [IPv4]")
-           .append(" started ").append(DataHelper.formatTime(_beginTime))
-           .append(" as ").append(_ourRole.toString());
+        buf.append("\n* Peer test: ").append(_testNonce)
+           .append(" * Family: ").append(_isIPv6 ? "IPv6" : "IPv4")
+           .append(" * Role: ").append(_ourRole)
+           .append(" * Started: ").append(DataHelper.formatTime(_beginTime));
         if (_aliceIP != null) {
-            buf.append(" [Alice: ");
+            buf.append("\n* Alice: ");
             if (_ourRole == Role.ALICE)
-                buf.append(" LOCAL: ");
-            buf.append(_aliceIP).append(':').append(_alicePort).append("]");
+                buf.append("us at ");
+            buf.append(hostPort(_aliceIP, _alicePort));
             if (_aliceHash != null)
-                buf.append(' ').append('[').append(_aliceHash.toShortBase64()).append(']');
+                buf.append(" * Alice router: [").append(_aliceHash.toShortBase64()).append(']');
         }
         if (_aliceIPFromCharlie != null)
-            buf.append(" [from Charlie: ").append(_aliceIPFromCharlie).append(':').append(_alicePortFromCharlie).append("]");
+            buf.append("\n* Alice as Charlie reported her: ")
+               .append(hostPort(_aliceIPFromCharlie, _alicePortFromCharlie));
+        buf.append("\n* Bob: ");
         if (_bob != null)
-            buf.append(" [Bob: ").append(_bob.toString()).append("]");
+            buf.append(_bob.shortRouterTag());
         else
-            buf.append(" [Bob: LOCAL]");
+            buf.append("us");
         if (_charlieIP != null) {
-            buf.append(" [Charlie: ");
+            buf.append("\n* Charlie: ");
             if (_ourRole == Role.CHARLIE)
-                buf.append("LOCAL]");
+                buf.append("us");
             else
-                buf.append(_charlieIP).append(':').append(_charliePort).append("]");
+                buf.append(hostPort(_charlieIP, _charliePort));
             if (_charlieHash != null)
-                buf.append(' ').append('[').append(_charlieHash.toShortBase64()).append(']');
-            if (_previousCharlies != null && !_previousCharlies.isEmpty())
-                buf.append(" previous: ").append(_previousCharlies);
+                buf.append(" * Charlie router: [").append(_charlieHash.toShortBase64()).append(']');
+            if (_previousCharlies != null && !_previousCharlies.isEmpty()) {
+                buf.append(" * Previous Charlies:");
+                for (Hash h : _previousCharlies)
+                    buf.append(" [").append(h.toShortBase64()).append(']');
+            }
         }
+        // The timings are a tally, so they pack onto as few lines as the column allows,
+        // breaking between entries and never inside a duration or a date.
+        List<String> timings = new ArrayList<>(7);
         if (_lastSendTime > 0)
-            buf.append("\n* Last send after ").append(_lastSendTime - _beginTime);
+            timings.add("Last send after: " +
+                        DataHelper.formatDuration(_lastSendTime - _beginTime));
         if (_sendAliceTime > 0)
-            buf.append("; Last send to Alice ").append(DataHelper.formatTime(_sendAliceTime));
+            timings.add("Sent to Alice: " + DataHelper.formatTime(_sendAliceTime));
         if (_receiveAliceTime > 0)
-            buf.append("; Received from Alice after ").append(_receiveAliceTime - _beginTime);
+            timings.add("Received from Alice after: " +
+                        DataHelper.formatDuration(_receiveAliceTime - _beginTime));
         if (_receiveBobTime > 0)
-            buf.append("; Received from Bob after ").append(_receiveBobTime - _beginTime);
+            timings.add("Received from Bob after: " +
+                        DataHelper.formatDuration(_receiveBobTime - _beginTime));
         if (_sendCharlieTime > 0)
-            buf.append("; Last send to Charlie ").append(DataHelper.formatTime(_sendCharlieTime));
+            timings.add("Sent to Charlie: " + DataHelper.formatTime(_sendCharlieTime));
         if (_receiveCharlieTime > 0)
-            buf.append("; Received from Charlie after ").append(_receiveCharlieTime - _beginTime);
-        buf.append("; Packets relayed: ").append(_packetsRelayed.get());
+            timings.add("Received from Charlie after: " +
+                        DataHelper.formatDuration(_receiveCharlieTime - _beginTime));
+        timings.add("Packets relayed: " + _packetsRelayed.get());
+        buf.append(Log.packRow("\n* " + timings.remove(0),
+                               timings.toArray(new String[0])));
         return buf.toString();
+    }
+
+
+    /**
+     * <p>An address and port as the rest of the log writes them. An {@code InetAddress}
+     * renders with a leading slash, which reads as part of the address.
+     *
+     * @param ip the address, non-null
+     * @param port the port it was seen on
+     * @return the address in {@code host:port} form, never null
+     */
+    private static String hostPort(InetAddress ip, int port) {
+        return ip.getHostAddress() + ':' + port;
     }
 }

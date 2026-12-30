@@ -80,7 +80,7 @@ public class PeerTestCharlieAddressRowTest {
             assertFalse("a line ends on a dangling word: " + line, line.endsWith(" on"));
         }
         assertTrue("the dump is a continuation line: " + lines[2],
-                   lines[2].startsWith("* PeerTest "));
+                   lines[2].startsWith("* Peer test: "));
     }
 
     /**
