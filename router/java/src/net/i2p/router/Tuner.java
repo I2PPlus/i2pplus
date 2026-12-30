@@ -3259,8 +3259,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         long now = _context.clock().now();
         int blind = 0;
         int total = 0;
-        StringBuilder unregistered = new StringBuilder(128);
-        StringBuilder silent = new StringBuilder(128);
+        List<String> unregistered = new ArrayList<>(4);
+        List<String> silent = new ArrayList<>(8);
         for (TunableParam param : _params) {
             if (!(param instanceof BaseParam))
                 continue;
@@ -3277,10 +3277,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             blind++;
             if (blind > BLIND_LIST_LIMIT)
                 continue;
-            StringBuilder into = bp.hasRegisteredSignal() ? silent : unregistered;
-            if (into.length() > 0)
-                into.append(" * ");
-            into.append(param.getName()).append(" on ").append(bp._statName);
+            List<String> into = bp.hasRegisteredSignal() ? silent : unregistered;
+            into.add(param.getName() + " on " + bp._statName);
         }
         try {
             _context.statManager().addRateData(PARAM_BLIND_STAT, blind);
@@ -3298,12 +3296,45 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             return;
         }
         if (_log.shouldWarn()) {
-            _log.warn("Tuner signal never produced a number -> " + blind + " of " + total +
-                      " parameters cannot adapt" +
-                      (unregistered.length() > 0 ? "\n* Stat never registered: " + unregistered : "") +
-                      (silent.length() > 0 ? "\n* No events since startup: " + silent : "") +
-                      (blind > BLIND_LIST_LIMIT ? "\n* Remaining parameters: " + (blind - BLIND_LIST_LIMIT) : ""));
+            _log.warn(blindSignalsRow(blind, total, unregistered, silent, BLIND_LIST_LIMIT));
         }
+    }
+
+
+    /**
+     * <p>The row naming the parameters whose tuning signal has never produced a number,
+     * as {@link Log#packRow packed} segments.
+     * <p>A parameter and the signal it never read is one segment, and the packer breaks
+     * the list between segments rather than running the whole list onto one line - the
+     * eight-entry list measured 577 columns on a live router, so long that the reader
+     * could not tell where one parameter ended and the next began.
+     * <p>Each entry carries its own cause, because the two groups are interleaved by the
+     * packing: a signal StatManager has never heard of is a defect in the Tuner, a
+     * registered signal that recorded nothing may be an event this router has not had.
+     *
+     * @param blind how many parameters cannot adapt
+     * @param total how many parameters have a signal to read
+     * @param unregistered parameters whose stat name was never registered, each as
+     *                     {@code parameter on stat}, in parameter order
+     * @param silent parameters whose stat exists but recorded nothing, same form
+     * @param listLimit how many parameters the row names before tallying the rest
+     * @return the row, its segments broken between lines to fit the column
+     * @since 0.9.72+
+     */
+    static String blindSignalsRow(int blind, int total, List<String> unregistered,
+                                  List<String> silent, int listLimit) {
+        List<String> segments = new ArrayList<>(unregistered.size() + silent.size() + 2);
+        for (String param : unregistered) {
+            segments.add("Stat never registered: " + param);
+        }
+        for (String param : silent) {
+            segments.add("No events since startup: " + param);
+        }
+        if (blind > listLimit) {
+            segments.add("Remaining parameters: " + (blind - listLimit));
+        }
+        return Log.packRow("Tuner signal never produced a number -> " + blind + " of " + total +
+                           " parameters cannot adapt", segments.toArray(new String[0]));
     }
 
 
