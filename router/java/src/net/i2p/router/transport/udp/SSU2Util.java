@@ -9,6 +9,7 @@ import net.i2p.data.Hash;
 import net.i2p.data.Signature;
 import net.i2p.data.SigningPrivateKey;
 import net.i2p.data.SigningPublicKey;
+import net.i2p.util.Log;
 import java.util.Arrays;
 
 /**
@@ -361,6 +362,49 @@ final class SSU2Util {
             case TEST_REJECT_CHARLIE_UNKNOWN_ALICE:   return "Rejected by the introducer, unknown requester";
             default:                                  return null;
         }
+    }
+
+    /**
+     * <p>The clock skew as a labelled segment, in the direction the peer's clock sits
+     * from ours, with the size from {@link DataHelper#formatDuration}.
+     * <p>The direction is part of the finding: a peer four minutes behind has a drifted
+     * clock, one four minutes ahead is set wrong or is replaying an old handshake. The
+     * SSU2 rows used to print the signed millisecond count in parentheses -
+     * {@code Too skewed (-288027ms) in HolePunch} - so the reader divided by a thousand
+     * by hand and could not tell a drifted clock from a replay without the sign.
+     *
+     * @param skewMs how far the peer's clock sits from ours, in ms, never negative
+     * @param peerBehind true when the peer's clock is behind ours
+     * @return the {@code Skew: 4m behind} segment, never null
+     * @since 0.9.72+
+     */
+    static String skewWords(long skewMs, boolean peerBehind) {
+        return "Skew: " + DataHelper.formatDuration(skewMs) +
+               (peerBehind ? " behind" : " ahead");
+    }
+
+    /**
+     * <p>The row for an SSU2 timestamp this router cannot accept, naming which exchange
+     * the timestamp came in and what the router did about it.
+     * <p>The old rows - {@code [SSU] Too skewed (-288027ms) in HolePunch from <id>},
+     * {@code Too skewed for relay intro from <peer>} - had no arrow, so the reader was
+     * told a measurement and not the consequence; the size was a raw signed millisecond
+     * count; and the peer reached through a {@code toString()} rather than by a label.
+     *
+     * @param what which exchange carried the timestamp, e.g. {@code Hole punch}
+     * @param outcome what the router does about the skew, capitalized, after the arrow
+     * @param skewMs how far the peer's clock sits from ours, in ms, signed as measured
+     * @param peerSegs the peer, each segment already in its house form - a truncated
+     *                 hash in brackets, or the peer's labelled form
+     * @return the row, its segments packed onto as few lines as the column allows
+     * @since 0.9.72+
+     */
+    static String skewRow(String what, String outcome, long skewMs, String... peerSegs) {
+        boolean peerBehind = skewMs < 0;
+        String[] segs = new String[peerSegs.length + 1];
+        segs[0] = skewWords(Math.abs(skewMs), peerBehind);
+        System.arraycopy(peerSegs, 0, segs, 1, peerSegs.length);
+        return Log.packRow("[SSU] " + what + " clock skew too large -> " + outcome, segs);
     }
 
     /**

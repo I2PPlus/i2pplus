@@ -2067,7 +2067,11 @@ public final class ECIESAEADEngine {
             long now = _context.clock().now();
             if (time < now - MAX_NS_AGE ||
                 time > now + MAX_NS_FUTURE) {
-                throw new DataFormatException("Excess clock skew in Inbound NewSession: " + DataHelper.formatTime(time));
+                // the skew, not the timestamp: the reader has no clock to subtract from,
+                // and a date says nothing about how far the peer's clock sits from ours
+                throw new DataFormatException("Excess clock skew in Inbound NewSession: " +
+                        DataHelper.formatDuration(Math.abs(time - now)) +
+                        (time < now ? " behind" : " ahead"));
             }
         }
         /**

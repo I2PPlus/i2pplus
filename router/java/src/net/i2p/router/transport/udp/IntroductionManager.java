@@ -852,7 +852,9 @@ class IntroductionManager {
         long now = _context.clock().now();
         long skew = time - now;
         if (skew > MAX_SKEW || skew < 0 - MAX_SKEW) {
-            if (_log.shouldWarn()) {_log.warn("Too skewed for relay intro from " + bob);}
+            if (_log.shouldWarn())
+                _log.warn(SSU2Util.skewRow("Relay introduction", "Discarding the introduction",
+                                          skew, bob.toShortString()));
             return false;
         }
         int ver = data[12] & 0xff;
@@ -988,7 +990,9 @@ class IntroductionManager {
         peer.setLastReceiveTime(now);
         long skew = time - now;
         if (skew > MAX_SKEW || skew < 0 - MAX_SKEW) {
-            if (_log.shouldWarn()) {_log.warn("Too skewed for relay response from " + peer.toShortString());}
+            if (_log.shouldWarn())
+                _log.warn(SSU2Util.skewRow("Relay response", "Discarding the response",
+                                          skew, peer.toShortString()));
             return;
         }
         int ver = data[8] & 0xff;

@@ -3567,7 +3567,9 @@ public class EstablishmentManager {
         }
         long skew = cb._timeReceived - now;
         if (skew > MAX_SKEW || skew < 0 - MAX_SKEW) {
-            if (_log.shouldWarn()) {_log.warn("[SSU] Too skewed (" + skew + "ms) in HolePunch from " + id);}
+            if (_log.shouldWarn())
+                _log.warn(SSU2Util.skewRow("Hole punch", "Discarding the punch", skew,
+                                          "Address: " + id));
             return false;
         }
         long nonce = DataHelper.fromLong(cb._respData, 0, 4);
@@ -3579,7 +3581,9 @@ public class EstablishmentManager {
         long time = DataHelper.fromLong(cb._respData, 4, 4) * 1000;
         skew = time - now;
         if (skew > MAX_SKEW || skew < 0 - MAX_SKEW) {
-            if (_log.shouldWarn()) {_log.warn("[SSU] Too skewed (" + skew + "ms) in HolePunch from " + id);}
+            if (_log.shouldWarn())
+                _log.warn(SSU2Util.skewRow("Hole punch", "Discarding the punch", skew,
+                                          "Address: " + id));
             return false;
         }
         int ver = cb._respData[8] & 0xff;
