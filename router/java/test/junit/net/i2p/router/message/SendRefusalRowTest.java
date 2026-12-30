@@ -56,7 +56,8 @@ public class SendRefusalRowTest {
     public void theRefusalNamesTheReasonInWordsBesideTheCode() {
         String row = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_LEASESET,
                                                                   null, "ELGAMAL", OURS);
-        assertTrue("the reason is words: " + row, row.contains(" -> No LeaseSet * Status: 21"));
+        assertTrue("the reason is words: " + row, row.contains(" -> No LeaseSet (Status: 21)"));
+        assertFalse("a bare status segment: " + row, row.contains(" * Status: "));
     }
 
     /**
@@ -89,18 +90,39 @@ public class SendRefusalRowTest {
     }
 
     /**
-     * <p>We hold no LeaseSet, so the peer's encryption types are not "none", they are
-     * unknown, and printing them anyway reads as a contradiction beside "No LeaseSet". The
-     * continuation line opens on our own side instead.
+     * <p>A refusal that is not about encryption names no encryption at all. We hold no
+     * LeaseSet, so the peer's types are not "none" but unknown, and printing them reads as a
+     * contradiction beside "No LeaseSet"; our own types are no better - 85 rows in one
+     * 78-minute window carried "Our encryption: ECIES_X25519/MLKEM768_X25519" beside "No
+     * LeaseSet", naming a capability that played no part in the send failing.
      */
     @Test
-    public void aMissingLeaseSetWritesNoPeerEncryption() {
+    public void aRefusalAboutSomethingElseNamesNoEncryption() {
         String row = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_LEASESET,
                                                                   null, "ELGAMAL", OURS);
         assertFalse("nothing is claimed about a peer we do not know: " + row,
                     row.contains("Peer encryption"));
-        assertTrue("our own types are on the row: " + row,
-                   row.contains("Our encryption: ELGAMAL"));
+        assertFalse("our types are not the reason: " + row, row.contains("Our encryption"));
+    }
+
+    /**
+     * <p>The common refusal is one line: the code rides the head beside the words that name
+     * it and the only remaining segment is which of the operator's own destinations failed.
+     * The measured row spent 100 columns on the head and a second line on the two segments.
+     */
+    @Test
+    public void theCommonRefusalIsOneLine() {
+        String row = OutboundClientMessageOneShotJob.cannotSendRow(
+                         "[p3mtcsoo]", null, NO_LEASESET, null,
+                         "ECIES_X25519/MLKEM768_X25519", "I2PSnark - Pool 1");
+        assertEquals("one rendered line: " + row, 1, row.split("\n").length);
+        assertTrue(row, row.startsWith("Cannot send to [p3mtcsoo] -> No LeaseSet (Status: 21)"));
+        assertTrue("which of our destinations failed: " + row,
+                   row.contains("Our destination: 'I2PSnark - Pool 1'"));
+        for (String line : row.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
     }
 
     /**

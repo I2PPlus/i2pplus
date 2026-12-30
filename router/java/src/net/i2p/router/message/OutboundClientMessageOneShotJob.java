@@ -1174,9 +1174,15 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * published, an expired or malformed one, no encryption type in common.
      * <p>This is the only row for a refused send, so it carries the nickname the
      * operator gave the destination, the part of the row they can act on, and it names
-     * both sides of an encryption mismatch. A peer's types are left off entirely when we
-     * hold no LeaseSet: printing "none" beside "No LeaseSet" reads as a contradiction,
-     * when the truth is that we know nothing of the peer at all.
+     * both sides of an encryption mismatch. The two type lists are printed only for the
+     * refusal they explain: with no LeaseSet held there is nothing to compare our own
+     * types against, and 85 rows in one 78-minute window carried our types beside "No
+     * LeaseSet" as though they were the reason. A peer's types are left off for the same
+     * reason - printing "none" beside "No LeaseSet" reads as a contradiction, when the
+     * truth is that we know nothing of the peer at all.
+     * <p>The code rides the head in a parenthetical beside the words that name it, the way
+     * every mapped status is written. That leaves the segments to the diagnosis, and the
+     * common refusal fits one line of the log page instead of two.
      * <p>Our own side is named by its nickname, never by its hash. A destination hash is
      * a permanent identifier of the local destination, and it travels with every log
      * pasted or shipped for help: 47 of these rows in a 30-minute live window all
@@ -1193,24 +1199,30 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      *                 {@link #encryptionTypes(Set)} renders them
      * @param ourNick the nickname this router's operator gave our own destination, as
      *                {@link #localNickname()} renders it, null when it has none
-     * @return the row - the refusal and its code, then the two sides, laid out by the
-     *         shared packer so no emitted line runs past the log page
+     * @return the row - the refusal with its code, then the encryption sides of a
+     *         mismatch, laid out by the shared packer so no emitted line runs past the
+     *         log page
      * @since 0.9.72+
      */
     static String cannotSendRow(String dest, String nick, int rc, String peerTypes,
                                 String ourTypes, String ourNick) {
-        List<String> segs = new ArrayList<String>(4);
-        segs.add("Status: " + rc);
-        if (peerTypes != null) {
-            segs.add("Peer encryption: " + peerTypes);
+        List<String> segs = new ArrayList<String>(3);
+        // The two type lists explain an encryption refusal and nothing else: for every
+        // other code they name a capability that played no part in the send failing.
+        if (rc == MessageStatusMessage.STATUS_SEND_FAILURE_UNSUPPORTED_ENCRYPTION) {
+            if (peerTypes != null) {
+                segs.add("Peer encryption: " + peerTypes);
+            }
+            if (ourTypes != null) {
+                segs.add("Our encryption: " + ourTypes);
+            }
         }
-        segs.add("Our encryption: " + ourTypes);
         if (ourNick != null) {
             segs.add("Our destination: '" + ourNick + '\'');
         }
         return Log.packRow("Cannot send to " + dest +
                            (nick != null ? " ('" + nick + "')" : "") +
-                           " -> " + sendFailureName(rc),
+                           " -> " + sendFailureName(rc) + " (Status: " + rc + ')',
                            segs.toArray(new String[segs.size()]));
     }
 
