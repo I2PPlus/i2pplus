@@ -621,7 +621,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
                 int window = _connection.getOptions().getWindowSize();
                 int afterQueued = _connection.getUnackedPacketsSent();
                 _log.debug("Slow send slot -> Took " + DataHelper.formatDuration(_acceptedOn - before) +
-                           " * Queued behind: " + queued + " packets" +
+                           " * Queued behind: " + ConnectionPacketHandler.packets(queued) +
                            "\n* Window size: " + window + " messages * Accepted with: " + afterQueued + " queued" +
                            (isCancelled() ? " * Cancelled after the slot" : "") +
                            "\n* " + packetDesc);

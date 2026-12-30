@@ -126,7 +126,7 @@ class ConnectionPacketHandler {
      * @return the count and its unit, e.g. {@code 1 packet} or {@code 1200 packets}
      * @since 0.9.72+
      */
-    private static String packets(long n) {
+    static String packets(long n) {
         return n + (n == 1 ? " packet" : " packets");
     }
 
@@ -821,7 +821,7 @@ class ConnectionPacketHandler {
             // the RTT update and the window adjustment act on, and the per-packet
             // lines were the loudest output on a busy connection.
             if (_log.shouldDebug()) {
-                _log.debug(con.shortLabel() + " -> ACKed " + acked.size() + " packets" +
+                _log.debug(con.shortLabel() + " -> ACKed " + packets(acked.size()) +
                            " * Resends: " + numResends +
                            (highestRTT > 0 ? " * RTT: " + lowestRTT + "ms - " + highestRTT + "ms" : ""));
             }
@@ -987,14 +987,14 @@ class ConnectionPacketHandler {
                     _log.debug(con.shortLabel() + " -> Window adjusted: " + newWindowSize + " messages" +
                                " * Previous: " + oldWindow + " messages" +
                                "\n* Growth: " + (growth != null ? growth : "none") +
-                               " * ACKed: " + acked + " packets * Resends: " + numResends +
+                               " * ACKed: " + packets(acked) + " * Resends: " + numResends +
                                (growth != null ? "" : " * Congested: " + congested));
                 }
             } else {
                 if (_log.shouldDebug()) {
                     _log.debug(con.shortLabel() + " -> No window adjustment" +
                                " * Window: " + con.getOptions().getWindowSize() + " messages" +
-                               " * ACKed: " + acked + " packets" +
+                               " * ACKed: " + packets(acked) +
                                "\n* UnACKed sent: " + con.getUnackedPacketsSent() +
                                " * Highest ACKed through: " + lowest +
                                " * Congestion window end: " + con.getCongestionWindowEnd());

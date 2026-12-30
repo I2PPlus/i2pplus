@@ -223,6 +223,19 @@ public class ConnectionHardCloseBacklogTest {
     }
 
     /**
+     * <p>A count of one carries its singular unit. Every one of the 183 hard-disconnect
+     * rows a live router wrote in 240 minutes had exactly one packet outstanding, so
+     * {@code Outstanding: 1 packets} was the only form anyone ever read.
+     */
+    @Test
+    public void testOneOutstandingPacketIsSingular() {
+        String row = Connection.hardDisconnectBacklogLine(PEER, CAUSE, true, 1, BYTES_SENT,
+                                                          PEER_SILENT_MS, false);
+        assertTrue(row, row.contains("Outstanding: 1 packet"));
+        assertFalse("a count of one is not plural: " + row, row.contains("1 packets"));
+    }
+
+    /**
      * <p>Every other cause keeps the segment, a zero included: for a send failure
      * the zero is the finding, since the peer is answering fine and our own write
      * is what failed.

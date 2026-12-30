@@ -8214,7 +8214,7 @@ class Connection {
                                             long bytesSent, long peerSilentMs,
                                             boolean stallOpen) {
         return "Hard disconnect from " + peerTag + " -> " + cause +
-               "\n* Outstanding: " + outstanding + " packets * Sent: " +
+               "\n* Outstanding: " + ConnectionPacketHandler.packets(outstanding) + " * Sent: " +
                DataHelper.formatSize(bytesSent) +
                (peerSilentMs >= 0 ? " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) : "") +
                " * Retransmit stall: " + (stallOpen ? "open" : "none") +
@@ -8417,7 +8417,7 @@ class Connection {
     static String cleanCloseBacklogLine(String label, int outstanding, long bytesSent,
                                         long peerSilentMs, boolean stallOpen) {
         return label + " -> Established stream closed with data unacknowledged" +
-               "\n* Outstanding: " + outstanding + " packets * Sent: " +
+               "\n* Outstanding: " + ConnectionPacketHandler.packets(outstanding) + " * Sent: " +
                DataHelper.formatSize(bytesSent) + " * Peer silent: " +
                DataHelper.formatDuration(peerSilentMs) +
                " * Retransmit stall: " + (stallOpen ? "open" : "none");
