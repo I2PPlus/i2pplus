@@ -31,6 +31,7 @@ import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 import net.i2p.util.ArraySet;
+import net.i2p.util.Log;
 
 /**
  * <p>Pick peers randomly out of the fast pool, and put them into tunnels
@@ -824,9 +825,8 @@ class ClientPeerSelector extends TunnelPeerSelector {
                                         settings.getDestinationNickname() +
                                         (params.isInbound ? " inbound" : " outbound"),
                                         ctx.clock().now())) {
-            log.warn("No first hop for the " + settings.getDestinationNickname() +
-                     " client pool -> The shortfall fallback fills it (" +
-                     (params.isInbound ? "Inbound" : "Outbound") + ", " + length + " hops)");
+            log.warn(firstHopFallbackRow(settings.getDestinationNickname(),
+                                         params.isInbound, length));
         }
         return rv;
     }
@@ -1836,6 +1836,29 @@ class ClientPeerSelector extends TunnelPeerSelector {
         return uptime > NO_FIRST_HOP_WARN_SILENCE_MS &&
                shouldLogWithinInterval(lastTimes, poolKey, now, NO_FIRST_HOP_WARN_INTERVAL_MS);
     }
+
+    /**
+     * <p>The row for a client pool whose first hop could not be chosen, so the shortfall
+     * fallback is filling it.
+     * <p>The pool and the shape of the tunnel are segments, not the middle of the sentence. A
+     * destination nickname is whatever the operator typed - 32 characters in the live rows -
+     * and 20 of these rows reached 119 columns, past the log page, with the tunnel shape that
+     * tells the reader which end was filled falling off the end.
+     *
+     * @param nickname the pool's destination nickname, null or empty when it has none
+     * @param inbound true when the pool is inbound, which decides which end the fallback fills
+     * @param length hops in the tunnel being built, 2 or more
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String firstHopFallbackRow(String nickname, boolean inbound, int length) {
+        return Log.packRow("No first hop for the client pool -> The shortfall fallback fills it",
+                           nickname != null && !nickname.isEmpty()
+                               ? "Pool: '" + nickname + '\'' : "Pool: not named",
+                           "Direction: " + (inbound ? "Inbound" : "Outbound"),
+                           "Hops: " + length);
+    }
+
 
     /**
      * <p>Log the quality tier that actually produced this build's first hop.
