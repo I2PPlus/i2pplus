@@ -402,6 +402,41 @@ class ConnectionAcceptor implements Runnable {
     }
 
     /**
+     * <p>The row for a client connection the acceptor refuses - the client, the refusal,
+     * and the failures or the ban behind it.
+     * <p>The client is named on the first line. The row used to read "Rejecting a client
+     * connection -&gt; Too many failures from this client" with the hash on a second line
+     * under a {@code Client:} label, so the head named nobody and the reader had to reach
+     * line two to find out whose connection had just been dropped - 40 rows in one
+     * 78-minute window were that shape.
+     * <p>The failure count rides only the refusals it explains. The gate is the cap
+     * <em>or</em> a ban, and a banlisted client with nothing counted against it was told it
+     * had "Too many failures" and then shown "Failures: 0/3", the row contradicting itself
+     * two segments later.
+     *
+     * @param client the client's destination, named in the bracketed eight-character base32
+     *               form the console linkifier parses
+     * @param bad how many failures are counted against that client
+     * @param reason what the client did to earn the failures, null when nothing was recorded
+     * @return the row, laid out by the shared packer so no emitted line runs past the log page
+     * @since 0.9.72+
+     */
+    static String rejectClientRow(Hash client, int bad, String reason) {
+        // The caller has already tripped the acceptor's gate, so below the cap the only
+        // cause the acceptor knows of is the banlist.
+        boolean atCap = bad >= MAX_BAD;
+        String head = "[Snark] Rejecting a client connection from [" +
+                      client.toShortBase32() + "] -> " +
+                      (atCap ? "Too many failures" : "Banlisted");
+        // The count is the evidence for a cap refusal and the size of a banlisted client's
+        // record; with nothing counted it says nothing at all.
+        String failures = bad > 0 ? "Failures: " + bad + '/' + MAX_BAD : null;
+        // The reason says what the client did, not why we refused it. With nothing
+        // recorded there is nothing left to say beside a head that already names the ban.
+        return Log.packRow(head, failures, reason != null ? "Reason: " + reason : null);
+    }
+
+    /**
      * <p>Validate an accepted socket and dispatch it to a handler thread.
      *
      * @param socket the accepted socket
@@ -434,13 +469,11 @@ class ConnectionAcceptor implements Runnable {
             // Throttled: a client that keeps retrying a failed download lands
             // here on every attempt. The client hash is in the message, the key
             // is fixed, and the suppressor has to see every occurrence.
-            String reason = _badReasons.get(h);
-            _log.warnThrottled(
-                    "snark-reject-client",
-                    "[Snark] Rejecting a client connection -> Too many failures from this client" +
-                            "\n* Client: [" + h.toShortBase32() + "]" +
-                            " * Failures: " + bad + "/" + MAX_BAD +
-                            " * Reason: " + (reason != null ? reason : "Banlisted"));
+            // Throttled: a client that keeps retrying a failed download lands
+            // here on every attempt. The client hash is in the message, the key
+            // is fixed, and the suppressor has to see every occurrence.
+            _log.warnThrottled("snark-reject-client",
+                               rejectClientRow(h, bad, _badReasons.get(h)));
             try {
                 socket.reset();
             } catch (IOException ioe) { /* ignored */ }
