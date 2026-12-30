@@ -83,18 +83,22 @@ public class FloodfillVerifyRowTest {
 
     /**
      * <p>The outcome names the peer we already stored to, so the reader can see the same
-     * floodfill being asked about the entry twice - the finding the old row hid behind
-     * "the peer we sent to". The hash sits in the sentence: a "Stored to:" segment beside
-     * it said "stored" twice over one value.
+     * floodfill being asked about the entry twice - the finding the old row hid behind "the
+     * peer we sent to" - and it says so in one clause. The row used to write "Asking the
+     * peer we stored it to [x] * Stored to: [y]", and then "Verifying the store for [x] ->
+     * Asking the peer we stored it to [y]": both spent the word "store" twice on one line
+     * about one value.
      */
     @Test
     public void theOutcomeNamesThePeerBeingAskedAgain() {
         Hash sentTo = hash((byte) 17);
         String row = FloodfillVerifyStoreJob.noVerifierRow(hash((byte) 5), false, sentTo, 0);
         assertTrue(row, row.startsWith("Verifying the store for ["));
-        assertTrue(row, row.contains("-> Asking the peer we stored it to [" +
+        assertTrue(row, row.contains("-> No second peer, re-asking [" +
                                      sentTo.toShortBase64() + ']'));
         assertFalse("no second mention of the store: " + row, row.contains("Stored to:"));
+        assertEquals("the word store is spent once on the row: " + row,
+                     row.indexOf("stor"), row.lastIndexOf("stor"));
     }
 
     /**

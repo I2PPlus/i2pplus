@@ -831,11 +831,15 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * never had any. The entry says which store is going unverified, the peer says who is
      * being asked the same question twice, and the count says how far the search got before
      * it fell back.
-     * <p>The peer goes in the sentence, not in a segment beside it: "Asking the peer we
-     * stored it to [x] * Stored to: [y]" said "stored" twice over one value, and on a live
-     * router 1,504 of these rows in 592 minutes named six entries - our own tunnels'
-     * leasesets, re-published every minute - so the row is a steady condition, not an event.
-     * It is throttled per entry by {@link #noVerifierKey(Hash, boolean)} through
+     * <p>The outcome is one clause, never two. The row used to write "Asking the peer we
+     * stored it to [x] * Stored to: [y]", saying "stored" twice over one value, and putting
+     * the peer in the sentence instead only moved the repetition: "Verifying the store for
+     * [x] -> Asking the peer we stored it to [y]" still spent the word twice on one line.
+     * The head has already named the store, so the outcome says what is missing and what
+     * the job does next.
+     * <p>On a live router 1,504 of these rows in 592 minutes named six entries - our own
+     * tunnels' leasesets, re-published every minute - so the row is a steady condition, not
+     * an event. It is throttled per entry by {@link #noVerifierKey(Hash, boolean)} through
      * {@link #NO_VERIFIER_ROW_SUPPRESSOR}, which is what puts a tally on it.
      * <p>With no peer to fall back to the outcome is different, and the row says so: the
      * verification ends rather than asking the same peer again.
@@ -851,7 +855,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
      */
     static String noVerifierRow(Hash key, boolean isRouterInfo, Hash sentTo, int rejected) {
         String tag = KademliaNetworkDatabaseFacade.entryTag(key, isRouterInfo);
-        String outcome = sentTo != null ? "Asking the peer we stored it to [" +
+        String outcome = sentTo != null ? "No second peer, re-asking [" +
                                           sentTo.toShortBase64() + ']' :
                                           "No peer left to ask, ending the check";
         List<String> segs = new ArrayList<>(1);
