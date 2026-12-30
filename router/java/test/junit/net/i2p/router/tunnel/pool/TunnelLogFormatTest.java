@@ -116,6 +116,32 @@ public class TunnelLogFormatTest {
     }
 
     /**
+     * <p>The pool is a labelled value rather than an arrow target - the old row read
+     * "Inbound build expired unanswered -&gt; ZzzOT", which pointed the arrow at a name and
+     * let the reader guess whether it was the pool or the peer that never answered - and an
+     * exploratory build is named for what it is instead of left blank.
+     */
+    @Test
+    public void expiredBuildNamesItsPoolAsAValue() {
+        assertEquals("Pool: ZzzOT", BuildExecutor.poolSegment("ZzzOT"));
+        assertEquals("Pool: Exploratory", BuildExecutor.poolSegment(null));
+    }
+
+    /**
+     * <p>The hop count says what it counts. It is the configured tunnel length, and that
+     * length includes this router: finalizeSelection inserts us into the list it selected,
+     * and the shortfall guard measures the whole list against the requested length. A bare
+     * " * 4 hops" read as four remote hops to cross.
+     */
+    @Test
+    public void expiredBuildLabelsItsTunnelLength() {
+        assertEquals(" * Tunnel length: 1 hop", BuildExecutor.hopSegment(1));
+        assertEquals(" * Tunnel length: 4 hops", BuildExecutor.hopSegment(4));
+        assertEquals(" * Tunnel length: unknown", BuildExecutor.hopSegment(0));
+        assertEquals(" * Tunnel length: unknown", BuildExecutor.hopSegment(-1));
+    }
+
+    /**
      * <p>A cleanup sweep runs every few seconds, so its row stands for a window of
      * sweeps and has to say so: a bare count of one read as an event told the reader
      * nothing about a pool shedding dozens of zombies an hour.

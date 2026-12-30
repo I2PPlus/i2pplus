@@ -3854,12 +3854,47 @@ public class BuildExecutor implements Runnable {
         StringBuilder buf = new StringBuilder(96);
         buf.append(cfg.isInbound() ? "Inbound" : "Outbound")
            .append(" build expired unanswered -> ")
-           .append(destination != null ? destination : "Exploratory")
-           .append(" * ").append(length).append(length == 1 ? " hop" : " hops")
+           .append(poolSegment(destination))
+           .append(hopSegment(length))
            .append(" * Gateway: ").append(gatewayRole(cfg, length))
            .append(askedPeerSegment(contactedHop(cfg)));
         appendRequestMsgId(buf, cfg);
         _log.warn(buf.toString());
+    }
+
+    /**
+     * <p>Which pool the expired build belonged to, as a labelled segment.
+     * <p>The pool used to sit unlabelled on the far side of the arrow - "Inbound build
+     * expired unanswered -&gt; ZzzOT" - so the arrow pointed at a name instead of at what
+     * happened, and the reader had to guess that the name was a pool rather than the peer
+     * that failed to answer. An exploratory build has no nickname: it is named for what it
+     * is, not left blank.
+     *
+     * @param nickname the pool's nickname, null for an exploratory build
+     * @return the {@code "Pool: x"} segment, never null
+     * @since 0.9.72+
+     */
+    static String poolSegment(String nickname) {
+        return "Pool: " + (nickname != null ? nickname : "Exploratory");
+    }
+
+    /**
+     * <p>The tunnel's length, as a labelled segment, singular or plural.
+     * <p>The bare " * 4 hops" beside the arrow read as the number of remote hops the
+     * request had to cross. It is the configured tunnel length, and that length includes
+     * our own hop: {@link ClientPeerSelector#finalizeSelection} picks the peers and then
+     * inserts this router into the list, and the shortfall guard compares that whole list -
+     * self included - against the requested length. Labelling it says which of the two the
+     * number is.
+     *
+     * @param length the configured tunnel length including this router, 0 or less when
+     *               unknown
+     * @return the segment, leading with the house separator, never null
+     * @since 0.9.72+
+     */
+    static String hopSegment(int length) {
+        if (length <= 0) {return " * Tunnel length: unknown";}
+        return " * Tunnel length: " + length + (length == 1 ? " hop" : " hops");
     }
 
     /**
