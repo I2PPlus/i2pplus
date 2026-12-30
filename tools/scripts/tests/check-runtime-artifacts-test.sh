@@ -137,6 +137,39 @@ clean
 run --nonsense > /dev/null 2>&1
 check 2 $? "an unknown argument exits 2"
 
+# 10. --clean hands the tree back the way it found it: what appeared during the run
+#     is removed, what predates it is left alone, and the run still fails because the
+#     leak is the finding - cleaning it up is not a pass
+mkdir -p "$repo/netDb"
+run --save "${tmp}/baseline2" > /dev/null 2>&1
+mkdir -p "$repo/run"
+out="$(run --baseline "${tmp}/baseline2" --clean 2>&1)"; rc=$?
+check 1 $rc "--clean still fails a run that leaked"
+has 'removed: run' "$out" "--clean reports what it removed"
+[ ! -e "$repo/run" ]; check 0 $? "the path the run created is gone from the tree"
+[ -e "$repo/netDb" ]; check 0 $? "--clean leaves a pre-existing path alone"
+clean
+
+# 11. a tracked path that carries a watched name is part of the tree, not runtime
+#     state - installer/resources/platform-specific/debian is exactly this in the real
+#     repo, and reporting it sends the reader hunting for a context that never ran
+if command -v git > /dev/null 2>&1; then
+  gitrepo="${tmp}/gitrepo"
+  mkdir -p "$gitrepo/installer/resources/platform-specific/debian"
+  : > "$gitrepo/installer/resources/platform-specific/debian/control.in"
+  ( cd "$gitrepo" && git init -q && git add -A &&
+    git -c user.email=test@example.com -c user.name=test commit -qm fixture ) > /dev/null 2>&1
+  ( cd "$gitrepo" && "$CHECKER" --repo "$gitrepo" --build-root "$build" \
+      --test-root "$testroot" ) > "${tmp}/gitout" 2>&1
+  check 0 $? "a tracked path carrying a watched name is not a finding"
+  mkdir -p "$gitrepo/logs"
+  ( cd "$gitrepo" && "$CHECKER" --repo "$gitrepo" --build-root "$build" \
+      --test-root "$testroot" ) > "${tmp}/gitout" 2>&1
+  check 1 $? "an untracked leak in a git tree is still caught"
+else
+  echo "  skip - no git, the tracked-path case cannot run"
+fi
+
 echo "check-runtime-artifacts-test: $((TOTAL - FAIL))/$((TOTAL)) passed"
 [ "$FAIL" -eq 0 ] || exit 1
 exit 0

@@ -481,9 +481,13 @@ save_runtime_artifacts_baseline() {
 }
 
 check_no_runtime_artifacts() {
+  # --clean as well as --baseline: naming the leak is the diagnosis, removing it is
+  # the fix, and the workspace a run hands back must be the workspace it started
+  # with. Only paths that appeared during the run are removed, so the failure still
+  # reports what predates it, and a tracked path is never touched.
   "${SCRIPT_DIR}/tests/check-runtime-artifacts.sh" --repo "$REPO_ROOT" \
       --build-root "$BUILD_ROOT" --test-root "$TEST_ROOT" \
-      --baseline "${RESULTS_DIR}/runtime-artifacts.baseline"
+      --baseline "${RESULTS_DIR}/runtime-artifacts.baseline" --clean
 }
 
 # --- Main ---
