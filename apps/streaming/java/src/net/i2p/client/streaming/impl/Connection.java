@@ -5919,12 +5919,32 @@ class Connection {
         _context.statManager().addRateData("stream.con.noLeaseSetConnectMs", elapsed);
         if (_connectionError == null) {setConnectionError(ERR_NO_LEASESET);}
         _log.warnThrottled("noLeaseSet-" + remoteTag(),
-                           "Connect abandoned to " + getRemotePeerString() +
-                           " -> No LeaseSet for the destination * Reports: " + reports +
-                           " * Took: " + DataHelper.formatDuration(elapsed));
+                           noLeaseSetAbandonRow(getRemotePeerString(), reports, elapsed));
         recordPathFailure();
         disconnect(false);
         return true;
+    }
+
+    /**
+     * <p>The row for a connect ended because the router reported no LeaseSet for the
+     * destination too many times.
+     * <p>The two counts used to be bare keys. "Reports: 3" did not say who was reporting
+     * or what they were reporting, and "Took: 24.2s" read as a completed action when
+     * nothing finished - the number is how long the connect had been waiting on a
+     * LeaseSet search when the answer finally said there wasn't one. Both now name what
+     * they measure, and the row is packed so the tally never wraps off the finding.
+     *
+     * @param peer the destination as this connection renders it, in brackets
+     * @param reports how many times the router reported no LeaseSet, at least the
+     *                abandonment limit
+     * @param elapsedMs how long the connect had been running when it was abandoned
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String noLeaseSetAbandonRow(String peer, int reports, long elapsedMs) {
+        return Log.packRow("Connect abandoned to " + peer + " -> No LeaseSet for the destination",
+                           "Router reports: " + reports,
+                           "Connect age: " + DataHelper.formatDuration(elapsedMs));
     }
 
     /**
