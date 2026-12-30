@@ -2395,41 +2395,68 @@ public class EepGet {
     /** <p>Query parameter whose value is kept out of the logs. */
     private static final String INFO_HASH = "info_hash";
 
-    /** <p>What an info_hash value is replaced with, in place. */
+    /** <p>Query parameter a tracker announce uses to carry the announcing destination. */
+    private static final String OUR_ADDRESS = "ip";
+
+    /** <p>The suffix an i2p destination carries in a query value, and the only reason to
+     * treat an {@code ip=} value as ours rather than somebody else's address. */
+    private static final String I2P_SUFFIX = ".i2p";
+
+    /** <p>What a redacted value is replaced with, in place. */
     private static final String HASH_STANDIN = "hidden";
 
     /**
-     * <p>The request URL for log output. An info_hash value is replaced where it
-     * stands, so the 40-odd characters of %-escaped hash never reach the logs
-     * while the host, the path and every other parameter stay readable - they
-     * are what says what was being fetched. Cutting the URL at the hash instead
-     * left a row ending in a bare "?" and an ellipsis, and took the readable
-     * parameters with it. URLs with no info_hash value pass through unchanged.
+     * <p>The request URL for log output. A value that identifies us or what we are
+     * fetching is replaced where it stands, so the 40-odd characters of a %-escaped
+     * hash never reach the logs while the host, the path and every other parameter
+     * stay readable - they are what says what was being fetched. Cutting the URL at
+     * the value instead left a row ending in a bare "?" and an ellipsis, and took the
+     * readable parameters with it. URLs with nothing to redact pass through unchanged.
+     * <p>Two values qualify. An {@code info_hash} names the torrent. An {@code ip}
+     * holding an i2p destination is how an announce tells the tracker to reach us, so
+     * it is our own destination - the same value on every fetch one of our clients
+     * makes, and a permanent identifier of it: a live router wrote three of them, 55
+     * rows in 30 minutes. An {@code ip} holding a dotted quad is somebody else's
+     * address and stays readable.
      *
      * @param url the request URL, not null
-     * @return the URL with every info_hash value replaced
+     * @return the URL with every redacted value replaced
      * @since 0.9.71+
      */
     static String redactedUrl(String url) {
-        int hash = url.indexOf(INFO_HASH);
-        if (hash < 0) { return url; }
-        StringBuilder buf = new StringBuilder(url.length());
-        int from = 0;
-        while (hash >= 0) {
-            int eq = hash + INFO_HASH.length();
-            // Only a parameter of its own can be redacted; "info_hash" in a path
-            // or a bare "info_hash" with no value has nothing to replace.
-            if (eq < url.length() && url.charAt(eq) == '=') {
-                int end = url.indexOf('&', eq);
-                if (end < 0) { end = url.length(); }
-                buf.append(url, from, eq + 1).append(HASH_STANDIN);
-                from = end;
-                hash = url.indexOf(INFO_HASH, end);
+        int len = url.length();
+        int q = url.indexOf('?');
+        if (q < 0) { return url; }
+        StringBuilder buf = new StringBuilder(len);
+        buf.append(url, 0, q + 1);
+        int i = q + 1;
+        while (i < len) {
+            int amp = url.indexOf('&', i);
+            if (amp < 0) { amp = len; }
+            int eq = url.indexOf('=', i);
+            if (eq > i && eq < amp && isSecret(url.substring(i, eq), url.substring(eq + 1, amp))) {
+                buf.append(url, i, eq + 1).append(HASH_STANDIN);
             } else {
-                hash = url.indexOf(INFO_HASH, eq + 1);
+                buf.append(url, i, amp);
             }
+            if (amp < len) { buf.append('&'); }
+            i = amp + 1;
         }
-        return buf.append(url, from, url.length()).toString();
+        return buf.toString();
+    }
+
+    /**
+     * <p>Whether a query parameter's value is kept out of the logs. A parameter is
+     * matched by its whole name, so {@code skip=} is not {@code ip=}.
+     *
+     * @param name the parameter name, exactly as it appears in the URL
+     * @param value the parameter's raw value, never null
+     * @return true when the value must not reach the logs
+     * @since 0.9.72+
+     */
+    static boolean isSecret(String name, String value) {
+        if (INFO_HASH.equals(name)) {return true;}
+        return OUR_ADDRESS.equals(name) && value.endsWith(I2P_SUFFIX);
     }
 
     /**

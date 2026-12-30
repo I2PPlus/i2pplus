@@ -1659,6 +1659,49 @@ public class EepGetTest extends TestCase {
     }
 
     /**
+     * <p>An announce's {@code ip=} parameter carries the announcing destination, and that
+     * destination is ours: a live router wrote 55 announce rows in 30 minutes holding
+     * three distinct values, each the same on every fetch that client makes. It is
+     * redacted by the same rule as the info_hash - in place, with the rest of the query
+     * readable.
+     * <p>Only an i2p destination counts. A dotted quad in {@code ip=} is somebody else's
+     * address and stays on the row, and a parameter that merely ends in "ip", like
+     * {@code skip=}, is not the one being redacted.
+     */
+    public void testRedactedUrlHidesOurOwnAddress() {
+        assertEquals("http://tracker.example/a?info_hash=hidden&peer_id=-az&ip=hidden",
+                     EepGet.redactedUrl("http://tracker.example/a?info_hash=%06%fd&peer_id=-az" +
+                                        "&ip=Z4M~NUTP0kG~KQhSbYm4Pv8N~nM%3D%3D.i2p"));
+        // the destination as the only parameter: the value goes, the URL does not end in "?"
+        assertEquals("http://tracker.example/a?ip=hidden",
+                     EepGet.redactedUrl("http://tracker.example/a?ip=abc.i2p"));
+        // a dotted quad is not ours
+        assertEquals("http://x.example/?ip=1.2.3.4", EepGet.redactedUrl("http://x.example/?ip=1.2.3.4"));
+        // a parameter that merely ends in "ip" is not the one
+        assertEquals("http://x.example/?skip=abc.i2p", EepGet.redactedUrl("http://x.example/?skip=abc.i2p"));
+        // no value, and no ".i2p" to mark it as ours
+        assertEquals("http://x.example/?ip=&a=1", EepGet.redactedUrl("http://x.example/?ip=&a=1"));
+        assertEquals("http://x.example/?ip=abc", EepGet.redactedUrl("http://x.example/?ip=abc"));
+        // every one of several goes
+        assertEquals("http://x.example/?ip=hidden&a=1&ip=hidden",
+                     EepGet.redactedUrl("http://x.example/?ip=a.i2p&a=1&ip=b.i2p"));
+    }
+
+    /**
+     * <p>The redaction decision is a separate question from the scan, so the two rules
+     * can be read and tested apart: the info_hash always goes, an {@code ip} only when
+     * its value is an i2p destination.
+     */
+    public void testTheRedactionRuleIsPerParameter() {
+        assertTrue(EepGet.isSecret("info_hash", ""));
+        assertTrue(EepGet.isSecret("ip", "abc.i2p"));
+        assertFalse(EepGet.isSecret("ip", "1.2.3.4"));
+        assertFalse(EepGet.isSecret("ip", ""));
+        assertFalse(EepGet.isSecret("skip", "abc.i2p"));
+        assertFalse(EepGet.isSecret("IP", "abc.i2p"));
+    }
+
+    /**
      * <p>A base32 destination in a log label: the middle of a 52-character hash is
      * dropped, its head and tail and the path are kept, and nothing else is
      * touched - not a short name that happens to end in .b32.i2p, not the same
