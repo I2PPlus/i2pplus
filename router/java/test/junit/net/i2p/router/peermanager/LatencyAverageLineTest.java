@@ -43,8 +43,8 @@ public class LatencyAverageLineTest {
     @Test
     public void theMeasurementIsOnTheLine() {
         String s = PeerProfile.latencyAverageLine(TUNNEL, PEER, 4593, 3652);
-        assertTrue(s, s.contains("* Measured: 4593ms"));
-        assertTrue(s, s.contains("* Average: 3652ms"));
+        assertTrue(s, s.contains("* Measured: 4.6s"));
+        assertTrue(s, s.contains("* Average: 3.7s"));
     }
 
     /**
@@ -55,7 +55,7 @@ public class LatencyAverageLineTest {
     public void theTwoValuesAreLabelledApart() {
         String s = PeerProfile.latencyAverageLine(TUNNEL, PEER, 1200, 4200);
         String values = s.split("\n")[1];
-        assertTrue(values, values.startsWith("* Measured: 1200ms * Average: 4200ms"));
+        assertTrue(values, values.startsWith("* Measured: 1.2s * Average: 4.2s"));
         assertFalse(s, s.contains("updated to"));
     }
 
@@ -73,14 +73,15 @@ public class LatencyAverageLineTest {
 
     /**
      * <p>Neither value is printed as a raw float - the peer-test record wrote
-     * "3200.419ms", a precision no latency measurement supports.
+     * "3200.419ms", a precision no latency measurement supports. The house formatter
+     * rounds to one decimal at most, so a value over a second renders as seconds.
      */
     @Test
     public void noValueIsPrintedAsAFraction() {
         for (String what : new String[] {TUNNEL, PEER_TEST}) {
             String s = PeerProfile.latencyAverageLine(what, PEER, 3200, 3200);
             String values = s.split("\n")[1];
-            assertTrue(values, values.matches("\\* Measured: \\d+\\w+ \\* Average: \\d+\\w+"));
+            assertTrue(values, values.matches("\\* Measured: \\d+(\\.\\d+)?\\w+ \\* Average: \\d+(\\.\\d+)?\\w+"));
         }
     }
 

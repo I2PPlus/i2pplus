@@ -21,6 +21,12 @@ import org.junit.Test;
  */
 public class BuildHandlerRejectWaitTest {
 
+    /**
+     * <p>Runs the cases; the wait segment is a static of the arming and firing times it
+     * is handed, so the instance carries no state.
+     */
+    public BuildHandlerRejectWaitTest() {}
+
     /** <p>Arbitrary wall-clock time the lookup would have been armed at. */
     private static final long START = 1_700_000_000_000L;
 
@@ -47,7 +53,7 @@ public class BuildHandlerRejectWaitTest {
     @Test
     public void testStartedLookupReportsTheTimeItHeld() {
         assertEquals(" * Waited: 8s", BuildHandler.lookupWaitSegment(START, START + 8_000));
-        assertEquals(" * Waited: 4500ms", BuildHandler.lookupWaitSegment(START, START + 4_500));
+        assertEquals(" * Waited: 4.5s", BuildHandler.lookupWaitSegment(START, START + 4_500));
         assertEquals(" * Waited: 120s", BuildHandler.lookupWaitSegment(START, START + 120_000));
         assertEquals(" * Waited: 4m", BuildHandler.lookupWaitSegment(START, START + 240_000));
     }

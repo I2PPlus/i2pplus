@@ -138,11 +138,11 @@ public class NetDbLookupLineTest {
     public void theSearchDetailFormatsItsDurations() {
         String tag = FloodSearchJob.keyTag(key(), false);
         String open = FloodOnlySearchJob.searchFailedLine(tag, 2, 3400, 1500, 1);
-        assertTrue(open, open.contains("* Elapsed: 3400ms"));
-        assertTrue(open, open.contains("* Time left: 1500ms"));
+        assertTrue(open, open.contains("* Elapsed: 3.4s"));
+        assertTrue(open, open.contains("* Time left: 1.5s"));
         assertTrue(open, open.contains("* Peers not answering: 2"));
         String late = FloodOnlySearchJob.searchFailedLine(tag, 0, 9000, -1500, 3);
-        assertTrue(late, late.contains("* Deadline passed by: 1500ms"));
+        assertTrue(late, late.contains("* Deadline passed by: 1.5s"));
         assertFalse(late, late.contains("-1500"));
         assertFalse(late, late.contains("Time left"));
     }

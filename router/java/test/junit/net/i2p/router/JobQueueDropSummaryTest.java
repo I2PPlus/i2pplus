@@ -27,6 +27,12 @@ import org.junit.Test;
  */
 public class JobQueueDropSummaryTest {
 
+    /**
+     * <p>Runs the cases; the summary line and the row pacing are both statics of the
+     * tallies and timestamps they are handed, so the instance carries no state.
+     */
+    public JobQueueDropSummaryTest() {}
+
     /** <p>The measured peak: one minute of a 2,362-job backlog. */
     private static final int MEASURED_READY_JOBS = 2362;
 
@@ -97,7 +103,7 @@ public class JobQueueDropSummaryTest {
                                               JobQueue.DROP_LOG_CLASSES);
         assertTrue(row, row.contains("Ready jobs: 2362"));
         // the formatter supplies the unit, so the lag reads as a duration
-        assertTrue(row, row.contains("Max lag: 3400ms"));
+        assertTrue(row, row.contains("Max lag: 3.4s"));
     }
 
     /**

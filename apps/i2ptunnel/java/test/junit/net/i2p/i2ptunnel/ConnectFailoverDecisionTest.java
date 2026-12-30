@@ -321,7 +321,7 @@ public class ConnectFailoverDecisionTest {
         String row = I2PTunnelClientBase.walkFailureLine(
                 DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg",
                 11_400, 36_000);
-        assertTrue(row, row.contains("Left: 11s"));
+        assertTrue(row, row.contains("Left: 11.4s"));
         assertTrue(row, row.contains("Leg floor: 16s"));
         // the pair belongs with the stop reason it explains, not after the tallies
         assertTrue(row, row.indexOf("Leg floor") < row.indexOf("Timed out"));
@@ -442,7 +442,7 @@ public class ConnectFailoverDecisionTest {
         String clamped = I2PTunnelClientBase.walkFailureLine(
                 DEST, 1, 0, 1, 8, SYN_TIMEOUT, "No time left for another leg",
                 10_000, 26_500);
-        assertTrue(clamped, clamped.contains("Window: 26s"));
+        assertTrue(clamped, clamped.contains("Window: 26.5s"));
         // the window leads the time left it is the budget for
         assertTrue(clamped, clamped.indexOf("Window:") < clamped.indexOf("Left:"));
         // no deadline: nothing to print, and no invented window either

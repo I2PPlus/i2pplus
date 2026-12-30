@@ -131,9 +131,9 @@ public class ReplyAckRowTest {
                                                                        60_000L);
         assertTrue(row, row.contains("* Sent: 62s ago * Timeout: 60s"));
         // written out, not left for the reader to subtract, because the same number
-        // decides the level the row is written at. The unit is the formatter's: under
-        // 5s it renders ms, which is the resolution these sub-5s margins need.
-        assertTrue(row, row.contains("* Late by: 2000ms"));
+        // decides the level the row is written at. The unit is the formatter's: a
+        // margin of a second or more renders in seconds, a smaller one in ms.
+        assertTrue(row, row.contains("* Late by: 2s"));
     }
 
     /**

@@ -21,6 +21,12 @@ import net.i2p.util.Log;
  */
 public class IrcSessionTeardownTest {
 
+    /**
+     * <p>Runs the cases. The end row is a static of its parts, and the once-only rule is
+     * checked on a session built directly, with no tunnel or stream behind it.
+     */
+    public IrcSessionTeardownTest() {}
+
     /** <p>A documentation destination tag, never a live one. */
     private static final String PEER = "qiii4iqr";
 
@@ -78,7 +84,7 @@ public class IrcSessionTeardownTest {
         String row = IrcSession.endLine("IRC server closed the stream", PEER,
                                         45 * 1000L, 0L, 0L, 2 * 1000L);
         assertTrue(row, row.contains("* Duration: 45s"));
-        assertTrue(row, row.contains("* Idle: 2000ms"));
+        assertTrue(row, row.contains("* Idle: 2s"));
     }
 
     /** <p>Only the first end is the event; the other filter's failure is its echo. */
