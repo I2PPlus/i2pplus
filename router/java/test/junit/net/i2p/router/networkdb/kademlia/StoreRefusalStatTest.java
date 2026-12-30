@@ -98,8 +98,8 @@ public class StoreRefusalStatTest {
      */
     @Test
     public void aRefusalCreatesAndCountsItsCauseStat() {
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset-expired");
-        RateStat rs = _stats.getRate("netDb.storeRefused.leaseset-expired");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset_expired");
+        RateStat rs = _stats.getRate("netDb.storeRefused.leaseset_expired");
         assertNotNull(rs);
         assertEquals(1, rs.getLifetimeEventCount());
         assertEquals(1.0, rs.getLifetimeAverageValue(), 0.001);
@@ -112,7 +112,7 @@ public class StoreRefusalStatTest {
      */
     @Test
     public void thePrefixIsNeverAStatOfItsOwn() {
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "invalid-leaseset-signature");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "invalid_leaseset_signature");
         String prefix = KademliaNetworkDatabaseFacade.STAT_STORE_REFUSED_PREFIX;
         assertNull("the prefix registered as a cause-less counter", _stats.getRate(prefix));
         for (String name : _stats.getRateNames()) {
@@ -130,11 +130,11 @@ public class StoreRefusalStatTest {
      */
     @Test
     public void eachCauseCountsSeparately() {
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset-expired");
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "key-mismatch");
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset-expired");
-        assertEquals(2, _stats.getRate("netDb.storeRefused.leaseset-expired").getLifetimeEventCount());
-        assertEquals(1, _stats.getRate("netDb.storeRefused.key-mismatch").getLifetimeEventCount());
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset_expired");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "key_mismatch");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset_expired");
+        assertEquals(2, _stats.getRate("netDb.storeRefused.leaseset_expired").getLifetimeEventCount());
+        assertEquals(1, _stats.getRate("netDb.storeRefused.key_mismatch").getLifetimeEventCount());
     }
 
     /**
@@ -143,11 +143,11 @@ public class StoreRefusalStatTest {
      */
     @Test
     public void aKnownCauseIsNotRecreated() {
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "clock-skew");
-        RateStat first = _stats.getRate("netDb.storeRefused.clock-skew");
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "clock-skew");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "clock_skew");
+        RateStat first = _stats.getRate("netDb.storeRefused.clock_skew");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "clock_skew");
         assertSame("the stat was replaced, dropping what it had counted",
-                   first, _stats.getRate("netDb.storeRefused.clock-skew"));
+                   first, _stats.getRate("netDb.storeRefused.clock_skew"));
         assertEquals(2, first.getLifetimeEventCount());
     }
 
@@ -157,9 +157,9 @@ public class StoreRefusalStatTest {
      */
     @Test
     public void theDescriptionNamesTheCause() {
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset-expired");
-        RateStat rs = _stats.getRate("netDb.storeRefused.leaseset-expired");
-        assertTrue(rs.getDescription(), rs.getDescription().contains("leaseset-expired"));
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset_expired");
+        RateStat rs = _stats.getRate("netDb.storeRefused.leaseset_expired");
+        assertTrue(rs.getDescription(), rs.getDescription().contains("leaseset_expired"));
         assertEquals("NetDb refusals belong beside the other NetDb counters",
                      "NetworkDatabase", rs.getGroupName());
     }
@@ -170,8 +170,8 @@ public class StoreRefusalStatTest {
      */
     @Test
     public void theCounterCarriesTheNetDbBuckets() {
-        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset-expired");
-        RateStat rs = _stats.getRate("netDb.storeRefused.leaseset-expired");
+        KademliaNetworkDatabaseFacade.addRefusedStat(_stats, "leaseset_expired");
+        RateStat rs = _stats.getRate("netDb.storeRefused.leaseset_expired");
         for (long period : new long[] {RateConstants.ONE_MINUTE, RateConstants.TEN_MINUTES,
                                        RateConstants.ONE_HOUR }) {
             Rate rate = rs.getRate(period);

@@ -40,7 +40,7 @@ public class StoreRefusalCauseTest {
         String a = KademliaNetworkDatabaseFacade.refusalCause("LeaseSet expired 4m ago");
         String b = KademliaNetworkDatabaseFacade.refusalCause("LeaseSet expired 2h ago");
         assertEquals(a, b);
-        assertEquals("leaseset-expired", a);
+        assertEquals("leaseset_expired", a);
     }
 
     /**
@@ -50,7 +50,7 @@ public class StoreRefusalCauseTest {
      */
     @Test
     public void theKeyMismatchKeepsItsOwnCause() {
-        assertEquals("key-mismatch",
+        assertEquals("key_mismatch",
                      KademliaNetworkDatabaseFacade.refusalCause(
                              "Key does not match the LeaseSet destination [gl6ngqgm]"));
     }
@@ -71,9 +71,9 @@ public class StoreRefusalCauseTest {
      */
     @Test
     public void aPlainReasonMapsToItsOwnWords() {
-        assertEquals("invalid-leaseset-signature",
+        assertEquals("invalid_leaseset_signature",
                      KademliaNetworkDatabaseFacade.refusalCause("Invalid LeaseSet signature"));
-        assertEquals("the-leaseset-publishes-no-destination-to-compare-the-key-against",
+        assertEquals("the_leaseset_publishes_no_destination_to_compare_the_key_against",
                      KademliaNetworkDatabaseFacade.refusalCause(
                              "The LeaseSet publishes no destination to compare the key against"));
     }
@@ -86,7 +86,7 @@ public class StoreRefusalCauseTest {
     public void theStatNameCarriesTheCause() {
         String name = KademliaNetworkDatabaseFacade.STAT_STORE_REFUSED_PREFIX +
                       KademliaNetworkDatabaseFacade.refusalCause("LeaseSet expired 4m ago");
-        assertEquals("netDb.storeRefused.leaseset-expired", name);
+        assertEquals("netDb.storeRefused.leaseset_expired", name);
     }
 
     /**
@@ -120,6 +120,34 @@ public class StoreRefusalCauseTest {
     }
 
     /**
+     * <p>A cause that the console can read but a dashboard cannot is only half a counter.
+     * A Prometheus metric name is {@code [a-zA-Z0-9_:]} and nothing else, and the exporter on
+     * a live router dropped both store-refusal counters outright: they were on the stats page
+     * with data behind them and absent from the metrics dump, because the cause labels were
+     * joined with a hyphen. The underscore is the one separator both readers accept, and no
+     * other stat name in this tree carries a hyphen.
+     */
+    @Test
+    public void everyCauseSurvivesAPrometheusMetricName() {
+        for (String reason : new String[] {
+                "LeaseSet expired 4m ago",
+                "Invalid LeaseSet signature",
+                "Key does not match the LeaseSet destination [gl6ngqgm]",
+                "LeaseSet form is stale (its bytes changed after rendering)",
+                "The LeaseSet publishes no destination to compare the key against"}) {
+            String cause = KademliaNetworkDatabaseFacade.refusalCause(reason);
+            assertTrue("a cause label of [a-z0-9_]+ only: " + cause,
+                       cause.matches("[a-z0-9_]+"));
+            // What the exporter emits is the stat name with its dots turned to
+            // underscores, so that form is what has to be a legal metric name.
+            String metric = (KademliaNetworkDatabaseFacade.STAT_STORE_REFUSED_PREFIX + cause)
+                            .replace('.', '_');
+            assertTrue("not a Prometheus metric name: " + metric,
+                       metric.matches("[a-zA-Z0-9_:]+"));
+        }
+    }
+
+    /**
      * <p>A cause a future release introduces still gets its own counter: the mapping must
      * not collapse unrecognised reasons into a known one, or a new refusal hides inside an
      * old graph.
@@ -128,7 +156,7 @@ public class StoreRefusalCauseTest {
     public void anUnrecognisedReasonGetsItsOwnCause() {
         String cause = KademliaNetworkDatabaseFacade.refusalCause(
                 "LeaseSet form is stale (its bytes changed after rendering)");
-        assertEquals("leaseset-form-is-stale", cause);
+        assertEquals("leaseset_form_is_stale", cause);
         assertFalse(cause.equals(KademliaNetworkDatabaseFacade.refusalCause(
                                  "LeaseSet expired 4m ago")));
     }

@@ -525,7 +525,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
      * named {@code netDb.storeRefused.} with no cause and nothing ever written to it, and
      * the live stats dump showed exactly that empty row. See
      * {@link #addRefusedStat(StatManager, String)}, which creates each cause's stat the
-     * first time that cause is refused.
+     * first time that cause is refused. Each cause is a {@code [a-z0-9_]+} token, so the
+     * whole name survives the Prometheus exporter as well as the console stats page - see
+     * {@link #refusalCause(String)}.
      *
      * @since 0.9.72+
      */
@@ -3705,13 +3707,19 @@ return false;
      * first variable part are what identifies the cause, and they are stable across every
      * occurrence of the same refusal. Unknown causes fall back to the first word rather
      * than to a bucket that would hide a new cause inside an old one.
+     * <p>The words are joined with {@code _}, not a space and not a hyphen. A stat name is
+     * one token everywhere the dump is read - a graph legend, a grep, a dashboard key - and
+     * the Prometheus exporter of a live router dropped both store-refusal counters outright,
+     * present on the stats page with data behind them and absent from the metrics dump,
+     * because a metric name there is {@code [a-zA-Z0-9_:]} and the labels were joined with a
+     * hyphen. No other stat name in this tree carries one.
      *
      * @param err the reason from {@link #validate(Hash, LeaseSet)}, non-null
-     * @return the cause label, never null or empty
+     * @return the cause label, a {@code [a-z0-9_]+} token, never null or empty
      * @since 0.9.72+
      */
     static String refusalCause(String err) {
-        if (err.startsWith(KEY_MISMATCH_PREFIX)) {return "key-mismatch";}
+        if (err.startsWith(KEY_MISMATCH_PREFIX)) {return "key_mismatch";}
         // The variable part of each reason starts at a digit, a bracket, or a
         // parenthetical aside: the duration in an expiry reason, the hash in a family or
         // RouterInfo reason, the explanation a stale-form reason appends. Cut there.
@@ -3723,8 +3731,8 @@ return false;
         String cause = err.substring(0, cut).trim().toLowerCase();
         // A stat name is one token everywhere the dump is read - a graph legend, a grep, a
         // dashboard key - so the words of the reason are joined, not left as a sentence.
-        cause = cause.replaceAll("[ ,.;:]+", "-");
-        while (cause.endsWith("-")) {
+        cause = cause.replaceAll("[ ,.;:]+", "_");
+        while (cause.endsWith("_")) {
             cause = cause.substring(0, cause.length() - 1);
         }
         return cause.isEmpty() ? "unknown" : cause;
