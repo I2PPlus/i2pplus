@@ -2076,6 +2076,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         }
 
         // Avoid a lease on a gateway we think is unreachable, if possible
+        int skipped = 0;
         for (int i = 0; i < leases.size(); i++) {
             Lease l = leases.get(i);
             /*
@@ -2089,9 +2090,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 break;
             }
             if (_log.shouldWarn()) {
+                skipped++;
                 _log.warnThrottled("clientjob-skip-unreachable-gateway",
-                                   "Skipping an unreachable gateway [" +
-                                   l.getGateway().toShortBase64() + "] for " + _toString);
+                                   skipGatewayRow(l.getGateway().toShortBase64(), _toString,
+                                                  skipped, leases.size()));
             }
         }
         if (_lease == null) {
@@ -2124,6 +2126,30 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         }
         _wantACK = true;
         return 0;
+    }
+
+    /**
+     * <p>The row for a lease passed over because its gateway is one this router believes
+     * is unreachable.
+     * <p>The old row named two identifiers and nothing else - "Skipping an unreachable
+     * gateway [TjEG4t] for [e5s66ncj]" - so the reader could not tell how many of the
+     * destination's leases were being passed over, whether any lease was left to send on,
+     * or that the gateway was skipped on this router's evidence alone. The count is what
+     * separates a single bad lease from a destination whose whole lease set is
+     * unreachable, which is the case the next row then reports.
+     *
+     * @param gateway the skipped gateway's 6-character base64 tag, without brackets
+     * @param dest the target destination as this job renders it, already bracketed
+     * @param skipped how many of the destination's leases have been passed over so far,
+     *                including this one, at least 1
+     * @param total how many live leases the destination has, at least {@code skipped}
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String skipGatewayRow(String gateway, String dest, int skipped, int total) {
+        return "Skipping an unreachable gateway -> " + dest +
+               " * Gateway: [" + gateway + ']' +
+               " * Leases skipped: " + skipped + " of " + total;
     }
 
     /**
