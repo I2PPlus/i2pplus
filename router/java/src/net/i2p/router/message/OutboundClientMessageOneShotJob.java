@@ -1193,22 +1193,25 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      *                 {@link #encryptionTypes(Set)} renders them
      * @param ourNick the nickname this router's operator gave our own destination, as
      *                {@link #localNickname()} renders it, null when it has none
-     * @return the row - the refusal on the first line, the two sides on the second
+     * @return the row - the refusal and its code, then the two sides, laid out by the
+     *         shared packer so no emitted line runs past the log page
      * @since 0.9.72+
      */
     static String cannotSendRow(String dest, String nick, int rc, String peerTypes,
                                 String ourTypes, String ourNick) {
-        StringBuilder sides = new StringBuilder(96);
+        List<String> segs = new ArrayList<String>(4);
+        segs.add("Status: " + rc);
         if (peerTypes != null) {
-            sides.append("* Peer encryption: ").append(peerTypes).append(' ');
+            segs.add("Peer encryption: " + peerTypes);
         }
-        sides.append("* Our encryption: ").append(ourTypes);
+        segs.add("Our encryption: " + ourTypes);
         if (ourNick != null) {
-            sides.append(" * Our destination: '").append(ourNick).append('\'');
+            segs.add("Our destination: '" + ourNick + '\'');
         }
-        return "Cannot send to " + dest + (nick != null ? " ('" + nick + "')" : "") +
-               " -> " + sendFailureName(rc) + " * Status: " + rc +
-               "\n" + sides;
+        return Log.packRow("Cannot send to " + dest +
+                           (nick != null ? " ('" + nick + "')" : "") +
+                           " -> " + sendFailureName(rc),
+                           segs.toArray(new String[segs.size()]));
     }
 
     /**
@@ -1230,6 +1233,26 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         return "Only a LeaseSet received as published for " + dest +
                (nick != null ? " ('" + nick + "')" : "") + " -> Failing the send";
     }
+
+    /**
+     * <p>The row for a rotation that found nothing better to rotate to - the pool offered
+     * only the cached outbound tunnel, so it is evicted and the retry selects again.
+     * <p>The tunnel is a segment, not part of the sentence. A nickname and a bracketed hash
+     * run to 24 characters on their own and one live router wrote 121 characters of row to
+     * say it; the packer moves the whole segment down when the sentence has filled the line.
+     *
+     * @param dest the target as this job renders it, in brackets
+     * @param tunnel the evicted tunnel as {@link TunnelInfo#toShortName()} renders it,
+     *               including its leading space, never empty
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String rotationSaturatedRow(String dest, String tunnel) {
+        return Log.packRow("Rotation saturated for " + dest +
+                           " -> Evicted the cached outbound tunnel so the retry re-selects",
+                           "Tunnel:" + tunnel);
+    }
+
 
     /**
      * <p>The tunnel this job is routing a message through, named by its role and the
@@ -3091,13 +3114,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
              if (warn)
                 _cache.rotationWarnTime.put(_hashPair, Long.valueOf(now));
              if (warn && _log.shouldWarn()) {
-                _log.warn("Rotation saturated for " + _toString
-                          + " -> Evicted the cached outbound tunnel" + cached.toShortName()
-                          + " so the retry re-selects");
+                _log.warn(rotationSaturatedRow(_toString, cached.toShortName()));
              } else if (_log.shouldDebug()) {
-                _log.debug("Rotation saturated for " + _toString
-                           + " -> Evicted the cached outbound tunnel" + cached.toShortName()
-                           + " so the retry re-selects");
+                _log.debug(rotationSaturatedRow(_toString, cached.toShortName()));
              }
              return null;
          }

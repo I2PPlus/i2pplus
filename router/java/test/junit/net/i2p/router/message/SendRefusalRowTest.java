@@ -97,12 +97,10 @@ public class SendRefusalRowTest {
     public void aMissingLeaseSetWritesNoPeerEncryption() {
         String row = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_LEASESET,
                                                                   null, "ELGAMAL", OURS);
-        String[] lines = row.split("\n");
-        assertEquals("two rendered lines: " + row, 2, lines.length);
         assertFalse("nothing is claimed about a peer we do not know: " + row,
                     row.contains("Peer encryption"));
-        assertTrue("the continuation opens on our own types: " + lines[1],
-                   lines[1].startsWith("* Our encryption: ELGAMAL"));
+        assertTrue("our own types are on the row: " + row,
+                   row.contains("Our encryption: ELGAMAL"));
     }
 
     /**
@@ -115,7 +113,9 @@ public class SendRefusalRowTest {
     public void aHeldLeaseSetPrintsBothSidesOfTheMismatch() {
         String row = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_COMMON_TYPE,
                                                                   "X25519", "ELGAMAL", OURS);
-        assertTrue(row, row.contains("* Peer encryption: X25519 * Our encryption: ELGAMAL"));
+        assertTrue("both sides are on the row: " + row,
+                   row.contains("Peer encryption: X25519") &&
+                   row.contains("Our encryption: ELGAMAL"));
         assertTrue("our own side is named: " + row, row.contains("Our destination: '" + OURS + '\''));
     }
 
@@ -181,5 +181,59 @@ public class SendRefusalRowTest {
         assertFalse("a second destination is a second row: " + one, one.equals(other));
         assertTrue("the key names the destination as the row prints it: " + one,
                    one.contains(DEST));
+    }
+
+    /**
+     * <p>The live worst case for this row: a post-quantum mismatch between two 21-character
+     * type lists, on a destination whose nickname is a tunnel pool name. The sides were
+     * hand-joined onto one continuation line and ran to 131 characters - 452 of these rows
+     * in one 592-minute window, every one of them over the page. The packer lays the same
+     * segments out inside it.
+     */
+    @Test
+    public void theLiveMismatchRowFitsTheColumn() {
+        String row = OutboundClientMessageOneShotJob.cannotSendRow(
+                         "[ojifwus5]", "I2PSnark - Pool 6", NO_COMMON_TYPE,
+                         "MLKEM768_X25519/ECIES_X25519", "ECIES_X25519/MLKEM768_X25519",
+                         "I2PSnark - Pool 6");
+        for (String line : row.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+        assertTrue(row, row.contains("Peer encryption: MLKEM768_X25519/ECIES_X25519"));
+        assertTrue(row, row.contains("Our encryption: ECIES_X25519/MLKEM768_X25519"));
+        assertTrue(row, row.contains("Our destination: 'I2PSnark - Pool 6'"));
+    }
+
+    /**
+     * <p>A rotation that had nowhere to rotate to names the tunnel it evicted as a segment,
+     * not inside the sentence. The live row ran to 121 characters because the nickname and
+     * the bracketed hash were spliced into the middle of the clause; the clause now states
+     * the eviction and the outcome, and the tunnel follows.
+     */
+    @Test
+    public void theRotationRowNamesTheEvictedTunnelAsASegment() {
+        String row = OutboundClientMessageOneShotJob.rotationSaturatedRow(
+                         "[q2cdzeky]", " ZzzOT [by7luzwh]");
+        assertTrue(row, row.contains("Rotation saturated for [q2cdzeky] -> Evicted the "
+                                     + "cached outbound tunnel so the retry re-selects"));
+        assertTrue("the tunnel is its own segment: " + row,
+                   row.contains("Tunnel: ZzzOT [by7luzwh]"));
+        for (String line : row.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+    }
+
+    /**
+     * <p>An evicted tunnel with no nickname is a bare bracketed hash - no dangling label
+     * space, and the segment still names what went away.
+     */
+    @Test
+    public void anUnnamedTunnelStillGetsItsSegment() {
+        String row = OutboundClientMessageOneShotJob.rotationSaturatedRow("[q2cdzeky]",
+                                                                        " [by7luzwh]");
+        assertTrue(row, row.contains("Tunnel: [by7luzwh]"));
+        assertFalse("no double space: " + row, row.contains("  "));
     }
 }
