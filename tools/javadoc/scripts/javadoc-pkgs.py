@@ -284,6 +284,13 @@ def main(argv):
                 seen.add(cand)
                 dirs.append((cand, sum(1 for f in os.listdir(cand) if f.endswith('.java')),
                              run))
+        # A directory holding no Java classes is not a package as far as javadoc is
+        # concerned - it publishes no class list and reads no package comment for it -
+        # and --all skips such a directory the same way. A scala-only test tree under a
+        # name the Java half documents is what gets found here: naming a Java file in that
+        # package pulled the scala directory in as a package of its own, with no
+        # package-info.java to find and no classes it could ever have had.
+        dirs = [(p, n, run) for p, n, run in dirs if n]
     else:
         print(__doc__)
         return 2

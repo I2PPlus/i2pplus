@@ -2234,6 +2234,7 @@ def test_pkgs():
                 '</sourcepath></javadoc></target>\n'
                 '<target name="javadoc-test"><javadoc><sourcepath>\n'
                 '<pathelement location="core/java/test/junit"/>\n'
+                '<pathelement location="core/java/test/scalatest"/>\n'
                 '</sourcepath></javadoc></target>\n'
                 '</project>\n')
 
@@ -2269,6 +2270,14 @@ def test_pkgs():
     pkg('core/java/test/junit', 'tworun', {'package.html': DOC})
     # a unit-test package: published by `ant javadoc-test`, a separate surface
     pkg('core/java/test/junit', 'testpkg', {})
+    # a scala-only test tree under a name the Java half documents: javadoc reads no
+    # class list and no package comment for a directory with no Java classes in it,
+    # so it is not a documentation gap - not for --all, and not when the Java half of
+    # the same package is the directory named on the command line
+    scala = os.path.join(d, 'core/java/test/scalatest/named')
+    os.makedirs(scala)
+    open(os.path.join(scala, 'ThingSpec.scala'), 'w').write('package named\n')
+    pkg('core/java/src', 'named', {'package.html': DOC})
 
     r = run('javadoc-pkgs.py', ['--all', '--build-xml', os.path.join(d, 'build.xml')])
     out = r.stdout
@@ -2287,7 +2296,7 @@ def test_pkgs():
     ok('the unit-test sourcepath is a separate scope, not the API one',
        'testpkg:' not in out, out)
     ok('the summary counts the packages and the findings',
-       'packages: 11  documented: 4  findings: 7' in out, out)
+       'packages: 12  documented: 5  findings: 7' in out, out)
     ok('findings fail the gate', r.returncode == 1)
 
     tests = run('javadoc-pkgs.py', ['--all', '--tests', '--build-xml', os.path.join(d, 'build.xml')])
@@ -2325,6 +2334,13 @@ def test_pkgs():
     ok('a package documented once per published surface is not a duplicate',
        named_runs.returncode == 0 and 'tworun:' not in named_runs.stdout,
        named_runs.stdout)
+    ok('a package directory with no Java classes is not a gap',
+       'scalatest/named:' not in tests.stdout, tests.stdout)
+    named_scala = run('javadoc-pkgs.py', [os.path.join(d, 'core/java/src/named'),
+                                         '--build-xml', os.path.join(d, 'build.xml')])
+    ok('naming the Java half of a package does not make its scala half a gap',
+       named_scala.returncode == 0 and 'named: missing:' not in named_scala.stdout,
+       named_scala.stdout)
 
     tree = run('javadoc-pkgs.py', ['--all'])
     ok('the tree has no package-doc gaps',
