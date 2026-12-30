@@ -79,16 +79,20 @@ public class PeerStateShortRowTest {
     }
 
     /**
-     * <p>The transport and the direction are two labelled segments. As {@code SSU2
-     * outbound} they were two bare words: the reader had to know which was which, and
-     * neither could be grepped for by name.
+     * <p>The direction is a labelled segment. As {@code SSU2 outbound} it was two bare
+     * words: the reader had to know which was which, and neither could be grepped for by
+     * name.
+     * <p>The transport is not a segment at all. A peer state's version is fixed by its
+     * class and the SSU2 form is the only one the transport establishes, so every row that
+     * prints this summary said the same thing: 105 of 105 in one 78-minute window, under a
+     * leading {@code [SSU]} tag that names the family already.
      */
     @Test
-    public void transportAndDirectionAreLabelled() {
+    public void theDirectionIsLabelledAndTheTransportIsNotPrinted() {
         String row = peer(false).toShortString();
-        assertTrue(row, row.contains(" * Transport: SSU2"));
         assertTrue(row, row.contains(" * Direction: Outbound"));
         assertFalse("no bare transport words: " + row, row.contains("* SSU2 outbound"));
+        assertFalse("a segment the row cannot vary: " + row, row.contains("Transport"));
     }
 
     /**

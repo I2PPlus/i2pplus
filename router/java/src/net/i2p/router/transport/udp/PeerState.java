@@ -3070,20 +3070,24 @@ public class PeerState {
 
     /**
      * <p>Compact peer identifier for log output: the peer as key-value segments -
-     * hash, address, transport and direction. No stats, and one line, so a caller
+     * hash, address and direction. No stats, and one line, so a caller
      * can put it after an arrow or a {@code " * "} and not start a paragraph.
      * <p>Every part carries its key. The row used to read {@code Router [hBwvos] *
      * Address: 101.200.181.47:11948 * SSU2 outbound} - 485 of these on a live router
      * in 9h52m - where "Router" was a label with no colon and the last segment was two
      * bare words with no label at all, so the reader had to know that SSU2 is a
      * transport and outbound is a direction before the line said anything.
+     * <p>The transport is not one of the segments. A peer state's version is fixed by
+     * its class, and the SSU2 form is the only one this transport ever establishes, so
+     * {@code Transport: SSU2} named a fact the row could not vary - 105 of 105 rows
+     * carrying it in one 78-minute window - under a leading {@code [SSU]} tag that
+     * already names the family.
      *
      * @return the peer named in segments, on one line
      * @since 0.9.71+
      */
     String toShortString() {
         return "Router: [" + _shortHash + "] * Address: " + _remoteHostId +
-               " * Transport: SSU" + getVersion() +
                " * Direction: " + (_isInbound ? "Inbound" : "Outbound");
     }
 
