@@ -52,8 +52,31 @@ public class JobQueueDropSummaryTest {
         String row = JobQueue.dropSummaryLine(measured(), MEASURED_READY_JOBS, 3400,
                                               JobQueue.DROP_LOG_CLASSES);
         assertTrue(row, row.contains("-> 1135 jobs"));
-        assertTrue(row, row.contains("DropLookupFailedJob: 568"));
-        assertTrue(row, row.contains("IterativeSearchJob: 567"));
+        assertTrue(row, row.contains("Class DropLookupFailedJob: 568"));
+        assertTrue(row, row.contains("Class IterativeSearchJob: 567"));
+    }
+
+    /**
+     * <p>Every tally key is prose. A camelCase class name in the key position -
+     * {@code * DropLookupFailedJob: 568} - is a code identifier standing where the house
+     * puts a sentence, and two of them in a row name two classes and no relationship. The
+     * class name stays whole in the value, where it is what a reader greps for.
+     */
+    @Test
+    public void noTallyKeyIsACamelCaseIdentifier() {
+        String row = JobQueue.dropSummaryLine(measured(), MEASURED_READY_JOBS, 3400,
+                                              JobQueue.DROP_LOG_CLASSES);
+        for (String line : row.split("\n")) {
+            String body = line.startsWith("* ") ? line.substring(2) : line;
+            for (String segment : body.split(" \\* ")) {
+                String key = segment.split(": ", 2)[0];
+                String firstWord = key.split(" ")[0];
+                assertTrue("a key that is not prose: " + segment,
+                           Character.isUpperCase(firstWord.charAt(0)));
+                assertTrue("a key led by a code identifier: " + segment,
+                           !firstWord.matches(".*[a-z][A-Z].*"));
+            }
+        }
     }
 
     /**

@@ -558,6 +558,11 @@ public class JobQueue {
      * <p>Build the aggregated backlog row: how many jobs went, which classes they were,
      * and the queue state that dropped them. Built apart from the queue so the wording
      * and the folding can be pinned without a running router.
+     * <p>Each class is a {@code Class XyzJob: n} segment rather than a bare
+     * {@code XyzJob: n}. A tally key is prose in this tree, and a camelCase class name in
+     * the key position reads as a broken sentence - {@code * DropLookupFailedJob: 568 *
+     * IterativeSearchJob: 567} named two classes and no relationship - while the name
+     * itself stays whole in the value, where it is what the reader greps for.
      *
      * @param byClass how many of each class went since the last row, never empty
      * @param readyJobs how many jobs were ready when the last one was dropped
@@ -578,7 +583,7 @@ public class JobQueue {
         int folded = 0;
         for (Map.Entry<String, Integer> entry : entries) {
             if (segments.size() < classesShown) {
-                segments.add(entry.getKey() + ": " + entry.getValue());
+                segments.add("Class " + entry.getKey() + ": " + entry.getValue());
             } else {
                 folded += entry.getValue();
             }
