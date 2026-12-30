@@ -1599,27 +1599,50 @@ public class ProfileOrganizer {
         } finally {releaseWriteLock();}
     }
 
-    /** <p>Bad netdb replies per hour before a peer is penalized. */
+    /** <p>Invalid netDb replies per hour before a peer is treated as misbehaving. */
     private static final int MAX_BAD_REPLIES_PER_HOUR = 40;
 
     /**
-     * <p>Check whether a peer sends an excessive rate of invalid or failed
-     * netDb lookup replies (potential misbehavior indicator).
+     * <p>Whether the peer's own invalid-reply rate crosses the misbehaviour threshold.
+     * <p>Only the invalid-reply rate counts. The combined lookup-and-store failure rate
+     * was tested here as well, and it measures this router's requests that the peer did
+     * not answer - a lookup that timed out and a store verification that could not find
+     * what we had just stored - not a reply the peer sent that was wrong. A floodfill
+     * therefore went off the candidate list for two hours because <i>we</i> failed forty
+     * requests to it, and the floodfills nearest a key are the ones every search asks
+     * most, so the head of the XOR order is exactly where those exclusions pile up: one
+     * live router reported 176 selections that knew ~2,000 floodfills and asked none of
+     * them, with "Bad reply history" the only reason named for 3 to 5 refusals.
+     * <p>A peer that genuinely fails to answer is still dealt with, two doors down, by
+     * {@link net.i2p.router.networkdb.kademlia.FloodfillPeerSelector}'s classifier,
+     * which tiers it BAD on its failure rate and bans it when that rate passes 95%.
+     *
+     * @param invalidCurrent invalid replies in the hour in progress
+     * @param invalidLast invalid replies in the hour just closed
+     * @return true when either window is over {@link #MAX_BAD_REPLIES_PER_HOUR}
+     * @since 0.9.72+
+     */
+    static boolean exceedsBadReplyRate(double invalidCurrent, double invalidLast) {
+        return invalidCurrent > MAX_BAD_REPLIES_PER_HOUR ||
+               invalidLast > MAX_BAD_REPLIES_PER_HOUR;
+    }
+
+    /**
+     * <p>Check whether a peer sends an excessive rate of invalid netDb replies -
+     * RouterInfos or LeaseSets it gave us that failed validation. This is the
+     * misbehaviour indicator; a peer that merely fails to answer is not reported here,
+     * see {@link #exceedsBadReplyRate(int, int)}.
      *
      * @param peer the router hash to check
-     * @return true if the peer exceeds the bad-reply threshold in the last hour
+     * @return true if the peer exceeds the bad-reply threshold in the last two hours
      */
     public boolean peerSendsBadReplies(Hash peer) {
         PeerProfile profile = getProfile(peer);
         if (profile != null && profile.getIsExpandedDB()) {
             RateStat invalidReplyRateStat = profile.getDBHistory().getInvalidReplyRate();
             Rate invalidReplyRate = invalidReplyRateStat.getRate(RateConstants.ONE_HOUR);
-            RateStat failedLookupRateStat = profile.getDBHistory().getFailedLookupRate();
-            Rate failedLookupRate = failedLookupRateStat.getRate(RateConstants.ONE_HOUR);
-            return invalidReplyRate.getCurrentTotalValue() > MAX_BAD_REPLIES_PER_HOUR ||
-                   invalidReplyRate.getLastTotalValue() > MAX_BAD_REPLIES_PER_HOUR ||
-                   failedLookupRate.getCurrentTotalValue() > MAX_BAD_REPLIES_PER_HOUR ||
-                   failedLookupRate.getLastTotalValue() > MAX_BAD_REPLIES_PER_HOUR;
+            return exceedsBadReplyRate(invalidReplyRate.getCurrentTotalValue(),
+                                       invalidReplyRate.getLastTotalValue());
         }
         return false;
     }
