@@ -310,6 +310,36 @@ class PeerTestManager {
     }
 
     /**
+     * <p>The row for starting a peer test on an address other than the one this connection
+     * to Bob uses.
+     * <p>The old row said "IP mismatch" whichever half differed. On a live router on
+     * 2026-12-30, all five rows in eleven minutes carried one IP and two ports -
+     * "Test: 198.51.100.7:17616 * Ours with Bob: 198.51.100.7:54453" - so the word naming
+     * the finding was wrong on every occurrence, and a reader looking for an address change
+     * was sent looking for the wrong one. Which half differs is also what separates the two
+     * causes: a host difference is a changed or transient external address, a port
+     * difference is the transport running on a port other than the one we publish.
+     *
+     * @param published the address the transport will test, in host:port form
+     * @param withBob the address this connection to Bob actually uses, in host:port form
+     * @param hostDiffers whether the two differ in host
+     * @param portDiffers whether the two differ in port
+     * @param state the peer test being started, not null
+     * @return the row, its segments broken between lines to fit the page
+     * @since 0.9.72+
+     */
+    static String testAddressMismatchRow(String published, String withBob, boolean hostDiffers,
+                                         boolean portDiffers, PeerTestState state) {
+        // Both halves wrong is an address difference, not an IP difference plus a port
+        // difference - one finding, one word for it.
+        String what = hostDiffers && portDiffers ? "address" : hostDiffers ? "IP" : "port";
+        return Log.packRow("Peer test " + what + " mismatch -> Using the address we publish",
+                           "Published: " + published,
+                           "With Bob: " + withBob,
+                           "Test: " + state.toShortString());
+    }
+
+    /**
      * <p>Last hash whose RouterInfo lookup missed, with the time it was recorded.
      * Both in one immutable holder: read as two separate volatiles a writer
      * landing between the reads could pair a hash with a foreign timestamp and
@@ -432,12 +462,13 @@ class PeerTestManager {
             if (testIP != null) {
                 // do a comparison just for logging, and then switch
                 int testPort = ra.getPort();
-                if (ourPort != testPort || !DataHelper.eq(ourIP, testIP)) {
+                boolean hostDiffers = !DataHelper.eq(ourIP, testIP);
+                boolean portDiffers = ourPort != testPort;
+                if (hostDiffers || portDiffers) {
                     if (_log.shouldWarn())
-                        _log.warn("Peer test IP mismatch -> Using the transport address" +
-                                  "\n* Test: " + Addresses.toString(testIP, testPort) +
-                                  " * Ours with Bob: " + Addresses.toString(ourIP, ourPort) +
-                                  " * " + test.toShortString());
+                        _log.warn(testAddressMismatchRow(Addresses.toString(testIP, testPort),
+                                                         Addresses.toString(ourIP, ourPort),
+                                                         hostDiffers, portDiffers, test));
                     ourIP = testIP;
                     ourPort = testPort;
                     // this should still work
