@@ -358,7 +358,7 @@ class PersistentMailCache {
                     // Exception, and load() parses remote MIME structure
                     if (_log.shouldWarn()) {
                         _log.warn("Loading a cached message failed -> Skipping the file" +
-                                  "\n* File: " + f.getName(), t);
+                                  "\n* File: " + f.getName() + Log.errorWords(t));
                     }
                     mail = null;
                 }
@@ -718,7 +718,8 @@ class PersistentMailCache {
                          "\n* File: " + f.getName());
         } catch (IOException ioe) {
             if (log.shouldWarn())
-                log.warn("Re-sealing a legacy cache file failed -> Left as it is\n* File: " + f.getName(), ioe);
+                log.warn("Re-sealing a legacy cache file failed -> Left as it is" +
+                         "\n* File: " + f.getName() + Log.errorWords(ioe));
         } finally {
             if (in != null) {
                 try {in.close();}
@@ -810,7 +811,8 @@ class PersistentMailCache {
             // this key at all. It may be the only copy of the message, so it is left
             // exactly as it is rather than replaced by a copy that failed to open.
             if (log.shouldWarn())
-                log.warn("Re-sealing a cache file failed -> Left under the old key\n* File: " + f.getName(), ioe);
+                log.warn("Re-sealing a cache file failed -> Left under the old key" +
+                         "\n* File: " + f.getName() + Log.errorWords(ioe));
         } finally {
             if (in != null) {
                 try {in.close();}
