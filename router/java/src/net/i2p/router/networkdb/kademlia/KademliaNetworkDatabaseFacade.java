@@ -2892,8 +2892,11 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 // The reason is the fact, and it was only in the exception. The
                 // dates are relative to now, because the log line's own timestamp
                 // is the reference and a 13-digit epoch value makes the reader do
-                // arithmetic. Two lines: the second carries the shape and the
-                // dates, which belong together. The lease-date range is only
+                // arithmetic. The shape and the dates belong together on the
+                // second line, and the packer is what keeps them there: the lease
+                // window reads differently in each of its three states, and a line
+                // joined by hand is over the column for the longest of them.
+                // The lease window is only
                 // worth naming when the leases have dates - with none, both
                 // bounds are unset and saying so twice says nothing - and the
                 // expiry is only named when it is not that range's end under a
@@ -2903,21 +2906,14 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
                 // per attempt.
                 StringBuilder sb = new StringBuilder(128);
                 sb.append("Store validation failed [").append(liveShortBase32(key)).append("] -> ").append(err);
-                sb.append("\n* ").append(leaseSetName(leaseSet.getType()))
-                  .append(" * Leases: ").append(leaseSet.getLeaseCount());
                 long earliest = leaseSet.getEarliestLeaseDate();
                 long latest = leaseSet.getLatestLeaseDate();
-                if (earliest > 0 && latest > 0) {
-                    sb.append(" * Valid: ").append(leaseDate(earliest, now))
-                      .append(" to ").append(leaseDate(latest, now));
-                }
-                if (leaseSet instanceof LeaseSet2) {
-                    LeaseSet2 ls2 = (LeaseSet2) leaseSet;
-                    sb.append(" * Published: ").append(leaseDate(ls2.getPublished(), now));
-                    // Named only when it is not the last lease end under another label
-                    if (reportsExpiry(ls2.getExpires(), latest, now))
-                        sb.append(" * Expires: ").append(leaseDate(ls2.getExpires(), now));
-                }
+                sb.append('\n');
+                sb.append(Log.packRow("* " + leaseSetName(leaseSet.getType()) +
+                                      " * Leases: " + leaseSet.getLeaseCount(),
+                                      leaseWindow(earliest, latest, now),
+                                      ls2Published(leaseSet, now),
+                                      ls2Expiry(leaseSet, latest, now)));
                 sb.append(hashMismatchClause(key, leaseSet.getHash(),
                                              !key.equals(leaseSet.getHash())));
                 _log.warnThrottled(storeRejectKey(key), sb.toString());
@@ -3569,13 +3565,74 @@ return false;
     }
 
     /**
+     * <p>The lease-set validity window as one log segment, in the words the reader
+     * needs for the state the LeaseSet is actually in.
+     * <p>The row used to print both bounds as a range built from the same relative-date
+     * helper, and that reads as a broken sentence once the bounds are in the future:
+     * {@code Valid: in 165.6s to in 9m} says nothing about whether the entry is usable
+     * now, and 40 of these rows in a 30-minute live window were all leases that had not
+     * started yet. Naming the state - expired, not yet valid, valid until - is the fact
+     * the reader is asking about, and it drops the doubled "in ... to in ...". The start
+     * bound is only named when it is the reason the entry is unusable, and both bounds
+     * stay offsets so the segment still fits the column.
+     *
+     * @param earliest the start of the first lease in epoch ms, zero or negative when
+     *                 unset
+     * @param latest the end of the last lease in epoch ms, zero or negative when unset
+     * @param now current timestamp in milliseconds
+     * @return the segment, without its leading "* ", or null when there is no end
+     *         bound to report
+     * @since 0.9.72+
+     */
+    static String leaseWindow(long earliest, long latest, long now) {
+        if (latest <= 0) {return null;}
+        if (latest <= now) {return "Expired: " + leaseDate(latest, now);}
+        if (earliest > now) {
+            return "Not valid for: " + leaseDate(earliest, now) +
+                   " * Valid until: " + leaseDate(latest, now);
+        }
+        return "Valid until: " + leaseDate(latest, now);
+    }
+
+    /**
+     * <p>The LeaseSet's own publication offset as a log segment, or null when the entry
+     * is not an LS2 and carries no publication date.
+     *
+     * @param leaseSet the entry being refused
+     * @param now current timestamp in milliseconds
+     * @return the segment, without its leading "* ", or null
+     * @since 0.9.72+
+     */
+    static String ls2Published(LeaseSet leaseSet, long now) {
+        if (!(leaseSet instanceof LeaseSet2)) {return null;}
+        return "Published: " + leaseDate(((LeaseSet2) leaseSet).getPublished(), now);
+    }
+
+    /**
+     * <p>The LS2 expiry as a log segment, or null when the entry is not an LS2 or the
+     * expiry repeats the lease window the row has already printed - see
+     * {@link #reportsExpiry(long, long, long)}.
+     *
+     * @param leaseSet the entry being refused
+     * @param latest the end of the last lease in epoch ms, as the row printed it
+     * @param now current timestamp in milliseconds
+     * @return the segment, without its leading "* ", or null
+     * @since 0.9.72+
+     */
+    static String ls2Expiry(LeaseSet leaseSet, long latest, long now) {
+        if (!(leaseSet instanceof LeaseSet2)) {return null;}
+        long expires = ((LeaseSet2) leaseSet).getExpires();
+        return reportsExpiry(expires, latest, now) ? "Expires: " + leaseDate(expires, now) : null;
+    }
+
+    /**
      * <p>Whether a store-refusal row should name the LeaseSet's own expiry.
-     * <p>The row already carries the end of the last lease as the upper bound of its
-     * {@code Valid:} range, and an LS2's expiry is normally that same instant: the
-     * live row read {@code Valid: in 3m to in 9m * Expires: in 9m}, one value written
-     * twice, and the second copy pushed the segments line past what the console fits
-     * on one line. Compare the rendered forms rather than the epoch values - the row
-     * prints a coarse offset, so two dates a few seconds apart are one fact.
+     * <p>The row already carries the end of the last lease - as {@code Valid until:} or
+     * as the end of {@code Not valid yet:} - and an LS2's expiry is normally that same
+     * instant: the live row read {@code Valid: in 3m to in 9m * Expires: in 9m}, one
+     * value written twice, and the second copy pushed the segments line past what the
+     * console fits on one line. Compare the rendered forms rather than the epoch values
+     * - the row prints a coarse offset, so two dates a few seconds apart are one fact.
      *
      * @param expires the LS2 expiry in epoch ms, zero or negative when unset
      * @param latest the end of the last lease in epoch ms, zero or negative when unset

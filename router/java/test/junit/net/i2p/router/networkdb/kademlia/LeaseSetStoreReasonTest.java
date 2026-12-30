@@ -1,5 +1,6 @@
 package net.i2p.router.networkdb.kademlia;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -12,7 +13,10 @@ import net.i2p.client.I2PClientFactory;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.data.Lease2;
 import net.i2p.data.LeaseSet;
+import net.i2p.data.LeaseSet2;
+import net.i2p.data.TunnelId;
 
 import org.junit.Test;
 
@@ -173,7 +177,7 @@ public class LeaseSetStoreReasonTest {
 
     /**
      * <p>An LS2's expiry is normally the end of its last lease, which the row has
-     * already printed as the upper bound of {@code Valid:}. The live row read
+     * already printed as the end of its lease window. The live row read
      * {@code Valid: in 3m to in 9m * Expires: in 9m} - one value twice, and the
      * second copy pushed the segments line onto a third rendered line.
      */
@@ -205,5 +209,132 @@ public class LeaseSetStoreReasonTest {
         long now = 1_700_000_000_000L;
         assertFalse(KademliaNetworkDatabaseFacade.reportsExpiry(0, now + 9 * MINUTE, now));
         assertFalse(KademliaNetworkDatabaseFacade.reportsExpiry(-1, 0, now));
+    }
+
+    // ----- the lease window segment of the store-refusal row -----
+
+    /**
+     * <p>Leases that have not started yet are the common case for a refused store - a
+     * destination publishing a LeaseSet whose first lease begins in the future - and the
+     * row has to say so. The live row read {@code Valid: in 165.6s to in 9m}, which reads
+     * as a broken range and never answers the question the reader is asking: is this
+     * entry usable now?
+     */
+    @Test
+    public void aWindowThatHasNotStartedSaysItHasNotStarted() {
+        long now = 1_700_000_000_000L;
+        String seg = KademliaNetworkDatabaseFacade.leaseWindow(now + 165_600L,
+                                                               now + 9 * MINUTE, now);
+        assertEquals("Not valid for: in 165.6s * Valid until: in 9m", seg);
+    }
+
+    /**
+     * <p>A window open right now is a single fact: how long it stays open. Both bounds
+     * are printed only when the start bound carries information the end bound does not.
+     */
+    @Test
+    public void anOpenWindowGivesItsEnd() {
+        long now = 1_700_000_000_000L;
+        assertEquals("Valid until: in 9m",
+                     KademliaNetworkDatabaseFacade.leaseWindow(now - 5 * MINUTE,
+                                                               now + 9 * MINUTE, now));
+        // a start bound in the past is not a fact worth a second date
+        assertEquals("Valid until: in 9m",
+                     KademliaNetworkDatabaseFacade.leaseWindow(1, now + 9 * MINUTE, now));
+    }
+
+    /**
+     * <p>Every lease already ended is the reason the store was refused, and the row used
+     * to print it as a range whose two bounds were both in the past - "Valid: 4m ago to
+     * 1m ago" - which reads as though the entry were still valid.
+     */
+    @Test
+    public void anExpiredWindowSaysItExpired() {
+        long now = 1_700_000_000_000L;
+        assertEquals("Expired: 60s ago",
+                     KademliaNetworkDatabaseFacade.leaseWindow(now - 4 * MINUTE,
+                                                               now - MINUTE, now));
+    }
+
+    /**
+     * <p>No end bound means there is no window to report, and a segment reading
+     * "Valid: unset to unset" is clutter beside a row that already says why the store
+     * was refused.
+     */
+    @Test
+    public void noEndBoundReportsNothing() {
+        long now = 1_700_000_000_000L;
+        assertNull(KademliaNetworkDatabaseFacade.leaseWindow(0, 0, now));
+        assertNull(KademliaNetworkDatabaseFacade.leaseWindow(now + MINUTE, -1, now));
+    }
+
+    /**
+     * <p>The old form put the relative-date helper on both ends of the segment, so the
+     * rendered text carried "in" twice and the reader had to work out which bound was
+     * which. No state renders that way.
+     */
+    @Test
+    public void theSegmentNeverDoublesItsPreposition() {
+        long now = 1_700_000_000_000L;
+        for (String seg : new String[] {
+                KademliaNetworkDatabaseFacade.leaseWindow(now + 165_600L, now + 9 * MINUTE, now),
+                KademliaNetworkDatabaseFacade.leaseWindow(now - 5 * MINUTE, now + 9 * MINUTE, now),
+                KademliaNetworkDatabaseFacade.leaseWindow(now - 4 * MINUTE, now - MINUTE, now) }) {
+            assertNotNull(seg);
+            assertFalse("one preposition for one date: " + seg, seg.contains(" to in "));
+            assertFalse("one preposition for one date: " + seg, seg.contains(" ago to "));
+            assertFalse("no bare range: " + seg, seg.startsWith("Valid: "));
+        }
+    }
+
+    // ----- the LS2-only segments of the store-refusal row -----
+
+    /**
+     * <p>A version 1 LeaseSet has no publication or expiry field of its own, and the
+     * row used to ask for them through the shared LeaseSet getters - which answer -1
+     * there - so a v1 store refusal printed dates it never had.
+     */
+    @Test
+    public void aVersionOneLeaseSetCarriesNoLs2Dates() {
+        long now = 1_700_000_000_000L;
+        LeaseSet v1 = new LeaseSet();
+        assertNull(KademliaNetworkDatabaseFacade.ls2Published(v1, now));
+        assertNull(KademliaNetworkDatabaseFacade.ls2Expiry(v1, now + 9 * MINUTE, now));
+    }
+
+    /**
+     * <p>An LS2 that arrived on the wire has a publication date, and it is the one
+     * value that tells the reader whether this is a fresh publish or a replay of an old
+     * one - the case that matters when the store is being refused.
+     */
+    @Test
+    public void anLs2NamesItsPublicationOffset() {
+        long now = 1_700_000_000_000L;
+        LeaseSet2 ls2 = new LeaseSet2();
+        // setPublished() rounds to the second, the resolution the wire carries
+        ls2.setPublished(now - 29_400L);
+        assertEquals("Published: 29s ago",
+                     KademliaNetworkDatabaseFacade.ls2Published(ls2, now));
+    }
+
+    /**
+     * <p>The expiry segment is the publication segment's mirror: absent for v1, and for
+     * an LS2 present only when it says something the lease window does not.
+     */
+    @Test
+    public void theExpirySegmentFollowsTheLeaseWindow() {
+        long now = 1_700_000_000_000L;
+        LeaseSet2 ls2 = new LeaseSet2();
+        Lease2 lease = new Lease2();
+        lease.setGateway(Hash.create(new byte[32]));
+        TunnelId tid = new TunnelId();
+        tid.setTunnelId(7);
+        lease.setTunnelId(tid);
+        lease.setEndDate(now + 20 * MINUTE);
+        ls2.addLease(lease);
+        assertEquals("Expires: in 20m",
+                     KademliaNetworkDatabaseFacade.ls2Expiry(ls2, now + 9 * MINUTE, now));
+        // the same instant as the last lease end is one fact, already printed
+        assertNull(KademliaNetworkDatabaseFacade.ls2Expiry(ls2, ls2.getExpires(), now));
     }
 }
