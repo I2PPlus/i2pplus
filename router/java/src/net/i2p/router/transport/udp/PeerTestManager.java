@@ -290,7 +290,7 @@ class PeerTestManager {
         return Log.packRow("Alice reported our address differently -> Not the address we advertise",
                            "Alice claims: " + claimed,
                            "We advertise: " + advertised,
-                           "Test: " + state.toShortString());
+                           state.toShortString());
     }
 
     /**
@@ -306,7 +306,7 @@ class PeerTestManager {
     static String invalidAliceAddressRow(String claimed, PeerTestState state) {
         return Log.packRow("Alice reported our address differently -> Not a usable address",
                            "Alice claims: " + claimed,
-                           "Test: " + state.toShortString());
+                           state.toShortString());
     }
 
     /**
@@ -314,7 +314,7 @@ class PeerTestManager {
      * to Bob uses.
      * <p>The old row said "IP mismatch" whichever half differed. On a live router on
      * 2026-12-30, all five rows in eleven minutes carried one IP and two ports -
-     * "Test: 198.51.100.7:17616 * Ours with Bob: 198.51.100.7:54453" - so the word naming
+     * "Published: 198.51.100.7:17616 * With Bob: 198.51.100.7:54453" - so the word naming
      * the finding was wrong on every occurrence, and a reader looking for an address change
      * was sent looking for the wrong one. Which half differs is also what separates the two
      * causes: a host difference is a changed or transient external address, a port
@@ -336,7 +336,7 @@ class PeerTestManager {
         return Log.packRow("Peer test " + what + " mismatch -> Using the address we publish",
                            "Published: " + published,
                            "With Bob: " + withBob,
-                           "Test: " + state.toShortString());
+                           state.toShortString());
     }
 
     /**
@@ -1685,8 +1685,8 @@ class PeerTestManager {
                                     sendRIandPT(aliceRI, -1, aliceHash, state.getTestData(), (PeerState2) charlie, now);
                                     if (_log.shouldInfo())
                                         _log.info("Charlie response " + SSU2Util.testCodeLabel(status) +
-                                                  " -> Picked a new Charlie [" +
-                                                  charlie.toShortString() + "] * " + state.toShortString());
+                                                  " -> Picked a new Charlie * " +
+                                                  charlie.toShortString() + " * " + state.toShortString());
                                     break;
                                 } catch (IOException ioe) {
                                     // give up
@@ -2103,7 +2103,7 @@ class PeerTestManager {
                     // can't happen, we can't send msg 6 w/o msg 4
                     if (_log.shouldWarn())
                         _log.warn("Peer test message #7 arrived with no message #4 -> Completing the test" +
-                                  "\n* Test: " + test);
+                                  test);
                     testComplete();
                     return;
                 }

@@ -367,14 +367,22 @@ class PeerTestState {
     public int incrementPacketsRelayed() { return _packetsRelayed.incrementAndGet(); }
 
     /**
-     * <p>Compact one-line test identifier for log output: the nonce, the family
-     * and our role. No nested peer states, no newlines, no stats.
+     * <p>Compact one-line test identifier for log output, as labelled segments: the
+     * nonce, the address family and our role. No nested peer states, no newlines, no
+     * stats.
+     * <p>The form used to be {@code PeerTest 2967244901 [IPv4] as ALICE} - an
+     * unlabelled run of bare words, and brackets around something that is not a hash,
+     * which the console linkifier reads as a broken link. A call site that pasted it
+     * after a label nested one key inside another, as in {@code * Test: PeerTest 42
+     * [IPv4] as ALICE}; as segments it stands beside them.
      *
-     * @return the nonce, family and role, on one line
+     * @return the nonce, family and role as segments, on one line
      * @since 0.9.72+
      */
     String toShortString() {
-        return "PeerTest " + _testNonce + (_isIPv6 ? " [IPv6]" : " [IPv4]") + " as " + _ourRole;
+        return "Peer test: " + _testNonce +
+               " * Family: " + (_isIPv6 ? "IPv6" : "IPv4") +
+               " * Role: " + _ourRole;
     }
 
     /**

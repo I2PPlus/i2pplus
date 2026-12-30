@@ -24,6 +24,13 @@ import net.i2p.router.transport.udp.PeerTestState.Role;
  */
 public class PeerTestCharlieAddressRowTest {
 
+    /**
+     * <p>Runs the cases; each row is a static of the addresses and the test state it is
+     * handed, so the instance carries no state.
+     */
+    public PeerTestCharlieAddressRowTest() {
+    }
+
     /** <p>The longest an emitted line may run, per the house logging rules. */
     private static final int MAX_LINE = 100;
 

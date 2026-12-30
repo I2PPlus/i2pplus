@@ -113,7 +113,7 @@ public class PeerTestAliceAddressRowTest {
     public void theTestIsNamedBriefly() {
         PeerTestState st = state(Role.CHARLIE, true, 987654321L);
         String row = PeerTestManager.aliceAddressRow("203.0.113.9:54453", "203.0.113.4:28021", st);
-        assertTrue(row, row.contains("Test: PeerTest 987654321 [IPv6] as CHARLIE"));
+        assertTrue(row, row.contains("Peer test: 987654321 * Family: IPv6 * Role: CHARLIE"));
         assertFalse("the state dump must not be appended: " + row, row.contains("started"));
         assertFalse("the row must not end on a dangling preposition: " + row,
                     row.contains(" on "));
@@ -131,7 +131,7 @@ public class PeerTestAliceAddressRowTest {
                                                             state(Role.ALICE, false, 42L));
         assertTrue(row, row.startsWith("Alice reported our address differently -> Not a usable address"));
         assertTrue(row, row.contains("Alice claims: 0.0.0.0:99999"));
-        assertTrue(row, row.contains("Test: PeerTest 42 [IPv4] as ALICE"));
+        assertTrue(row, row.contains("Peer test: 42 * Family: IPv4 * Role: ALICE"));
         assertFalse("nothing is advertised in this case: " + row, row.contains("We advertise"));
     }
 

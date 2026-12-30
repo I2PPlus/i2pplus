@@ -125,7 +125,7 @@ public class PeerTestAddressMismatchRowTest {
     public void theTestKeepsItsGreppableIdentity() {
         String row = PeerTestManager.testAddressMismatchRow(PUBLISHED, WITH_BOB, false, true,
                                                             state(Role.ALICE, true, 987654321L));
-        assertTrue(row, row.contains("Test: PeerTest 987654321 [IPv6] as ALICE"));
+        assertTrue(row, row.contains("Peer test: 987654321 * Family: IPv6 * Role: ALICE"));
     }
 
     /**
@@ -153,7 +153,7 @@ public class PeerTestAddressMismatchRowTest {
                                                             state(Role.ALICE, false, 7L));
         assertTrue(row, row.contains("Published: "));
         assertTrue(row, row.contains("With Bob: "));
-        assertTrue(row, row.contains("Test: PeerTest "));
+        assertTrue(row, row.contains("Peer test: "));
         assertEquals("no tab or trailing space: " + row, row, row.replaceAll("[ \t]+$", ""));
     }
 }
