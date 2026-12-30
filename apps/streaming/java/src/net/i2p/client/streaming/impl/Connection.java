@@ -1388,6 +1388,18 @@ class Connection {
     static final String ERR_CONNECTION_TIMED_OUT = "Connection timed out";
 
     /**
+     * <p>Accurate error set when the thread waiting for a connect is interrupted.
+     * The value used to be the exception's class name, {@code InterruptedException}, and
+     * it travels out as the message of the {@code IOException} the client is handed - so
+     * a fetch that gave up this way read {@code Fetch failed -> InterruptedException}, a
+     * name the reader has to look up to learn that nothing reached the peer and the wait
+     * was cut short from inside this router.
+     *
+     * @since 0.9.72+
+     */
+    static final String ERR_CONNECT_INTERRUPTED = "Connection failed: Interrupted while waiting";
+
+    /**
      * <p>Cause named by {@code ConnectionHandler} when a handshake we accepted stopped
      * answering our SYN-ACK. A constant rather than a literal at the call site: the
      * close paths compare on it to decide whether the path or the application ended the
@@ -7951,7 +7963,7 @@ class Connection {
                   try {
                       synchronized (_connectLock) { _connectLock.wait(Math.min(timeLeft, 1000)); }
                   } catch (InterruptedException ie) {
-                      _connectionError = "InterruptedException";
+                      _connectionError = ERR_CONNECT_INTERRUPTED;
                       Thread.currentThread().interrupt();
                       return;
                   }
@@ -7959,7 +7971,7 @@ class Connection {
                   try {
                       synchronized (_connectLock) { _connectLock.wait(60000); }
                   } catch (InterruptedException ie) {
-                      _connectionError = "InterruptedException";
+                      _connectionError = ERR_CONNECT_INTERRUPTED;
                       Thread.currentThread().interrupt();
                       return;
                   }
