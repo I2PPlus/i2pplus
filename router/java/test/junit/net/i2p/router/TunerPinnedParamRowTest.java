@@ -4,6 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import net.i2p.util.Log;
+
 import org.junit.Test;
 
 /**
@@ -187,33 +193,74 @@ public class TunerPinnedParamRowTest {
     private static final int LIST_LIMIT = 8;
 
     /**
-     * <p>A category the row can act on names its parameters, joined by the house
-     * separator, up to the cap. The count above the list says how many there are; the
-     * names are what the reader edits.
+     * <p>A category the row can act on names its parameters, up to the cap. The count
+     * above the list says how many there are; the names are what the reader edits.
      */
     @Test
-    public void namesUpToTheCapAreJoined() {
-        StringBuilder buf = new StringBuilder();
+    public void namesUpToTheCapAreCollected() {
+        List<String> names = new ArrayList<>(LIST_LIMIT + 1);
         for (int i = 1; i <= LIST_LIMIT; i++)
-            Tuner.appendPinnedName(buf, i, LIST_LIMIT, "param" + i);
+            Tuner.addPinnedName(names, i, LIST_LIMIT, "param" + i);
         assertEquals("param1 * param2 * param3 * param4 * param5 * param6 * param7 * param8",
-                     buf.toString());
+                     String.join(" * ", names));
     }
 
     /**
-     * <p>The first entry takes no separator, and the entry past the cap says the list
-     * is capped - once. Every entry after that adds nothing: a separator with no value
-     * behind it is clutter on the rendered line.
+     * <p>The entry past the cap says the list is capped - once. Every entry after that adds
+     * nothing: a second cap notice is clutter on the rendered line, and the count above the
+     * list already says how many there are.
      */
     @Test
     public void theCapSaysItIsACapOnce() {
-        StringBuilder buf = new StringBuilder();
-        Tuner.appendPinnedName(buf, 1, LIST_LIMIT, "only");
-        assertEquals("only", buf.toString());
+        List<String> names = new ArrayList<>(LIST_LIMIT + 1);
+        Tuner.addPinnedName(names, 1, LIST_LIMIT, "only");
+        assertEquals(Arrays.asList("only"), names);
         for (int i = 2; i <= LIST_LIMIT + 3; i++)
-            Tuner.appendPinnedName(buf, i, LIST_LIMIT, "param" + i);
+            Tuner.addPinnedName(names, i, LIST_LIMIT, "param" + i);
         assertEquals("only * param2 * param3 * param4 * param5 * param6 * param7 * param8 * and more",
-                     buf.toString());
+                     String.join(" * ", names));
+        assertEquals("one entry per named parameter plus one cap notice", LIST_LIMIT + 1,
+                     names.size());
+    }
+
+    /**
+     * <p>The names are laid out by the packer rather than joined onto one line. The measured
+     * row put a whole capped list on a single continuation line: "udp.peer.concurrentMaxMessages
+     * ships 256 range 256-1024" and seven more of the same shape ran 454 columns, four times
+     * the page, and 12 such lines came out of one 78-minute window. The packer moves an entry
+     * whole onto the next line, so a long parameter name costs a line and never a split value.
+     */
+    @Test
+    public void aFullListStaysInsideThePage() {
+        List<String> names = new ArrayList<>(LIST_LIMIT + 1);
+        for (int i = 1; i <= LIST_LIMIT; i++)
+            Tuner.addPinnedName(names, i, LIST_LIMIT,
+                                "udp.peer.concurrentMaxMessages ships 256 range 256-1024");
+        String packed = Log.packList(names);
+        for (String line : packed.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
+            assertTrue("a continuation line is missing its prefix: " + line,
+                       line.isEmpty() || line.startsWith(CONTINUATION.substring(1)));
+        }
+        StringBuilder joined = new StringBuilder();
+        for (String line : packed.split("\n")) {
+            if (line.isEmpty()) {continue;}
+            if (joined.length() > 0) {joined.append(" * ");}
+            joined.append(line.substring(2));
+        }
+        assertEquals("every entry intact, none split", LIST_LIMIT,
+                     joined.toString().split(" \\* ").length);
+    }
+
+    /**
+     * <p>An empty category names nothing, and names nothing without spending a line: a
+     * dangling continuation prefix with no value behind it is the clutter this row already
+     * had once, when a capped list left its separator on the page.
+     */
+    @Test
+    public void anEmptyListSpendsNoLine() {
+        assertEquals("", Log.packList(new ArrayList<String>()));
+        assertEquals("", Log.packList(null));
     }
 
     /**

@@ -10,6 +10,7 @@ package net.i2p.util;
 
 import net.i2p.I2PAppContext;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -435,6 +436,46 @@ public class Log {
                 rv.append(SEGMENT).append(seg);
                 line += SEGMENT.length() + seg.length();
             }
+        }
+        return rv.toString();
+    }
+
+    /**
+     * <p>Lays a list of entries out over continuation lines of its own, packed to the
+     * column and never split inside an entry.
+     * <p>A category tally worth naming is worth more names than one line holds. The
+     * pinned-parameter row names the parameters behind each of its four actionable
+     * categories, and the lists were joined by hand into one line each: the widest ran
+     * 454 columns, four times the page, because a parameter name plus its shipped value
+     * and band is 50-70 characters and the cap allows eight of them. The packer starts a
+     * fresh continuation line when the next entry will not fit and moves the whole entry
+     * there, so the list keeps its shape at any name length.
+     *
+     * @param entries the entries in {@code name detail} form, in the order they should
+     *                render; null or empty entries are skipped and a null list renders as
+     *                nothing
+     * @return {@code "\n* "} continuation lines holding the entries, joined by the house
+     *         separator, or an empty string when there is nothing to name
+     * @since 0.9.72+
+     */
+    public static String packList(List<String> entries) {
+        if (entries == null || entries.isEmpty()) {return "";}
+        StringBuilder rv = new StringBuilder(entries.size() * 48);
+        int line = 0;
+        for (String entry : entries) {
+            if (entry == null || entry.isEmpty()) {continue;}
+            if (line == 0) {
+                rv.append('\n').append(CONTINUATION);
+                line = CONTINUATION.length();
+            } else if (line + SEGMENT.length() + entry.length() > LINE_LIMIT) {
+                rv.append('\n').append(CONTINUATION);
+                line = CONTINUATION.length();
+            } else {
+                rv.append(SEGMENT);
+                line += SEGMENT.length();
+            }
+            rv.append(entry);
+            line += entry.length();
         }
         return rv.toString();
     }

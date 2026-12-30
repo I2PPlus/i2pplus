@@ -4,6 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import org.junit.Test;
 
 /**
@@ -199,5 +203,61 @@ public class LogRowPackTest {
     public void noRepeatsLeavesTheRowAlone() {
         String row = "[SSU] Hole punch rejected -> Peer is banned * Punches: 3";
         assertEquals(row, Log.placeTally(row, Log.suppressedTally(0)));
+    }
+
+    /**
+     * <p>A named list is laid out the way a row is: entries share a continuation line while
+     * they fit, and an entry that will not fit moves whole onto the next line. The
+     * pinned-parameter row joined eight "name ships value range" entries onto one line and
+     * wrote 454 columns, four times the page, with 12 such lines in one 78-minute window.
+     */
+    @Test
+    public void aLongListBreaksBetweenEntriesNotInsideOne() {
+        List<String> entries = Arrays.asList(value(40), value(40), value(40), value(40));
+        String out = Log.packList(entries);
+        StringBuilder joined = new StringBuilder();
+        int lines = 0;
+        for (String line : out.split("\n")) {
+            if (line.isEmpty()) {continue;}
+            lines++;
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
+            assertTrue("a continuation line is missing its prefix: " + line, line.startsWith("* "));
+            if (joined.length() > 0) {joined.append(" * ");}
+            joined.append(line.substring(2));
+        }
+        assertTrue("four 40-char entries cannot fit one line", lines > 1);
+        // Every entry survives whole - the break is between entries, never inside one.
+        String[] back = joined.toString().split(" \\* ");
+        assertEquals(entries.size(), back.length);
+        for (String entry : back) {
+            assertEquals("an entry was split: " + entry, 40, entry.length());
+        }
+    }
+
+    /**
+     * <p>A list that fits is one line. Packing is not wrapping: fixing the 454-column case
+     * must not spend a second line on every short list the router writes.
+     */
+    @Test
+    public void aShortListStaysOnOneLine() {
+        String out = Log.packList(Arrays.asList("paramA ships 8 range 2-8",
+                                                "paramB ships 50 range 50-2000"));
+        assertEquals("\n* paramA ships 8 range 2-8 * paramB ships 50 range 50-2000", out);
+        int lines = 0;
+        for (String line : out.split("\n")) {
+            if (!line.isEmpty()) {lines++;}
+        }
+        assertEquals("one continuation line: " + out, 1, lines);
+    }
+
+    /**
+     * <p>Nothing to name spends no line at all, and a null or blank entry cannot leave a
+     * dangling continuation prefix behind.
+     */
+    @Test
+    public void nothingToNamesSpendsNoLine() {
+        assertEquals("", Log.packList(Collections.<String>emptyList()));
+        assertEquals("", Log.packList(null));
+        assertEquals("\n* only", Log.packList(Arrays.asList("", null, "only", "")));
     }
 }
