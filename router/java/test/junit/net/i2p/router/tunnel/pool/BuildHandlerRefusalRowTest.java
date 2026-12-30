@@ -82,8 +82,8 @@ public class BuildHandlerRefusalRowTest {
     }
 
     /**
-     * <p>The key carries no request id and no clock value: the throttle row has both, and
-     * if the key were built from the row the collapse would never fire.
+     * <p>The key carries no request id and no clock value: both rows carry an id, and if the
+     * key were built from the row the collapse would never fire.
      */
     @Test
     public void theKeyCarriesNothingThatVariesPerRequest() {
@@ -94,9 +94,25 @@ public class BuildHandlerRefusalRowTest {
                     key.contains("12345") || key.contains("Request"));
         assertTrue("the row keeps the id the originator knows it by: " + row,
                    row.contains("Request ID: 12345"));
-        assertFalse("the ban row has no per-request value to vary: " +
-                    BuildHandler.bannedSenderRow(a),
-                    BuildHandler.bannedSenderRow(a).contains("Request ID"));
+        String ban = BuildHandler.bannedSenderRow(a, 12345L);
+        String banKey = BuildHandler.bannedSenderKey(a);
+        assertFalse("a per-request value in the key defeats the collapse: " + banKey,
+                    banKey.contains("12345") || banKey.contains("Request"));
+        assertTrue("the ban row keeps the id too: " + ban, ban.contains("Request ID: 12345"));
+    }
+
+    /**
+     * <p>A request whose message is already gone has no id to name, and the row says so by
+     * leaving the segment out rather than printing a negative number the reader would take
+     * for a real id.
+     */
+    @Test
+    public void aMissingRequestIdLeavesTheSegmentOut() {
+        Hash a = hash((byte) 6);
+        String row = BuildHandler.bannedSenderRow(a, -1);
+        assertFalse(row, row.contains("Request ID"));
+        assertFalse("no bare sentinel: " + row, row.contains("-1"));
+        assertTrue(row, row.contains("] is banned"));
     }
 
     /**
@@ -109,27 +125,52 @@ public class BuildHandlerRefusalRowTest {
         Hash a = hash((byte) 7);
         String tag = "[" + a.toShortBase64() + "]";
         assertEquals("a router tag is six characters", 6, a.toShortBase64().length());
-        String ban = BuildHandler.bannedSenderRow(a);
+        String ban = BuildHandler.bannedSenderRow(a, 3L);
         assertTrue(ban, ban.contains(tag));
         String throttled = BuildHandler.throttledHopRow(a, 9L);
         assertTrue(throttled, throttled.contains(tag));
     }
 
     /**
-     * <p>The event comes first and the outcome after the arrow, in both rows, and neither
-     * line runs past the column even with the longest request id.
+     * <p>The two refusals are one event at two gates, so they are one sentence with the
+     * reason swapped: same capitalisation of the noun, same words for the actor. The old
+     * pair wrote "Dropping Tunnel Request -> Previous peer" beside "Dropping tunnel request
+     * -> Previous hop", so a reader scanning a mixed burst had to work out that the two
+     * rows were about the same router in the same position.
+     */
+    @Test
+    public void theTwoRowsAreOneSentenceWithTheReasonSwapped() {
+        Hash a = hash((byte) 13);
+        String ban = BuildHandler.bannedSenderRow(a, 5L);
+        String throttled = BuildHandler.throttledHopRow(a, 5L);
+        String head = "Dropping Tunnel Request -> Previous hop [" + a.toShortBase64() + ']';
+        assertTrue(ban, ban.startsWith(head));
+        assertTrue(throttled, throttled.startsWith(head));
+        assertTrue(ban, ban.contains("] is banned"));
+        assertTrue(throttled, throttled.contains("] is being throttled"));
+        assertFalse("no lowercase variant of the same noun: " + throttled,
+                    throttled.contains("Dropping tunnel request"));
+        assertFalse("no second name for the same actor: " + ban, ban.contains("Previous peer"));
+    }
+
+    /**
+     * <p>The event comes first and the outcome after the arrow, in both rows, and no
+     * rendered line runs past the column even with the longest request id.
      */
     @Test
     public void theSpineAndTheColumnHold() {
         Hash a = hash((byte) 11);
-        String ban = BuildHandler.bannedSenderRow(a);
+        String ban = BuildHandler.bannedSenderRow(a, Long.MAX_VALUE);
         String throttle = BuildHandler.throttledHopRow(a, Long.MAX_VALUE);
-        assertTrue(ban, ban.startsWith("Dropping Tunnel Request -> Previous peer ["));
-        assertTrue(ban, ban.endsWith("] is banned"));
-        assertTrue(throttle, throttle.startsWith("Dropping tunnel request -> Previous hop ["));
+        assertTrue(ban, ban.startsWith("Dropping Tunnel Request -> Previous hop ["));
+        assertTrue(ban, ban.contains("] is banned"));
+        assertTrue(throttle, throttle.startsWith("Dropping Tunnel Request -> Previous hop ["));
         assertTrue(throttle, throttle.contains("] is being throttled"));
         assertTrue(throttle, throttle.contains("Request ID: " + Long.MAX_VALUE));
-        assertTrue("ban row runs " + ban.length() + " chars: " + ban, ban.length() <= MAX_LINE);
+        for (String line : ban.split("\n")) {
+            assertTrue("ban line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
         for (String line : throttle.split("\n")) {
             assertTrue("throttle line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);

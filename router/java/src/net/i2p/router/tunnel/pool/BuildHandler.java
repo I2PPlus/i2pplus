@@ -1549,15 +1549,22 @@ public class BuildHandler implements Runnable {
      * <p>The row for a build request dropped because the peer that sent it is banned.
      * <p>The peer is named by the six-character base64 the log viewer links as a router,
      * and the ban is the outcome the reader acts on - the request itself is one of many
-     * the same banned peer keeps sending.
+     * the same banned peer keeps sending. The head is the throttled row's sentence with only
+     * the reason changed: the two refusals are the same event at two gates, and a reader
+     * comparing a burst of one with a burst of the other should not have to notice that one
+     * writes "Tunnel Request" and the other "tunnel request", or that "previous peer" and
+     * "previous hop" name the same router.
      *
      * @param peer the banned peer that sent the request, not null
-     * @return the row, on one line
+     * @param reqId the request's id as the originator knows it, or a negative value when the
+     *              message is already gone and there is no id to name
+     * @return the row, never null
      * @since 0.9.72+
      */
-    static String bannedSenderRow(Hash peer) {
-        return "Dropping Tunnel Request -> Previous peer [" + peer.toShortBase64() +
-               "] is banned";
+    static String bannedSenderRow(Hash peer, long reqId) {
+        String head = "Dropping Tunnel Request -> Previous hop [" + peer.toShortBase64() +
+                      "] is banned";
+        return reqId >= 0 ? Log.packRow(head, "Request ID: " + reqId) : head;
     }
 
     /**
@@ -1586,7 +1593,7 @@ public class BuildHandler implements Runnable {
      * @since 0.9.72+
      */
     static String throttledHopRow(Hash peer, long reqId) {
-        return Log.packRow("Dropping tunnel request -> Previous hop [" +
+        return Log.packRow("Dropping Tunnel Request -> Previous hop [" +
                            peer.toShortBase64() + "] is being throttled",
                            "Request ID: " + reqId);
     }
@@ -1609,7 +1616,10 @@ public class BuildHandler implements Runnable {
             // Collapsed per peer: one banned peer keeps sending build requests, and a
             // live router wrote 61 of these from 3 peers in 10 minutes - the ban is the
             // finding, not each request that ran into it.
-            _log.warnThrottled(bannedSenderKey(from), bannedSenderRow(from));
+            // The id is the one value tying this refusal to the originator's own build log,
+            // the same reason the throttled row carries it. The message can be gone by here.
+            long reqId = state.msg != null ? state.msg.getUniqueId() : -1;
+            _log.warnThrottled(bannedSenderKey(from), bannedSenderRow(from, reqId));
             mayDisconnectUnlessOurHop(from);
             return -1;
         }
