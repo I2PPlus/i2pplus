@@ -122,11 +122,14 @@ public class NodeDestinationTest {
     }
 
     /**
-     * <p>The rejection names the node and both hashes in full, so a reader can tell which
-     * peer sent the bad entry and which of the two hashes is wrong.
+     * <p>The rejection names the node, then both hashes in the eight-character form, so a
+     * reader can tell which peer sent the bad entry and see that the two hashes differ.
+     * <p>The full base64 pair is what put this row at 155 characters on a live router - the
+     * message rides as an {@code Error:} segment, and 52 characters per hash pushed the
+     * finding off the page.
      */
     @Test
-    public void theRejectionNamesBothHashes() {
+    public void theRejectionNamesTheNodeAndBothShortHashes() {
         Destination dest = destination();
         Hash other = Hash.create(new byte[Hash.HASH_LENGTH]);
         NodeInfo n = node(other);
@@ -135,9 +138,17 @@ public class NodeDestinationTest {
             fail("A destination of another hash was accepted");
         } catch (IllegalArgumentException iae) {
             String msg = iae.getMessage();
-            assertTrue("the node's own hash is missing: " + msg, msg.contains(other.toBase64()));
+            assertTrue("the node is not named first: " + msg, msg.startsWith("Node "));
+            assertTrue("the node's own hash is missing: " + msg,
+                       msg.contains(other.toShortBase32()));
             assertTrue("the destination's hash is missing: " + msg,
-                       msg.contains(dest.calculateHash().toBase64()));
+                       msg.contains(dest.calculateHash().toShortBase32()));
+            assertFalse("a 52-character base64 hash: " + msg,
+                        msg.contains(other.toBase64()) ||
+                        msg.contains(dest.calculateHash().toBase64()));
+            String segment = "* Error: " + msg;
+            assertTrue("line runs " + segment.length() + " chars: " + segment,
+                       segment.length() <= 100);
         }
     }
 

@@ -286,10 +286,29 @@ class NodeInfo extends SimpleDataStructure {
         Hash calculated = dest.calculateHash();
         if (!calculated.equals(this.hash))
             throw new IllegalArgumentException(
-                    "Node " + nID + " is " + hash.toBase64() + ", the destination is "
-                    + calculated.toBase64());
+                    destinationMismatchMessage(String.valueOf(nID), hash, calculated));
         this.dest = dest;
     }
+
+    /**
+     * <p>The message for a destination that does not hash to the node it was sent with.
+     * <p>Both hashes are the eight-character base32 form. The full base64 form is 52
+     * characters each, and this message rides on a log row as an {@code Error:} segment, so
+     * the two of them plus the node id put the row at 155 characters - past the log page -
+     * while a reader comparing two hashes only needs enough characters to see that they
+     * differ. The node id stays whole: it is what the reader greps the peer by.
+     *
+     * @param nid the node id as it was received, the identifier the row is searched by
+     * @param expected the hash the node id names, from the entry we were sent
+     * @param calculated the hash of the destination that arrived, never null
+     * @return the message, on one line, short enough to ride as an error segment
+     * @since 0.9.72+
+     */
+    static String destinationMismatchMessage(String nid, Hash expected, Hash calculated) {
+        return "Node " + nid + " is " + expected.toShortBase32() +
+               " but its destination hashes to " + calculated.toShortBase32();
+    }
+
 
     /**
      * <p>The port.
