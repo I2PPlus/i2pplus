@@ -7315,7 +7315,7 @@ public class TunnelPool {
             if (_log.shouldDebug()) {
                 Hash gw = oldestTunnel.getPeer(0);
                 _log.debug(toString() + " -> Withheld lease rotation for a live connection" +
-                           "\n* Gateway: " + (gw != null ? "[" + gw.toShortBase64() + "]" : "unknown") +
+                           "\n* Gateway: " + (gw != null ? "[" + gw.toShortBase64() + "]" : "Unknown") +
                            " * Last traffic: " + DataHelper.formatDuration(now - oldestTunnel.getLastRealTraffic()) +
                            " ago * Withheld: " + _rotationWithholds);
             }
@@ -8240,7 +8240,7 @@ public class TunnelPool {
                                           : tenthPct / 10 + "." + tenthPct % 10;
         return "\n* Carried: " + messages + " messages * Share failed: " + share + '%' +
                " * Last traffic: " +
-               (lastRealTraffic > 0 ? DataHelper.formatDuration(now - lastRealTraffic) : "never");
+               (lastRealTraffic > 0 ? DataHelper.formatDuration(now - lastRealTraffic) : "Never");
     }
 
     /**

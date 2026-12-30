@@ -106,9 +106,10 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
      *
      * @param state the state to describe, may be null
      * @return a lower-case clause naming what we were waiting for, never null.
-     *         It is a value, not a sentence: a call site puts it after a
-     *         {@code State: } label or continues its own sentence with it, and
-     *         capitalizes only if it stands immediately after an arrow.
+     *         It is a clause, not a sentence: one call site continues its own
+     *         sentence with it after "Rejected while", so it stays lower case
+     *         here, and a call site that puts it in a {@code State: } segment
+     *         raises it with {@link Log#capitalized}.
      * @since 0.9.72+
      */
     static String stateWords(InboundState state) {
@@ -352,7 +353,7 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
         buf.append(Addresses.toString(_aliceIP, _alicePort));
         buf.append("\n* Lifetime: ").append(DataHelper.formatDuration(getLifetime()));
         if (_sentRelayTag > 0) {buf.append("; RelayTag: ").append(_sentRelayTag);}
-        buf.append(" * State: ").append(stateWords(_currentState));
+        buf.append(" * State: ").append(Log.capitalized(stateWords(_currentState)));
         return buf.toString();
    }
 

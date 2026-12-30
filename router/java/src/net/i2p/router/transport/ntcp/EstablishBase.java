@@ -364,11 +364,11 @@ abstract class EstablishBase implements EstablishState {
     public String getFailReason() {
         if (_failReason != null) { return _failReason; }
         if (_isCorrupt.get()) {
-            return "State: " + stateWords(_state);
+            return "State: " + Log.capitalized(stateWords(_state));
         }
         // If we're closing but not corrupt, still return state info
         if (_state != State.VERIFIED) {
-            return "State: " + stateWords(_state);
+            return "State: " + Log.capitalized(stateWords(_state));
         }
         return null;
     }

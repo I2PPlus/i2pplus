@@ -202,7 +202,7 @@ public class TestJobLegAttributionTest {
      */
     @Test
     public void unknownLegIsNamedNone() {
-        assertEquals("none", TestJob.tunnelLabel(null));
+        assertEquals("None", TestJob.tunnelLabel(null));
     }
 
     /**

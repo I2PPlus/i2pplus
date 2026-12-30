@@ -108,11 +108,11 @@ public class TunnelLogFormatTest {
      */
     @Test
     public void expiredBuildNamesTheGatewayRoleNotAHopIndex() {
-        assertEquals("us", BuildExecutor.gatewayRole(config(false), 3));
-        assertEquals("the remote peer", BuildExecutor.gatewayRole(config(true), 3));
+        assertEquals("Us", BuildExecutor.gatewayRole(config(false), 3));
+        assertEquals("The remote peer", BuildExecutor.gatewayRole(config(true), 3));
         // An unknown length cannot place the gateway at all.
-        assertEquals("unknown", BuildExecutor.gatewayRole(config(false), 0));
-        assertEquals("unknown", BuildExecutor.gatewayRole(config(true), -1));
+        assertEquals("Unknown", BuildExecutor.gatewayRole(config(false), 0));
+        assertEquals("Unknown", BuildExecutor.gatewayRole(config(true), -1));
     }
 
     /**

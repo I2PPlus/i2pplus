@@ -1731,7 +1731,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * @since 0.9.71+
      */
     String toShortString() {
-        return "Peer: " + peerAddress() + " * State: " + stateWords(_currentState);
+        return "Peer: " + peerAddress() + " * State: " + Log.capitalized(stateWords(_currentState));
     }
 
     /**
@@ -1768,7 +1768,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             buf.append("; Token: ").append(_token);
             if (_sentRelayTag > 0)
                 buf.append("; RelayTag: ").append(_sentRelayTag);
-            buf.append(" * State: ").append(stateWords(_currentState));
+            buf.append(" * State: ").append(Log.capitalized(stateWords(_currentState)));
         }
         return buf.toString();
     }

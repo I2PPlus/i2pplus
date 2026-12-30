@@ -13,6 +13,12 @@ import org.junit.Test;
  */
 public class TunnelPoolSoftFailureRateTest {
 
+    /**
+     * <p>Runs the rate-gate cases; the gate is a static function of the failing streak,
+     * the traffic it sits in and the tunnel's age, so the instance carries no state.
+     */
+    public TunnelPoolSoftFailureRateTest() {}
+
     private static final long NOW = 1_700_000_000_000L;
     private static final int BAR = TunnelPool.SOFT_REMOVAL_THRESHOLD;
     private static final int STRESSED_BAR = TunnelPool.SOFT_REMOVAL_THRESHOLD_STRESSED;
@@ -115,7 +121,7 @@ public class TunnelPoolSoftFailureRateTest {
         String detail = TunnelPool.softCondemnDetail(15, 0, 0, NOW);
         assertTrue("[" + detail + "]", detail.contains("Carried: 0 messages"));
         assertTrue("[" + detail + "]", detail.contains("Share failed: 100%"));
-        assertTrue("[" + detail + "]", detail.contains("Last traffic: never"));
+        assertTrue("[" + detail + "]", detail.contains("Last traffic: Never"));
         // more failures than messages, the share is capped, not 1500%
         String capped = TunnelPool.softCondemnDetail(15, 1, NOW - 1000, NOW);
         assertTrue("[" + capped + "]", capped.contains("Share failed: 100%"));

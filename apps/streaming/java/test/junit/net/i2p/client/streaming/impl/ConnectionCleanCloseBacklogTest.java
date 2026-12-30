@@ -87,7 +87,7 @@ public class ConnectionCleanCloseBacklogTest {
         assertTrue(row, row.contains("Outstanding: " + OUTSTANDING + " packets"));
         assertTrue(row, row.contains("Sent: "));
         assertTrue(row, row.contains("Peer silent: "));
-        assertTrue(row, row.contains("Retransmit stall: open"));
+        assertTrue(row, row.contains("Retransmit stall: Open"));
     }
 
     /**
@@ -99,8 +99,8 @@ public class ConnectionCleanCloseBacklogTest {
     public void testStallFlagIsWordsNotABoolean() {
         String open = Connection.cleanCloseBacklogLine(LABEL, 1, 1024L, 0L, true);
         String closed = Connection.cleanCloseBacklogLine(LABEL, 1, 1024L, 0L, false);
-        assertTrue(open, open.contains("Retransmit stall: open"));
-        assertTrue(closed, closed.contains("Retransmit stall: none"));
+        assertTrue(open, open.contains("Retransmit stall: Open"));
+        assertTrue(closed, closed.contains("Retransmit stall: None"));
         assertFalse(open, open.contains("true"));
         assertFalse(closed, closed.contains("false"));
     }

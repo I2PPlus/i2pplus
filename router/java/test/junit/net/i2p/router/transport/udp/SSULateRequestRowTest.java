@@ -24,7 +24,7 @@ public class SSULateRequestRowTest {
 
     /** <p>A peer and stage as {@link InboundEstablishState2#toShortString()} renders them. */
     private static final String PEER =
-            "Peer: 69.200.3.175:63548 * State: request received, sending the creation";
+            "Peer: 69.200.3.175:63548 * State: Request received, sending the creation";
 
     /** <p>Runs the cases; the row is a static taking its parts as arguments. */
     public SSULateRequestRowTest() {
@@ -79,7 +79,7 @@ public class SSULateRequestRowTest {
                          InboundEstablishState2.lateRequestRow("Token Request (10)", PEER),
                          InboundEstablishState2.lateRequestRow(
                                  "Unknown Payload Type: 255",
-                                 "Peer: [2001:db8::1]:24182 * State: already failing the session")};
+                                 "Peer: [2001:db8::1]:24182 * State: Already failing the session")};
         for (String row : rows) {
             for (String line : row.split("\n")) {
                 assertTrue("line runs " + line.length() + " chars: " + line,

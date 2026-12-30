@@ -218,14 +218,15 @@ public class LeaseSetStoreReasonTest {
      * destination publishing a LeaseSet whose first lease begins in the future - and the
      * row has to say so. The live row read {@code Valid: in 165.6s to in 9m}, which reads
      * as a broken range and never answers the question the reader is asking: is this
-     * entry usable now?
+     * entry usable now? The preposition now sits on the key, so the value is a bare
+     * duration and no segment starts with a lowercase word.
      */
     @Test
     public void aWindowThatHasNotStartedSaysItHasNotStarted() {
         long now = 1_700_000_000_000L;
         String seg = KademliaNetworkDatabaseFacade.leaseWindow(now + 165_600L,
                                                                now + 9 * MINUTE, now);
-        assertEquals("Not valid for: in 165.6s * Valid until: in 9m", seg);
+        assertEquals("Usable in: 165.6s * Expires in: 9m", seg);
     }
 
     /**
@@ -235,11 +236,11 @@ public class LeaseSetStoreReasonTest {
     @Test
     public void anOpenWindowGivesItsEnd() {
         long now = 1_700_000_000_000L;
-        assertEquals("Valid until: in 9m",
+        assertEquals("Expires in: 9m",
                      KademliaNetworkDatabaseFacade.leaseWindow(now - 5 * MINUTE,
                                                                now + 9 * MINUTE, now));
         // a start bound in the past is not a fact worth a second date
-        assertEquals("Valid until: in 9m",
+        assertEquals("Expires in: 9m",
                      KademliaNetworkDatabaseFacade.leaseWindow(1, now + 9 * MINUTE, now));
     }
 
@@ -271,7 +272,8 @@ public class LeaseSetStoreReasonTest {
     /**
      * <p>The old form put the relative-date helper on both ends of the segment, so the
      * rendered text carried "in" twice and the reader had to work out which bound was
-     * which. No state renders that way.
+     * which. No state renders that way, and no segment value starts with a bare
+     * preposition - the key carries the direction, the value is the duration.
      */
     @Test
     public void theSegmentNeverDoublesItsPreposition() {
@@ -284,6 +286,7 @@ public class LeaseSetStoreReasonTest {
             assertFalse("one preposition for one date: " + seg, seg.contains(" to in "));
             assertFalse("one preposition for one date: " + seg, seg.contains(" ago to "));
             assertFalse("no bare range: " + seg, seg.startsWith("Valid: "));
+            assertFalse("the key carries the direction: " + seg, seg.contains(": in "));
         }
     }
 
@@ -332,7 +335,7 @@ public class LeaseSetStoreReasonTest {
         lease.setTunnelId(tid);
         lease.setEndDate(now + 20 * MINUTE);
         ls2.addLease(lease);
-        assertEquals("Expires: in 20m",
+        assertEquals("Expires in: 20m",
                      KademliaNetworkDatabaseFacade.ls2Expiry(ls2, now + 9 * MINUTE, now));
         // the same instant as the last lease end is one fact, already printed
         assertNull(KademliaNetworkDatabaseFacade.ls2Expiry(ls2, ls2.getExpires(), now));

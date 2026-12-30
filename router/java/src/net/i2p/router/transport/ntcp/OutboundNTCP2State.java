@@ -896,7 +896,7 @@ class OutboundNTCP2State implements EstablishState {
     @Override
     public String getFailReason() {
         if (_failReason != null) { return _failReason; }
-        return "State: " + stateWords(_state);
+        return "State: " + Log.capitalized(stateWords(_state));
     }
 
     /**

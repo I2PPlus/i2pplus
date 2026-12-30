@@ -419,7 +419,7 @@ class ConnectionAcceptor implements Runnable {
         Hash h = socket.getPeerDestination().calculateHash();
         if (socket.getLocalPort() == 80) {
             _badCounter.increment(h);
-            _badReasons.put(h, "incoming HTTP connection");
+            _badReasons.put(h, "Incoming HTTP connection");
             if (_log.shouldWarn()) {
                 _log.warn("[Snark] Dropping incoming HTTP connection from client ["
                           + h.toShortBase32() + "]");
@@ -681,13 +681,13 @@ class ConnectionAcceptor implements Runnable {
             } catch (PeerAcceptor.ProtocolException ihe) {
                 Hash h = _socket.getPeerDestination().calculateHash();
                 _badCounter.increment(h);
-                _badReasons.put(h, "protocol error (" + ihe.getMessage() + ")");
+                _badReasons.put(h, "Protocol error (" + ihe.getMessage() + ")");
                 if (_log.shouldInfo()) {
                     // the message names the fault; the trace is the same three
                     // frames for every bad handshake
                     _log.info("Protocol error from a peer -> Closing the connection"
                               + "\n* Peer: " + SnarkLogFormatter.dest(h)
-                              + " * Reason: " + ihe.getMessage());
+                              + " * Reason: " + Log.capitalized(ihe.getMessage()));
                 }
                 try {
                     _socket.reset();

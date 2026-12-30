@@ -100,12 +100,12 @@ public class BuildExecutorHopCensusTest {
         assertTrue(outbound, outbound.startsWith(" * Hops: [Us] -> "));
     }
 
-    /** <p>A hop with no hash known yet is named as none rather than left out. */
+    /** <p>A hop with no hash known yet is named as None rather than left out. */
     @Test
     public void missingHopIsNamedAsNone() {
         Hash peer = hash((byte) 9);
         String s = BuildExecutor.buildHopList(cfgWith(peer, null), hash((byte) 0));
-        assertEquals(" * Hops: [" + peer.toShortBase64() + "] -> none", s);
+        assertEquals(" * Hops: [" + peer.toShortBase64() + "] -> None", s);
     }
 
     /**

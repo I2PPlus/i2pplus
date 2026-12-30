@@ -358,7 +358,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
 
     /**
      * <p>The tunnel a clove came down, in words a reader can use: the client's
-     * nickname and destination hash for a client tunnel, "exploratory" for one of
+     * nickname and destination hash for a client tunnel, "Exploratory" for one of
      * our own. The stored nickname for an exploratory distributor is the internal
      * marker "NULL/EXPL", which reads as a failure.
      *
@@ -368,7 +368,7 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
      * @since 0.9.72+
      */
     static String tunnelLabel(String nickname, Hash client) {
-        return client != null ? nickname + " [" + client.toShortBase32() + "]" : "exploratory";
+        return client != null ? nickname + " [" + client.toShortBase32() + "]" : "Exploratory";
     }
 
     /**

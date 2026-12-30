@@ -393,8 +393,8 @@ public class PeerLogFormatterTest {
     @Test
     public void testNoOwnHashAndNoRouter() {
         assertEquals("[" + shortHash(1) + "]", PeerLogFormatter.routerHashTag(hash(1), null));
-        assertEquals("none", PeerLogFormatter.routerHashTag(null, hash(1)));
-        assertEquals("none", PeerLogFormatter.routerHashTag(null, null));
+        assertEquals("None", PeerLogFormatter.routerHashTag(null, hash(1)));
+        assertEquals("None", PeerLogFormatter.routerHashTag(null, null));
     }
 
     /**

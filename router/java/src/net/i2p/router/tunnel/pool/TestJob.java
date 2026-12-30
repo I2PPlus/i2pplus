@@ -483,11 +483,11 @@ public class TestJob extends JobImpl {
      * hop list at INFO, and this row is written once per explained failure.
      *
      * @param tunnel the tunnel, null when the leg is unknown
-     * @return the tunnel's direction, class and destination, or {@code none}
+     * @return the tunnel's direction, class and destination, or {@code None}
      * @since 0.9.72+
      */
     static String tunnelLabel(TunnelInfo tunnel) {
-        if (tunnel == null) {return "none";}
+        if (tunnel == null) {return "None";}
         return (tunnel.isInbound() ? "Inbound " : "Outbound ") +
                (tunnel.getDestination() == null ? "Exploratory tunnel" : "Client tunnel") +
                tunnel.toShortName();
@@ -1933,7 +1933,7 @@ public class TestJob extends JobImpl {
      * @since 0.9.72+
      */
     static String proofSourceSegment(boolean fromPair) {
-        return fromPair ? "\n* Proof: paired leg" : "";
+        return fromPair ? "\n* Proof: Paired leg" : "";
     }
 
     /**
@@ -5480,7 +5480,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                                      int budget) {
         return "Tunnel test failed -> Partner leg not usable, deferring the round" +
                "\n* Partner gateway: " + partnerTag +
-               (fromExploratory ? " * Partner source: exploratory pool" : "") +
+               (fromExploratory ? " * Partner source: Exploratory pool" : "") +
                " * Deferrals: " + deferrals + " of " + budget;
     }
 

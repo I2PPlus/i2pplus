@@ -139,7 +139,7 @@ public class ConnectionLogFormatTest {
     @Test
     public void stallEntryStatesTheStallAndTheRotation() {
         assertEquals("[abcdefgh] -> Rotating the outbound tunnel"
-                     + "\n* Reason: no forward ACK progress * Age: 30s * Retransmits: 16",
+                     + "\n* Reason: No forward ACK progress * Age: 30s * Retransmits: 16",
                      Connection.stallRotationLine("[abcdefgh]", 30000L, 16));
     }
 
@@ -211,7 +211,7 @@ public class ConnectionLogFormatTest {
     @Test
     public void stallEntryFormatsTheRunLengthInItsOwnUnits() {
         assertEquals("[abcdefgh] -> Rotating the outbound tunnel"
-                     + "\n* Reason: no forward ACK progress * Age: 3m * Retransmits: 24",
+                     + "\n* Reason: No forward ACK progress * Age: 3m * Retransmits: 24",
                      Connection.stallRotationLine("[abcdefgh]", 185000L, 24));
     }
 

@@ -104,7 +104,7 @@ class OutboundMessageDistributor {
                                     + "\n* Type: " + msg.getType()
                                     + " * Target: [" + target.toShortBase32() + "]"
                                     + " * Tunnel: " +
-                                    (tunnel != null ? tunnel.getTunnelId() : "none"));
+                                    (tunnel != null ? tunnel.getTunnelId() : "None"));
             }
             return;
         }

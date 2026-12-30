@@ -15,6 +15,12 @@ import net.i2p.router.TunnelInfo;
  */
 public class BuildRequestorReplyHopsTest {
 
+    /**
+     * <p>Runs the reply-path cases; {@link BuildRequestor#replyHops} is a static of its
+     * argument, so the instance carries no state.
+     */
+    public BuildRequestorReplyHopsTest() {}
+
     private static TunnelInfo tunnel(int length) {
         TunnelInfo info = mock(TunnelInfo.class);
         when(info.getLength()).thenReturn(length);
@@ -24,7 +30,7 @@ public class BuildRequestorReplyHopsTest {
     /** <p>No paired inbound tunnel means the reply does not come back over one. */
     @Test
     public void testNoPairedTunnelSaysNone() {
-        assertEquals("none", BuildRequestor.replyHops(null));
+        assertEquals("None", BuildRequestor.replyHops(null));
     }
 
     /** <p>One hop is singular - the case the old form got wrong. */

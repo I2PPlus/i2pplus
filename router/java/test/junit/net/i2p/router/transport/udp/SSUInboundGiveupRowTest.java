@@ -11,7 +11,7 @@ import static org.junit.Assert.assertTrue;
  * deadline that actually applied, and the handshake state the attempt reached.
  * <p>It used to answer the retry question a second time. The longer inbound deadline is
  * entered only on {@code IB_STATE_RETRY_SENT}, whose state words already read "retry
- * sent, waiting for a new request", and the row then appended {@code * Retried: yes}. On
+ * sent, waiting for a new request", and the row then appended {@code * Retried: Yes}. On
  * a live router 497 of these rows in 9h52m carried both segments, so a reader met the
  * same fact twice on the second line while the line ran past the column the rest of the
  * family keeps to.
@@ -45,7 +45,7 @@ public class SSUInboundGiveupRowTest {
                          PEER, BASE_MS, InboundEstablishState.InboundState.IB_STATE_CREATED_SENT, 0);
         assertTrue(row, row.contains("Giving up on inbound establishment from " + PEER));
         assertTrue(row, row.contains("-> Timed out after 4s"));
-        assertTrue(row, row.contains("creation sent, waiting for confirmation"));
+        assertTrue(row, row.contains("Creation sent, waiting for confirmation"));
     }
 
     /**
@@ -58,7 +58,7 @@ public class SSUInboundGiveupRowTest {
         String retried = EstablishmentManager.inboundGiveupRow(
                              PEER, RETRY_MS, InboundEstablishState.InboundState.IB_STATE_RETRY_SENT, 0);
         assertTrue("the state words carry the retry: " + retried,
-                   retried.contains("retry sent, waiting for a new request"));
+                   retried.contains("Retry sent, waiting for a new request"));
         assertFalse("no repeated Retried segment: " + retried, retried.contains("Retried"));
 
         String notRetried = EstablishmentManager.inboundGiveupRow(
@@ -114,6 +114,6 @@ public class SSUInboundGiveupRowTest {
                        row.length() > at + "* State: ".length());
         }
         assertTrue(EstablishmentManager.inboundGiveupRow(PEER, BASE_MS, null, 0)
-                   .contains("* State: unknown"));
+                   .contains("* State: Unknown"));
     }
 }

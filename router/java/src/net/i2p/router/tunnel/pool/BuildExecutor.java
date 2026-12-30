@@ -3945,12 +3945,12 @@ public class BuildExecutor implements Runnable {
      *
      * @param cfg the expired build's config
      * @param length the tunnel length, 0 or less when unknown
-     * @return a lower-case value for a {@code Gateway: } label, never null
+     * @return a capitalized value for a {@code Gateway: } segment, never null
      * @since 0.9.72+
      */
     static String gatewayRole(TunnelCreatorConfig cfg, int length) {
-        if (length <= 0) {return "unknown";}
-        return cfg.isInbound() ? "the remote peer" : "us";
+        if (length <= 0) {return "Unknown";}
+        return cfg.isInbound() ? "The remote peer" : "Us";
     }
 
     /**
@@ -5566,7 +5566,7 @@ public class BuildExecutor implements Runnable {
                     Hash fresh = BuildRequestor.getBuildRequestPeer(retry);
                     _log.debug("Re-picking a gated first hop -> " + gateReason(gate) +
                                ": [" + gated.toShortBase64() + "] * New hop: " +
-                               (fresh != null ? "[" + fresh.toShortBase64() + ']' : "none") +
+                               (fresh != null ? "[" + fresh.toShortBase64() + ']' : "None") +
                                " * Attempts: " + (attempt + 1));
                 }
                 cfg = retry;

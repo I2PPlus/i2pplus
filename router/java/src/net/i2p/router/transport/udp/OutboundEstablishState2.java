@@ -472,7 +472,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             _log.debug("[SSU] Received TERMINATION block -> " + SSU2Util.terminationCodeToString(reason)
                        + " * Router [" + _remotePeer.getHash().toShortBase64() + "]"
                        + (count > 0 ? "\n* Destroyed sessions: " + count : "")
-                       + "\n* State: " + stateWords(_currentState)
+                       + "\n* State: " + Log.capitalized(stateWords(_currentState))
                        + (atLimits ? " * Retry in: " +
                           DataHelper.formatDuration(EstablishmentManager.LIMITS_BACKOFF_MS) : ""));
         _transport.getEstablisher().tallyTermination(reason);
@@ -1111,7 +1111,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
      */
     String toShortString() {
         return "Router [" + _remotePeer.getHash().toShortBase64() + "] * State: " +
-               stateWords(_currentState);
+               Log.capitalized(stateWords(_currentState));
     }
 
     @Override
@@ -1120,7 +1120,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         return "Router [" + _remotePeer.getHash().toShortBase64() + "]" +
                (count > 0 ? " * Introducers: " + count : "") +
                "\n* Lifetime: " + DataHelper.formatDuration(getLifetime()) +
-               " * State: " + stateWords(_currentState);
+               " * State: " + Log.capitalized(stateWords(_currentState));
     }
 
     /**

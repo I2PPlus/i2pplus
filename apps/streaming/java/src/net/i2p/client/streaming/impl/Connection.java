@@ -8111,7 +8111,7 @@ class Connection {
      */
     static String stallRotationLine(String label, long ageMs, int firings) {
         return label + " -> Rotating the outbound tunnel"
-               + "\n* Reason: no forward ACK progress * Age: " + DataHelper.formatDuration(ageMs)
+               + "\n* Reason: No forward ACK progress * Age: " + DataHelper.formatDuration(ageMs)
                + " * Retransmits: " + firings;
     }
 
@@ -8217,7 +8217,7 @@ class Connection {
                "\n* Outstanding: " + ConnectionPacketHandler.packets(outstanding) + " * Sent: " +
                DataHelper.formatSize(bytesSent) +
                (peerSilentMs >= 0 ? " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) : "") +
-               " * Retransmit stall: " + (stallOpen ? "open" : "none") +
+               " * Retransmit stall: " + (stallOpen ? "Open" : "None") +
                // The values already fill the line; the manager clause is only
                // owed by the one caller that kept the connection, so it gets its own.
                (removeFromConMgr ? "" : "\n* " + disconnectManagerClause(false));
@@ -8420,7 +8420,7 @@ class Connection {
                "\n* Outstanding: " + ConnectionPacketHandler.packets(outstanding) + " * Sent: " +
                DataHelper.formatSize(bytesSent) + " * Peer silent: " +
                DataHelper.formatDuration(peerSilentMs) +
-               " * Retransmit stall: " + (stallOpen ? "open" : "none");
+               " * Retransmit stall: " + (stallOpen ? "Open" : "None");
     }
 
     /**

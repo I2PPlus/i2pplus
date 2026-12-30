@@ -2646,7 +2646,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _lastWindowReuseAtRow = reuseTotal;
         if (_log.shouldWarn()) {
             _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
-                      "\n* Criterion: held at one bound for " +
+                      "\n* Criterion: Held at one bound for " +
                       DataHelper.formatDuration(PINNED_SETTLE_MS) + " of the last " +
                       pinnedWindowMinutes() + " min" +
                       "\n* At minimum: " + atMin + paramNoun(atMin) +

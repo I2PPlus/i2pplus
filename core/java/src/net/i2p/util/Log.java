@@ -386,6 +386,28 @@ public class Log {
     }
 
     /**
+     * <p>A clause raised to start a segment.
+     * <p>The first word of every {@code * key: value} segment is capitalized, so a
+     * row reads as a list of statements rather than a run of prose. Several helpers
+     * return a clause that is also used mid-sentence - an establish state's words
+     * appear after "Rejected while" as well as after "State: " - and those keep the
+     * lower case; the call site that puts the clause in a segment raises it here.
+     * <p>Only the first letter changes: an identifier, a protocol name or a hash
+     * inside the clause keeps its own case.
+     *
+     * @param clause the text to start a segment, may be null or empty
+     * @return the same text with its first letter upper case, {@code clause}
+     *         unchanged when it is null or empty
+     * @since 0.9.72+
+     */
+    public static String capitalized(String clause) {
+        if (clause == null || clause.isEmpty()) {return clause;}
+        char first = clause.charAt(0);
+        if (Character.isUpperCase(first)) {return clause;}
+        return Character.toUpperCase(first) + clause.substring(1);
+    }
+
+    /**
      * <p>A log row: its head, then its segments, packed onto as few lines as the column
      * allows.
      * <p>A row that breaks after its head whatever the segments hold spends a whole line

@@ -67,9 +67,11 @@ public class PeerLogFormatter {
      * <p>What stands in for a router the line cannot name yet - no hash before the
      * handshake identifies a peer, or a tunnel with no gateway. Deliberately
      * unbracketed: brackets are reserved for hashes, and the console linkifier
-     * turns a bracketed token into a link to a router that does not exist.
+     * turns a bracketed token into a link to a router that does not exist. It opens
+     * with a capital because it is always a segment value - {@code * Peer: None},
+     * {@code * Gateway: None} - and the first word of a segment is capitalized.
      */
-    public static final String NONE = "none";
+    public static final String NONE = "None";
 
     /**
      * <p>A router info hash in the form a log line should carry it: bracketed, so

@@ -443,9 +443,9 @@ public class EstablishmentManager {
      * <p>The row for an inbound handshake this router stopped waiting for.
      * <p>The state carries the retry question, so the row does not answer it twice. The
      * longer deadline is entered only on {@code IB_STATE_RETRY_SENT}, whose own words are
-     * "retry sent, waiting for a new request", and a separate {@code Retried: yes}
+     * "retry sent, waiting for a new request", and a separate {@code Retried: Yes}
      * segment said the same thing back: 497 of these rows on a live router in 9h52m read
-     * {@code * State: retry sent, waiting for a new request * Retried: yes}, spending a
+     * {@code * State: Retry sent, waiting for a new request * Retried: Yes}, spending a
      * segment on a value the segment before it already named.
      * <p>The age is not a segment either - this branch runs once the attempt has used its
      * budget, so age and budget are the same number plus a poll - and the budget printed
@@ -463,7 +463,7 @@ public class EstablishmentManager {
                                    InboundEstablishState.InboundState istate, long suppressed) {
         return "[SSU] Giving up on inbound establishment from " + peer +
                " -> Timed out after " + DataHelper.formatDuration(budgetMs) +
-               "\n* State: " + InboundEstablishState.stateWords(istate) +
+               "\n* State: " + Log.capitalized(InboundEstablishState.stateWords(istate)) +
                Log.suppressedTally(suppressed);
     }
     /** <p>When a corrupt confirm was last logged. */
@@ -4070,8 +4070,8 @@ public class EstablishmentManager {
                     _log.warn("[SSU] Giving up on outbound establishment -> Timed out after " +
                               DataHelper.formatDuration(budget) +
                               "\n* Address: " + cur.getRemoteAddress() +
-                              "\n* State: " + OutboundEstablishState.stateWords(state) +
-                              " * Retried: " + (cur.hasRetried() ? "yes" : "no"));
+                              "\n* State: " + Log.capitalized(OutboundEstablishState.stateWords(state)) +
+                              " * Retried: " + (cur.hasRetried() ? "Yes" : "No"));
                 }
                 iter.remove();
                 outboundState = cur;

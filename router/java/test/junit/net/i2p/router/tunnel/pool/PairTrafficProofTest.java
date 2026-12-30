@@ -30,6 +30,12 @@ import net.i2p.router.tunnel.TunnelCreatorConfig;
  */
 public class PairTrafficProofTest {
 
+    /**
+     * <p>Runs the pair-attribution cases. The proof and the exemption budget are decided
+     * from their inputs, and the pools a tally test needs are built per test.
+     */
+    public PairTrafficProofTest() {}
+
     /** <p>Shared live context for the real pools the tally tests need. */
     private static RouterContext _ctx;
 
@@ -186,7 +192,7 @@ public class PairTrafficProofTest {
         assertFalse("equal stamps are the tunnel's own proof", TestJob.proofFromPair(1000, 1000));
         assertFalse(TestJob.proofFromPair(0, 0));
         assertEquals("", TestJob.proofSourceSegment(false));
-        assertEquals("\n* Proof: paired leg", TestJob.proofSourceSegment(true));
+        assertEquals("\n* Proof: Paired leg", TestJob.proofSourceSegment(true));
     }
 
     /**
@@ -202,7 +208,7 @@ public class PairTrafficProofTest {
         for (String line : entry.split("\n")) {
             assertTrue("line over 100 chars (" + line.length() + "): " + line, line.length() <= 100);
         }
-        assertTrue(entry.contains("Proof: paired leg"));
+        assertTrue(entry.contains("Proof: Paired leg"));
     }
 
     /**

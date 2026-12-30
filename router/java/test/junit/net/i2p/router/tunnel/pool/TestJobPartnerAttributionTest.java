@@ -170,7 +170,7 @@ public class TestJobPartnerAttributionTest {
     /** <p>A round with no partner at all has no gateway to name. */
     @Test
     public void missingPartnerHasNoGateway() {
-        assertEquals("none", TestJob.partnerTag(null, null));
+        assertEquals("None", TestJob.partnerTag(null, null));
     }
 
     /**
@@ -212,7 +212,7 @@ public class TestJobPartnerAttributionTest {
     public void aPartnerWithNoGatewayIsNamedNone() {
         TunnelInfo partner = mock(TunnelInfo.class);
         when(partner.getGateway()).thenReturn(null);
-        assertEquals("none", TestJob.partnerTag(partner, hash(9)));
+        assertEquals("None", TestJob.partnerTag(partner, hash(9)));
     }
 
     /**
@@ -251,8 +251,8 @@ public class TestJobPartnerAttributionTest {
     public void exploratoryPartnerIsReportedAsBorrowed() {
         String borrowed = TestJob.partnerSuspectLine("[abc12]", true, 1, BUDGET);
         String own = TestJob.partnerSuspectLine("[abc12]", false, 1, BUDGET);
-        assertTrue(borrowed, borrowed.contains("Partner source: exploratory pool"));
-        assertFalse(own, own.contains("exploratory"));
+        assertTrue(borrowed, borrowed.contains("Partner source: Exploratory pool"));
+        assertFalse(own, own.contains("Exploratory"));
     }
 
     /**
@@ -319,10 +319,10 @@ public class TestJobPartnerAttributionTest {
     public void missingPartnerStillNamesTheGatewaySegment() {
         String tag = TestJob.partnerTag(null, null);
         assertTrue(TestJob.partnerSuspectLine(tag, false, 1, BUDGET)
-                   .contains("Partner gateway: none"));
+                   .contains("Partner gateway: None"));
         assertTrue(TestJob.partnerChargedLine(tag, BUDGET)
-                   .contains("Partner gateway: none"));
+                   .contains("Partner gateway: None"));
         assertTrue(TestJob.partnerShortLine(tag, 0, MIN_FLOOR, 4)
-                   .contains("Partner gateway: none"));
+                   .contains("Partner gateway: None"));
     }
 }

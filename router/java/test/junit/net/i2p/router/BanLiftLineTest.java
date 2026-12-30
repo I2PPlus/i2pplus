@@ -75,13 +75,13 @@ public class BanLiftLineTest {
     }
 
     /**
-     * <p>A ban that had already run out has no time left, and "none" is what the
+     * <p>A ban that had already run out has no time left, and "None" is what the
      * reader needs - not a negative duration.
      */
     @Test
     public void aBanWithNoTimeLeftSaysNone() {
         String s = Banlist.banLiftedLine(PEER, "Cleared the bans on every transport", REASON, -5_000L);
-        assertTrue(s, s.contains("* Time left: none"));
+        assertTrue(s, s.contains("* Time left: None"));
         assertFalse(s, s.contains("Time left: -"));
     }
 

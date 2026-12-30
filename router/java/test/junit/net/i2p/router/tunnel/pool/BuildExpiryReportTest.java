@@ -62,7 +62,7 @@ public class BuildExpiryReportTest {
         // First line of a typical report plus this segment stays inside the house
         // limit, which is why the segment is this short.
         String firstLine = "Outbound build expired unanswered -> Exploratory" +
-                           " * 3 hops * Gateway: us";
+                           " * 3 hops * Gateway: Us";
         assertTrue(firstLine, firstLine.length() <= 100);
         assertTrue(firstLine + segment, (firstLine + segment).length() <= 120);
     }

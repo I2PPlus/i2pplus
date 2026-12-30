@@ -1296,7 +1296,7 @@ public class RepublishLeaseSetJob extends JobImpl {
             if (_log.shouldWarn() && emergency && !ineffective) {
                 _log.warn("Re-minting LeaseSet" + name + " [" + shortHash() +
                           "] -> Inside the emergency window" +
-                          "\n* Expiry: in " + DataHelper.formatDuration(timeUntilExpiry) +
+                          "\n* Expires in: " + DataHelper.formatDuration(timeUntilExpiry) +
                           " * Viable leases: " + freshCount + " of " + target);
             } else if (_log.shouldInfo()) {
                 _log.info("Requesting re-mint of LeaseSet" + name + " [" + shortHash() +

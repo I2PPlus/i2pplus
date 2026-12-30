@@ -1003,7 +1003,7 @@ public class Banlist {
     static String banLiftedLine(String peerTag, String scope, String reason, long timeLeftMs) {
         return "Ban lifted for " + peerTag + " -> " + scope +
                "\n* Reason: " + reason + " * Time left: " +
-               (timeLeftMs > 0 ? DataHelper.formatDuration(timeLeftMs) : "none");
+               (timeLeftMs > 0 ? DataHelper.formatDuration(timeLeftMs) : "None");
     }
 
     /**

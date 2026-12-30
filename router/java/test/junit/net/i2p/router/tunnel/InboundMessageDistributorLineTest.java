@@ -64,7 +64,7 @@ public class InboundMessageDistributorLineTest {
     @Test
     public void anExploratoryTunnelIsNamedExploratoryNotByTheInternalMarker() {
         String line = InboundMessageDistributor.garlicLeaseSetLine(KEY, "NULL/EXPL", null);
-        assertTrue(line, line.endsWith("* Tunnel: exploratory"));
+        assertTrue(line, line.endsWith("* Tunnel: Exploratory"));
         assertFalse(line, line.contains("NULL"));
         assertFalse(line, line.contains("EXPL"));
     }
@@ -105,6 +105,6 @@ public class InboundMessageDistributorLineTest {
     public void theTunnelLabelSeparatesTheNicknameFromTheHash() {
         assertEquals("ZzzOT [" + CLIENT.toShortBase32() + "]",
                      InboundMessageDistributor.tunnelLabel("ZzzOT", CLIENT));
-        assertEquals("exploratory", InboundMessageDistributor.tunnelLabel("NULL/EXPL", null));
+        assertEquals("Exploratory", InboundMessageDistributor.tunnelLabel("NULL/EXPL", null));
     }
 }

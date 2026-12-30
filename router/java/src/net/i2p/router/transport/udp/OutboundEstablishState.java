@@ -127,9 +127,8 @@ class OutboundEstablishState {
      *
      * @param state the state to describe, may be null
      * @return a lower-case clause naming what we were waiting for, never null.
-     *         It is a value, not a sentence: a call site puts it after a
-     *         {@code State: } label or continues its own sentence with it, and
-     *         capitalizes only if it stands immediately after an arrow.
+     *         It is a clause, not a sentence, and a call site that puts it in a
+     *         {@code State: } segment raises it with {@link Log#capitalized}.
      * @since 0.9.72+
      */
     static String stateWords(OutboundState state) {

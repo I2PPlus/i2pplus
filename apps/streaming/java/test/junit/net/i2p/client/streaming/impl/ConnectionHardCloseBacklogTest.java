@@ -156,8 +156,8 @@ public class ConnectionHardCloseBacklogTest {
                                                           BYTES_SENT, PEER_SILENT_MS, true);
         String none = Connection.hardDisconnectBacklogLine(PEER, CAUSE, true, OUTSTANDING,
                                                           BYTES_SENT, PEER_SILENT_MS, false);
-        assertTrue(open, open.contains("Retransmit stall: open"));
-        assertTrue(none, none.contains("Retransmit stall: none"));
+        assertTrue(open, open.contains("Retransmit stall: Open"));
+        assertTrue(none, none.contains("Retransmit stall: None"));
         assertFalse("the two states must not read the same", open.equals(none));
     }
 
@@ -219,7 +219,7 @@ public class ConnectionHardCloseBacklogTest {
                                                           BYTES_SENT, silent, false);
         assertFalse(row, row.contains("Peer silent"));
         assertTrue(row, row.contains("Outstanding: 12 packets"));
-        assertTrue(row, row.contains("Retransmit stall: none"));
+        assertTrue(row, row.contains("Retransmit stall: None"));
     }
 
     /**

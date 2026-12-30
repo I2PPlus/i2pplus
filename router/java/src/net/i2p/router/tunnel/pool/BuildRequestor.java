@@ -710,7 +710,7 @@ public abstract class BuildRequestor {
             log.info("Sending build request direct to [" + nextHop.toShortBase64() +
                      "] -> Reply via " + replyHops(pairedTunnel) +
                      " * MsgID: " + msg.getUniqueId() +
-                     " * Session: " + (connected ? "connected" : "none"));
+                     " * Session: " + (connected ? "Connected" : "None"));
         }
 
         OutNetMessage outMsg = new OutNetMessage(ctx, msg, ctx.clock().now() + effectiveTimeout, PRIORITY, peer);
@@ -733,11 +733,11 @@ public abstract class BuildRequestor {
      * cannot drift apart.
      *
      * @param pairedTunnel the inbound tunnel the reply returns over, null for none
-     * @return "1 hop", "N hops", or "none" when there is no paired tunnel
+     * @return "1 hop", "N hops", or "None" when there is no paired tunnel
      * @since 0.9.72+
      */
     static String replyHops(TunnelInfo pairedTunnel) {
-        if (pairedTunnel == null) {return "none";}
+        if (pairedTunnel == null) {return "None";}
         int len = pairedTunnel.getLength();
         return len == 1 ? "1 hop" : len + " hops";
     }
