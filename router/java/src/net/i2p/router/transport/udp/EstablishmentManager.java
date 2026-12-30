@@ -3682,6 +3682,37 @@ public class EstablishmentManager {
     }
 
     /**
+     * <p>The row for a HolePunch we refused - the reason, what the sender claimed, and who
+     * sent it when a peer state is held for that address.
+     * <p>The packer lays the segments out so a claimed address of either family cannot run
+     * the reason off the line.
+     *
+     * @param reason why the punch was refused, in words
+     * @param segments the labelled parts of the refusal; null or empty entries are skipped
+     * @return the row, every line inside the log page
+     * @since 0.9.72+
+     */
+    static String holePunchRow(String reason, String... segments) {
+        return Log.packRow("[SSU] HolePunch rejected -> " + reason, segments);
+    }
+
+    /**
+     * <p>The {@code Peer:} segment for the sender of a handshake packet, or an empty string
+     * when no peer state is held for it. A hole punch arrives from a relay we have no
+     * session with, so the lookup answers "None" for its sender every time: 42 rows in one
+     * 78-minute window carried a label whose only content was that nothing was found, while
+     * the address being checked is already on the line.
+     *
+     * @param tag the sender's tag, from
+     *            {@link PeerLogFormatter#routerHashTag(Hash, Hash)}, null when there is none
+     * @return the segment, empty when the tag says there is no peer
+     * @since 0.9.72+
+     */
+    static String peerSegment(String tag) {
+        return tag == null || PeerLogFormatter.NONE.equals(tag) ? "" : "Peer: " + tag;
+    }
+
+    /**
      * <p>Validate the IP and port Charlie claims in the signed data.
      * A port mismatch is tolerated (use the source port, Charlie may be
      * behind a symmetric NAT); an invalid source port is not.
@@ -3696,8 +3727,9 @@ public class EstablishmentManager {
         int iplen = SSU2Util.getRelayDataAddrLen(data);
         if (!SSU2Util.isValidRelayDataAddrLen(iplen)) {
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] HolePunch rejected -> Bad relay address length"
-                          + " * Length: " + iplen + " bytes * Peer: " + peerTag(state.getRemoteHostId()));
+                _log.warn(holePunchRow("Bad relay address length",
+                                       "Length: " + iplen + " bytes",
+                                       peerSegment(peerTag(state.getRemoteHostId()))));
             }
             banAndFailState(state, "Bad Introduction data", BAN_DURATION_INVALID_ADDRESS_MS);
             return -1;
@@ -3709,9 +3741,9 @@ public class EstablishmentManager {
             _transport.isTooClose(ip) || !DataHelper.eq(ip, id.getIP()) /* IP mismatch */ ||
             _context.blocklist().isBlocklisted(ip)) {
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] HolePunch rejected -> Bad introduction data"
-                          + " * Claimed: " + Addresses.toString(ip, port) +
-                          " * Peer: " + peerTag(id));
+                _log.warn(holePunchRow("Bad introduction data",
+                                       "Claimed: " + Addresses.toString(ip, port),
+                                       peerSegment(peerTag(id))));
             }
             banAndFailState(state, "Bad Introduction data", BAN_DURATION_INVALID_ADDRESS_MS);
             return -1;
