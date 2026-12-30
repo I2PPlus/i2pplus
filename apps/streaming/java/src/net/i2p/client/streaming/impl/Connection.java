@@ -6639,11 +6639,29 @@ class Connection {
         if (_log.shouldWarn()) {
             long elapsed = _context.clock().now() - before;
             if (elapsed > 250) {
-                _log.warn(shortLabel() + " -> Scheduler pass took " + elapsed + "ms" +
-                          " * Pumped through " + sched);
+                _log.warn(schedulerPassRow(shortLabel(), elapsed, sched.toString()));
             }
         }
     }
+
+    /**
+     * <p>The row for a scheduler pass that ran long enough to be worth reporting.
+     * <p>Which scheduler pumped the connection through it is a segment, not a third value on
+     * the sentence. The connection label is 35 characters and the scheduler name runs to 37,
+     * so the row reached 105 characters on a live router - past the log page - and the
+     * scheduler name, which is what identifies the stuck path, was what fell off.
+     *
+     * @param connection the connection whose pass ran long, as {@link #shortLabel()} renders it
+     * @param elapsedMs how long the pass took, in ms, always over the 250ms report floor
+     * @param scheduler the scheduler that ran the pass, by its own name
+     * @return the row, every emitted line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String schedulerPassRow(String connection, long elapsedMs, String scheduler) {
+        return Log.packRow(connection + " -> Scheduler pass took " + elapsedMs + "ms",
+                           "Pumped through " + scheduler);
+    }
+
 
     /**
      * <p>Tell the manager this path to the peer died, so the next connect to that
