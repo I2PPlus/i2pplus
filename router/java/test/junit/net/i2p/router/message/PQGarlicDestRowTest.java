@@ -114,6 +114,37 @@ public class PQGarlicDestRowTest {
     }
 
     /**
+     * <p>The bare tag is the same eight characters the segment carries, and two destinations
+     * give two different ones - the throttle key for this row is built from the tag, so a
+     * minute of traffic to one service must not silence another service's failures.
+     *
+     * @throws GeneralSecurityException if the key factory is unavailable
+     */
+    @Test
+    public void twoDestinationsGiveTwoTags() throws GeneralSecurityException {
+        Destination one = dest();
+        Destination two = dest();
+        String segment = GarlicMessageParser.pqDecryptDestSegment(one);
+        String tag = GarlicMessageParser.pqDecryptDestTag(one);
+        assertEquals("the segment is the tag in brackets: " + segment,
+                     "Destination: [" + tag + "]", segment);
+        assertEquals("the tag is stable for one destination",
+                     tag, GarlicMessageParser.pqDecryptDestTag(one));
+        assertFalse("distinct destinations, distinct keys: " + tag,
+                    tag.equals(GarlicMessageParser.pqDecryptDestTag(two)));
+    }
+
+    /**
+     * <p>The router's own key manager has no destination, and its throttle key stays the bare
+     * one rather than gaining a trailing separator with nothing after it.
+     */
+    @Test
+    public void theRouterKeyManagerGivesNoTag() {
+        assertEquals("", GarlicMessageParser.pqDecryptDestTag(null));
+        assertEquals("", GarlicMessageParser.pqDecryptDestTag(new Destination()));
+    }
+
+    /**
      * <p>A Destination with an encryption key, a signing key and an empty certificate - the
      * minimum that renders a base32 tag.
      *

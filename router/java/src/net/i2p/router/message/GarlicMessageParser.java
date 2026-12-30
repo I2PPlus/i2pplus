@@ -123,6 +123,7 @@ public class GarlicMessageParser {
                     String manager;
                     String tagDetail;
                     String destDetail;
+                    String destKey;
                     if (skm instanceof MuxedPQSKM) {
                         MuxedPQSKM mpq = (MuxedPQSKM) skm;
                         // Convert PrivateKey to PublicKey for tag lookup
@@ -134,6 +135,7 @@ public class GarlicMessageParser {
                         manager = "Key manager: MuxedPQSKM";
                         tagDetail = pqTagDetail(ecTags, pqTags);
                         destDetail = pqDecryptDestSegment(mpq.getPQSKM().getDestination());
+                        destKey = pqDecryptDestTag(mpq.getPQSKM().getDestination());
                     } else if (skm instanceof RatchetSKM) {
                         // Convert PrivateKey to PublicKey for tag lookup
                         PublicKey pubKey = encryptionKey.toPublic();
@@ -143,11 +145,13 @@ public class GarlicMessageParser {
                         manager = "";
                         tagDetail = pqTagDetail(tags, -1);
                         destDetail = pqDecryptDestSegment(((RatchetSKM) skm).getDestination());
+                        destKey = pqDecryptDestTag(((RatchetSKM) skm).getDestination());
                     } else {
                         cause = "Incompatible Session Key Manager";
                         manager = "Key manager: " + skm.getClass().getSimpleName();
                         tagDetail = "";
                         destDetail = "";
+                        destKey = "";
                     }
                     if (debug || warn) {
                         String row = pqDecryptFailRow(type, cause, encData.length,
@@ -156,7 +160,15 @@ public class GarlicMessageParser {
                             _log.debug(row);
                         } else {
                             // Throttled - this fires on every failed PQ garlic message
-                            _log.warnThrottled("pq-decrypt-fail", row);
+                            // Throttled, and keyed by the destination the message was
+                            // addressed to. One global key meant a minute of traffic to one
+                            // service silenced every other one: 187 rows in 3h19m on a live
+                            // router, and a reader could not say whether those were all the
+                            // failures there were. The tag is stable per destination, so the
+                            // suppressor holds one entry per service, not per event.
+                            _log.warnThrottled(destKey.isEmpty() ? "pq-decrypt-fail"
+                                                                 : "pq-decrypt-fail-" + destKey,
+                                               row);
                         }
                     }
                     return null;
@@ -288,12 +300,26 @@ public class GarlicMessageParser {
      * @since 0.9.72+
      */
     static String pqDecryptDestSegment(Destination dest) {
+        String tag = pqDecryptDestTag(dest);
+        return tag.isEmpty() ? "" : "Destination: [" + tag + "]";
+    }
+
+    /**
+     * <p>The same destination as a bare tag, for a caller that needs it as part of an
+     * identifier rather than as text - the throttle key for this row is keyed by destination so
+     * one busy service cannot silence another one's failures.
+     *
+     * @param dest our destination for this key manager, null for the router's own
+     * @return the 8-character base32 tag, empty when there is nothing to name
+     * @since 0.9.72+
+     */
+    static String pqDecryptDestTag(Destination dest) {
         if (dest == null) {return "";}
         // A destination with no keys yet renders no base32 at all, and this runs on a log
         // path - a substring that overruns would replace the finding with an exception.
         String b32 = dest.toBase32();
         if (b32 == null) {return "";}
-        return "Destination: [" + b32.substring(0, Math.min(8, b32.length())) + "]";
+        return b32.substring(0, Math.min(8, b32.length()));
     }
 
     /**
