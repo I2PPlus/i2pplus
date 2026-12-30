@@ -655,8 +655,7 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
                     // unit-testable without a live Connection (isAckStarvation).
                     if (isAckStarvation(writeSuccessful(), _connection.getHighestAckedThrough(), ackProgressAtStart)) {
                         if (_log.shouldWarn()) {
-                            _log.warn("No forward ACK progress on " + _connection.shortLabel() +
-                                      " -> Send failed, the packet was never ACKed" +
+                            _log.warn(ackStarvationRow(_connection.shortLabel()) +
                                       formatAsString(false));
                         }
                         throw new IOException("disconnected (no forward ACK progress for " + maxWaitMs + "ms)");
@@ -691,6 +690,25 @@ class PacketLocal extends Packet implements MessageOutputStream.WriteStatus {
                 releasePayload();
         }
     }
+
+    /**
+     * <p>The row for a send that timed out while the connection's forward ACK window never
+     * moved - the packet was written and never acknowledged.
+     * <p>The connection is a segment, not the middle of the sentence. Its label is 35
+     * characters, and with the connection named between the event and the outcome the row
+     * reached 105 characters on a live router - past the log page - with the outcome, which
+     * is the part an operator acts on, what fell off.
+     *
+     * @param connection the connection this packet was sent on, as
+     *                   {@code Connection.shortLabel()} renders it
+     * @return the row, every emitted line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String ackStarvationRow(String connection) {
+        return Log.packRow("No forward ACK progress -> Send failed, the packet was never ACKed",
+                           connection);
+    }
+
 
     /**
      * <p>Pure decision rule for the write-timeout ACK-starvation fail-fast.
