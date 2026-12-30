@@ -73,4 +73,30 @@ public class LogErrorWordsTest {
         assertTrue(row, row.startsWith(" * Error: "));
         assertEquals(" * Error: disk full", row);
     }
+
+    /**
+     * <p>The bare form is for {@link Log#packRow}, which writes the separator itself. A
+     * segment that arrives already carrying one is printed twice - {@code *  * Error: x} -
+     * and the packer measures it, so the leading separator also steals two characters of the
+     * line budget from the words.
+     */
+    @Test
+    public void theBareSegmentCarriesNoSeparator() {
+        assertEquals("Error: Not reported", Log.errorSegment(null));
+        assertEquals("Error: disk full", Log.errorSegment(new java.io.IOException("disk full")));
+        assertEquals("Error: java.io.IOException",
+                     Log.errorSegment(new java.io.IOException()));
+        assertFalse("no leading separator: " + Log.errorSegment(new java.io.IOException("x")),
+                    Log.errorSegment(new java.io.IOException("x")).startsWith(" "));
+    }
+
+    /** <p>The two forms differ by the separator and nothing else, in every case. */
+    @Test
+    public void theTwoFormsAgreeOnTheWords() {
+        Throwable[] ts = {null, new java.io.IOException("disk full"),
+                          new java.io.IOException()};
+        for (Throwable t : ts) {
+            assertEquals(" * " + Log.errorSegment(t), Log.errorWords(t));
+        }
+    }
 }

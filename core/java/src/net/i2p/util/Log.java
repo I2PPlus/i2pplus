@@ -453,14 +453,28 @@ public class Log {
      * @since 0.9.72+
      */
     public static String errorWords(Throwable t) {
+        return SEGMENT + errorSegment(t);
+    }
+
+    /**
+     * <p>The same failure as one bare segment, for a caller that lays its row out with
+     * {@link #packRow} - the packer adds the separator itself, and a segment that arrives
+     * carrying one is written twice.
+     *
+     * @param t the failure, null when none was recorded
+     * @return {@code Error: } and the exception's message, or its class name when it has
+     *         no message, never null and never empty
+     * @since 0.9.72+
+     */
+    public static String errorSegment(Throwable t) {
         if (t == null) {
-            return " * Error: Not reported";
+            return "Error: Not reported";
         }
         String msg = t.getMessage();
         if (msg == null || msg.isEmpty()) {
-            return " * Error: " + t.getClass().getName();
+            return "Error: " + t.getClass().getName();
         }
-        return " * Error: " + msg;
+        return "Error: " + msg;
     }
 
     /**

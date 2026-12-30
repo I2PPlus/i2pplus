@@ -2687,9 +2687,8 @@ void noteEstablishmentRtt(int rttMs) {
                 // delayedClose(), which reads a random number of bytes with
                 // a brief timeout before closing (NTCP2FailState).
                 if (_log.shouldWarn())
-                    _log.warn("Bad AEAD data phase frame " + _frameCount + " with " + _framelen +
-                              " bytes -> Closing connection * " + NTCPConnection.this.shortTag() +
-                              Log.errorWords(gse));
+                    _log.warn(aeadFrameRow(_frameCount, _framelen,
+                                          NTCPConnection.this.shortTag(), gse));
                 destroy();
                 return false;
             }
@@ -2888,14 +2887,12 @@ void noteEstablishmentRtt(int rttMs) {
         int remaining = toRead - buf.remaining();
         if (remaining > 0) {
             if (_log.shouldWarn())
-                _log.warn("Delayed close, AEAD failure after " + validFramesRcvd +
-                          " good frames, to read: " + toRead + " on " + this);
+                _log.warn(aeadDelayedCloseRow(validFramesRcvd, toRead, shortTag()));
             _curReadState = new NTCP2FailState(toRead, validFramesRcvd);
             _curReadState.receive(buf);
         } else {
             if (_log.shouldWarn())
-                _log.warn("Immediate close, AEAD failure after " + validFramesRcvd +
-                          " good frames and reading " + toRead + " on " + this);
+                _log.warn(aeadImmediateCloseRow(validFramesRcvd, shortTag()));
             sendTermination(REASON_AEAD, validFramesRcvd);
         }
     }
@@ -3116,6 +3113,71 @@ void noteEstablishmentRtt(int rttMs) {
         }
         return _remAddr.getHost() + ':' + _remAddr.getPort();
     }
+
+    /**
+     * <p>The row for a data-phase frame that would not decrypt - the connection is closed
+     * and the peer is a candidate for a ban.
+     * <p>The peer and the failure are segments, not the tail of the sentence. The row used to
+     * run to 110 characters because the direction, the address, the bracketed hash and the
+     * exception's class name were all concatenated onto it: 227 of these rows in one
+     * 592-minute window, every one past the page.
+     *
+     * @param frame which frame failed, counted from 0
+     * @param frameLen the frame's size in bytes
+     * @param tag the connection as {@link #shortTag()} renders it
+     * @param gse the AEAD failure, never null
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String aeadFrameRow(int frame, int frameLen, String tag, Throwable gse) {
+        return Log.packRow("Bad AEAD data phase frame " + frame + " with " + frameLen +
+                           " bytes -> Closing connection", tag, Log.errorSegment(gse));
+    }
+
+    /**
+     * <p>The row for the close that first reads a little more from a peer whose frame would
+     * not decrypt, so a probe cannot tell a closed connection from a live one.
+     * <p>The old row named no outcome - "Delayed close, AEAD failure after 5 good frames, to
+     * read: 137" - so the reader could not tell that the close was the plan, and "to read"
+     * named a threshold where the amount belonged.
+     *
+     * @param goodFrames frames that decrypted before this one
+     * @param toRead how many bytes are read before closing
+     * @param tag the connection as {@link #shortTag()} renders it
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String aeadDelayedCloseRow(int goodFrames, int toRead, String tag) {
+        return Log.packRow("AEAD failure after " + goodFrames + goodFramesWord(goodFrames) +
+                           " -> Reading up to " + toRead + " bytes before closing", tag);
+    }
+
+    /**
+     * <p>The row for the close that sends a termination message instead, taken when the
+     * buffer already holds more than the probe read would ask for.
+     * <p>No read count: this branch reads nothing, and the old row printed the amount the
+     * other branch would have read.
+     *
+     * @param goodFrames frames that decrypted before this one
+     * @param tag the connection as {@link #shortTag()} renders it
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String aeadImmediateCloseRow(int goodFrames, String tag) {
+        return Log.packRow("AEAD failure after " + goodFrames + goodFramesWord(goodFrames) +
+                           " -> Sending a termination message and closing", tag);
+    }
+
+    /**
+     * <p>The noun after a frame count, singular for one frame.
+     *
+     * @param goodFrames how many frames decrypted
+     * @return {@code " good frame"} or {@code " good frames"}, never null
+     */
+    private static String goodFramesWord(int goodFrames) {
+        return goodFrames == 1 ? " good frame" : " good frames";
+    }
+
 
     /**
      * <p>This connection on one line: the direction, the peer address for that
