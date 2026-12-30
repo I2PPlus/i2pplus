@@ -25,8 +25,11 @@ public class SendRefusalRowTest {
     /** <p>A destination in the form this job renders it. */
     private static final String DEST = "[ubz5zwua]";
 
-    /** <p>Our own destination, as {@link OutboundClientMessageOneShotJob#localTag()}. */
-    private static final String OURS = "[by7luzwh]";
+    /**
+     * <p>Our own destination's nickname, as {@link OutboundClientMessageOneShotJob#localNickname()}
+     * renders it.
+     */
+    private static final String OURS = "My tunnel";
 
     /** <p>The longest a rendered log line may run. */
     private static final int MAX_LINE = 100;
@@ -105,14 +108,37 @@ public class SendRefusalRowTest {
     /**
      * <p>When a LeaseSet is held, both sides of a mismatch are printed, because the two
      * mismatches - a peer publishing no ElGamal key, or our own destination publishing
-     * nothing else - need opposite remedies.
+     * nothing else - need opposite remedies. Our own side is the operator's nickname,
+     * quoted and not bracketed, never our own destination hash.
      */
     @Test
     public void aHeldLeaseSetPrintsBothSidesOfTheMismatch() {
         String row = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_COMMON_TYPE,
                                                                   "X25519", "ELGAMAL", OURS);
         assertTrue(row, row.contains("* Peer encryption: X25519 * Our encryption: ELGAMAL"));
-        assertTrue("our own side is named: " + row, row.contains("Our destination: " + OURS));
+        assertTrue("our own side is named: " + row, row.contains("Our destination: '" + OURS + '\''));
+    }
+
+    /**
+     * <p>Our own destination hash never reaches the row. It is a permanent identifier of
+     * the local destination, it travels with every log pasted for help, and the console
+     * linkifier reads the bracketed eight characters as a lease set and links the row to
+     * our own destination rather than the peer it is about. A live router put the same one
+     * on 47 refused sends in 30 minutes. An unnamed destination names no side at all.
+     */
+    @Test
+    public void ourOwnHashNeverReachesTheRow() {
+        String named = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_COMMON_TYPE,
+                                                                    "X25519", "ELGAMAL", OURS);
+        String unnamed = OutboundClientMessageOneShotJob.cannotSendRow(DEST, null, NO_COMMON_TYPE,
+                                                                      "X25519", "ELGAMAL", null);
+        assertFalse("no bracketed own tag: " + named, named.contains("[by7luzwh]"));
+        assertFalse("no own side claimed when there is no nickname: " + unnamed,
+                    unnamed.contains("Our destination"));
+        assertFalse("no empty quotes: " + unnamed, unnamed.contains("''"));
+        assertFalse("no double space: " + unnamed, unnamed.contains("  "));
+        assertTrue("our types survive either way: " + unnamed,
+                   unnamed.contains("* Our encryption: ELGAMAL"));
     }
 
     /**

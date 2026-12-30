@@ -1101,8 +1101,14 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             _leaseSetFastFail = kndf.leaseSetLookupFastFail(toHash);
             _leaseSetLookupBegin = getContext().clock().now();
             if (_log.shouldDebug()) {
-                _log.debug("Send Outbound client message - initiating LeaseSet Lookup job " +
-                           _toString + " from client [" + _from.calculateHash().toShortBase32() + "]");
+                // Our own destination by nickname, never by hash: the hash is a
+                // permanent identifier of this router, and the console linkifier reads
+                // it as a lease set and links the row to our own destination rather
+                // than to the peer the lookup is about.
+                String ours = localNickname();
+                _log.debug("Starting a LeaseSet lookup for an outbound client message" +
+                           " -> To: " + _toString +
+                           " * From: " + (ours != null ? '\'' + ours + '\'' : "a local destination"));
             }
             LookupLeaseSetFailedJob failed = new LookupLeaseSetFailedJob(getContext());
             Hash key = _to.calculateHash();
@@ -1117,12 +1123,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * @return nickname or null
      */
     private String getDestNickname(Hash dest) {
-        TunnelPoolSettings inSettings = getContext().tunnelManager().getInboundSettings(dest);
-        if (inSettings != null) {
-            String nick = inSettings.getDestinationNickname();
-            if (nick != null && !nick.isEmpty()) {return nick;}
-        }
-        return null;
+        return nicknameOf(getContext().tunnelManager().getInboundSettings(dest));
     }
 
     /**
@@ -1176,6 +1177,11 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      * both sides of an encryption mismatch. A peer's types are left off entirely when we
      * hold no LeaseSet: printing "none" beside "No LeaseSet" reads as a contradiction,
      * when the truth is that we know nothing of the peer at all.
+     * <p>Our own side is named by its nickname, never by its hash. A destination hash is
+     * a permanent identifier of the local destination, and it travels with every log
+     * pasted or shipped for help: 47 of these rows in a 30-minute live window all
+     * carried the same one, and it links in the console to our own destination, not to
+     * the peer the row is about.
      *
      * @param dest the target as this job renders it, in brackets
      * @param nick the destination's nickname from the address book, null when it has
@@ -1185,18 +1191,21 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
      *                  LeaseSet and so know nothing about them
      * @param ourTypes the types our own destination can decrypt, as
      *                 {@link #encryptionTypes(Set)} renders them
-     * @param ourTag our own destination, as {@link #localTag()} renders it
+     * @param ourNick the nickname this router's operator gave our own destination, as
+     *                {@link #localNickname()} renders it, null when it has none
      * @return the row - the refusal on the first line, the two sides on the second
      * @since 0.9.72+
      */
     static String cannotSendRow(String dest, String nick, int rc, String peerTypes,
-                                String ourTypes, String ourTag) {
+                                String ourTypes, String ourNick) {
         StringBuilder sides = new StringBuilder(96);
         if (peerTypes != null) {
             sides.append("* Peer encryption: ").append(peerTypes).append(' ');
         }
-        sides.append("* Our encryption: ").append(ourTypes)
-             .append(" * Our destination: ").append(ourTag);
+        sides.append("* Our encryption: ").append(ourTypes);
+        if (ourNick != null) {
+            sides.append(" * Our destination: '").append(ourNick).append('\'');
+        }
         return "Cannot send to " + dest + (nick != null ? " ('" + nick + "')" : "") +
                " -> " + sendFailureName(rc) + " * Status: " + rc +
                "\n" + sides;
@@ -1662,7 +1671,7 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                                                      _leaseSet != null ?
                                                      encryptionTypes(_leaseSet) : null,
                                                      encryptionTypes(localSupportedTypes()),
-                                                     localTag()));
+                                                     localNickname()));
                 }
                 dieFatal(rc);
             }
@@ -1687,32 +1696,45 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
     }
 
     /**
-     * <p>Our own destination, as the short bracketed tag the console log linkifier
-     * parses.
-     * <p>An encryption mismatch has two sides, and only one of them is the peer
-     * named on the first line: a session whose destination publishes no ElGamal key
-     * cannot reach a peer that publishes nothing else. Without our side named, the
-     * reader cannot tell which of the router's destinations is walled out, and the
-     * two mismatches need opposite remedies.
+     * <p>Our own destination, named by the nickname this router's operator gave it, or
+     * null when it has none.
+     * <p>An encryption mismatch has two sides, and only one of them is the peer named on
+     * the first line: a session whose destination publishes no ElGamal key cannot reach a
+     * peer that publishes nothing else. Without our side named, the reader cannot tell
+     * which of the router's destinations is walled out, and the two mismatches need
+     * opposite remedies. The nickname answers that without a hash - our own destination
+     * hash is a permanent identifier of this router, and the console log viewer would
+     * link it to our own destination rather than to the peer the row is about.
+     * <p>Both pools are asked: a destination that receives is named by its inbound pool,
+     * one that only sends by its outbound pool, and a destination with no pool on this
+     * router has no name to give.
      *
-     * @return the tag, {@code [xxxxxxxx]}, or {@code [unknown]} if the destination
-     *         or its hash cannot be read
+     * @return the nickname, or null when our destination has none or is not running a
+     *         tunnel on this router
      * @since 0.9.72+
      */
-    String localTag() {
-        return destTag(_from != null ? _from.calculateHash() : null);
+    String localNickname() {
+        if (_from == null) {return null;}
+        Hash h = _from.calculateHash();
+        if (h == null) {return null;}
+        TunnelManagerFacade tm = getContext().tunnelManager();
+        String nick = nicknameOf(tm.getInboundSettings(h));
+        if (nick != null) {return nick;}
+        return nicknameOf(tm.getOutboundSettings(h));
     }
 
     /**
-     * <p>A destination hash as the short bracketed tag the console log linkifier parses.
+     * <p>The nickname a tunnel pool carries for its destination, or null when there is
+     * no pool or it has no name for it.
      *
-     * @param h the destination hash, null tolerated
-     * @return the tag, {@code [xxxxxxxx]}, or {@code [unknown]} when there is no hash
+     * @param settings the pool settings, null tolerated
+     * @return the nickname, or null
      * @since 0.9.72+
      */
-    static String destTag(Hash h) {
-        String b32 = h != null ? h.toShortBase32() : null;
-        return '[' + (b32 != null ? b32 : "unknown") + ']';
+    private static String nicknameOf(TunnelPoolSettings settings) {
+        if (settings == null) {return null;}
+        String nick = settings.getDestinationNickname();
+        return nick != null && !nick.isEmpty() ? nick : null;
     }
 
     /**
