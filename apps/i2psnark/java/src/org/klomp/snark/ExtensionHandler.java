@@ -398,9 +398,13 @@ abstract class ExtensionHandler {
                     state.buildMetaInfo();
                     // Done!
                     // PeerState will call the listener (peer coord), who will
-                    // check to see if the MagnetState has it
-                    if (log.shouldWarn())
-                        log.warn("Received the last metadata chunk from "
+                    // check to see if the MagnetState has it.
+                    // Info, not warn: this is the fetch succeeding, and the row
+                    // is one per magnet lookup - a router downloading a handful
+                    // of torrents wrote 60 of them in half an hour, at a level
+                    // that means something went wrong.
+                    if (log.shouldInfo())
+                        log.info("Received the last metadata chunk from "
                                  + SnarkLogFormatter.peer(peer) + " -> Metadata complete");
                 } else {
                     // get the next chunk
