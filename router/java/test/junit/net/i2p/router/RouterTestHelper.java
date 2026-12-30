@@ -4,7 +4,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.File;
-import java.util.List;
 import java.util.Properties;
 
 import net.i2p.data.Hash;
@@ -29,13 +28,21 @@ public class RouterTestHelper {
     /**
      * <p>A context to run a test against: the running router's own context if this
      * JVM has one, otherwise a freshly built lightweight one.
+     * <p>
+     * Only an initialized context is reused. A test that needs nothing but a clock or a stat
+     * manager builds a bare {@code new RouterContext(null)} and never calls initAll(), and
+     * that context stays in the JVM's list, so a later class asking for "a context" was handed
+     * one with no netDb and failed with a null-pointer in RouterContext.netDb() - in a class
+     * that has no netDb of its own. Measured: 5 such failures over one 30-class batch, every
+     * one of them green when its class ran alone.
      *
      * @return the context, null if a new one could not be created
      */
     public static RouterContext getContext() {
-        List<RouterContext> ctxs = RouterContext.listContexts();
-        if (!ctxs.isEmpty() && ctxs.get(0).isRouterContext()) {
-            return ctxs.get(0);
+        for (RouterContext ctx : RouterContext.listContexts()) {
+            if (ctx.isRouterContext() && ctx.isInitialized()) {
+                return ctx;
+            }
         }
         return newContext();
     }

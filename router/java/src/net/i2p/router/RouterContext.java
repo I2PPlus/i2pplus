@@ -697,6 +697,20 @@ public class RouterContext extends I2PAppContext {
     }
 
     /**
+     * <p>Whether {@link #initAll()} has run, and so whether every subsystem is built. A
+     * context created for a caller that only needs a clock or a stat manager is never
+     * initialized, and it stays in this JVM's context list, so the next caller that asks for
+     * "the" context is handed one with no netDb, no job queue and no comm system, and fails
+     * in a getter of its own rather than where the empty context came from.
+     *
+     * @return true once every subsystem has been built
+     * @since 0.9.72+
+     */
+    public boolean isInitialized() {
+        return _initialized;
+    }
+
+    /**
      * <p>Use this to connect to the router in the same JVM.
      *
      * @return the client manager
