@@ -66,6 +66,7 @@ import net.i2p.router.tunnel.pool.TunnelPool;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
+import net.i2p.stat.StatManager;
 import net.i2p.util.ConcurrentHashSet;
 import net.i2p.util.Log;
 import net.i2p.util.Translate;
@@ -514,16 +515,21 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     static final String STAT_STORE_KEY_MISMATCH = "netDb.storeKeyMismatch";
 
     /**
-     * <p>Counts every store a LeaseSet validation refused, one stat per cause. The
-     * key-mismatch counter above covers one cause only; the rest - an expired LeaseSet, a
-     * bad signature, a future expiry, a clock-skewed publish - were visible only as log
-     * rows, so the mix of refusals could not be added up or graphed at all. The stat name
-     * carries the cause, so a graph reads as a list of causes and each one is a name a log
-     * grep can be checked against.
+     * <p>The prefix of the stats that count stores a LeaseSet validation refused, one stat
+     * per cause, the cause appended. The key-mismatch counter above covers one cause only;
+     * the rest - an expired LeaseSet, a bad signature, a future expiry, a clock-skewed
+     * publish - were visible only as log rows, so the mix of refusals could not be added up
+     * or graphed at all. The cause is part of the name, so the stat list reads as a list of
+     * causes and each name is one a log grep can be checked against.
+     * <p>This is a prefix and not a stat name: registering it on its own adds a counter
+     * named {@code netDb.storeRefused.} with no cause and nothing ever written to it, and
+     * the live stats dump showed exactly that empty row. See
+     * {@link #addRefusedStat(StatManager, String)}, which creates each cause's stat the
+     * first time that cause is refused.
      *
      * @since 0.9.72+
      */
-    static final String STAT_STORE_REFUSED = "netDb.storeRefused.";
+    static final String STAT_STORE_REFUSED_PREFIX = "netDb.storeRefused.";
 
     /**
      * <p>Initializes the Kademlia-based network database facade.
@@ -610,11 +616,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
         context.statManager().createRateStat(STAT_STORE_KEY_MISMATCH,
             "Stores whose LeaseSet belongs to another destination than the key",
             "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
-        // One counter for every refused store, with the reason as the value, so the mix
-        // of refusals is a number and not only a log grep. See STAT_STORE_REFUSED.
-        context.statManager().createRateStat(STAT_STORE_REFUSED,
-            "Stores refused by LeaseSet validation, by reason",
-            "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
+        // The per-cause refusal counters are created on first use, not here: the causes are
+        // the validators' sentences and cannot be enumerated at startup. Registering the
+        // prefix itself would add a cause-less counter that stays at zero forever.
         context.statManager().createRateStat("netDb.storeNoTunnel", "Store attempts that found no tunnel to send on", "NetworkDatabase", RATES); // StoreJob
         context.statManager().createRateStat("netDb.storeFailedPeers", "Peers each NetDb must be sent to before failing completely", "NetworkDatabase", RATES);
         context.statManager().createRateStat("netDb.storeLeaseSetSent", "Sent LeaseSet store messages", "NetworkDatabase", RATES);
@@ -2892,7 +2896,7 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             long now = _context.clock().now();
             // Counted before anything else decides what to do with it: the refusal mix
             // is otherwise only in the log, and the log is throttled per key.
-            addRefusedStat(refusalCause(err));
+            addRefusedStat(_context.statManager(), refusalCause(err));
             // A LeaseSet that fails validation under this key does not become
             // valid by being fetched again. The store leaves the NetDb empty,
             // so the next send re-probes and the same bad entry comes back:
@@ -3651,24 +3655,27 @@ return false;
      * <p>The causes cannot be enumerated at startup: they are the sentences the validators
      * return, and a refusal reason added next release must still be counted rather than
      * land in a catch-all that hides it. A stat created on first use is how the rest of the
-     * router's counters work.
+     * router's counters work. The read of {@link StatManager#getRate} only skips the
+     * registration work - {@link StatManager#createRateStat} is itself atomic, so two
+     * threads meeting a new cause for the first time cannot both replace the stat.
      *
-     * @param cause the label from {@link #refusalCause(String)}
+     * @param stats the manager to count against
+     * @param cause the label from {@link #refusalCause(String)}, never empty
      * @since 0.9.72+
      */
-    void addRefusedStat(String cause) {
-        String name = STAT_STORE_REFUSED + cause;
-        if (_context.statManager().getRate(name) == null) {
-            _context.statManager().createRateStat(name,
+    static void addRefusedStat(StatManager stats, String cause) {
+        String name = STAT_STORE_REFUSED_PREFIX + cause;
+        if (stats.getRate(name) == null) {
+            stats.createRateStat(name,
                 "Stores refused by LeaseSet validation: " + cause,
                 "NetworkDatabase", RATES); // KademliaNetworkDatabaseFacade.store()
         }
-        _context.statManager().addRateData(name, 1);
+        stats.addRateData(name, 1);
     }
 
     /**
-     * <p>The cause label for a refused store, as the {@link #STAT_STORE_REFUSED} counter
-     * records it.
+     * <p>The cause label for a refused store, appended to {@link #STAT_STORE_REFUSED_PREFIX}
+     * to name the counter it is counted against.
      * <p>A refusal reason is a sentence, and several of them carry a duration or a hash in
      * the middle - "LeaseSet expired 4m ago", "Key does not match the LeaseSet destination
      * [xxxxxxxx]" - so the whole string cannot be a stat key. The leading words up to the

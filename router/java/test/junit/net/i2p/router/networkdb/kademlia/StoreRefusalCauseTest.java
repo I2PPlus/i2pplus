@@ -84,7 +84,7 @@ public class StoreRefusalCauseTest {
      */
     @Test
     public void theStatNameCarriesTheCause() {
-        String name = KademliaNetworkDatabaseFacade.STAT_STORE_REFUSED +
+        String name = KademliaNetworkDatabaseFacade.STAT_STORE_REFUSED_PREFIX +
                       KademliaNetworkDatabaseFacade.refusalCause("LeaseSet expired 4m ago");
         assertEquals("netDb.storeRefused.leaseset-expired", name);
     }
