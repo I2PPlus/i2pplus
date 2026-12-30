@@ -141,7 +141,12 @@ public class GarlicMessageParser {
                         _context.statManager().updateFrequency(pqDecryptStat(tags, -1));
                         manager = "";
                         tagDetail = pqTagDetail(tags, -1);
-                        destDetail = "Destination: PQ-only";
+                        // The message is addressed to a post-quantum type and the only
+                        // session we hold with this destination is the classic ratchet,
+                        // which is the whole reason there are no tags to try. Say what we
+                        // hold - "PQ-only" named the peer with an abbreviation and left the
+                        // reader to work out which side of the session was missing.
+                        destDetail = "Our session with it: classic only";
                     } else {
                         cause = "Incompatible Session Key Manager";
                         manager = "Key manager: " + skm.getClass().getSimpleName();

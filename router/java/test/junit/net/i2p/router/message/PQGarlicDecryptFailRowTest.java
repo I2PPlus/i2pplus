@@ -187,7 +187,7 @@ public class PQGarlicDecryptFailRowTest {
                          GarlicMessageParser.pqDecryptFailRow(
                                  EncType.MLKEM1024_X25519, "No tag matched the message",
                                  1234, "Key manager: SomeVeryLongSessionKeyManagerName",
-                                 "Tags: 7", "Destination: PQ-only")};
+                                 "Tags: 7", "Our session with it: classic only")};
         for (String row : rows) {
             for (String line : row.split("\n")) {
                 assertTrue("line runs " + line.length() + " chars: " + line,
