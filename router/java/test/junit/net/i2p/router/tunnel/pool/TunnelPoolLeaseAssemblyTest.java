@@ -384,9 +384,10 @@ public class TunnelPoolLeaseAssemblyTest {
     }
 
     /**
-     * <p>The tally line has to be readable by someone with no source open: prose
-     * labels, not enum constants, and the house shape - an arrow after the
-     * subject, {@code key: value} segments, no emitted line over 100 characters.
+     * <p>The tally has to be readable by someone with no source open: prose labels, not
+     * enum constants, a flat total beside the reasons that add up to it, and bare segments
+     * the packer can lay out - a segment that arrives with its own separator is written
+     * twice.
      */
     @Test
     public void tallyLineNamesTheReasonsInProse() {
@@ -394,27 +395,52 @@ public class TunnelPoolLeaseAssemblyTest {
             new EnumMap<>(TunnelPool.LeaseRejection.class);
         rejected.put(TunnelPool.LeaseRejection.NEAR_EXPIRY, 3);
         rejected.put(TunnelPool.LeaseRejection.FAILED, 1);
-        String line = TunnelPool.shortfallDetail(rejected, 9);
-        assertTrue(line, line.contains("Not offered -> "));
-        assertTrue(line, line.contains("Expiring: 3"));
-        assertTrue(line, line.contains("Failed: 1"));
-        assertTrue(line, line.contains("Pool tunnels: 9"));
-        assertFalse("a reason with no tunnels must not appear: " + line,
-                    line.contains("Zero-hop"));
-        for (String part : line.split("\n")) {
-            assertTrue("emitted line over 100 chars: " + part.length() + ' ' + part,
-                       part.length() <= 100);
-            assertFalse("trailing whitespace: [" + part + ']', part.endsWith(" "));
+        List<String> segs = TunnelPool.shortfallSegments(rejected, 9);
+        assertEquals("the total opens the tally: " + segs, "Not offered: 4", segs.get(0));
+        assertTrue(segs.toString(), segs.contains("Expiring: 3"));
+        assertTrue(segs.toString(), segs.contains("Failed: 1"));
+        assertTrue(segs.toString(), segs.contains("Pool tunnels: 9"));
+        assertFalse("a reason with no tunnels must not appear: " + segs,
+                    segs.toString().contains("Zero-hop"));
+        for (String seg : segs) {
+            assertFalse("a bare segment carries no separator: " + seg, seg.startsWith("*"));
+            assertFalse("trailing whitespace: [" + seg + ']', seg.endsWith(" "));
         }
     }
 
-    /** <p>A set that lost nothing has nothing to explain. */
+    /**
+     * <p>The live worst case: a pool with a long nickname, a shortfall, three rejection
+     * reasons and the denominator. The tally used to be concatenated onto the row, so the
+     * arrow sat in the middle of the values and the line ran to 110 characters - 52 of them
+     * in one 592-minute window. The packer puts the same segments inside the page.
+     */
+    @Test
+    public void theLiveShortfallRowFitsThePage() {
+        Map<TunnelPool.LeaseRejection, Integer> rejected =
+            new EnumMap<>(TunnelPool.LeaseRejection.class);
+        rejected.put(TunnelPool.LeaseRejection.NEAR_EXPIRY, 4);
+        rejected.put(TunnelPool.LeaseRejection.NOT_GOOD, 1);
+        rejected.put(TunnelPool.LeaseRejection.NO_SESSION, 1);
+        List<String> segs = new ArrayList<>(8);
+        segs.add("Have: 3 of 7");
+        segs.add("Need at least: 4");
+        segs.addAll(TunnelPool.shortfallSegments(rejected, 9));
+        String row = Log.packRow("Client pool I2PSnark - internet_security.pdf -> " +
+                                 "Not enough leases for a full LeaseSet",
+                                 segs.toArray(new String[segs.size()]));
+        for (String line : row.split("\n")) {
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= 100);
+        }
+    }
+
+    /** <p>A set that lost nothing has nothing to explain - not even a zero total. */
     @Test
     public void tallyLineIsSilentWhenNothingWasRejected() {
-        assertEquals("", TunnelPool.shortfallDetail(new EnumMap<>(TunnelPool.LeaseRejection.class), -1));
+        assertTrue(TunnelPool.shortfallSegments(new EnumMap<>(TunnelPool.LeaseRejection.class),
+                                                -1).isEmpty());
         Map<TunnelPool.LeaseRejection, Integer> zero = new EnumMap<>(TunnelPool.LeaseRejection.class);
         zero.put(TunnelPool.LeaseRejection.ZERO_HOP, 0);
-        assertEquals("", TunnelPool.shortfallDetail(zero, -1));
+        assertTrue(TunnelPool.shortfallSegments(zero, -1).isEmpty());
     }
 
     /**
@@ -426,8 +452,9 @@ public class TunnelPoolLeaseAssemblyTest {
     public void poolSizeIsPrintedOnlyWhenKnown() {
         Map<TunnelPool.LeaseRejection, Integer> none =
             new EnumMap<>(TunnelPool.LeaseRejection.class);
-        assertEquals(" * Pool tunnels: 9", TunnelPool.shortfallDetail(none, 9));
-        assertEquals("", TunnelPool.shortfallDetail(none, -1));
+        assertEquals(Collections.singletonList("Pool tunnels: 9"),
+                     TunnelPool.shortfallSegments(none, 9));
+        assertTrue(TunnelPool.shortfallSegments(none, -1).isEmpty());
     }
 
     /**
@@ -447,8 +474,10 @@ public class TunnelPoolLeaseAssemblyTest {
         }
         Assume.assumeTrue("source not available", src.isFile());
         String body = new String(java.nio.file.Files.readAllBytes(src.toPath()), "UTF-8");
-        assertTrue("the warning must append the tally",
-                   body.contains("shortfallDetail(rejected, poolTunnels)"));
+        assertTrue("the warning must carry the tally",
+                   body.contains("shortfallSegments(rejected, poolTunnels)"));
+        assertTrue("the row must be laid out by the packer, not concatenated",
+                   body.contains("Log.packRow(toString() +"));
         assertTrue("the tally must come from the collection pass",
                    body.contains("return new LeaseTunnels(goodTunnels, zeroHopTunnel, rejected)"));
         assertTrue("rotation must count as a reason",

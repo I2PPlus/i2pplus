@@ -7657,39 +7657,40 @@ public class TunnelPool {
     }
 
     /**
-     * <p>Why the pool came out short, as inline segments: what it was
-     * choosing from, and what it turned away for each reason.
-     * <p>"Have 3 of 8" cannot be acted on by itself. It is the same string
-     * whether the pool holds three tunnels or eight tunnels it cannot
-     * advertise, and those two need opposite fixes - build more tunnels, or
-     * stop disqualifying the ones that exist. The tally says which, and it
-     * names each reason in prose rather than as an enum constant a reader
-     * would have to look up. It stays on the row that already says what is
-     * short - a continuation carrying only "Pool tunnels: 1" spends a line
-     * for three words, which is what the measured records did.
+     * <p>Why the pool came out short, as bare segments for {@link Log#packRow}: how many
+     * leases it turned away in total, then the same total broken down by reason, then what
+     * it was choosing from.
+     * <p>"Have 3 of 8" cannot be acted on by itself. It is the same string whether the pool
+     * holds three tunnels or eight tunnels it cannot advertise, and those two need opposite
+     * fixes - build more tunnels, or stop disqualifying the ones that exist. The tally says
+     * which, and it names each reason in prose rather than as an enum constant a reader
+     * would have to look up.
+     * <p>The segments are bare because the packer writes the separators: the form this
+     * replaced joined them itself and put {@code "Not offered ->"} in the middle of an
+     * already-full line, so the arrow pointed at a tally instead of at an outcome and 52 of
+     * the rows ran to 110 characters.
      *
      * @param rejected tunnels turned away, by reason; empty when unknown
-     * @param poolTunnels how many tunnels the pool was choosing from, negative
-     *                    when unknown
-     * @return the {@code " * key: value"} segments, empty when there is nothing
-     *         to say
+     * @param poolTunnels how many tunnels the pool was choosing from, negative when unknown
+     * @return the segments, empty when there is nothing to say
      * @since 0.9.72+
      */
-    static String shortfallDetail(Map<LeaseRejection, Integer> rejected, int poolTunnels) {
-        StringBuilder buf = new StringBuilder(" * ");
-        boolean any = false;
+    static List<String> shortfallSegments(Map<LeaseRejection, Integer> rejected, int poolTunnels) {
+        List<String> segs = new ArrayList<>(LeaseRejection.values().length + 2);
+        int total = 0;
         for (LeaseRejection why : LeaseRejection.values()) {
             Integer count = rejected.get(why);
             if (count == null || count == 0) {continue;}
-            buf.append(any ? " * " : "Not offered -> ")
-               .append(why.label()).append(": ").append(count);
-            any = true;
+            total += count;
+            segs.add(why.label() + ": " + count);
+        }
+        if (!segs.isEmpty()) {
+            segs.add(0, "Not offered: " + total);
         }
         if (poolTunnels >= 0) {
-            buf.append(any ? " * " : "").append("Pool tunnels: ").append(poolTunnels);
-            any = true;
+            segs.add("Pool tunnels: " + poolTunnels);
         }
-        return any ? buf.toString() : "";
+        return segs;
     }
 
     /**
@@ -7719,10 +7720,13 @@ public class TunnelPool {
             // minute, carrying the minimum a usable set needs.
             if (isMateriallyShort(leases.size(), wanted) && shouldLogShortfall(now)) {
                 if (_log.shouldWarn()) {
-                    _log.warn(toString() + " -> Not enough leases for a full LeaseSet"
-                              + "\n* Have: " + leases.size() + " of " + wanted
-                              + " * Need at least: " + usableLeaseMinimum(wanted)
-                              + shortfallDetail(rejected, poolTunnels));
+                    List<String> segs = new ArrayList<>(8);
+                    segs.add("Have: " + leases.size() + " of " + wanted);
+                    segs.add("Need at least: " + usableLeaseMinimum(wanted));
+                    segs.addAll(shortfallSegments(rejected, poolTunnels));
+                    _log.warn(Log.packRow(toString() +
+                                          " -> Not enough leases for a full LeaseSet",
+                                          segs.toArray(new String[segs.size()])));
                 }
             }
             _hasIncompleteLeaseSet = true;
