@@ -1712,8 +1712,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                                 // so it runs at the peer's packet rate. One peer produced
                                 // 1,960 of these rows a second for 12 minutes.
                                 _log.warnThrottled("ssu-path-mismatch",
-                                                   "[SSU] Path response rejected -> The reply is not our challenge" +
-                                                   "\n* " + toShortString());
+                                                   Log.packRow("[SSU] Path response rejected -> The reply is not our challenge",
+                                                               peerSegments()));
                             }
                             _context.statManager().addRateData(STAT_PATH_RESPONSE_MISMATCH, 1);
                             // Keep the challenge we sent: the reply to it may still be
@@ -1738,20 +1738,19 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                         if (Arrays.equals(newIP, expectedIP)) {
                             // Same IP, different port - update address
                             if (_log.shouldInfo()) {
-                                _log.info("[SSU] Path response verified -> Updating the peer port"
-                                          + (superseded ? " (answers the challenge we replaced)" : "")
-                                          + "\n* From: " + _pendingRemoteHostId.getPort()
-                                          + " * To: " + from.getPort()
-                                          + "\n* Peer: " + toShortString());
+                                _log.info(Log.packRow("[SSU] Path response verified -> Updating the peer port" +
+                                                      (superseded ?
+                                                       " (answers the challenge we replaced)" : ""),
+                                                      peerThen("From: " + _pendingRemoteHostId.getPort(),
+                                                               "To: " + from.getPort())));
                             }
                             _transport.changePeerAddress(this, from);
                         } else {
                             // Different IP - warn but allow (may be legitimate change)
                             if (_log.shouldWarn()) {
-                                _log.warn("[SSU] Path response from a changed IP -> Updating the peer address"
-                                          + "\n* Peer: " + toShortString()
-                                          + " * Expected: " + _pendingRemoteHostId
-                                          + " * Received from: " + from);
+                                _log.warn(pathChangedIpRow(
+                                    peerThen("Expected: " + _pendingRemoteHostId,
+                                             "Received from: " + from)));
                             }
                             _transport.changePeerAddress(this, from);
                         }
@@ -1768,10 +1767,8 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                             // already replaced. A global key names one peer of the set
                             // and hides the rest.
                             _log.warnThrottled("ssu-path-no-challenge-" + _remotePeer.toShortBase64(),
-                                               "[SSU] Path response rejected -> It answers no challenge we sent"
-                                               + "\n* " + toShortString()
-                                               + "\n* Expected: " + _pendingRemoteHostId
-                                               + " * Received from: " + from);
+                                               pathNoChallengeRow(peerThen("Expected: " + _pendingRemoteHostId,
+                                                                          "Received from: " + from)));
                         }
                         // Track port hopping attempts, charged to the address the path response
                         // arrived on - the hosts the peer published in its own RouterInfo prove
@@ -1806,6 +1803,58 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         if (banned) {
             destroyBannedSession();
         }
+    }
+
+    /**
+     * <p>The peer's own segments followed by the caller's, as one list for
+     * {@link Log#packRow(String, List)}.
+     * <p>The migration rows all name the peer and then the two addresses the path response
+     * was expected from and arrived on. Joining that by hand is what put a labelled peer run
+     * behind another label - {@code * Peer: Router: [~nOm4T] * Address: ...} - and left one
+     * continuation line 163 columns wide. The packer needs the segments as values to lay them
+     * out, so this is where they are collected.
+     *
+     * @param extra the caller's {@code key: value} segments, in the order the row names them
+     * @return the peer's three segments then the caller's, never null
+     * @since 0.9.72+
+     */
+    private List<String> peerThen(String... extra) {
+        List<String> rv = new ArrayList<>(3 + extra.length);
+        rv.addAll(peerSegments());
+        rv.addAll(Arrays.asList(extra));
+        return rv;
+    }
+
+    /**
+     * <p>The row for a path response that verified but arrived from a different IP, where the
+     * peer's address is updated anyway.
+     * <p>Joined by hand it ran to one continuation line of 163 columns - four times the page -
+     * because the peer run was written behind a second label, {@code * Peer: Router: [~nOm4T]
+     * * Address: ... * Direction: Inbound}, and every address on the line is 21 characters of
+     * IPv6. The packer breaks between segments and never inside an address, so the row keeps
+     * its shape at any address length.
+     *
+     * @param segments the peer's segments then the expected and received addresses
+     * @return the row, every emitted line inside the column
+     * @since 0.9.72+
+     */
+    static String pathChangedIpRow(List<String> segments) {
+        return Log.packRow("[SSU] Path response from a changed IP -> Updating the peer address",
+                           segments);
+    }
+
+    /**
+     * <p>The row for a path response that answers no challenge this router sent.
+     * <p>The same hand-joined shape as {@link #pathChangedIpRow}, and the same fix: the peer
+     * run and the two addresses are segments for the packer, not text glued behind a label.
+     *
+     * @param segments the peer's segments then the expected and received addresses
+     * @return the row, every emitted line inside the column
+     * @since 0.9.72+
+     */
+    static String pathNoChallengeRow(List<String> segments) {
+        return Log.packRow("[SSU] Path response rejected -> It answers no challenge we sent",
+                           segments);
     }
 
     /**

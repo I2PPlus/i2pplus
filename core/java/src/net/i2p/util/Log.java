@@ -409,6 +409,19 @@ public class Log {
     }
 
     /**
+     * <p>The same row for a caller holding its segments in a list rather than writing them
+     * out at the call site: see {@link #packRow(String, String...)}.
+     *
+     * @param head the row up to its first segment, never null
+     * @param segments each a {@code key: value} pair; null or empty entries are skipped
+     * @return the row, on one line when the segments fit the column, never null
+     * @since 0.9.72+
+     */
+    public static String packRow(String head, List<String> segments) {
+        return packRow(head, segments.toArray(new String[0]));
+    }
+
+    /**
      * <p>A log row: its head, then its segments, packed onto as few lines as the column
      * allows.
      * <p>A row that breaks after its head whatever the segments hold spends a whole line

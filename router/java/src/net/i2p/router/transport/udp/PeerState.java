@@ -4,6 +4,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -3087,8 +3088,24 @@ public class PeerState {
      * @since 0.9.71+
      */
     String toShortString() {
-        return "Router: [" + _shortHash + "] * Address: " + _remoteHostId +
-               " * Direction: " + (_isInbound ? "Inbound" : "Outbound");
+        return String.join(" * ", peerSegments());
+    }
+
+    /**
+     * <p>The same three facts as a list, for a caller that lays its row out with
+     * {@link Log#packRow} and decides where the line breaks.
+     * <p>A caller that labels this run gets a segment nested inside another segment's label:
+     * {@code * Peer: Router: [~nOm4T] * Address: 172.56.24.207:35114 * Direction: Inbound}
+     * ran 163 columns on one live router, and the nested label reads as a broken link and a
+     * stray value. Handing over the segments lets the peer be named once, by its own labels.
+     *
+     * @return the three labelled segments, in order, never null
+     * @since 0.9.72+
+     */
+    List<String> peerSegments() {
+        return Arrays.asList("Router: [" + _shortHash + "]",
+                             "Address: " + _remoteHostId,
+                             "Direction: " + (_isInbound ? "Inbound" : "Outbound"));
     }
 
     @Override
