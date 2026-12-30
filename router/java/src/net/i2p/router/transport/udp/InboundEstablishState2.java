@@ -379,16 +379,20 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             if (flood && !ri.equals(old)) {
                 FloodfillNetworkDatabaseFacade fndf = (FloodfillNetworkDatabaseFacade) _context.netDb();
                 if (fndf.floodConditional(ri)) {
-                    if (_log.shouldDebug()) {_log.debug("[SSU] Flooded the RouterInfo: " + h);}
+                    if (_log.shouldDebug()) {_log.debug("[SSU] Flooded the RouterInfo " + routerTag(h));}
                 } else {
-                    if (_log.shouldInfo()) {_log.info("[SSU] Declined request to flood RouterInfo: " + h);}
+                    if (_log.shouldInfo()) {_log.info("[SSU] Declined request to flood RouterInfo " + routerTag(h));}
                 }
             }
         } catch (IllegalArgumentException iae) {
             // generally expired/future RI
             long now = _context.clock().now();
             long published = ri.getPublished();
-            throw new RIException("RouterInfo store fail: " + ri, storeFailureReason(now, published), iae);
+            // The peer, not the RouterInfo: toString() on that is the whole entry -
+            // every address, every option and the full key - on a row whose finding is
+            // that the entry was refused, and the hash is what says whose.
+            throw new RIException("RouterInfo store failed for " + routerTag(h),
+                                  storeFailureReason(now, published), iae);
         }
 
         _receivedConfirmedIdentity = _receivedUnconfirmedIdentity;
@@ -696,7 +700,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             if (ri.verifySignature()) {
                 _context.blocklist().add(_aliceIP);
             }
-            throw new RIException("Router is banned: " + h.toBase64(), REASON_BANNED);
+            throw new RIException("Router is banned " + routerTag(h), REASON_BANNED);
         }
 
         if (ri.getNetworkId() != _context.router().getNetworkID()) {
@@ -756,7 +760,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                                    "] -> More than " + UDPAddress.MAX_INTRODUCERS + " introducers");
             }
             _context.commSystem().forceDisconnect(h, "Too many introducers");
-            throw new RIException("Too many introducers: " + h, REASON_BANNED);
+            throw new RIException("Too many introducers " + routerTag(h), REASON_BANNED);
         }
 
         String cap = ri.getCapabilities();
@@ -779,7 +783,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                           h.toShortBase64() + "] -> " + version + " / " + bw + "U");
             }
             _context.commSystem().forceDisconnect(h, "Old and slow (" + version + ")");
-            throw new RIException("Old and slow: " + h, REASON_BANNED);
+            throw new RIException("Old and slow " + routerTag(h), REASON_BANNED);
         }
 
         if (refusesTunnels(cap, version)) {
@@ -796,8 +800,26 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                           "] -> Floodfill refusing tunnels");
             }
             _context.commSystem().forceDisconnect(h, "Refuses tunnels");
-            throw new RIException("Refuses tunnels: " + h, REASON_BANNED);
+            throw new RIException("Refuses tunnels " + routerTag(h), REASON_BANNED);
         }
+    }
+
+    /**
+     * <p>A peer as the bracketed six-character base64 the console log linkifier parses as
+     * a router.
+     * <p>Every rejection in this class names the peer it is about, and a bare
+     * {@code Hash} in a message is the full 43-character base64 with nothing around it:
+     * dead text in the log page, a value too long for the line, and one that repeats on
+     * every row for the same peer. A hash that has no data yet degrades to a word rather
+     * than to "null" or an empty pair of brackets the linkifier would misread.
+     *
+     * @param h the peer's hash, null tolerated
+     * @return the tag, {@code [xxxxxx]}, never null
+     * @since 0.9.72+
+     */
+    static String routerTag(Hash h) {
+        String b64 = h != null ? h.toShortBase64() : null;
+        return '[' + (b64 != null ? b64 : "unknown") + ']';
     }
 
     /**
@@ -1793,11 +1815,17 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
          */
         public int getReason() {return rsn;}
         /**
-         * <p>Build the detail message, prefixed with the numeric reason code.
-         * @return the reason code followed by the underlying exception message
+         * <p>The detail message with the rejection code beside it, not in front of it.
+         * <p>The words are the finding and the number is the grep handle, so the words
+         * lead: a reader skimming the log gets "Router is banned [AbC123]" and not
+         * "Code 1: Router is banned ...", where the number is noise until they have
+         * already read what happened. The code stays in the message for anyone grepping
+         * for a specific rejection.
+         *
+         * @return the underlying message followed by the reason code
          */
         @Override
-        public String getMessage() {return "Code " + rsn + ": " + super.getMessage();}
+        public String getMessage() {return super.getMessage() + " (Code: " + rsn + ')';}
     }
 
 }

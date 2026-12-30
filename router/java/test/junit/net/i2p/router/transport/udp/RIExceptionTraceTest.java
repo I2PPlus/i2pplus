@@ -6,6 +6,8 @@ import java.io.IOException;
 
 import org.junit.Test;
 
+import net.i2p.data.Hash;
+
 /**
  * <p>Pins that an {@link InboundEstablishState2.RIException} carries no stack trace
  * of its own. Every one of them is raised while handling a packet from a peer
@@ -28,7 +30,8 @@ public class RIExceptionTraceTest {
 
     /**
      * <p>A rejection with no cause has no frames, and the reason code and the words
-     * are still there for the reader.
+     * are still there for the reader - the words first, since they are the finding,
+     * and the code beside them as the grep handle.
      */
     @Test
     public void testRejectionCarriesNoTrace() {
@@ -37,7 +40,7 @@ public class RIExceptionTraceTest {
                                                        SSU2Util.REASON_NETID);
         assertEquals(0, rie.getStackTrace().length);
         assertNull(rie.getCause());
-        assertEquals("Code " + SSU2Util.REASON_NETID + ": SSU2 network ID mismatch",
+        assertEquals("SSU2 network ID mismatch (Code: " + SSU2Util.REASON_NETID + ')',
                      rie.getMessage());
     }
 
@@ -55,7 +58,43 @@ public class RIExceptionTraceTest {
         assertSame(iae, rie.getCause());
         assertTrue("the cause must still say where it happened",
                    iae.getStackTrace().length > 0);
-        assertEquals("Code " + SSU2Util.REASON_BANNED + ": RouterInfo store fail",
+        assertEquals("RouterInfo store fail (Code: " + SSU2Util.REASON_BANNED + ')',
                      rie.getMessage());
+    }
+
+    /**
+     * <p>The words lead and the code trails. A row that opens "Code 17: " makes the
+     * reader decode a number before reaching what happened, and the code is a bare int
+     * with no words of its own - it is a grep handle, not a finding.
+     */
+    @Test
+    public void theWordsLeadAndTheCodeTrails() {
+        InboundEstablishState2.RIException rie =
+                new InboundEstablishState2.RIException("Too many introducers [AbC123]",
+                                                       SSU2Util.REASON_BANNED);
+        String msg = rie.getMessage();
+        assertTrue(msg, msg.startsWith("Too many introducers "));
+        assertTrue(msg, msg.endsWith("(Code: " + SSU2Util.REASON_BANNED + ')'));
+    }
+
+    /**
+     * <p>A peer named in a rejection takes the bracketed six-character base64 the log
+     * viewer links as a router. A bare {@code Hash} is the full 43-character base64 with
+     * nothing around it: dead text in the log page, too long for the line, and the same
+     * value on every row for that peer. A hash with no data degrades to a word, never to
+     * "null" or an empty pair of brackets the linkifier would misread.
+     */
+    @Test
+    public void aPeerIsNamedInTheLinkedRouterForm() {
+        byte[] bytes = new byte[32];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) i;
+        }
+        String tag = InboundEstablishState2.routerTag(Hash.create(bytes));
+        assertEquals("brackets around a six-character base64 prefix", 8, tag.length());
+        assertTrue(tag, tag.charAt(0) == '[' && tag.charAt(tag.length() - 1) == ']');
+        assertEquals(tag, InboundEstablishState2.routerTag(Hash.create(bytes)));
+        assertEquals("[unknown]", InboundEstablishState2.routerTag(null));
+        assertEquals("[unknown]", InboundEstablishState2.routerTag(new Hash()));
     }
 }
