@@ -64,13 +64,47 @@ public class ContextRejectedLineTest {
     }
 
     /**
+     * <p>Builds a record with stdout silenced, for the cases where the context whose
+     * name goes in the record is constructed on the spot.
+     * <p>Constructing a context installs it, and a second install is rejected with an
+     * error logged on the incumbent's log manager - which writes to stdout in a test
+     * JVM with no log file configured. These cases test only the record's text, so that
+     * row is the test's own noise, and it lands in whatever stream a later case is
+     * capturing.
+     *
+     * @param build the record to build, constructing whatever context it needs
+     * @return what {@code build} returned, never null
+     */
+    private static String silenced(LineBuild build) {
+        ByteArrayOutputStream sink = new ByteArrayOutputStream();
+        PrintStream orig = System.out;
+        System.setOut(new PrintStream(sink, true));
+        try {
+            return build.get();
+        } finally {
+            System.setOut(orig);
+        }
+    }
+
+    /** <p>Makes a record; lets the caller construct a context inside the expression.</p> */
+    private interface LineBuild {
+
+        /**
+         * <p>Builds the record under test.
+         *
+         * @return the record, never null
+         */
+        String get();
+    }
+
+    /**
      * <p>The record names the class of the context that was rejected - the old text
      * said "a second one" and left the reader to work out which of the two
      * constructors ran.
      */
     @Test
     public void theLineNamesTheRejectedContext() {
-        String line = I2PAppContext.contextRejectedLine(new TestContext());
+        String line = silenced(() -> I2PAppContext.contextRejectedLine(new TestContext()));
         assertTrue(line, line.contains("Rejected: " + TestContext.class.getName()));
     }
 
@@ -92,7 +126,7 @@ public class ContextRejectedLineTest {
      */
     @Test
     public void theLineSaysTheFirstContextStays() {
-        String line = I2PAppContext.contextRejectedLine(freshContext());
+        String line = silenced(() -> I2PAppContext.contextRejectedLine(freshContext()));
         int arrow = line.indexOf(" -> ");
         assertTrue(line, arrow > 0);
         assertTrue(line, line.substring(arrow).contains("Keeping the context already in force"));
@@ -104,7 +138,7 @@ public class ContextRejectedLineTest {
      */
     @Test
     public void theLineFollowsHousePresentation() {
-        String line = I2PAppContext.contextRejectedLine(new TestContext());
+        String line = silenced(() -> I2PAppContext.contextRejectedLine(new TestContext()));
         assertFalse(line, line.contains("["));
         assertFalse(line, line.contains("]"));
         assertFalse(line, line.contains(";"));
@@ -114,8 +148,9 @@ public class ContextRejectedLineTest {
     /** <p>Every emitted line fits the log budget. */
     @Test
     public void everyEmittedLineFitsTheBudget() {
-        for (String line : new String[] {I2PAppContext.contextRejectedLine(new TestContext()),
-                                         I2PAppContext.contextRejectedLine(freshContext()),
+        String built = silenced(() -> I2PAppContext.contextRejectedLine(new TestContext()));
+        String fresh = silenced(() -> I2PAppContext.contextRejectedLine(freshContext()));
+        for (String line : new String[] {built, fresh,
                                          I2PAppContext.contextRejectedLine(null)}) {
             for (String part : line.split("\n")) {
                 assertTrue(part + " (" + part.length() + ')', part.length() <= 100);
