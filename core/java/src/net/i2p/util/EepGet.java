@@ -2231,17 +2231,21 @@ public class EepGet {
     }
 
     /**
-     * <p>The row for a fetch that ended without success - the reason and the host it
-     * failed against, then the path, the attempt counts and the last HTTP status.
-     * <p>The reason is a single scalar and the fact an operator acts on, so line 1 carries
-     * it. The host is the other half of what to act on, so it goes on that line too - it
-     * fits beside a measured reason of 62 characters with room left - and only moves down
-     * when the reason is long enough to push it past the column. The path is what says what
-     * was being fetched, and a tracker announce's query is 800 characters of destination -
-     * long enough to push the reason off the log page - so it is shortened to fit one line
-     * of its own. The attempt counts are a breakdown of the failure, so they follow, and
-     * "without data" names the count that ended the loop - the attempt total alone does not
-     * show it.
+     * <p>The row for a fetch that ended without success - the host it failed against and
+     * the reason for it, then the path, the attempt counts and the last HTTP status.
+     * <p>The host is the fact an operator acts on - which site is unreachable - and the
+     * reason is the other half of that, so both ride the head line: {@code Fetch failed
+     * for sigmatracker.i2p -> No LeaseSet}. The host used to be a {@code Host:} segment
+     * behind the reason, spending a label to point at the subject of its own row and
+     * pushing the path and the counts down the page; the other rows in this class already
+     * name the host on the head ({@code Attempt 3/11 from <host> failed}). A base32 host
+     * and a long reason do not fit one line, and there the host goes back to being the
+     * first segment rather than pushing the finding off the page.
+     * <p>The path is what says what was being fetched, and a tracker announce's query is
+     * 800 characters of destination - long enough to push the reason off the log page - so
+     * it is shortened to fit one line of its own. The attempt counts are a breakdown of the
+     * failure, so they follow, and "without data" names the count that ended the loop - the
+     * attempt total alone does not show it.
      *
      * @param reason why the last attempt failed, from {@link #failureReason} or
      *               {@link #statusFailureReason}, null when no attempt completed
@@ -2254,9 +2258,15 @@ public class EepGet {
      */
     static String failureRow(String reason, String url, int attempts,
                              int unproductive, int statusCode) {
-        return Log.packRow("[Eepget] Fetch failed -> " +
-                           (reason != null ? reason : "No attempt completed"),
-                           "Host: " + hostLabel(url),
+        String failed = "[Eepget] Fetch failed";
+        String host = hostLabel(url);
+        String words = reason != null ? reason : "No attempt completed";
+        // The host leads the finding when the head can hold it. A 60-character base32 host
+        // in front of a 60-character reason cannot, and there the head keeps the finding
+        // whole and the host becomes the first segment instead.
+        boolean leads = (failed + " for " + host + " -> " + words).length() <= Log.LINE_LIMIT;
+        return Log.packRow(failed + (leads ? " for " + host : "") + " -> " + words,
+                           leads ? "" : "Host: " + host,
                            URL_SEGMENT + pathLabel(url),
                            "Attempts: " + attempts,
                            "Without data: " + unproductive,
@@ -2372,20 +2382,40 @@ public class EepGet {
     }
 
     /**
-     * <p>Drop the streaming detail from a connect failure. The streaming layer
-     * reports which leg of its handshake died - "Connection timed out: SYN not
-     * acknowledged" - and a fetch acts the same way whichever leg it was: the
-     * peer did not answer. The full message stays on the exception for the
-     * tunnel and SAM clients that do branch on it.
+     * <p>The reason for a fetch that ended without success, reduced to what the row does
+     * not already say.
+     * <p>A streaming failure arrives as the message the streaming layer hands the
+     * application, which is written to stand on its own: {@code "Connection failed: No
+     * LeaseSet for destination"}. Here it follows an arrow that has already said the fetch
+     * failed, and the host it failed against is named in front of that arrow, so 19
+     * columns of the message restate the finding and 15 more point back at the host -
+     * 59 of the 186 fetch-failure rows in one 78-minute window carried that prefix.
+     * <p>A {@code ": SYN "} clause is cut for the same reason the prefix is: it names a
+     * retransmit detail of the same failed connect, and the row that follows it carries
+     * the retransmit counts. Only the row is shortened - the full message stays on the
+     * exception, which the tunnel and SAM clients do branch on.
+     * retransmit detail of the same failed connect, and the row that follows it carries
+     * the retransmit counts.
      *
-     * @param msg the exception message, non-null and non-empty
-     * @return the message, without a trailing streaming handshake clause
+     * @param msg the exception message or the server's reason phrase, not null
+     * @return the words for the row, empty only when the input was empty
      * @since 0.9.72+
      */
     static String briefReason(String msg) {
         int i = msg.indexOf(": SYN ");
-        return i > 0 ? msg.substring(0, i) : msg;
+        String rv = i > 0 ? msg.substring(0, i) : msg;
+        if (rv.startsWith(FAILURE_PREFIX)) {rv = rv.substring(FAILURE_PREFIX.length());}
+        if (rv.endsWith(DESTINATION_TAIL)) {rv = rv.substring(0, rv.length() - DESTINATION_TAIL.length());}
+        // A message that was nothing but the dropped parts keeps them: an empty reason
+        // would leave the row with an arrow pointing at nothing.
+        return rv.isEmpty() ? msg : rv;
     }
+
+    /** <p>The opening clause a streaming error constant carries, which the row's arrow says.</p> */
+    private static final String FAILURE_PREFIX = "Connection failed: ";
+
+    /** <p>The tail of a no-LeaseSet reason, naming the host the head of the row names.</p> */
+    private static final String DESTINATION_TAIL = " for destination";
 
     /**
      * <p>Cut a reason to {@link #MAX_REASON_LEN}. A runaway redirect chain puts its

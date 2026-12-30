@@ -257,23 +257,41 @@ public class EepGetUrlLabelTest {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
         }
-        assertTrue(row, row.startsWith("[Eepget] Fetch failed -> Connection failed: No LeaseSet"));
-        assertTrue(row, row.contains("Host: sigmatracker.i2p"));
+        assertTrue(row, row.startsWith("[Eepget] Fetch failed for sigmatracker.i2p -> " +
+                                       "Connection failed: No LeaseSet"));
+        assertFalse("the host is a segment of its own: " + row, row.contains("Host:"));
         assertTrue(row, row.contains("Attempts: 5 * Without data: 5"));
     }
 
     /**
-     * <p>A host too long to fit beside the reason moves onto a continuation line rather
-     * than off the row, and an HTTP status is a segment of its own - never a bare number
-     * glued to the reason. The live rows reached 100 characters this way: the reason and a
-     * 25-character tracker host and the start of the path on one line.
+     * <p>The host leads the finding, not a segment beside it. The measured rows spent a
+     * {@code Host: } label pointing at the subject of the row: 63 of them in one 78-minute
+     * window named sigmatracker.i2p twice over, once after "Fetch failed for" would have
+     * said it and once under its own key.
+     */
+    @Test
+    public void theHostLeadsTheFailureRow() {
+        String row = EepGet.failureRow("Not Found", "http://sigmatracker.i2p/a?info_hash=hidden",
+                                       2, 2, 404);
+        assertTrue(row, row.startsWith("[Eepget] Fetch failed for sigmatracker.i2p -> Not Found"));
+        assertFalse("a Host: segment repeating the head: " + row, row.contains("Host:"));
+    }
+
+    /**
+     * <p>A host too long to fit in front of the reason goes back to being a segment rather
+     * than pushing the finding off the row, and an HTTP status is a segment of its own -
+     * never a bare number glued to the reason. A base32 eepsite host and a long streaming
+     * reason is the pair that does it: 60 characters of host in front of 44 of reason.
      */
     @Test
     public void aLongHostMovesDownTheRowNotOffIt() {
-        String url = "http://tracker.insulaocculta.i2p/scrape?info_hash=hidden";
+        String b32 = "tc73n4kiblgqb7pb73twqvd355b333k5j3d3d3d3d3d3d3d3d3dq.b32.i2p";
+        String url = "http://" + b32 + "/news.su3";
         String row = EepGet.failureRow("Connection failed: No LeaseSet for destination",
                                        url, 1, 1, 503);
-        assertTrue(row, row.contains("Host: tracker.insulaocculta.i2p"));
+        assertTrue(row, row.startsWith("[Eepget] Fetch failed -> Connection failed: No LeaseSet"));
+        assertTrue("the long host is nowhere: " + row,
+                   row.contains("Host: " + EepGet.hostLabel(url)));
         assertTrue(row, row.contains("Status: 503"));
         for (String line : row.split("\n")) {
             assertTrue("line runs " + line.length() + " chars: " + line,

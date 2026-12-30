@@ -60,6 +60,30 @@ public class EepGetFailureReasonTest {
         assertEquals(": SYN not acknowledged", EepGet.briefReason(": SYN not acknowledged"));
     }
 
+    /**
+     * <p>The row says more than the message does, so the message's own framing is dropped
+     * from it. The arrow has already said the fetch failed, and the head has already named
+     * the host it failed against: 59 of the 186 fetch-failure rows in one 78-minute window
+     * opened with "Connection failed: ", and 15 columns more of the same message pointed
+     * back at the host standing in front of the arrow.
+     */
+    @Test
+    public void theReasonDropsWhatTheRowAlreadySays() {
+        assertEquals("No LeaseSet",
+                     EepGet.briefReason("Connection failed: No LeaseSet for destination"));
+        assertEquals("Closed by remote before establishment",
+                     EepGet.briefReason("Connection failed: Closed by remote before establishment"));
+        // A message that is nothing but the dropped framing keeps it - the row's arrow must
+        // not be left pointing at nothing.
+        assertEquals("Connection failed: ", EepGet.briefReason("Connection failed: "));
+        // Only the row is shortened: the exception keeps the message the tunnel and SAM
+        // clients branch on.
+        IOException ioe = new IOException("Connection failed: No LeaseSet for destination");
+        assertEquals("No LeaseSet", EepGet.failureReason(ioe, THIRTY_S));
+        assertEquals("the application still sees the constant it matches on",
+                     "Connection failed: No LeaseSet for destination", ioe.getMessage());
+    }
+
     @Test
     public void bareTimeoutNamesTheBudget() {
         // The common case behind thousands of "Transfer failed -> null" lines:
