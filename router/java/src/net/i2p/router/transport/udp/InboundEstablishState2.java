@@ -1354,7 +1354,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 // The reason matters: an already-FAILED state is an ordinary race with a
                 // peer that gave up on us first, while a key or payload rejection is a
                 // real protocol failure. They were indistinguishable in the log.
-                long suppressed = EstablishmentManager.getCorruptConfirmSuppressed();
+                long suppressed = EstablishmentManager.takeCorruptConfirmSuppressed();
                 // The state we were in is the reason a confirmation is corrupt, so
                 // it goes after the arrow, and the root cause of the rejection on a
                 // bullet beside the count of lines this throttle already swallowed.

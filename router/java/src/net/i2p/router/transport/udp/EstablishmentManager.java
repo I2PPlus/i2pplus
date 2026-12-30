@@ -423,12 +423,21 @@ public class EstablishmentManager {
     }
 
     /**
-     * <p>Inbound give-up events rate-limited away since the last report.
+     * <p>Inbound give-up events rate-limited away since the last report, and the count
+     * of them starts over.
+     * <p>The row it feeds says {@code (1/N shown)} - this row stands for N events - so
+     * the count has to be the events since the row before it. Read without clearing, it
+     * was the total since startup: 496 of these rows on a live router in 9h52m carried a
+     * tally that climbed monotonically from 5 to 2,900, so the last row claimed to stand
+     * for 2,900 give-ups while it stood for the handful since the previous one, and the
+     * family added up to 686,837 events that never happened.
+     * <p>Call it once, immediately before writing the row - clearing here means a second
+     * read reports nothing.
      *
-     * @return the number of suppressed give-up events
+     * @return the suppressed give-up events since the last row was written, 0 for none
      * @since 0.9.71+
      */
-    static long getInboundGiveupSuppressed() { return _inboundGiveupSuppressed.get(); }
+    static long takeInboundGiveupSuppressed() { return _inboundGiveupSuppressed.getAndSet(0); }
     /** <p>When a corrupt confirm was last logged. */
     private static final AtomicLong _lastCorruptConfirmLog = new AtomicLong();
     /** <p>Corrupt confirm logs suppressed since the last one. */
@@ -452,12 +461,22 @@ public class EstablishmentManager {
     }
 
     /**
-     * <p>How many corrupt-SessionConfirmed events were rate-limited away.
+     * <p>How many corrupt-SessionConfirmed events were rate-limited away since the last
+     * report, and the count of them starts over.
+     * <p>The tally on the row is {@code (1/N shown)} - the row stands for N events - so N
+     * has to be the events since the row before it. Read without clearing it was the
+     * total since startup: 563 of these rows on a live router in 9h52m carried a tally
+     * that climbed monotonically from 138 to 49,055, and the family summed to 13.6M
+     * events that never happened.
+     * <p>The counter is shared with {@code InboundEstablishState2}, which takes the same
+     * throttle slot, so draining here is what keeps either row honest. Call it once,
+     * immediately before writing the row.
      *
-     * @return suppressed event count since the last emitted report
+     * @return the suppressed corrupt-SessionConfirmed events since the last row was
+     *         written, 0 for none
      * @since 0.9.71+
      */
-    static long getCorruptConfirmSuppressed() { return _corruptConfirmSuppressed.get(); }
+    static long takeCorruptConfirmSuppressed() { return _corruptConfirmSuppressed.getAndSet(0); }
 
     /**
      * <p>How long an endpoint whose SessionConfirmed named no reachable address family
@@ -2396,7 +2415,7 @@ public class EstablishmentManager {
                     logPolicyReject(state, e);
                 } else {
                     if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
-                        long suppressed = getCorruptConfirmSuppressed();
+                        long suppressed = takeCorruptConfirmSuppressed();
                         _log.warn("[SSU] Corrupt SessionConfirmed received -> " +
                                   corruptConfirmOutcome(holdOff)
                                   + "\n* " + state.toShortString()
@@ -3911,7 +3930,7 @@ public class EstablishmentManager {
                               DataHelper.formatDuration(budget)
                               + "\n* State: " + InboundEstablishState.stateWords(istate)
                               + " * Retried: " + (isRetrySent ? "yes" : "no")
-                              + Log.suppressedTally(getInboundGiveupSuppressed()));
+                              + Log.suppressedTally(takeInboundGiveupSuppressed()));
                 }
                 iter.remove(); // took too long
                 inboundState = cur;
