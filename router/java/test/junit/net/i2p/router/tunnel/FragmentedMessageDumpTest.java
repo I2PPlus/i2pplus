@@ -83,6 +83,19 @@ public class FragmentedMessageDumpTest {
     }
 
     /**
+     * <p>The bare form is for {@link net.i2p.util.Log#packRow}, which writes the separators
+     * itself - a segment that arrives already carrying one is printed twice, and the packer
+     * measures it, so the leading separator also steals two characters of the line.
+     */
+    @Test
+    public void theBareIdSegmentCarriesNoSeparator() {
+        String seg = message().idSegment();
+        assertEquals("MsgID: " + MSG_ID, seg);
+        assertFalse("a leading separator: [" + seg + ']', seg.startsWith(" "));
+        assertEquals(" * " + message().idSegment(), message().idString());
+    }
+
+    /**
      * <p>The target line keeps the brackets on the one value the log viewer can
      * resolve - the six-character router hash - and drops them from the tunnel id.
      */

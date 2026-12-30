@@ -66,7 +66,7 @@ public abstract class FastI2NPMessageImpl extends I2NPMessageImpl {
         if (type >= 0)
             headerSize--;
         if (maxLen < headerSize)
-            throw new I2NPMessageException("Payload is too short " + maxLen);
+            throw new I2NPMessageException(I2NPMessageException.tinyPayloadMessage(maxLen));
         int cur = offset;
         if (type < 0) {
             type = data[cur] & 0xff;
@@ -82,12 +82,8 @@ public abstract class FastI2NPMessageImpl extends I2NPMessageImpl {
         cur++;
 
         if (cur + size > data.length || headerSize + size > maxLen)
-            throw new I2NPMessageException("Payload is too short ["
-                                           + "data.len=" + data.length
-                                           + "maxLen=" + maxLen
-                                           + " offset=" + offset
-                                           + " cur=" + cur
-                                           + " wanted=" + size + "]: " + getClass().getSimpleName());
+            throw new I2NPMessageException(I2NPMessageException.shortPayloadMessage(size,
+                                                                                          data.length, maxLen));
 
         int sz = Math.min(size, maxLen - headerSize);
         readMessage(data, cur, sz, type);

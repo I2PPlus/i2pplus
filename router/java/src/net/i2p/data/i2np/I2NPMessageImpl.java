@@ -112,7 +112,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
         if (type >= 0)
             headerSize--;
         if (maxLen < headerSize)
-            throw new I2NPMessageException("Payload is too short " + maxLen);
+            throw new I2NPMessageException(I2NPMessageException.tinyPayloadMessage(maxLen));
         int cur = offset;
         if (type < 0) {
             type = data[cur] & 0xff;
@@ -126,12 +126,8 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
         cur += 2;
 
         if (cur + size > data.length || headerSize + size > maxLen)
-            throw new I2NPMessageException("Payload is too short ["
-                                           + "data.len=" + data.length
-                                           + "maxLen=" + maxLen
-                                           + " offset=" + offset
-                                           + " cur=" + cur
-                                           + " wanted=" + size + "]: " + getClass().getSimpleName());
+            throw new I2NPMessageException(I2NPMessageException.shortPayloadMessage(size,
+                                                                                          data.length, maxLen));
 
         int sz = Math.min(size, maxLen - headerSize);
         byte[] calc = SimpleByteCache.acquire(Hash.HASH_LENGTH);
@@ -386,7 +382,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     public static I2NPMessage fromRawByteArray(I2PAppContext ctx, byte[] buffer, int offset,
                                                int len, I2NPMessageHandler handler) throws I2NPMessageException {
         if (len < 5)
-            throw new I2NPMessageException("Payload is too short " + len);
+            throw new I2NPMessageException(I2NPMessageException.tinyPayloadMessage(len));
         int type = buffer[offset] & 0xff;
         offset++;
         I2NPMessage msg = createMessage(ctx, type);
@@ -423,7 +419,7 @@ public abstract class I2NPMessageImpl implements I2NPMessage {
     public static I2NPMessage fromRawByteArrayNTCP2(I2PAppContext ctx, byte[] buffer, int offset,
                                                     int len, I2NPMessageHandler handler) throws I2NPMessageException {
         if (len < 9)
-            throw new I2NPMessageException("Payload is too short " + len);
+            throw new I2NPMessageException(I2NPMessageException.tinyPayloadMessage(len));
         int type = buffer[offset] & 0xff;
         offset++;
         I2NPMessage msg = createMessage(ctx, type);

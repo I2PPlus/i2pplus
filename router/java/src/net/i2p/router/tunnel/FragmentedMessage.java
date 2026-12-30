@@ -375,7 +375,19 @@ class FragmentedMessage {
      * @since 0.9.72+
      */
     String idString() {
-        return " * MsgID: " + _messageId;
+        return " * " + idSegment();
+    }
+
+    /**
+     * <p>The same message id as a bare segment, {@code MsgID: 12345}, for a caller that
+     * lays its row out with {@link net.i2p.util.Log#packRow} - the packer writes the
+     * separators itself, and a segment that arrives carrying one is written twice.
+     *
+     * @return the segment with no leading separator, never null
+     * @since 0.9.72+
+     */
+    String idSegment() {
+        return "MsgID: " + _messageId;
     }
 
     /**

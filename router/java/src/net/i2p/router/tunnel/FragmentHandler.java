@@ -792,17 +792,17 @@ class FragmentHandler {
             // material, beside the dump.
             if (_log.shouldDebug()) {
                 // The warn line, with the reassembly state and the dump below it.
-                _log.debug("Malformed defragmented message -> Dropping it" + msg.idString() +
-                           " * Error: " + ime.getMessage() +
+                _log.debug(Log.packRow("Malformed defragmented message -> Dropping it",
+                                       msg.idSegment(), Log.errorSegment(ime)) +
                            "\n* " + msg.detailString() +
                            "\n* DUMP:\n* " + HexDump.dump(data, 0, Math.min(data.length, 64)));
             } else if (_log.shouldWarn()) {
-                // One line. The exception message is of unknown length and may
-                // contain an arrow of its own, so it goes last, as a segment
-                // rather than a parenthetical: the prefix that gets grepped stays
-                // short, and nothing is appended after a value we do not control.
-                _log.warn("Malformed defragmented message -> Dropping it" + msg.idString() +
-                          " * Error: " + ime.getMessage());
+                // The reason is the finding, so it is a segment and not a parenthetical,
+                // and it is of unknown length and may carry an arrow of its own - the packer
+                // moves it to a continuation line instead of running the row past the page,
+                // which is what 31 of these rows in 9h52m did at 162 characters.
+                _log.warn(Log.packRow("Malformed defragmented message -> Dropping it",
+                                      msg.idSegment(), Log.errorSegment(ime)));
             }
         }
     }
