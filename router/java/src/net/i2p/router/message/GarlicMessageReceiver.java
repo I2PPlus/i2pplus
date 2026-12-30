@@ -264,7 +264,8 @@ public class GarlicMessageReceiver {
         if (now - start >= FAIL_WARN_MS && _decryptWindowStart.compareAndSet(start, now)) {
             int since = _decryptFailCount.getAndSet(0);
             return "Failed to decrypt " + since + " GarlicMessage" + (since == 1 ? "" : "s") +
-                   " in " + DataHelper.formatDuration(now - start);
+                   " -> Dropped, the sender must resend * Window: " +
+                   DataHelper.formatDuration(now - start);
         }
         return null;
     }

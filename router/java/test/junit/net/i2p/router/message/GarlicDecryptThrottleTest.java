@@ -1,6 +1,7 @@
 package net.i2p.router.message;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -99,7 +100,27 @@ public class GarlicDecryptThrottleTest {
             assertNull(GarlicMessageReceiver.decryptFailure(i));
         }
         String s = GarlicMessageReceiver.decryptFailure(TEN_MIN);
-        assertEquals("Failed to decrypt 500 GarlicMessages in 10m", s);
+        assertEquals("Failed to decrypt 500 GarlicMessages -> Dropped, the sender must resend" +
+                     " * Window: 10m", s);
+    }
+
+    /**
+     * <p>The row names what happened to the messages. The old one ended at the count and
+     * the window - "Failed to decrypt 30449 GarlicMessages in 10m" - which left the reader
+     * to work out whether the router retried, bounced or discarded them.
+     *
+     * @throws Exception if the counter or window field cannot be read reflectively
+     */
+    @Test
+    public void testSummarySaysWhatHappenedToTheMessages() throws Exception {
+        windowStart().set(0L);
+        for (int i = 1; i < 500; i++) {
+            GarlicMessageReceiver.decryptFailure(i);
+        }
+        String s = GarlicMessageReceiver.decryptFailure(TEN_MIN);
+        assertTrue(s, s.contains(" -> Dropped, the sender must resend"));
+        assertFalse("a count with no outcome is not a finding: " + s,
+                    s.contains(" in 10m"));
     }
 
     /**
@@ -119,7 +140,7 @@ public class GarlicDecryptThrottleTest {
             assertNull(GarlicMessageReceiver.decryptFailure(TEN_MIN + i));
         }
         String s = GarlicMessageReceiver.decryptFailure(2 * TEN_MIN);
-        assertEquals("Failed to decrypt 40 GarlicMessages in 10m", s);
+        assertEquals("Failed to decrypt 40 GarlicMessages -> Dropped, the sender must resend * Window: 10m", s);
     }
 
     /**
@@ -131,7 +152,7 @@ public class GarlicDecryptThrottleTest {
     public void testSingular() throws Exception {
         windowStart().set(0L);
         String s = GarlicMessageReceiver.decryptFailure(TEN_MIN);
-        assertEquals("Failed to decrypt 1 GarlicMessage in 10m", s);
+        assertEquals("Failed to decrypt 1 GarlicMessage -> Dropped, the sender must resend * Window: 10m", s);
     }
 
     /**
@@ -144,7 +165,7 @@ public class GarlicDecryptThrottleTest {
     public void testIdleWindowReportsItsRealLength() throws Exception {
         windowStart().set(0L);
         String s = GarlicMessageReceiver.decryptFailure(75 * 60 * 1000L);
-        assertEquals("Failed to decrypt 1 GarlicMessage in 75m", s);
+        assertEquals("Failed to decrypt 1 GarlicMessage -> Dropped, the sender must resend * Window: 75m", s);
     }
 
     /**
@@ -181,6 +202,6 @@ public class GarlicDecryptThrottleTest {
             }
         }
         assertEquals(1, summaries);
-        assertTrue(line, line.matches("Failed to decrypt \\d+ GarlicMessages in 10m"));
+        assertTrue(line, line.matches("Failed to decrypt \\d+ GarlicMessages -> Dropped, the sender must resend \\* Window: 10m"));
     }
 }
