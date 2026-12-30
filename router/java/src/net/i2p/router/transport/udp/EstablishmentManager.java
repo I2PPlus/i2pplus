@@ -438,6 +438,34 @@ public class EstablishmentManager {
      * @since 0.9.71+
      */
     static long takeInboundGiveupSuppressed() { return _inboundGiveupSuppressed.getAndSet(0); }
+
+    /**
+     * <p>The row for an inbound handshake this router stopped waiting for.
+     * <p>The state carries the retry question, so the row does not answer it twice. The
+     * longer deadline is entered only on {@code IB_STATE_RETRY_SENT}, whose own words are
+     * "retry sent, waiting for a new request", and a separate {@code Retried: yes}
+     * segment said the same thing back: 497 of these rows on a live router in 9h52m read
+     * {@code * State: retry sent, waiting for a new request * Retried: yes}, spending a
+     * segment on a value the segment before it already named.
+     * <p>The age is not a segment either - this branch runs once the attempt has used its
+     * budget, so age and budget are the same number plus a poll - and the budget printed
+     * is the one {@link #inboundEstablishBudget(boolean, long, long)} actually applied, so
+     * the row cannot report a deadline the attempt was not held to.
+     *
+     * @param peer the address the attempt came from, as its record renders it
+     * @param budgetMs the deadline that actually applied, in ms
+     * @param istate the handshake state the attempt had reached, may be null
+     * @param suppressed give-up events this row stands in for, 0 for none
+     * @return the row on two lines - the give-up with the budget it used, then the state
+     * @since 0.9.72+
+     */
+    static String inboundGiveupRow(String peer, long budgetMs,
+                                   InboundEstablishState.InboundState istate, long suppressed) {
+        return "[SSU] Giving up on inbound establishment from " + peer +
+               " -> Timed out after " + DataHelper.formatDuration(budgetMs) +
+               "\n* State: " + InboundEstablishState.stateWords(istate) +
+               Log.suppressedTally(suppressed);
+    }
     /** <p>When a corrupt confirm was last logged. */
     private static final AtomicLong _lastCorruptConfirmLog = new AtomicLong();
     /** <p>Corrupt confirm logs suppressed since the last one. */
@@ -3922,15 +3950,8 @@ public class EstablishmentManager {
                 long budget = inboundEstablishBudget(isRetrySent, MAX_IB_ESTABLISH_TIME.get(),
                                                      IB_RETRY_SENT_MAX_TIME);
                 if (_log.shouldWarn() && shouldLogInboundGiveup(_context.clock().now())) {
-                    // The age is not worth a segment of its own: this branch runs
-                    // when the attempt has used the budget, so age and budget are
-                    // the same number plus a poll.
-                    _log.warn("[SSU] Giving up on inbound establishment from "
-                              + cur.getRemoteHostId() + " -> Timed out after " +
-                              DataHelper.formatDuration(budget)
-                              + "\n* State: " + InboundEstablishState.stateWords(istate)
-                              + " * Retried: " + (isRetrySent ? "yes" : "no")
-                              + Log.suppressedTally(takeInboundGiveupSuppressed()));
+                    _log.warn(inboundGiveupRow(cur.getRemoteHostId().toString(), budget, istate,
+                                               takeInboundGiveupSuppressed()));
                 }
                 iter.remove(); // took too long
                 inboundState = cur;
