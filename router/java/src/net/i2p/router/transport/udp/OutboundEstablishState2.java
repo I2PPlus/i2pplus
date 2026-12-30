@@ -500,8 +500,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             long skew = recvOn - sendOn;
             String skewString = DataHelper.formatDuration(Math.abs(skew));
             if (_log.shouldWarn())
-                _log.warn("[SSU] Establishment failed -> Clock skew: " + skewString +
-                          " * " + toShortString());
+                _log.warn(skewFailureRow(skewString, toShortString()));
             if (sendOn == 0) {
                 // no datetime block
             } else if (sendOn < BuildTime.getEarliestTime() || sendOn > BuildTime.getLatestTime()) {
@@ -771,8 +770,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             _currentState != OutboundState.OB_STATE_REQUEST_SENT) {
             // not fatal
             if (_log.shouldDebug())
-                _log.debug("[SSU] Received a Retry -> Ignoring it" +
-                           " * Token: " + token + " * " + toShortString());
+                _log.debug(ignoredRetryRow(token, toShortString()));
             // retransmit session request, rate limit
             _nextSend = Math.max(_context.clock().now(), _lastSend + 750);
             return;
@@ -827,8 +825,7 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         if (_currentState != OutboundState.OB_STATE_REQUEST_SENT &&
             _currentState != OutboundState.OB_STATE_REQUEST_SENT_NEW_TOKEN) {
             // ignore dups
-            if (_log.shouldWarn()) {_log.warn("[SSU] Received SessionCreated -> Ignoring it" +
-                                              " * " + toShortString());}
+            if (_log.shouldWarn()) {_log.warn(duplicateSessionCreatedRow(toShortString()));}
             return;
         }
         if (_log.shouldDebug()) {_log.debug("[SSU] Received a SessionCreated on " + this);}
@@ -1101,6 +1098,53 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
         setIntroState(h, IntroState.INTRO_STATE_RELAY_REQUEST_SENT);
         introSent();
     }
+
+    /**
+     * <p>The row for a SessionCreated that arrives once the handshake is past the point
+     * where one fits - a duplicate, or one that outlived the attempt it answers.
+     * <p>The peer and the stage are a segment, not the tail of the sentence. The pair runs to
+     * 66 characters, and 28 of these rows on a live router reached 111 because the pair was
+     * concatenated onto the finding and ran past the page.
+     *
+     * @param peerAndState the peer and the stage this state is at, as {@link #toShortString()}
+     *                     renders them
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String duplicateSessionCreatedRow(String peerAndState) {
+        return Log.packRow("[SSU] Received SessionCreated -> Ignoring it", peerAndState);
+    }
+
+    /**
+     * <p>The row for a Retry that arrives while no exchange is waiting for one.
+     * <p>The token is hex, not a signed decimal - see {@code SSU2Util.hexId(long)} - and it
+     * is a segment beside the peer and the stage, so the row says what was ignored before it
+     * says to whom.
+     *
+     * @param token the token the Retry carried, signed as read from the wire
+     * @param peerAndState the peer and the stage, as {@link #toShortString()} renders them
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String ignoredRetryRow(long token, String peerAndState) {
+        return Log.packRow("[SSU] Received a Retry -> Ignoring it",
+                           "Token: " + SSU2Util.hexId(token), peerAndState);
+    }
+
+    /**
+     * <p>The row for an outbound handshake that failed on the peer's clock.
+     * <p>The skew stays in the sentence because it is the reason; the peer and the stage are
+     * the segment the packer moves down once the reason has filled the line.
+     *
+     * @param skew the clock difference, already formatted with its unit
+     * @param peerAndState the peer and the stage, as {@link #toShortString()} renders them
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String skewFailureRow(String skew, String peerAndState) {
+        return Log.packRow("[SSU] Establishment failed -> Clock skew: " + skew, peerAndState);
+    }
+
 
     /**
      * <p>Compact one-line establish-state identifier for log output: peer
