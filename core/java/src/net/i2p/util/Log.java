@@ -440,6 +440,26 @@ public class Log {
     }
 
     /**
+     * <p>How much room the value of a segment has and still fits a line of its own.
+     * <p>A caller that builds a long value before handing it to {@link #packRow} - a URL
+     * label, a hop list, a list of parameter names - has to size it first, and the column
+     * is not the budget. When a segment does not fit the head's line the packer starts a
+     * continuation, and that line carries a {@code * } prefix of its own which the caller
+     * never sees. Budgeting the bare column less the label is how a "fitting" 95-character
+     * URL label rendered at 102 columns - 16 of the 33 over-long lines in one 78-minute
+     * window were that row, every one of them a tracker announce whose query filled the
+     * budget exactly.
+     *
+     * @param label the segment's own label including its spacing, e.g. {@code "URL: "},
+     *              not null
+     * @return how many characters the text after the label may hold
+     * @since 0.9.72+
+     */
+    public static int segmentBudget(String label) {
+        return LINE_LIMIT - CONTINUATION.length() - label.length();
+    }
+
+    /**
      * <p>Why an operation failed, for a row that does not pass the throwable to the
      * logger. A stack trace exists to locate a bug, and at WARN the frames under a
      * routine failure - a closed socket, a refused connection, a short read - are the

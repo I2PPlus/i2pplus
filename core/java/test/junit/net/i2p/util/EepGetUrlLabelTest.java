@@ -187,10 +187,12 @@ public class EepGetUrlLabelTest {
     }
 
     /**
-     * <p>The path label is measured as a segment, not on its own. The row writes it under
-     * a five-character {@code URL: } label, and the budget was 96 - so a tracker announce
-     * that filled the budget landed at 101, one character over the column. 150 of the
-     * 1,047 over-long rows in one 592-minute window read exactly that way.
+     * <p>The path label is measured as it is emitted, not as the text alone. The row writes
+     * it under a five-character {@code URL: } label, and when the segment does not fit the
+     * head's line it starts a continuation line that carries a {@code * } prefix of its own.
+     * The budget counted the label and not the prefix, so a tracker announce that filled the
+     * budget landed at 102 columns. 16 of the 33 over-long continuation lines in one 78-minute
+     * window read exactly that way, every one of them a tracker announce.
      */
     @Test
     public void theUrlSegmentFitsTheColumnWithItsLabel() {
@@ -198,10 +200,46 @@ public class EepGetUrlLabelTest {
                          "http://opentracker.bt.i2p/a?" + announce().substring(announce().indexOf('?') + 1),
                          "http://sigmatracker.i2p/announce?" + announce().substring(announce().indexOf('?') + 1)};
         for (String url : urls) {
-            String segment = "URL: " + EepGet.pathLabel(url);
-            assertTrue("segment runs " + segment.length() + " chars: " + segment,
-                       segment.length() <= MAX_LINE);
+            // what the row actually writes: the continuation prefix, then the label
+            String line = "* URL: " + EepGet.pathLabel(url);
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
         }
+        // Parameters are dropped whole, so where the label stops depends on the width of
+        // the values. One announce lands exactly on the budget and renders at 102; the
+        // next one up lands short of it and looks fine, so a single fixture proves
+        // nothing. Every width has to fit.
+        for (int width = 1; width <= 20; width++) {
+            StringBuilder value = new StringBuilder();
+            for (int i = 0; i < width; i++) {
+                value.append('7');
+            }
+            String url = "http://sigmatracker.i2p/a?info_hash=hidden&peer_id=" +
+                         "%2dKT2604%2d3PehR3OUXxlh&port=6881&ip=" + destination() +
+                         "&uploaded=" + value + "&downloaded=0&left=0&compact=1";
+            String line = "* URL: " + EepGet.pathLabel(url);
+            assertTrue("width " + width + " line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
+    }
+
+    /**
+     * <p>The whole-label form rides a {@code Request: } line the same way, so its budget is
+     * that label's, not the shorter {@code URL: } one - the host and the query share the line
+     * and the prefix is nine characters, not five.
+     */
+    @Test
+    public void theWholeRequestLineFitsTheColumnWithItsLabel() {
+        String line = "* Request: " + EepGet.urlLabel(announce());
+        assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
+        StringBuilder host = new StringBuilder();
+        while (host.length() < 52) {
+            host.append("abcdefghijklmnopqrstuvwxyz234567");
+        }
+        String b32 = "* Request: " +
+                     EepGet.urlLabel("http://" + host + ".b32.i2p/a?" +
+                                     announce().substring(announce().indexOf('?') + 1));
+        assertTrue("line runs " + b32.length() + " chars: " + b32, b32.length() <= MAX_LINE);
     }
 
     /**

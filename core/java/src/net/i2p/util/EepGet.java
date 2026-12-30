@@ -2481,7 +2481,7 @@ public class EepGet {
     /**
      * <p>The request URL as a log-line label: {@link #redactedUrl}, without the
      * scheme, with the middle of a base32 host's hash left out, and with its query
-     * shortened to {@link #URL_LABEL_MAX}. EepGet is HTTP-only, so the scheme is on
+     * shortened to {@link #URL_WHOLE_LABEL_MAX}. EepGet is HTTP-only, so the scheme is on
      * every entry and identifies nothing.
      * <p>Unbracketed: brackets are the one form the console log viewer parses, and
      * it reads them as a destination or router hash. A bracketed URL is dead text
@@ -2501,7 +2501,8 @@ public class EepGet {
         // a 16-character host in front of a 96-character query measured 106 characters on
         // a live router's announce, and the row it belongs to runs to the page edge.
         return s.substring(0, path) +
-               shortenQuery(s.substring(path), Math.max(URL_LABEL_MIN_QUERY, URL_LABEL_MAX - path));
+               shortenQuery(s.substring(path),
+                            Math.max(URL_LABEL_MIN_QUERY, URL_WHOLE_LABEL_MAX - path));
     }
 
     /**
@@ -2650,6 +2651,9 @@ public class EepGet {
     /** <p>The segment label the URL rides the row under. */
     private static final String URL_SEGMENT = "URL: ";
 
+    /** <p>The segment label a whole request URL rides a row under. */
+    private static final String REQUEST_SEGMENT = "Request: ";
+
     /**
      * <p>How much path and query a URL label holds before whole parameters are
      * dropped, leaving the row it is a segment of inside the log page.
@@ -2657,9 +2661,19 @@ public class EepGet {
      * label is what the packer measures, and a 96-character path under a 5-character
      * {@code URL: } lands at 101 - over by one, which is how 150 of the 1,047 over-long
      * rows in one 592-minute window got there, every one of them a tracker announce whose
-     * path and parameters filled the budget exactly.
+     * path and parameters filled the budget exactly. The continuation prefix is the other
+     * two characters of it: a segment too wide for the head's line starts a line of its
+     * own under {@code * }, which the label's own budget never counted, so the same
+     * announce rendered at 102 in a later window.
      */
-    private static final int URL_LABEL_MAX = Log.LINE_LIMIT - URL_SEGMENT.length();
+    private static final int URL_LABEL_MAX = Log.segmentBudget(URL_SEGMENT);
+
+    /**
+     * <p>How much of a whole request URL - host, path and query together - a label holds.
+     * It rides a {@code Request: } line, four characters wider than the {@code URL: } one,
+     * so it gets a budget of its own rather than the path's.
+     */
+    private static final int URL_WHOLE_LABEL_MAX = Log.segmentBudget(REQUEST_SEGMENT);
 
     /**
      * <p>Least query the whole-label form keeps when the host in front of it leaves it no
