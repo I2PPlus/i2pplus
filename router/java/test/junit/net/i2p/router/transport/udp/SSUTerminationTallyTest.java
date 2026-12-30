@@ -40,17 +40,18 @@ public class SSUTerminationTallyTest {
     }
 
     /**
-     * <p>Counts a window's blocks by reason in words, as the call sites do.
+     * <p>Counts a window's blocks by tally key, as {@link
+     * EstablishmentManager#tallyTermination(int)} does.
      *
      * @param reasons the SSU2 reason codes seen in the window
-     * @return reason in words to how many times each fired, in the order given
+     * @return tally key to how many times each fired, in the order given
      */
     private static Map<String, Long> window(int... reasons) {
         Map<String, Long> counts = new LinkedHashMap<String, Long>(reasons.length + 2);
         for (int reason : reasons) {
-            String words = SSU2Util.terminationCodeToString(reason);
-            Long seen = counts.get(words);
-            counts.put(words, Long.valueOf(seen != null ? seen.longValue() + 1 : 1));
+            String key = SSU2Util.terminationCodeToTallyKey(reason);
+            Long seen = counts.get(key);
+            counts.put(key, Long.valueOf(seen != null ? seen.longValue() + 1 : 1));
         }
         return counts;
     }
@@ -62,9 +63,9 @@ public class SSUTerminationTallyTest {
     @Test
     public void liveWindowFitsOnOneRow() {
         Map<String, Long> counts = new LinkedHashMap<String, Long>(4);
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_LIMITS), Long.valueOf(302));
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_MSG1), Long.valueOf(104));
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_BANNED), Long.valueOf(50));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_LIMITS), Long.valueOf(302));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_MSG1), Long.valueOf(104));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_BANNED), Long.valueOf(50));
         String row = EstablishmentManager.terminationTally(counts);
         String[] lines = row.split("\n");
         assertEquals("one row, not 460", 2, lines.length);
@@ -80,8 +81,8 @@ public class SSUTerminationTallyTest {
     public void busiestReasonIsNamedFirst() {
         String row = EstablishmentManager.terminationTally(
                 window(SSU2Util.REASON_BANNED, SSU2Util.REASON_LIMITS, SSU2Util.REASON_LIMITS));
-        int limits = row.indexOf(SSU2Util.terminationCodeToString(SSU2Util.REASON_LIMITS));
-        int banned = row.indexOf(SSU2Util.terminationCodeToString(SSU2Util.REASON_BANNED));
+        int limits = row.indexOf(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_LIMITS));
+        int banned = row.indexOf(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_BANNED));
         assertTrue("limits fired twice and leads the line", limits < banned);
     }
 
@@ -166,10 +167,10 @@ public class SSUTerminationTallyTest {
     @Test
     public void everyRowFitsTheLogPage() {
         Map<String, Long> counts = new LinkedHashMap<String, Long>(8);
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_LIMITS), Long.valueOf(123456));
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_MSG1), Long.valueOf(999));
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_BANNED), Long.valueOf(88));
-        counts.put(SSU2Util.terminationCodeToString(SSU2Util.REASON_SKEW), Long.valueOf(7));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_LIMITS), Long.valueOf(123456));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_MSG1), Long.valueOf(999));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_BANNED), Long.valueOf(88));
+        counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_SKEW), Long.valueOf(7));
         counts.put("A reason from a code the transport has never seen", Long.valueOf(6));
         for (String line : EstablishmentManager.terminationTally(counts).split("\n")) {
             assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);

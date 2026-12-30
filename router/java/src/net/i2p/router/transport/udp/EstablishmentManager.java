@@ -1467,7 +1467,10 @@ public class EstablishmentManager {
                     FIRST_FAIL_BACKOFF_MS, FIRST_FAIL_BACKOFF_MAX_PEERS);
     }
 
-    /** <p>Terminations counted since the last tally row, by reason in words. */
+    /**
+     * <p>Terminations counted since the last tally row, by tally key - see
+     * {@link SSU2Util#terminationCodeToTallyKey(int)}.
+     */
     private final ConcurrentHashMap<String, AtomicLong> _terminationsByReason =
         new ConcurrentHashMap<String, AtomicLong>(8);
 
@@ -1519,8 +1522,12 @@ public class EstablishmentManager {
      * says how many ended, and why, in one row.
      * <p>The reasons are ordered by how often they fired, and the busiest is always
      * named however long its segment is - a tally that names nothing is not a tally.
+     * The keys are the short plural forms of the reasons, so the line names more of
+     * them before it has to collapse the rest - see
+     * {@link SSU2Util#terminationCodeToTallyKey(int)}.
      *
-     * @param counts reason in words to terminations, non-empty
+     * @param counts tally key to terminations, as filed by
+     *               {@link #tallyTermination(int)}, non-empty
      * @return the row to log: the total, then the reasons on the same line while they
      *         fit, the overflow on continuation lines - never null
      * @since 0.9.72+
@@ -1594,16 +1601,21 @@ public class EstablishmentManager {
      * part an operator can act on and the peer almost never repeats. Each reason's
      * count is drained as it is read, so a block that arrived while the line was
      * being built is carried into the next window instead of reported twice.
+     * <p>The counts are filed under the tally key, not the sentence form of the
+     * reason, because the row that prints them is a tally and a sentence used as a
+     * tally key leaves the count attached to a finished sentence - "Timeout occurred:
+     * 143" never says what 143 counts. See
+     * {@link SSU2Util#terminationCodeToTallyKey(int)}.
      *
      * @param reason the reason code from the block, as an SSU2Util REASON constant
      * @since 0.9.72+
      */
     void tallyTermination(int reason) {
-        String words = SSU2Util.terminationCodeToString(reason);
-        AtomicLong counter = _terminationsByReason.get(words);
+        String key = SSU2Util.terminationCodeToTallyKey(reason);
+        AtomicLong counter = _terminationsByReason.get(key);
         if (counter == null) {
-            _terminationsByReason.putIfAbsent(words, new AtomicLong());
-            counter = _terminationsByReason.get(words);
+            _terminationsByReason.putIfAbsent(key, new AtomicLong());
+            counter = _terminationsByReason.get(key);
         }
         counter.incrementAndGet();
 

@@ -500,6 +500,52 @@ final class SSU2Util {
         }
     }
 
+    /**
+     * <p>The same reason code, named as the object a tally counts rather than as a
+     * sentence about what happened.
+     * <p>{@link #terminationCodeToString(int)} writes the reason for a row about one
+     * block, where a sentence is what the reader needs: "Sending termination ->
+     * Resource limits exceeded". The tally row counts a minute of blocks by reason, and
+     * a sentence used as a tally key puts a colon where the sentence has already ended -
+     * the live rows read "Timeout occurred: 143 * Resource limits exceeded: 5", and the
+     * reader cannot tell what 143 counts. A house tally names the object it counts
+     * ("Peers: 12"), so these keys are plural noun phrases, and being shorter they also
+     * let more reasons be named before the row has to collapse the rest.
+     *
+     * @param code one of the REASON_* constants
+     * @return a short plural phrase naming the terminations of that kind, never null and
+     *         never containing a colon
+     * @since 0.9.72+
+     */
+    public static String terminationCodeToTallyKey(int code) {
+        switch (code) {
+            case REASON_UNSPEC:          return "Unspecified reasons";
+            case REASON_TERMINATION:     return "Requested terminations";
+            case REASON_TIMEOUT:         return "Timeouts";
+            case REASON_SHUTDOWN:        return "Peer shutdowns";
+            case REASON_AEAD:            return "AEAD failures";
+            case REASON_OPTIONS:         return "Options mismatches";
+            case REASON_SIGTYPE:         return "Signature type errors";
+            case REASON_SKEW:            return "Clock skews";
+            case REASON_PADDING:         return "Padding errors";
+            case REASON_FRAMING:         return "Framing errors";
+            case REASON_PAYLOAD:         return "Payload errors";
+            case REASON_MSG1:            return "Message 1 errors";
+            case REASON_MSG2:            return "Message 2 errors";
+            case REASON_MSG3:            return "Message 3 errors";
+            case REASON_FRAME_TIMEOUT:   return "Frame timeouts";
+            case REASON_SIGFAIL:         return "Signature failures";
+            case REASON_S_MISMATCH:      return "Session mismatches";
+            case REASON_BANNED:          return "Bans";
+            case REASON_TOKEN:           return "Token errors";
+            case REASON_LIMITS:          return "Resource-limit refusals";
+            case REASON_VERSION:         return "Version mismatches";
+            case REASON_NETID:           return "Network ID mismatches";
+            case REASON_REPLACED:        return "Replaced sessions";
+            default:                     return "Unknown reasons";
+        }
+    }
+
     /** <p>Utility class, not intended for instantiation. */
     private SSU2Util() { /* no-op */ }
 
