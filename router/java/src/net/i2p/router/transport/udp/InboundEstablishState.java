@@ -352,7 +352,7 @@ class InboundEstablishState {  // TODO do all these methods need to be synchroni
         buf.append("InboundEstablishState ");
         buf.append(Addresses.toString(_aliceIP, _alicePort));
         buf.append("\n* Lifetime: ").append(DataHelper.formatDuration(getLifetime()));
-        if (_sentRelayTag > 0) {buf.append("; RelayTag: ").append(_sentRelayTag);}
+        if (_sentRelayTag > 0) {buf.append(" * RelayTag: ").append(_sentRelayTag);}
         buf.append(" * State: ").append(Log.capitalized(stateWords(_currentState)));
         return buf.toString();
    }

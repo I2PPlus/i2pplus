@@ -1763,11 +1763,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         buf.append("InboundEstablishState ").append(peerAddress());
         if (_log.shouldDebug()) {
             buf.append("\n* Lifetime: ").append(DataHelper.formatDuration(getLifetime()));
-            buf.append("; Receive ID: ").append(_rcvConnID);
-            buf.append("; Send ID: ").append(_sendConnID);
-            buf.append("; Token: ").append(_token);
+            buf.append(" * Receive ID: ").append(_rcvConnID);
+            buf.append(" * Send ID: ").append(_sendConnID);
+            buf.append(" * Token: ").append(_token);
             if (_sentRelayTag > 0)
-                buf.append("; RelayTag: ").append(_sentRelayTag);
+                buf.append(" * RelayTag: ").append(_sentRelayTag);
             buf.append(" * State: ").append(Log.capitalized(stateWords(_currentState)));
         }
         return buf.toString();

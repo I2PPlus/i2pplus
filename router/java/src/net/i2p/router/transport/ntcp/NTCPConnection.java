@@ -1604,7 +1604,10 @@ void noteEstablishmentRtt(int rttMs) {
         // once this frame has had its window to drain.
         // no synch needed, sendNTCP2() is synched
         if (_log.shouldInfo())
-            _log.info("Sending termination, reason: " + reason + "; Valid frames received: " + validFramesRcvd + " on " + this);
+            _log.info(Log.packRow("Sending termination -> " + terminationReasonWords(reason),
+                                  "Code: " + reason,
+                                  toShortString(),
+                                  "Valid frames received: " + validFramesRcvd));
         BlockPool pool = _blockPool.get();
         List<Block> blocks = pool.blocks;
         blocks.clear();

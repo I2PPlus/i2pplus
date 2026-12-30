@@ -895,6 +895,11 @@ class SSU2Payload {
 
     /**
      * <p>Unknown block type: warn once per occurrence and skip the block.
+     * <p>The block type and its length are separate segments, not a {@code ; }-joined
+     * run after one colon - the old row read {@code Received UNKNOWN block: Type: 4;
+     * Length: 12 bytes on <callback>}, which named no outcome and left the reader to
+     * work out that the block was simply passed over.
+     *
      * @param ctx context for logging
      * @param cb callback, included in the message for context
      * @param type the unknown block type byte
@@ -904,7 +909,8 @@ class SSU2Payload {
     static void parseUnknown(I2PAppContext ctx, PayloadCallback cb, int type, int len) {
         Log log = ctx.logManager().getLog(SSU2Payload.class);
         if (log.shouldWarn())
-            log.warn("[SSU] Received UNKNOWN block: Type: " + type + "; Length: " + len + " bytes on " + cb);
+            log.warn("[SSU] Unknown block received -> Skipping it * Type: " + type +
+                     " * Length: " + len + " bytes * Handler: " + cb);
     }
 
     /**
