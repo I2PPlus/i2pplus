@@ -322,8 +322,8 @@ class PacketHandler {
                         con.setRemoteTransientSPK(spk);
                 } else if (oldId != packet.getReceiveStreamId()) {
                     log.warnThrottled("streaming-syn-wrong-ids",
-                                      "Received SYN packet with wrong IDs for " + con.shortLabel() +
-                                      " -> Sending RESET");
+                                      synWrongIdsRow(con.shortLabel(), oldId,
+                                                     packet.getReceiveStreamId()));
                     sendReset(packet);
                     packet.releasePayload();
                     return;
@@ -342,8 +342,8 @@ class PacketHandler {
             }
         } else if (packet.isFlagSet(Packet.FLAG_SYNCHRONIZE)) {
             log.warnThrottled("streaming-syn-wrong-ids-reset",
-                              "Received SYN packet with wrong IDs for " + con.shortLabel() +
-                              " -> Sending RESET");
+                              synWrongIdsRow(con.shortLabel(), oldId,
+                                             packet.getReceiveStreamId()));
             sendReset(packet);
             packet.releasePayload();
         } else {
@@ -354,6 +354,27 @@ class PacketHandler {
             }
             packet.releasePayload();
         }
+    }
+
+    /**
+     * <p>The row for a SYN that arrived with a receive-stream ID other than the one this
+     * connection sends to.
+     * <p>The two IDs are the finding and the row did not print either one, so a reader could
+     * not tell a peer that reused an ID from a dead connection from one that sent a SYN for a
+     * connection it never had. They also give the row a segment boundary: the collapsed-repeat
+     * tally is placed on the line it fits on, and a row of nothing but a subject and an action
+     * has no boundary to re-wrap at, so the tally ran the line past the column - 103 columns
+     * on 23 rows of one 3h19m window, for a row already 90 columns on its own.
+     *
+     * @param label the two ends of the connection, from {@link Connection#shortLabel()}
+     * @param ourId the send-stream ID this connection uses
+     * @param packetId the receive-stream ID the packet carried instead
+     * @return the row, every emitted line inside the column with a tally on it
+     * @since 0.9.72+
+     */
+    static String synWrongIdsRow(String label, long ourId, long packetId) {
+        return "Received SYN packet with wrong IDs for " + label + " -> Sending RESET" +
+               "\n* Our send ID: " + ourId + " * Packet's ID: " + packetId;
     }
 
     /**
