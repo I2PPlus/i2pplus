@@ -795,6 +795,46 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
+     * <p>The row for a verification whose peer never answered, naming the peer to skip on the
+     * next attempt.
+     * <p>The ignored peer used to go on a continuation line whatever the head held, so a row
+     * that fits the column spent two lines - the one a live router wrote on 2026-12-30,
+     * {@code Floodfill Verify of 'skank.i2p' [qiii4iqr] timed out -> Trying another
+     * floodfill} plus {@code Ignored: [CCWPn4]}, is 100 columns and does not need the break.
+     * The packer takes the decision instead, so a longer tunnel name still wraps and a short
+     * one does not.
+     *
+     * @param what the entry under verification, in the bracketed form for its type, with the
+     *             tunnel name in front of it when the entry belongs to a named tunnel
+     * @param ignoredTag the unanswered peer's 6-character base64 hash, without brackets
+     * @return the row, packed to the column
+     * @since 0.9.72+
+     */
+    static String verifyTimeoutRow(String what, String ignoredTag) {
+        return Log.packRow("Floodfill Verify of " + what + " timed out -> Trying another floodfill",
+                           "Ignored: [" + ignoredTag + "]");
+    }
+
+    /**
+     * <p>The row for a store check that timed out, which blames nobody and goes on to the
+     * flood check.
+     * <p>The same hand-written break as {@link #verifyTimeoutRow}, and the same reason to let
+     * the packer own it. The peer is named by {@code Ignored:} in both rows so the two read as
+     * one event with one outcome; the store row used to call the same value {@code Router:},
+     * beside a head that already carries a bracketed tag for a different object entirely.
+     *
+     * @param keyTag the entry under verification, without brackets, from {@link #keyTag()}
+     * @param ignoredTag the unanswered peer in brackets, or the words saying none was picked
+     * @return the row, packed to the column
+     * @since 0.9.72+
+     */
+    static String storeCheckTimeoutRow(String keyTag, String ignoredTag) {
+        return Log.packRow("Floodfill store check timed out for [" + keyTag +
+                           "] -> Proceeding to the flood check without blaming",
+                           "Ignored: " + ignoredTag);
+    }
+
+    /**
      * <p>Fallback rows for one entry allowed through before suppressing.
      * <p>Sits above how many verifies of one entry finish inside the window below, so the
      * window is what paces the row and a genuine burst of stores is still reported at
@@ -1277,10 +1317,9 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 // store peer lost the entry — do not blame; still flood-check.
                 getContext().statManager().addRateData("netDb.floodfillVerifyPhase1Timeout", elapsed);
                 if (_log.shouldInfo()) {
-                    _log.info("Floodfill store check timed out for [" + keyTag() +
-                              "] -> Proceeding to the flood check without blaming" +
-                              "\n* Router: " +
-                              (_target != null ? "[" + _target.toShortBase64() + "]" : "None selected yet"));
+                    _log.info(storeCheckTimeoutRow(keyTag(),
+                                                   _target != null ? "[" + _target.toShortBase64() + "]"
+                                                                   : "No peer selected yet"));
                 }
                 enterFloodCheck();
                 return;
@@ -1294,8 +1333,7 @@ class FloodfillVerifyStoreJob extends JobImpl {
                 // line the console links; the tunnel name is a convenience beside it, when known.
                 String what = tunnelName.isEmpty() ? '[' + keyTag() + ']'
                                                    : '\'' + tunnelName + "' [" + keyTag() + ']';
-                _log.warn("Floodfill Verify of " + what + " timed out -> Trying another floodfill" +
-                          "\n* Ignored: [" + _target.toShortBase64() + ']');
+                _log.warn(verifyTimeoutRow(what, _target.toShortBase64()));
             }
             if (_attempted < MAX_PEERS_TO_TRY) {
                 // Don't resend, simply rerun FVSJ.this inline and chose somebody besides _target for verification
