@@ -230,7 +230,9 @@ public class Log {
      * accumulated or {@link LogSuppressor#DEFAULT_WINDOW_MS} have passed, and the line
      * then states how many were collapsed. Use this instead of a plain call when the
      * same condition can repeat thousands of times a minute: the volume hides other
-     * messages and drives log rotation for no diagnostic gain.
+     * messages and drives log rotation for no diagnostic gain. Where that shape does not
+     * fit how often the condition fires, pass a suppressor of your own to
+     * {@link #throttled(int, LogSuppressor, String, String)}.
      *
      * @param priority the priority level
      * @param key stable identifier for the condition; must not vary per occurrence
@@ -242,10 +244,30 @@ public class Log {
         if (priority < _minPriority) {
             return false;
         }
-        LogSuppressor sup = _suppressor;
-        if (sup == null) {
-            sup = new LogSuppressor();
-            _suppressor = sup;
+        return throttled(priority, getSuppressor(), key, msg);
+    }
+
+    /**
+     * <p>Log a message at the given priority, collapsing repeats with a suppressor the
+     * caller chose. See {@link #throttled(int, String, String)} for what collapsing means.
+     * <p>The shared suppressor's shape - {@value LogSuppressor#DEFAULT_BURST} repeats, then
+     * quiet for {@value LogSuppressor#DEFAULT_WINDOW_MS} ms - is right for a condition that
+     * fires thousands of times a minute and wrong for one that fires once a minute: a
+     * repeat that arrives after the window has expired is due on time, so the call
+     * collapses nothing while reading as though it did. Measured on a live router on
+     * 2026-12-30: 663 abandoned connects in 240 minutes, 188 of them to one destination at
+     * one every 77 seconds, and not one row carried a tally.
+     *
+     * @param priority the priority level
+     * @param sup the suppressor for this condition, from {@link LogSuppressor}, never null
+     * @param key stable identifier for the condition; must not vary per occurrence
+     * @param msg the message text to record on the first occurrence and then per burst
+     * @return true if the message was written, false if it was suppressed
+     * @since 0.9.72+
+     */
+    public boolean throttled(int priority, LogSuppressor sup, String key, String msg) {
+        if (priority < _minPriority) {
+            return false;
         }
         LogSuppressor.Decision d = sup.record(key);
         if (!d.log) {
@@ -253,6 +275,21 @@ public class Log {
         }
         log(priority, suppressedClause(msg, d.suppressed));
         return true;
+    }
+
+    /**
+     * <p>The repeat suppressor for this log, created on first use.
+     *
+     * @return the shared suppressor for the {@code *Throttled} methods, never null
+     * @since 0.9.72+
+     */
+    private LogSuppressor getSuppressor() {
+        LogSuppressor sup = _suppressor;
+        if (sup == null) {
+            sup = new LogSuppressor();
+            _suppressor = sup;
+        }
+        return sup;
     }
 
     /**
@@ -414,6 +451,21 @@ public class Log {
      */
     public boolean warnThrottled(String key, String msg) {
         return throttled(WARN, key, msg);
+    }
+
+    /**
+     * <p>Collapse repeats of a warning with a suppressor the caller chose. See
+     * {@link #throttled(int, LogSuppressor, String, String)} for when the shape of the
+     * default one does not fit.
+     *
+     * @param sup the suppressor for this condition, never null
+     * @param key stable identifier for the condition
+     * @param msg the message text to record on the first occurrence and then per burst
+     * @return true if the message was written
+     * @since 0.9.72+
+     */
+    public boolean warnThrottled(LogSuppressor sup, String key, String msg) {
+        return throttled(WARN, sup, key, msg);
     }
 
     /**

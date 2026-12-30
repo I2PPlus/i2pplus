@@ -24,6 +24,7 @@ import net.i2p.util.StallRegistry;
 import net.i2p.data.SigningPublicKey;
 import net.i2p.util.BandwidthEstimator;
 import net.i2p.util.Log;
+import net.i2p.util.LogSuppressor;
 import net.i2p.util.SimpleTimer2;
 import net.i2p.util.SystemVersion;
 
@@ -1333,6 +1334,33 @@ class Connection {
      * @since 0.9.72+
      */
     static final int NO_LEASESET_STATUS_LIMIT = 3;
+
+    /**
+     * <p>Abandon rows for one destination allowed through before suppressing.
+     * <p>Above how many retries one destination manages inside the window below, so the
+     * window is what paces the row, and a destination failing ten times at once is
+     * reported without waiting for it.
+     */
+    static final int NO_LEASESET_ROW_BURST = 10;
+
+    /** <p>How long one destination's abandon rows stay hidden, in ms. */
+    static final long NO_LEASESET_ROW_WINDOW_MS = 10 * 60 * 1000L;
+
+    /**
+     * <p>Collapses the abandon rows of one destination into a tally.
+     * <p>The default shape cannot do it here: an application retries a destination with no
+     * LeaseSet on its own schedule, and a repeat that lands after the default 60-second
+     * window is due the moment it arrives. Measured on a live router on 2026-12-30, 663
+     * abandon rows in 240 minutes carried no tally at all, 188 of them for one destination
+     * at one every 77 seconds - the same sentence, on average, 45 times an hour. Ten
+     * minutes keeps the first attempt of a fresh failure visible and spends one row per
+     * destination per window on the rest, with the count of what it stands for beside it:
+     * those 188 rows come out as 24.
+     *
+     * @since 0.9.72+
+     */
+    static final LogSuppressor NO_LEASESET_ROW_SUPPRESSOR =
+            new LogSuppressor(NO_LEASESET_ROW_BURST, NO_LEASESET_ROW_WINDOW_MS);
 
     /** <p>Accurate error set when an established data packet exceeds its retransmit limit.
      *  @since 0.9.71+ */
@@ -5933,7 +5961,7 @@ class Connection {
         long elapsed = _context.clock().now() - _createdOn;
         _context.statManager().addRateData("stream.con.noLeaseSetConnectMs", elapsed);
         if (_connectionError == null) {setConnectionError(ERR_NO_LEASESET);}
-        _log.warnThrottled("noLeaseSet-" + remoteTag(),
+        _log.warnThrottled(NO_LEASESET_ROW_SUPPRESSOR, "noLeaseSet-" + remoteTag(),
                            noLeaseSetAbandonRow(getRemotePeerString(), reports, elapsed));
         recordPathFailure();
         disconnect(false);

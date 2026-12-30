@@ -1,9 +1,12 @@
 package net.i2p.client.streaming.impl;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+
+import net.i2p.util.LogSuppressor;
 
 /**
  * <p>The row for a connect abandoned after the router reported no LeaseSet for the
@@ -18,6 +21,13 @@ import org.junit.Test;
  * <p>The row is a static that takes its parts as arguments, so no connection, session or
  * network is needed to run these cases.
  *
+ * <p>It was also keyed as throttled and collapsed nothing: the suppressor a
+ * {@link net.i2p.util.Log} builds for itself allows a thousand repeats and then stays quiet
+ * for 60 seconds, and an application retries a destination with no LeaseSet more slowly
+ * than that window expires. 663 rows in 240 minutes on a live router carried no tally at
+ * all, 188 of them the same sentence for one destination. The window is ten minutes now,
+ * and the cases below replay the measured rate through both shapes.
+ *
  * @since 0.9.72+
  */
 public class ConnectionNoLeaseSetRowTest {
@@ -27,6 +37,15 @@ public class ConnectionNoLeaseSetRowTest {
 
     /** <p>A destination in the form this connection renders it. */
     private static final String PEER = "[4cxcka62]";
+
+    /** <p>Start of the replayed live window, an arbitrary fixed wall-clock ms. */
+    private static final long T0 = 1700000000000L;
+
+    /** <p>Spacing between retries of one destination, as measured on a live router. */
+    private static final long LIVE_SPACING_MS = 77 * 1000L;
+
+    /** <p>Abandon rows written for one destination in the measured 240-minute window. */
+    private static final int LIVE_ABANDONS = 188;
 
     /**
      * <p>Runs the cases.
@@ -94,5 +113,54 @@ public class ConnectionNoLeaseSetRowTest {
         for (String line : row.split("\n")) {
             assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
         }
+    }
+
+    /**
+     * <p>The router's own throttle collapses the rate measured on a live router: 188
+     * abandons to one destination at one every 77 seconds come out as one row per
+     * ten-minute window, each carrying the tally of what it stands for.
+     */
+    @Test
+    public void theThrottleCollapsesTheMeasuredRate() {
+        String key = "noLeaseSet-" + System.nanoTime();
+        int wrote = 0;
+        for (int i = 0; i < LIVE_ABANDONS; i++) {
+            if (Connection.NO_LEASESET_ROW_SUPPRESSOR.record(key, T0 + i * LIVE_SPACING_MS)
+                        .log) {wrote++;}
+        }
+        assertTrue("wrote " + wrote + " rows for " + LIVE_ABANDONS + " abandons", wrote <= 25);
+        assertTrue("a failure that goes quiet and comes back still reports: " + wrote, wrote >= 20);
+    }
+
+    /**
+     * <p>The same replay through the shape a {@link net.i2p.util.Log} builds for itself
+     * writes every row: the window is always expired by the time the next retry lands, so
+     * the throttle call reads as a throttle and collapses nothing. That is what the row
+     * did before the window was widened - 663 rows in 240 minutes, none with a tally.
+     */
+    @Test
+    public void theDefaultShapeWouldHaveWrittenEveryRow() {
+        LogSuppressor sup = new LogSuppressor();
+        int wrote = 0;
+        for (int i = 0; i < LIVE_ABANDONS; i++) {
+            if (sup.record(PEER, T0 + i * LIVE_SPACING_MS).log) {wrote++;}
+        }
+        assertEquals(LIVE_ABANDONS, wrote);
+    }
+
+    /**
+     * <p>One destination's silence does not hide another's: the throttle is keyed per
+     * destination, so the first abandon for each of two destinations is written even when
+     * they land in the same window, and the second for one of them is not.
+     */
+    @Test
+    public void eachDestinationIsCollapsedApart() {
+        LogSuppressor sup = new LogSuppressor(Connection.NO_LEASESET_ROW_BURST,
+                                              Connection.NO_LEASESET_ROW_WINDOW_MS);
+        assertTrue(sup.record("noLeaseSet-" + PEER, T0).log);
+        assertTrue("a different destination is its own condition",
+                   sup.record("noLeaseSet-[vej4thpw]", T0).log);
+        assertFalse("the second row for one destination inside the window is hidden",
+                    sup.record("noLeaseSet-" + PEER, T0 + 1000L).log);
     }
 }
