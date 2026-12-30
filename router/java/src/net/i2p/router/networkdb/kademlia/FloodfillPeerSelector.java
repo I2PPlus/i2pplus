@@ -37,6 +37,7 @@ import net.i2p.router.util.RandomIterator;
 import net.i2p.stat.Rate;
 import net.i2p.stat.RateStat;
 import net.i2p.stat.StatManager;
+import net.i2p.util.Log;
 
 /**
  * <p>This is where we implement semi-Kademlia with the floodfills, by selecting
@@ -378,6 +379,9 @@ public class FloodfillPeerSelector extends PeerSelector {
         // ones, which is why its LeaseSet lookups reported live destinations
         // as missing.
         int limit = walkLimit(howMany, sorted.size());
+        // The walk may go past the limit, but only while its slots are still open - see
+        // walkSpan. Reaching the limit with nothing found is not a reason to ask nobody.
+        int span = walkSpan(howMany, sorted.size());
 
         int found = 0;
         int unqueryable = 0;
@@ -413,7 +417,7 @@ public class FloodfillPeerSelector extends PeerSelector {
         // were refused and then sees five reasons cannot tell that the walk stopped at
         // the nearest handful.
         int examined = 0;
-        for (int i = 0; found < howMany && i < limit; i++) {
+        for (int i = 0; found < howMany && i < span; i++) {
             Hash entry = sorted.get(i);
             if (entry == null) {continue;} // shouldn't happen
             if (uptime < 45*1000L) {break;}
@@ -497,9 +501,8 @@ public class FloodfillPeerSelector extends PeerSelector {
         if (!sorted.isEmpty() && rv.isEmpty() && _log.shouldWarn() &&
             now - _lastEmptySelectionWarn > EMPTY_WARN_INTERVAL_MS) {
             _lastEmptySelectionWarn = now;
-            String tally = rejectionTally(rejects);
-            _log.warn(emptySelectionRow(examined, sorted.size(), recentff.size(),
-                                        unqueryable, tally));
+            _log.warn(emptySelectionRow(examined, sorted.size(), span - examined,
+                                        recentff.size(), unqueryable, rejects));
         }
         // The two numbers that say whether the rotation is starving lookups: how
         // many floodfills it held back from this selection, and how many it then
@@ -551,18 +554,45 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
+     * <p>How far the walk may go when its nearest candidates all refuse - the hard ceiling
+     * on {@link #walkLimit(int, int)}.
+     * <p>The limit is a budget for the ordinary case, not a reason to give up: a walk that
+     * reaches it having filled none of its slots currently hands back nobody and the lookup
+     * fails, even though the rest of the list is still there and a floodfill further from
+     * the key is worth far more than no floodfill at all. One live router reported 176
+     * selections that knew about 2,000 floodfills and asked none of them, examining
+     * between 5 and 7 candidates each. Extending the walk only when the slots are still
+     * open keeps the ordinary selection at the limit's cost - the loop stops as soon as
+     * the slots fill - and spends the extra profile reads only on a selection that would
+     * otherwise return nothing.
+     * <p>The ceiling is ten candidates per slot, so a 26-slot search walks at most 260 of
+     * its candidates: enough to clear a run of refused or unmeasured floodfills at the head
+     * of the XOR order without turning the selection back into a full list walk.
+     *
+     * @param howMany peers the search needs slots for
+     * @param candidates floodfills this router could consider at all
+     * @return how many candidates the walk may examine at most, never below
+     *         {@link #walkLimit(int, int)} and never above {@code candidates}
+     * @since 0.9.72+
+     */
+    static int walkSpan(int howMany, int candidates) {
+        return Math.min(Math.max(50, howMany * 10), candidates);
+    }
+
+    /**
      * <p>The row for a floodfill selection that walked its candidates and asked none of
      * them.
-     * <p>The examined count is the denominator of the finding. The row used to quote the
-     * whole candidate list - {@code * Candidates: 2000 * Recently queried: 0 * Cannot
-     * answer: 3 * Rejected: Bad reply history: 2} - and on a live router all 176 of these
-     * rows in 9h52m read that way: five reasons offered for two thousand refusals, with
-     * 1,961 candidates unaccounted for. The walk stops at {@link #walkLimit(int, int)}
-     * candidates, because a LeaseSet lives only on the floodfills nearest the
-     * destination's own hash, so the row now names how many the walk looked at and the
-     * reasons beside it account for every one of them. The list size stays on the row, as
-     * the count the selection was drawn from, so a router short of floodfills is still
-     * distinguishable from one with plenty and none usable.
+     * <p>Every candidate the walk touched is accounted for by one of the segments, and the
+     * candidates it never reached are named too. The row used to quote the whole candidate
+     * list - {@code * Candidates: 2000 * Recently queried: 0 * Cannot answer: 3 * Rejected:
+     * Bad reply history: 2} - and on a live router all 176 of these rows in 9h52m read that
+     * way: five reasons offered for two thousand refusals, with 1,961 candidates
+     * unaccounted for. The walk stops at {@link #walkLimit(int, int)} candidates, because a
+     * LeaseSet lives only on the floodfills nearest the destination's own hash, so the row
+     * names how many the walk looked at, how many it did not reach, and the reasons beside
+     * them. That is what makes the starvation readable: 2,000 floodfills known, 7 examined,
+     * 7 refused, and 1,993 never tried is a selection that gave up, not a network with
+     * nobody to ask.
      *
      * <p>The startup case is separate. The walk gives up on its first candidate while the
      * router has been up under 45s, so an empty selection then examined nothing at all and
@@ -571,26 +601,37 @@ public class FloodfillPeerSelector extends PeerSelector {
      * @param examined candidates the walk examined, 0 when it stopped before any of them
      * @param candidates floodfills the selection was drawn from, including those the
      *                   walk never reached
+     * @param unreached candidates the walk stopped short of, 0 when it ran to the end
      * @param rotated candidates the query cooldown held back and the fallback could not
      *                give back
      * @param unqueryable candidates that cannot answer a lookup at all
-     * @param tally the refusal reasons from {@link #rejectionTally(Map)}, empty when
-     *              nothing was refused for a classifiable reason
-     * @return the row on two lines - the refusal and its count, then the counts that
-     *         account for it
+     * @param rejects counts per refusal reason, each one a segment of the row; null or
+     *                empty when nothing was refused for a classifiable reason
+     * @return the row on two lines at most - the refusal and its count, then the counts
+     *         that account for it
      * @since 0.9.72+
      */
-    static String emptySelectionRow(int examined, int candidates, int rotated,
-                                    int unqueryable, String tally) {
+    static String emptySelectionRow(int examined, int candidates, int unreached,
+                                    int rotated, int unqueryable,
+                                    Map<FloodfillRejection, Integer> rejects) {
         String why = examined <= 0 ?
                      "Examined no candidates yet" :
                      "Refused all " + examined +
                      (examined == 1 ? " candidate it examined" : " candidates it examined");
-        return "Floodfill selection found nobody to ask -> " + why +
-               "\n* Recently queried: " + rotated +
-               " * Cannot answer: " + unqueryable +
-               (tally.isEmpty() ? "" : " * Rejected: " + tally) +
-               " * Floodfills known: " + candidates;
+        List<String> segs = new ArrayList<String>(8);
+        segs.add("Recently queried: " + rotated);
+        segs.add("Cannot answer: " + unqueryable);
+        int refused = rejectedTotal(rejects);
+        if (refused > 0) {
+            // A flat total segment, then the reasons beside it at the same level - never
+            // the reasons nested under the label that names the total.
+            segs.add("Refused: " + refused);
+            segs.addAll(rejectionSegments(rejects));
+        }
+        segs.add("Never reached: " + unreached);
+        segs.add("Floodfills known: " + candidates);
+        return Log.packRow("Floodfill selection found nobody to ask -> " + why,
+                             segs.toArray(new String[segs.size()]));
     }
 
     /**
@@ -932,6 +973,61 @@ public class FloodfillPeerSelector extends PeerSelector {
     }
 
     /**
+     * <p>The same refusal counts as one flat segment per reason, largest first, capped at
+     * {@link #MAX_TALLY_REASONS} with the remainder totalled, for a caller that packs its
+     * own row with {@link Log#packRow}.
+     * <p>{@link #rejectionTally(Map)} wraps its own output at {@link #TALLY_LINE_CHARS}, and
+     * a segment carrying a newline cannot be packed - the packer measures the first line and
+     * writes the rest wherever it lands. Handing the reasons over as separate segments lets
+     * one packer lay out the whole row.
+     *
+     * @param rejects counts per rejection reason, may be null or empty
+     * @return one reason-and-count segment per reason, never null
+     * @since 0.9.72+
+     */
+    static List<String> rejectionSegments(Map<FloodfillRejection, Integer> rejects) {
+        if (rejects == null || rejects.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Map.Entry<FloodfillRejection, Integer>> ranked = rankRejections(rejects);
+        List<String> segs = new ArrayList<String>(MAX_TALLY_REASONS + 1);
+        int other = 0;
+        for (int i = 0; i < ranked.size(); i++) {
+            if (i >= MAX_TALLY_REASONS) {
+                other += ranked.get(i).getValue().intValue();
+                continue;
+            }
+            segs.add(ranked.get(i).getKey().label() + ": " + ranked.get(i).getValue().intValue());
+        }
+        if (other > 0) {
+            segs.add("Other reasons: " + other);
+        }
+        return segs;
+    }
+
+    /**
+     * <p>Refusal counts ordered by how often the reason was hit, most-refused first, ties
+     * broken by the reason's own name so one tally is reproducible.
+     *
+     * @param rejects counts per rejection reason, not empty
+     * @return the entries, largest count first, never null
+     */
+    private static List<Map.Entry<FloodfillRejection, Integer>> rankRejections(
+            Map<FloodfillRejection, Integer> rejects) {
+        List<Map.Entry<FloodfillRejection, Integer>> ranked =
+                new ArrayList<Map.Entry<FloodfillRejection, Integer>>(rejects.entrySet());
+        Collections.sort(ranked, new Comparator<Map.Entry<FloodfillRejection, Integer>>() {
+            @Override
+            public int compare(Map.Entry<FloodfillRejection, Integer> a,
+                               Map.Entry<FloodfillRejection, Integer> b) {
+                int byCount = Integer.compare(b.getValue(), a.getValue());
+                return byCount != 0 ? byCount : a.getKey().compareTo(b.getKey());
+            }
+        });
+        return ranked;
+    }
+
+    /**
      * <p>Format a rejection tally as prose key: value segments, most-rejected
      * first, so one line says why a whole selection of candidates went away.
      * Only the {@link #MAX_TALLY_REASONS} largest reasons are named; anything
@@ -946,16 +1042,7 @@ public class FloodfillPeerSelector extends PeerSelector {
         if (rejects == null || rejects.isEmpty()) {
             return "";
         }
-        List<Map.Entry<FloodfillRejection, Integer>> ranked =
-                new ArrayList<Map.Entry<FloodfillRejection, Integer>>(rejects.entrySet());
-        Collections.sort(ranked, new Comparator<Map.Entry<FloodfillRejection, Integer>>() {
-            @Override
-            public int compare(Map.Entry<FloodfillRejection, Integer> a,
-                               Map.Entry<FloodfillRejection, Integer> b) {
-                int byCount = Integer.compare(b.getValue(), a.getValue());
-                return byCount != 0 ? byCount : a.getKey().compareTo(b.getKey());
-            }
-        });
+        List<Map.Entry<FloodfillRejection, Integer>> ranked = rankRejections(rejects);
         StringBuilder buf = new StringBuilder(96);
         int line = 0;
         int other = 0;
