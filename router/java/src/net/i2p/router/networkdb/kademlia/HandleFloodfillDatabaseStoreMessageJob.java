@@ -683,8 +683,13 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 // Note this does not throttle the ack above
                 if (_facade.shouldThrottleFlood(key)) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Too many recent stores -> Not flooding key [" +
-                                  storeKeyLabel(key, entry) + ']');
+                        // Throttled per entry: one entry re-stored past its allowance
+                        // writes this row on every copy - a live router refused the same
+                        // entry 106 times in 159 minutes, one row every 90 seconds, and
+                        // every one of them said the same thing.
+                        _log.warnThrottled(floodRefusalRowKey(key),
+                                           floodThrottledRow(storeKeyLabel(key, entry),
+                                                             FloodThrottler.MAX_FLOODS));
                     }
                     getContext().statManager().addRateData("netDb.floodThrottled", 1);
                     return;
@@ -694,8 +699,12 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                 // through distinct keys stays under it and gets a thread each.
                 if (!_facade.tryFloodSlot()) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Too many floods in flight -> Not flooding key [" +
-                                  storeKeyLabel(key, entry) + ']');
+                        // One key for the whole condition: every slot is busy for every
+                        // entry at once, so collapsing per entry would hide how many
+                        // floods were refused while naming a different entry each time.
+                        _log.warnThrottled(FLOOD_SLOT_REFUSAL_ROW_KEY,
+                                           floodSlotRow(storeKeyLabel(key, entry),
+                                                        FloodThrottler.MAX_CONCURRENT_FLOODS));
                     }
                     getContext().statManager().addRateData("netDb.floodThrottled", 1);
                     return;
@@ -969,6 +978,57 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
             if (eh != null) {buf.append(' ').append(eh.toShortBase32());}
         }
         return buf.toString();
+    }
+
+    /** <p>Throttle identity for the in-flight flood refusals - one condition, all slots. */
+    static final String FLOOD_SLOT_REFUSAL_ROW_KEY = "netdb-flood-slots";
+
+    /**
+     * <p>The repeat suppressor's identity for an entry refused by the per-key flood
+     * allowance. The condition belongs to the entry: its owner re-publishes on a schedule
+     * and every publish past the allowance is the same refusal - one entry on a live router
+     * was refused 106 times in 159 minutes, one row every 90 seconds, each naming the same
+     * entry and nothing else.
+     *
+     * @param key the key from the store message, null if the message carried none
+     * @return an identity for {@link net.i2p.util.Log#warnThrottled}
+     * @since 0.9.72+
+     */
+    static String floodRefusalRowKey(Hash key) {
+        return "netdb-flood-throttled " + (key != null ? key.toShortBase32() : "none");
+    }
+
+    /**
+     * <p>The row for an entry the per-key flood allowance refused.
+     * <p>The entry leads and the rule follows the arrow, and the rule names its number:
+     * the old row read "Too many recent stores -&gt; Not flooding key [x]", which called the
+     * entry a "key", never said what "too many" meant, and put the finding ahead of the
+     * object it was about.
+     *
+     * @param entryLabel the entry in the bracketed log form, without the brackets
+     * @param limit how many stores for one entry the allowance carries, from
+     *              {@link FloodThrottler#MAX_FLOODS}
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String floodThrottledRow(String entryLabel, int limit) {
+        return "Not flooding [" + entryLabel + "] -> More than " + limit +
+               " stores for it recently";
+    }
+
+    /**
+     * <p>The row for an entry refused because every in-flight flood slot was busy.
+     * <p>The slot count is the finding: it says the refusal is about this router's own
+     * capacity, not about the entry or its sender.
+     *
+     * @param entryLabel the entry in the bracketed log form, without the brackets
+     * @param slots how many floods the router runs at once, from
+     *              {@link FloodThrottler#MAX_CONCURRENT_FLOODS}
+     * @return the row, on one line
+     * @since 0.9.72+
+     */
+    static String floodSlotRow(String entryLabel, int slots) {
+        return "Not flooding [" + entryLabel + "] -> All " + slots + " flood slots busy";
     }
 
     /**

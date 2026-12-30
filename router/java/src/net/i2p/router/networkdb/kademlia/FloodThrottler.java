@@ -26,7 +26,7 @@ class FloodThrottler {
     /** <p>Timer clearing the counts periodically. */
     private final Cleaner _cleaner;
     /** <p>Most floods from one peer before it is throttled. */
-    private static final int MAX_FLOODS = 3;
+    static final int MAX_FLOODS = 3;
     /** <p>How often the counts are cleared: 45 sec. */
     private static final long CLEAN_TIME = 45*1000L;
     /**
