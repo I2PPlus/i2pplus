@@ -1736,6 +1736,39 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     }
 
     /**
+     * <p>The peer, and the handshake stage only where the stage says something the row
+     * does not already say.
+     *
+     * @return {@code "Peer: host:port"}, with the stage segment added where
+     *         {@link #stageSegment(InboundEstablishState.InboundState)} has something to
+     *         contribute
+     * @since 0.9.72+
+     */
+    String peerAndStage() {
+        return "Peer: " + peerAddress() + stageSegment(_currentState);
+    }
+
+    /**
+     * <p>Pure decision: the {@code State:} segment for a handshake stage, empty for the one
+     * stage a refusal row already states.
+     * <p>A refusal row's arrow says the session was rejected, so for a handshake already
+     * being torn down the segment reads "State: Already failing the session" - the arrow in
+     * other words. 80 rows in one 78-minute window were that pair, with the line naming the
+     * fault itself sitting two rows below them. Every other stage is worth naming: it says
+     * where the handshake was when the packet arrived.
+     *
+     * @param state the stage the handshake had reached, null when it is not known
+     * @return {@code " * State: words"} with the words capitalized, or an empty string for
+     *         the failed stage and for an unknown one
+     * @since 0.9.72+
+     */
+    static String stageSegment(InboundEstablishState.InboundState state) {
+        return state == null || state == InboundEstablishState.InboundState.IB_STATE_FAILED
+               ? ""
+               : " * State: " + Log.capitalized(stateWords(state));
+    }
+
+    /**
      * <p>A socket address in the form a log line or an exception message can be
      * read with: {@code host:port}, with no leading slash.
      * <p>{@code InetSocketAddress.toString()} renders as

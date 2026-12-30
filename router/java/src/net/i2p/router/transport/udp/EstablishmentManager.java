@@ -2442,7 +2442,7 @@ public class EstablishmentManager {
                         long suppressed = takeCorruptConfirmSuppressed();
                         _log.warn(Log.placeTally("[SSU] Corrupt SessionConfirmed received -> " +
                                   corruptConfirmOutcome(holdOff)
-                                  + "\n* " + state.toShortString()
+                                  + "\n* " + state.peerAndStage()
                                   + "\n* Reason: " + corruptConfirmReason(e),
                                   Log.suppressedTally(suppressed)));
                     }
