@@ -18,6 +18,11 @@ import org.junit.Test;
  * on, so it leads; the path says what was being fetched, and it is shortened to one
  * line by dropping whole parameters, never the middle of a value.
  *
+ * <p>Two values are replaced where they stand rather than shortened: an
+ * {@code info_hash} names the torrent, and an {@code ip} holding an {@code .i2p}
+ * destination is our own, a permanent identifier of it that appears on every announce
+ * one of our clients makes.
+ *
  * @since 0.9.72+
  */
 public class EepGetUrlLabelTest {
@@ -100,7 +105,8 @@ public class EepGetUrlLabelTest {
         String path = EepGet.pathLabel(announce());
         assertTrue("line runs " + path.length() + " chars: " + path, path.length() <= MAX_LINE);
         assertTrue(path, path.startsWith("/a?info_hash=hidden&"));
-        assertTrue("the destination keeps its ends: " + path, path.contains("ip=bY8MEl7b..."));
+        assertTrue("our own destination is replaced where it stands: " + path,
+                   path.contains("ip=hidden"));
         assertFalse("the whole destination is on the row: " + path, path.contains(destination()));
         assertTrue("a dropped query says so: " + path, path.endsWith("&..."));
         // the parameters that fit are kept whole, in the order they were sent
@@ -149,6 +155,24 @@ public class EepGetUrlLabelTest {
         assertTrue("line runs " + label.length() + " chars: " + label, label.length() <= MAX_LINE);
         assertTrue(label, label.startsWith("sigmatracker.i2p/a?"));
         assertFalse(label, label.contains("http://"));
+    }
+
+    /**
+     * <p>The host and the query share one line in the whole-label form, so the query gets
+     * what is left of the page after the host. The budget was the whole page whatever stood
+     * in front of it: a 16-character host and a 96-character query came to 106 characters
+     * on a live router's announce, and a base32 host is longer still.
+     */
+    @Test
+    public void aLongHostDoesNotPushTheLabelOffThePage() {
+        StringBuilder host = new StringBuilder();
+        while (host.length() < 52) {
+            host.append("abcdefghijklmnopqrstuvwxyz234567");
+        }
+        String query = announce().substring(announce().indexOf('?') + 1);
+        String label = EepGet.urlLabel("http://" + host + ".b32.i2p/a?" + query);
+        assertTrue("line runs " + label.length() + " chars: " + label, label.length() <= MAX_LINE);
+        assertTrue("the query is still named: " + label, label.contains("info_hash=hidden"));
     }
 
     /**

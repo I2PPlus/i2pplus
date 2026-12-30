@@ -2476,7 +2476,13 @@ public class EepGet {
     static String urlLabel(String url) {
         String s = shortenB32(stripScheme(redactedUrl(url)));
         int path = s.indexOf('/');
-        return path < 0 ? s : s.substring(0, path) + shortenQuery(s.substring(path));
+        if (path < 0) {return s;}
+        // This is the one label that prints the host and the query on the same line, so
+        // the query gets what is left of the page after the host, not the whole budget:
+        // a 16-character host in front of a 96-character query measured 106 characters on
+        // a live router's announce, and the row it belongs to runs to the page edge.
+        return s.substring(0, path) +
+               shortenQuery(s.substring(path), Math.max(URL_LABEL_MIN_QUERY, URL_LABEL_MAX - path));
     }
 
     /**
@@ -2534,9 +2540,24 @@ public class EepGet {
      * @since 0.9.72+
      */
     static String shortenQuery(String path) {
+        return shortenQuery(path, URL_LABEL_MAX);
+    }
+
+    /**
+     * <p>A path and its query, shortened to a budget the caller sets, for a label that
+     * shares its line with something else - the host in front of it in
+     * {@link #urlLabel(String)}.
+     *
+     * @param path the path and query, starting at the {@code /}, not null
+     * @param max how many characters the path and query may take, the first parameter
+     *            kept whole even when it alone is over budget
+     * @return the path and as many parameters as the budget holds
+     * @since 0.9.72+
+     */
+    static String shortenQuery(String path, int max) {
         int q = path.indexOf('?');
         if (q < 0) { return path; }
-        StringBuilder buf = new StringBuilder(Math.min(path.length(), URL_LABEL_MAX + 8));
+        StringBuilder buf = new StringBuilder(Math.min(path.length(), max + 8));
         buf.append(path, 0, q + 1);
         int from = q + 1;
         boolean dropped = false;
@@ -2545,7 +2566,7 @@ public class EepGet {
             if (amp < 0) { amp = path.length(); }
             String param = shortenValue(path.substring(from, amp));
             if (buf.length() > q + 1) {
-                if (buf.length() + 1 + param.length() > URL_LABEL_MAX) {
+                if (buf.length() + 1 + param.length() > max) {
                     dropped = true;
                     break;
                 }
@@ -2601,6 +2622,13 @@ public class EepGet {
      * dropped, leaving the row it is a segment of inside the log page.
      */
     private static final int URL_LABEL_MAX = 96;
+
+    /**
+     * <p>Least query the whole-label form keeps when the host in front of it leaves it no
+     * room. A base32 host runs to 60-odd characters on its own, and a label that shows the
+     * host and nothing else says which tracker failed without saying what was fetched.
+     */
+    private static final int URL_LABEL_MIN_QUERY = 24;
 
     /**
      * <p>Shorten a base32 host in a URL that has already lost its scheme. Fifty-two
