@@ -30,6 +30,7 @@ import net.i2p.router.BanLogger;
 import net.i2p.router.TunnelInfo;
 import net.i2p.router.util.MaskedIPSet;
 import net.i2p.util.Log;
+import net.i2p.util.LogSuppressor;
 
 /**
  * <p>Two-phase floodfill store verification.
@@ -771,7 +772,8 @@ class FloodfillVerifyStoreJob extends JobImpl {
         }
 
         if (_log.shouldWarn()) {
-            _log.warnThrottled(noVerifierKey(_key, _isRouterInfo),
+            _log.warnThrottled(NO_VERIFIER_ROW_SUPPRESSOR,
+                               noVerifierKey(_key, _isRouterInfo),
                                noVerifierRow(_key, _isRouterInfo, _sentTo, rejected));
         }
         return _sentTo;
@@ -793,6 +795,34 @@ class FloodfillVerifyStoreJob extends JobImpl {
     }
 
     /**
+     * <p>Fallback rows for one entry allowed through before suppressing.
+     * <p>Sits above how many verifies of one entry finish inside the window below, so the
+     * window is what paces the row and a genuine burst of stores is still reported at
+     * once. See {@link #NO_VERIFIER_ROW_SUPPRESSOR}.
+     */
+    static final int NO_VERIFIER_ROW_BURST = 100;
+
+    /** <p>How long one entry's fallback rows stay hidden, in ms. */
+    static final long NO_VERIFIER_ROW_WINDOW_MS = 30 * 60 * 1000L;
+
+    /**
+     * <p>Collapses the fallback rows of one entry into a tally.
+     * <p>The log's own suppressor paces this row a minute apart, which for a condition
+     * that never stops is the whole log window. Its shape is 1,000 repeats inside 60
+     * seconds, and this condition repeats every 41 seconds on average: the window expires
+     * before the burst is reached, so the window is what writes the row and it writes one
+     * every minute. Replaying a live router's 1,504 fallback rows from 2026-12-30 - 592
+     * minutes, six entries, 781 of them one entry, some 1ms apart - the default shape
+     * writes 353 of them and a half-hour window writes 45, each standing for the verifies
+     * it hid. A fresh failure still reports on its first verify, and the entry's state has
+     * not changed in half an hour.
+     *
+     * @since 0.9.72+
+     */
+    static final LogSuppressor NO_VERIFIER_ROW_SUPPRESSOR =
+            new LogSuppressor(NO_VERIFIER_ROW_BURST, NO_VERIFIER_ROW_WINDOW_MS);
+
+    /**
      * <p>The row for a store whose verification found no peer but the one it was stored to.
      * <p>The row used to name nothing at all - no entry, no peer, no reason - so a router
      * that could not verify independently wrote the same sentence over and over: 52 rows in
@@ -803,9 +833,10 @@ class FloodfillVerifyStoreJob extends JobImpl {
      * it fell back.
      * <p>The peer goes in the sentence, not in a segment beside it: "Asking the peer we
      * stored it to [x] * Stored to: [y]" said "stored" twice over one value, and on a live
-     * router 377 of these rows named four entries - our own tunnels' leasesets, re-published
-     * every minute - so the row is a steady condition, not an event, and it is throttled per
-     * entry by {@link #noVerifierKey(Hash, boolean)}.
+     * router 1,504 of these rows in 592 minutes named six entries - our own tunnels'
+     * leasesets, re-published every minute - so the row is a steady condition, not an event.
+     * It is throttled per entry by {@link #noVerifierKey(Hash, boolean)} through
+     * {@link #NO_VERIFIER_ROW_SUPPRESSOR}, which is what puts a tally on it.
      * <p>With no peer to fall back to the outcome is different, and the row says so: the
      * verification ends rather than asking the same peer again.
      *
