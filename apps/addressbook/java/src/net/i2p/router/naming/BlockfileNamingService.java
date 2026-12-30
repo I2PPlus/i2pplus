@@ -1918,10 +1918,10 @@ public class BlockfileNamingService extends DummyNamingService {
                 _bf.close();
             } catch (IOException ioe) {
                 if (_log.shouldWarn())
-                    _log.warn("Error closing", ioe);
+                    _log.warn("Closing the naming block file failed" + Log.errorWords(ioe));
             } catch (RuntimeException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Error closing", e);
+                    _log.warn("Closing the naming block file failed" + Log.errorWords(e));
             }
             try {
                 _raf.close();

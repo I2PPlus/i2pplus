@@ -305,7 +305,7 @@ public class HostChecker {
             _proxyPort = proxyPort;
         } catch (IOException e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error loading addressbook config.txt", e);
+                _log.warn("Reading addressbook config.txt failed" + Log.errorWords(e));
             }
         }
     }
@@ -812,7 +812,8 @@ public class HostChecker {
             _scheduler.execute(new PingTask());
         } catch (RejectedExecutionException e) {
             if (_log.shouldWarn()) {
-                _log.warn("Cannot run HostChecker cycle, scheduler is shutting down", e);
+                _log.warn("HostChecker cycle not started -> Scheduler shutting down" +
+                          Log.errorWords(e));
             }
         }
     }
@@ -1603,7 +1604,8 @@ public class HostChecker {
                     }
                 } catch (Exception e) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Failed to clean up hosts_check.txt file", e);
+                        _log.warn("Cleaning malformed entries from hosts_check.txt failed" +
+                                  Log.errorWords(e));
                     }
                 }
             }
@@ -1619,7 +1621,8 @@ public class HostChecker {
             savePingResults(true);
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error loading HostChecker results from " + _hostsCheckFile.getAbsolutePath(), e);
+                _log.warn("Reading HostChecker results from " + _hostsCheckFile.getName() +
+                          " failed" + Log.errorWords(e));
             }
         }
     }
@@ -1804,7 +1807,8 @@ public class HostChecker {
             }
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error during HostChecker stale host cleanup", e);
+                _log.warn("Removing stale hosts from hosts_check.txt failed" +
+                          Log.errorWords(e));
             }
         }
     }
@@ -1914,7 +1918,8 @@ public class HostChecker {
             }
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Exception downloading categories", e);
+                _log.warn("Downloading the categories from notbob.i2p failed" +
+                          Log.errorWords(e));
             }
         } finally {
             // Clean up temp file
@@ -2013,13 +2018,15 @@ public class HostChecker {
                     }
                 } catch (Exception e) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Failed to clean up categories.txt file", e);
+                        _log.warn("Cleaning empty lines from categories.txt failed" +
+                                  Log.errorWords(e));
                     }
                 }
             }
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error loading categories from " + _categoriesFile.getAbsolutePath(), e);
+                _log.warn("Reading the categories from " + _categoriesFile.getName() +
+                          " failed" + Log.errorWords(e));
             }
         }
     }
@@ -2266,7 +2273,7 @@ public class HostChecker {
             }
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Exception during category download retry", e);
+                _log.warn("Retrying the category download failed" + Log.errorWords(e));
             }
             return false;
         } finally {
@@ -2359,7 +2366,7 @@ public class HostChecker {
             }
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Exception refreshing categories", e);
+                _log.warn("Refreshing the categories failed" + Log.errorWords(e));
             }
         } finally {
             // Clean up temp file
@@ -2436,7 +2443,8 @@ public class HostChecker {
 
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error updating hosts with categories", e);
+                _log.warn("Updating the hosts with the new categories failed" +
+                          Log.errorWords(e));
             }
         }
     }
@@ -2485,7 +2493,7 @@ public class HostChecker {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 if (_log.shouldWarn()) {
-                    _log.warn("HostChecker startup delay interrupted", e);
+                    _log.warn("HostChecker startup delay interrupted" + Log.errorWords(e));
                 }
                 _cycleInProgress.set(false);
                 return;
@@ -2589,7 +2597,8 @@ public class HostChecker {
                         }
                     } catch (Exception e) {
                         if (_log.shouldWarn()) {
-                            _log.warn("Error waiting for HostChecker completion -> " + e.getMessage(), e);
+                            _log.warn("Waiting for the HostChecker task failed" +
+                                      Log.errorWords(e));
                         }
                     }
                 }
@@ -2631,7 +2640,7 @@ public class HostChecker {
                 savePingResults(true);
             } catch (Exception e) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Error during HostChecker cycle", e);
+                    _log.warn("HostChecker cycle failed" + Log.errorWords(e));
                 }
             } finally {
                 if (_sharedPingSocketManager != null && !_sharedPingSocketManager.isDestroyed()) {
@@ -2642,7 +2651,8 @@ public class HostChecker {
                         }
                     } catch (Exception e) {
                         if (_log.shouldWarn()) {
-                            _log.warn("Error destroying shared HostChecker SocketManager", e);
+                            _log.warn("Destroying the shared HostChecker SocketManager failed" +
+                                      Log.errorWords(e));
                         }
                     }
                     _sharedPingSocketManager = null;
@@ -2701,7 +2711,8 @@ public class HostChecker {
             }
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Error loading blacklist from " + _blacklistFile.getAbsolutePath(), e);
+                _log.warn("Reading the blacklist from " + _blacklistFile.getName() +
+                          " failed" + Log.errorWords(e));
             }
         }
     }
