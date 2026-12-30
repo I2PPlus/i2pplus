@@ -8621,17 +8621,47 @@ class Connection {
     }
 
     /**
-     * <p>First 8 characters of the local destination's base32 hash, so a log line
-     * names which of this router's services owns the stream. "unknown" until
-     * the session has a local destination.
+     * <p>Our end of the connection, as the bracketed eight-character base32 the console
+     * log linkifier parses as a lease set, so a log line names which of this router's
+     * services owns the stream.
+     * <p>Bracketed: the peer's tag beside it in the same subject already is, and an
+     * unbracketed hash is dead text in the log page - the reader sees two identifiers
+     * and only one of them resolves. {@code unknown} until the session has a local
+     * destination, never an empty pair of brackets the linkifier would misread.
      *
-     * @return the 8-character base32 tag, or "unknown" if the session has no
-     *         local destination yet
-     * @since 0.9.71+
+     * @return the tag, {@code [xxxxxxxx]}, or {@code [unknown]}
+     * @since 0.9.72+ (bracketed; the earlier form left the hash bare)
      */
     private String localTag() {
-        Destination local = _session.getMyDestination();
-        return local != null ? local.calculateHash().toShortBase32() : "unknown";
+        return destTag(_session.getMyDestination());
+    }
+
+    /**
+     * <p>A local destination as the bracketed eight-character base32 the console log
+     * linkifier parses as a lease set.
+     * <p>Bracketed: the peer's tag beside it in the same subject already is, and an
+     * unbracketed hash is dead text in the log page - the reader sees two identifiers
+     * and only one of them resolves. A destination that is missing, or whose hash cannot
+     * be read yet, degrades to a word rather than to "null" or an empty pair of brackets
+     * the linkifier would misread.
+     *
+     * @param local the session's local destination, null tolerated
+     * @return the tag, {@code [xxxxxxxx]}, or {@code [unknown]}
+     * @since 0.9.72+
+     */
+    static String destTag(Destination local) {
+        String b32 = null;
+        if (local != null) {
+            try {
+                Hash h = local.calculateHash();
+                b32 = h != null ? h.toShortBase32() : null;
+            } catch (IllegalStateException e) {
+                // A destination whose keys and certificate are not filled in yet:
+                // calculateHash() throws rather than returning null. There is no
+                // hash to name, which is what the word below says.
+            }
+        }
+        return '[' + (b32 != null ? b32 : "unknown") + ']';
     }
 
     /**
@@ -8658,9 +8688,9 @@ class Connection {
      * rows a subject, and ordering the pair by direction says which end opened a stream
      * we are tearing down — the old form named our own destination first whatever the
      * direction was.
-     * <p>The stream-ID pair stays out: it is raw base64 sitting between the two
-     * bracketed hashes that already name the connection, and {@link #toString()} carries
-     * it for the times the IDs themselves matter.
+     * <p>The stream-ID pair stays out: it is raw base64 sitting between the two bracketed
+     * hashes that already identify the connection, and {@link #toString()} carries it for
+     * the times the IDs themselves matter.
      *
      * @param localTag our end, bracketed, as {@link #localTag()} renders it
      * @param remoteTag the peer's end, bracketed, as {@link #getRemotePeerString()}
@@ -8681,7 +8711,7 @@ class Connection {
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(256);
-        buf.append("Connection [").append(localTag()).append("]: ").append(streamIds());
+        buf.append("Connection ").append(localTag()).append(": ").append(streamIds());
         if (_isInbound) {buf.append(" from ");}
         else {buf.append(" to ");}
         Destination remotePeer = getRemotePeer();

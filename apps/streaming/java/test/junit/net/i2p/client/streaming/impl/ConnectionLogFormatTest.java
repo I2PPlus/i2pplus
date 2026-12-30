@@ -2,6 +2,9 @@ package net.i2p.client.streaming.impl;
 
 import org.junit.Test;
 
+import net.i2p.data.Destination;
+import net.i2p.data.Hash;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -32,10 +35,15 @@ public class ConnectionLogFormatTest {
                      Connection.connectWaitLine("[abcdefgh]", 0L));
     }
 
-    /** <p>How the wait ended is the part worth reading, so it goes after "-&gt; ". */
+    /**
+     * <p>How the wait ended is the part worth reading, so it goes after "-&gt; ". The
+     * duration comes from the house formatter, so a wait over a second reads in seconds
+     * with one decimal - "1.2s", not "1234ms" - which is the unit a reader wants for a
+     * connect that took more than a second.
+     */
     @Test
     public void doneEntrySeparatesConnectedFromGaveUp() {
-        assertEquals("Connection opened while waiting [abcdefgh] -> Took: 1234ms",
+        assertEquals("Connection opened while waiting [abcdefgh] -> Took: 1.2s",
                      Connection.connectDoneLine("[abcdefgh]", 1234L, false));
         assertEquals("Connection still not open [abcdefgh] -> Gave up after: 10s",
                      Connection.connectDoneLine("[abcdefgh]", 10000L, true));
@@ -91,11 +99,13 @@ public class ConnectionLogFormatTest {
 
     /**
      * <p>The manager's result line names the outcome, then the reason, then how
-     * long the attempt ran - never the method that wrote it.
+     * long the attempt ran - never the method that wrote it. The elapsed value comes
+     * from the house formatter, so a sub-minute attempt reads in seconds with one
+     * decimal.
      */
     @Test
     public void managerResultLineSeparatesOpenedFromFailed() {
-        assertEquals("Connect to [abcdefgh] opened * Elapsed: 1234ms",
+        assertEquals("Connect to [abcdefgh] opened * Elapsed: 1.2s",
                      ConnectionManager.connectResultLine("abcdefgh", null, 1234L));
         assertEquals("Connect to [abcdefgh] failed -> Connection timed out: SYN not acknowledged" +
                      " * Elapsed: 45s",
@@ -164,6 +174,33 @@ public class ConnectionLogFormatTest {
                      Connection.shortLabel("[ab12cd34]", "[ef56gh78]", true));
         assertFalse("no segment marker inside the subject: ",
                     Connection.shortLabel("[ab12cd34]", "[ef56gh78]", true).contains("*"));
+    }
+
+    /**
+     * <p>Our end of the connection takes the same bracketed form as the peer's end
+     * beside it. The local tag used to be a bare eight characters, so a label read
+     * "Connection ia55kcrv to [phfia6hx]" - two identifiers, one of them dead text in
+     * the log page - and the console linkifier only parses the bracketed form. A
+     * destination with no readable hash degrades to a word, never to "null" or an empty
+     * pair of brackets the linkifier would misread.
+     */
+    @Test
+    public void bothEndsOfTheLabelTakeTheLinkedForm() {
+        String tag = Connection.destTag(null);
+        assertEquals("a missing destination is a word inside brackets", "[unknown]", tag);
+        assertEquals("an empty destination has no hash to render", "[unknown]",
+                     Connection.destTag(new Destination()));
+        assertFalse("never an empty pair of brackets: " + tag, tag.equals("[]"));
+        assertFalse("never the bare word: " + tag, tag.equals("unknown"));
+        Destination dest = org.mockito.Mockito.mock(Destination.class);
+        byte[] bytes = new byte[32];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) i;
+        }
+        org.mockito.Mockito.when(dest.calculateHash()).thenReturn(Hash.create(bytes));
+        String real = Connection.destTag(dest);
+        assertEquals("brackets around an eight-character base32 prefix", 10, real.length());
+        assertTrue(real, real.charAt(0) == '[' && real.charAt(real.length() - 1) == ']');
     }
 
     /**
