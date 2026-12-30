@@ -7,11 +7,11 @@
 # and other signs of truncation in the reverse-lookup pipeline.
 #
 # Usage:
-#   tools/scripts/asn-smoke-test.py
-#   tools/scripts/asn-smoke-test.py --host 127.0.0.1 --port 7657
-#   tools/scripts/asn-smoke-test.py --threshold 20   # max % mangled
-#   tools/scripts/asn-smoke-test.py --verbose         # list every suspicious host
-#   tools/scripts/asn-smoke-test.py --dump            # dump all host/domain values
+#   tools/scripts/tests/asn-smoke-test.py
+#   tools/scripts/tests/asn-smoke-test.py --host 127.0.0.1 --port 7657
+#   tools/scripts/tests/asn-smoke-test.py --threshold 20   # max % mangled
+#   tools/scripts/tests/asn-smoke-test.py --verbose         # list every suspicious host
+#   tools/scripts/tests/asn-smoke-test.py --dump            # dump all host/domain values
 
 import re
 import sys

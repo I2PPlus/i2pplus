@@ -39,7 +39,7 @@ package in the closure. Keep ``engines`` in the trimmed ``package.json`` -
 it. To refresh it, copy ``bin``, ``lib``, ``plugins`` and ``package.json`` out of
 a svgo checkout, re-copy the closure of ``dependencies`` from its
 ``node_modules``, delete the same categories again, and run
-``tools/javadoc/scripts/test-javadoc-tools.py``.
+``tools/scripts/tests/javadoc-tools-test.py``.
 
 What svgo may NOT touch, and so is switched off in CONFIG below:
 

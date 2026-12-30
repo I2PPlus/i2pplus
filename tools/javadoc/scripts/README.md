@@ -695,7 +695,7 @@ fixture builds a temp file or temp git repo, runs the script, and asserts the
 findings (or their absence). Run it after changing anything in `scripts/`.
 
 ```
-python3 tools/javadoc/scripts/test-javadoc-tools.py    # PASS/FAIL lines, exit 1 on failure
+python3 tools/scripts/tests/javadoc-tools-test.py    # PASS/FAIL lines, exit 1 on failure
 ```
 
 ---

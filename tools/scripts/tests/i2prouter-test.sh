@@ -8,16 +8,16 @@
 # written under a temporary directory rather than into the workspace.
 #
 # Usage:
-#   tools/scripts/i2prouter-test.sh              # run everything
-#   tools/scripts/i2prouter-test.sh PATH         # check a specific copy
-#   tools/scripts/i2prouter-test.sh --shellcheck # add shellcheck if installed
+#   tools/scripts/tests/i2prouter-test.sh              # run everything
+#   tools/scripts/tests/i2prouter-test.sh PATH         # check a specific copy
+#   tools/scripts/tests/i2prouter-test.sh --shellcheck # add shellcheck if installed
 #
 # Exit status is 0 only when every check passes.
 
 set -u
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-REPO_ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
+REPO_ROOT=$(cd "$SCRIPT_DIR/../../.." && pwd)
 # Defaults to the source copy, but accepts a path so an installed, substituted
 # build can be verified before it is put in place.
 TARGET=${1:-"$REPO_ROOT/installer/resources/platform-specific/unix/i2prouter"}
@@ -519,9 +519,14 @@ PSSTUB
 chmod +x "$e2e_dir/ps"
 
 e2e_pid=4242
-printf '%s\n' "$e2e_pid" > "$e2e_dir/cfg/i2p.pid"
-printf 'STARTED' > "$e2e_dir/cfg/i2p.status"
-printf 'STARTED' > "$e2e_dir/cfg/i2p.java.status"
+# The pid and status files live in the run directory under the config dir, the same
+# one the router's router.ping goes in: the script derives PIDFILE, STATUSFILE and
+# JAVASTATUSFILE from PIDDIR="$I2P_CONFIG_DIR/run", so a sandbox that writes them
+# beside the other config files reports a running router as stopped.
+mkdir -p "$e2e_dir/cfg/run"
+printf '%s\n' "$e2e_pid" > "$e2e_dir/cfg/run/i2p.pid"
+printf 'STARTED' > "$e2e_dir/cfg/run/i2p.status"
+printf 'STARTED' > "$e2e_dir/cfg/run/i2p.java.status"
 
 # Replace the absolute runuser path with a stub so the root re-exec path can be
 # exercised without root, and so the arguments it builds can be inspected.
@@ -589,6 +594,12 @@ case "$_script_text" in
         pass "re-exec never combines -u with -c/-s"
         ;;
 esac
+# The pid, status and java-status paths are all derived from PIDDIR, and the sandbox
+# above writes those three files where PIDDIR points. Pin the location here: when
+# PIDDIR moves and the fixture does not follow, every status assertion reports a
+# running router as stopped and reads as a script defect instead of a stale sandbox.
+assert_contains "$_script_text" 'PIDDIR="$I2P_CONFIG_DIR/run"' \
+    "pid and status files come from the run directory"
 if [ -f "$e2e_dir/runuser.argv" ]
 then
     _argv=`tr '\n' ' ' < "$e2e_dir/runuser.argv"`

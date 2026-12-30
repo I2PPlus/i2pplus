@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Test harness for the javadoc tooling in this directory.
+"""Test harness for the javadoc tooling under tools/javadoc/scripts/.
 
 Fixtures exercise the checks that matter: the prose scanner's findings
 (including the corruption signatures that a broken bulk-edit script leaves
 behind), the comment-only diff guard, and the gate's log counter.
-Run: python3 test-javadoc-tools.py
+Run: python3 tools/scripts/tests/javadoc-tools-test.py
 
 Exit 0 = all pass; exit 1 = failures listed.
 """
@@ -20,7 +20,11 @@ import sys
 import tempfile
 import xml.dom.minidom
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+# The scripts under test live in tools/javadoc/scripts while this test lives in
+# tools/scripts/tests, so HERE names their directory rather than the test's own -
+# every path below is still relative to the scripts, as it was when they were siblings.
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), 'javadoc', 'scripts')
 FAILS = []
 
 def ok(name, cond, detail=''):

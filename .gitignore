@@ -302,7 +302,7 @@ google-java-format/
 # build-file validator, the JSP auditors, the Tomcat updater and the
 # scratch-root table are run by the build files themselves; the checkers under
 # tests/ each have a self-test of the same name and gate what a build file
-# cannot.
+# cannot. Every test script lives under tests/, named <subject>-test.<ext>.
 # ---------------------------------------------------------------------------
 !tools/scripts/
 tools/scripts/*
@@ -328,6 +328,9 @@ tools/scripts/tests/*
 !tools/scripts/tests/checkpackagelists.sh
 !tools/scripts/tests/checktestdeps.sh
 !tools/scripts/tests/pkginstall-test.sh
+!tools/scripts/tests/asn-smoke-test.py
+!tools/scripts/tests/i2prouter-test.sh
+!tools/scripts/tests/javadoc-tools-test.py
 
 # ---------------------------------------------------------------------------
 # The downloaded analysis and scanning distributions

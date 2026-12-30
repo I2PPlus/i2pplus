@@ -12,6 +12,16 @@ Utility scripts for I2P+ development and administration.
   ant's `ANT_BASEDIR` when that is set. The payload directory is read from the build
   root rather than guessed, so `ant -Dbuild.root=` is honoured.
 
+- **`build-rpm.sh`** — Build the I2P+ RPM: one noarch `.rpm` that installs the router as a started, enabled system service supervised by the Java Service Wrapper, with the same layout as the `.deb`. See `docs/DEBIAN.md`.
+  `build-rpm.sh [version] [payload dir]`
+
+- **`build-arch.sh`** — Build the I2P+ Arch package: one `.pkg.tar.zst` with that same service layout. Needs `makepkg`.
+  `build-arch.sh [version] [payload dir]`
+
+- **`pkg-common.sh`** — Sourced, not run. The eight steps every Linux system package needs — the layout, the payload pruning, the mode normalization, the systemd unit, the launcher, the man pages, the `wrapper.config` keys and the placeholder substitution — shared by `build-deb.sh`, `build-rpm.sh` and `build-arch.sh`, so a package cannot be right in one format and wrong in another. The caller sets `VERSION` first.
+
+- **`build-paths.sh`** — Sourced, not run. One pair of variables names the scratch roots the ant build and the test harness share (`${SCRATCH_ROOT}/build-i2p/`, `${SCRATCH_ROOT}/test-i2p/`), because ant defaults them to `${java.io.tmpdir}` while the scripts here build theirs from `TMPDIR` — with `TMPDIR` set, the two sides name different trees and a classpath assembled from the second comes back empty. Pass `${ANT_SCRATCH_PROPS}` on every ant call. Set `I2P_SCRATCH_ROOT` to move the whole thing for one run.
+
 - **`ant-java.sh`** — Run ant with a specific Java version.
   `ant-java.sh [21|24|25] [ant-options]`
 
@@ -52,9 +62,6 @@ Utility scripts for I2P+ development and administration.
   `checkLibraryVersions` target calls `check-version` once per build and cannot fail
   on it; `-Dupdate.tomcat.check=false` skips the network probe (see
   `build.properties`).
-
-- **`update-wrapper.sh`** — Download and update Tanuki Java Service Wrapper binaries.
-  `update-wrapper.sh --version VERSION [--file ZIP] [--dry-run]`
 
 ## Documentation
 
@@ -139,6 +146,9 @@ Utility scripts for I2P+ development and administration.
 
 - **`fix_pmd_violations.sh`** — Fix PMD violations (subset of comprehensive). Internal; runs `ensure-pmd.sh` first.
 
+- **`tabs-to-spaces.py`** — Bring a Java file's whitespace up to the tree's style: expand leading tabs (including a space-indented line with a tab after it), and strip runs of blank lines and trailing whitespace. A tab after the first non-space character is left alone, so a string literal is never rewritten.
+  `tabs-to-spaces.py [--check] [--dry-run] [--width N] [--no-blank-lines] PATH [PATH ...]`
+
 - **`remove_unused_imports.sh`** — Remove unused Java imports.
   `remove_unused_imports.sh {path}`
 
@@ -180,15 +190,7 @@ Utility scripts for I2P+ development and administration.
 - **`ensure-testdeps.sh`** — Download JUnit, Hamcrest, Mockito and ScalaTest into `tools/test/`, tracking versions per group. Called automatically by `ant test`.
   `ensure-testdeps.sh [--force] [--check] [--quiet]`
 
-- **`i2prouter-test.sh`** — Test harness for `installer/resources/platform-specific/unix/i2prouter`, the daemon control script. Hermetic by design: no router is started, no network is touched, and every artefact is written under a temporary directory rather than into the workspace.
-  `i2prouter-test.sh [PATH] [--shellcheck]`
-
-  With no argument it checks the source copy; `PATH` checks a specific copy, so an
-  installed, already-substituted build can be verified before it is put in place.
-  `--shellcheck` adds the linter when it is installed. Exit 0 only when every check
-  passes.
-
-- **`asn-smoke-test.py`** — Smoke-test the ASN / GeoIP display by inspecting the console `/profiles` page.
+- **`tests/`** — every test script in this tree lives there, named `<subject>-test.<ext>`: the self-test of each checker and auditor above, the start-script harness, the package-install and container checks, and the live-router harnesses. See [`tools/scripts/tests/README.md`](tests/README.md).
 
 ## Diagnostics
 
