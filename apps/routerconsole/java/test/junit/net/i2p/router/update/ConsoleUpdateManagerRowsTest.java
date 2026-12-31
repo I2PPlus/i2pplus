@@ -406,4 +406,54 @@ public class ConsoleUpdateManagerRowsTest {
         // nothing the data supplied opened a tag
         assertFalse(html, html.contains("<img"));
     }
+
+    /**
+     * <p>A registration refused for a disabled type or method names the type, the method
+     * and the switch that refused it, on one line. The row that stood here read
+     * {@code Ignoring torrent registration} and named none of the three, so a reader could
+     * not tell which of the two gates had fired or what to set.
+     */
+    @Test
+    public void refusalNamesTheTypeMethodAndSwitch() {
+        String row = ConsoleUpdateManager.refusedRegistrationRow(
+                UpdateType.ROUTER_SIGNED_SU3, UpdateMethod.TORRENT,
+                "router.enableTorrentUpdates is false");
+        assertEquals("Refusing a registration for ROUTER_SIGNED_SU3 via TORRENT -> " +
+                     "router.enableTorrentUpdates is false", row);
+        assertFalse("one line: " + row, row.contains("\n"));
+        assertTrue("inside the page: " + row.length(), row.length() <= 100);
+    }
+
+    /**
+     * <p>The same refusal is told once. The handlers re-register on a timer, so the live
+     * router wrote this row twice every 13 minutes about a setting that never changed
+     * during the run.
+     */
+    @Test
+    public void theSameRefusalIsToldOnce() {
+        Set<String> told = new HashSet<>();
+        assertTrue(ConsoleUpdateManager.refusalToldOnce(told, UpdateType.ROUTER_SIGNED,
+                                                        UpdateMethod.TORRENT, "x is false"));
+        assertFalse(ConsoleUpdateManager.refusalToldOnce(told, UpdateType.ROUTER_SIGNED,
+                                                         UpdateMethod.TORRENT, "x is false"));
+        assertFalse(ConsoleUpdateManager.refusalToldOnce(told, UpdateType.ROUTER_SIGNED,
+                                                         UpdateMethod.TORRENT, "x is false"));
+    }
+
+    /**
+     * <p>A refusal behind a different reason is a new finding even for the same type and
+     * method - the operator set the first key and something else refuses it now - and a
+     * refusal of a different type is a separate fact.
+     */
+    @Test
+    public void aDifferentReasonOrTypeIsToldAgain() {
+        Set<String> told = new HashSet<>();
+        assertTrue(ConsoleUpdateManager.refusalToldOnce(told, UpdateType.ROUTER_SIGNED,
+                                                        UpdateMethod.TORRENT, "x is false"));
+        assertTrue(ConsoleUpdateManager.refusalToldOnce(told, UpdateType.ROUTER_SIGNED,
+                                                        UpdateMethod.TORRENT, "SU3 off"));
+        assertTrue(ConsoleUpdateManager.refusalToldOnce(told, UpdateType.NEWS,
+                                                        UpdateMethod.TORRENT, "x is false"));
+        assertEquals("one entry per distinct fact", 3, told.size());
+    }
 }

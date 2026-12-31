@@ -72,6 +72,12 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     private final Log _log;
     /** <p>The registered updaters that perform the downloads. */
     private final Collection<RegisteredUpdater> _registeredUpdaters;
+    /**
+     * <p>Registrations refused for a disabled type or method, by type, method and reason,
+     * so a refusal behind a setting that does not change during a session is told once
+     * rather than on every re-registration pass.
+     */
+    private final Set<String> _refusedRegistrations = new ConcurrentHashSet<>();
     /** <p>The registered checkers that look for new updates. */
     private final Collection<RegisteredChecker> _registeredCheckers;
     /** <p>Post-processors, by update type. */
@@ -759,25 +765,78 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         if ((type == ROUTER_SIGNED || type == ROUTER_UNSIGNED ||
              type == ROUTER_SIGNED_SU3 || type == ROUTER_DEV_SU3) &&
             NewsHelper.dontInstall(_context)) {
-            if (_log.shouldWarn()) {
-                _log.warn("Ignoring registration for " + type + ", router updates disabled");
-            }
+            refuseRegistration(type, method, "router updates are disabled");
             return;
         }
         if (type == ROUTER_SIGNED_SU3 && !ConfigUpdateHandler.USE_SU3_UPDATE) {
-            if (_log.shouldWarn()) {
-                _log.warn("Ignoring registration for " + type + ", SU3 updates disabled");
-            }
+            refuseRegistration(type, method, "SU3 updates are disabled");
             return;
         }
         boolean enableTorrentUpdates = _context.getProperty(PROP_ENABLE_TORRENT_UPDATES, DEFAULT_ENABLE_TORRENT_UPDATES);
         if (method == TORRENT && (!_allowTorrent || !enableTorrentUpdates)) {
-            if (_log.shouldWarn()) {_log.warn("Ignoring torrent registration");}
+            // Two different switches collapse here and the row has to say which one
+            // fired: one is this manager's own policy, the other a key the operator sets.
+            refuseRegistration(type, method,
+                               _allowTorrent ? PROP_ENABLE_TORRENT_UPDATES + " is false"
+                                             : "this update manager accepts no torrents");
             return;
         }
         RegisteredUpdater ru = new RegisteredUpdater(updater, type, method, priority);
         if (_log.shouldInfo()) {_log.info("Registering " + ru);}
         if (!_registeredUpdaters.add(ru) && _log.shouldWarn()) {_log.warn("Duplicate registration " + ru);}
+    }
+
+    /**
+     * <p>Reports a registration this manager will not run, once per type, method and
+     * reason.
+     * <p>The handlers that register do it again on a timer, so a registration refused for a
+     * setting that does not change during a session was reported on every pass: a live
+     * router wrote {@code Ignoring torrent registration} twice every 13 minutes, and the
+     * row named neither the type, the method nor the switch, so nothing in it could be
+     * acted on. Told once, the same fact is one line that says which key to set.
+     *
+     * @param type the update type the registration serves
+     * @param method the fetch method it was refused for
+     * @param why the switch that refused it, in prose
+     * @since 0.9.72+
+     */
+    private void refuseRegistration(UpdateType type, UpdateMethod method, String why) {
+        if (_log.shouldWarn() && refusalToldOnce(_refusedRegistrations, type, method, why)) {
+            _log.warn(refusedRegistrationRow(type, method, why));
+        }
+    }
+
+    /**
+     * <p>Records a refused registration and says whether this type, method and reason has
+     * been reported before.
+     * <p>The reason is part of the key, not just the type and method: if the operator sets
+     * the key the row asked for, the next refusal for that registration - there is a
+     * different reason behind it - is a new finding and gets its line.
+     *
+     * @param told what has been reported already
+     * @param type the update type the registration serves
+     * @param method the fetch method it was refused for
+     * @param why the switch that refused it
+     * @return true the first time this combination is seen, false on every one after it
+     * @since 0.9.72+
+     */
+    static boolean refusalToldOnce(Set<String> told, UpdateType type, UpdateMethod method,
+                                   String why) {
+        return told.add(type + " " + method + " " + why);
+    }
+
+    /**
+     * <p>The row for a registration this manager will not run: what was refused, how it
+     * would have been fetched, and the switch that refused it.
+     *
+     * @param type the update type the registration serves
+     * @param method the fetch method it was refused for
+     * @param why the switch that refused it, in prose
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String refusedRegistrationRow(UpdateType type, UpdateMethod method, String why) {
+        return "Refusing a registration for " + type + " via " + method + " -> " + why;
     }
 
     /**
