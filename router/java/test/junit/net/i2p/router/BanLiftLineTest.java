@@ -154,9 +154,9 @@ public class BanLiftLineTest {
     public void theSweepReportsTheWholePassInOneRecord() {
         String s = Banlist.banSweepLine(754, 210);
         String[] parts = s.split("\n");
-        assertEquals("two lines", 2, parts.length);
-        assertTrue(parts[0], parts[0].equals("Banlist sweep -> Cleared the expired bans"));
-        assertTrue(parts[1], parts[1].equals("* Expired bans: 754 * Bans still standing: 210"));
+        assertEquals("one line", 1, parts.length);
+        assertEquals("Banlist sweep -> Cleared the expired bans" +
+                     " * Expired: 754 * Still banned: 210", s);
     }
 
     /**

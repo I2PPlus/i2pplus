@@ -1016,12 +1016,12 @@ public class Banlist {
      *
      * @param expired bans the pass cleared
      * @param remaining bans the pass left standing
-     * @return the line to log, on two lines, never null
+     * @return the line to log, on one line, never null
      * @since 0.9.72+
      */
     static String banSweepLine(int expired, int remaining) {
         return "Banlist sweep -> Cleared the expired bans" +
-               "\n* Expired bans: " + expired + " * Bans still standing: " + remaining;
+               " * Expired: " + expired + " * Still banned: " + remaining;
     }
 
     /**
