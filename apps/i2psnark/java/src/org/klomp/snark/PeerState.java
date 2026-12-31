@@ -887,9 +887,7 @@ class PeerState implements DataLoader {
             // Unrequested piece number?
             if (r == -1) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Received a block we did not ask for"
-                               + " -> Peer: " + SnarkLogFormatter.peer(peer)
-                               + " * Piece: " + piece + " * Offset: " + begin + " bytes");
+                    _log.debug(unaskedBlockRow(SnarkLogFormatter.peer(peer), piece, begin, length));
                 }
                 return null;
             }
@@ -909,9 +907,7 @@ class PeerState implements DataLoader {
                     // the pipeline it did not match is in the per-peer request
                     // lines - dumping every outstanding request as a bare comma
                     // tuple ran the line past 300 characters
-                    _log.debug("Received a block matching no request"
-                               + " -> Peer: " + SnarkLogFormatter.peer(peer)
-                               + " * Piece: " + piece + " * Offset: " + begin + " bytes");
+                    _log.debug(unmatchedBlockRow(SnarkLogFormatter.peer(peer), piece, begin, length));
                 }
                 return null;
             }
@@ -960,6 +956,41 @@ class PeerState implements DataLoader {
 
         addRequest(); // Request more if necessary to keep the pipeline filled.
         return req;
+    }
+
+    /**
+     * <p>The row for a block a peer sent for a piece we never asked about, with the block named
+     * on the line below.
+     * <p>This row and the one {@link PeerConnectionIn} wrote for the same event were the same
+     * finding twice - the connection wrote its own once this method returned null - and neither
+     * gave the size of the block that arrived.
+     *
+     * @param peer the peer, in the short form a log row names it by
+     * @param piece the piece index the block starts in
+     * @param begin the byte offset into the piece
+     * @param length the size of the block in bytes
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String unaskedBlockRow(String peer, int piece, int begin, int length) {
+        return "Unrequested block from " + peer + " -> No request was sent for this piece" +
+               "\n* " + Request.logSegments(piece, begin, length);
+    }
+
+    /**
+     * <p>The row for a block that arrived for a piece we did ask about, but at another offset or
+     * in another size, so it matches nothing in the pipeline.
+     *
+     * @param peer the peer, in the short form a log row names it by
+     * @param piece the piece index the block starts in
+     * @param begin the byte offset into the piece
+     * @param length the size of the block in bytes
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String unmatchedBlockRow(String peer, int piece, int begin, int length) {
+        return "Unexpected block from " + peer + " -> It matches no request we sent" +
+               "\n* " + Request.logSegments(piece, begin, length);
     }
 
     /**

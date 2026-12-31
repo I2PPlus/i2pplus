@@ -343,11 +343,9 @@ class PeerConnectionIn implements Runnable {
                             // already in the buffer and leaves the rest of this body to be
                             // parsed as the next message's header.
                             drain(len);
-                            if (_log.shouldDebug()) {
-                                _log.debug("Received data from " + SnarkLogFormatter.peer(peer)
-                                           + " -> No request matched it * "
-                                           + Request.logSegments(piece, begin, len));
-                            }
+                            // No row here: PeerState.getOutstandingRequest() above already wrote
+                            // one for this event - the peer, the piece, the offset and the size -
+                            // and a second row here reported the same block twice.
                         }
                         break;
 
