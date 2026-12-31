@@ -399,7 +399,7 @@ public class TunnelPoolLeaseAssemblyTest {
         assertEquals("the total opens the tally: " + segs, "Not offered: 4", segs.get(0));
         assertTrue(segs.toString(), segs.contains("Expiring: 3"));
         assertTrue(segs.toString(), segs.contains("Failed: 1"));
-        assertTrue(segs.toString(), segs.contains("Pool tunnels: 9"));
+        assertTrue(segs.toString(), segs.contains("Tunnels: 9"));
         assertFalse("a reason with no tunnels must not appear: " + segs,
                     segs.toString().contains("Zero-hop"));
         for (String seg : segs) {
@@ -421,17 +421,31 @@ public class TunnelPoolLeaseAssemblyTest {
         rejected.put(TunnelPool.LeaseRejection.NEAR_EXPIRY, 4);
         rejected.put(TunnelPool.LeaseRejection.NOT_GOOD, 1);
         rejected.put(TunnelPool.LeaseRejection.NO_SESSION, 1);
-        List<String> segs = new ArrayList<>(8);
-        segs.add("Have: 3 of 7");
-        segs.add("Need at least: 4");
-        segs.addAll(TunnelPool.shortfallSegments(rejected, 9));
+        List<String> segs = TunnelPool.shortfallSegments(rejected, 9);
         String row = Log.packRow("Client pool I2PSnark - internet_security.pdf -> " +
-                                 "Not enough leases for a full LeaseSet",
+                                 "Too few leases (3/7, need at least 4)",
                                  segs.toArray(new String[segs.size()]));
         for (String line : row.split("\n")) {
             assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= 100);
         }
     }
+
+    /**
+     * <p>The case the router writes most: a pool short of leases with no rejections to
+     * break down. The counts ride the finding itself, so the row is one line - it used to
+     * spend a second line on the pool's tunnel count alone, 117 columns for 69 columns of
+     * text.
+     */
+    @Test
+    public void thePlainShortfallIsOneLine() {
+        String row = Log.packRow("Client pool update.skank -> Too few leases (1/4, need at least 2)",
+                                 TunnelPool.shortfallSegments(
+                                     new EnumMap<>(TunnelPool.LeaseRejection.class), 1));
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row, row.contains("(1/4, need at least 2)"));
+        assertTrue(row, row.contains("Tunnels: 1"));
+    }
+
 
     /** <p>A set that lost nothing has nothing to explain - not even a zero total. */
     @Test
@@ -452,7 +466,7 @@ public class TunnelPoolLeaseAssemblyTest {
     public void poolSizeIsPrintedOnlyWhenKnown() {
         Map<TunnelPool.LeaseRejection, Integer> none =
             new EnumMap<>(TunnelPool.LeaseRejection.class);
-        assertEquals(Collections.singletonList("Pool tunnels: 9"),
+        assertEquals(Collections.singletonList("Tunnels: 9"),
                      TunnelPool.shortfallSegments(none, 9));
         assertTrue(TunnelPool.shortfallSegments(none, -1).isEmpty());
     }

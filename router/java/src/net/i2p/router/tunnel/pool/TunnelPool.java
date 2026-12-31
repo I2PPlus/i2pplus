@@ -7660,11 +7660,11 @@ public class TunnelPool {
      * <p>Why the pool came out short, as bare segments for {@link Log#packRow}: how many
      * leases it turned away in total, then the same total broken down by reason, then what
      * it was choosing from.
-     * <p>"Have 3 of 8" cannot be acted on by itself. It is the same string whether the pool
-     * holds three tunnels or eight tunnels it cannot advertise, and those two need opposite
-     * fixes - build more tunnels, or stop disqualifying the ones that exist. The tally says
-     * which, and it names each reason in prose rather than as an enum constant a reader
-     * would have to look up.
+     * <p>The counts alone cannot be acted on: {@code (3/8)} is the same string whether the
+     * pool holds three tunnels or eight tunnels it cannot advertise, and those two need
+     * opposite fixes - build more tunnels, or stop disqualifying the ones that exist. The
+     * tally says which, and it names each reason in prose rather than as an enum constant a
+     * reader would have to look up.
      * <p>The segments are bare because the packer writes the separators: the form this
      * replaced joined them itself and put {@code "Not offered ->"} in the middle of an
      * already-full line, so the arrow pointed at a tally instead of at an outcome and 52 of
@@ -7688,7 +7688,7 @@ public class TunnelPool {
             segs.add(0, "Not offered: " + total);
         }
         if (poolTunnels >= 0) {
-            segs.add("Pool tunnels: " + poolTunnels);
+            segs.add("Tunnels: " + poolTunnels);
         }
         return segs;
     }
@@ -7721,11 +7721,13 @@ public class TunnelPool {
             if (isMateriallyShort(leases.size(), wanted) && shouldLogShortfall(now)) {
                 if (_log.shouldWarn()) {
                     List<String> segs = new ArrayList<>(8);
-                    segs.add("Have: " + leases.size() + " of " + wanted);
-                    segs.add("Need at least: " + usableLeaseMinimum(wanted));
                     segs.addAll(shortfallSegments(rejected, poolTunnels));
-                    _log.warn(Log.packRow(toString() +
-                                          " -> Not enough leases for a full LeaseSet",
+                    // The counts ride the finding itself in one aside: the row is read for
+                    // how short the pool is, and three labelled segments spent 46 columns
+                    // saying what 14 columns next to the arrow already says.
+                    _log.warn(Log.packRow(toString() + " -> Too few leases (" + leases.size() +
+                                          '/' + wanted + ", need at least " +
+                                          usableLeaseMinimum(wanted) + ')',
                                           segs.toArray(new String[segs.size()])));
                 }
             }
