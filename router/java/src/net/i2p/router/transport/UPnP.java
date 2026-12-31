@@ -223,14 +223,19 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
 
         final String natAddress = getNATAddress(service);
-                if (natAddress == null || natAddress.length() <= 0) {
+        if (natAddress == null || natAddress.length() <= 0) {
             if (_log.shouldWarn())
                 _log.warn("No external address returned");
             return null;
         }
         DetectedIP result = null;
         try {
-            InetAddress detectedIP = InetAddress.getByName(natAddress);
+            InetAddress detectedIP = externalAddress(natAddress);
+            if (detectedIP == null) {
+                if (_log.shouldWarn())
+                    _log.warn(notAnAddressRow(natAddress));
+                return null;
+            }
 
             short status = DetectedIP.NOT_SUPPORTED;
             thinksWeAreDoubleNatted = !TransportUtil.isPubliclyRoutable(detectedIP.getAddress(), false);
@@ -249,9 +254,70 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
 
             return new DetectedIP[] { result };
         } catch (UnknownHostException e) {
-            _log.error("Caught an UnknownHostException resolving " + natAddress, e);
+            _log.error("UPnP external address would not resolve -> Ignoring it" +
+                       " * Answer: " + answerSegment(natAddress, ANSWER_MAX), e);
             return null;
         }
+    }
+
+    /** <p>Characters of a device-supplied answer one row carries.</p> */
+    static final int ANSWER_MAX = 32;
+
+    /**
+     * <p>The gateway's answer as an address, or null when it is not a literal
+     * address at all.
+     * <p>The answer is a string off the wire from the device, and
+     * {@link InetAddress#getByName} resolves anything that is not a literal by asking
+     * DNS - a clear-net lookup provoked by the gateway, whose answer is then read back
+     * as our own external address. A device that reports a name or a placeholder is
+     * not telling us where we are reachable, so the answer is refused rather than
+     * looked up: {@code localhost} used to resolve to loopback and the router recorded
+     * itself as double-NATed because of it.
+     *
+     * @param natAddress the answer from the device, not null
+     * @return the address, or null if the answer is not a literal IPv4 or IPv6 address
+     * @throws UnknownHostException if a literal answer would not parse
+     * @since 0.9.72+
+     */
+    static InetAddress externalAddress(String natAddress) throws UnknownHostException {
+        if (!Addresses.isIPAddress(Addresses.normalizeHost(natAddress)))
+            return null;
+        return InetAddress.getByName(natAddress);
+    }
+
+    /**
+     * <p>The row for an answer that is not an address, naming what the device
+     * actually said.
+     *
+     * @param natAddress the answer from the device, not null
+     * @return the row to write, never null
+     * @since 0.9.72+
+     */
+    static String notAnAddressRow(String natAddress) {
+        return "UPnP external address is not an IP address -> Ignoring it" +
+               " * Answer: " + answerSegment(natAddress, ANSWER_MAX);
+    }
+
+    /**
+     * <p>A device-supplied answer in the form a row carries it - its first line, so
+     * a value holding a line break cannot start a row of its own, bounded to
+     * {@code max} characters with the whole length named when anything was dropped.
+     *
+     * @param natAddress the answer from the device, not null
+     * @param max characters to show
+     * @return the value to write, never null
+     * @since 0.9.72+
+     */
+    static String answerSegment(String natAddress, int max) {
+        int brk = natAddress.indexOf('\n');
+        int cr = natAddress.indexOf('\r');
+        if (cr >= 0 && (brk < 0 || cr < brk))
+            brk = cr;
+        String answer = brk >= 0 ? natAddress.substring(0, brk) : natAddress;
+        if (answer.length() <= max)
+            return answer;
+        String suffix = " (" + natAddress.length() + " characters)";
+        return answer.substring(0, Math.max(1, max - suffix.length())) + suffix;
     }
 
     /**
