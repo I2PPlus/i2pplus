@@ -5296,7 +5296,7 @@ msgstr "Tamaño del filtro de IV de túnel"
 msgid "Message Processing Throttle"
 msgstr "Acelerador de procesamiento de mensajes"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Paquetes de datos entre cada ACK."
 
 msgid "Time before a message is declared lost (ms)."

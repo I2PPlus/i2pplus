@@ -5296,7 +5296,7 @@ msgstr "اندازه فیلتر IV تونل"
 msgid "Message Processing Throttle"
 msgstr "دریچه گاز پردازش پیام"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "بسته‌های داده بین هر تأیید دریافت."
 
 msgid "Time before a message is declared lost (ms)."

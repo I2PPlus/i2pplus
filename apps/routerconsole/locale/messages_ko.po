@@ -5285,7 +5285,7 @@ msgstr "터널 IV 필터 크기"
 msgid "Message Processing Throttle"
 msgstr "메시지 처리 제한"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "각 ACK 사이의 데이터 패킷 수입니다."
 
 msgid "Time before a message is declared lost (ms)."

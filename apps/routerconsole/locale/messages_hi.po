@@ -5296,7 +5296,7 @@ msgstr "टंनल IV फ़िल्टर आकार"
 msgid "Message Processing Throttle"
 msgstr "संदेश प्रसंस्करण थ्रॉटल"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "प्रत्येक ACK के बीच डेटा पैकेट।"
 
 msgid "Time before a message is declared lost (ms)."

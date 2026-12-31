@@ -5305,7 +5305,7 @@ msgstr "גודל מסנן IV של מנהור"
 msgid "Message Processing Throttle"
 msgstr "הגבלת עיבוד הודעות"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "מנות נתונים בין כל ACK."
 
 msgid "Time before a message is declared lost (ms)."

@@ -8822,9 +8822,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         /** <p>Observed RTT above which the ACK interval is raised, in ms. */
         private static final double HIGH_THRESHOLD = 500;
 
-        /** <p>Creates the parameter that tunes the ACK interval in packets. */
+        /** <p>Creates the parameter that caps the delayed-ACK wait in ms. */
         AckFrequencyParam() {
-            super("ACK_FREQUENCY", "ACK interval (packets)",
+            super("ACK_FREQUENCY", "ACK interval (ms)",
                   SUB_TRANSPORT, 50, 300, 10, "udp.sendConfirmTime", _context);
         }
 

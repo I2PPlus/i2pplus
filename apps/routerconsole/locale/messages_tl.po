@@ -5305,7 +5305,7 @@ msgstr "Laki ng Filter ng IV ng Tunnel"
 msgid "Message Processing Throttle"
 msgstr "Throttle ng Pagpoproseso ng Mensahe"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Mga data packet sa pagitan ng bawat ACK."
 
 msgid "Time before a message is declared lost (ms)."

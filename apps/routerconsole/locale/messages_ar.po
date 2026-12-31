@@ -5340,7 +5340,7 @@ msgstr "حجم مرشح IV الخاص بالنفق"
 msgid "Message Processing Throttle"
 msgstr "خنق معالجة الرسائل"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "حزم البيانات بين كل ACK."
 
 msgid "Time before a message is declared lost (ms)."

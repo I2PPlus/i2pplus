@@ -5296,7 +5296,7 @@ msgstr "Μέγεθος Φίλτρου IV Σήραγγας"
 msgid "Message Processing Throttle"
 msgstr "γκάζι επεξεργασίας μηνυμάτων"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Πακέτα δεδομένων μεταξύ κάθε ACK."
 
 msgid "Time before a message is declared lost (ms)."

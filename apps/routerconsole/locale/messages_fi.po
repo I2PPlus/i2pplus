@@ -5296,7 +5296,7 @@ msgstr "Tunnelin IV-suodatuksen koko"
 msgid "Message Processing Throttle"
 msgstr "Viestien käsittelyn kaasutin"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Datapaketit kunkin ACK:n välissä."
 
 msgid "Time before a message is declared lost (ms)."

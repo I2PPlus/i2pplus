@@ -756,19 +756,23 @@ public class PeerState {
         long maxMemory = SystemVersion.getMaxMemory();
         return Math.max(16, Math.min(64, (int) (maxMemory / (256 * 1024 * 1024L))));
     }
-    /** <p>How frequently do we want to send ACKs to a peer? (dynamically tuned). */
+    /**
+     * <p>Longest wait before a delayed ACK goes out as an ACK-only packet, in ms,
+     * dynamically tuned. {@code ACKTimer.schedule()} caps its timer at this value;
+     * it is not a packet count.
+     */
     private static final AtomicInteger ACK_FREQUENCY = new AtomicInteger(300);
     /**
-     * <p>Current ACK frequency.
+     * <p>Longest wait before a delayed ACK goes out as an ACK-only packet.
      *
-     * @return seconds between ACKs to a peer, dynamically tuned
+     * @return the cap in ms, dynamically tuned
      * @since 0.9.70+
      */
     public static int getAckFrequency() { return ACK_FREQUENCY.get(); }
     /**
-     * <p>ACK frequency.
+     * <p>Set the longest wait before a delayed ACK goes out as an ACK-only packet.
      *
-     * @param freq new ACK frequency (bounded 50-300)
+     * @param freq the cap in ms, clamped to 50-300
      * @since 0.9.70+
      */
     public static void setAckFrequency(int freq) {
@@ -917,9 +921,9 @@ public class PeerState {
     public static int getMinConcurrentMsgs() { return MIN_CONCURRENT_MSGS; }
 
     /**
-     * <p>Clock skew fudge factor.
+     * <p>Clock skew fudge factor, two thirds of the delayed-ACK cap.
      *
-     * @return clock skew fudge derived from current ACK frequency
+     * @return the fudge in ms, derived from the current delayed-ACK cap
      * @since 0.9.70+
      */
     public static int getClockSkewFudge() { return (getAckFrequency() * 2) / 3; }

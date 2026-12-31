@@ -5296,7 +5296,7 @@ msgstr "Mida del filtre d’IV de túnels"
 msgid "Message Processing Throttle"
 msgstr "Regulació del processament de missatges"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Paquets de dades entre cada ACK."
 
 msgid "Time before a message is declared lost (ms)."

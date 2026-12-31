@@ -5283,7 +5283,7 @@ msgstr "隧道IV篩選器大小"
 msgid "Message Processing Throttle"
 msgstr "訊息處理節流"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "每個ACK之間的資料封包數。"
 
 msgid "Time before a message is declared lost (ms)."

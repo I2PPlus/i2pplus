@@ -5297,7 +5297,7 @@ msgstr "Tunneli IV filtri suurus"
 msgid "Message Processing Throttle"
 msgstr "Sõnumi töötlemise gaasihoob"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Andmepakette iga kinnituse vahel."
 
 msgid "Time before a message is declared lost (ms)."

@@ -5285,7 +5285,7 @@ msgstr "གྲུང་ལམ་ཀྱི་IV མཚོན་ཉིད་བླ
 msgid "Message Processing Throttle"
 msgstr "འགྲོལ་བའི་བཅོས་སྤྱོད་ཚད་འདུམ་གཏེར།"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "ACK སོ་སོའི་བར་གྱི་གནས་སྡུད་གྲུ་བོ།"
 
 msgid "Time before a message is declared lost (ms)."

@@ -5296,7 +5296,7 @@ msgstr "Grootte van tunnel-IV-filter"
 msgid "Message Processing Throttle"
 msgstr "Gaspedaal voor berichtverwerking"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Gegevenspakketten tussen elke ACK."
 
 msgid "Time before a message is declared lost (ms)."

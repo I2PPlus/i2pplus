@@ -5307,7 +5307,7 @@ msgstr "Dimensiunea filtrului IV de tunel"
 msgid "Message Processing Throttle"
 msgstr "Accelerare de procesare a mesajelor"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Pachete de date între fiecare ACK."
 
 msgid "Time before a message is declared lost (ms)."

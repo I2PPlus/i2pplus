@@ -5285,7 +5285,7 @@ msgstr "隧道 IV 过滤器大小"
 msgid "Message Processing Throttle"
 msgstr "消息处理节流阀"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "每次确认之间的数据包数量。"
 
 msgid "Time before a message is declared lost (ms)."

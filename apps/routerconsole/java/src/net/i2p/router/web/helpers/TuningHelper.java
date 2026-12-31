@@ -214,7 +214,7 @@ public class TuningHelper extends HelperBase {
      */
     static final Map<String, String> PARAM_DESCRIPTIONS = new HashMap<>();
     static {
-        PARAM_DESCRIPTIONS.put("ACK_FREQUENCY", _x("Data packets between each ACK."));
+        PARAM_DESCRIPTIONS.put("ACK_FREQUENCY", _x("Longest delayed-ACK wait, in ms; lower detects loss faster"));
         PARAM_DESCRIPTIONS.put("DATA_MESSAGE_TIMEOUT", _x("Time before a message is declared lost (ms)."));
         PARAM_DESCRIPTIONS.put("MAX_OB_ESTABLISH_TIME", _x("Outbound SSU handshake timeout (ms)."));
         PARAM_DESCRIPTIONS.put("MAX_IB_ESTABLISH_TIME", _x("Inbound SSU handshake timeout (ms)."));

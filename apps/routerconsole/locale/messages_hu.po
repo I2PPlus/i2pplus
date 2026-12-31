@@ -5296,7 +5296,7 @@ msgstr "Alagút IV szűrő mérete"
 msgid "Message Processing Throttle"
 msgstr "Üzenetfeldolgozási fojtószelep"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Adatcsomagok nyugták között."
 
 msgid "Time before a message is declared lost (ms)."

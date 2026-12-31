@@ -5285,7 +5285,7 @@ msgstr "トンネル IV フィルタサイズ"
 msgid "Message Processing Throttle"
 msgstr "メッセージ処理スロットル"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "各 ACK 間のデータパケット数。"
 
 msgid "Time before a message is declared lost (ms)."

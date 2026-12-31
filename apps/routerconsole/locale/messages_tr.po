@@ -5296,7 +5296,7 @@ msgstr "Tünel IV Filtre Boyutu"
 msgid "Message Processing Throttle"
 msgstr "Mesaj İşleme Kısıtlaması"
 
-msgid "Data packets between each ACK."
+msgid "Longest delayed-ACK wait, in ms; lower detects loss faster"
 msgstr "Her ACK arasındaki veri paketleri."
 
 msgid "Time before a message is declared lost (ms)."
