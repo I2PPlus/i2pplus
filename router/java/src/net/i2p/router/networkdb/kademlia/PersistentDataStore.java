@@ -1321,7 +1321,8 @@ public class PersistentDataStore extends TransientDataStore {
                 return fileDate > _knownDate + (60*60*1000);
             } else {
                 // safety measure - prevent injection from reseeding
-                _log.error("Prevented LeaseSet overwrite by RouterInfo [" + _key.toShortBase64() + "] from " + _routerFile);
+                _log.error("Prevented LeaseSet overwrite by RouterInfo [" + _key.toShortBase64() +
+                           "] from " + FileUtil.displayPath(_routerFile));
                 return false;
             }
         }
@@ -1343,13 +1344,13 @@ public class PersistentDataStore extends TransientDataStore {
         public boolean read() {
             if (_routerFile.length() > RouterInfo.MAX_UNCOMPRESSED_SIZE) {
                 if (_log.shouldWarn())
-                    _log.warn("RouterInfo file [" + _routerFile + "] exceeds maximum permitted size of 4KB -> " + _routerFile.length() + "bytes");
+                    _log.warn(tooLargeRouterInfoRow(_key.toShortBase64(), _routerFile.length()));
                 _routerFile.delete();
                 return false;
             }
             if (!shouldRead()) return false;
             if (_log.shouldDebug())
-                _log.debug("Reading " + _routerFile);
+                _log.debug("Reading " + FileUtil.displayPath(_routerFile));
 
                 boolean corrupt = false;
                 try (InputStream fis = new BufferedInputStream(new FileInputStream(_routerFile))) {
@@ -1392,7 +1393,8 @@ public class PersistentDataStore extends TransientDataStore {
                         // this is checked in KNDF.validate() but catch it sooner and log as error.
                         corrupt = true;
                         if (_log.shouldWarn())
-                            _log.warn("RouterInfo [" + truncHash + "] does not match [" + _key.toShortBase64() + "] from " + _routerFile);
+                            _log.warn("RouterInfo [" + truncHash + "] does not match [" +
+                                      _key.toShortBase64() + "] from " + FileUtil.displayPath(_routerFile));
                         _log.warn("Banning: [" + truncHash + "] for 1h -> Corrupt RouterInfo");
                         _banLogger.logBan(_key, _context, "Corrupt RouterInfo", 60L*60*1000);
                         _context.banlist().banlistRouter(_key, "Corrupt RouterInfo", null, null, now + 60L*60*1000);
@@ -1400,7 +1402,8 @@ public class PersistentDataStore extends TransientDataStore {
                     } else if (ri.getPublished() <= _knownDate) {
                         // Don't store but don't delete
                         if (_log.shouldInfo())
-                            _log.info("Skipping since NetDb copy is newer than " + _routerFile);
+                            _log.info("Skipping since the NetDb copy is newer than " +
+                                      FileUtil.displayPath(_routerFile));
                     } else if (isSlow || isOldVersion) {
                         // don't store unreachable, K,L,M tier or older peers & delete any existing ri files
                         corrupt = true;
@@ -1427,22 +1430,24 @@ public class PersistentDataStore extends TransientDataStore {
                         } catch (IllegalArgumentException iae) {
                             corrupt = true;
                             if (_log.shouldInfo())
-                                _log.info("Rejected locally loaded RouterInfo [" + truncHash + "]\n* " + iae.getMessage());
+                                _log.info(rejectedRouterInfoRow(truncHash, iae));
                         }
                     }
                 } catch (DataFormatException dfe) {
                     corrupt = true;
                     if (_log.shouldInfo())
-                        _log.info("Deleted " + _routerFile.getName() + " -> File is corrupt \n* " + dfe.getMessage());
+                        _log.info(discardedFileRow(_key.toShortBase64(), "The file is corrupt", dfe));
                 } catch (IOException ioe) {
                     corrupt = true;
                     if (_log.shouldInfo())
-                        _log.info("Deleted " + _routerFile.getName() + " -> Unable to read Router reference \n* " + ioe.getMessage());
+                        _log.info(discardedFileRow(_key.toShortBase64(), "The file could not be read",
+                                                   ioe));
                 } catch (RuntimeException e) {
                     // key certificate problems, etc., don't let one bad RI kill the whole thing
                     corrupt = true;
                     if (_log.shouldInfo())
-                        _log.info("Deleted " + _routerFile.getName() + " -> Unable to read Router reference \n* " + e.getMessage());
+                        _log.info(discardedFileRow(_key.toShortBase64(), "A field in the file was unreadable",
+                                                   e));
                 }
                 if (corrupt) _routerFile.delete();
                 return !corrupt;
@@ -1808,6 +1813,73 @@ public class PersistentDataStore extends TransientDataStore {
         int code = ctx.router().scheduledGracefulExitCode();
         return Router.EXIT_GRACEFUL == code || Router.EXIT_HARD == code ||
                Router.EXIT_GRACEFUL_RESTART == code || Router.EXIT_HARD_RESTART == code;
+    }
+
+    /**
+     * <p>The row for a RouterInfo file bigger on disk than the format allows, which is deleted
+     * unread.
+     * <p>The file used to be printed inside {@code [ ]}, where the log page reads a bracketed
+     * value as a link to a router or a lease set, and the size rode the arrow as a bare number
+     * with no space before its unit. The limit is printed beside the size, so the row says how
+     * far over the file is instead of naming a constant the reader has to look up.
+     *
+     * @param key the hash the file is stored under, in its bracketed six-character form
+     * @param size bytes the file holds
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String tooLargeRouterInfoRow(String key, long size) {
+        return "RouterInfo file for [" + key + "] is too large -> Deleting it" +
+               " * Size: " + size + " bytes" +
+               " * Limit: " + RouterInfo.MAX_UNCOMPRESSED_SIZE + " bytes";
+    }
+
+    /**
+     * <p>The row for a RouterInfo this job read off disk and refused to store, with what the
+     * read said was wrong.
+     * <p>The reason used to sit on a continuation line under a bare {@code * } with no key, and
+     * the finding itself never pointed at it.
+     *
+     * @param hash the router the RouterInfo belongs to, in its bracketed six-character form
+     * @param t what the read or the store threw, not logged as a throwable
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String rejectedRouterInfoRow(String hash, Throwable t) {
+        return "Rejected a RouterInfo read from disk [" + hash + "] -> " + failureReason(t);
+    }
+
+    /**
+     * <p>The row for a RouterInfo file this job is discarding, naming why and what the read
+     * reported.
+     * <p>Three catch arms wrote this row and two of them wrote the same words, so a reader could
+     * not tell a file that could not be opened from one whose contents made no sense. The file
+     * itself is named by the hash it is stored under - the file name is that hash, and the hash
+     * is what the log page links. The row is written before the delete, so it says Deleting.
+     *
+     * @param key the hash the file is stored under, in its bracketed six-character form
+     * @param reason what made the file unusable, capitalized, one clause
+     * @param t what the read threw, not logged as a throwable
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String discardedFileRow(String key, String reason, Throwable t) {
+        return "Deleting the RouterInfo file for [" + key + "] -> " + reason +
+               " * Error: " + failureReason(t);
+    }
+
+    /**
+     * <p>The words for what a read failed on, taken from the exception. A throwable that carries
+     * no message is named by its class instead, so the row never ends in {@code null}.
+     *
+     * @param t what the read threw, may be null
+     * @return the reason to print, never null
+     * @since 0.9.72+
+     */
+    static String failureReason(Throwable t) {
+        if (t == null) {return "nothing reported";}
+        String msg = t.getMessage();
+        return msg != null && !msg.isEmpty() ? msg : t.getClass().getSimpleName();
     }
 
 }
