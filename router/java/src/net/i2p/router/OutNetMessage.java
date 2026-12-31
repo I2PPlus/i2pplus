@@ -9,10 +9,10 @@ package net.i2p.router;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.i2p.data.DataHelper;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.util.CDPQEntry;
@@ -479,55 +479,86 @@ public class OutNetMessage implements CDPQEntry {
     public void discardData() { /* No-op - data is not held separately in this implementation */ }
 
     /**
-     * <p>String representation of this message for debugging.
+     * <p>The message and what the router knows about getting it out, for the debug rows that
+     * dump it. The dump opens with a continuation line, so a caller writes its own finding first
+     * and this rides below it.
+     * <p>The old form put the priority and the message id in brackets, which the log page reads as
+     * a hash and renders as a broken link, joined the handler jobs with semicolons, said nothing
+     * usable about a message with no target, and printed every timestamp as a {@code Date} - three
+     * epoch stamps on a row about a message that has not been sent yet.
+     *
+     * @return the dump, on two lines plus one per recorded stage, never null
+     * @since 0.9.3
      */
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(256);
-        buf.append("\n* Contents: OutNetMessage").append(" [Priority: ").append(_priority).append("] ");
-        if (_message == null) {buf.append("*no message*");}
+        buf.append("\n* OutNetMessage: ");
+        if (_message == null) {buf.append("none");}
         else {
-            buf.append("with ").append(_messageSize).append(" byte ");
-            buf.append(getMessageType());
-            buf.append(" (MsgID ").append(_messageId).append(")");
+            buf.append(getMessageType()).append(" * MsgID: ").append(_messageId).
+               append(" * Size: ").append(_messageSize).append(" bytes");
         }
-        if (_failedTransports != null) {
-            buf.append("\n* Delivery failure on transports ").append(_failedTransports);
+        buf.append(" * Priority: ").append(_priority);
+        buf.append(" * Target: ");
+        if (_target == null) {buf.append("none");}
+        else {buf.append('[').append(_target.getIdentity().getHash().toShortBase64()).append(']');}
+        if (_expiration > 0) {buf.append("\n* Expires: ").append(DataHelper.formatTime(_expiration));}
+        else {buf.append("\n* Expires: never");}
+        if (_failedTransports != null && !_failedTransports.isEmpty()) {
+            buf.append(" * Delivery failed on: ").append(String.join(", ", _failedTransports));
         }
-        if (_target == null) {buf.append(" (null target)");}
-        if (_onReply != null) {buf.append(" with onReply ").append(_onReply);}
-        if (_onSend != null) {buf.append("; with onSend ").append(_onSend);}
-        if (_onFailedReply != null) {buf.append("; with onFailedReply ").append(_onFailedReply);}
-        if (_onFailedSend != null) {buf.append("; with onFailedSend ").append(_onFailedSend);}
-        buf.append("\n* Expires: ").append(new Date(_expiration));
+        appendJobs(buf);
         if (_timestamps != null && _timestampOrder != null) {renderTimestamps(buf);}
         return buf.toString();
     }
 
     /**
-     * <p>Only useful if log level is INFO or DEBUG;
-     * {@link #locked_initTimestamps()} must have been called previously.
+     * <p>Appends the jobs queued on this message's send and reply, each named by its id and its
+     * class, on a line of its own. Only the ones that are set appear.
      *
-     * @param buf the builder the timestamp lines are appended to
+     * @param buf the builder the line is appended to
+     */
+    private void appendJobs(StringBuilder buf) {
+        if (_onReply == null && _onSend == null && _onFailedReply == null && _onFailedSend == null) {
+            return;
+        }
+        buf.append("\n* Jobs:");
+        if (_onSend != null) {buf.append(" on send ").append(_onSend);}
+        if (_onReply != null) {buf.append(" * on reply ").append(_onReply);}
+        if (_onFailedSend != null) {buf.append(" * on failed send ").append(_onFailedSend);}
+        if (_onFailedReply != null) {buf.append(" * on failed reply ").append(_onFailedReply);}
+    }
+
+    /**
+     * <p>Appends the stages this message has been through, each with how long after the stage
+     * before it it happened. Only useful if the log level is INFO or DEBUG;
+     * {@link #locked_initTimestamps()} must have been called previously.
+     * <p>The old form printed every stage as a {@code Date} and labelled the gap since the
+     * previous stage {@code ms ago} - a duration measured from now, not from the stage before it -
+     * and marked a gap over half a second with two asterisks the reader had no way to decode.
+     *
+     * @param buf the builder the lines are appended to
      */
     private void renderTimestamps(StringBuilder buf) {
         synchronized (this) {
-            long lastWhen = -1;
-            if (_timestampOrder.size() > 1) {buf.append("\nTimestamps: ");}
-            else {buf.append("\n* Time: ");}
-            for (int i = 0; i < _timestampOrder.size(); i++) {
+            int size = _timestampOrder.size();
+            if (size == 0) {return;}
+            String firstName = _timestampOrder.get(0);
+            long lastWhen = _timestamps.get(firstName).longValue();
+            if (size == 1) {
+                buf.append("\n* Time: ").append(firstName).append(' ').
+                   append(DataHelper.formatTime(lastWhen));
+                return;
+            }
+            buf.append("\n* Timestamps: ").append(firstName).append(' ').
+               append(DataHelper.formatTime(lastWhen));
+            for (int i = 1; i < size; i++) {
                 String name = _timestampOrder.get(i);
-                Long when = _timestamps.get(name);
-                if (_timestampOrder.size() > 1) {buf.append("\n* ");}
-                buf.append(name);
-                buf.append(": ").append(new Date(when.longValue()));
-                long diff = when.longValue() - lastWhen;
-                buf.append(" (");
-                if ((lastWhen > 0) && (diff > 500)) {buf.append("**");}
-                if (lastWhen > 0) {buf.append(diff);}
-                else {buf.append(0);}
-                buf.append ("ms ago)");
-                lastWhen = when.longValue();
+                long when = _timestamps.get(name).longValue();
+                buf.append(" * ").append(name).append(' ').
+                   append(DataHelper.formatDuration(when - lastWhen)).append(" later");
+                lastWhen = when;
             }
         }
     }
