@@ -473,6 +473,29 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     /** <p>Default ceiling; operator may raise via PROP_MAX_MAX_STREAMS. @since 0.9.71+. */
     static volatile int maxMaxConcurrentStreams = 1024;
 
+    /**
+     * <p>Lowest ceiling the operator may set, in streams.
+     * <p>A ceiling of 0 or less clamps the Tuner's stream-cap override to 0, which
+     * {@code setMaxConcurrentStreamsOverride()} reads as "never armed" - the Tuner
+     * stops being able to raise the cap at all and says nothing about it. The floor
+     * keeps a mistyped {@code router.config} value from silently disarming it.
+     *
+     * @since 0.9.72+
+     */
+    static final int MIN_MAX_MAX_STREAMS = 64;
+
+    /**
+     * <p>Highest ceiling the operator may set, in streams.
+     * <p>The setter clamped here while the {@code router.config} path clamped
+     * nowhere, so an operator raising the ceiling past it - 65,536 was set live on
+     * 2026-12-31 - got the higher number through the property and not through the
+     * API. Both paths now honor this one band, and it is the number the Tuner's
+     * {@code MAX_STREAMS} band ceiling is read from.
+     *
+     * @since 0.9.72+
+     */
+    static final int MAX_MAX_MAX_STREAMS = 65536;
+
     /** <p>Suppress connection rejection logging @since 0.9.4 default false. */
     public static final String PROP_DISABLE_REJ_LOG = "i2p.streaming.disableRejectLogging";
 
@@ -635,20 +658,31 @@ class ConnectionOptions extends I2PSocketOptionsImpl {
     /**
      * <p>Operator-tunable ceiling for the Tuner's stream-cap override.
      * Reads from {@code router.config} via {@code i2p.streaming.maxMaxConcurrentStreams},
-     * falling back to the compiled default.
-     * @return the current ceiling
+     * falling back to the compiled default, and clamped to
+     * [{@link #MIN_MAX_MAX_STREAMS}, {@link #MAX_MAX_MAX_STREAMS}] like the setter, so
+     * the config path and the API cannot disagree about what the ceiling can be.
+     * Deliberately re-read on every call: the router rereads its config file every
+     * minute, so an edit takes effect without a restart.
+     *
+     * @return the current ceiling, never below {@link #MIN_MAX_MAX_STREAMS}
      * @since 0.9.71+
      */
     static int getMaxMaxConcurrentStreams() {
-        return I2PAppContext.getGlobalContext().getProperty(PROP_MAX_MAX_STREAMS, maxMaxConcurrentStreams);
+        int val = I2PAppContext.getGlobalContext().getProperty(PROP_MAX_MAX_STREAMS, maxMaxConcurrentStreams);
+        return Math.max(MIN_MAX_MAX_STREAMS, Math.min(MAX_MAX_MAX_STREAMS, val));
     }
 
     /**
-     * <p>Operator-tunable ceiling for the Tuner's stream-cap override; clamped to [64, 8192].
+     * <p>Operator-tunable ceiling for the Tuner's stream-cap override; clamped to
+     * [{@link #MIN_MAX_MAX_STREAMS}, {@link #MAX_MAX_MAX_STREAMS}], the same band
+     * {@link #getMaxMaxConcurrentStreams()} applies to the config value.
+     *
      * @param val the ceiling on the stream-cap override
      * @since 0.9.71+
      */
-    static void setMaxMaxConcurrentStreams(int val) { maxMaxConcurrentStreams = Math.max(64, Math.min(8192, val)); }
+    static void setMaxMaxConcurrentStreams(int val) {
+        maxMaxConcurrentStreams = Math.max(MIN_MAX_MAX_STREAMS, Math.min(MAX_MAX_MAX_STREAMS, val));
+    }
 
     /**
      * <p>Initial RTT estimate before first measurement.

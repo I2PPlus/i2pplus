@@ -1178,7 +1178,8 @@ public class I2PSocketManagerFull implements I2PSocketManager {
 
     /**
      * <p>Set the operator-tunable ceiling for the Tuner's stream-cap override.
-     * @param val the new ceiling, clamped to [64, 8192]
+     * @param val the new ceiling, clamped to [64, 65536] - the same band the
+     *            config value is clamped to
      * @since 0.9.71+
      */
     public static void setMaxMaxConcurrentStreams(int val) { ConnectionOptions.setMaxMaxConcurrentStreams(val); }
