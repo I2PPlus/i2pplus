@@ -1,6 +1,7 @@
 package net.i2p.router;
 
 import java.util.Locale;
+import net.i2p.data.DataHelper;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.peermanager.TunnelHistory;
 import net.i2p.stat.Rate;
@@ -272,7 +273,7 @@ public class RouterThrottleImpl implements RouterThrottle {
                     }
                 } else {
                     if (_log.shouldInfo()) {
-                        _log.info("Accepting Tunnel Request -> Tunnel count average is " + avg + " and we only have " + numTunnels + ")");
+                        _log.info(underGrowthRow(avg, numTunnels));
                     }
                 }
             }
@@ -323,7 +324,7 @@ public class RouterThrottleImpl implements RouterThrottle {
                 _context.router().get1mRate(true) - (maxKBpsOut*1024L));
         if ((overage > 0) && ((overage/(Math.min(maxKBpsIn, maxKBpsOut)*1024f)) > _context.random().nextFloat())) {
             if (_log.shouldWarn()) {
-                _log.warn("Rejecting participating Tunnel Request \n* 1 minute rate (" + overage + " over) indicates overload.");
+                _log.warn(transientRejectRow(overage));
             }
             setTunnelStatus("[rejecting/overload]" + LIMIT_STR);
             return TunnelHistory.TUNNEL_REJECT_TRANSIENT_OVERLOAD;
@@ -333,6 +334,39 @@ public class RouterThrottleImpl implements RouterThrottle {
             return TunnelHistory.TUNNEL_REJECT_BANDWIDTH;
         }
         return TUNNEL_ACCEPT;
+    }
+
+    /**
+     * <p>Builds the INFO row for a tunnel request accepted because the
+     * participating tunnel count has not grown past its own average enough to
+     * throttle. The average is a running double: written raw it ran to sixteen
+     * digits and the row ended on a stray closing paren.
+     *
+     * @param avg the ten-minute average of participating tunnels
+     * @param current the participating tunnel count right now, in tunnels
+     * @return the log row, on one line
+     * @since 0.9.72+
+     */
+    static String underGrowthRow(double avg, int current) {
+        return "Accepting tunnel request -> Under the growth limit" +
+               " * Average: " + String.format(Locale.ROOT, "%.1f", avg) +
+               " tunnels * Current: " + current;
+    }
+
+    /**
+     * <p>Builds the WARN row for a participating tunnel request refused because
+     * the one-minute rate sits over the configured limit. The overage is a byte
+     * rate: the old row printed the raw count with no unit, spent two lines on
+     * it, and left a trailing space on the first.
+     *
+     * @param overageBps how far the one-minute rate sits over the limit, in
+     *                   bytes per second
+     * @return the log row, on one line
+     * @since 0.9.72+
+     */
+    static String transientRejectRow(long overageBps) {
+        return "Rejecting a participating tunnel request -> Over the configured rate limit" +
+               " * Overage: " + DataHelper.formatSize(overageBps) + "B/s";
     }
 
     /**
