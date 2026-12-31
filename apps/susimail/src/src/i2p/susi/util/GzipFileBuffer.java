@@ -127,11 +127,11 @@ public class GzipFileBuffer extends FileBuffer {
      * or after writing and calling writeComplete(true),
      * otherwise returns 0.
      *
-     * @return the uncompressed length in bytes
+     * @return the uncompressed length in bytes, up to Integer.MAX_VALUE
      */
     @Override
     public int getLength() {
-        return (int) _actualLength;
+        return intLength(_actualLength);
     }
 
     @Override

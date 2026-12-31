@@ -121,12 +121,28 @@ public class FileBuffer implements Buffer {
      * <p>Get the length of data in this buffer.
      * Returns the sublen if set, otherwise the file length.
      *
-     * @return length in bytes
+     * @return length in bytes, up to Integer.MAX_VALUE
      */
     public int getLength() {
         if (_sublen > 0)
             return _sublen;
-        return (int) _file.length();
+        return intLength(_file.length());
+    }
+
+    /**
+     * <p>A length measured as a long, in the int this interface reports.
+     * <p>A buffer past two gigabytes cannot be read whole by any caller of
+     * {@link Buffer#getLength()} whatever this returns, so the largest length an int can
+     * hold is reported instead of the low-order half of the real one. A 3GB mail file
+     * reported a negative length before this and a 5GB one reported just over 1GB, so
+     * every read built on the number threw on a negative count or lost most of the message.
+     *
+     * @param length the length in bytes, 0 or more
+     * @return the length, or {@link Integer#MAX_VALUE} when it is larger than an int
+     * @since 0.9.72+
+     */
+    static int intLength(long length) {
+        return length > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) length;
     }
 
     /**

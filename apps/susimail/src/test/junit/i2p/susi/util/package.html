@@ -8,7 +8,8 @@
     The unit tests for {@link i2p.susi.util}, the stream and buffer helpers the webmail reads mail
     through. CountingStreamsTest, LimitInputStreamTest, MemoryBufferTest, StringBuilderWriterTest
     and HexTableTest cover the counting streams, the byte limit on a read, the in-memory buffer,
-    the StringBuilder writer, and the hex table.
+    the StringBuilder writer, and the hex table. BufferLengthTest pins the length a file-backed
+    buffer reports, including a file larger than the int that length is returned in.
 </p>
 
 <p>

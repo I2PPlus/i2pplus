@@ -239,11 +239,11 @@ public class SealedFileBuffer extends FileBuffer {
     /**
      * <p>The plaintext size, known only after a completed read or write, and 0 before.
      *
-     * @return the plaintext length in bytes
+     * @return the plaintext length in bytes, up to Integer.MAX_VALUE
      */
     @Override
     public int getLength() {
-        return (int) _actualLength;
+        return intLength(_actualLength);
     }
 
     /**
