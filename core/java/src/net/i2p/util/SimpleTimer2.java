@@ -732,14 +732,9 @@ public class SimpleTimer2 {
             if (rv != WatchdogDecision.REPORT)
                 return;
             _saturationReported = true;
-            log().warn("Timer pool saturated for at least " +
-                       DataHelper.formatDuration(episodeForMs(_saturatedSamples)) + ": " + _name +
-                       "\n* Active: " + active + '/' + pool + " * Queued behind it: " + queued +
-                       "\n* Completed during episode: " + (completed - _saturatedCompleted) +
-                       " * Immediate reschedules: " + _immediateReschedules.getAndSet(0) +
-                       "\n* Periodic events are not firing" +
-                       "\n* A high immediate count means something is re-arming itself" +
-                       " on every event rather than waiting");
+            log().warn(saturationRow(_name, episodeForMs(_saturatedSamples), active, pool,
+                                     queued, completed - _saturatedCompleted,
+                                     _immediateReschedules.getAndSet(0)));
         }
 
         /**
@@ -794,23 +789,13 @@ public class SimpleTimer2 {
             // The episode's own completion delta, not a lifetime total: a flat delta is
             // idleness stated outright, where a lifetime count alone hides it.
             long delta = completed - _stallStartCompleted;
-            String trend = "completed " + delta + " of " + completed
-                         + " tasks during the episode (" + DataHelper.formatDuration(episodeForMs(_stalledSamples))
-                         + ", longest previous gap " + DataHelper.formatDuration(_maxObservedGapMs) + ")";
-            String cause = _workDueThisEpisode
-                ? "a task was due and nothing ran it - the scheduler is not running its queue"
-                : "no task was due for the whole episode, so there was nothing to run";
+            String row = stallRow(_name, episodeForMs(_stalledSamples),
+                                  _workDueThisEpisode ? STALL_CAUSE_WORK_DUE : STALL_CAUSE_NO_WORK,
+                                  delta, completed, _maxObservedGapMs);
             // INFO when nothing was ever due: that is a quiet timer, not a fault, and
             // saying so at WARN would train the reader to ignore the report that counts.
-            if (_workDueThisEpisode) {
-                log().warn("No timer event completed for at least "
-                           + DataHelper.formatDuration(episodeForMs(_stalledSamples)) + ": " + _name
-                           + " " + trend + " - " + cause);
-            } else {
-                log().info("No timer event completed for at least "
-                           + DataHelper.formatDuration(episodeForMs(_stalledSamples)) + ": " + _name
-                           + " " + trend + " - " + cause);
-            }
+            if (_workDueThisEpisode) {log().warn(row);}
+            else {log().info(row);}
         }
 
 /**
@@ -1438,17 +1423,94 @@ public class SimpleTimer2 {
     }
 
     /**
-     * <p>Warning - slow.
+     * <p>The pool summary written every 250 completed events.
+     * <p>The value used to open with a newline, so the row that printed it wrote an empty head
+     * line and put every measurement on the second, and joined them with semicolons, which is not
+     * a separator these rows use.
      *
-     * @return a multi-line string with pool, queue and event state
+     * @return the row, on one line, never null
      */
     private String debug() {
         _executor.purge();  // Remove cancelled tasks from the queue so we get a good queue size stat
-        return
-            "\n* Pool: " + _name +
-            "; Active: " + _executor.getActiveCount() + '/' + _executor.getPoolSize() +
-            "; Completed: " + _executor.getCompletedTaskCount() +
-            "; Queued: " + _executor.getQueue().size();
+        return poolSummaryRow(_name, _executor.getActiveCount(), _executor.getPoolSize(),
+                              _executor.getCompletedTaskCount(), _executor.getQueue().size());
+    }
+
+    /** <p>The stall row's finding when a task was due and the pool ran nothing. */
+    static final String STALL_CAUSE_WORK_DUE = "A task was due and nothing ran it";
+
+    /** <p>The stall row's finding when the pool had nothing to run for the whole episode. */
+    static final String STALL_CAUSE_NO_WORK = "Nothing was due for the whole episode";
+
+    /**
+     * <p>The row for a timer pool that has been fully occupied with a backlog for a whole
+     * watchdog episode.
+     * <p>It used to spend five lines on this: the finding on one, the occupancy on the next, the
+     * episode's completions and the immediate-reschedule count on a third, and then two lines of
+     * standing advice. The advice belongs here, not in the log: a high immediate-reschedule count
+     * means something is re-arming itself on every event rather than waiting.
+     *
+     * @param name the timer's thread-name prefix
+     * @param episodeMs how long the episode has run, in ms
+     * @param active runners running a task now
+     * @param pool runners the pool holds
+     * @param queued tasks waiting behind them
+     * @param completed tasks finished since the episode started
+     * @param immediate events rescheduled to run at once since the last report
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String saturationRow(String name, long episodeMs, int active, int pool, int queued,
+                                long completed, long immediate) {
+        return "Timer pool " + name + " saturated for at least " +
+               DataHelper.formatDuration(episodeMs) +
+               " -> Every runner busy, a task is queued behind them" +
+               "\n* Active: " + active + '/' + pool + " * Queued: " + queued +
+               " * Completed during the episode: " + completed +
+               " * Immediate reschedules: " + immediate;
+    }
+
+    /**
+     * <p>The row for a timer pool that completed nothing for a whole watchdog episode.
+     * <p>It used to be one line of 202 characters: the episode, the completion counts, the
+     * longest previous gap and the cause all ran on behind each other, with a parenthetical in the
+     * middle and two dashes doing the work the arrow does here. The episode is printed once - the
+     * head already says how long nothing ran.
+     *
+     * @param name the timer's thread-name prefix
+     * @param episodeMs how long the episode has run, in ms
+     * @param cause the finding, from {@link #STALL_CAUSE_WORK_DUE} or {@link #STALL_CAUSE_NO_WORK}
+     * @param delta tasks completed during the episode
+     * @param total tasks completed by this pool in all
+     * @param maxGapMs the longest gap between completed events seen before this episode, in ms
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String stallRow(String name, long episodeMs, String cause, long delta, long total,
+                           long maxGapMs) {
+        return "No timer event completed on " + name + " for at least " +
+               DataHelper.formatDuration(episodeMs) + " -> " + cause +
+               "\n* Completed: " + delta + " of " + total + " tasks" +
+               " * Longest previous gap: " + DataHelper.formatDuration(maxGapMs);
+    }
+
+    /**
+     * <p>The pool summary row, with the pool named in the head and every count under a key of
+     * its own.
+     *
+     * @param name the timer's thread-name prefix
+     * @param active runners running a task now
+     * @param pool runners the pool holds
+     * @param completed tasks this pool has finished in all
+     * @param queued tasks waiting in the queue
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String poolSummaryRow(String name, int active, int pool, long completed, int queued) {
+        return "Timer pool summary -> " + name +
+               " * Active: " + active + '/' + pool +
+               " * Completed: " + completed +
+               " * Queued: " + queued;
     }
 
 }
