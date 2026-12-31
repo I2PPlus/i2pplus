@@ -632,7 +632,8 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     protected void handleCreateLeaseSet(CreateLeaseSetMessage message) {
         LeaseSet ls = message.getLeaseSet();
         if (ls == null) {
-            if (_log.shouldError()) {_log.error("Null LeaseSet in CreateLeaseSetMessage [session " + message.sessionId() + ']');}
+            if (_log.shouldError())
+                {_log.error(missingLeaseSetRow("LeaseSet", message.sessionId().getSessionId()));}
             _runner.disconnectClient("Invalid CreateLeaseSetMessage - null LeaseSet");
             return;
         }
@@ -640,13 +641,16 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         if (type != DatabaseEntry.KEY_TYPE_META_LS2 &&
             type != DatabaseEntry.KEY_TYPE_ENCRYPTED_LS2 &&
             message.getPrivateKey() == null) {
-            if (_log.shouldError()) {_log.error("Missing private keys in CreateLeaseSetMessage [session " + message.sessionId() + ']');}
+            if (_log.shouldError())
+                {_log.error(missingLeaseSetRow("private keys", message.sessionId().getSessionId()));}
             _runner.disconnectClient("Invalid CreateLeaseSetMessage - null private keys");
             return;
         }
         if (type == DatabaseEntry.KEY_TYPE_LEASESET && message.getSigningPrivateKey() == null) {
             // revocation keys only in LS1
-            if (_log.shouldError()) {_log.error("Missing private keys in CreateLeaseSetMessage [session " + message.sessionId() + ']');}
+            if (_log.shouldError())
+                {_log.error(missingLeaseSetRow("revocation signing key",
+                                               message.sessionId().getSessionId()));}
             _runner.disconnectClient("Invalid CreateLeaseSetMessage - null private keys");
             return;
         }
@@ -655,7 +659,9 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         if (cfg == null) {
             List<SessionId> current = _runner.getSessionIds();
             String msg = "CreateLeaseSet invalid session: " + id + " current: " + current;
-            if (_log.shouldError()) {_log.error(msg);}
+            // The client is sent the string above; the log gets the same facts in the shape every
+            // other row here uses - the outcome after the arrow, each value under its own key.
+            if (_log.shouldError()) {_log.error(unknownSessionRow(id.getSessionId(), current));}
             _runner.disconnectClient(msg);
             return;
         }
@@ -956,13 +962,15 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         BlindData bd = message.getBlindData();
         if (bd == null) {
             // hash or hostname lookup? don't support for now
-            if (_log.shouldWarn()) {_log.warn("Unsupported BlindingInfo request [session " + message.sessionId() + ']');}
+            if (_log.shouldWarn())
+                {_log.warn(noBlindingRow("blind data", message.sessionId().getSessionId()));}
             return;
         }
         SigningPublicKey spk = bd.getUnblindedPubKey();
         if (spk == null) {
             // hash or hostname lookup? don't support for now
-            if (_log.shouldWarn()) {_log.warn("Unsupported BlindingInfo request [session " + message.sessionId() + ']');}
+            if (_log.shouldWarn())
+                {_log.warn(noBlindingRow("unblinded public key", message.sessionId().getSessionId()));}
             return;
         }
         BlindData obd = _context.netDb().getBlindData(spk);
@@ -1006,6 +1014,51 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
                 }
             }
         }
+    }
+
+    /**
+     * <p>The row for a create-lease-set message that is missing something it needs, which ends
+     * the session.
+     * <p>The two rows for a missing key used to be the same words, so the log could not tell the
+     * LS1 revocation key apart from the case where the message carried no keys at all, and both
+     * wrote the session as {@code [session SessionID 123]} - brackets on a non-hash, which the log
+     * page reads as a broken link, and the word "session" twice.
+     *
+     * @param part what the message is missing, in prose
+     * @param session the client session the message named
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String missingLeaseSetRow(String part, int session) {
+        return "CreateLeaseSetMessage has no " + part + " -> Disconnecting the client" +
+               " * Session: " + session;
+    }
+
+    /**
+     * <p>The row for a blinding-info request this router cannot use, naming the part that was
+     * absent. The two cases used to write the same words.
+     *
+     * @param part what the message is missing, in prose
+     * @param session the client session the message came from
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String noBlindingRow(String part, int session) {
+        return "BlindingInfo request has no " + part + " -> Ignored * Session: " + session;
+    }
+
+    /**
+     * <p>The row for a create-lease-set message naming a session that does not exist, with the
+     * sessions that do.
+     *
+     * @param session the session id the message named
+     * @param current the sessions this client connection has open now
+     * @return the row, on two lines, the session list on its own, never null
+     * @since 0.9.72+
+     */
+    static String unknownSessionRow(int session, List<SessionId> current) {
+        return "CreateLeaseSetMessage names an unknown session -> Disconnecting the client" +
+               " * Session: " + session + "\n* Sessions now: " + current;
     }
 
 }
