@@ -172,7 +172,7 @@ public class SSUTerminationTallyKeyTest {
         counts.put(SSU2Util.terminationCodeToTallyKey(SSU2Util.REASON_REPLACED), Long.valueOf(1));
         String row = EstablishmentManager.terminationTally(counts);
         assertTrue(row, row.contains("Timeouts: 105"));
-        assertTrue(row, row.contains("Resource-limit refusals: 5"));
+        assertTrue(row, row.contains("Resource limits: 5"));
         assertTrue(row, row.contains("Replaced sessions: 1"));
         assertFalse("no sentence left in the tally: " + row, row.contains("Timeout occurred"));
         assertFalse("no sentence left in the tally: " + row,

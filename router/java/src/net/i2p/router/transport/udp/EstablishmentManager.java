@@ -2191,7 +2191,7 @@ public class EstablishmentManager {
         if (!TransportUtil.isValidPort(from.getPort()) || !_transport.isValid(fromIP)) {
             // Throttled: one per Session Request from a source that will keep sending.
             _log.warnThrottled("ssu-sessionreq-invalid-address",
-                               "[SSU] Session Request from an invalid address/port -> Dropping it" +
+                               "[SSU] Session Request from an invalid address/port -> Dropped" +
                                " * From: " + from);
             if (fromHash != null) {
                 if (!isBanned) {
@@ -2445,10 +2445,11 @@ public class EstablishmentManager {
                 } else {
                     if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
                         long suppressed = takeCorruptConfirmSuppressed();
-                        _log.warn(Log.placeTally("[SSU] Corrupt SessionConfirmed received -> " +
-                                  corruptConfirmOutcome(holdOff)
-                                  + "\n* " + state.peerAndStage(arrived)
-                                  + "\n* Reason: " + corruptConfirmReason(e),
+                        _log.warn(Log.placeTally(
+                                  Log.packRow("[SSU] Corrupt SessionConfirmed received -> " +
+                                              corruptConfirmOutcome(holdOff),
+                                  state.peerAndStage(arrived),
+                                  "Reason: " + corruptConfirmReason(e)),
                                   Log.suppressedTally(suppressed)));
                     }
                     // Track probing attempts, keyed on the bare address: the

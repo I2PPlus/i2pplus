@@ -618,7 +618,7 @@ final class SSU2Util {
             case REASON_S_MISMATCH:      return "Session mismatches";
             case REASON_BANNED:          return "Bans";
             case REASON_TOKEN:           return "Token errors";
-            case REASON_LIMITS:          return "Resource-limit refusals";
+            case REASON_LIMITS:          return "Resource limits";
             case REASON_VERSION:         return "Version mismatches";
             case REASON_NETID:           return "Network ID mismatches";
             case REASON_REPLACED:        return "Replaced sessions";
