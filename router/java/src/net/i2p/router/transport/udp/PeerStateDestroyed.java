@@ -329,24 +329,25 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
         try {
             SSU2Header.Header header = SSU2Header.trialDecryptShortHeader(packet, _rcvHeaderEncryptKey1, _rcvHeaderEncryptKey2);
             if (header == null) {
-                if (_log.shouldWarn())
-                    _log.warn("Inbound packet too short (" + len + " bytes) from " + this);
+                // One row per burst, not per packet: a peer that has not noticed this state is
+                // gone keeps sending, so this row ran at packet rate. No shouldWarn() guard - the
+                // suppressor has to see every occurrence for its collapsed count to be right.
+                _log.warnThrottled("ssu2-destroyed-short-packet",
+                                   shortPacketRow(len, _remoteHostId.toString()));
                 return;
             }
             if (header.getDestConnID() != _rcvConnID) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Wrong destination connection ID -> Ignored on a destroyed peer" +
-                              "\n* Size: " + len + " bytes * From: " + this +
-                              "\n* Packet header: " + header);
+                    _log.warn(wrongConnIdRow(len, _remoteHostId.toString(), destroyedAgo(),
+                                             header));
                 }
                 return;
             }
             if (header.getType() != DATA_FLAG_BYTE) {
                 // for direct from IES2, these could be retransmitted session confirmed
                 if (_log.shouldDebug()) {
-                    _log.debug("Packet is not a data packet -> Ignored on a destroyed peer" +
-                               "\n* Size: " + len + " bytes * From: " + this +
-                               " * Type: " + SSU2Util.headerTypeLabel(header.getType()));
+                    _log.debug(notDataRow(len, _remoteHostId.toString(),
+                                          SSU2Util.headerTypeLabel(header.getType())));
                 }
                 // Track bad packets for repeat offender detection (skip if already blocklisted).
                 // Charge the strike to the address the packet arrived on - the hosts in the
@@ -653,5 +654,66 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
     @Override
     public String toString() {
         return _remoteHostId + " (destroyed " + DataHelper.formatDuration(_context.clock().now() - _destroyedOn) + " ago)";
+    }
+
+    /**
+     * <p>How long ago this state was destroyed, in the words a row prints.
+     *
+     * @return the age in words, never null
+     * @since 0.9.72+
+     */
+    private String destroyedAgo() {
+        return DataHelper.formatDuration(_context.clock().now() - _destroyedOn);
+    }
+
+    /**
+     * <p>The row for a packet whose short header could not be decrypted at all.
+     * <p>This ran unthrottled at packet rate, and wrote the size and the source as two
+     * parentheticals glued onto the sentence - {@code (40 bytes) from 1.2.3.4:5678 (destroyed 5m
+     * ago)} - which is the form the log page reads as noise, and the second of them is a value
+     * appended to a value.
+     *
+     * @param size bytes in the packet
+     * @param address the source address, as the peer is reached on it
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String shortPacketRow(int size, String address) {
+        return "Packet too short -> Ignored on a destroyed peer * Address: " + address +
+               " * Size: " + size + " bytes";
+    }
+
+    /**
+     * <p>The row for a packet that arrived for a connection id this state does not have.
+     * <p>The source and the age of the destroyed state each get a key of their own - the age used
+     * to be a parenthetical appended to the address, so the two read as one value.
+     *
+     * @param size bytes in the packet
+     * @param address the source address, as the peer is reached on it
+     * @param destroyed how long ago this state was destroyed, in words
+     * @param header the header that was decrypted, printed on its own two lines
+     * @return the row, on three lines plus the header's own, never null
+     * @since 0.9.72+
+     */
+    static String wrongConnIdRow(int size, String address, String destroyed,
+                                 SSU2Header.Header header) {
+        return "Wrong destination connection ID -> Ignored on a destroyed peer" +
+               " * Address: " + address +
+               "\n* Size: " + size + " bytes * Destroyed: " + destroyed + " ago" +
+               "\n* Packet header: " + header;
+    }
+
+    /**
+     * <p>The row for a packet that is not a data packet, on a state that is already destroyed.
+     *
+     * @param size bytes in the packet
+     * @param address the source address, as the peer is reached on it
+     * @param type the header type, in words
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String notDataRow(int size, String address, String type) {
+        return "Packet is not a data packet -> Ignored on a destroyed peer * Address: " + address +
+               "\n* Type: " + type + " * Size: " + size + " bytes";
     }
 }
