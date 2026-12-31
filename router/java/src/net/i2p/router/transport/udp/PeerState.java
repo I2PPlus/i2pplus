@@ -1304,7 +1304,8 @@ public class PeerState {
      * failure of the first outbound message destroys the peer with
      * REASON_FRAME_TIMEOUT and drops it.
      * <p>
-     * Logging is suppressed for banlisted peers.
+     * Logging is suppressed for banlisted peers, and the rows that remain are written
+     * once for the pass, not once per message.
      *
      * @param failed the collected failed states, never empty
      * @param failedSize total unacked size bytes to refund
@@ -1324,20 +1325,30 @@ public class PeerState {
             logInfo = false;
             logWarn = false;
         }
+        // One row for the pass, not one per message: a pass that lost a burst of sends
+        // used to write a line for every message in it - 150 rows in a 44-minute live
+        // window, the busiest single-line family in the log.
+        List<Long> expired = logInfo ? new ArrayList<>(4) : null;
+        List<Long> undeliverable = logWarn ? new ArrayList<>(4) : null;
         for (int i = 0; i < failed.size(); i++) {
             OutboundMessageState state = failed.get(i);
             OutNetMessage msg = state.getMessage();
             if (msg != null) {
                 msg.timestamp("Expired in the active pool");
                 _transport.failed(state);
-                if (logInfo)
-                    _log.info("Message expired before it reached [" + _shortHash +
-                              "] -> Failing it * MsgID: " + state.getMessageId());
-            } else if (logWarn) {
-                _log.warn("Unable to send a direct message to [" + _shortHash +
-                          "] -> Dropping it * MsgID: " + state.getMessageId());
+                if (expired != null) {
+                    expired.add(state.getMessageId());
+                }
+            } else if (undeliverable != null) {
+                undeliverable.add(state.getMessageId());
             }
         }
+        if (expired != null && !expired.isEmpty())
+            _log.info(messagesRow("Message expired before it reached [" + _shortHash +
+                                  "] -> Failing " + expired.size() + " messages", expired));
+        if (undeliverable != null && !undeliverable.isEmpty())
+            _log.warn(messagesRow("Unable to send a direct message to [" + _shortHash +
+                                  "] -> Dropping " + undeliverable.size() + " messages", undeliverable));
 
         if (failedSize > 0) {
             if (totalFail) {
@@ -1372,6 +1383,55 @@ public class PeerState {
             }
         }
         return false;
+    }
+
+    /**
+     * <p>How many message ids one failure row names by itself.
+     * <p>Six ids at the width a real message id reaches, plus the label, still holds the row to
+     * two lines; naming more spends a third line on values a reader cannot act on, and the count
+     * in the finding is the measurement. Where the ids are wider than that, the row names fewer
+     * of them rather than a line that overflows the column.
+     *
+     * @since 0.9.72+
+     */
+    static final int MSGID_LIMIT = 6;
+
+    /**
+     * <p>One row for a send pass that gave up on outbound messages to this peer, naming the
+     * count in the finding and as many message ids as fit the page.
+     * <p>The old code wrote a row per message inside the loop over the failed states, so one
+     * pass that lost a burst of sends filled a line for every message in it - 150 of those rows
+     * in a 44-minute live window, the busiest single-line family in the log.
+     *
+     * @param head the finding, with the count of messages already in it, never null
+     * @param ids the message ids given up on, in the order the pass found them, never null
+     * @return the row, on one line when the ids fit the head's line, and never a rendered line
+     *         wider than the column, never null
+     * @since 0.9.72+
+     */
+    static String messagesRow(String head, List<Long> ids) {
+        if (ids.isEmpty()) {return head;}
+        // The ids get a line of their own whenever they do not fit the head's, and that line
+        // carries a continuation prefix the caller never sees - so the budget is the column
+        // less that prefix and less the label, not the column.
+        int budget = Log.segmentBudget("MsgIDs: ");
+        StringBuilder buf = new StringBuilder(14 * Math.min(ids.size(), MSGID_LIMIT));
+        int named = 0;
+        int used = 0;
+        for (int i = 0; i < ids.size() && named < MSGID_LIMIT; i++) {
+            String id = Long.toString(ids.get(i));
+            int add = named > 0 ? 2 + id.length() : id.length();
+            if (used + add > budget) {break;}
+            if (named > 0) {buf.append(", ");}
+            buf.append(id);
+            used += add;
+            named++;
+        }
+        if (named == 0) {
+            return Log.packRow(head, "More MsgIDs: " + ids.size());
+        }
+        return Log.packRow(head, "MsgIDs: " + buf,
+                           ids.size() > named ? "More MsgIDs: " + (ids.size() - named) : null);
     }
 
     /**
