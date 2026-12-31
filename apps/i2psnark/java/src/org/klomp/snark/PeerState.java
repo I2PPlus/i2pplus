@@ -1753,14 +1753,16 @@ class PeerState implements DataLoader {
                     if (RandomSource.getInstance().nextBoolean()) {currentMaxPipeline--;}
                 }
             }
-            if (_log.shouldWarn())
-                // our own bandwidth limit stopped us asking, not the peer - the old
-                // line named the peer, asked three yes/no questions and printed two
-                // abbreviated counters
-                _log.warn("Holding back requests from " + SnarkLogFormatter.peer(peer)
-                          + " -> Our bandwidth limit"
-                          + "\n* Requests in flight: " + outstandingRequests.size()
-                          + " * Request limit: " + currentMaxPipeline);
+            // One row per burst, not per chunk. This runs on the reception of every chunk from
+            // every peer while our own limit holds, which is thousands of times an hour for one
+            // download; the suppressor counts onto the row what it collapses. No shouldWarn()
+            // guard - the suppressor has to see every occurrence for its count to be right, and
+            // it checks the level itself. Our own bandwidth limit stopped us asking, not the
+            // peer - the old line named the peer, asked three yes/no questions and printed two
+            // abbreviated counters.
+            _log.warnThrottled("snark-held-requests-" + SnarkLogFormatter.peer(peer),
+                               heldRequestsRow(SnarkLogFormatter.peer(peer),
+                                               outstandingRequests.size(), currentMaxPipeline));
             return;
         }
 
@@ -1884,6 +1886,24 @@ class PeerState implements DataLoader {
             _log.debug("Holding requests back from " + SnarkLogFormatter.peer(peer) + " ->"
                        + SnarkLogFormatter.requestTally(tally));
         }
+    }
+
+    /**
+     * <p>The row for our own bandwidth limit holding requests back from one peer, with the
+     * window this peer is asking under.
+     * <p>The two counters are the whole finding: how much is already on its way and how much more
+     * this peer may have outstanding. They used to sit on a continuation line, and the row was
+     * written once per chunk.
+     *
+     * @param peer the peer, in the short form a log row names it by
+     * @param inFlight requests asked for and not yet answered
+     * @param limit requests this peer may have outstanding at once
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String heldRequestsRow(String peer, int inFlight, int limit) {
+        return "Holding requests back from " + peer + " -> Our bandwidth limit" +
+               " * In flight: " + inFlight + " * Request limit: " + limit;
     }
 
     /**
