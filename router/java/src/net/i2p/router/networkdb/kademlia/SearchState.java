@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.TreeSet;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
 import net.i2p.kademlia.XORComparator;
@@ -380,8 +381,8 @@ class SearchState {
             if (_firstLeaseSetTime == 0) {
                 _firstLeaseSetTime = leaseDate;
                 if (_log.shouldInfo()) {
-                    _log.info("First LeaseSet response from [" + peer.toShortBase64()
-                              + "] with latest lease date: " + leaseDate);
+                    _log.info(firstLeaseSetRow(peer.toShortBase64(), leaseDate,
+                                               _context.clock().now()));
                 }
             }
             _leaseSetResponses.put(peer, ls);
@@ -409,7 +410,8 @@ class SearchState {
                 }
             }
             if (newest != null && newestDate > _firstLeaseSetTime && _log.shouldInfo()) {
-                _log.info("Found newer LeaseSet, updating from " + _firstLeaseSetTime + " to " + newestDate);
+                _log.info(newerLeaseSetRow(_firstLeaseSetTime, newestDate,
+                                           _context.clock().now()));
             }
             return newest;
         }
@@ -429,8 +431,9 @@ class SearchState {
             }
             _initialResponseCount.incrementAndGet();
             if (_log.shouldInfo()) {
-                _log.info("Initial LeaseSet response " + _initialResponseCount + " from [" + peer.toShortBase64()
-                          + "] with latest lease date: " + ls.getLatestLeaseDate());
+                _log.info(initialLeaseSetRow(_initialResponseCount.get(),
+                                             peer.toShortBase64(),
+                                             ls.getLatestLeaseDate(), now));
             }
             _leaseSetResponses.put(peer, ls);
             _firstLeaseSetTime = ls.getLatestLeaseDate();
@@ -472,7 +475,7 @@ class SearchState {
                 }
             }
             if (_log.shouldInfo() && best != null) {
-                _log.info("Best initial LeaseSet with latest lease date: " + bestDate);
+                _log.info(bestInitialLeaseSetRow(bestDate, _context.clock().now()));
             }
             return best;
         }
@@ -567,5 +570,82 @@ class SearchState {
             }
         }
         return buf.toString();
+    }
+
+    /**
+     * <p>The row for the first LeaseSet a search received.
+     * <p>The lease date was printed as thirteen digits of epoch ms - {@code with latest lease
+     * date: 1767225600000} - which no one reads as a date, and is not the quantity a reader is
+     * after anyway: what matters is how stale the leases in the response are.
+     *
+     * @param peer the peer that responded, in its bracketed hash form
+     * @param leaseDate newest lease date in the response, in ms since the epoch
+     * @param now the current time
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String firstLeaseSetRow(String peer, long leaseDate, long now) {
+        return "First LeaseSet response from [" + peer + "] -> Newest lease: " +
+               leaseAge(leaseDate, now);
+    }
+
+    /**
+     * <p>The row for a LeaseSet newer than the first one the search received, with how much
+     * newer it is.
+     * <p>The two epoch stamps this replaced could not be compared by eye, and their difference -
+     * the only finding in the row - was never printed at all.
+     *
+     * @param firstDate newest lease date of the first response, in ms since the epoch
+     * @param newestDate newest lease date of this response, in ms since the epoch
+     * @param now the current time
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String newerLeaseSetRow(long firstDate, long newestDate, long now) {
+        return "Found a newer LeaseSet -> Newest lease: " + leaseAge(newestDate, now) +
+               " * Newer by: " + DataHelper.formatDuration(newestDate - firstDate);
+    }
+
+    /**
+     * <p>The row for one of the initial LeaseSet responses a search collects before it stores.
+     *
+     * @param count how many initial responses have arrived, this one included
+     * @param peer the peer that responded, in its bracketed hash form
+     * @param leaseDate newest lease date in the response, in ms since the epoch
+     * @param now the current time
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String initialLeaseSetRow(int count, String peer, long leaseDate, long now) {
+        return "Initial LeaseSet response " + count + " from [" + peer +
+               "] -> Newest lease: " + leaseAge(leaseDate, now);
+    }
+
+    /**
+     * <p>The row for the newest of the initial LeaseSet responses, the one that gets stored.
+     *
+     * @param leaseDate newest lease date among the responses, in ms since the epoch
+     * @param now the current time
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String bestInitialLeaseSetRow(long leaseDate, long now) {
+        return "Best initial LeaseSet -> Newest lease: " + leaseAge(leaseDate, now);
+    }
+
+    /**
+     * <p>How old the newest lease in a response is, in the words a row prints. A lease dated
+     * ahead of this router's clock is said to be in the future - which is what it is, and what a
+     * reader would otherwise have to infer from a negative age.
+     *
+     * @param leaseDate the lease date, in ms since the epoch
+     * @param now the current time
+     * @return the age in words, never null
+     * @since 0.9.72+
+     */
+    static String leaseAge(long leaseDate, long now) {
+        long age = now - leaseDate;
+        return age >= 0 ? DataHelper.formatDuration(age) + " old"
+                        : DataHelper.formatDuration(-age) + " in the future";
     }
 }
