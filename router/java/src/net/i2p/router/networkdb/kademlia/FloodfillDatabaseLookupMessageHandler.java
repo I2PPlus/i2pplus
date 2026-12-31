@@ -145,16 +145,6 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
         final boolean shouldAccept = shouldAcceptLookup(isSenderUs, shouldThrottle, shouldBan, ourRI, floodfillMode, isFF, type);
         final long uptime = _context.router().getUptime();
         final long bantime = _context.clock().now() + LOOKUP_BAN_MS;
-        // The reason a throttled lookup is dropped, with the caps the lookup was
-        // actually measured against rather than a copy of them.
-        final LookupThrottler throttler = _facade.lookupThrottler();
-        final String rateReason = throttler != null ?
-                                  " -> Over " + throttler.getMaxLookups() + " lookups in " +
-                                  DataHelper.formatDuration(throttler.getCleanTimeMs()) + " or " +
-                                  LookupThrottler.getBurstThreshold() + " in " +
-                                  DataHelper.formatDuration(LookupThrottler.getBurstWindowMs()) :
-                                  " -> Over the lookup rate";
-
         DatabaseLookupMessage processedDLM = preProcessDatabaseLookup(dlm, fromHash);
         if (processedDLM == null) {return null;}
 
@@ -213,9 +203,9 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
         }
 
         if (!shouldAccept) {
-            if (_log.shouldWarn()) {
+            if (_log.shouldInfo()) {
                 logDroppedLookup(searchType, fromBase64, searchKeyBase64, keyLength, isFF, floodfillMode, isDirect, isBanned,
-                                 rateReason, type);
+                                 _facade.lookupThrottler(), type);
             }
             _context.statManager().addRateData("netDb.lookupsDropped", 1);
             return null;
@@ -346,23 +336,47 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
      * @param floodfillMode true if the local router is participating as floodfill
      * @param isDirect true if the lookup is being sent directly (no tunnel)
      * @param isBanned true if the sender router is banned
-     * @param rateReason the throttling reason, naming the caps the lookup was measured against
+     * @param throttler the throttler the lookup was measured against, null if there is none
      * @param type the lookup type, used to name a direct exploratory search
      */
     private void logDroppedLookup(String searchType, String fromBase64, String searchKeyBase64, int keyLength, boolean isFF,
-                                  boolean floodfillMode, boolean isDirect, boolean isBanned, String rateReason,
-                                  DatabaseLookupMessage.Type type) {
+                                  boolean floodfillMode, boolean isDirect, boolean isBanned,
+                                  LookupThrottler throttler, DatabaseLookupMessage.Type type) {
         if (!_log.shouldInfo() || isBanned) {return;}
         StringBuilder msg = new StringBuilder(128);
         msg.append("Dropping ").append(isDirect ? "direct " : "").append(searchType)
            .append(" lookup from ").append(isFF? "floodfill " : "").append("[").append(fromBase64.substring(0,6)).append("]")
            .append(" for [").append(searchKeyBase64, 0, keyLength).append("]");
         if (!floodfillMode) {msg.append(" -> We are not a floodfill");}
-        else if (!isFF || !isDirect) {msg.append(rateReason);}
+        else if (!isFF || !isDirect) {msg.append(rateReason(throttler));}
         else if (type == DatabaseLookupMessage.Type.EXPL || type == DatabaseLookupMessage.Type.ANY) {
             msg.append(" -> Direct search for Exploratory or Any from floodfill");
         }
         _log.info(msg.toString());
+    }
+
+    /**
+     * <p>The reason a throttled lookup is dropped, naming the caps the lookup was actually
+     * measured against rather than a copy of them.
+     * <p>The finding is the event and the two caps are its breakdown, on a continuation line - the
+     * longest head this row writes is 70 characters, and the caps written beside it carry the row
+     * past the log page.
+     * <p>Two {@link DataHelper#formatDuration} calls and six concatenations used to sit in a local
+     * built for every floodfill lookup that reached this method, at every log level, on a
+     * packet-handler thread, and only the dropped-lookup row ever read the result.
+     *
+     * @param throttler the throttler the lookup was measured against, null if there is none
+     * @return the words to append after the finding, opening with the arrow and wrapping the
+     *         caps onto one continuation line, never null
+     * @since 0.9.72+
+     */
+    static String rateReason(LookupThrottler throttler) {
+        if (throttler == null) {return " -> Over the lookup rate";}
+        return " -> Over the lookup rate" +
+               "\n* Limit: " + throttler.getMaxLookups() + " lookups in " +
+               DataHelper.formatDuration(throttler.getCleanTimeMs()) +
+               " * Burst: " + LookupThrottler.getBurstThreshold() + " in " +
+               DataHelper.formatDuration(LookupThrottler.getBurstWindowMs());
     }
 
     /**
