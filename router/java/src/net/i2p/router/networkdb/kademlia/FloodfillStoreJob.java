@@ -27,11 +27,6 @@ class FloodfillStoreJob extends StoreJob {
     /** <p>How long after startup the router info check is skipped - 90 minutes. */
     private static final long RI_VERIFY_STARTUP_TIME = 90 * 60 * 1000L;
 
-    /** <p>Length of Base32 key prefix for logging. */
-    private static final int LOG_KEY_B32_LENGTH = 8;
-    /** <p>Length of Base64 key prefix for logging. */
-    private static final int LOG_KEY_B64_LENGTH = 6;
-
     /** <p>The store the entry is saved to. */
     private final FloodfillNetworkDatabaseFacade _facade;
 
@@ -81,16 +76,14 @@ class FloodfillStoreJob extends StoreJob {
         super.succeed();
 
         final Hash key = _state.getTarget();
-        final String keyB32 = key.toBase32().substring(0, LOG_KEY_B32_LENGTH);
-        final String keyB64 = key.toBase64().substring(0, LOG_KEY_B64_LENGTH);
         final boolean shouldLog = _log.shouldInfo();
 
-        if (shouldSkipVerify(key, keyB64, shouldLog)) {return;}
+        if (shouldSkipVerify(key)) {return;}
 
         DatabaseEntry data = _state.getData();
         if (data == null) {
             if (shouldLog) {
-                _log.info("No data available for verify after store of [" + keyB64 + "]");
+                _log.info("No data available for verify after store of [" + key.toShortBase64() +"]");
             }
             return;
         }
@@ -103,7 +96,10 @@ class FloodfillStoreJob extends StoreJob {
         // Skip verify only for RouterInfos after startup period; LeaseSets always verify
         if (isRouterInfo && !ctx.getBooleanProperty(PROP_RI_VERIFY)
             && ctx.router().getUptime() > RI_VERIFY_STARTUP_TIME) {
-            if (_log.shouldInfo()) {_log.info("Skipping RouterInfo verify of [" + keyB64 + "] after startup period");}
+            if (_log.shouldInfo()) {
+                _log.info("Skipping RouterInfo verify of [" + key.toShortBase64() +
+                          "] after startup period");
+            }
             _facade.routerInfoPublishSuccessful();
             return;
         }
@@ -114,7 +110,7 @@ class FloodfillStoreJob extends StoreJob {
 
         if (sentTo == null || client == null) {
             if (shouldLog) {
-                _log.info("Skipping LeaseSet verify -> No successful router or client hash\n* Key: [" + keyB64 + "]");
+                _log.info(noVerifyTargetRow(key.toShortBase64()));
             }
             return;
         }
@@ -122,28 +118,44 @@ class FloodfillStoreJob extends StoreJob {
         Set<Hash> attempted = _state.getAttempted();
         Job verifyJob = new FloodfillVerifyStoreJob(ctx, key, client, published, type, sentTo, attempted, _facade);
 
-        if (shouldLog) {_log.info("Succeeded sending key [" + keyB32 + "] -> Queueing Verify Store Job");}
+        if (shouldLog) {_log.info("Succeeded sending key [" + key.toShortBase32() + "] -> Queueing Verify Store Job");}
 
         ctx.jobQueue().addJob(verifyJob);
     }
 
     /**
+     * <p>The row for a store that will not be verified because no router acknowledged it, or
+     * there is no client hash to verify against.
+     * <p>The key used to sit on a continuation line of its own - two lines of the log page for a
+     * 15-character segment beside a 63-character finding that had the columns for it.
+     *
+     * @param key the hash stored, in the bracketed six-character form for a router
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String noVerifyTargetRow(String key) {
+        return "Skipping LeaseSet verify -> No successful router or client hash" +
+               " * Key: [" + key + "]";
+    }
+
+    /**
      * <p>Check if verify should be skipped due to existing verify or shutdown.
      *
-     * @param key the key being stored, checked for an in-progress verify
-     * @param keyB64 the key in Base64, used only in the log messages
-     * @param shouldLog true to log the reason when verify is skipped
+     * @param key the key being stored, checked for an in-progress verify, and named in the row
+     *            for the reason the verify is skipped
      * @return whether skip verify
      */
-    private boolean shouldSkipVerify(Hash key, String keyB64, boolean shouldLog) {
+    private boolean shouldSkipVerify(Hash key) {
         if (_facade.isVerifyInProgress(key)) {
-            if (shouldLog) {_log.info("Skipping verify, one already in progress for: [" + keyB64 + "]");}
+            if (_log.shouldInfo()) {_log.info("Skipping verify, one already in progress for: [" +
+                                                  key.toShortBase64() + "]");}
             return true;
         }
 
         RouterContext ctx = getContext();
         if (ctx.router().gracefulShutdownInProgress()) {
-            if (shouldLog) {_log.info("Skipping verify of [" + keyB64 + "] -> Shutdown/Restart in progress");}
+            if (_log.shouldInfo()) {_log.info("Skipping verify of [" + key.toShortBase64() +
+                                                  "] -> Shutdown/Restart in progress");}
             return true;
         }
 
