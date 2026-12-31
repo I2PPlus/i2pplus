@@ -420,8 +420,8 @@ public class PeerTestJob extends JobImpl {
             // write lock.  If the lock is held, skip this round and requeue.
             List<Hash> peerHashes = manager.selectTestPeersNonBlocking(needed * 4);
             if (peerHashes == null) {
-                if (_log.shouldDebug())
-                    _log.debug("Read lock held by reorganize -> Skipping peer test round");
+                _log.infoThrottled("peer-test-skipped",
+                        "Peer test round skipped -> Reorganize holds the profile write lock");
                 return peers;
             }
 
@@ -514,7 +514,7 @@ public class PeerTestJob extends JobImpl {
 
         TunnelInfo outTunnel = getOutboundTunnelId();
         if (outTunnel == null) {
-            _log.warn("No tunnels to send search out through! We have a problem, Houston!");
+            _log.warn("Cannot start a peer test -> No outbound tunnel to send the test through");
             return;
         }
 
