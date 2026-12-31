@@ -2243,9 +2243,11 @@ public class EepGet {
      * first segment rather than pushing the finding off the page.
      * <p>The path is what says what was being fetched, and a tracker announce's query is
      * 800 characters of destination - long enough to push the reason off the log page - so
-     * it is shortened to fit one line of its own. The attempt counts are a breakdown of the
-     * failure, so they follow, and "without data" names the count that ended the loop - the
-     * attempt total alone does not show it.
+     * it is shortened to what its line has left once the breakdown has taken its columns.
+     * The attempt counts are a breakdown of the failure, so they ride the URL's line as
+     * one segment that moves as a unit, and "without data" names the count that ended the
+     * loop - the attempt total alone does not show it. The row is the finding and one
+     * line of numbers.
      *
      * @param reason why the last attempt failed, from {@link #failureReason} or
      *               {@link #statusFailureReason}, null when no attempt completed
@@ -2265,12 +2267,22 @@ public class EepGet {
         // in front of a 60-character reason cannot, and there the head keeps the finding
         // whole and the host becomes the first segment instead.
         boolean leads = (failed + " for " + host + " -> " + words).length() <= Log.LINE_LIMIT;
+        String counts = "Attempts: " + attempts + " * Without data: " + unproductive;
+        String status = statusCode > 0 ? "Status: " + statusCode : "";
+        // The URL is the one segment wide enough to give: it is cut to what its line has
+        // left once the host, the counts and the status have taken their columns, so the
+        // breakdown rides the URL's line instead of starting a third. The whole-line
+        // budget pathLabel() uses fits a row that carries the URL alone.
+        int urlMax = URL_LABEL_MAX - " * ".length() - counts.length() -
+                     (status.isEmpty() ? 0 : " * ".length() + status.length()) -
+                     (leads ? 0 : " * ".length() + "Host: ".length() + host.length());
+        String s = stripScheme(redactedUrl(url));
+        int slash = s.indexOf('/');
+        String path = slash < 0 ? "/" : s.substring(slash);
         return Log.packRow(failed + (leads ? " for " + host : "") + " -> " + words,
                            leads ? "" : "Host: " + host,
-                           URL_SEGMENT + pathLabel(url),
-                           "Attempts: " + attempts,
-                           "Without data: " + unproductive,
-                           statusCode > 0 ? "Status: " + statusCode : "");
+                           URL_SEGMENT + shortenQuery(path, Math.max(urlMax, 12)),
+                           counts, status);
     }
 
     /**

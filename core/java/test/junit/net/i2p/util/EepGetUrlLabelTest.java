@@ -261,6 +261,29 @@ public class EepGetUrlLabelTest {
                                        "Connection failed: No LeaseSet"));
         assertFalse("the host is a segment of its own: " + row, row.contains("Host:"));
         assertTrue(row, row.contains("Attempts: 5 * Without data: 5"));
+        assertEquals("the finding, then the URL with its counts on one line: " + row,
+                     2, row.split("\n").length);
+    }
+
+    /**
+     * <p>The measured tracker failure the packing was rebuilt for: a public tracker
+     * timing out after three attempts, its announce query carrying the peer id. The row
+     * used to spend a third line on "Without data: 3", because the URL segment was cut to
+     * a whole-line budget that left no columns for the counts; the URL now gives up what
+     * the breakdown needs and the row is the finding and one line of numbers.
+     */
+    @Test
+    public void theTrackerRowKeepsItsCountsOnTheUrlLine() {
+        String url = "http://opentracker-public.i2p/announce?info_hash=%01%02%03&peer_id=" +
+                     "%2dDE2200%2d0123456789abcdef&port=6881&ip=hidden&numwant=20&key=abcd";
+        String row = EepGet.failureRow("Connection timed out", url, 3, 3, 0);
+        String[] lines = row.split("\n");
+        assertEquals("the finding, then the URL and the counts: " + row, 2, lines.length);
+        assertTrue(row, lines[1].contains("Attempts: 3 * Without data: 3"));
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line,
+                       line.length() <= MAX_LINE);
+        }
     }
 
     /**
