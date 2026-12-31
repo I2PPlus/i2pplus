@@ -57,16 +57,19 @@ class SearchMessageSelector implements MessageSelector {
         _state = state;
         _id = __searchSelectorId.incrementAndGet();
         if (_log.shouldDebug())
-            _log.debug("[ID " + _id + "] Created: " + toString());
+            _log.debug(createdRow(_id, _peer.toShortBase64(), _state.getTarget().toShortBase32()));
     }
 
     /**
-     * <p>Debug description of this selector.
+     * <p>What this selector is waiting for, on one line.
+     * <p>The row used to open with {@code [ID 12]} and then a {@code Search selector} with a
+     * trailing space, and the peer and the key rode a continuation line - the brackets around the
+     * id read as a broken link on the log page, which reserves that form for a hash.
      */
     @Override
     public String toString() {
-        return "Search selector \n* Looking for reply from [" + _peer.toShortBase64() +
-                 "] for key [" + _state.getTarget().toShortBase32() + "]";
+        return "Search selector " + _id + " waiting for a reply from [" + _peer.toShortBase64() +
+               "] for key [" + _state.getTarget().toShortBase32() + "]";
     }
 
     /**
@@ -83,8 +86,8 @@ class SearchMessageSelector implements MessageSelector {
 
         if (_found) {
             if (_log.shouldDebug())
-                _log.debug("[ID " + _id + "] Don't continue matching! Looking for reply from [" +
-                           _peer.toShortBase64() + "] for key [" + _state.getTarget().toShortBase32() + "]");
+                _log.debug(stoppedRow(_id, _peer.toShortBase64(),
+                                      _state.getTarget().toShortBase32()));
             return false;
         } else {
             return true;
@@ -113,9 +116,7 @@ class SearchMessageSelector implements MessageSelector {
             DatabaseStoreMessage msg = (DatabaseStoreMessage)message;
             if (msg.getKey().equals(_state.getTarget())) {
                 if (_log.shouldDebug())
-                    _log.debug("[ID " + _id + "] Received a DbStore of the key we are looking for" +
-                               "\n* It may not be from the peer we are checking against," +
-                               " because a DbStore does not say who sent it");
+                    _log.debug(storeMatchRow(_id));
                 _found = true;
                 return true;
             }
@@ -123,11 +124,68 @@ class SearchMessageSelector implements MessageSelector {
             DatabaseSearchReplyMessage msg = (DatabaseSearchReplyMessage)message;
             if (_peer.equals(msg.getFromHash()) && msg.getSearchKey().equals(_state.getTarget())) {
                     if (_log.shouldDebug())
-                        _log.debug("[ID " + _id + "] Received DbSearchReply from queried peer for a key we're looking for");
+                        _log.debug(replyMatchRow(_id, _peer.toShortBase64()));
                     _found = true;
                     return true;
             }
         }
         return false;
     }
+
+    /**
+     * <p>The row for a selector as it starts, naming the peer the reply is expected from and the
+     * key the search is for.
+     *
+     * @param id the selector's id, for grepping the rows of one search together
+     * @param peer the peer queried, in its bracketed six-character form
+     * @param key the key searched for, in its bracketed eight-character form
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String createdRow(int id, String peer, String key) {
+        return "Search selector " + id + " created -> Waiting for a reply from [" + peer +
+               "] * Key: [" + key + "]";
+    }
+
+    /**
+     * <p>The row for a selector that stops matching because the reply arrived.
+     *
+     * @param id the selector's id
+     * @param peer the peer queried, in its bracketed six-character form
+     * @param key the key searched for, in its bracketed eight-character form
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String stoppedRow(int id, String peer, String key) {
+        return "Search selector " + id + " stops matching -> The reply was received" +
+               " * Peer: [" + peer + "] * Key: [" + key + "]";
+    }
+
+    /**
+     * <p>The row for a search answered by a DatabaseStoreMessage.
+     * <p>The caveat that used to sit on a continuation line is the finding: a store says nothing
+     * about who sent it, so the reply may not have come from the peer queried.
+     *
+     * @param id the selector's id
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String storeMatchRow(int id) {
+        return "Search selector " + id +
+               " matched a DatabaseStore for the key -> Matching stops, sender unknown";
+    }
+
+    /**
+     * <p>The row for a search answered by the peer it was queried from.
+     *
+     * @param id the selector's id
+     * @param peer the peer that replied, in its bracketed six-character form
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String replyMatchRow(int id, String peer) {
+        return "Search selector " + id + " matched a search reply from [" + peer +
+               "] -> Matching stops";
+    }
+
 }
