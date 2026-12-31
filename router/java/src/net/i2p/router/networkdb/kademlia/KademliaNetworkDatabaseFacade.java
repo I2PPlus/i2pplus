@@ -3752,7 +3752,7 @@ return false;
             char c = err.charAt(i);
             if (c >= '0' && c <= '9' || c == '[' || c == '(') {cut = i; break;}
         }
-        String cause = err.substring(0, cut).trim().toLowerCase();
+        String cause = err.substring(0, cut).trim().toLowerCase(Locale.ROOT);
         // A stat name is one token everywhere the dump is read - a graph legend, a grep, a
         // dashboard key - so the words of the reason are joined, not left as a sentence.
         cause = cause.replaceAll("[ ,.;:]+", "_");

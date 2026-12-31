@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Locale;
+
 import org.junit.Test;
 
 /**
@@ -63,6 +65,25 @@ public class StoreRefusalCauseTest {
     public void aHashInTheReasonDoesNotSplitTheCause() {
         assertEquals(KademliaNetworkDatabaseFacade.refusalCause("BAD Family r1 abcdef"),
                      KademliaNetworkDatabaseFacade.refusalCause("BAD Family r9 zzzzzz"));
+    }
+
+    /**
+     * <p>The cause is a stat name, and a stat name has to be one string on every router.
+     * Turkish folds a dotted capital I to a dotless ı, so an unqualified toLowerCase()
+     * writes "ınvalid_leaseset_signature" on a tr_TR router and
+     * "invalid_leaseset_signature" everywhere else - two counters for one refusal.
+     */
+    @Test
+    public void theCauseDoesNotDependOnTheDefaultLocale() {
+        Locale saved = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            assertEquals("invalid_leaseset_signature",
+                         KademliaNetworkDatabaseFacade.refusalCause(
+                                 "Invalid LeaseSet signature"));
+        } finally {
+            Locale.setDefault(saved);
+        }
     }
 
     /**
