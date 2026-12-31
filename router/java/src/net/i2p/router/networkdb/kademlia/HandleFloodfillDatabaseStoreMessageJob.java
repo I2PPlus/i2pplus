@@ -7,7 +7,9 @@ package net.i2p.router.networkdb.kademlia;
  * your children, but it might.  Use at your own risk.
  */
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
@@ -802,6 +804,11 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      * <p>The peer hash is a router, so it is the six-character Base64 form - the second
      * row used to print eight characters of Base32, which the console linkifier reads as
      * a lease set and links to a destination that does not exist.
+     * <p>The address rides the finding and the peer rides the subject, so the measured row
+     * is one line: {@code Refusing a new peer's RouterInfo [lBSaCC] -> 47.164.9.104 is
+     * blocklisted}. The form before it labelled both and spent a second rendered line on
+     * the address alone - 91 characters of text across two lines of the log page - because
+     * a {@code Router: [hash]} segment used up the room the finding had left.
      *
      * @param isNewPeer true when this is the peer's first RouterInfo here, false when
      *                  it already had one and the addresses changed
@@ -811,19 +818,35 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
      *                     the segment off, as it is for a first RouterInfo where there
      *                     is no old set
      * @param oldAddresses how many addresses the RouterInfo we held before it
-     * @return the row, its segments broken between lines to fit the page
-     * @since 0.9.72+
+     * @return the row, one line whenever the address fits beside the finding
+     * @since 0.9.72+ the address rides the finding instead of being a labelled segment
      */
     static String blocklistedPeerRow(boolean isNewPeer, String routerTag, String address,
                                      int newAddresses, int oldAddresses) {
-        return Log.packRow("Refusing " + (isNewPeer ? "a new peer's RouterInfo"
-                                                    : "a peer that changed address") +
-                           " -> Its address is on the blocklist",
-                           "Router: " + routerTag,
-                           address != null ? "Address: " + address : null,
-                           newAddresses >= 0 ? "New addresses: " + newAddresses : null,
-                           oldAddresses >= 0 ? "Previous addresses: " + oldAddresses : null);
+        List<String> counts = new ArrayList<>(3);
+        if (newAddresses >= 0) {counts.add("New addresses: " + newAddresses);}
+        if (oldAddresses >= 0) {counts.add("Previous addresses: " + oldAddresses);}
+        String head = "Refusing " + (isNewPeer ? "a new peer's RouterInfo"
+                                              : "a peer that changed address") + ' ' + routerTag;
+        if (address == null) {
+            return Log.packRow(head + ARROW + "An address is on the blocklist", counts);
+        }
+        // A full-form IPv6 is 39 characters and does not fit beside the finding inside the
+        // page; the address then goes down as a segment rather than the head running past
+        // the page with the value it exists to name.
+        String finding = address + " is blocklisted";
+        if (head.length() + ARROW.length() + finding.length() <= ROW_BUDGET) {
+            return Log.packRow(head + ARROW + finding, counts);
+        }
+        counts.add(0, "Address: " + address);
+        return Log.packRow(head + ARROW + "Address is on the blocklist", counts);
     }
+
+    /** <p>Columns one rendered line of this row may use, as the house rules set them. */
+    private static final int ROW_BUDGET = 100;
+
+    /** <p>Between the event and what happened, as the house rules write it. */
+    private static final String ARROW = " -> ";
 
     /**
      * <p>The row for a RouterInfo store we received, before it is validated or stored.

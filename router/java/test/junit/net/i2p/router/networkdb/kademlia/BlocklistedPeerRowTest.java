@@ -34,20 +34,16 @@ public class BlocklistedPeerRowTest {
     }
 
     /**
-     * <p>A first RouterInfo: the row says what was refused and why, then names the peer
-     * and the address that matched. There is no old address set to count, so no count
-     * segment.
+     * <p>A first RouterInfo: the peer rides the subject and the address that matched rides
+     * the finding, so the whole row is one line. There is no old address set to count, so
+     * no count segment.
      */
     @Test
     public void aNewPeerNamesTheAddressThatMatched() {
         String row = HandleFloodfillDatabaseStoreMessageJob.blocklistedPeerRow(
                 true, PEER, ADDRESS, -1, -1);
-        assertTrue(row, row.startsWith("Refusing a new peer's RouterInfo -> " +
-                                      "Its address is on the blocklist"));
-        assertTrue(row, row.contains("Router: " + PEER));
-        assertTrue(row, row.contains("Address: " + ADDRESS));
-        assertFalse("a first RouterInfo has no previous addresses: " + row,
-                    row.contains("Previous addresses:"));
+        assertEquals("Refusing a new peer's RouterInfo " + PEER + " -> " + ADDRESS +
+                     " is blocklisted", row);
     }
 
     /**
@@ -59,8 +55,8 @@ public class BlocklistedPeerRowTest {
     public void aChangedPeerCountsBothAddressSets() {
         String row = HandleFloodfillDatabaseStoreMessageJob.blocklistedPeerRow(
                 false, PEER, ADDRESS, 3, 4);
-        assertTrue(row, row.startsWith("Refusing a peer that changed address -> " +
-                                      "Its address is on the blocklist"));
+        assertTrue(row, row.startsWith("Refusing a peer that changed address " + PEER +
+                                       " -> " + ADDRESS + " is blocklisted"));
         assertTrue(row, row.contains("New addresses: 3"));
         assertTrue(row, row.contains("Previous addresses: 4"));
         assertFalse("no comma-joined counts: " + row, row.contains("3 new"));
@@ -74,38 +70,40 @@ public class BlocklistedPeerRowTest {
     public void anUnknownAddressLeavesNoHole() {
         String row = HandleFloodfillDatabaseStoreMessageJob.blocklistedPeerRow(
                 true, PEER, null, -1, -1);
+        assertEquals("Refusing a new peer's RouterInfo " + PEER +
+                     " -> An address is on the blocklist", row);
         assertFalse("no empty address segment: " + row, row.contains("Address:"));
-        assertTrue(row, row.contains("Router: " + PEER));
-        assertFalse("no trailing separator: " + row, row.endsWith("*"));
     }
 
     /**
-     * <p>The measured row - a peer hash and an IPv4 address - rides the peer on the
-     * finding's line and puts the address on the continuation under it. The old row had
-     * the whole line left after the peer hash and used none of it.
+     * <p>The measured row - a peer hash and an IPv4 address - is one rendered line. The
+     * labelled form spent 91 characters across two lines of the log page, the second one
+     * holding the address alone.
      */
     @Test
-    public void theValuesShareOneContinuationLine() {
+    public void theMeasuredRowIsOneLine() {
         String row = HandleFloodfillDatabaseStoreMessageJob.blocklistedPeerRow(
-                true, PEER, ADDRESS, -1, -1);
-        String[] lines = row.split("\n");
-        assertEquals("the finding, then the values: " + row, 2, lines.length);
-        assertTrue("the peer rides on the finding: " + lines[0],
-                   lines[0].contains("Router: " + PEER));
-        assertTrue("the address is the segment a reader acts on: " + lines[1],
-                   lines[1].contains("Address: " + ADDRESS));
+                true, PEER, "47.164.9.104", -1, -1);
+        assertEquals("Refusing a new peer's RouterInfo " + PEER +
+                     " -> 47.164.9.104 is blocklisted", row);
+        assertEquals(row, 1, row.split("\n").length);
     }
 
     /**
-     * <p>Whatever the address and the counts, no rendered line passes the log page, and
-     * the values break between segments, never inside one.
+     * <p>A full-form IPv6 is 39 characters and does not fit beside the finding inside the
+     * page, so the address moves down as a segment of its own and the finding says what
+     * the line under it holds. The head never runs past the page carrying the value the
+     * row exists to name, and no rendered line passes the log page.
      */
     @Test
-    public void everyLineFitsThePage() {
+    public void aLongAddressMovesDownRatherThanRunOver() {
+        String v6 = "2001:0db8:85a3:0000:0000:8a2e:0370:7334";
         String row = HandleFloodfillDatabaseStoreMessageJob.blocklistedPeerRow(
-                false, PEER, "2001:0db8:85a3:0000:0000:8a2e:0370:7334", 12, 14);
+                false, PEER, v6, 12, 14);
         String[] lines = row.split("\n");
-        assertTrue("the values move down: " + row, lines.length > 1);
+        assertEquals("the address moves to its own line: " + row, 2, lines.length);
+        assertEquals(lines[0], "Refusing a peer that changed address " + PEER +
+                               " -> Address is on the blocklist");
         for (String line : lines) {
             assertTrue(line.length() + " chars: " + line, line.length() <= 100);
         }
@@ -113,6 +111,7 @@ public class BlocklistedPeerRowTest {
             assertTrue("a continuation is a key: value segment: " + lines[i],
                        lines[i].startsWith("* ") && lines[i].contains(": "));
         }
+        assertTrue("the address survives the break: " + row, row.contains("Address: " + v6));
         assertTrue("the counts survive the break: " + row, row.contains("Previous addresses: 14"));
     }
 }
