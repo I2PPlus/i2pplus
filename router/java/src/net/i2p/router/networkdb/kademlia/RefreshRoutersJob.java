@@ -360,12 +360,29 @@ class RefreshRoutersJob extends JobImpl {
         }
 
         if (_log.shouldInfo()) {
-            _log.info("Refreshing a router -> Timeout: " + refreshTimeoutSeconds + "s" +
-                      "\n* Router: [" + routerHash.toShortBase64() + "]" +
-                      " * Published: " + DataHelper.formatTime(ri.getPublished()));
+            _log.info(refreshRow(refreshTimeoutSeconds, routerHash.toShortBase64(),
+                                 DataHelper.formatTime(ri.getPublished())));
         }
 
         _facade.search(routerHash, null, null, refreshTimeoutSeconds * 1000L, false);
+    }
+
+    /**
+     * <p>Builds the one-line INFO row for one router refresh. The job refreshes
+     * one router per run at a 1.5-6.5 s requeue, so every rendered line this row
+     * spends is 600-1,400 lines an hour: the breakdown rides the subject line.
+     *
+     * @param timeoutSeconds how long the refresh search waits before it gives up
+     * @param routerHash the short base64 hash of the router being refreshed
+     * @param published the publish date of the RouterInfo we hold, already
+     *                  formatted for the reader's own zone
+     * @return the log row, on one line, with the router hash bracketed for the
+     *         console log linkifier
+     * @since 0.9.72+
+     */
+    static String refreshRow(int timeoutSeconds, String routerHash, String published) {
+        return "Refreshing router [" + routerHash + "] -> Timeout: " + timeoutSeconds +
+               "s * Published: " + published;
     }
 
     /**
