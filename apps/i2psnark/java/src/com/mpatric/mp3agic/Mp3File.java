@@ -554,18 +554,38 @@ public class Mp3File extends FileWrapper {
      * @throws IOException if the file cannot be read
      */
     private void initCustomTag(SeekableByteChannel seekableByteChannel) throws IOException {
-        int bufferLength = (int) (getLength() - (endOffset + 1));
-        if (hasId3v1Tag()) bufferLength -= ID3v1Tag.TAG_LENGTH;
-        if (bufferLength <= 0) {
+        int customBytes = customTagBytes(getLength(), endOffset, hasId3v1Tag());
+        if (customBytes < 0) {
             customTag = null;
         } else {
-            ByteBuffer byteBuffer = ByteBuffer.allocate(bufferLength);
+            ByteBuffer byteBuffer = ByteBuffer.allocate(customBytes);
             seekableByteChannel.position(endOffset + 1);
             byteBuffer.clear();
             int bytesRead = seekableByteChannel.read(byteBuffer);
             customTag = byteBuffer.array();
-            if (bytesRead < bufferLength) throw new IOException("Not enough bytes read");
+            if (bytesRead < customBytes) throw new IOException("Not enough bytes read");
         }
+    }
+
+    /**
+     * <p>Bytes of custom tag between the last MPEG frame and the end of the file.
+     * <p>Every offset this library keeps is an int, so a region past 2GB is not a tag it could
+     * read whole whatever this returns, and casting the length down to the int that sized the
+     * read made it worse than merely unreadable: the low-order half of 3GB is a negative byte
+     * count, so the load died on an IllegalArgumentException about a buffer instead of saying
+     * the file was larger than the format can be walked.
+     *
+     * @param fileLength bytes in the file
+     * @param endOffset index of the last byte of the last frame, as the file walk left it
+     * @param id3v1 true when the file ends in an ID3v1 tag, which is not part of the region
+     * @return the bytes to read, or -1 when the region is empty or larger than this library
+     *         can address
+     * @since 0.9.72+
+     */
+    static int customTagBytes(long fileLength, int endOffset, boolean id3v1) {
+        long length = fileLength - (endOffset + 1L);
+        if (id3v1) length -= ID3v1Tag.TAG_LENGTH;
+        return length <= 0 || length > Integer.MAX_VALUE ? -1 : (int) length;
     }
 
     /**

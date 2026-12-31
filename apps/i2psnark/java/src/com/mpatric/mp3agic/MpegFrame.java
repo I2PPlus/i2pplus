@@ -762,7 +762,10 @@ public class MpegFrame {
      * @return the length, in bytes
      */
     public int getLengthInBytes() {
-        long length;
+        // The header's own tables set both operands: the largest bitrate a header can name
+        // is 448 kbps, so the largest product here is 144000 * 448 and the frame length it
+        // divides down to is a few thousand bytes. An int holds every step of it.
+        int length;
         int pad;
         if (padding) pad = 1;
         else pad = 0;
@@ -771,6 +774,6 @@ public class MpegFrame {
         } else {
             length = ((144000 * bitrate) / sampleRate) + pad;
         }
-        return (int) length;
+        return length;
     }
 }

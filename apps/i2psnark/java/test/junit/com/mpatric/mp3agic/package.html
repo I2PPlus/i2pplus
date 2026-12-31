@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>mp3agic tests</title>
+</head>
+<body>
+<p>
+    The unit tests for {@code com.mpatric.mp3agic}, the vendored MP3 tag reader I2PSnark uses to
+    label the audio files in its listing.
+</p>
+
+<p>
+    MpegFrameLengthTest walks every frame header the parser accepts and pins the byte length it
+    reports for each. Mp3CustomTagLengthTest covers the region between the last MPEG frame and the
+    end of the file, which is read as a custom tag, on a file too large for that region to be
+    counted in an int.
+</p>
+
+<p>
+    Run by the i2psnark module's test target; none of these classes ship in the webapp.
+</p>
+</body>
+</html>
