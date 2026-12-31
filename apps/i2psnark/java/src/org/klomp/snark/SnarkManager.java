@@ -4910,7 +4910,8 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         File lookupDir = new File(tmpBase, "zzzot-lookup-" + _context.random().nextLong());
         // Ensure directory exists; SecureDirectory handles perms
         if (!lookupDir.mkdirs() && !lookupDir.isDirectory()) {
-            _log.warn("Lookup by name -> Cannot create temp directory\n* Directory: " + lookupDir);
+            _log.warn("Lookup by name -> Cannot create temp directory\n* Directory: " +
+                      FileUtil.displayPath(lookupDir));
             return null;
         }
         String hex = I2PSnarkUtil.toHex(infoHash);
@@ -5144,7 +5145,8 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         File tmpBase = _context.getTempDir();
         File lookupDir = new File(tmpBase, "zzzot-lookup-" + _context.random().nextLong());
         if (!lookupDir.mkdirs() && !lookupDir.isDirectory()) {
-            _log.warn("Lookup by info -> Cannot create temp directory\n* Directory: " + lookupDir);
+            _log.warn("Lookup by info -> Cannot create temp directory\n* Directory: " +
+                      FileUtil.displayPath(lookupDir));
             return null;
         }
         String hex = I2PSnarkUtil.toHex(infoHash);
