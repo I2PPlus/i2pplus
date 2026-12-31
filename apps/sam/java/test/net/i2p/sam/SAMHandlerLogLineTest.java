@@ -226,4 +226,31 @@ public class SAMHandlerLogLineTest {
         assertEquals("I2P_ERROR", SAMHandler.errorStatus("SESSION STATUS RESULT=I2P_ERROR"));
         assertEquals("I2P", SAMHandler.errorStatus("HELLO REPLY RESULT=I2P FAIL reason=\"nope\""));
     }
+
+    /**
+     * <p>The password of an AUTH ADD is not written either. It is short, so the
+     * length-based shortening above never reaches it, and a command line that
+     * threw used to put the account password in the log at ERROR.
+     */
+    @Test
+    public void thePasswordIsNotWritten() {
+        String out = SAMHandler.loggable("AUTH ADD USER=postman PASSWORD=hunter2\n");
+        assertFalse(out, out.contains("hunter2"));
+        assertTrue(out, out.contains("Password: <not logged, 7 characters>"));
+        // the account is the actor, and naming it is what makes the row useful
+        assertTrue(out, out.contains("User: postman"));
+    }
+
+    /**
+     * <p>A SECRET is hidden by the same rule, whatever case the parameter name
+     * arrives in.
+     */
+    @Test
+    public void aSecretIsNotWritten() {
+        String out = SAMHandler.loggable("SESSION OPEN NAME=x secret=\"s3cr3t value\"\n");
+        assertFalse(out, out.contains("s3cr3t"));
+        // the quotes are not part of the value, so the length is the value's own
+        assertTrue(out, out.contains("Secret: <not logged, 12 characters>"));
+    }
+
 }

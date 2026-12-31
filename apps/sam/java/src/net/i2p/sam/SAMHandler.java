@@ -566,16 +566,24 @@ abstract class SAMHandler implements Runnable, Handler {
     }
 
     /**
-     * <p>A parameter value as it goes in the log: a private key is replaced by
+     * <p>A parameter value as it goes in the log: secret material is replaced by
      * its length, a destination by its short base32 hash, and any other long
      * value by its first and last {@value #LOG_VALUE_TAIL} characters.
+     * <p>
+     * A {@code PASSWORD=} value is short enough that the length-based shortening
+     * below never reaches it, so an {@code AUTH ADD} line that failed reached the
+     * log with the account password in the clear - the log is readable by anyone
+     * with console access.
      *
      * @param key the parameter's name, as sent
      * @param val the parameter's value, unquoted
      * @return the value to write
      */
     private static String displayValue(String key, String val) {
-        if (key.toUpperCase(Locale.US).endsWith("PRIV")) {
+        String up = key.toUpperCase(Locale.US);
+        // PRIV is a key by name; PASSWORD and SECRET are the SAM v3 AUTH
+        // parameters, and neither is long enough to be shortened below.
+        if (up.endsWith("PRIV") || up.equals("PASSWORD") || up.equals("SECRET")) {
             return "<not logged, " + val.length() + " characters>";
         }
         if (val.length() <= LOG_VALUE_MAX) {return val;}
