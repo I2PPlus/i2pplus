@@ -1914,26 +1914,28 @@ public class Router implements RouterClock.ClockShiftListener {
         // Run the shutdown hooks first in case they want to send some goodbye messages
         // Maybe we need a delay after this too?
         LinkedList<Thread> tasks = new LinkedList<>();
-        StringBuilder sb = new StringBuilder();
+        LinkedList<String> owners = new LinkedList<>();
         for (Runnable task : _context.getShutdownTasks()) {
-            if (_log.shouldWarn()) {_log.warn(sb.append("Running Shutdown Task ").append(task.getClass()).toString()); sb.setLength(0);}
+            String owner = shutdownTaskOwner(task);
+            if (_log.shouldWarn()) {_log.warn(shutdownTaskStartRow(owner));}
             try {
-                Thread t = new I2PAppThread(task, "ShutTask");
+                Thread t = new I2PAppThread(task, SHUTDOWN_THREAD_NAME + '-' + owner);
                 t.setDaemon(true);
                 t.start();
                 tasks.add(t);
-            } catch (Throwable t) {_log.log(Log.CRIT, "Error running Shutdown Task", t);} // NOSONAR shutdown path
+                owners.add(owner);
+            } catch (Throwable t) {_log.log(Log.CRIT, "Error running the shutdown task from " +
+                                                       owner, t);} // NOSONAR shutdown path
         }
         long waitSecs = SHUTDOWN_WAIT_SECS;
         if (SystemVersion.isSlow()) {waitSecs *= 2;}
         final long maxWait = System.currentTimeMillis() + (waitSecs *1000);
         Thread th;
-        StringBuilder sb2 = new StringBuilder();
         while ((th = tasks.poll()) != null) {
+            String owner = owners.poll();
             long toWait = maxWait - System.currentTimeMillis();
             if (toWait <= 0) {
-                _log.logAlways(Log.WARN, sb2.append("Shutdown tasks took more than ").append(waitSecs).append("s to run").toString());
-                sb2.setLength(0);
+                _log.logAlways(Log.WARN, "Shutdown tasks took more than " + waitSecs + "s to run");
                 tasks.clear();
                 break;
             }
@@ -1942,11 +1944,10 @@ public class Router implements RouterClock.ClockShiftListener {
                 Thread.currentThread().interrupt();
             }
             if (th.isAlive()) {
-                _log.logAlways(Log.WARN, sb2.append("Shutdown Task [").append(th.getName()).append("] took more than ").append(waitSecs).append("s to run").toString());
-                sb2.setLength(0);
+                _log.logAlways(Log.WARN, shutdownTaskTimeoutRow(owner, waitSecs));
                 tasks.clear();
                 break;
-            } else if (_log.shouldInfo()) {_log.info(sb2.append("Shutdown Task [ ").append(th.getName()).append("] complete").toString()); sb2.setLength(0);}
+            } else if (_log.shouldInfo()) {_log.info(shutdownTaskFinishedRow(owner));}
         }
 
         // Set the last version to the current version, since 0.8.13
@@ -2000,6 +2001,78 @@ public class Router implements RouterClock.ClockShiftListener {
         _watchdogThread.interrupt();
         _eventLog.addEvent(EventLog.STOPPED, exitString);
         finalShutdown(exitCode);
+    }
+
+    /** <p>Name of the thread a shutdown task runs on, with its owner behind it. */
+    private static final String SHUTDOWN_THREAD_NAME = "ShutTask";
+
+    /**
+     * <p>The class a shutdown task belongs to, in the form a log row and a thread name can carry.
+     * <p>A task is usually a lambda, and a lambda's own class name is generated -
+     * {@code net.i2p.util.SimpleTimer2$$Lambda/0x00000000371df2a0} - so the row for a task named
+     * the thing that made it, badly, and nothing else: all 110 rows of one live shutdown read
+     * that way. The class that defined the lambda is the part of that name before the marker, and
+     * an inner or anonymous class is named by the class it sits in.
+     *
+     * @param task the task about to run
+     * @return the simple name of the class the task belongs to, never null
+     * @since 0.9.72+
+     */
+    static String shutdownTaskOwner(Runnable task) {
+        String name = task.getClass().getName();
+        int lambda = name.indexOf("$$Lambda");
+        if (lambda > 0) {name = name.substring(0, lambda);}
+        int pkg = name.lastIndexOf('.');
+        if (pkg > 0) {name = name.substring(pkg + 1);}
+        // The last name a nested class carries is the one worth reading. A bare number is what an
+        // anonymous class is left with, and it says nothing about the task behind it.
+        for (int last = name.lastIndexOf('$'); last > 0; last = name.lastIndexOf('$')) {
+            String inner = name.substring(last + 1);
+            if (inner.isEmpty() || Character.isDigit(inner.charAt(0))) {
+                name = name.substring(0, last);
+            } else {
+                name = inner;
+                break;
+            }
+        }
+        return name;
+    }
+
+    /**
+     * <p>The row for a shutdown task as it is started, naming the class it belongs to.
+     *
+     * @param owner the class the task belongs to, from {@link #shutdownTaskOwner}
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String shutdownTaskStartRow(String owner) {
+        return "Running the shutdown task from " + owner;
+    }
+
+    /**
+     * <p>The row for a shutdown task still running when the wait for the shutdown tasks ended.
+     * <p>The row that stood here named only the thread, and every shutdown task runs on a thread
+     * with the same name, so the one row that says the shutdown stalled could not say what
+     * stalled.
+     *
+     * @param owner the class the task belongs to, from {@link #shutdownTaskOwner}
+     * @param waitSecs seconds the router waited for the tasks before giving up
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String shutdownTaskTimeoutRow(String owner, long waitSecs) {
+        return "Shutdown task from " + owner + " did not finish in " + waitSecs + "s";
+    }
+
+    /**
+     * <p>The row for a shutdown task that finished inside the wait.
+     *
+     * @param owner the class the task belongs to, from {@link #shutdownTaskOwner}
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String shutdownTaskFinishedRow(String owner) {
+        return "Shutdown task from " + owner + " finished";
     }
 
     /**
