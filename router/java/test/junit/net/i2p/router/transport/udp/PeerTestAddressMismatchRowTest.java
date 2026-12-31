@@ -156,4 +156,37 @@ public class PeerTestAddressMismatchRowTest {
         assertTrue(row, row.contains("Peer test: "));
         assertEquals("no tab or trailing space: " + row, row, row.replaceAll("[ \t]+$", ""));
     }
+
+    /**
+     * <p>The same pair of addresses is one fact. A peer test starts every few minutes and
+     * the gap between the published address and the port used with Bob does not close by
+     * itself: a live router wrote 103 rows about one pair of addresses in two hours. The
+     * row is due once per interval and the tests in between are counted, not written.
+     */
+    @Test
+    public void theSameMismatchIsToldOncePerInterval() {
+        String key = PUBLISHED + ' ' + WITH_BOB;
+        long interval = 30 * 60 * 1000L;
+        long start = 1_000_000L;
+        assertTrue("the first row is always due",
+                   PeerTestManager.mismatchReportDue(start, 0, key, null, interval));
+        assertFalse(PeerTestManager.mismatchReportDue(start + 60_000, start, key, key, interval));
+        assertFalse(PeerTestManager.mismatchReportDue(start + interval - 1, start, key, key,
+                                                     interval));
+        assertTrue(PeerTestManager.mismatchReportDue(start + interval, start, key, key, interval));
+    }
+
+    /**
+     * <p>A different pair of addresses is a different finding - a transient IPv6 address,
+     * a port that moved on a restart - and is told at once, whatever the interval says.
+     */
+    @Test
+    public void aChangedMismatchIsToldAtOnce() {
+        long interval = 30 * 60 * 1000L;
+        long start = 1_000_000L;
+        assertTrue(PeerTestManager.mismatchReportDue(start + 1000, start,
+                                                     PUBLISHED + ' ' + WITH_BOB,
+                                                     "[2001:db8::1]:17616 [2001:db8::2]:54453",
+                                                     interval));
+    }
 }

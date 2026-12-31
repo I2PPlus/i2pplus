@@ -12,6 +12,7 @@ import java.net.UnknownHostException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
@@ -167,6 +168,12 @@ class PeerTestManager {
     private volatile boolean _currentTestComplete;
     /** <p>Throttles the rate of peer tests. */
     private final IPThrottler _throttle;
+    /** <p>When the published-address mismatch row was last written. */
+    private long _lastMismatchReportMs;
+    /** <p>The two addresses the last mismatch row described, null before the first row. */
+    private String _lastMismatch;
+    /** <p>Mismatches swallowed since the mismatch row was last written. */
+    private final AtomicLong _mismatchSuppressed = new AtomicLong();
 
     /** <p>Relays allowed per test for Alice. */
     private static final int MAX_RELAYED_PER_TEST_ALICE = 9;
@@ -340,6 +347,30 @@ class PeerTestManager {
     }
 
     /**
+     * <p>Whether the published-address mismatch row is due.
+     * <p>A peer test starts every few minutes and the gap between the address we publish
+     * and the port this connection to Bob uses does not close by itself: a live router
+     * wrote 103 rows about the same two addresses in two hours, one per test, every one of
+     * them the same fact and the same decision. One row per interval says the fact is still
+     * true; a mismatch that moves is a different finding and is told at once.
+     *
+     * @param now the current time
+     * @param lastReport when the row was last written, 0 before the first row
+     * @param key the two addresses this test compares, joined
+     * @param last the two addresses the last row described, null before the first row
+     * @param intervalMs shortest gap between rows about the same pair of addresses
+     * @return true to write the row, false to count this mismatch as suppressed
+     * @since 0.9.72+
+     */
+    static boolean mismatchReportDue(long now, long lastReport, String key, String last,
+                                     long intervalMs) {
+        return !key.equals(last) || now - lastReport >= intervalMs;
+    }
+
+    /** <p>Shortest gap between rows about the same published-address mismatch. */
+    private static final long MISMATCH_REPORT_INTERVAL_MS = 30L * 60 * 1000;
+
+    /**
      * <p>Last hash whose RouterInfo lookup missed, with the time it was recorded.
      * Both in one immutable holder: read as two separate volatiles a writer
      * landing between the reads could pair a hash with a foreign timestamp and
@@ -465,10 +496,27 @@ class PeerTestManager {
                 boolean hostDiffers = !DataHelper.eq(ourIP, testIP);
                 boolean portDiffers = ourPort != testPort;
                 if (hostDiffers || portDiffers) {
-                    if (_log.shouldWarn())
-                        _log.warn(testAddressMismatchRow(Addresses.toString(testIP, testPort),
-                                                         Addresses.toString(ourIP, ourPort),
-                                                         hostDiffers, portDiffers, test));
+                    String published = Addresses.toString(testIP, testPort);
+                    String withBob = Addresses.toString(ourIP, ourPort);
+                    long now = _context.clock().now();
+                    // The two addresses are the whole finding, so they are also the key:
+                    // the same pair is the same fact, told once per interval, and a new
+                    // pair - a transient IPv6 address, a port that moved - is a new finding
+                    // and is told at once.
+                    String key = published + ' ' + withBob;
+                    if (mismatchReportDue(now, _lastMismatchReportMs, key, _lastMismatch,
+                                          MISMATCH_REPORT_INTERVAL_MS)) {
+                        _lastMismatchReportMs = now;
+                        _lastMismatch = key;
+                        if (_log.shouldWarn()) {
+                            _log.warn(Log.placeTally(testAddressMismatchRow(published, withBob,
+                                                              hostDiffers, portDiffers, test),
+                                                      Log.suppressedTally(
+                                                          _mismatchSuppressed.getAndSet(0))));
+                        }
+                    } else {
+                        _mismatchSuppressed.incrementAndGet();
+                    }
                     ourIP = testIP;
                     ourPort = testPort;
                     // this should still work
