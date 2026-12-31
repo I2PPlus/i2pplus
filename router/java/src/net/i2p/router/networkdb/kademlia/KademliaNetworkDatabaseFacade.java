@@ -5428,10 +5428,12 @@ return false;
      * rest of the hash; the measured case printed the same 8 characters on both
      * sides 1,639 times. Both sides of the line are now rendered from the bytes
      * each hash holds at that moment, so an eight-character clash is a real
-     * clash, and what is left to say is where the two part company and whether
-     * one side's rendering is out of date. Every other rejection - an expired
-     * LeaseSet, a bad signature - needs nothing beyond the reason the first line
-     * already carries.
+     * clash, and what is left to say is where the two part company and what a
+     * hash whose bytes were rewritten was rendered as beforehand. That form is
+     * what the router keyed on and what the payload really carries, so naming it
+     * is the only way the row can say who the LeaseSet belongs to. Every other
+     * rejection - an expired LeaseSet, a bad signature - needs nothing beyond the
+     * reason the first line already carries.
      *
      * @param key the key the LeaseSet was stored under
      * @param lsHash the hash the LeaseSet itself carries, may be null
@@ -5463,39 +5465,49 @@ return false;
               .append(" (the first 8 characters match)");
         }
         // A cached form that no longer describes its bytes is the one finding
-        // worth a row of its own: it says the two hashes may not differ at all,
-        // and it is the only way to see the array recycling go by.
-        boolean keyStale = staleFormClause(key) != null;
-        boolean lsStale = staleFormClause(lsHash) != null;
-        if (keyStale && lsStale) {
-            sb.append("\n* Key and LeaseSet forms are stale (their bytes changed after rendering)");
-        } else if (keyStale) {
-            sb.append("\n* Key form is stale (its bytes changed after rendering)");
-        } else if (lsStale) {
-            sb.append("\n* LeaseSet form is stale (its bytes changed after rendering)");
+        // worth a row of its own, and the rendered form is what makes it worth
+        // reading: the head names the hash by what its bytes say now, which after
+        // a rewrite is whatever the byte cache wrote there. On one live router 78
+        // of 84 key-mismatch refusals carried this segment and named a destination
+        // that appeared nowhere else in 3h19m, while the key beside it appeared in
+        // 35 other rows - the destination on the head was the recycled bytes, and
+        // the row asserted the rewrite without giving the form it replaced.
+        String keyWas = renderedFormTag(key);
+        String lsWas = renderedFormTag(lsHash);
+        if (keyWas != null && lsWas != null) {
+            sb.append("\n* Key and LeaseSet bytes were rewritten after rendering (were ")
+              .append(keyWas).append(", ").append(lsWas).append(')');
+        } else if (keyWas != null) {
+            sb.append("\n* Key bytes were rewritten after rendering (was ").append(keyWas).append(')');
+        } else if (lsWas != null) {
+            sb.append("\n* LeaseSet bytes were rewritten after rendering (was ").append(lsWas).append(')');
         }
         return sb.toString();
     }
 
     /**
-     * <p>The base32 form the hash's bytes give right now, but only when that is
-     * not the form the hash prints.
+     * <p>The form a hash was rendered with, as a bracketed short form, but only
+     * when its bytes no longer say that.
      * <p>{@link Hash} caches its base32 form the first time it is asked for, and
      * its backing array is handed out by {@link Hash#toByteArray()}, so an array
      * that goes back to the byte cache while a live hash still holds it is
      * rewritten in place and the cached form silently becomes a description of
      * the past. Comparing the two is what turns a self-contradictory failure
-     * line into a finding about the array.
+     * line into a finding about the array, and the cached form is the half the
+     * row has to print: it is the identity the hash was stored and looked up
+     * under, while the live bytes are whatever the next owner of the array wrote.
      *
-     * @param hash the hash to re-render from its current bytes
-     * @return the live form, or null when the cached form still matches the bytes
+     * @param hash the hash to compare its rendering against its bytes
+     * @return {@code "[xxxxxxxx]"} - the 8-character base32 form it was rendered
+     *         as - or null when the bytes still match that form
      * @since 0.9.72+
      */
-    static String staleFormClause(Hash hash) {
+    static String renderedFormTag(Hash hash) {
         byte[] data = hash.toByteArray();
         if (data == null) {return null;}
-        String live = Base32.encode(data) + ".b32.i2p";
-        return live.equals(hash.toBase32()) ? null : live;
+        String rendered = hash.toBase32();
+        if (rendered == null || (Base32.encode(data) + ".b32.i2p").equals(rendered)) {return null;}
+        return "[" + rendered.substring(0, 8) + "]";
     }
 
     /**

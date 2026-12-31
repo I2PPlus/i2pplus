@@ -216,22 +216,54 @@ public class StoreRejectionDecisionTest {
      * <p>The live case: the key's form was rendered long before the store was
      * refused, and its backing array was rewritten in between, so the two forms
      * agree while the bytes do not. The line has to name which side is out of
-     * date, and it must not accuse the side that is honest.
+     * date and the form it replaced, and it must not accuse the side that is
+     * honest.
      *
      * @since 0.9.72+
      */
     @Test
-    public void testAStaleFormIsNamed() {
+    public void testARewrittenFormNamesTheFormItReplaced() {
         Hash key = hash(0x01);
         Hash ls = hash(0x01);
         // Rendered once up front, as other lines about this destination do
-        key.toShortBase32();
+        String was = key.toShortBase32();
         // and then the backing array rewritten under the live hash
         key.toByteArray()[0] = (byte) 0x7f;
         String clause = clause(key, ls, true);
-        assertEquals(stale("Key"), clause);
+        assertEquals(rewritten("Key", was), clause);
         assertFalse("the honest side is not accused: " + clause,
-                    clause.contains("LeaseSet form is stale"));
+                    clause.contains("LeaseSet bytes"));
+        assertTrue("the form is a bracketed 8-character base32 hash: " + clause,
+                   clause.matches("(?s).*\\(was \\[[a-z2-7]{8}\\]\\)$"));
+    }
+
+    /**
+     * <p>The measured live case: 78 of 84 key-mismatch refusals on one router said
+     * the LeaseSet form was stale, and the destination the head named - the live
+     * bytes, which after a rewrite are whatever the byte cache wrote there -
+     * appeared nowhere else in 3h19m, while the key beside it appeared in 35 other
+     * rows. The row asserted the rewrite and withheld the one value that says who
+     * the LeaseSet belongs to: the form it was rendered as, which is also the
+     * identity it was stored and looked up under.
+     *
+     * @since 0.9.72+
+     */
+    @Test
+    public void testTheRewrittenLeaseSetFormNamesTheRealDestination() {
+        Hash key = hash(0x11);
+        Hash ls = hash(0x22);
+        String was = ls.toShortBase32();
+        ls.toByteArray()[0] = (byte) 0x7f;
+        String clause = clause(key, ls, true);
+        assertEquals(rewritten("LeaseSet", was), clause);
+        assertTrue("the payload's own form is on the row: " + clause,
+                   clause.contains('[' + was + ']'));
+        String live = KademliaNetworkDatabaseFacade.liveShortBase32(ls);
+        assertFalse("the head already names the live bytes: " + clause,
+                    clause.contains('[' + live + ']'));
+        String emitted = clause.substring(2);
+        assertTrue("the row runs " + emitted.length() + " chars: " + emitted,
+                   emitted.length() <= 100);
     }
 
     /**
@@ -271,22 +303,24 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * <p>When both sides were rewritten, one row says so - the reader has to know
-     * neither form on the line can be trusted.
+     * <p>When both sides were rewritten, one row says so and names both forms -
+     * neither form on the line can be trusted, and the two halves are one finding
+     * about the byte cache that has to be read together to tell a coincidence from
+     * a shared array.
      *
      * @since 0.9.72+
      */
     @Test
-    public void testBothStaleFormsAreNamedOnce() {
+    public void testBothRewrittenFormsAreNamedOnce() {
         Hash key = hash(0x01);
         Hash ls = hash(0x01);
-        key.toShortBase32();
-        ls.toShortBase32();
+        String keyWas = key.toShortBase32();
+        String lsWas = ls.toShortBase32();
         key.toByteArray()[0] = (byte) 0x7f;
         ls.toByteArray()[31] = (byte) 0x55;
         String clause = clause(key, ls, true);
-        assertEquals("\n* Key and LeaseSet forms are stale (their bytes changed " +
-                     "after rendering)", clause);
+        assertEquals(rewritten("Key and LeaseSet", keyWas, lsWas), clause);
+        assertFalse("one continuation row: " + clause, clause.substring(2).contains("\n"));
     }
 
     /**
@@ -340,13 +374,22 @@ public class StoreRejectionDecisionTest {
     }
 
     /**
-     * <p>The row naming one side's rendering as out of date.
+     * <p>The row naming a side whose bytes were rewritten, with the form it was
+     * rendered as beforehand.
      *
-     * @param who the side whose cached form no longer describes its bytes
+     * @param who the side whose backing array no longer matches its rendering
+     * @param was the short form it was rendered as, one per side named
      * @return the continuation row the clause is expected to produce
      */
-    private static String stale(String who) {
-        return "\n* " + who + " form is stale (its bytes changed after rendering)";
+    private static String rewritten(String who, String... was) {
+        StringBuilder sb = new StringBuilder("\n* ");
+        sb.append(who).append(" bytes were rewritten after rendering (")
+          .append(was.length > 1 ? "were" : "was").append(' ');
+        for (int i = 0; i < was.length; i++) {
+            if (i > 0) {sb.append(", ");}
+            sb.append('[').append(was[i]).append(']');
+        }
+        return sb.append(')').toString();
     }
 
     /**
