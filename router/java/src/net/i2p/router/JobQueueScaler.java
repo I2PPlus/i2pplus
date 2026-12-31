@@ -1069,9 +1069,7 @@ class JobQueueScaler implements Runnable {
             // they exist.
             if (_log.shouldWarn()) {
                 _log.warnThrottled("jq-orphan-runners",
-                                   "Runner threads exceed the registered runners -> Orphans: " +
-                                   (liveThreads - activeRunners) +
-                                   "\n* Registered: " + activeRunners + " * Threads: " + liveThreads);
+                                   orphanRunnerRow(activeRunners, liveThreads));
             }
         }
 
@@ -1398,6 +1396,23 @@ class JobQueueScaler implements Runnable {
             checkScaleDown(activeRunners, readyJobs, maxLag, avgLag, effectiveMin, inCooldown,
                            testJobCount, testJobsDominant);
         }
+    }
+
+    /**
+     * <p>The row for more runner threads than the registry holds runners.
+     * <p>The counts fit on the finding's own line - the row written here before was two lines for
+     * 90 characters of text, because a {@code Registered:} label spent the columns the finding had
+     * left. The shorter label still says what the number counts.
+     *
+     * @param registered runners registered with the job queue
+     * @param threads runner threads alive, more of them than there are runners
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String orphanRunnerRow(int registered, int threads) {
+        return "Runner threads exceed the registered runners -> Orphans: " +
+               (threads - registered) + " * Runners: " + registered +
+               " * Threads: " + threads;
     }
 
     /**
