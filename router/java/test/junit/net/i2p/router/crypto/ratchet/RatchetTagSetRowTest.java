@@ -6,13 +6,22 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import net.i2p.crypto.EncType;
+import net.i2p.crypto.SigType;
+import net.i2p.data.Certificate;
+import net.i2p.data.Destination;
+import net.i2p.data.PublicKey;
+import net.i2p.data.SigningPublicKey;
+
 /**
- * <p>The rows the ratchet writes about a tag set, and the one-line form of a tag set they name
+ * <p>The rows the ratchet writes about its tag sets, and the one-line form of a tag set they name
  * it by.
  * <p>A tag set used to be dumped in full under the finding: six lines, and two more for every tag
  * in the set, on a path a peer triggers by sending a tag it should not send. The out-of-window row
  * alone cost between six and seventy lines per burst, and the teardown row for a drained set cost
- * six.
+ * six. The rows for a replaced set glued the peer's public key onto a tag count, so
+ * {@code * Tags: 32[Ed25519DSAPublicKey] -> [aaaa]} ran two values into one and put a second arrow
+ * in the middle of the row.
  *
  * @since 0.9.72+
  */
@@ -24,6 +33,31 @@ public class RatchetTagSetRowTest {
      * @since 0.9.72+
      */
     public RatchetTagSetRowTest() {}
+
+    /**
+     * <p>A destination with keys, so the row can name the peer by its address prefix.
+     *
+     * @return the Destination, non-null
+     */
+    private static Destination peer() {
+        Destination dest = new Destination();
+        EncType enc = EncType.ELGAMAL_2048;
+        SigType sig = SigType.EdDSA_SHA512_Ed25519;
+        dest.setCertificate(new Certificate(Certificate.CERTIFICATE_TYPE_NULL, null));
+        dest.setPublicKey(new PublicKey(enc, new byte[enc.getPubkeyLen()]));
+        dest.setSigningPublicKey(new SigningPublicKey(sig, new byte[sig.getPubkeyLen()]));
+        return dest;
+    }
+
+    /**
+     * <p>A next-session key as the ratchet holds one.
+     *
+     * @return the PublicKey, non-null
+     */
+    private static PublicKey nextKey() {
+        EncType enc = EncType.ECIES_X25519;
+        return new PublicKey(enc, new byte[enc.getPubkeyLen()]);
+    }
 
     /**
      * <p>A set is named by which set it is and the tag numbers it will take - the window is the
@@ -78,9 +112,43 @@ public class RatchetTagSetRowTest {
     }
 
     /**
-     * <p>Neither row puts a non-hash in brackets or leaves a value unlabelled: the tag prefix is
-     * unbracketed because eight base64 characters are the shape the log page parses as a
-     * destination, and every measurement here carries a key.
+     * <p>The replacement row names both ids, the peer and the key, each under its own key, and
+     * the key is a prefix rather than the whole 44 characters of base64 that would push the row
+     * off the page.
+     */
+    @Test
+    public void theReplacementRowNamesBothIdsThePeerAndTheKey() {
+        String row = RatchetSKM.ratchetedRow("outbound", 3, 4, peer(), nextKey());
+        assertTrue(row, row.contains("-> Replaced ID 3 with ID 4"));
+        assertTrue(row, row.contains(" * Next key: " + nextKey().toBase64().substring(0, 8)));
+        int open = row.indexOf("[");
+        assertTrue(row, row.contains(" * From ["));
+        assertEquals(row, 8, row.indexOf(']') - open - 1);
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row + " is " + row.length() + " chars", row.length() <= 100);
+    }
+
+    /**
+     * <p>One arrow per row. The peer's public key used to be appended as its own
+     * {@code toString()}, which opens with {@code [Type] -> } and so wrote a second arrow into a
+     * row that already had one - the reader cannot tell which of the two is the outcome.
+     */
+    @Test
+    public void theReplacementRowHasOneArrowAndNoKeyDump() {
+        String row = RatchetSKM.ratchetedRow("inbound", 3, 4, peer(), nextKey());
+        assertEquals(row, 1, row.split("->").length - 1);
+        assertFalse(row, row.contains("PublicKey]"));
+        assertFalse(row, row.contains("Tags: 32"));
+        String noPeer = RatchetSKM.ratchetedRow("inbound", 3, 4, null, nextKey());
+        assertFalse(noPeer, noPeer.contains("From"));
+        assertEquals(noPeer, 1, noPeer.split("\n").length);
+        assertTrue(noPeer, noPeer.length() <= 100);
+    }
+
+    /**
+     * <p>Neither row puts a non-hash in brackets or leaves a value unlabelled: the tag prefix and
+     * the key prefix are unbracketed because eight base64 characters are the shape the log page
+     * parses as a destination, and the one bracketed value is the peer's address.
      */
     @Test
     public void noRowBracketsAValueThatIsNotAHash() {

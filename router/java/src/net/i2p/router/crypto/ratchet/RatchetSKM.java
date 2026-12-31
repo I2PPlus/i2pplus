@@ -954,6 +954,38 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
+     * <p>The row for a tag set replaced by its successor, naming the peer whose ACK caused it and
+     * the key the new set is bound to.
+     * <p>The old row glued the peer's public key onto a tag count - {@code * Tags: 32
+     * [Ed25519DSAPublicKey] -> [aaaa...]} - so two values ran into one, the key's own
+     * {@code toString()} put a second arrow in the middle of the row, and the count it led with
+     * was the fixed window size of a brand new set rather than anything measured.
+     *
+     * @param direction which set was replaced, {@code inbound} or {@code outbound}
+     * @param oldId the id of the set being replaced
+     * @param newId the id of the set taking its place
+     * @param destination the peer whose ACK triggered the ratchet, null when it is not known
+     * @param key the public key the new set is bound to
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String ratchetedRow(String direction, int oldId, int newId, Destination destination,
+                               PublicKey key) {
+        StringBuilder buf = new StringBuilder(96);
+        buf.append("Ratcheted the ").append(direction).append(" tag set -> Replaced ID ").
+           append(oldId).append(" with ID ").append(newId);
+        String from = destination != null ? destination.toBase32() : null;
+        if (from != null) {
+            buf.append(" * From [").append(from, 0, 8).append(']');
+        }
+        // Eight characters of the key is enough to match one ratchet step across log lines, and
+        // the whole key is in the DEBUG rows. Unbracketed: eight base64 characters are the shape
+        // the log page parses as a destination.
+        buf.append(" * Next key: ").append(key.toBase64().substring(0, 8));
+        return buf.toString();
+    }
+
+    /**
      * <p>Returns the pending session for a target key.
      *
      * @param target the peer's ratchet key
@@ -1984,10 +2016,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     // Never append the tag sets - their toString emits the remote
                     // public key, root key and session tags, and takes five lines.
                     if (_log.shouldInfo())
-                        _log.info("Ratcheted the outbound tag set to ID " + newtsID +
-                                  " -> Replacing tag set " + oldtsID +
-                                  (_destination != null ? " * From [" + _destination.toBase32().substring(0, 8) + "]" : "") +
-                                  "\n* Tags: " + ts.size() + key);
+                        _log.info(ratchetedRow("outbound", oldtsID, newtsID, _destination, key));
                 } else {
                     // this is about my inbound tag set
                     if (key.equals(_hisOBKey)) {
@@ -2131,10 +2160,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     // Never append the tag set - its toString emits the remote
                     // public key, root key and session tags, and takes five lines.
                     if (_log.shouldInfo())
-                        _log.info("Ratcheted the inbound tag set to ID " + newtsID +
-                                  " -> Replacing tag set " + oldtsID +
-                                  (_destination != null ? " * From [" + _destination.toBase32().substring(0, 8) + "]" : "") +
-                                  "\n* Tags: " + ts.size() + key);
+                        _log.info(ratchetedRow("inbound", oldtsID, newtsID, _destination, key));
                 }
             }
         }
