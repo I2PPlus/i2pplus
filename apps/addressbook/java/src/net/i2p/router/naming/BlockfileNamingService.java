@@ -37,6 +37,7 @@ import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
+import net.i2p.util.FileUtil;
 import net.i2p.util.LHMCache;
 import net.i2p.util.Log;
 import net.i2p.util.SecureFileOutputStream;
@@ -228,12 +229,14 @@ public class BlockfileNamingService extends DummyNamingService {
                     try { raf.close(); } catch (IOException e) { /* ignored */ }
                 }
                 File corrupt = new File(f.getParentFile(), HOSTS_DB + '.' + System.currentTimeMillis() + ".corrupt");
-                _log.log(Log.CRIT, "Corrupt, unsupported version, or unreadable database " +
-                                   f + ", moving to " + corrupt +
-                                   " and creating new database", ioe);
+                _log.log(Log.CRIT, "Corrupt hosts database -> Moving it aside and creating a new one" +
+                                   "\n* Database: " + FileUtil.displayPath(f) +
+                                   " * Moved to: " + FileUtil.displayPath(corrupt), ioe);
                 boolean success = f.renameTo(corrupt);
                 if (!success)
-                    _log.log(Log.CRIT, "Failed to move corrupt database " + f + " to " + corrupt);
+                    _log.log(Log.CRIT, "Failed to move the corrupt hosts database -> Leaving it in place" +
+                                       "\n* Database: " + FileUtil.displayPath(f) +
+                                       " * Target: " + FileUtil.displayPath(corrupt));
             }
         }
         if (bf == null) {
@@ -316,15 +319,18 @@ public class BlockfileNamingService extends DummyNamingService {
                             addReverseEntry(rv, key, d, _log);
                             count++;
                         } else {
-                            _log.logAlways(Log.WARN, "Unable to import entry for " + key +
-                                                     " from file " + file + " - bad Base 64: " + b64);
+                            _log.warnThrottled("addressbook-bad-entry",
+                                     "Unable to import entry for " + key +
+                                     " from file " + hostsfile +
+                                     " -> Bad base 64: " + b64Prefix(b64));
                         }
                     }
                 } catch (IOException ioe) {
-                    _log.error("Failed to read hosts from " + file, ioe);
+                    _log.error("Failed to read hosts from " + hostsfile, ioe);
                 }
                 total += count;
-                _log.logAlways(Log.INFO, "Migrating " + count + " hosts from " + file + " to new hosts database");
+                _log.logAlways(Log.INFO, "Migrating " + count +
+                                         " hosts from " + hostsfile + " to new hosts database");
             }
             if (_log.shouldInfo())
                 _log.info("DB init took " + DataHelper.formatDuration(_context.clock().now() - start));
@@ -2314,6 +2320,27 @@ public class BlockfileNamingService extends DummyNamingService {
             list = l;
         }
     }
+
+    /** <p>Characters of a rejected base64 destination one row carries. */
+    private static final int B64_MAX = 12;
+
+    /**
+     * <p>A base64 value the hosts importer rejected, in the form the row carries
+     * it - its first {@value #B64_MAX} characters and its length. A Destination is
+     * 516 base64 characters and the row is written for every bad line of a hosts
+     * file, so the whole value is neither readable in the log nor needed to find
+     * the line that held it.
+     *
+     * @param b64 the value that would not parse
+     * @return the value to write, never null
+     * @since 0.9.72+
+     */
+    static String b64Prefix(String b64) {
+        if (b64.length() <= B64_MAX)
+            return b64;
+        return b64.substring(0, B64_MAX) + " (" + b64.length() + " characters)";
+    }
+
 
     /**
      * <p>BlockfileNamingService [force]

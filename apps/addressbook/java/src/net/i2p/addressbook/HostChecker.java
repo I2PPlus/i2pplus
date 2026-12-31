@@ -64,6 +64,7 @@ import net.i2p.router.RouterContext;
 import net.i2p.router.tunnel.pool.TunnelPool;
 import net.i2p.util.EepGet;
 import net.i2p.util.EepHead;
+import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 import net.i2p.util.PortMapper;
 import net.i2p.util.ThreadNames;
@@ -1715,7 +1716,7 @@ public class HostChecker {
         } catch (IOException e) {
             if (_log.shouldError()) {
                 _log.error("Cannot save the HostChecker results -> The file is not written" +
-                           "\n* Reason: " + e.getMessage() + " * File: " + _hostsCheckFile.getAbsolutePath());
+                           "\n* Reason: " + e.getMessage() + " * File: " + FileUtil.displayPath(_hostsCheckFile));
             }
         } catch (Exception e) {
             if (_log.shouldError())
@@ -1903,7 +1904,7 @@ public class HostChecker {
                     downloadSuccess = true;
 
                     if (_log.shouldInfo()) {
-                        _log.info("Successfully downloaded categories to " + _categoriesFile.getAbsolutePath() +
+                        _log.info("Successfully downloaded categories to " + FileUtil.displayPath(_categoriesFile) +
                                  " (" + _categoriesFile.length() + " bytes, was " + existingSize + " bytes)");
                     }
                 } else {
@@ -1931,7 +1932,7 @@ public class HostChecker {
         // If download failed but we have an existing stale file, continue with that
         if (!downloadSuccess && hadExistingFile) {
             if (_log.shouldInfo()) {
-                _log.info("Using stale categories.txt file at " + _categoriesFile.getAbsolutePath());
+                _log.info("Using stale categories.txt file at " + FileUtil.displayPath(_categoriesFile));
             }
             // Still update hosts_check.txt with existing categories
             updateHostsWithCategories();
@@ -1967,7 +1968,7 @@ public class HostChecker {
 
         if (!_categoriesFile.exists()) {
             if (_log.shouldInfo()) {
-                _log.info("Categories file not found at " + _categoriesFile.getAbsolutePath());
+                _log.info("Categories file not found at " + FileUtil.displayPath(_categoriesFile));
             }
             return;
         }

@@ -16,6 +16,7 @@ import net.i2p.client.naming.NamingService;
 import net.i2p.client.naming.SingleFileNamingService;
 import net.i2p.data.DataFormatException;
 import net.i2p.data.Destination;
+import net.i2p.util.FileUtil;
 import net.i2p.util.OrderedProperties;
 import net.i2p.util.SecureDirectory;
 import net.i2p.util.SystemVersion;
@@ -917,7 +918,7 @@ public class Daemon {
             boolean created = homeFile.mkdirs();
             if (!created && _log.shouldWarn())
                 _log.warn("Addressbook directory could not be created -> Using the default settings" +
-                          "\n* Directory: " + homeFile.getAbsolutePath());
+                          "\n* Directory: " + FileUtil.displayPath(homeFile));
         }
 
         File settingsFile = new File(homeFile, settingsLocation);
