@@ -758,6 +758,41 @@ class RatchetTagSet implements TagSetHandle {
     }
 
     /**
+     * <p>The tag set in the fewest words a log row can carry: which set this is and the range of
+     * tag numbers it will take.
+     * <p>Use this in a row. {@link #toString()} is six lines and two more for every tag in the
+     * set, which no row a peer can trigger by sending a packet can afford to spend.
+     *
+     * @return the summary, on one line, never null
+     * @since 0.9.72+
+     */
+    public synchronized String summary() {
+        int sz = _sessionTags != null ? _sessionTags.size() : 0;
+        return summary(_tagSetID, sz > 0 ? _sessionTags.keyAt(0) : -1,
+                       sz > 0 ? _sessionTags.keyAt(sz - 1) : -1);
+    }
+
+    /**
+     * <p>The one-line form, from the values a set is described by.
+     *
+     * @param tagSetID the set's sequence number, the same id the ratchet rows count by
+     * @param first the lowest tag number in the window, -1 when the set holds none
+     * @param last the highest tag number in the window, -1 when the set holds none
+     * @return the summary, on one line, never null
+     * @since 0.9.72+
+     */
+    static String summary(int tagSetID, int first, int last) {
+        StringBuilder buf = new StringBuilder(32);
+        buf.append("Set: ").append(tagSetID);
+        if (first >= 0 && last >= first) {
+            buf.append(" * Window: ").append(first).append('-').append(last);
+        } else {
+            buf.append(" * Tags: none");
+        }
+        return buf.toString();
+    }
+
+    /**
      * <p>Debug string for this tag set. Reports the root and session key sizes,
      * never their bytes, so the dump can be logged on a path a peer triggers;
      * the tags, the public key and the counters are what correlate a session.

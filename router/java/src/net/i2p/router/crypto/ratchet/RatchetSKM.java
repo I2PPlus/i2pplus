@@ -921,10 +921,36 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             }
         } else {
             if (_log.shouldInfo())
-                _log.info("Consuming a tag -> It is not in the tag set's window * Tag: " + tag.fingerprint() +
-                          "\n* " + tagSet);
+                _log.info(tagOutsideWindowRow(tag.fingerprint(), tagSet.summary()));
         }
         return key;
+    }
+
+    /**
+     * <p>The row for a tag a peer sent that this tag set will not take, with the window it
+     * fell outside.
+     * <p>The old row dumped the whole tag set under the finding - six lines, and two more for
+     * every tag in the set - on a path a peer triggers by sending a tag, so a handful of stray
+     * tags filled the log page.
+     *
+     * @param tag the tag, as its eight-character prefix
+     * @param set the tag set, in the one-line form {@link RatchetTagSet#summary()} writes
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String tagOutsideWindowRow(String tag, String set) {
+        return "Consuming a tag -> Outside the tag set's window * Tag: " + tag + " * " + set;
+    }
+
+    /**
+     * <p>The row for a tag set that has handed out its last tag and is being dropped.
+     *
+     * @param set the tag set, in the one-line form {@link RatchetTagSet#summary()} writes
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String emptyTagSetRow(String set) {
+        return "Removing an empty tag set -> All tags consumed * " + set;
     }
 
     /**
@@ -2283,7 +2309,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             long now = _context.clock().now();
             if (_lastReceived + SESSION_TAG_DURATION_MS < now) {
                 if (_log.shouldInfo())
-                    _log.info("Expired Outbound session because Inbound TagSet expired");
+                    _log.info("Expired an outbound session -> Its inbound tag set expired");
                 return null;
             }
             synchronized (_unackedTagSets) {
@@ -2320,7 +2346,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                             return new RatchetEntry(tag, skn, _tagSet.getID(), 0, fwd,
                                                     rev, getAcksToSend());
                         } else if (_log.shouldInfo()) {
-                            _log.info("Removing empty " + _tagSet);
+                            _log.info(emptyTagSetRow(_tagSet.summary()));
                         }
                     }
                     _tagSet = null;
