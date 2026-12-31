@@ -135,12 +135,14 @@ class RateSampleDelivery {
         _queue = new LinkedBlockingDeque<>(_capacity);
         _thread = new Thread(this::run, "StatSample");
         _thread.setDaemon(true);
-        // run() reads only _queue and _capacity, both assigned above, so
-        // starting the thread from the constructor publishes nothing that is
-        // still unset.
-        _thread.start();
+        // Register the shutdown task before the consumer exists: a context that
+        // shuts down while this constructor is still running would otherwise run
+        // its tasks without ever learning to stop this thread. run() reads only
+        // _queue and _capacity, both assigned above, so starting the thread from
+        // the constructor publishes nothing that is still unset.
         if (context != null)
             context.addShutdownTask(new Shutdown());
+        _thread.start();
     }
 
     /**
@@ -329,7 +331,10 @@ class RateSampleDelivery {
             return;
         _thread.interrupt();
         try {
-            _thread.join(SHUTDOWN_JOIN_MS);
+            // A shutdown that lands while the constructor is still running finds
+            // the consumer not yet started; joining an unstarted thread throws.
+            if (_thread.isAlive())
+                _thread.join(SHUTDOWN_JOIN_MS);
         } catch (InterruptedException ie) {
             Thread.currentThread().interrupt();
         }
