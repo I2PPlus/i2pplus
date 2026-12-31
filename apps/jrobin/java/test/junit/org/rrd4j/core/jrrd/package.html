@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>RRD4J file reader tests</title>
+</head>
+<body>
+<p>
+    The reader that walks an existing RRD file from disk - the header, the data
+    source and archive blocks, and the read position that moves between them. The
+    cases here are the ones a caller cannot get wrong quietly: a seek past the end
+    of the mapped file has to fail, because a long offset cast to a buffer position
+    wraps back into the file and the reader hands back the bytes the caller asked
+    to skip. Files are real RRDs written by the library itself into the JVM's
+    scratch directory, so the layout under test is the one the writer produces.
+</p>
+
+<p>
+    Run by <code>ant test</code> in <code>apps/jrobin/java</code>. The backends that
+    write the files are tested in <code>org.rrd4j.core</code>.
+</p>
+</body>
+</html>

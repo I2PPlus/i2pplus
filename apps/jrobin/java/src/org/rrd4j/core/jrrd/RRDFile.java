@@ -368,9 +368,22 @@ class RRDFile implements Constants {
 
     /**
      * <p>Moves the read position to an absolute offset.
-     * @param position the absolute byte offset to read from next
+     * <p>The offset is a long and a {@code ByteBuffer} position is an int, so a
+     * cast alone wraps an out-of-range value back into the file: {@code 2**32}
+     * becomes 0 and the reader hands the caller the header it asked to skip. The
+     * range is checked instead, so a bad offset fails here rather than reading
+     * the wrong bytes.
+     *
+     * @param position the absolute byte offset to read from next, in bytes
+     * @throws IllegalArgumentException if the offset is negative or past the file end
      */
     public void seek(long position) {
+        long limit = mappedByteBuffer.limit();
+        if (position < 0 || position > limit) {
+            throw new IllegalArgumentException(
+                    "Seek past the end of the RRD file: Position " + position +
+                    " bytes, file " + limit + " bytes");
+        }
         mappedByteBuffer.position((int) position);
     }
 
