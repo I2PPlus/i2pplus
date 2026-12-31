@@ -139,12 +139,8 @@ public class HostCheckHandler extends GzipHandler
         String host = httpRequest.getHeader("Host");
         if (!allowHost(host)) {
             Log log = _context.logManager().getLog(HostCheckHandler.class);
-            host = DataHelper.stripHTML(getHost(host));
-            String s = "Console request denied.\n" +
-                       "    To allow access using the hostname \"" + host + "\",\n" +
-                       "    add the line \"" + RouterConsoleRunner.PROP_ALLOWED_HOSTS + '=' + host + "\"\n" +
-                       "    to advanced configuration and restart.";
-            log.logAlways(Log.WARN, s);
+            String s = hostDenialMessage(host);
+            log.warnThrottled("console-host-denied", s);
             httpResponse.sendError(403, s);
             baseRequest.setHandled(true);
             return;
@@ -289,6 +285,48 @@ public class HostCheckHandler extends GzipHandler
                 host = host.substring(0, colon);
         }
         return host;
+    }
+
+    /** <p>Columns one emitted line of the denial message may spend. */
+    static final int DENIAL_LINE_BUDGET = 100;
+
+    /** <p>What happened, with the header named once rather than twice. */
+    private static final String DENIAL_HEAD =
+            "Console request denied -> The Host header is not in the allowed hosts";
+
+    /** <p>What to do about it. */
+    private static final String DENIAL_ADVICE =
+            "\n* To allow it, add this line to advanced configuration and restart:";
+
+    /** <p>The config line up to the host value. */
+    private static final String DENIAL_CONFIG =
+            "\n* " + RouterConsoleRunner.PROP_ALLOWED_HOSTS + '=';
+
+    /**
+     * <p>Characters of a client-supplied Host header the message carries - what
+     * the line budget leaves once the config line's own key is paid for.
+     */
+    static final int HOST_MAX = DENIAL_LINE_BUDGET - DENIAL_CONFIG.length();
+
+    /**
+     * <p>The denial shown to the browser as the 403 body and written to the log.
+     *
+     * <p>The Host header is text the client writes and Jetty caps only its size,
+     * so the old message echoed it twice with no length limit: one request with a
+     * four-kilobyte header wrote an eight-kilobyte row, and it did so at
+     * {@code logAlways} with no throttle, so a probe loop paid for it every time.
+     * The host is now named once, bounded to what the line budget leaves
+     * ({@value #DENIAL_LINE_BUDGET} columns), and every emitted line fits it.
+     *
+     * @param host the Host header as sent, not null
+     * @return the message, never null
+     * @since 0.9.72+
+     */
+    static String hostDenialMessage(String host) {
+        String h = DataHelper.stripHTML(getHost(host));
+        if (h.length() > HOST_MAX)
+            h = h.substring(0, HOST_MAX);
+        return DENIAL_HEAD + DENIAL_ADVICE + DENIAL_CONFIG + h;
     }
 
     /**

@@ -8,6 +8,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Addresses;
 import net.i2p.util.Log;
 import org.eclipse.jetty.server.Request;
@@ -77,19 +78,8 @@ public class HostCheckHandler extends AbstractHandler {
         String host = httpRequest.getHeader("Host");
         if (!allowHost(host)) {
             Log log = _context.logManager().getLog(HostCheckHandler.class);
-            host = getHost(host);
-            String s =
-                    "Console request denied.\n"
-                            + "    To allow access using the hostname \""
-                            + host
-                            + "\", add the line \""
-                            + PROP_ALLOWED_HOSTS
-                            + '='
-                            + host
-                            + "\" in the file "
-                            + RunStandalone.APP_CONFIG_FILE.getAbsolutePath()
-                            + " and restart.";
-            log.logAlways(Log.WARN, s);
+            String s = hostDenialMessage(host);
+            log.warnThrottled("snark-host-denied", s);
             httpResponse.sendError(403, s);
             baseRequest.setHandled(true);
             return;
@@ -135,5 +125,51 @@ public class HostCheckHandler extends AbstractHandler {
             if (colon >= 0) host = host.substring(0, colon);
         }
         return host;
+    }
+
+    /** <p>Columns one emitted line of the denial message may spend. */
+    static final int DENIAL_LINE_BUDGET = 100;
+
+    /** <p>What happened, with the header named once rather than twice. */
+    private static final String DENIAL_HEAD =
+            "Snark request denied -> The Host header is not in the allowed hosts";
+
+    /**
+     * <p>What to do about it. The config file is named, not located - it sits in
+     * the directory Snark was started from, and its absolute path is the account
+     * owning that directory.
+     */
+    private static final String DENIAL_ADVICE =
+            "\n* To allow it, add this line to " + RunStandalone.APP_CONFIG_FILE.getPath() +
+            " and restart:";
+
+    /** <p>The config line up to the host value. */
+    private static final String DENIAL_CONFIG =
+            "\n* " + PROP_ALLOWED_HOSTS + '=';
+
+    /**
+     * <p>Characters of a client-supplied Host header the message carries - what
+     * the line budget leaves once the config line's own key is paid for.
+     */
+    static final int HOST_MAX = DENIAL_LINE_BUDGET - DENIAL_CONFIG.length();
+
+    /**
+     * <p>The denial shown to the browser as the 403 body and written to the log.
+     *
+     * <p>The Host header is text the client writes and Jetty caps only its size,
+     * so the old message echoed it twice with no length limit and named the
+     * config file by its absolute path - the install directory, and with it the
+     * account owning it. The host is now named once, bounded to what the line
+     * budget leaves ({@value #DENIAL_LINE_BUDGET} columns), and every emitted
+     * line fits it.
+     *
+     * @param host the Host header as sent, not null
+     * @return the message, never null
+     * @since 0.9.72+
+     */
+    static String hostDenialMessage(String host) {
+        String h = DataHelper.stripHTML(getHost(host));
+        if (h.length() > HOST_MAX) h = h.substring(0, HOST_MAX);
+        return DENIAL_HEAD + DENIAL_ADVICE + DENIAL_CONFIG + h;
     }
 }
