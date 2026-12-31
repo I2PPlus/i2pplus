@@ -2431,6 +2431,11 @@ public class EstablishmentManager {
             return;
         }
 
+        // The stage the confirmation arrived in is read on the way in. The handler calls
+        // fail() before it rethrows, so a stage read in the catch is the failed one for
+        // every rejection, and the stage that made the confirmation corrupt - the only one
+        // the segment is worth printing for - never reaches the row.
+        InboundEstablishState.InboundState arrived = state.getState();
         try {state.receiveSessionConfirmed(packet);}
         catch (RuntimeException e) {
             if (state != null && !isPeerBanned(state)) {
@@ -2442,7 +2447,7 @@ public class EstablishmentManager {
                         long suppressed = takeCorruptConfirmSuppressed();
                         _log.warn(Log.placeTally("[SSU] Corrupt SessionConfirmed received -> " +
                                   corruptConfirmOutcome(holdOff)
-                                  + "\n* " + state.peerAndStage()
+                                  + "\n* " + state.peerAndStage(arrived)
                                   + "\n* Reason: " + corruptConfirmReason(e),
                                   Log.suppressedTally(suppressed)));
                     }

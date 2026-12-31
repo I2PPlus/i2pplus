@@ -15,9 +15,16 @@ import net.i2p.router.transport.udp.InboundEstablishState.InboundState;
  * common case the stage was the failed one, so the row read {@code -> Rejected, new
  * handshakes refused for 5m} and then {@code * State: Already failing the session} - the
  * arrow said over again. 80 rows in one 78-minute window were that pair, and the line that
- * actually named the fault sat below both of them. Every other stage is worth its segment:
- * it says where the handshake had got to when the packet arrived, which is not a fact the
- * head carries.
+ * actually named the fault sat below both of them.
+ *
+ * <p>Which stage a row is allowed to name is a second question, and the first answer hid it:
+ * the rejection handler calls {@code fail()} before the row is written, so the stage the row
+ * reads is the failed one for every rejection whatever the packet arrived in. On one live
+ * router 197 of 198 corrupt-confirmation rows said {@code Already failing the session}, and
+ * the one row whose stage was the finding - a confirmation that arrived after the session was
+ * complete - read exactly like them. The row now takes the stage from before the teardown,
+ * and the segment is printed only where the stage is the fault: not for the failed stage, and
+ * not for the two stages a SessionConfirmed belongs in.
  *
  * @since 0.9.72+
  */
@@ -48,14 +55,14 @@ public class SSUInboundStageRowTest {
     }
 
     /**
-     * <p>Every other stage is named, in the labelled form, with the first word raised out of
-     * the lower-case clause the table returns. The clause is a fragment of a sentence, so it
-     * has to be raised before it stands as a segment value.
+     * <p>Every stage the row does not suppress is named, in the labelled form, with the first
+     * word raised out of the lower-case clause the table returns. The clause is a fragment of
+     * a sentence, so it has to be raised before it stands as a segment value.
      */
     @Test
-    public void everyOtherStageIsNamedAndCapitalized() {
+    public void everyNamedStageIsCapitalized() {
         for (InboundState state : InboundState.values()) {
-            if (state == InboundState.IB_STATE_FAILED) {
+            if (InboundEstablishState2.stageSegment(state).isEmpty()) {
                 continue;
             }
             String seg = InboundEstablishState2.stageSegment(state);
@@ -67,6 +74,30 @@ public class SSUInboundStageRowTest {
             assertTrue(state + " is not capitalized: " + seg,
                        Character.isUpperCase(first) || !Character.isLetter(first));
         }
+    }
+
+    /**
+     * <p>The two stages a SessionConfirmed is valid in buy nothing either. A confirmation
+     * that arrived on schedule says only that the handshake was on schedule, and the reason
+     * beside the segment is the finding - 190 of the 198 corrupt-confirmation rows on one live
+     * router in 3h19m were an address-family fault with a stage named beside them.
+     */
+    @Test
+    public void anOnScheduleConfirmationAddsNoSegment() {
+        assertEquals("", InboundEstablishState2.stageSegment(InboundState.IB_STATE_CREATED_SENT));
+        assertEquals("", InboundEstablishState2.stageSegment(
+                     InboundState.IB_STATE_CONFIRMED_PARTIALLY));
+    }
+
+    /**
+     * <p>A confirmation that arrived after the session was complete is the case where the
+     * stage is the fault, and the only one of the 198 that has to keep its segment - read
+     * after {@code fail()}, it would have been suppressed along with the restatement.
+     */
+    @Test
+    public void aConfirmationInTheWrongStageKeepsTheStage() {
+        String seg = InboundEstablishState2.stageSegment(InboundState.IB_STATE_COMPLETE);
+        assertTrue("the stage is the finding: " + seg, seg.contains("Session complete"));
     }
 
     /**

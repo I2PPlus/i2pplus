@@ -1815,25 +1815,51 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
      * @since 0.9.72+
      */
     String peerAndStage() {
-        return "Peer: " + peerAddress() + stageSegment(_currentState);
+        return peerAndStage(_currentState);
     }
 
     /**
-     * <p>Pure decision: the {@code State:} segment for a handshake stage, empty for the one
-     * stage a refusal row already states.
+     * <p>The peer, with the stage segment for a stage captured before the handshake was
+     * torn down.
+     * <p>A rejection handler calls {@link #fail()} before the row is written, so the current
+     * stage is the failed one for every rejection and the stage the packet actually arrived
+     * in - the only one the row can report - has to be handed in from outside.
+     *
+     * @param stage the stage the handshake had reached when the packet arrived
+     * @return {@code "Peer: host:port"}, with the stage segment added where
+     *         {@link #stageSegment(InboundEstablishState.InboundState)} has something to
+     *         contribute
+     * @since 0.9.72+
+     */
+    String peerAndStage(InboundEstablishState.InboundState stage) {
+        return "Peer: " + peerAddress() + stageSegment(stage);
+    }
+
+    /**
+     * <p>Pure decision: the {@code State:} segment for the stage a SessionConfirmed arrived
+     * in, empty for the stages where the stage is not the finding.
      * <p>A refusal row's arrow says the session was rejected, so for a handshake already
      * being torn down the segment reads "State: Already failing the session" - the arrow in
      * other words. 80 rows in one 78-minute window were that pair, with the line naming the
-     * fault itself sitting two rows below them. Every other stage is worth naming: it says
-     * where the handshake was when the packet arrived.
+     * fault itself sitting two rows below them. The two stages a SessionConfirmed belongs in
+     * buy nothing either: a confirmation that arrived on schedule says only that the
+     * handshake was on schedule, and the reason beside the segment is the finding - 190 of
+     * the 198 corrupt-confirmation rows on one live router in 3h19m were an address-family
+     * fault with a stage named beside them. Every other stage is worth naming, because for
+     * those the stage is what made the confirmation corrupt.
      *
-     * @param state the stage the handshake had reached, null when it is not known
+     * @param state the stage the handshake had reached when the packet arrived, null when it
+     *              is not known
      * @return {@code " * State: words"} with the words capitalized, or an empty string for
-     *         the failed stage and for an unknown one
+     *         the failed stage, the two stages a confirmation belongs in, and an unknown one
      * @since 0.9.72+
      */
     static String stageSegment(InboundEstablishState.InboundState state) {
-        return state == null || state == InboundEstablishState.InboundState.IB_STATE_FAILED
+        InboundEstablishState.InboundState sent = InboundEstablishState.InboundState.IB_STATE_CREATED_SENT;
+        InboundEstablishState.InboundState partial =
+            InboundEstablishState.InboundState.IB_STATE_CONFIRMED_PARTIALLY;
+        return state == null || state == InboundEstablishState.InboundState.IB_STATE_FAILED ||
+               state == sent || state == partial
                ? ""
                : " * State: " + Log.capitalized(stateWords(state));
     }
