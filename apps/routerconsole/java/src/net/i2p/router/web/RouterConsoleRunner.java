@@ -1017,7 +1017,7 @@ public class RouterConsoleRunner implements RouterApp {
             if (!rv)
                 _log.warn("Router Console SSL key password not set -> SSL unavailable, falling back to HTTP" +
                           "\n* Parameter: " + PROP_KEY_PASSWORD +
-                          "\n* Keystore: " + KeyStoreUtil.displayPath(ks));
+                          "\n* Keystore: " + FileUtil.displayPath(ks));
             return rv;
         }
         return createKeyStore(ks, altNames);
@@ -1057,14 +1057,14 @@ public class RouterConsoleRunner implements RouterApp {
         if (success) {
             if (_log.shouldWarn())
                 _log.warn("Created a self-signed certificate for localhost -> Expect browser trust warnings" +
-                          "\n* Keystore: " + KeyStoreUtil.displayPath(ks) +
+                          "\n* Keystore: " + FileUtil.displayPath(ks) +
                           " * The key is generated randomly, not tied to the router identity");
         } else {
             if (_log.shouldError())
                 _log.error("Cannot create the console SSL keystore -> HTTPS console may not start" +
                            "\n* Create it with the Sun/Oracle keytool, then set " + PROP_KEYSTORE_PASSWORD +
                            " and " + PROP_KEY_PASSWORD + " in " +
-                           KeyStoreUtil.displayPath(new File(_context.getConfigDir(), "router.config")));
+                           FileUtil.displayPath(new File(_context.getConfigDir(), "router.config")));
         }
         return success;
     }

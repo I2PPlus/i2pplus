@@ -1,4 +1,4 @@
-package net.i2p.crypto;
+package net.i2p.util;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -9,27 +9,27 @@ import java.io.File;
 import org.junit.Test;
 
 /**
- * <p>How a log row names a keystore's location.
+ * <p>How a log row names a file's location.
  *
- * <p>The keystore rows printed {@code File.getAbsolutePath()}, so the console's startup
- * rows on a live router on 2026-12-30 read {@code Certificate in key store
- * /home/i2p/.i2p/PrivateKeys/keystore/console.ks expires in 170 days} - the install
- * directory and the account that owns it, on a row whose advice is to delete that file.
- * A pasted log then carries one machine's layout, and every example written from it is
- * pinned to that install. Under the config directory the row names the path relative to
- * it, which is the part a reader can act on; anywhere else the absolute path stays,
- * because a keystore outside the config directory is a fact about that install and the
- * row should say so.
+ * <p>Rows that printed {@code File.getAbsolutePath()} put the install directory, and
+ * with it the account that owns it, into a log an operator pastes into the console or
+ * a help ticket - the console's keystore rows on a live router on 2026-12-30 read
+ * {@code Certificate in key store /home/i2p/.i2p/PrivateKeys/keystore/console.ks
+ * expires in 170 days}. That is a fact about one machine and nothing about the
+ * certificate, and it pins every example written from such a log to that install.
+ * Under the config directory the row names the path relative to it, which is the part
+ * a reader can act on; anywhere else the absolute path stays, because a file outside
+ * the config directory is a fact about that install and the row should say so.
  *
  * <p>The rule is one choice over two arguments, so these cases run it directly - no
- * context, no keystore, no certificate.
+ * context, no file on disk.
  *
  * @since 0.9.72+
  */
-public class KeyStoreDisplayPathTest {
+public class FileDisplayPathTest {
 
     /** <p>Runs the cases; each builds its own file and base directory. */
-    public KeyStoreDisplayPathTest() {
+    public FileDisplayPathTest() {
         super();
     }
 
@@ -38,17 +38,17 @@ public class KeyStoreDisplayPathTest {
                                          File.separator + ".i2p";
 
     /**
-     * <p>A keystore in the config directory is named from the config directory down: the
+     * <p>A file in the config directory is named from the config directory down: the
      * advice on the row is to delete or renew that file, and a reader who knows where
      * their own config directory is can find it without being told where someone else's
      * home directory is.
      */
     @Test
-    public void aKeystoreInTheConfigDirectoryIsNamedRelatively() {
+    public void aFileInTheConfigDirectoryIsNamedRelatively() {
         File ks = new File(CONFIG + File.separator + "PrivateKeys" + File.separator + "keystore" +
                            File.separator + "console.ks");
         assertEquals("PrivateKeys" + File.separator + "keystore" + File.separator + "console.ks",
-                     KeyStoreUtil.displayPath(ks, CONFIG));
+                     FileUtil.displayPath(ks, CONFIG));
     }
 
     /**
@@ -60,7 +60,7 @@ public class KeyStoreDisplayPathTest {
     public void theLocationCarriesNoInstallPrefix() {
         File ks = new File(CONFIG + File.separator + "PrivateKeys" + File.separator + "keystore" +
                            File.separator + "console.ks");
-        String shown = KeyStoreUtil.displayPath(ks, CONFIG);
+        String shown = FileUtil.displayPath(ks, CONFIG);
         assertFalse("no absolute path: " + shown, shown.startsWith(File.separator));
         assertFalse("no home directory: " + shown, shown.contains("home"));
     }
@@ -73,8 +73,8 @@ public class KeyStoreDisplayPathTest {
     @Test
     public void aTrailingSeparatorOnTheBaseChangesNothing() {
         File ks = new File(CONFIG + File.separator + "router.config");
-        assertEquals(KeyStoreUtil.displayPath(ks, CONFIG),
-                     KeyStoreUtil.displayPath(ks, CONFIG + File.separator));
+        assertEquals(FileUtil.displayPath(ks, CONFIG),
+                     FileUtil.displayPath(ks, CONFIG + File.separator));
     }
 
     /**
@@ -85,22 +85,22 @@ public class KeyStoreDisplayPathTest {
     @Test
     public void aSiblingSharingTheBaseNameStaysAbsolute() {
         File ks = new File(CONFIG + "2" + File.separator + "router.config");
-        String shown = KeyStoreUtil.displayPath(ks, CONFIG);
+        String shown = FileUtil.displayPath(ks, CONFIG);
         assertTrue("an absolute path for a file outside the base: " + shown,
                    shown.startsWith(File.separator));
         assertEquals(ks.getAbsolutePath(), shown);
     }
 
     /**
-     * <p>A keystore somewhere else keeps its absolute path. The relative form would
-     * claim a relationship to the config directory that does not exist, and the reader
-     * needs the real location to find the file at all.
+     * <p>A file somewhere else keeps its absolute path. The relative form would claim a
+     * relationship to the config directory that does not exist, and the reader needs the
+     * real location to find the file at all.
      */
     @Test
-    public void aKeystoreElsewhereKeepsItsAbsolutePath() {
+    public void aFileElsewhereKeepsItsAbsolutePath() {
         File ks = new File(File.separator + "etc" + File.separator + "i2p" + File.separator +
                            "console.ks");
-        assertEquals(ks.getAbsolutePath(), KeyStoreUtil.displayPath(ks, CONFIG));
+        assertEquals(ks.getAbsolutePath(), FileUtil.displayPath(ks, CONFIG));
     }
 
     /**
@@ -110,18 +110,18 @@ public class KeyStoreDisplayPathTest {
     @Test
     public void noBaseStillNamesTheFile() {
         File ks = new File(CONFIG + File.separator + "router.config");
-        assertEquals(ks.getAbsolutePath(), KeyStoreUtil.displayPath(ks, null));
-        assertEquals(ks.getAbsolutePath(), KeyStoreUtil.displayPath(ks, ""));
+        assertEquals(ks.getAbsolutePath(), FileUtil.displayPath(ks, null));
+        assertEquals(ks.getAbsolutePath(), FileUtil.displayPath(ks, ""));
     }
 
     /**
-     * <p>The location is never empty - a row that ends on nothing after "Keystore:" is
-     * dead text, and every caller concatenates the value straight onto its segments.
+     * <p>The location is never empty - a row that ends on nothing after its label is dead
+     * text, and every caller concatenates the value straight onto its segments.
      */
     @Test
     public void theLocationIsNeverEmpty() {
         for (String base : new String[] {CONFIG, CONFIG + File.separator, null, "" }) {
-            String shown = KeyStoreUtil.displayPath(new File(CONFIG, "console.ks"), base);
+            String shown = FileUtil.displayPath(new File(CONFIG, "console.ks"), base);
             assertTrue("empty location for base " + base, shown.length() > 0);
         }
     }

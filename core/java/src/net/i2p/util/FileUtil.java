@@ -1,5 +1,6 @@
 package net.i2p.util;
 
+import net.i2p.I2PAppContext;
 import net.i2p.data.DataHelper;
 
 import java.io.BufferedReader;
@@ -666,6 +667,43 @@ public class FileUtil {
             }
         }
         return success;
+    }
+
+    /**
+     * <p>A file's location as a log row names it - the path relative to the config
+     * directory when it is under that directory, the absolute path anywhere else.
+     * <p>A row that prints {@link File#getAbsolutePath()} puts the install
+     * directory, and with it the account that owns it, into a log the operator
+     * pastes into a help ticket - a fact about one machine and nothing about the
+     * file, and one that pins every example written from such a log to that
+     * install. The path relative to the config directory is the one the advice on
+     * those rows acts on: "delete that file and restart" is answered by a reader
+     * who knows where their own config directory is.
+     *
+     * @param f the file to name, not null
+     * @return the location to log, never null
+     * @since 0.9.72+
+     */
+    public static String displayPath(File f) {
+        File cfg = I2PAppContext.getGlobalContext().getConfigDir();
+        return displayPath(f, cfg != null ? cfg.getAbsolutePath() : null);
+    }
+
+    /**
+     * <p>The same choice with the base named, so the rule can be checked without a
+     * context.
+     *
+     * @param f the file to name, not null
+     * @param configDir the directory to make the path relative to, null or empty to
+     *                  keep the absolute path
+     * @return the location to log, never null
+     * @since 0.9.72+
+     */
+    static String displayPath(File f, String configDir) {
+        String abs = f.getAbsolutePath();
+        if (configDir == null || configDir.isEmpty()) {return abs;}
+        String dir = configDir.endsWith(File.separator) ? configDir : configDir + File.separator;
+        return abs.startsWith(dir) ? abs.substring(dir.length()) : abs;
     }
 
     /**

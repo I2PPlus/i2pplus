@@ -34,6 +34,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.crypto.provider.I2PProvider;
 import net.i2p.data.Base32;
 import net.i2p.data.DataHelper;
+import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 import net.i2p.util.SecureFileOutputStream;
@@ -254,14 +255,14 @@ public final class KeyStoreUtil {
             ks.load(fis, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
             info("Loaded certificates from " + file);
         } catch (GeneralSecurityException gse) {
-            error("Loading key store " + displayPath(file) + " failed -> No default keys", gse);
+            error("Loading key store " + FileUtil.displayPath(file) + " failed -> No default keys", gse);
             try {
                 // not clear if null is allowed for password
                 ks.load(null, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
             } catch (IOException foo) { /* ignored */ } catch (GeneralSecurityException e) { /* ignored */ }
             return false;
         } catch (IOException ioe) {
-            error("Loading key store " + displayPath(file) + " failed -> No default keys", ioe);
+            error("Loading key store " + FileUtil.displayPath(file) + " failed -> No default keys", ioe);
             try {
                 ks.load(null, DEFAULT_KEYSTORE_PASSWORD.toCharArray());
             } catch (IOException foo) { /* ignored */ } catch (GeneralSecurityException e) { /* ignored */ }
@@ -305,7 +306,7 @@ public final class KeyStoreUtil {
      * @since 0.9.34
      */
     public static boolean logCertExpiration(File f, String ksPW, long expiresWithin) {
-        String location = displayPath(f);
+        String location = FileUtil.displayPath(f);
         try (InputStream fis = new FileInputStream(f)) {
             KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
             ks.load(fis, ksPW.toCharArray());
@@ -317,43 +318,6 @@ public final class KeyStoreUtil {
             error("Unable to check certificates in key store " + location, gse);
             return false;
         }
-    }
-
-    /**
-     * <p>A keystore's location as a log row names it - the path relative to the config
-     * directory when it is under that directory, the absolute path anywhere else.
-     * <p>The console's keystore rows printed {@link File#getAbsolutePath()}, so a log an
-     * operator pastes into the console or a help ticket carried the install directory and
-     * the account that owns it - a fact about one machine and nothing about the
-     * certificate, and one that pins every example written from such a log to that
-     * install. The path relative to the config directory is the one the advice on those
-     * rows acts on: "delete the keystore and restart" is answered by a reader who knows
-     * where their own config directory is.
-     *
-     * @param f the keystore file, not null
-     * @return the location to log, never null
-     * @since 0.9.72+
-     */
-    public static String displayPath(File f) {
-        File cfg = I2PAppContext.getGlobalContext().getConfigDir();
-        return displayPath(f, cfg != null ? cfg.getAbsolutePath() : null);
-    }
-
-    /**
-     * <p>The same choice with the base named, so the rule can be checked without a
-     * context.
-     *
-     * @param f the keystore file, not null
-     * @param configDir the directory to make the path relative to, null or empty to keep
-     *                  the absolute path
-     * @return the location to log, never null
-     * @since 0.9.72+
-     */
-    static String displayPath(File f, String configDir) {
-        String abs = f.getAbsolutePath();
-        if (configDir == null || configDir.isEmpty()) {return abs;}
-        String dir = configDir.endsWith(File.separator) ? configDir : configDir + File.separator;
-        return abs.startsWith(dir) ? abs.substring(dir.length()) : abs;
     }
 
     /**
@@ -1152,7 +1116,7 @@ public final class KeyStoreUtil {
         }
         if (success) {
             SecureFileOutputStream.setPerms(ks);
-            info("Created self-signed certificate for " + cname + " in key store " + displayPath(ks));
+            info("Created self-signed certificate for " + cname + " in key store " + FileUtil.displayPath(ks));
         }
         return success;
     }
