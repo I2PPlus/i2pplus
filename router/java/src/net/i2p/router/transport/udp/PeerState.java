@@ -2008,11 +2008,25 @@ public class PeerState {
                       "] -> Collapsing the send window" +
                       (_fastRetransmit.get() ? " * Fast retransmit" :
                        " * Bandwidth estimate: " +
-                       DataHelper.formatSize2Decimal((long) (bwe * 1000), false) + "b/s") +
+                       rateSegment(bwe * 1000)) +
                       "\n* RTO: " + oldRto + "ms to " + _rto + "ms" +
                       " * Window: " + congestionAt + " bytes to " + _sendWindowBytes.get() + " bytes" +
                       " * SST: " + oldsst + " bytes to " + _slowStartThreshold + " bytes");
         }
+    }
+
+    /**
+     * <p>A transfer rate as a row writes it. The bandwidth estimate is a byte
+     * rate, so the unit is {@code B/s}: the congestion row wrote {@code b/s}, and
+     * a reader taking that as kilobits reads a send eight times slower than the
+     * peer actually has.
+     *
+     * @param bytesPerSecond the rate, in bytes per second
+     * @return the segment, with the unit the formatter leaves off
+     * @since 0.9.72+
+     */
+    static String rateSegment(double bytesPerSecond) {
+        return DataHelper.formatSize2Decimal((long) bytesPerSecond, false) + "B/s";
     }
 
     /**
