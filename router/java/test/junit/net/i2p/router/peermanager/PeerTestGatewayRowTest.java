@@ -46,7 +46,7 @@ public class PeerTestGatewayRowTest {
     public void theRowNamesTheGatewayItCouldNotFind() {
         String row = PeerTestJob.noGatewayRow(GATEWAY, TUNNEL);
         String tag = '[' + GATEWAY.toBase64().substring(0, 6) + ']';
-        assertTrue("the gateway is on the row: " + row, row.contains("* Gateway: " + tag));
+        assertTrue("the gateway is on the row: " + row, row.contains("inbound gateway " + tag));
         assertTrue("a router info is never the eight-character base32 form: " + row,
                    !row.contains(GATEWAY.toBase32().substring(0, 8)));
     }
@@ -59,21 +59,23 @@ public class PeerTestGatewayRowTest {
     @Test
     public void theFindingIsTheMissingLookupNotAGuess() {
         String row = PeerTestJob.noGatewayRow(GATEWAY, TUNNEL);
-        assertTrue(row, row.startsWith("Cannot start a peer test -> No RouterInfo for our " +
-                                       "inbound tunnel's gateway"));
+        assertTrue(row, row.startsWith("Cannot start a peer test -> " +
+                                       "No RouterInfo for our inbound gateway"));
         assertTrue("no hedge: " + row, !row.contains("Probably"));
         assertTrue("the tunnel is named: " + row, row.contains("* Tunnel ID: 1234567890"));
     }
 
     /**
-     * <p>Two rendered lines, one arrow, both inside the log page.
+     * <p>One rendered line, one arrow, inside the log page. The row used to spend a
+     * second line on the gateway and the tunnel ID, and 36 of them in 73 minutes
+     * spent 36 lines of the viewport on a break.
      */
     @Test
     public void theRowFitsTheLogPage() {
         String row = PeerTestJob.noGatewayRow(GATEWAY, TUNNEL);
         assertEquals("one arrow on the row: " + row, row.indexOf("->"), row.lastIndexOf("->"));
         String[] lines = row.split("\n");
-        assertEquals(row, 2, lines.length);
+        assertEquals(row, 1, lines.length);
         for (String line : lines) {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);

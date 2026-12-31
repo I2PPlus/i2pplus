@@ -476,13 +476,12 @@ public class PeerTestJob extends JobImpl {
      *
      * @param gateway the gateway's hash, from the inbound tunnel's hop list
      * @param tunnelId our inbound tunnel's receive ID
-     * @return the row on two lines - the finding, then the gateway and the tunnel
+     * @return the row on one line - the finding, the gateway and the tunnel
      * @since 0.9.72+
      */
     static String noGatewayRow(Hash gateway, TunnelId tunnelId) {
-        return "Cannot start a peer test -> No RouterInfo for our inbound tunnel's gateway" +
-               "\n* Gateway: [" + gateway.toBase64().substring(0, 6) + "]" +
-               " * Tunnel ID: " + tunnelId;
+        return "Cannot start a peer test -> No RouterInfo for our inbound gateway [" +
+               gateway.toShortBase64() + "] * Tunnel ID: " + tunnelId;
     }
 
     /**
