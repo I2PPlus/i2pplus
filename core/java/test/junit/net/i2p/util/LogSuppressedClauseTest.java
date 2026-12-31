@@ -189,19 +189,19 @@ public class LogSuppressedClauseTest {
 
     /**
      * <p>A row packed to the house column takes the tally the same way: this is the
-     * worst case of the streaming stall row, whose segment line runs 89 characters and
+     * worst case of the streaming stall row, whose segment line runs 95 characters and
      * whose throttle key is per connection, so the tally is rare and the row no longer
-     * reserves sixteen columns on every line for it. The tally pushes the line to 104,
+     * reserves sixteen columns on every line for it. The tally pushes the line to 110,
      * so the last segment moves down with it and both lines come back inside the limit.
      */
     @Test
     public void aRowPackedToTheColumnIsRewrappedNotPushedOver() {
         String entry = "Oldest unacked packet stalled -> Peer still answering, " +
                        "keeping the stream open with [nro2cwb7]" +
-                       "\n* Stream: PgHS5g/XXZWXQ * Stalled on this path: 60m" +
-                       " * Last received: 45s * Resends: 12345";
+                       "\n* Stream: PgHS5g/XXZWXQ * Path stall: 60m" +
+                       " * Last received: 45s * Progress: 10m * Resends: 12345";
         String last = entry.substring(entry.lastIndexOf('\n') + 1);
-        assertEquals("the segment line is 89 chars", 89, last.length());
+        assertEquals("the segment line is 95 chars", 95, last.length());
         String out = Log.suppressedClause(entry, 999);
         String[] lines = out.split("\n");
         assertEquals("the finding, the ages, then the count with the tally: " + out,

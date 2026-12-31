@@ -6049,7 +6049,7 @@ class Connection {
     static String stallForcingRow(String peer, long stalledMs, long packetAgeMs, String streamIds) {
         return "Oldest unacked packet stalled -> Forcing disconnect for " + peer +
                " on stream " + streamIds +
-               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               "\n* Path stall: " + DataHelper.formatDuration(stalledMs) +
                (packetAgeMs == stalledMs
                 ? ""
                 : " * Packet unacked for: " + DataHelper.formatDuration(packetAgeMs));
@@ -6080,7 +6080,7 @@ class Connection {
                                     String streamIds) {
         return "Oldest unacked packet stalled -> Forcing disconnect for " + peer +
                " on stream " + streamIds +
-               "\n* Stalled on this path: " + DataHelper.formatDuration(stalledMs) +
+               "\n* Path stall: " + DataHelper.formatDuration(stalledMs) +
                " * Held for a live peer: " + DataHelper.formatDuration(holdMs) +
                (packetAgeMs == stalledMs
                 ? ""
@@ -6107,6 +6107,12 @@ class Connection {
      * carries a value already on the line is dropped, and the row spends its segments on
      * the measurements that differ. The receipt stays even when it matches the path age,
      * because it is the evidence for holding: the arrow says the peer is answering.
+     * <p>The labels are kept to what one segment line can hold: the stream, the path
+     * age, the receipt, the hole's age and the resend count fit a single continuation
+     * line under {@link #STALL_SEG_LINE_MAX}, so the row is the finding and one line of
+     * numbers however many of the ages differ. "Stalled on this path" became "Path
+     * stall" and "Last progress" became "Progress" for those four columns' sake; the
+     * sibling close rows renamed the path label with it, so one search finds all three.
      *
      * @param peer the remote destination, in its bracketed hash form
      * @param stalledMs how long the path has been stuck, measured from the anchor
@@ -6135,13 +6141,13 @@ class Connection {
         String progress = progressAgeMs >= 0 ? DataHelper.formatDuration(progressAgeMs) : "never";
         List<String> segs = new ArrayList<>(6);
         segs.add("Stream: " + streamIds);
-        segs.add("Stalled on this path: " + path);
+        segs.add("Path stall: " + path);
         segs.add("Last received: " + received);
         // The hole's own age only earns its place when it says something the path age
         // and the receipt do not - that the hole outlives this path, or that nothing
         // has ever been acked.
         if (!progress.equals(path) && !progress.equals(received)) {
-            segs.add("Last progress: " + progress);
+            segs.add("Progress: " + progress);
         }
         segs.add("Resends: " + resends);
         // What the ladder skipped, so the row that survives says how much silence it
