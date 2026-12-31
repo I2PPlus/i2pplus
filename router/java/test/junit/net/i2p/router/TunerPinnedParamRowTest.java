@@ -21,8 +21,13 @@ import org.junit.Test;
  * log page wraps a value out of sight. One parameter per continuation line keeps
  * every rendered line inside the house limit, and the header has to say how many
  * of the pinned set the row names, or a capped list reads as the whole set.
- * <p>The WARN row's category lists are capped the same way, and a capped list that
- * runs past its cap must not leave a separator behind with nothing after it.
+ * <p>The WARN row is a head and a list of segments handed to {@link Log#packRow}, which
+ * fills each line to the column and breaks only between segments. Its rendered line count
+ * is pinned here because the row fires every five minutes and the viewport pays for every
+ * line: the live worst case measured 21 rendered lines, 589 lines in the three log files
+ * then on disk, about a pinned set that had not changed between rows. Each actionable
+ * category names one parameter, and a capped list that runs past its cap must not leave a
+ * separator behind with nothing after it.
  *
  * @since 0.9.72+
  */
@@ -292,5 +297,119 @@ public class TunerPinnedParamRowTest {
         assertEquals(" params", Tuner.paramNoun(0));
         assertEquals(" params", Tuner.paramNoun(2));
         assertEquals(" params", Tuner.paramNoun(91));
+    }
+
+    /**
+     * <p>The criterion for a pin rides the head rather than opening a line of its own.
+     * Both of its numbers are constants, so every row spent a rendered line restating the
+     * same definition - and a reader who does not know what counts as pinned still has to
+     * be able to read the count, so the words stay, beside the number they explain.
+     */
+    @Test
+    public void theCriterionRidesTheHead() {
+        String head = Tuner.pinnedHead(46, 137);
+        assertTrue(head, head.startsWith("Parameters pinned at a range bound -> 46 of 137"));
+        assertTrue(head, head.contains("(held 5m of the last 16 min)"));
+        assertFalse("the head is one line: " + head, head.contains("\n"));
+        assertTrue("the head leaves the line room for a segment: " + head.length(),
+                   head.length() <= MAX_LINE - 20);
+    }
+
+    /**
+     * <p>The fast-cycle segment names the window a fast pin is measured over, which is
+     * what tells it apart from a pin in the headline count. The cycle period and the
+     * settle time the window is made of are constants the window already accounts for -
+     * the row used to print all three and spend 31 columns on them.
+     */
+    @Test
+    public void theFastSegmentNamesItsWindow() {
+        assertEquals("Fast-cycle params at a bound: 6 of 12 (5 min window)",
+                     Tuner.fastCycleSegment(6, 12));
+    }
+
+    /**
+     * <p>The longest hold is a count of cycles, not a second copy of the window the head
+     * has just printed.
+     */
+    @Test
+    public void theMostPinnedSegmentDoesNotRepeatTheWindow() {
+        String seg = Tuner.mostPinnedSegment("ntcp.maxWriteBufs", 64);
+        assertEquals("Most pinned: ntcp.maxWriteBufs (64 of 64 cycles)", seg);
+        assertFalse(seg, seg.contains("min"));
+    }
+
+    /**
+     * <p>The live worst case - 46 of 137 pinned, every category populated, each of the
+     * three actionable ones named - renders in nine lines, every one inside the page. It
+     * used to render 21, and the row fires every five minutes: 589 lines in the three log
+     * files then on disk, about a pinned set that had not changed between rows. The
+     * rendered line count is what the viewport pays for, so it is pinned here rather than
+     * left to the packer.
+     */
+    @Test
+    public void theLiveWorstCaseRendersNineLines() {
+        String row = Tuner.pinnedRow(46, 137, 21, 25, 19, 17, 9, 9,
+                                     names(9, "udp.peer.concurrentMaxMessages " +
+                                              "ships 256 range 256-1024"),
+                                     17, names(17, "MAX_RI_LOOKUP_TIME " +
+                                                   "default 5000 outside 5000-12000"),
+                                     19, names(19, "udp.peer.initConcurrentMsgs " +
+                                                   "moved 23 times"),
+                                     6, 12, 2, "ntcp.maxWriteBufs", 64);
+        String[] lines = row.split("\n");
+        assertTrue("the row renders " + lines.length + " lines:\n" + row, lines.length <= 9);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
+        }
+    }
+
+    /**
+     * <p>The row names one parameter per actionable category and does not carry the
+     * collector's cap notice: the label beside the name already counts the category, and a
+     * notice landing directly before the next label reads as though it belonged to that
+     * one.
+     */
+    @Test
+    public void theRowNamesOneParameterPerCategoryAndSaysNoMore() {
+        String row = Tuner.pinnedRow(46, 137, 21, 25, 0, 0, 0, 9,
+                                     names(9, "MAX_RI_LOOKUP_TIME ships 5000 range 5000-12000"),
+                                     0, new ArrayList<String>(), 0, new ArrayList<String>(),
+                                     0, 0, 0, "ntcp.maxWriteBufs", 64);
+        assertTrue(row, row.contains("Band ends where the tuner wants to go: 9 params"));
+        assertTrue(row, row.contains("MAX_RI_LOOKUP_TIME ships 5000 range 5000-12000"));
+        assertFalse("the label's count is the cap notice: " + row, row.contains("and more"));
+    }
+
+    /**
+     * <p>A category with nothing in it spends no segment and no line: the empty lists the
+     * cycle hands over must not leave a label, a separator or a blank continuation
+     * behind.
+     */
+    @Test
+    public void anEmptyCategorySpendsNoSegment() {
+        String row = Tuner.pinnedRow(1, 137, 1, 0, 0, 13, 4, 0, new ArrayList<String>(), 0,
+                                     new ArrayList<String>(), 0, new ArrayList<String>(),
+                                     0, 0, 0, "router.throttleRejectExponent", 20);
+        for (String absent : new String[] {"Band ends", "Factory default", "Signal unmoved",
+                                           "No signal read", "Fast-cycle", "already-read"}) {
+            assertFalse(absent + " reported from an empty category: " + row,
+                        row.contains(absent));
+        }
+        assertEquals(row, 4, row.split("\n").length);
+    }
+
+    /**
+     * <p>Collects a category's names the way the tuning cycle does, through the same cap
+     * the row uses.
+     *
+     * @param count how many parameters the category holds
+     * @param entry the entry form the cycle writes for each of them
+     * @return the collected list, capped as the row caps it
+     */
+    private static List<String> names(int count, String entry) {
+        List<String> names = new ArrayList<>(2);
+        for (int i = 1; i <= count; i++)
+            Tuner.addPinnedName(names, i, Tuner.PINNED_NAME_LIMIT, entry);
+        return names;
     }
 }

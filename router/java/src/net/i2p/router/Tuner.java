@@ -2462,6 +2462,18 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      */
     private static final long BLIND_REPORT_INTERVAL_MS = 6L * 60 * 60 * 1000;
 
+    /**
+     * <p>How many parameters each actionable category of the pinned-parameter row names
+     * before it falls back to its count.
+     * <p>One, where the row used to name eight. A parameter name with its shipped value
+     * and band is 50-70 characters, so eight of them is four rendered lines per category,
+     * and the live row ran 17 to 21 lines every five minutes about a pinned set that had
+     * not changed since the row before it. One name is still the edit to make first - the
+     * band to widen, the rule to correct - the count beside it says how many more there
+     * are, and the DEBUG row names every one of them and why.
+     */
+    static final int PINNED_NAME_LIMIT = 1;
+
     /** <p>How many blind parameters a row names before tallying the rest. */
     private static final int BLIND_LIST_LIMIT = 8;
 
@@ -2511,13 +2523,14 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int blind = 0;
         int defaultOutside = 0;
         // The parameters whose stored range excludes the value the code ships.
-        List<String> outsideBand = new ArrayList<>(BLIND_LIST_LIMIT + 1);
+        List<String> outsideBand = new ArrayList<>(PINNED_NAME_LIMIT + 1);
         int atDefault = 0;
         // The parameters sitting on the bound a band was built to hold them at - a floor
         // above an "unset" shipped default, or one scaled from cores or heap. Not a stuck
-        // lever: see pinnedAtDeliberateBound().
+        // lever: see pinnedAtDeliberateBound(). Counted, not named: telling a chosen floor
+        // from a band that should have been wider is what the DEBUG row is for, and naming
+        // eight of them at WARN spent five lines on a category with nothing to edit.
         int deliberateBound = 0;
-        List<String> deliberateBoundNames = new ArrayList<>(BLIND_LIST_LIMIT + 1);
         int bandEnd = 0;
         // The parameters whose band runs from the shipped default to the bound the
         // value is stuck at. The fix is a wider band, and a count alone does not say
@@ -2526,7 +2539,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         int deadLever = 0;
         // The parameters moved again and again on a signal that never changed. The fix
         // is the rule, not the band, and the rule is named by the parameter.
-        List<String> deadLeverNames = new ArrayList<>(BLIND_LIST_LIMIT + 1);
+        List<String> deadLeverNames = new ArrayList<>(PINNED_NAME_LIMIT + 1);
         int fastPinned = 0;
         int fastTotal = 0;
         String longestName = null;
@@ -2561,11 +2574,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (pinnedAtDeliberateBound(bp.getPinnedBound(), bp._factoryDefault, bp._min,
                                         bp._max, bp.bandExcludesShippedDefault())) {
                 deliberateBound++;
-                // Named, like every other category: the reader needs the parameter to tell
-                // a chosen floor from a band that should have been wider.
-                addPinnedName(deliberateBoundNames, deliberateBound, BLIND_LIST_LIMIT,
-                                 param.getName() + " ships " + bp._factoryDefault +
-                                 " range " + bp._min + '-' + bp._max);
+                // not named here - see the deliberateBound declaration above
                 continue;
             }
             pinned++;
@@ -2577,7 +2586,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 // Named, not just counted: the fix is widening one band, and a tally
                 // gives nobody the band to widen. The shipped value sits beside the
                 // range because the gap between them is the finding.
-                addPinnedName(bandEndNames, bandEnd, BLIND_LIST_LIMIT,
+                addPinnedName(bandEndNames, bandEnd, PINNED_NAME_LIMIT,
                                  param.getName() + " ships " + bp._factoryDefault +
                                  " range " + bp._min + '-' + bp._max);
             }
@@ -2598,7 +2607,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 // and a tally of 2 gives nobody the parameter to edit. The stored band
                 // is printed beside the shipped value because the two are what the
                 // reader compares.
-                addPinnedName(outsideBand, defaultOutside, BLIND_LIST_LIMIT,
+                addPinnedName(outsideBand, defaultOutside, PINNED_NAME_LIMIT,
                                  param.getName() + " default " + bp._factoryDefault +
                                  " outside " + bp._min + '-' + bp._max);
             }
@@ -2606,7 +2615,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 deadLever++;
                 // Named for the same reason: the fix is one rule's arithmetic, and the
                 // parameter names the rule.
-                addPinnedName(deadLeverNames, deadLever, BLIND_LIST_LIMIT,
+                addPinnedName(deadLeverNames, deadLever, PINNED_NAME_LIMIT,
                                  param.getName() + " moved " + bp.getDeadLeverMoves() + " times");
             }
             if (cycles > longestCycles) {
@@ -2645,42 +2654,166 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         _lastPinnedCount = pinned;
         _lastWindowReuseAtRow = reuseTotal;
         if (_log.shouldWarn()) {
-            _log.warn("Parameters pinned at a range bound -> " + pinned + " of " + total +
-                      "\n* Criterion: Held at one bound for " +
-                      DataHelper.formatDuration(PINNED_SETTLE_MS) + " of the last " +
-                      pinnedWindowMinutes() + " min" +
-                      "\n* At minimum: " + atMin + paramNoun(atMin) +
-                      " * At maximum: " + atMax + paramNoun(atMax) +
-                      (blind > 0 ? "\n* No signal read since startup: " + blind +
-                                   paramNoun(blind) : "") +
-                      (defaultOutside > 0 ?
-                       "\n* Factory default outside the range: " + defaultOutside +
-                       paramNoun(defaultOutside) + Log.packList(outsideBand) : "") +
-                      (deadLever > 0 ?
-                       "\n* Signal unmoved by its own moves: " + deadLever +
-                       paramNoun(deadLever) + Log.packList(deadLeverNames) : "") +
-                      (atDefault > 0 ?
-                       "\n* Held at the default, not counted above: " + atDefault +
-                       paramNoun(atDefault) : "") +
-                      (deliberateBound > 0 ?
-                       "\n* Held at a bound the band sets on purpose: " + deliberateBound +
-                       paramNoun(deliberateBound) + Log.packList(deliberateBoundNames) : "") +
-                      (bandEnd > 0 ?
-                       "\n* Band ends where the tuner wants to go: " + bandEnd +
-                       paramNoun(bandEnd) + Log.packList(bandEndNames) : "") +
-                      (fastPinned > 0 ?
-                       "\n* Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
-                        " (cycle " + DataHelper.formatDuration(FAST_CYCLE_MS) + ", held for " +
-                        DataHelper.formatDuration(PINNED_SETTLE_MS) + " of " +
-                        pinnedWindowMinutes(FAST_CYCLE_MS) + " min)" : "") +
-                      (reuseSinceRow > 0 ?
-                       "\n* Steps on an already-read window: " + reuseSinceRow : "") +
-                      "\n* Most pinned: " + longestName + " (held at one bound for " +
-                      longestCycles + " of " + PINNED_WINDOW_CYCLES + " cycles in " +
-                      pinnedWindowMinutes() + " min)");
+            _log.warn(pinnedRow(pinned, total, atMin, atMax, blind, atDefault, deliberateBound,
+                                bandEnd, bandEndNames, defaultOutside, outsideBand, deadLever,
+                                deadLeverNames, fastPinned, fastTotal, reuseSinceRow,
+                                longestName, longestCycles));
         }
         if (_log.shouldDebug())
             _log.debug(listPinnedParams());
+    }
+
+    /**
+     * <p>Builds the pinned-parameter tally row from the counts the cycle collected.
+     * <p>Every category is one segment handed to {@link Log#packRow}, which fills each
+     * line to the column and breaks only between segments. The row used to write a hard
+     * break per category and lay its names on lines of their own below it, so a
+     * four-character count got a line and a short category left the rest of its line
+     * empty: measured live the row rendered 17 to 21 lines every five minutes, 589 lines
+     * in the three log files then on disk, about a pinned set that had not changed
+     * between rows.
+     * <p>What is not packed is dropped instead. The criterion for a pin is a constant,
+     * so it rides the head rather than opening its own line; the fast-cycle segment
+     * names its window, not the cycle period and settle time that window is made of; and
+     * the categories with nothing to edit - a bound the band chose, a value still on its
+     * default - are counted without being named, since the DEBUG row below names every
+     * pinned parameter and why.
+     *
+     * @param pinned parameters held at one bound, the headline count
+     * @param total parameters judged over the slow cycle, the denominator
+     * @param atMin pinned at their minimum
+     * @param atMax pinned at their maximum
+     * @param blind pinned parameters whose signal has never produced a number
+     * @param atDefault pinned on the end their shipped default already sits on
+     * @param deliberateBound pinned on a bound the band was built to hold them at
+     * @param bandEnd pinned where a band running from the shipped default ends
+     * @param bandEndNames up to {@link #PINNED_NAME_LIMIT} of those, in entry form
+     * @param defaultOutside pinned parameters whose stored band excludes its default
+     * @param outsideBand up to {@link #PINNED_NAME_LIMIT} of those, in entry form
+     * @param deadLever pinned parameters moved on a signal that never changed
+     * @param deadLeverNames up to {@link #PINNED_NAME_LIMIT} of those, in entry form
+     * @param fastPinned parameters on the 5s cycle held at a bound
+     * @param fastTotal parameters tuned on the 5s cycle
+     * @param reuseSinceRow tuning steps taken on a signal window already read,
+     *                      since the last row
+     * @param longestName the parameter held at a bound for the most cycles, null if none
+     * @param longestCycles how many cycles that parameter has been held
+     * @return the row, every rendered line inside the log page
+     * @since 0.9.72+
+     */
+    static String pinnedRow(int pinned, int total, int atMin, int atMax, int blind,
+                            int atDefault, int deliberateBound, int bandEnd,
+                            List<String> bandEndNames, int defaultOutside,
+                            List<String> outsideBand, int deadLever, List<String> deadLeverNames,
+                            int fastPinned, int fastTotal, long reuseSinceRow,
+                            String longestName, int longestCycles) {
+        List<String> segs = new ArrayList<>(24);
+        segs.add("At minimum: " + atMin + paramNoun(atMin));
+        segs.add("At maximum: " + atMax + paramNoun(atMax));
+        if (fastPinned > 0) {
+            segs.add(fastCycleSegment(fastPinned, fastTotal));
+        }
+        // The three categories with something to edit, each named once: a tally of a band
+        // to widen gives nobody the band. The name is a segment too, so the packer puts it
+        // beside the label it belongs to whenever the line has room.
+        if (bandEnd > 0) {
+            segs.add("Band ends where the tuner wants to go: " + bandEnd + paramNoun(bandEnd));
+            addFirstName(segs, bandEndNames);
+        }
+        if (defaultOutside > 0) {
+            segs.add("Factory default outside the range: " + defaultOutside +
+                     paramNoun(defaultOutside));
+            addFirstName(segs, outsideBand);
+        }
+        if (deadLever > 0) {
+            segs.add("Signal unmoved by its own moves: " + deadLever + paramNoun(deadLever));
+            addFirstName(segs, deadLeverNames);
+        }
+        // Context, not findings: counted so the headline number can be read, named only
+        // in the DEBUG row.
+        if (blind > 0) {
+            segs.add("No signal read since startup: " + blind + paramNoun(blind));
+        }
+        if (atDefault > 0) {
+            segs.add("Held at the default, not counted above: " + atDefault +
+                     paramNoun(atDefault));
+        }
+        if (deliberateBound > 0) {
+            segs.add("Held at a bound the band sets on purpose: " + deliberateBound +
+                     paramNoun(deliberateBound));
+        }
+        if (reuseSinceRow > 0) {
+            segs.add("Steps on an already-read window: " + reuseSinceRow);
+        }
+        if (longestName != null) {
+            segs.add(mostPinnedSegment(longestName, longestCycles));
+        }
+        return Log.packRow(pinnedHead(pinned, total), segs);
+    }
+
+    /**
+     * <p>The tally's headline line, carrying the criterion for a pin in one aside.
+     * <p>The criterion used to open a line of its own - "Criterion: Held at one bound
+     * for 5m of the last 16 min" - and both numbers are constants, so every row spent a
+     * rendered line restating the same definition. It stays because a reader who does
+     * not know what counts as pinned cannot read the count, and it goes beside the count
+     * because that is the number it explains.
+     *
+     * @param pinned parameters held at one bound
+     * @param total parameters judged over the slow cycle
+     * @return the head, never null
+     * @since 0.9.72+
+     */
+    static String pinnedHead(int pinned, int total) {
+        return "Parameters pinned at a range bound -> " + pinned + " of " + total +
+               " (held " + DataHelper.formatDuration(PINNED_SETTLE_MS) + " of the last " +
+               pinnedWindowMinutes() + " min)";
+    }
+
+    /**
+     * <p>The fast-cycle count, with the window it is measured over.
+     * <p>A pin on the 5s cycle is a far shorter hold than a pin in the headline count,
+     * so the two are counted apart. The window is what says so; the cycle period and the
+     * settle time it is made of are constants the window already accounts for.
+     *
+     * @param fastPinned fast-cycle parameters held at a bound
+     * @param fastTotal parameters tuned on the fast cycle
+     * @return the segment, never null
+     * @since 0.9.72+
+     */
+    static String fastCycleSegment(int fastPinned, int fastTotal) {
+        return "Fast-cycle params at a bound: " + fastPinned + " of " + fastTotal +
+               " (" + pinnedWindowMinutes(FAST_CYCLE_MS) + " min window)";
+    }
+
+    /**
+     * <p>The parameter held at a bound longest, with how much of the window that is.
+     * <p>The window in minutes is the head's, so repeating it here spends columns on a
+     * number the reader has just read.
+     *
+     * @param name the parameter's name
+     * @param cycles cycles it has been held at that bound
+     * @return the segment, never null
+     * @since 0.9.72+
+     */
+    static String mostPinnedSegment(String name, int cycles) {
+        return "Most pinned: " + name + " (" + cycles + " of " + PINNED_WINDOW_CYCLES +
+               " cycles)";
+    }
+
+    /**
+     * <p>Names the first parameter of a capped category list and nothing else from it.
+     * <p>The list's own cap notice is dropped: the category label above carries the
+     * count, so "and more" repeats a number the reader has just read, and landing it
+     * directly before the next category's label reads as though it belonged to that one.
+     *
+     * @param segs the row's segments, in the order they should render
+     * @param names the category's collected names, empty when it has none
+     * @since 0.9.72+
+     */
+    private static void addFirstName(List<String> segs, List<String> names) {
+        if (!names.isEmpty())
+            segs.add(names.get(0));
     }
 
     /**
@@ -2689,9 +2822,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * that counted 9 parameters whose band ends where the tuner wants to go named none
      * of them, and the band to widen is one edit. The list is capped because the row is
      * one log entry, and past the cap the count above it still says how many there are.
-     * <p>The entries are collected, not joined here. {@link Log#packList} lays the
-     * finished list over continuation lines, and joining here would decide the line
-     * breaks before the packer knows how long the names are.
+     * <p>The entries are collected, not joined here. {@link Log#packRow} lays the finished
+     * row out, and joining here would decide the line breaks before the packer knows how
+     * long the names are.
      *
      * @param names the list being built, in the order they should render
      * @param count how many entries the category holds, this one included
