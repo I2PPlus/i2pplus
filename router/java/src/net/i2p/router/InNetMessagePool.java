@@ -241,11 +241,15 @@ public class InNetMessagePool implements Service {
 
     /**
      * <p>The message's expiry as a duration from now, for a log segment.
-     * <p>A wall-clock date asks the reader to subtract the log line's own
-     * timestamp by hand, and it reads as the cause of the drop even when the
-     * reason is a duplicate: 160 of these lines in one live router's 133-minute
-     * window carried dates such as {@code Expires: Sat Nov 21 14:23:59 GMT 2026}
-     * seven seconds in the future, beside a reason of "Duplicate message".
+     * <p>A wall-clock date asks the reader to subtract the log line's own timestamp, and it
+     * reads as the cause of the drop even when the reason is a duplicate: 160 of these lines
+     * in one live router's 133-minute window carried dates such as
+     * {@code Expires: Sat Nov 21 14:23:59 GMT 2026} seven seconds in the future, beside a
+     * reason of "Duplicate message".
+     * <p>The past form is keyed {@code Past expiry}. The head of an expired message's row
+     * already says the message expired, and with the sender now on that head the row runs to
+     * the column, so the label that repeats the head is the first thing that can go. The
+     * duration is how far past its deadline the sender's clock was.
      *
      * @param expiration the message expiry, in ms since the epoch
      * @param now the current time from the router clock, in ms since the epoch
@@ -255,25 +259,29 @@ public class InNetMessagePool implements Service {
     static String expiryClause(long expiration, long now) {
         return expiration >= now
             ? " * Expires in: " + DataHelper.formatDuration(expiration - now)
-            : " * Expired: " + DataHelper.formatDuration(now - expiration) + " ago";
+            : " * Past expiry: " + DataHelper.formatDuration(now - expiration);
     }
 
     /**
-     * <p>The running duplicate count and the filter's collision rate, as segments
-     * of the drop's one continuation line. A full bloom filter calls a message a
-     * duplicate without having seen it, so the count and the rate qualify the
-     * claim, and they belong beside the XOR id and the expiry they are read with -
-     * a third rendered line for two numbers is the defect this replaces.
+     * <p>The filter's collision rate, as a segment of the drop's row.
+     * <p>A full bloom filter calls a message a duplicate without having seen it, so the rate is
+     * what qualifies the claim, and it belongs beside the XOR id and the expiry it is read with
+     * - a second rendered line for one number is the defect this replaces.
+     * <p>The validator's running duplicate count is not here, and that is a correction, not a
+     * loss. It is a total since boot and not a property of the message being dropped, and it
+     * read as though it were: a live router wrote {@code Duplicates: 1}, {@code Duplicates: 2}
+     * and {@code Duplicates: 6} on rows about single messages, so the reader was told the peer
+     * had repeated this one message six times. {@code inNetPool.duplicate} and
+     * {@code router.duplicateMessageId} keep the lifetime count where it belongs.
      *
-     * @param count the validator's running duplicate count
+     * @param count the validator's running duplicate count, unused - see above
      * @param falsePositive the filter's false-positive rate, 0 or less to omit it
      * @return a {@code " * key: value"} segment per value present, never null and
      *         never carrying a line break
      * @since 0.9.72+
      */
     static String duplicateClause(long count, double falsePositive) {
-        return " * Duplicates: " + count +
-               (falsePositive > 0 ? " * False positive rate: " + falsePositive : "");
+        return (falsePositive > 0 ? " * False positive rate: " + falsePositive : "");
     }
 
     /** <p>The longest a rendered log line may run before it wraps. */
@@ -312,36 +320,71 @@ public class InNetMessagePool implements Service {
     }
 
     /**
-     * <p>The drop as a phrase with its cause after the arrow: the validator's reason
-     * folded into what is being dropped rather than repeated verbatim. "Dropping
-     * duplicate DatabaseLookupMessage -&gt; Already seen" says the same thing as
-     * "Dropping DatabaseLookupMessage -&gt; Duplicate message" in fewer words, and
-     * it leaves the one duration the reason carried to {@link #expiryClause}, so
-     * the entry stays on two rendered lines for every reason, including the
-     * duplicate count that qualifies the claim, instead of the three to five it
-     * ran to before.
+     * <p>The drop as a phrase: what was dropped, who sent it, and what was done about it.
+     * <p>The sender is part of the finding, not a detail beside it. A duplicate is a message we
+     * have already handled, and the one question a reader can act on is who keeps sending it -
+     * the live rows named the class, the id and the expiry and never the peer, so 122 of them in
+     * 3h19m reported that a duplicate existed without saying who was responsible for it. The
+     * hash is the 6-character base64 form, the only one the console links to a router page.
+     * <p>The reason goes in front of the class name and the outcome after the arrow. Duplicate
+     * DatabaseStoreMessage from [xxxxxx] -&gt; Dropped reads in one pass and leaves the rest of
+     * the column to the values; Dropping duplicate DatabaseStoreMessage -&gt; Already seen spent
+     * 14 columns on "Dropping" and then restated "duplicate" as "Already seen", and the row had
+     * to put its last value on a second line.
      * <p>
-     * Every phrase carries an arrow. A subject followed by {@code * key: value}
-     * segments and no arrow never says what happened to the message, and the pool
-     * always appends its XOR id and the expiry beside the phrase.
+     * Every phrase carries an arrow. A subject followed by {@code * key: value} segments and no
+     * arrow never says what happened to the message, and the pool always appends its XOR id and
+     * the expiry beside the phrase.
      * <p>
-     * The reasons are the fixed set {@link MessageValidator} returns, capitalized
-     * by the caller. An unrecognised reason keeps the arrow form - a new reason is
-     * reported in full rather than dropped.
+     * The reasons are the fixed set {@link MessageValidator} returns, capitalized by the caller.
+     * An unrecognised reason keeps the arrow form - a new reason is reported in full rather than
+     * dropped.
      *
      * @param simpleName the message class being dropped
      * @param reason the validator's reason, capitalized
-     * @return the phrase naming the drop and its cause, never null
+     * @param fromTag the sender as {@code " from [xxxxxx]"}, empty when there is no sender to
+     *                name - the caller builds it with {@link #fromTag}
+     * @return the phrase naming the drop, the sender and the outcome, never null
      * @since 0.9.72+
      */
-    static String dropPhrase(String simpleName, String reason) {
+    static String dropPhrase(String simpleName, String reason, String fromTag) {
         if (reason.startsWith("Duplicate"))
-            return "Dropping duplicate " + simpleName + " -> Already seen";
+            return "Duplicate " + simpleName + fromTag + " -> Dropped";
         if (reason.startsWith("Expired"))
-            return "Dropping expired " + simpleName + " -> Past expiry";
+            return "Expired " + simpleName + fromTag + " -> Dropped";
         if (reason.startsWith("Expires too far"))
-            return "Dropping " + simpleName + " dated far ahead -> Beyond clock skew";
-        return "Dropping " + simpleName + " -> " + reason;
+            return simpleName + fromTag + " dated far ahead -> Dropped";
+        return "Dropping " + simpleName + fromTag + " -> " + reason;
+    }
+
+    /**
+     * <p>The sender of a dropped message, as the phrase wants it.
+     * <p>Either half of the sender may be missing - the pool is handed an identity by the
+     * transport for some messages and only a hash by the garlic path - so both are tried, and a
+     * {@link Hash#FAKE_HASH} counts as unknown because that is what the callers pass when they
+     * have nothing. The tag is the 6-character base64 form the console linkifier parses; an
+     * The tag is the 6-character base64 form the console linkifier parses; an 8-character base32
+     * string is read as a lease set and links to an entry that does not exist.
+     *
+     * @param fromRouter the sender's identity, or null
+     * @param fromRouterHash the sender's hash, or null
+     * @return {@code " from [xxxxxx]"}, or empty when the sender cannot be named
+     * @since 0.9.72+
+     */
+    static String fromTag(RouterIdentity fromRouter, Hash fromRouterHash) {
+        // The hash the caller already holds comes first - taking it from the identity is a
+        // SHA-256 over the serialized keys, on a path that runs for every dropped message.
+        Hash h = fromRouterHash;
+        if (h == null && fromRouter != null) {
+            try {
+                h = fromRouter.getHash();
+            } catch (IllegalStateException e) {
+                // An identity read without its keys or certificate has no hash to name, and a
+                // log path must not trade a dropped message for an exception.
+                h = null;
+            }
+        }
+        return h == null || Hash.FAKE_HASH.equals(h) ? "" : " from [" + h.toShortBase64() + "]";
     }
 
     /**
@@ -370,8 +413,9 @@ public class InNetMessagePool implements Service {
         // The name is the class, not toString() - a TunnelGatewayMessage's
         // toString is multi-line and carries the wrapped message's own expiry.
         String name = messageBody.getClass().getSimpleName();
-        String phrase = dropPhrase(name, reason);
         if (_log.shouldInfo() || _log.shouldWarn()) {
+            // The sender's hash is a SHA-256 over the identity, so it is taken only once the
+            // row is actually being written.
             // The segments go on the phrase's line while they fit there. The row used
             // to start its second line unconditionally, so the commonest drop on a
             // live router - 258 expired TunnelDataMessages in 21 minutes - wrote 85
@@ -380,7 +424,7 @@ public class InNetMessagePool implements Service {
             // the finding is how far past its deadline the sender's clock was. Every
             // other reason keeps the id, which is the handle the message-history entry
             // is filed under.
-            String line = dropRow(phrase,
+            String line = dropRow(dropPhrase(name, reason, fromTag(fromRouter, fromRouterHash)),
                                   reason.startsWith("Expired") ? "" : " * XOR MsgID: " + msgID,
                                   expiryClause(exp, now),
                                   reason.startsWith("Duplicate") ?

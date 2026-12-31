@@ -42,14 +42,19 @@ public class InNetMessagePoolExpiryTest {
     }
 
     /**
-     * <p>A message already past its expiry is described by how long ago that was
-     * - the direction the reader actually needs when the reason is "Expired".
+     * <p>A message already past its expiry is described by how far past it is - the
+     * direction the reader actually needs when the reason is "Expired".
+     * <p>The key is {@code Past expiry}, not {@code Expired}, and there is no {@code ago}. The
+     * head of the row for an expired message already says the message expired, and the past
+     * tense of the label already says the duration runs backwards, so both were columns spent
+     * on a word the reader had twice. A live router's duplicate row needed those columns for
+     * the sender it was missing.
      */
     @Test
     public void testPastExpiryIsAnAge() {
-        assertEquals(" * Expired: 32s ago",
+        assertEquals(" * Past expiry: 32s",
                      InNetMessagePool.expiryClause(NOW - 32_000L, NOW));
-        assertEquals(" * Expired: 30m ago",
+        assertEquals(" * Past expiry: 30m",
                      InNetMessagePool.expiryClause(NOW - 1_800_000L, NOW));
     }
 
