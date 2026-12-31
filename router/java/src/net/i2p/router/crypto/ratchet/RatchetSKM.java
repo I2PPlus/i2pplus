@@ -986,6 +986,24 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
+     * <p>The row for one expiry pass over the ratchet's sessions, with a count for each kind of
+     * thing it dropped.
+     * <p>The last two counts used to sit on a continuation line, so every expiry pass spent two
+     * lines of the log page on four small numbers that fit on one.
+     *
+     * @param inbound inbound sessions expired
+     * @param outbound outbound sessions expired
+     * @param pending pending sessions dropped along with the outbound entry that held them
+     * @param callbacks expiry callbacks cancelled along a still-live session
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String expiredSessionsRow(int inbound, int outbound, int pending, int callbacks) {
+        return "Expired sessions -> Inbound: " + inbound + " * Outbound: " + outbound +
+               " * Pending sessions: " + pending + " * Callbacks: " + callbacks;
+    }
+
+    /**
      * <p>Returns the pending session for a target key.
      *
      * @param target the peer's ratchet key
@@ -1081,8 +1099,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
             }
         }
         if ((removed > 0 || oremoved > 0 || premoved > 0 || cremoved > 0) && _log.shouldInfo())
-            _log.info("Expired sessions -> Inbound: " + removed + " * Outbound: " + oremoved
-                      + "\n* Pending sessions: " + premoved + " * Callbacks: " + cremoved);
+            _log.info(expiredSessionsRow(removed, oremoved, premoved, cremoved));
 
         return removed + oremoved + premoved;
     }

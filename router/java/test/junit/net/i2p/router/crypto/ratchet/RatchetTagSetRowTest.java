@@ -158,4 +158,31 @@ public class RatchetTagSetRowTest {
         assertTrue(row, row.contains("Tag: abcd1234"));
         assertTrue(row, row.contains("Window: 5-44"));
     }
+
+    /**
+     * <p>One expiry pass reports four counts, and all four belong on the line the finding is
+     * already on - the row used to spend a second line on the last two.
+     */
+    @Test
+    public void theExpiryRowKeepsFourCountsOnOneLine() {
+        String row = RatchetSKM.expiredSessionsRow(2, 1, 3, 4);
+        assertEquals("Expired sessions -> Inbound: 2 * Outbound: 1 * Pending sessions: 3" +
+                     " * Callbacks: 4", row);
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row, row.length() <= 100);
+    }
+
+    /**
+     * <p>A big expiry sweep - the shape after the router has been offline for a while - still
+     * fits the page, and a zero count still reads as a count.
+     */
+    @Test
+    public void theExpiryRowReadsAtBothEndsOfTheRange() {
+        String big = RatchetSKM.expiredSessionsRow(9999, 9999, 9999, 9999);
+        assertEquals(big, 1, big.split("\n").length);
+        assertTrue(big + " is " + big.length() + " chars", big.length() <= 100);
+        String none = RatchetSKM.expiredSessionsRow(0, 0, 0, 0);
+        assertTrue(none, none.contains("Inbound: 0"));
+        assertTrue(none, none.contains("Callbacks: 0"));
+    }
 }
