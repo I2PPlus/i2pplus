@@ -36,6 +36,7 @@ import net.i2p.data.SigningPublicKey;
 import net.i2p.data.SimpleDataStructure;
 import net.i2p.data.i2cp.I2CPMessage;
 import net.i2p.data.i2cp.RequestLeaseSetMessage;
+import net.i2p.util.Log;
 import net.i2p.util.OrderedProperties;
 import net.i2p.util.SimpleTimer2;
 
@@ -631,7 +632,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                             PublicKey pk = new PublicKey(EncType.ECIES_X25519, b);
                             clientKeys.add(pk);
                         } catch (IllegalArgumentException iae) {
-                            _log.error("BAD client key: " + p, iae);
+                            _log.errorThrottled("i2cp-bad-client-key", badClientKeyRow(p, iae));
                         }
                         i++;
                     }
@@ -663,7 +664,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                             PrivateKey pk = new PrivateKey(EncType.ECIES_X25519, b);
                             clientKeys.add(pk);
                         } catch (IllegalArgumentException iae) {
-                            _log.error("BAD client key: " + p, iae);
+                            _log.errorThrottled("i2cp-bad-client-key", badClientKeyRow(p, iae));
                         }
                         i++;
                     }
@@ -826,14 +827,31 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
     }
 
     /**
-     * <p>First 6 chars of a base64 key string, for logging without leaking
-     * key material.
+     * <p>First 6 chars of a base64 key string, for logging without leaking key
+     * material. The values this is called on include the client's pre-shared key
+     * as well as its public keys, so a row that carried one whole put a secret
+     * in a log readable by anyone with console access.
      *
      * @param b64 the base64-encoded key string
      * @return its first 6 chars, or the whole string if shorter
      */
-    private static String keyPrefix(String b64) {
+    static String keyPrefix(String b64) {
         return b64.length() <= 6 ? b64 : b64.substring(0, 6);
+    }
+
+    /**
+     * <p>The row for a client key this router could not parse, naming the key by
+     * its prefix only. Under PSK auth the option carrying it holds the client's
+     * pre-shared key, and the row used to write that whole into a log readable
+     * by anyone with console access.
+     *
+     * @param b64 the key as the client sent it
+     * @param iae why the key was rejected
+     * @return the message, never null
+     * @since 0.9.72+
+     */
+    static String badClientKeyRow(String b64, IllegalArgumentException iae) {
+        return "BAD client key: [" + keyPrefix(b64) + ']' + Log.errorWords(iae);
     }
 
     /**
