@@ -23,6 +23,7 @@ import net.i2p.router.crypto.ratchet.MuxedPQSKM;
 import net.i2p.router.crypto.ratchet.MuxedSKM;
 import net.i2p.router.crypto.ratchet.RatchetSKM;
 import net.i2p.util.Log;
+import net.i2p.util.LogSuppressor;
 
 /**
  * <p>Read a GarlicMessage, decrypt it, and return the resulting CloveSet.
@@ -159,14 +160,15 @@ public class GarlicMessageParser {
                         if (debug) {
                             _log.debug(row);
                         } else {
-                            // Throttled - this fires on every failed PQ garlic message
                             // Throttled, and keyed by the destination the message was
                             // addressed to. One global key meant a minute of traffic to one
-                            // service silenced every other one: 187 rows in 3h19m on a live
-                            // router, and a reader could not say whether those were all the
-                            // failures there were. The tag is stable per destination, so the
-                            // suppressor holds one entry per service, not per event.
-                            _log.warnThrottled(destKey.isEmpty() ? "pq-decrypt-fail"
+                            // service silenced every other one, and a reader could not say
+                            // whether those rows were all the failures there were. The tag is
+                            // stable per destination, so the suppressor holds one entry per
+                            // service, not per event - and that suppressor is what bounds what
+                            // the finer key costs, see PQ_DECRYPT_ROW_SUPPRESSOR.
+                            _log.warnThrottled(PQ_DECRYPT_ROW_SUPPRESSOR,
+                                               destKey.isEmpty() ? "pq-decrypt-fail"
                                                                  : "pq-decrypt-fail-" + destKey,
                                                row);
                         }
@@ -201,6 +203,34 @@ public class GarlicMessageParser {
 
     /** <p>How long one rendered line of a log row may run. */
     private static final int LOG_LINE_MAX = 100;
+
+    /** <p>Repeats of one destination before the row is due again, a flood cap only. */
+    static final int PQ_DECRYPT_ROW_BURST = 5000;
+
+    /** <p>How long one destination's failures stay collapsed, in ms. */
+    static final long PQ_DECRYPT_ROW_WINDOW_MS = 10 * 60 * 1000L;
+
+    /**
+     * <p>Collapses the failed post-quantum garlic decrypts of one destination into a tally.
+     * <p>The default shape cannot pace this row. A report is due after
+     * {@link LogSuppressor#DEFAULT_BURST} repeats or {@link LogSuppressor#DEFAULT_WINDOW_MS}
+     * of quiet, whichever comes first, and at the measured rate the count always wins: a live
+     * router wrote 482 of these rows in 3h19m and 434 of them carried the same
+     * {@code (1/1000 shown)} tally, so the row rate was the event rate divided by 1000 - the
+     * 775,272 failures that ran through the parser in 5h21m, 40 a second - and the window
+     * never fired at all. A busier router would simply print more rows.
+     * <p>The window has to be the governor once the row is keyed per destination, because the
+     * cost then scales with how many destinations there are: this router holds about 16 client
+     * destinations, and a 60-second window on each of them is 16 rows a minute where the whole
+     * family currently costs 2.4. Ten minutes and a burst above what one destination collects
+     * in that time - 2.5 a second here, 1,500 in the window - bounds the family at one row per
+     * destination per window, about 1.6 a minute, and moves the volume where it belongs, into
+     * the collapsed count beside it.
+     *
+     * @since 0.9.72+
+     */
+    static final LogSuppressor PQ_DECRYPT_ROW_SUPPRESSOR =
+            new LogSuppressor(PQ_DECRYPT_ROW_BURST, PQ_DECRYPT_ROW_WINDOW_MS);
 
     /**
      * <p>Why a post-quantum garlic decrypt produced no cloves, from the tag counts the
