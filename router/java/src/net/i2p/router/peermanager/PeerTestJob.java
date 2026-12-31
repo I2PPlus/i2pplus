@@ -58,6 +58,13 @@ public class PeerTestJob extends JobImpl {
     private PeerManager _manager;
     /** <p>Whether to continue testing. */
     private boolean _keepTesting;
+    /**
+     * <p>The delay the last requeue row actually reported, or -1 before the first
+     * one. The job requeues every round and the delay is the same value round
+     * after round, so an unconditional row printed some 1,200 identical lines in
+     * the first four hours of a run.
+     */
+    private long _lastLoggedDelayMs = -1;
     /** <p>Peers tested before the random ones. */
     private final List<Hash> _priorityPeers = new ArrayList<>();
     /** <p>Default delay between peer tests. */
@@ -316,14 +323,41 @@ public class PeerTestJob extends JobImpl {
                 delay = Math.min((long)(baseDelay * multiplier), 5 * 60 * 1000L);
                 if (_log.shouldInfo()) {
                     _log.info("High Job lag (" + lag + "ms) -> Scaling delay to " + delay + "ms (base: " + baseDelay + "ms)");
+                    // this row already carries the delay, so the requeue row
+                    // below would print the same number twice in one round
+                    _lastLoggedDelayMs = delay;
                 }
             } else {
                 delay = baseDelay;
             }
             requeue(delay);
-            if (_log.shouldInfo())
-                _log.info("Next Peer Test run in " + delay + "ms");
+            if (_log.shouldInfo()) {
+                String delayRow = nextDelayRow(delay, _lastLoggedDelayMs);
+                if (delayRow != null) {
+                    _lastLoggedDelayMs = delay;
+                    _log.info(delayRow);
+                }
+            }
         }
+    }
+
+    /**
+     * <p>Builds the row reporting when the next peer test round runs, or returns
+     * null when the delay is the one the last row already reported. The delay
+     * only moves when job lag or the CPU load changes it, so a row every round
+     * repeats a number the reader has just seen.
+     *
+     * @param delay how long until the next round, in ms
+     * @param lastLogged the delay the previous row named, or -1 for the first
+     *                   round of this run
+     * @return the log row, with the delay in the unit that fits it, or null when
+     *         there is nothing new to report
+     * @since 0.9.72+
+     */
+    static String nextDelayRow(long delay, long lastLogged) {
+        if (delay == lastLogged)
+            return null;
+        return "Next peer test run in " + DataHelper.formatDuration(delay);
     }
 
     /**
