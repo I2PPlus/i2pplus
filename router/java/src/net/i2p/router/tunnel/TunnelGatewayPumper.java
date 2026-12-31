@@ -244,8 +244,6 @@ class TunnelGatewayPumper implements Runnable {
             "Pumper queue overflow drops", "Tunnels", new long[]{60*1000L, 10*60*1000L, 60*60*1000L});
         ctx.statManager().createRequiredRateStat("tunnel.pumperQueueDepth",
             "Pumper queue depth", "Tunnels", new long[]{60*1000L, 10*60*1000L, 60*60*1000L});
-        _instance = this;
-
         for (int i = 0; i < _pumpers; i++) {
             // Every field a pump thread reads - the wants queue, the waiting and
             // backlogged sets, the thread list - is assigned above, so starting
@@ -255,6 +253,10 @@ class TunnelGatewayPumper implements Runnable {
             _threads.add(t);
             t.start();
         }
+        // Publish after the pumpers run: the static accessors hand out _instance,
+        // and a console thread that reached one mid-construction would find a
+        // pumper with no pump threads yet and queue work for nobody.
+        _instance = this;
     }
 
     /**
