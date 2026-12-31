@@ -4978,8 +4978,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (timeoutMs > getMaxPingTimeout())
             timeoutMs = getMaxPingTimeout();
         if (_log.shouldInfo()) {
-            _log.info(String.format("About to ping %s port %d from port %d timeout: %d" + (blocking ? " blocking" : ""),
-                      peer.calculateHash().toString(), toPort, fromPort, timeoutMs));
+            _log.info(pingRow(peer.calculateHash(), toPort, fromPort, timeoutMs, blocking, -1, false));
         }
 
         _outboundQueue.enqueue(packet);
@@ -5028,8 +5027,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (timeoutMs > getMaxPingTimeout())
             timeoutMs = getMaxPingTimeout();
         if (_log.shouldInfo()) {
-            _log.info(String.format("About to ping %s port %d from port %d timeout: %d payload: %d",
-                      peer.calculateHash().toString(), toPort, fromPort, timeoutMs, payload.length));
+            _log.info(pingRow(peer.calculateHash(), toPort, fromPort, timeoutMs, true, payload.length, false));
         }
 
         _outboundQueue.enqueue(packet);
@@ -5088,8 +5086,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (timeoutMs > getMaxPingTimeout())
             timeoutMs = getMaxPingTimeout();
         if (_log.shouldInfo()) {
-            _log.info(String.format("About to ping %s port %d from port %d timeout: %d" + (blocking ? " blocking" : "") + " via subsession",
-                      peer.calculateHash().toString(), toPort, fromPort, timeoutMs));
+            _log.info(pingRow(peer.calculateHash(), toPort, fromPort, timeoutMs, blocking, -1, true));
         }
 
         _outboundQueue.enqueue(packet);
@@ -5137,8 +5134,7 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         if (timeoutMs > getMaxPingTimeout())
             timeoutMs = getMaxPingTimeout();
         if (_log.shouldInfo()) {
-            _log.info(String.format("About to ping %s port %d from port %d timeout: %d payload: %d via subsession",
-                      peer.calculateHash().toString(), toPort, fromPort, timeoutMs, payload.length));
+            _log.info(pingRow(peer.calculateHash(), toPort, fromPort, timeoutMs, true, payload.length, true));
         }
 
         _outboundQueue.enqueue(packet);
@@ -5174,6 +5170,45 @@ public Connection connect(Destination peer, ConnectionOptions opts, I2PSession s
         System.arraycopy(ba.getData(), ba.getOffset(), rv, 0, ba.getValid());
         return rv;
     }
+
+    /**
+     * <p>The row for a ping about to be sent, naming the peer by the eight
+     * characters of its base32 address that the console links, and carrying every
+     * value with its unit.
+     * <p>The four ping overloads each built this row with {@code String.format},
+     * printing the destination's whole 44-character base64 hash unbracketed - dead
+     * text in the log viewer, and 44 columns of it on a row written per ping - while
+     * the timeout and the payload size were bare numbers and a non-blocking ping
+     * said nothing at all about not waiting.
+     *
+     * @param peerHash the destination being pinged, not null
+     * @param toPort the port on the peer
+     * @param fromPort the port the ping is sent from
+     * @param timeoutMs how long to wait for the pong, in ms
+     * @param blocking true when the caller blocks until the pong arrives
+     * @param payloadBytes size of the payload sent, or -1 for a ping with none
+     * @param viaSubsession true when the ping goes through a named subsession
+     * @return the row to write, never null
+     * @since 0.9.72+
+     */
+    static String pingRow(Hash peerHash, int toPort, int fromPort, long timeoutMs,
+                          boolean blocking, int payloadBytes, boolean viaSubsession) {
+        StringBuilder buf = new StringBuilder(112);
+        buf.append("Pinging [").append(peerHash.toShortBase32()).append("] -> ")
+           .append(blocking ? "Waiting for the pong" : "Not waiting")
+           .append(" * To port: ").append(toPort)
+           .append(" * From port: ").append(fromPort)
+           .append(" * Timeout: ").append(DataHelper.formatDuration(timeoutMs));
+        if (payloadBytes >= 0 || viaSubsession) {
+            buf.append("\n*");
+            if (payloadBytes >= 0)
+                buf.append(" Payload: ").append(payloadBytes).append(" bytes");
+            if (viaSubsession)
+                buf.append(" Via subsession");
+        }
+        return buf.toString();
+    }
+
 
     /**
      * <p>The callback interface for a pong.
