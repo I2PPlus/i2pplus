@@ -2375,10 +2375,36 @@ public class WebMail extends HttpServlet {
         if (guessing)
             sessionObject.countConfigFailure();
         if (sessionObject.log.shouldWarn())
-            sessionObject.log.warn("Settings change refused -> " + why +
-                                   "\n* Account: " + sessionObject.user +
-                                   "\n* Attempts: " + sessionObject.getConfigFailures());
+            sessionObject.log.warn(configRefusalRow(why, sessionObject.getConfigFailures()));
         return why;
+    }
+
+    /** <p>Columns an emitted log line may spend. */
+    static final int REFUSAL_ROW_BUDGET = 100;
+
+    /**
+     * <p>Builds the WARN row for a settings change this session may not make.
+     *
+     * <p>The account is not named. The row fires precisely when somebody is
+     * guessing at the mailbox password, and the account name is the login of a
+     * real mailbox - the log a user pastes for help would name the address being
+     * guessed at, and the reason and the count say everything the row can act on.
+     *
+     * <p>The reason is a translated UI string, so its length is not knowable
+     * here: the attempt count rides the same line while the reason leaves room
+     * for it, and a continuation line once it does not.
+     *
+     * @param why why the change was refused, the message shown to the user
+     * @param attempts changes this session has been refused for want of the password
+     * @return the log row, never null
+     * @since 0.9.72+
+     */
+    static String configRefusalRow(String why, int attempts) {
+        String head = "Settings change refused -> " + why;
+        String tail = "Attempts: " + attempts;
+        if (head.length() + 3 + tail.length() <= REFUSAL_ROW_BUDGET)
+            return head + " * " + tail;
+        return head + "\n* " + tail;
     }
 
     /**

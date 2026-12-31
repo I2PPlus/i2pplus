@@ -222,4 +222,47 @@ public class WebMailConfigGateTest {
         assertFalse(WebMail.pinMailEndpoint(saved, inForce()));
         assertEquals("localhost", saved.getProperty("host"));
     }
+    /**
+     * <p>The defect: the refusal row named the account it refused. That row fires
+     * precisely when somebody is guessing at the mailbox password, so the log a
+     * user pastes for help carried the login of a real mailbox - the very address
+     * being guessed at. The reason and the count are what the row can act on.
+     */
+    @Test
+    public void testTheRefusalRowNamesNoAccount() {
+        String why = WebMail.configWriteRejection(true, true, "guess", false, 2, true);
+        String row = WebMail.configRefusalRow(why, 3);
+        assertFalse(row, row.contains("Account"));
+        assertTrue(row, row.contains("Settings change refused -> "));
+        assertTrue(row, row.contains("Attempts: 3"));
+    }
+
+    /** <p>An ordinary refusal carries its count on the line it belongs on.</p> */
+    @Test
+    public void testAShortRefusalStaysOnOneLine() {
+        String why = WebMail.configWriteRejection(true, true, "guess", false, 0, true);
+        String row = WebMail.configRefusalRow(why, 1);
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row, row.contains(" * Attempts: 1"));
+    }
+
+    /**
+     * <p>The lockout reason runs 66 characters and is translated, so its length
+     * is not knowable where the row is built: the count gives way to a
+     * continuation line rather than the row going over budget.
+     */
+    @Test
+    public void testALongRefusalGivesTheCountItsOwnLine() {
+        String why = WebMail.configWriteRejection(true, true, "hunter2", true,
+                                                  WebMail.MAX_CONFIG_ATTEMPTS, true);
+        String row = WebMail.configRefusalRow(why, WebMail.MAX_CONFIG_ATTEMPTS);
+        String[] lines = row.split("\n", -1);
+        assertEquals(row, 2, lines.length);
+        for (String line : lines) {
+            assertEquals(line, line, line.trim());
+            assertTrue(line + " is " + line.length() + " columns",
+                       line.length() <= WebMail.REFUSAL_ROW_BUDGET);
+        }
+    }
+
 }
