@@ -4312,7 +4312,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                     if (_log != null) {
                         _log.warnThrottled("httpserver-send-failed",
                                            "[HTTPServer] Send failed -> Aborting the transfer" +
-                                           "\n* Reason: " + sendErr +
+                                           " * Reason: " + sendErr +
                                            "\n* Direction: " + _name +
                                            describeTarget(_targetLabel, _requestLabel) +
                                            describeClient(_clientLabel));
