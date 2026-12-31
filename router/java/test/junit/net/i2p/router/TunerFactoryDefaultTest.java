@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.List;
 
 import net.i2p.router.networkdb.kademlia.IterativeSearchJob;
@@ -181,6 +182,44 @@ public class TunerFactoryDefaultTest {
             int max = intField(param(name), "_defaultMax");
             assertTrue(name + " default " + def + " outside " + min + '-' + max,
                        def >= min && def <= max);
+        }
+    }
+
+    /**
+     * <p>The LeaseSet lookup ceiling tracks the search round above the shipped cap,
+     * not just below it. The setter clamps to the live search-time cap, so a ceiling
+     * min()'d with the constructor's 15s left the LeaseSet deadline 5s short of a
+     * 20s search round this very tuner had widened - on a live router the parameter
+     * read 15,000 of 15,000 while its own SEARCH_CAP sat at 20,000.
+     */
+    @Test
+    public void lsLookupCeilingTracksTheSearchRoundUpward() {
+        long searchBefore = IterativeSearchJob.getMaxSearchTime();
+        try {
+            IterativeSearchJob.setMaxSearchTime(20_000);
+            Object p = param("MAX_LS_LOOKUP_TIME");
+            Method m = null;
+            for (Class<?> c = p.getClass(); c != null; c = c.getSuperclass()) {
+                try {
+                    m = c.getDeclaredMethod("getDefaultMax", RouterContext.class);
+                    break;
+                } catch (NoSuchMethodException nsme) {
+                    // keep walking up to the class that declares it
+                }
+            }
+            if (m == null) {
+                throw new AssertionError("no getDefaultMax on " + p.getClass());
+            }
+            m.setAccessible(true);
+            int ceiling = (Integer) m.invoke(p, _ctx);
+            assertEquals("the ceiling must reach a widened search round",
+                         20_000, ceiling);
+            assertEquals("the ceiling helper agrees with the setter",
+                         Tuner.lsLookupCeilingMs(), ceiling);
+        } catch (ReflectiveOperationException roe) {
+            throw new AssertionError("getDefaultMax is not callable", roe);
+        } finally {
+            IterativeSearchJob.setMaxSearchTime((int) searchBefore);
         }
     }
 

@@ -16794,13 +16794,17 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         }
 
         /**
-         * <p>Ceiling the setter will actually accept.
+         * <p>Ceiling the setter will actually accept, read live, in both directions.
          * <p>{@link IterativeSearchJob#setMaxLeaseSetLookupTime} clamps to
-         * {@code getMaxSearchTime()}, which the operator controls through
-         * {@code netdb.maxSearchTime} (floor 10s). With the constructor's fixed 15s
-         * ceiling, an operator who set the search time to 10s left this parameter a
-         * 5s band it could never move into: every target above 10s was rewritten on
-         * the way in and read back as unchanged.
+         * {@code getMaxSearchTime()}, the total search-time cap - held at its shipped
+         * 15s by the operator's {@code netdb.maxSearchTime} (floor 10s) and raised by
+         * this tuner's own {@code SEARCH_CAP} above it. A ceiling pinned to the
+         * constructor's 15s broke the band on both sides: an operator who set the cap
+         * to 10s left a 5s stretch every target in was rewritten on the way in and
+         * read back as unchanged, and a tuner that had widened the search round to
+         * 20s could never widen the LeaseSet deadline with it, so the lookup stayed
+         * 5s short of the round meant to answer it - 15,000 of 15,000 on a live
+         * router whose search cap sat at 20,000.
          *
          * @param ctx router context, unused
          * @return the highest value {@code setMaxLeaseSetLookupTime()} can hold
@@ -16808,7 +16812,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
          */
         @Override
         protected int getDefaultMax(RouterContext ctx) {
-            return Math.min(_defaultMax, lsLookupCeilingMs());
+            return lsLookupCeilingMs();
         }
 
         /**
