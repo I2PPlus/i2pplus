@@ -179,10 +179,12 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         }
         // this gets spun off in a thread...
         unregisterPortMappings();
-        // If we stop too early and we've forwarded multiple ports,
-        // the later ones don't get unregistered. The wait is bounded at 2s and
-        // is not under the ports lock above - that lock is released before the
-        // unregister call, so a concurrent event listener is never parked here.
+        // If we stop too early and we've forwarded multiple ports, the later ones
+        // don't get unregistered. The wait is bounded at 2s. It is not under the
+        // ports lock above - that lock is released before the unregister call, so an
+        // event listener is never parked here - but terminate() is a synchronized
+        // method, so the wait does hold this object's monitor: a concurrent
+        // runPlugin() waits up to that 2s for it.
         int i = 0;
         while (i++ < 20 && !portsForwarded.isEmpty()) {
             try {
@@ -239,11 +241,12 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
 
             short status = DetectedIP.NOT_SUPPORTED;
             thinksWeAreDoubleNatted = !TransportUtil.isPubliclyRoutable(detectedIP.getAddress(), false);
-            // If we have forwarded a port AND we don't have a private address
             if (_log.shouldWarn())
                 _log.warn("UPnP read the NAT address -> " +
                           (thinksWeAreDoubleNatted ? "Behind a double NAT" : "Publicly reachable") +
                           "\n* NAT address: " + natAddress + " * Detected: " + detectedIP);
+            // Full Internet only when we forwarded more than one port and the
+            // address the gateway gave us is publicly routable.
             if((portsForwarded.size() > 1) && (!thinksWeAreDoubleNatted))
                 status = DetectedIP.FULL_INTERNET;
 
