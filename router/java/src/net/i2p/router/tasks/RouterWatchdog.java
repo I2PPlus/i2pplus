@@ -163,12 +163,15 @@ public class RouterWatchdog implements Runnable {
             _log.error("Watchdog found a job queue lag of " +
                        DataHelper.formatDuration(_context.jobQueue().getMaxLag()) +
                        " -> " + _context.jobQueue().getReadyCount() + " ready jobs waiting" +
-                       "\n* Comm system: " + _context.commSystem().getStatus() +
+                       // name() only: the enum's toString() writes the name, the
+                       // int code and the prose text, three times the same fact
+                       "\n* Comm system: " + _context.commSystem().getStatus().name() +
                        " * Peers: " + _context.commSystem().countActivePeers() +
                        " * Part. tunnels: " + _context.tunnelManager().getParticipatingCount() +
                        "\n* Send processing time: " + DataHelper.formatDuration((long)processTime) +
                        " * Send rate: " + DataHelper.formatSize((long)bps) + "B/s" +
-                       " * Memory: " + DataHelper.formatSize(used) + " of " + DataHelper.formatSize(max) + " bytes");
+                       " * Memory: " + DataHelper.formatSize(used) + "B of " +
+                       DataHelper.formatSize(max) + "B");
 
             if (_consecutiveErrors == 1) {
                 _log.log(Log.CRIT, "Router appears hung, or there is severe network congestion. Watchdog starts barking!");
