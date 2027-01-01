@@ -1449,6 +1449,9 @@ public class SimpleTimer2 {
      * episode's completions and the immediate-reschedule count on a third, and then two lines of
      * standing advice. The advice belongs here, not in the log: a high immediate-reschedule count
      * means something is re-arming itself on every event rather than waiting.
+     * <p>The four counts are segments the packer places, and their labels are short because
+     * the counts themselves are ints and longs - a busy pool reports four digits of occupancy
+     * and nine of completions, and a longer label spends the columns the numbers need.
      *
      * @param name the timer's thread-name prefix
      * @param episodeMs how long the episode has run, in ms
@@ -1462,12 +1465,13 @@ public class SimpleTimer2 {
      */
     static String saturationRow(String name, long episodeMs, int active, int pool, int queued,
                                 long completed, long immediate) {
-        return "Timer pool " + name + " saturated for at least " +
-               DataHelper.formatDuration(episodeMs) +
-               " -> Every runner busy, a task is queued behind them" +
-               "\n* Active: " + active + '/' + pool + " * Queued: " + queued +
-               " * Completed during the episode: " + completed +
-               " * Immediate reschedules: " + immediate;
+        return Log.packRow("Timer pool " + name + " saturated for at least " +
+                           DataHelper.formatDuration(episodeMs) +
+                           " -> Every runner busy, a task is queued behind them",
+                           "Active: " + active + '/' + pool,
+                           "Queued: " + queued,
+                           "Completed: " + completed,
+                           "Rescheduled at once: " + immediate);
     }
 
     /**

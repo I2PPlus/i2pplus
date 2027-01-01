@@ -69,7 +69,8 @@ public class SimpleTimer2WatchdogRowTest {
 
     /**
      * <p>The saturation row keeps the occupancy, the backlog, the episode's completions and the
-     * immediate-reschedule count, and spends two lines doing it instead of five.
+     * immediate-reschedule count, and spends two lines doing it instead of five. The labels are
+     * short enough that the widest counts any of them can carry still share one line.
      */
     @Test
     public void theSaturationRowKeepsEveryCountOnTwoLines() {
@@ -77,13 +78,25 @@ public class SimpleTimer2WatchdogRowTest {
         String[] lines = row.split("\n");
         assertEquals(row, 2, lines.length);
         assertTrue(row, lines[0].startsWith("Timer pool SimTimer saturated for at least 3m -> "));
-        assertTrue(row, lines[1].contains("Active: 4/4"));
-        assertTrue(row, lines[1].contains("Queued: 3"));
-        assertTrue(row, lines[1].contains("Completed during the episode: 12"));
-        assertTrue(row, lines[1].contains("Immediate reschedules: 5"));
+        assertEquals("* Active: 4/4 * Queued: 3 * Completed: 12 * Rescheduled at once: 5", lines[1]);
         for (String line : lines) {
             assertTrue(line + " is " + line.length() + " chars", line.length() <= 100);
         }
+    }
+
+    /**
+     * <p>The counts are ints and longs, so a busy router can report four and nine digits at
+     * once, and the four measurements still fit the line below the finding - the labels were
+     * shortened for exactly this, not for looks.
+     */
+    @Test
+    public void theSaturationCountsFitOneLineAtTheirWidest() {
+        String row = SimpleTimer2.saturationRow("SimTimer", 360_000_000L, 9999, 9999, 999999,
+                                                999999999L, 999999L);
+        String[] lines = row.split("\n");
+        assertEquals(row, 2, lines.length);
+        assertEquals("* Active: 9999/9999 * Queued: 999999 * Completed: 999999999" +
+                     " * Rescheduled at once: 999999", lines[1]);
     }
 
     /**
