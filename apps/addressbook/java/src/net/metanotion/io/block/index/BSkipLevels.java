@@ -355,7 +355,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
         while (cur != null && lvlSet.add(cur)) {
             if (bf.log.shouldDebug())
                 bf.log.debug("Adding " + cur.print());
-            if (!cur.equals(this) && cur.key() == null && bf.log.shouldWarn())
+            if (!cur.equals(this) && cur.key() == null && bf.log.shouldDebug())
                 bf.log.debug("Null KEY!!! " + cur.print());
             cur = cur.levels[0];
         }
