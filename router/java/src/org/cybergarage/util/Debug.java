@@ -72,7 +72,8 @@ public final class Debug {
      * @param s message to log
      */
     public static final void message(String s) {
-        if (_log != null) _log.debug(s);
+        if (_log != null && _log.shouldDebug())
+            _log.debug(s);
     }
 
     /**
@@ -82,7 +83,7 @@ public final class Debug {
      * @param m2 second message to log
      */
     public static final void message(String m1, String m2) {
-        if (_log != null) {
+        if (_log != null && _log.shouldDebug()) {
             _log.debug(m1);
             _log.debug(m2);
         }
@@ -94,7 +95,8 @@ public final class Debug {
      * @param s warning message to log
      */
     public static final void warning(String s) {
-        if (_log != null) _log.warn(s);
+        if (_log != null && _log.shouldWarn())
+            _log.warn(s);
     }
 
     /**
@@ -104,7 +106,8 @@ public final class Debug {
      * @param e exception to log
      */
     public static final void warning(String m, Exception e) {
-        if (_log != null) _log.warn(m, e);
+        if (_log != null && _log.shouldWarn())
+            _log.warn(m, e);
     }
 
     /**
@@ -113,6 +116,7 @@ public final class Debug {
      * @param e exception to log
      */
     public static final void warning(Exception e) {
-        if (_log != null) _log.warn("", e);
+        if (_log != null && _log.shouldWarn())
+            _log.warn("", e);
     }
 }
