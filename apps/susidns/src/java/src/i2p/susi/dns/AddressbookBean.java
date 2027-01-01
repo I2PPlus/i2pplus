@@ -300,7 +300,7 @@ public class AddressbookBean extends BaseBean {
                                 _log.warn("HostChecker is null, cannot get category for: " + name);
                         }
                     } catch (Exception e) {
-                        _log.error("Error getting category for " + name + ": " + e.getMessage());
+                        _log.error("Error getting category for " + name + ": " + DataHelper.messageOf(e));
                     }
                     if (hostCategory == null || !category.equalsIgnoreCase(hostCategory)) {
                         if (_log.shouldDebug())
