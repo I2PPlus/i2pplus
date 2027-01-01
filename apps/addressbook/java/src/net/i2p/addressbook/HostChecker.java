@@ -275,7 +275,8 @@ public class HostChecker {
                         try {
                             int concurrentValue = Integer.parseInt(value);
                             if (concurrentValue > 160) {
-                                _log.warn("Configured concurrency " + concurrentValue + " is higher than permitted maximum -> Setting to 160");
+                                if (_log.shouldWarn())
+                                    _log.warn("Configured concurrency " + concurrentValue + " is higher than permitted maximum -> Setting to 160");
                                 concurrentValue = 160;
                             }
                             _maxConcurrent = concurrentValue;
@@ -729,7 +730,8 @@ public class HostChecker {
                     // Wait up to 5 minutes for category download to complete
                     for (int i = 0; i < 300; i++) {
                         if (_categoriesDownloaded.get()) {
-                            _log.info("Downloaded the host categories -> Starting the ping cycle");
+                            if (_log.shouldInfo())
+                                _log.info("Downloaded the host categories -> Starting the ping cycle");
                             schedulePingTask();
                             return;
                         }
@@ -737,7 +739,8 @@ public class HostChecker {
                     }
 
                     // Timeout reached - start ping cycle anyway
-                    _log.warn("Categories were not downloaded within the wait -> Starting the ping cycle anyway");
+                    if (_log.shouldWarn())
+                        _log.warn("Categories were not downloaded within the wait -> Starting the ping cycle anyway");
                     schedulePingTask();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -2838,10 +2841,12 @@ public class HostChecker {
         I2PAppContext ctx = I2PAppContext.getGlobalContext();
         Log log = ctx.logManager().getLog(HostChecker.class);
 
-        log.info("HostChecker results:");
+        if (log.shouldInfo())
+            log.info("HostChecker results:");
         for (Map.Entry<String, PingResult> entry : tester.getAllPingResults().entrySet()) {
             PingResult result = entry.getValue();
-            log.info(entry.getKey() + ": " + result + (result.reachable ? " (" + result.responseTime + "ms)" : ""));
+            if (log.shouldInfo())
+                log.info(entry.getKey() + ": " + result + (result.reachable ? " (" + result.responseTime + "ms)" : ""));
         }
     }
 

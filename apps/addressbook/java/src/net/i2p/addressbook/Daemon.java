@@ -933,8 +933,9 @@ public class Daemon {
         } catch (Exception e) {
             // The daemon keeps running without it: the subscriptions are still
             // fetched, only the expiry checks are missing.
-            _log.warn("HostChecker could not be started -> Hosts are not checked for expiry" +
-                      net.i2p.util.Log.errorWords(e));
+            if (_log.shouldWarn())
+                _log.warn("HostChecker could not be started -> Hosts are not checked for expiry" +
+                          net.i2p.util.Log.errorWords(e));
         }
 
         // wait

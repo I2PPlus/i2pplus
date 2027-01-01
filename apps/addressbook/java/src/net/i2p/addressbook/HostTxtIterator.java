@@ -78,7 +78,8 @@ class HostTxtIterator implements Iterator<Map.Entry<String, HostTxtEntry>>, Clos
         try {input.close();}
         catch (IOException ioe) {
             // Log warning but don't throw - we're cleaning up
-            _log.warn("Closing the host file failed" + Log.errorWords(ioe));
+            if (_log.shouldWarn())
+                _log.warn("Closing the host file failed" + Log.errorWords(ioe));
         }
         input = null;
         next = null;
