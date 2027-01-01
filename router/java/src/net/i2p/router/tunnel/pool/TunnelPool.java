@@ -7952,7 +7952,7 @@ public class TunnelPool {
                     // number that turns the exemption back on the hop.
                     _log.info(toString() + " -> Soft send failure charged to the destination, "
                               + "not the tunnel"
-                              + "\n* Status: " + MessageStatusMessage.getStatusString(status).toLowerCase() +
+                              + "\n* Status: " + MessageStatusMessage.getStatusString(status).toLowerCase(Locale.US) +
                               " (" + status + ')'
                               + " * Destination: [" + dest.toShortBase32() + ']'
                               + "\n* Timeouts / excused failures: " + _softAttribution.failuresFrom(dest, now)
