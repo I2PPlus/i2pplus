@@ -20,8 +20,22 @@ import net.i2p.router.util.PeerLogFormatter;
  */
 public class TunnelPoolIdentityWidthTest {
 
+    /**
+     * <p>Runs the identity-width cases; every form under test is a static function of
+     * the nickname and the destination, so the instance carries no state.
+     */
+    public TunnelPoolIdentityWidthTest() {}
+
+    /** <p>A destination all the cases share; its short base32 form is stable. */
     private static final Hash DEST = new Hash(new byte[32]);
 
+    /**
+     * <p>A nickname of {@code n} copies of {@code c}, longer than any cap allows.
+     *
+     * @param n how many characters to build
+     * @param c the character to fill with
+     * @return the name to hand to the formatter
+     */
     private static String fill(int n, char c) {
         StringBuilder sb = new StringBuilder(n);
         for (int i = 0; i < n; i++) {sb.append(c);}
@@ -30,15 +44,21 @@ public class TunnelPoolIdentityWidthTest {
 
     /**
      * <p>A pool prefix is "Client pool " plus the name, and the name is capped, so
-     * the prefix leaves room on the line for the sentence it heads.
+     * the prefix leaves room on the line for the sentence it heads. The cap is the
+     * log page less the arrow and the widest finding a pool writes - not the 32
+     * characters the formatter alone allows, which left 44 columns of subject before
+     * a single word of the finding.
      */
     @Test
     public void testPoolPrefixCapsTheNickname() {
         String prefix = TunnelPool.poolPrefix(fill(70, 'n'), DEST);
         assertTrue("[" + prefix + "]", prefix.startsWith("Client pool "));
-        int bound = "Client pool ".length() + PeerLogFormatter.NICKNAME_MAX;
-        assertTrue("[" + prefix.length() + "]", prefix.length() <= bound);
-        assertFalse("[" + prefix + "]", prefix.contains("..."));
+        assertTrue("[" + prefix.length() + "]", prefix.length() <= TunnelPool.POOL_LABEL_LIMIT);
+        // the cut is marked, so a reader sees the name was shortened
+        assertTrue("[" + prefix + "]", prefix.endsWith("..."));
+        // and the head it leads still fits the page beside the widest finding
+        String head = prefix + " -> Pruned 9999 stale untested tunnels the test queue never reached";
+        assertTrue("[" + head.length() + "]", head.length() <= 100);
     }
 
     /** <p>A short nickname is shown as the client sent it, and no hash is added. */

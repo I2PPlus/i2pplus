@@ -1,5 +1,9 @@
 package net.i2p.router.tunnel.pool;
 
+import java.util.Collections;
+import java.util.List;
+
+
 import static org.junit.Assert.*;
 
 import org.junit.Test;
@@ -98,16 +102,20 @@ public class TunnelPoolSoftFailureRateTest {
 
     /**
      * <p>The condemnation row names the traffic the gate weighed, with a unit on
-     * every value and an age rather than a timestamp, and stays inside the log's
-     * width.
+     * every value and an age rather than a timestamp, and every line of it stays
+     * inside the log's width.
      */
     @Test
     public void testCondemnDetailNamesTheTraffic() {
-        String detail = TunnelPool.softCondemnDetail(15, 3_000, NOW - 120_000, NOW);
-        assertTrue("[" + detail + "]", detail.contains("Carried: 3000 messages"));
-        assertTrue("[" + detail + "]", detail.contains("Share failed: 0.5%"));
-        assertTrue("[" + detail + "]", detail.contains("Last traffic: 120s"));
-        for (String seg : detail.split("\n")) {
+        String row = TunnelPool.condemnRow("Client pool ZzzOT", "outbound ", 15, true,
+                                           TunnelPool.softCondemnSegments(15, 3_000, NOW - 120_000,
+                                                                         NOW));
+        assertTrue("[" + row + "]", row.contains("Carried: 3000 messages"));
+        assertTrue("[" + row + "]", row.contains("Share failed: 0.5%"));
+        assertTrue("[" + row + "]", row.contains("Last traffic: 120s"));
+        assertTrue("[" + row + "]", row.startsWith("Client pool ZzzOT ->" +
+                                                  " Marked outbound tunnel failing after 15"));
+        for (String seg : row.split("\n")) {
             assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
         }
     }
@@ -118,12 +126,43 @@ public class TunnelPoolSoftFailureRateTest {
      */
     @Test
     public void testCondemnDetailHandlesNoTraffic() {
-        String detail = TunnelPool.softCondemnDetail(15, 0, 0, NOW);
+        String detail = join(TunnelPool.softCondemnSegments(15, 0, 0, NOW));
         assertTrue("[" + detail + "]", detail.contains("Carried: 0 messages"));
         assertTrue("[" + detail + "]", detail.contains("Share failed: 100%"));
         assertTrue("[" + detail + "]", detail.contains("Last traffic: Never"));
         // more failures than messages, the share is capped, not 1500%
-        String capped = TunnelPool.softCondemnDetail(15, 1, NOW - 1000, NOW);
+        String capped = join(TunnelPool.softCondemnSegments(15, 1, NOW - 1000, NOW));
         assertTrue("[" + capped + "]", capped.contains("Share failed: 100%"));
+    }
+
+    /**
+     * <p>The cumulative bar names what its count covers as a measurement beside the
+     * row, not a parenthetical on a 110-column run of the old form.
+     */
+    @Test
+    public void testCumulativeBarNamesWhatItCounted() {
+        String row = TunnelPool.condemnRow("Outbound exploratory pool", "", 9999, false,
+                                           Collections.<String>emptyList());
+        assertTrue("[" + row + "]", row.contains("cumulative failures"));
+        assertTrue("[" + row + "]", row.contains("Counted: data phase + test"));
+        assertTrue("[" + row + "]", !row.contains("("));
+        for (String seg : row.split("\n")) {
+            assertTrue("[" + seg.length() + " " + seg + "]", seg.length() <= 100);
+        }
+    }
+
+    /**
+     * <p>Segments joined the way a row carries them, so the assertions above read the
+     * same text the log page shows.
+     *
+     * @param segs the segments to join
+     * @return the joined text
+     */
+    private static String join(List<String> segs) {
+        StringBuilder sb = new StringBuilder();
+        for (String seg : segs) {
+            sb.append(" * ").append(seg);
+        }
+        return sb.toString();
     }
 }

@@ -19,6 +19,12 @@ import static org.junit.Assert.*;
 public class TunnelPoolPrefixTest {
 
     /**
+     * <p>Runs the prefix cases; the prefix is a static function of the nickname and
+     * the destination, so the instance carries no state.
+     */
+    public TunnelPoolPrefixTest() {}
+
+    /**
      * <p>A nickname is written bare, with no brackets around it.
      */
     @Test
@@ -85,5 +91,40 @@ public class TunnelPoolPrefixTest {
     public void testUnknownDestinationStillNamesThePool() {
         assertEquals("Client pool unknown destination", TunnelPool.poolPrefix(null, null));
         assertFalse(TunnelPool.poolPrefix(null, null).contains("["));
+    }
+
+    /**
+     * <p>The prefix is the subject of the head's line and the head cannot be broken,
+     * so a nickname at the limit the formatter allows - a torrent client naming its
+     * pool after the torrent - is cut to what leaves room for the finding and its
+     * measurements. The live row this caps measured 103 columns with the build-success
+     * ratio off the end.
+     */
+    @Test
+    public void thePrefixNeverOutgrowsTheHeadLine() {
+        String torrent = "I2PSnark - Autodesk 3D Studio Service Pack 2";
+        String prefix = TunnelPool.poolPrefix(torrent, null);
+        assertTrue(prefix + " is " + prefix.length() + " cols",
+                   prefix.length() <= TunnelPool.POOL_LABEL_LIMIT);
+        assertTrue(prefix, prefix.endsWith("..."));
+        // the widest label in a live ring, 29 columns, is cut to the budget too
+        String live = TunnelPool.poolPrefix("I2PSnark - Autodesk 3D Studio", null);
+        assertEquals("Client pool I2PSnark - Autodes...", live);
+        assertTrue(live + " is " + live.length() + " cols",
+                   live.length() <= TunnelPool.POOL_LABEL_LIMIT);
+        // and the head it leads still fits the page with the widest finding beside it
+        String row = live + " -> Pruned 9999 stale untested tunnels the test queue never reached";
+        assertEquals(100, row.length());
+    }
+
+    /**
+     * <p>A nickname that fits the budget is written whole - the cut is a bound on the
+     * subject, not a licence to abbreviate every pool name.
+     */
+    @Test
+    public void aNicknameInsideTheBudgetIsNotCut() {
+        String prefix = TunnelPool.poolPrefix("I2PSnark", null);
+        assertEquals("Client pool I2PSnark", prefix);
+        assertFalse(prefix, prefix.contains("..."));
     }
 }

@@ -3711,12 +3711,10 @@ public class TunnelPool {
         // tunnels, not short of publishing.
         if (_log.shouldInfo()) {
             if (republishHasReplacement(live)) {
-                _log.info(toString() + " -> " + deadLeaseRepublishLine(dead, published.getLeaseCount()));
+                _log.info(deadLeaseRepublishLine(toString(), dead, published.getLeaseCount()));
             } else if (now >= _nextDeadLeaseNothingLog) {
                 _nextDeadLeaseNothingLog = now + DEAD_LEASE_NOTHING_LOG_GAP_MS;
-                _log.info(toString() + " -> Republishing the LeaseSet to keep it flooded" +
-                          "\n* No advertised lease has a session * Dead leases: " + dead +
-                          " of " + published.getLeaseCount());
+                _log.info(deadLeaseNothingRow(toString(), dead, published.getLeaseCount()));
             }
         }
         refreshLeaseSet(true);
@@ -3734,14 +3732,35 @@ public class TunnelPool {
      * pool had a live tunnel to publish instead - which is the question the row
      * exists to answer.
      *
+     * @param pool the pool's own label, the subject of the row
      * @param dead advertised leases whose tunnel has no session to its local hop
      * @param advertised leases the published LeaseSet carries, at least one
-     * @return the message that follows the pool's own name, never null
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
-    static String deadLeaseRepublishLine(int dead, int advertised) {
-        return "Republishing the LeaseSet, a lease has no session" +
-               " * Dead leases: " + dead + " of " + advertised;
+    static String deadLeaseRepublishLine(String pool, int dead, int advertised) {
+        return Log.packRow(pool + " -> Republishing the LeaseSet, a lease has no session",
+                           Collections.singletonList("Dead leases: " + dead + " of " + advertised));
+    }
+
+    /**
+     * <p>The row for the other state the same check fires on: no advertised lease has
+     * a session at all, so the republish cannot correct anything and only refreshes
+     * lifetimes to keep the destination findable until a replacement build lands.
+     * <p>It is throttled per pool because a pool short of tunnels republishes on every
+     * cycle - 26 rows over 22 minutes across 6 pools on a measured router.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param dead advertised leases whose tunnel has no session to its local hop
+     * @param advertised leases the published LeaseSet carries, at least one
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String deadLeaseNothingRow(String pool, int dead, int advertised) {
+        List<String> segs = new ArrayList<>(2);
+        segs.add("No advertised lease has a session");
+        segs.add("Dead leases: " + dead + " of " + advertised);
+        return Log.packRow(pool + " -> Republishing the LeaseSet to keep it flooded", segs);
     }
 
     /**
@@ -5636,10 +5655,8 @@ public class TunnelPool {
                     // with builds in flight is refusing the surplus it started while it
                     // had room - the only way to tell that waste from a pool that is
                     // simply being asked for more tunnels than it can hold.
-                    _log.debug(toString() + " -> Pool at capacity, all tunnels GOOD (" +
-                              usable + " >= max " + maxUsable + ", target: " + target + ")" +
-                              "\n* Expiring: " + dying + " * In flight: " + getInProgressCount() +
-                              "\n* " + info);
+                    _log.debug(capacityRow(toString(), usable, maxUsable, target, dying,
+                                           getInProgressCount(), info));
                 }
                 return false;
             }
@@ -6885,9 +6902,8 @@ public class TunnelPool {
                                      room);
             if (untestedAdded > 0 && _log.shouldInfo()) {
                 _log.infoThrottled("pool-untested-lease-" + toString(),
-                                   toString() + " -> LeaseSet topped up with untested tunnels" +
-                                   " * Leases: " + rv.size() + " of " + wantedLeases +
-                                   " * Added: " + untestedAdded);
+                                   topUpRow(toString(), "untested tunnels",
+                                            rv.size(), wantedLeases, untestedAdded));
             }
             room -= untestedAdded;
         }
@@ -6899,9 +6915,8 @@ public class TunnelPool {
                                         room);
             if (testingAdded > 0 && _log.shouldInfo()) {
                 _log.infoThrottled("pool-testing-lease-" + toString(),
-                                   toString() + " -> LeaseSet topped up with tunnels mid-test" +
-                                   " * Leases: " + rv.size() + " of " + wantedLeases +
-                                   " * Added: " + testingAdded);
+                                   topUpRow(toString(), "tunnels mid-test",
+                                            rv.size(), wantedLeases, testingAdded));
             }
         }
         // The collection pass counted every one of these as a rejection, so
@@ -6912,6 +6927,28 @@ public class TunnelPool {
             unrejectTunnel(rejected, rv.get(i), hasGood, expireAfter);
         }
         return rv;
+    }
+
+    /**
+     * <p>The row for a LeaseSet filled out past its GOOD tunnels, naming the tier it
+     * had to reach into and what the set looks like afterwards.
+     * <p>Hand-joined the row ran 108 columns on a live router: the pool label, the
+     * finding and the three counts in one unbreakable run, so the count that says how
+     * far short the set still is sat past the page.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param tier the class of tunnel the set had to take, in words
+     * @param leases leases the set now carries
+     * @param wantedLeases leases the set was asked for
+     * @param added tunnels this tier contributed
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String topUpRow(String pool, String tier, int leases, int wantedLeases, int added) {
+        List<String> segs = new ArrayList<>(2);
+        segs.add("Leases: " + leases + " of " + wantedLeases);
+        segs.add("Added: " + added);
+        return Log.packRow(pool + " -> LeaseSet topped up with " + tier, segs);
     }
 
     /**
@@ -7102,8 +7139,8 @@ public class TunnelPool {
      */
     private boolean hasInboundGateway(TunnelInfo tunnel) {
         if (tunnel.getReceiveTunnelId(0) == null || tunnel.getPeer(0) == null) {
-            _log.error(toString() + " -> Tunnel has no inbound gateway or tunnel ID" +
-                       "\n* Tunnel: " + tunnel);
+            _log.error(Log.packRow(toString() + " -> Tunnel has no inbound gateway or tunnel ID",
+                                   Collections.singletonList("Tunnel: " + tunnel)));
             return false;
         }
         return true;
@@ -7964,12 +8001,11 @@ public class TunnelPool {
             if (chargesPeersOnReport(cfg.getTunnelFailed(), cfg.getTestStatus())) {
                 if (_log.shouldWarn() && shouldLogSendFailure(now, _lastCondemnWarnTime)) {
                     _lastCondemnWarnTime = now;
-                    _log.warn(toString() + " -> Marked " + tunnelDirection() + "tunnel failing after " +
-                              failures +
-                              (soft ? " soft failures" +
-                                      softCondemnDetail(failures, cfg.getProcessedMessagesCount(),
-                                                        cfg.getLastRealTraffic(), now)
-                                    : " cumulative failures (data-phase + test)"));
+                    _log.warn(condemnRow(toString(), tunnelDirection(), failures, soft,
+                                         soft ? softCondemnSegments(failures,
+                                                    cfg.getProcessedMessagesCount(),
+                                                    cfg.getLastRealTraffic(), now)
+                                              : Collections.<String>emptyList()));
                 }
                 failWithCount(cfg, failures);
                 tellProfileFailed(cfg);
@@ -8219,8 +8255,8 @@ public class TunnelPool {
     }
 
     /**
-     * <p>The traffic the rate gate weighed, as a continuation bullet for the row
-     * that condemns a tunnel on soft failures.
+     * <p>The traffic the rate gate weighed, as the measurements beside the row that
+     * condemns a tunnel on soft failures.
      * <p>The row otherwise reports a count and nothing else, and a count cannot
      * be read: 15 timeouts on a tunnel that carried 20 sends and 15 timeouts on
      * one that carried 3,000 are different findings, and the second is not a
@@ -8233,20 +8269,51 @@ public class TunnelPool {
      * @param lastRealTraffic when it last carried real traffic, in ms since the
      *                        epoch, or 0 if it never has
      * @param now current time in ms since the epoch
-     * @return a continuation bullet naming the traffic, the failing share and
+     * @return the segments naming the traffic, the failing share and how long ago the
+     *         tunnel last carried anything, in order
      *         how long ago the tunnel last carried anything
      * @since 0.9.72+
      */
-    static String softCondemnDetail(int softFailures, int messages, long lastRealTraffic,
-                                    long now) {
+    static List<String> softCondemnSegments(int softFailures, int messages, long lastRealTraffic,
+                                            long now) {
         // A tenth of a percent, so a busy tunnel's 0.5% does not read as 0%, and
         // written without a decimal point only when there is nothing after it.
         long tenthPct = Math.min(1000, Math.round(1000d * softFailures / Math.max(1, messages)));
         String share = tenthPct % 10 == 0 ? Long.toString(tenthPct / 10)
                                           : tenthPct / 10 + "." + tenthPct % 10;
-        return "\n* Carried: " + messages + " messages * Share failed: " + share + '%' +
-               " * Last traffic: " +
-               (lastRealTraffic > 0 ? DataHelper.formatDuration(now - lastRealTraffic) : "Never");
+        List<String> segs = new ArrayList<>(3);
+        segs.add("Carried: " + messages + " messages");
+        segs.add("Share failed: " + share + '%');
+        segs.add("Last traffic: " +
+                 (lastRealTraffic > 0 ? DataHelper.formatDuration(now - lastRealTraffic) : "Never"));
+        return segs;
+    }
+
+    /**
+     * <p>The row for a tunnel condemned past a failure bar, with the evidence beside
+     * it.
+     * <p>Hand-joined, the cumulative form ran 110 columns on a live router - pool
+     * label, finding and explanation in one unbreakable run - and the soft form hung
+     * its three measurements behind one continuation marker, where the packer could
+     * not re-break them.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param direction {@link #tunnelDirection()}, empty for an exploratory pool
+     * @param failures failures counted against the tunnel
+     * @param soft true if the bar crossed was the soft-failure one
+     * @param detail the traffic evidence, from {@link #softCondemnSegments}, empty for
+     *               the cumulative bar
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String condemnRow(String pool, String direction, int failures, boolean soft,
+                             List<String> detail) {
+        List<String> segs = new ArrayList<>(4);
+        if (!soft)
+            segs.add("Counted: data phase + test");
+        segs.addAll(detail);
+        return Log.packRow(pool + " -> Marked " + direction + "tunnel failing after " +
+                           failures + (soft ? " soft failures" : " cumulative failures"), segs);
     }
 
     /**
@@ -8777,8 +8844,7 @@ public class TunnelPool {
             }
             _lastRefreshTime = now;
             if (_log.shouldDebug()) {
-                _log.debug(toString() + "\n* Refreshing LeaseSet" +
-                           " (force: " + effectiveForce + ", count: " + size() + ")");
+                _log.debug(refreshRow(toString(), effectiveForce, size()));
             }
             publishRefreshedLeaseSet(now);
             // On each publish cycle, clean out tunnels that haven't passed
@@ -10565,9 +10631,7 @@ public class TunnelPool {
         _lastStressSpareSuccessPct = successPct;
         _lastStressSpareKept = stats.stressKept;
         if (_log.shouldWarn()) {
-            _log.warn(toString() + " -> Kept soft-failing tunnels in service" +
-                      " * Tunnels: " + stats.stressKept +
-                      " * Build success: " + successPct + '%');
+            _log.warn(stressSpareRow(toString(), stats.stressKept, successPct));
         }
     }
 
@@ -11211,6 +11275,191 @@ public class TunnelPool {
     }
 
     /**
+     * <p>The row for a build pass that started replacements on its own initiative.
+     * <p>The pool tally was one run of six values behind a {@code \n* } marker, so it
+     * could not break and ran 106 columns on a live router - the deficit and the
+     * builds already in flight, the two numbers that say whether the pool is
+     * catching up, sat past the page.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param needed replacements this pass is starting
+     * @param emergencies consecutive emergencies that raised the build target, 0 to
+     *                    leave the boost off the row
+     * @param safe tunnels usable now
+     * @param healthySafe usable tunnels that are not soft-degraded
+     * @param nearExpiry tunnels expiring inside the replacement window
+     * @param failing tunnels failing their tests
+     * @param deficit how far the pool is short of its target
+     * @param inProgress builds already in flight
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String proactiveRow(String pool, int needed, int emergencies, int safe,
+                               int healthySafe, int nearExpiry, int failing, int deficit,
+                               int inProgress) {
+        List<String> segs = new ArrayList<>(7);
+        segs.add("Safe: " + safe + " (" + healthySafe + " healthy)");
+        segs.add("Expiring: " + nearExpiry);
+        segs.add("Failing: " + failing);
+        segs.add("Deficit: " + deficit);
+        segs.add("In progress: " + inProgress);
+        if (emergencies > 0)
+            segs.add("Boosted by: " + emergencies);
+        return Log.packRow(pool + " -> Proactively building " + needed + " replacements",
+                           segs);
+    }
+
+    /**
+     * <p>The row for a pool that kept failing tunnels in service because replacing
+     * them would leave it with nothing to use.
+     * <p>Hand-joined the row measured 103 columns on a live router - the label, the
+     * finding and the two measurements in one run - with the build-success ratio that
+     * says why the pool is being lenient off the end.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param kept soft-failing tunnels left in service
+     * @param successPct build success as a whole percentage
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String stressSpareRow(String pool, int kept, int successPct) {
+        List<String> segs = new ArrayList<>(2);
+        segs.add("Tunnels: " + kept);
+        segs.add("Build success: " + successPct + '%');
+        return Log.packRow(pool + " -> Kept soft-failing tunnels in service", segs);
+    }
+
+    /**
+     * <p>The per-sweep row under the throttled zombie summary: what this sweep took
+     * out, and how many the summary still owes.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param removed zombie tunnels this sweep removed
+     * @param sinceRow zombie tunnels removed since the last summary row was written
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String zombieDebugRow(String pool, int removed, int sinceRow) {
+        return Log.packRow(pool + " -> Cleaned up " + removed +
+                           (removed == 1 ? " expired zombie tunnel" : " expired zombie tunnels"),
+                           Collections.singletonList("Total since the last row: " + sinceRow));
+    }
+
+    /**
+     * <p>The row for a deficit build, naming the bucket the deficit actually came
+     * from - the row used to say "aging leases" for a pool whose tunnels had failed
+     * or failed their last test, 151 rows of it, and at 100s of pool age the leases
+     * could not have been aging.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param needed replacements this pass is starting
+     * @param reason what the deficit came from, in words
+     * @param fresh tunnels usable and not near expiry
+     * @param target the pool's effective build target
+     * @param failed tunnels failing their tests, 0 to leave the segment off
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String deficitBuildRow(String pool, int needed, String reason, int fresh, int target,
+                                  int failed) {
+        List<String> segs = new ArrayList<>(2);
+        segs.add("Fresh: " + fresh + " / " + target);
+        if (failed > 0)
+            segs.add("Failed: " + failed);
+        return Log.packRow(pool + " -> Building " + needed + " replacements for " + reason, segs);
+    }
+
+    /**
+     * <p>The row for a fresh-build pass this pool cannot run, naming the gate that
+     * refused it.
+     * <p>The old rows dumped their state instead - {@code alive: true * Inbound: true
+     * * Exploratory: false} at 106 columns, and {@code last deficit build 5000ms ago
+     * (dedup)} - and never said which condition failed, so reading one meant knowing
+     * the gate from the source.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param reason the gate that refused, in words
+     * @return the row on one line, never null
+     * @since 0.9.72+
+     */
+    static String freshSkipRow(String pool, String reason) {
+        return Log.packRow(pool + " -> Skipping a fresh build",
+                           Collections.singletonList("Reason: " + reason));
+    }
+
+    /**
+     * <p>The row for a pool that has no room for the build that just arrived, with the
+     * counts that say whether the surplus was wasted or the pool is simply full.
+     * <p>The old row put the capacity comparison in a parenthetical and the rest on two
+     * hand-broken continuation lines - three lines for one event - and the tunnel being
+     * refused came last, where the reader had to scroll for it.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param usable usable tunnels in the pool before this add
+     * @param maxUsable capacity ceiling above which the add is refused
+     * @param target the ordinary active-count target
+     * @param dying usable tunnels inside the pre-build window, about to free a slot
+     * @param inProgress builds still in flight
+     * @param tunnel the build being refused
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String capacityRow(String pool, int usable, int maxUsable, int target, int dying,
+                              int inProgress, Object tunnel) {
+        List<String> segs = new ArrayList<>(6);
+        segs.add("Usable: " + usable);
+        segs.add("Capacity: " + maxUsable);
+        segs.add("Target: " + target);
+        segs.add("Expiring: " + dying);
+        segs.add("In flight: " + inProgress);
+        segs.add("Refused: " + tunnel);
+        return Log.packRow(pool + " -> Pool at capacity, all tunnels GOOD", segs);
+    }
+
+    /**
+     * <p>The row for a LeaseSet publish, saying in its own words whether a gate forced
+     * the publish or the pool is publishing on schedule.
+     * <p>The old row led with the pool alone on its first line, then the event with a
+     * {@code force: true} flag and a bare count in a parenthetical - two lines, and the
+     * flag told a reader nothing who had not read the gate.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param forced the effective force flag, true if a gate made the publish urgent
+     * @param tunnels tunnels the published LeaseSet will carry
+     * @return the row on one line, never null
+     * @since 0.9.72+
+     */
+    static String refreshRow(String pool, boolean forced, int tunnels) {
+        return Log.packRow(pool + " -> " +
+                           (forced ? "Forcing a LeaseSet publish" : "Publishing the LeaseSet"),
+                           Collections.singletonList("Tunnels: " + tunnels));
+    }
+
+    /**
+     * <p>The row for a build pass that started nothing because the pool already has
+     * enough builds in flight.
+     * <p>The old row broke the same four counts over three lines by hand, spending a
+     * line on each pair, and spelled the pool's own state out in prose where a short
+     * label does the job.
+     *
+     * @param pool the pool's own label, the subject of the row
+     * @param inProgress builds already in flight
+     * @param cap how many builds this pool may have in flight
+     * @param target the pool's effective build target
+     * @param safeActive tunnels usable and not near expiry
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String buildCapRow(String pool, int inProgress, int cap, int target, int safeActive) {
+        List<String> segs = new ArrayList<>(4);
+        segs.add("In flight: " + inProgress);
+        segs.add("Build cap: " + cap);
+        segs.add("Target: " + target);
+        segs.add("Safe: " + safeActive);
+        return Log.packRow(pool + " -> Skipping a build pass", segs);
+    }
+
+    /**
      * <p>The clock every throttled per-pool row is measured on: the wall clock.
      * <p>A row that reports "7 in 5m" makes a claim about real elapsed time, so its
      * throttle has to be measured in real time too. The router's estimated clock - what
@@ -11306,9 +11555,8 @@ public class TunnelPool {
                     _log.warn(zombieCleanupLine(toString(), _zombiesSinceCleanupLog, windowMs));
                 _zombiesSinceCleanupLog = 0;
             } else if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Cleaned up " + stats.expiredZombies +
-                           " expired zombie tunnels * Total since the last row: " +
-                           _zombiesSinceCleanupLog);
+                _log.debug(zombieDebugRow(toString(), stats.expiredZombies,
+                                          _zombiesSinceCleanupLog));
             }
         }
         if (stats.staleUntestedCount > 0 && _log.shouldWarn()) {
@@ -11404,9 +11652,7 @@ public class TunnelPool {
           if (inProgress >= cap) {
 
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Skipping build\n* Builds in progress: " + inProgress +
-                          " * Build cap: " + cap + "\n* Tunnel target: " + target +
-                          " * Safe active tunnels: " + safeActive);
+                _log.debug(buildCapRow(toString(), inProgress, cap, target, safeActive));
             }
             return true;
         }
@@ -11510,16 +11756,11 @@ public class TunnelPool {
                 return;
             }
             if (_log.shouldInfo()) {
-                String boost = _consecutiveEmergencies > 0 ? " * Boosted by " + _consecutiveEmergencies : "";
-                // One row per pool per minute: every build pass that finds a
-                // deficit wrote one, 361 rows in 92 minutes, while the pool
-                // tally on the second line barely moved between passes.
                 _log.infoThrottled("pool-proactive-" + toString(),
-                                   toString() + " -> Proactively building " + needed +
-                                   " replacements" + boost +
-                                   "\n* Safe: " + stats.safeActive + " (" + countHealthySafe(stats) + " healthy)" +
-                                   " * Expiring: " + stats.nearExpiry + " * Failing: " + stats.failingCount +
-                                   " * Deficit: " + deficit + " * In progress: " + currentInProgress);
+                                   proactiveRow(toString(), needed,
+                                                _consecutiveEmergencies, stats.safeActive,
+                                                countHealthySafe(stats), stats.nearExpiry,
+                                                stats.failingCount, deficit, currentInProgress));
             }
             _lastDeficitBuildTime = now;
             // Collapsed pools (zero safe, tunnels expiring) are effectively
@@ -12364,9 +12605,8 @@ public class TunnelPool {
                 // failed their last test - 151 rows, and at 100s of pool age the
                 // leases could not have been aging.
                 String reason = counts.aging > 0 ? "aging leases" : "failed tunnels";
-                _log.info(toString() + " -> Building " + needed + " replacements for " + reason +
-                          " * Fresh: " + counts.fresh + " / " + target +
-                          (counts.failed > 0 ? " * Failed: " + counts.failed : ""));
+                _log.info(deficitBuildRow(toString(), needed, reason, counts.fresh, target,
+                                          counts.failed));
             }
             buildReplacementTunnels(needed, false);
         } finally { _ensuringTunnels.set(false); }
@@ -12380,9 +12620,8 @@ public class TunnelPool {
     private boolean isFreshBuildEligible() {
         if (!_alive || !isServerPool()) {
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Skipping fresh build: alive: " + _alive +
-                          " * Inbound: " + _settings.isInbound() +
-                          " * Exploratory: " + _settings.isExploratory());
+                _log.debug(freshSkipRow(toString(),
+                                        _alive ? "Not an inbound server pool" : "Pool is stopped"));
             }
             return false;
         }
@@ -12496,8 +12735,8 @@ public class TunnelPool {
     private boolean shouldDedupeFreshBuild(long now) {
         if (now - _lastDeficitBuildTime < 5000) {
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Skipping fresh build: last deficit build " +
-                          (now - _lastDeficitBuildTime) + "ms ago (dedup)");
+                _log.debug(freshSkipRow(toString(), "A deficit build started " +
+                                        DataHelper.formatDuration(now - _lastDeficitBuildTime) + " ago"));
             }
             return true;
         }
@@ -12512,7 +12751,7 @@ public class TunnelPool {
     private boolean isPoolInBackoff() {
         if (_manager.getExecutor().isPoolInBackoff(this)) {
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Skipping fresh build, pool in backoff");
+                _log.debug(freshSkipRow(toString(), "Pool in backoff"));
             }
             return true;
         }
@@ -13659,13 +13898,53 @@ public class TunnelPool {
         rv.append("Client pool ");
         String nick = PeerLogFormatter.nickname(nickname);
         if (nick != null) {
-            rv.append(nick);
+            rv.append(fitNickname(nick));
         } else if (dest != null) {
             rv.append('[').append(dest.toShortBase32()).append(']');
         } else {
             rv.append("unknown destination");
         }
         return rv.toString();
+    }
+
+    /**
+     * <p>Characters the pool prefix may hold - the log page, less the arrow and the
+     * longest finding written after it with its measurements. The head is one
+     * indivisible run: the packer moves a row's measurements onto continuation
+     * lines but cannot break the subject, so a long nickname spends columns no
+     * later row can get back.
+     * <p>A nickname is free text the operator chose - a torrent client names its
+     * pool after the torrent - and {@link PeerLogFormatter#nickname} allows 32
+     * characters of it, which with the words that name the label is 44 columns of
+     * subject on a 100-column page before a single word of the finding. The budget
+     * leaves the widest finding this class writes its columns: {@code Pruned 9999
+     * stale untested tunnels the test queue never reached} is 63, and the row's
+     * measurements then pack beside or below it.
+     */
+    static final int POOL_LABEL_LIMIT = 100 - " -> ".length() - 63;
+
+    /**
+     * <p>What a cut nickname ends with, so a reader sees the name was shortened. It is
+     * counted inside the nickname budget, not added to it.
+     */
+    private static final String TRUNCATION = "...";
+
+    /**
+     * <p>Characters the nickname part gets - the label budget less the words that
+     * say what the label is.
+     */
+    static final int NICKNAME_LIMIT = POOL_LABEL_LIMIT - "Client pool ".length();
+
+    /**
+     * <p>A nickname over {@link #NICKNAME_LIMIT}, cut on the budget with
+     * {@link #TRUNCATION} counted inside it.
+     *
+     * @param nick the nickname as the formatter returned it, never null
+     * @return the nickname whole, or cut to the budget
+     */
+    static String fitNickname(String nick) {
+        if (nick.length() <= NICKNAME_LIMIT) {return nick;}
+        return nick.substring(0, NICKNAME_LIMIT - TRUNCATION.length()) + TRUNCATION;
     }
 
     /**

@@ -306,6 +306,165 @@ public class TunnelLogFormatTest {
      *
      * @param entry the entry as emitted by one of the log-line builders, split on its newlines
      */
+    /**
+     * <p>The proactive-build row names the pool's whole tally. Hand-joined, the tally
+     * was one run behind a continuation marker - it could not break - and measured
+     * 106 columns on a live router, with the deficit and the builds already in flight,
+     * the two numbers that say whether the pool is catching up, past the page.
+     */
+    @Test
+    public void proactiveRowPacksThePoolTallyInsideThePage() {
+        String entry = TunnelPool.proactiveRow("Client pool I2PSnark - Pool 5", 2, 3, 1,
+                                               0, 4, 2, 3, 5);
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.startsWith("Client pool I2PSnark - Pool 5 ->" +
+                                          " Proactively building 2 replacements"));
+        assertTrue(entry, entry.contains("Deficit: 3"));
+        assertTrue(entry, entry.contains("In progress: 5"));
+        assertTrue(entry, entry.contains("Boosted by: 3"));
+    }
+
+    /**
+     * <p>A pool that has not been through consecutive emergencies carries no boost
+     * segment, and a tally of small counts fits beside the finding on one line.
+     */
+    @Test
+    public void proactiveRowLeavesTheBoostOffWhenThereIsNone() {
+        String entry = TunnelPool.proactiveRow("Inbound exploratory pool", 1, 0, 3, 3, 0, 0, 1, 0);
+        assertTrue(entry, !entry.contains("Boosted by:"));
+        assertWithinLimit(entry);
+    }
+
+
+    /**
+     * <p>A LeaseSet filled past its GOOD tunnels says which tier it reached into and
+     * how short it still is. Hand-joined the row ran 108 columns on a live router, with
+     * the shortfall past the page.
+     */
+    @Test
+    public void topUpRowKeepsTheShortfallReadable() {
+        String entry = TunnelPool.topUpRow("Client pool I2PSnark - Pool 5", "untested tunnels",
+                                           3, 8, 2);
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.startsWith("Client pool I2PSnark - Pool 5 ->" +
+                                          " LeaseSet topped up with untested tunnels"));
+        assertTrue(entry, entry.contains("Leases: 3 of 8"));
+        assertTrue(entry, entry.contains("Added: 2"));
+    }
+
+    /**
+     * <p>A pool that kept failing tunnels in service names the leniency and the two
+     * measurements that justify it - the build-success ratio is what makes the row
+     * actionable, and it sat past the page at 103 columns.
+     */
+    @Test
+    public void stressSpareRowCarriesTheRatioThatJustifiesIt() {
+        String entry = TunnelPool.stressSpareRow("Client pool I2PSnark - Pool 5", 1, 67);
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.contains("Kept soft-failing tunnels in service"));
+        assertTrue(entry, entry.contains("Tunnels: 1"));
+        assertTrue(entry, entry.contains("Build success: 67%"));
+    }
+
+    /**
+     * <p>The per-sweep zombie row under the throttled summary counts one sweep and the
+     * total the summary still owes, and says so in words rather than a bare number.
+     */
+    @Test
+    public void zombieDebugRowSeparatesOneSweepFromTheTotal() {
+        String entry = TunnelPool.zombieDebugRow("Outbound exploratory pool", 1, 7);
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.contains("Cleaned up 1 expired zombie tunnel"));
+        assertTrue(entry, entry.contains("Total since the last row: 7"));
+        entry = TunnelPool.zombieDebugRow("Outbound exploratory pool", 7, 7);
+        assertTrue(entry, entry.contains("Cleaned up 7 expired zombie tunnels"));
+    }
+
+    /**
+     * <p>A deficit build names the bucket the deficit came from and leaves the failed
+     * count off when there is nothing failed - an empty segment reads as a defect.
+     */
+    @Test
+    public void deficitBuildRowNamesTheBucketItCameFrom() {
+        String entry = TunnelPool.deficitBuildRow("Client pool update.skank", 2, "failed tunnels",
+                                                  1, 3, 4);
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.contains("Building 2 replacements for failed tunnels"));
+        assertTrue(entry, entry.contains("Fresh: 1 / 3"));
+        assertTrue(entry, entry.contains("Failed: 4"));
+        entry = TunnelPool.deficitBuildRow("Inbound exploratory pool", 1, "aging leases", 3, 4, 0);
+        assertTrue(entry, !entry.contains("Failed:"));
+        assertWithinLimit(entry);
+    }
+
+    /**
+     * <p>A fresh build that cannot run names the gate that refused it. The old row
+     * dumped three booleans - {@code alive: true * Inbound: true * Exploratory: false}
+     * - and the reader had to know which one mattered.
+     */
+    @Test
+    public void freshSkipRowNamesTheGateNotTheBooleans() {
+        String entry = TunnelPool.freshSkipRow("Outbound exploratory pool",
+                                               "Not an inbound server pool");
+        assertWithinLimit(entry);
+        assertEquals(entry, 1, entry.split("\n").length);
+        assertTrue(entry, entry.equals("Outbound exploratory pool ->" +
+                                       " Skipping a fresh build * Reason: Not an inbound" +
+                                       " server pool"));
+        assertTrue(entry, !entry.contains("alive:"));
+    }
+
+
+    /**
+     * <p>A pool at its ceiling reports the counts that say whether the surplus was
+     * wasted. The old row spent three lines on them and put the refused tunnel last.
+     */
+    @Test
+    public void capacityRowNamesTheCountsNotTheParenthetical() {
+        String entry = TunnelPool.capacityRow("Client pool I2PSnark - Pool 5", 5, 4, 3, 1, 2,
+                                              "H0:1235 -> H1:2345 -> H2:2345");
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.startsWith("Client pool I2PSnark - Pool 5 ->" +
+                                          " Pool at capacity, all tunnels GOOD"));
+        assertTrue(entry, entry.contains("Usable: 5"));
+        assertTrue(entry, entry.contains("Capacity: 4"));
+        assertTrue(entry, entry.contains("In flight: 2"));
+        assertTrue(entry, entry.contains("Refused: H0:1235"));
+        assertTrue(entry, !entry.contains("("));
+    }
+
+    /**
+     * <p>A forced publish says so in words instead of a {@code force: true} flag in a
+     * parenthetical, and the tunnel count carries its object.
+     */
+    @Test
+    public void refreshRowSaysWhatForcedThePublish() {
+        String forced = TunnelPool.refreshRow("Inbound exploratory pool", true, 3);
+        String normal = TunnelPool.refreshRow("Inbound exploratory pool", false, 3);
+        assertTrue(forced, forced.contains("Forcing a LeaseSet publish"));
+        assertTrue(normal, normal.contains("Publishing the LeaseSet"));
+        assertTrue(normal, normal.contains("Tunnels: 3"));
+        assertTrue(normal, !normal.contains("force:"));
+        assertEquals(normal, 1, normal.split("\n").length);
+        assertWithinLimit(forced);
+        assertWithinLimit(normal);
+    }
+
+    /**
+     * <p>A build pass that started nothing keeps its four counts inside the page. The
+     * old row spent three lines on them, one pair per line.
+     */
+    @Test
+    public void buildCapRowKeepsTheFourCountsInsideThePage() {
+        String entry = TunnelPool.buildCapRow("Outbound exploratory pool", 8, 8, 6, 3);
+        assertWithinLimit(entry);
+        assertTrue(entry, entry.startsWith("Outbound exploratory pool -> Skipping a build pass"));
+        assertTrue(entry, entry.contains("In flight: 8"));
+        assertTrue(entry, entry.contains("Build cap: 8"));
+        assertTrue(entry, entry.contains("Safe: 3"));
+    }
+
+
     private static void assertWithinLimit(String entry) {
         for (String line : entry.split("\n")) {
             assertTrue("line over 100 chars (" + line.length() + "): " + line, line.length() <= 100);

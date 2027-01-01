@@ -1,13 +1,15 @@
 package net.i2p.router.tunnel.pool;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 /**
- * <p>Unit tests for {@link TunnelPool#deadLeaseRepublishLine(int, int)}, the row a
- * pool writes when it republishes because an advertised lease has no transport
- * session to its local hop.
+ * <p>Unit tests for {@link TunnelPool#deadLeaseRepublishLine(String, int, int)} and
+ * {@link TunnelPool#deadLeaseNothingRow(String, int, int)}, the rows a pool writes
+ * when it republishes because an advertised lease has no transport session to its
+ * local hop.
  * <p>The row used to carry the dead count alone - {@code Leases: 1} - which cannot
  * be read as either of the two states it fires on. One dead lease among eight
  * advertised is corrected by the republish, which withholds it; one dead lease among
@@ -29,7 +31,7 @@ public class TunnelPoolDeadLeaseRowTest {
     /** <p>The dead count carries the advertised total it is a part of. */
     @Test
     public void deadCountCarriesItsDenominator() {
-        String row = TunnelPool.deadLeaseRepublishLine(1, 8);
+        String row = TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 1, 8);
         assertTrue(row, row.contains("Dead leases: 1 of 8"));
         // the old form named no object and no total
         assertTrue(row, !row.contains(" * Leases: 1"));
@@ -41,28 +43,46 @@ public class TunnelPoolDeadLeaseRowTest {
      */
     @Test
     public void whollyDeadSetIsDistinguishable() {
-        assertTrue(TunnelPool.deadLeaseRepublishLine(1, 1),
-                   TunnelPool.deadLeaseRepublishLine(1, 1).contains("Dead leases: 1 of 1"));
-        assertTrue(TunnelPool.deadLeaseRepublishLine(8, 8),
-                   TunnelPool.deadLeaseRepublishLine(8, 8).contains("Dead leases: 8 of 8"));
-        assertTrue(TunnelPool.deadLeaseRepublishLine(1, 8),
-                   TunnelPool.deadLeaseRepublishLine(1, 8).contains("Dead leases: 1 of 8"));
+        assertTrue(TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 1, 1),
+                   TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 1, 1).contains("Dead leases: 1 of 1"));
+        assertTrue(TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 8, 8),
+                   TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 8, 8).contains("Dead leases: 8 of 8"));
+        assertTrue(TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 1, 8),
+                   TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 1, 8).contains("Dead leases: 1 of 8"));
     }
 
     /** <p>The subject still names what the pool is doing, for grepping. */
     @Test
     public void subjectStillNamesTheRepublish() {
-        String row = TunnelPool.deadLeaseRepublishLine(2, 4);
-        assertTrue(row, row.startsWith("Republishing the LeaseSet, a lease has no session"));
+        String row = TunnelPool.deadLeaseRepublishLine("Client pool ZzzOT", 2, 4);
+        assertTrue(row, row.startsWith("Client pool ZzzOT ->" +
+                                       " Republishing the LeaseSet, a lease has no session"));
+    }
+
+    /**
+     * <p>The row for a pool with nothing to publish says so in words. Hand-joined it
+     * ran 106 columns on a live router - the pool label, the finding and the two
+     * counts in one run, with the count that says how bad it is past the page.
+     */
+    @Test
+    public void nothingToPublishSaysSoInWords() {
+        String row = TunnelPool.deadLeaseNothingRow("Outbound exploratory pool", 4, 4);
+        assertTrue(row, row.startsWith("Outbound exploratory pool ->" +
+                                       " Republishing the LeaseSet to keep it flooded"));
+        assertTrue(row, row.contains("No advertised lease has a session"));
+        assertTrue(row, row.contains("Dead leases: 4 of 4"));
+        assertEquals(row, 2, row.split("\n").length);
     }
 
     /** <p>Every emitted line stays inside the house limit. */
     @Test
     public void everyEmittedLineFitsTheLimit() {
         String[] rows = {
-            TunnelPool.deadLeaseRepublishLine(1, 8),
-            TunnelPool.deadLeaseRepublishLine(9, 9),
-            TunnelPool.deadLeaseRepublishLine(4, 64),
+            TunnelPool.deadLeaseRepublishLine("Client pool I2PSnark - Pool 5", 1, 8),
+            TunnelPool.deadLeaseRepublishLine("Outbound exploratory pool", 9, 9),
+            TunnelPool.deadLeaseRepublishLine("Inbound exploratory pool", 4, 64),
+            TunnelPool.deadLeaseNothingRow("Client pool I2PSnark - Pool 5", 9, 9),
+            TunnelPool.deadLeaseNothingRow("Outbound exploratory pool", 4, 64),
         };
         for (String row : rows) {
             for (String emitted : row.split("\n")) {
