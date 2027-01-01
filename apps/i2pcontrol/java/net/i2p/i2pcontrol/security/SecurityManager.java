@@ -221,7 +221,8 @@ public class SecurityManager {
          * <p>Drops every expired token from the store, then schedules the next pass.
          */
         public void timeReached() {
-            _log.debug("Starting cleanup job..");
+            if (_log.shouldDebug())
+                _log.debug("Starting cleanup job..");
             synchronized (authTokens) {
                 for (Iterator<AuthToken> iter = authTokens.values().iterator(); iter.hasNext(); ) {
                     AuthToken token = iter.next();
@@ -229,7 +230,8 @@ public class SecurityManager {
                         iter.remove();
                 }
             }
-            _log.debug("Cleanup job done.");
+            if (_log.shouldDebug())
+                _log.debug("Cleanup job done.");
             schedule(30*60*1000L);
         }
     }
