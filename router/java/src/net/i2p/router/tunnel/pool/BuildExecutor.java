@@ -5358,7 +5358,7 @@ public class BuildExecutor implements Runnable {
                                     batchFirstHops.add(firstHop);
                                 }
                                 if (_log.shouldDebug()) {
-                                    _log.debug("Configuring new tunnel [" + i + "] for " + pool);
+                                    _log.debug("Configuring new tunnel number " + i + " for " + pool);
                                 }
                                 buildTunnel(cfg);
                                 dispatched++;
@@ -5491,7 +5491,7 @@ public class BuildExecutor implements Runnable {
                     if (cfg.getLength() > 1) {allowed--;} // oops... shouldn't have done that, but hey, it's not that bad...
                     iter.remove();
                 } else {
-                    if (_log.shouldDebug()) {_log.debug("Configured a NULL tunnel!");}
+                    if (_log.shouldDebug()) {_log.debug("Configured a NULL tunnel -> Skipping it");}
                 }
             }
         }

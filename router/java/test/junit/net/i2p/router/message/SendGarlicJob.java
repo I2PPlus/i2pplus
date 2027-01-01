@@ -116,9 +116,12 @@ public class SendGarlicJob extends JobImpl {
         _message = GarlicMessageBuilder.buildMessage(getContext(), _config, _wrappedKey, _wrappedTags, getContext().sessionKeyManager());
         long after = getContext().clock().now();
         if ((after - before) > 1000) {
-            if (_log.shouldWarn()) _log.warn("Building the garlic took too long [" + (after - before) + " ms]");
+            if (_log.shouldWarn()) {
+                _log.warn("Building the garlic took too long -> " +
+                          "Duration: " + (after - before) + "ms");
+            }
         } else {
-            if (_log.shouldDebug()) _log.debug("Building the garlic was fast! " + (after - before) + " ms");
+            if (_log.shouldDebug()) _log.debug("Building the garlic was fast -> Duration: " + (after - before) + "ms");
         }
         getContext().jobQueue().addJob(new SendJob(getContext()));
     }

@@ -119,8 +119,9 @@ class BuildReplyHandler {
                     // unused), so there is nothing to decrypt and the record is
                     // accepted below as RESULT_OK. "Skipping record" read like a
                     // dropped reply and cost real investigation time.
-                    log.debug(reply.getUniqueId() + ": Locally-filled record, no decrypt needed for: " +
-                              cfg + " [" + i + "/" + hop + "]");
+                    log.debug(reply.getUniqueId() + ": Locally-filled record, no decrypt needed" +
+                              " for record " + i + " hop " + hop +
+                              " of " + cfg.toShortString());
                 if (cfg.isInbound() && hop + 1 == cfg.getLength()) { // IBEP
                     byte[] h1 = new byte[Hash.HASH_LENGTH];
                     byte[] data = reply.getRecord(i).getData();
@@ -142,11 +143,14 @@ class BuildReplyHandler {
                 Result res = decryptRecord(reply, cfg, i, hop);
                 if (res.code == -1) {
                     if (log.shouldWarn())
-                        log.warn(reply.getUniqueId() + ": Failed to decrypt record for " + cfg.toShortString() + " [" + i + "/" + hop + "]");
+                        log.warn(reply.getUniqueId() + ": Failed to decrypt record -> Pool: " + cfg.toShortString() +
+                                   " * Record: " + i + " * Hop: " + hop);
                     return null;
                 } else {
                     if (log.shouldDebug())
-                        log.debug(reply.getUniqueId() + ": Decrypting record for: " + cfg + " [" + i + "/" + hop + "] -> Code: " + res.code);
+                        log.debug(reply.getUniqueId() + ": Decrypting record -> Pool: " + cfg.toShortString() +
+                                   " * Record: " + i +
+                                   " * Hop: " + hop + " * Code: " + res.code);
                 }
                 rv[i] = res;
             }

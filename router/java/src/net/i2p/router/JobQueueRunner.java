@@ -208,7 +208,7 @@ class JobQueueRunner extends I2PThread {
                     _currentJob = job;
                     _lastJob = null;
                     if (_log.shouldDebug()) {
-                        _log.debug(job.getName() + " -> [Runner " + _id + "] running");
+                        _log.debug(job.getName() + " -> Running on runner " + _id);
                     }
                     long origStartAfter = job.getTiming().getStartAfter();
                     long doStart = now;

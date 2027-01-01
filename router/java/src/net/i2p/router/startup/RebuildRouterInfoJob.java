@@ -144,8 +144,8 @@ class RebuildRouterInfoJob extends JobImpl {
 
         } else {
             if (_log.shouldWarn())
-                _log.warn("Private key file " + keyFile.getAbsolutePath() +
-                          " deleted!  Rebuilding a brand new router identity!");
+                _log.warn("Private key file deleted -> Rebuilding a brand new router identity" +
+                          " * File: " + keyFile.getAbsolutePath());
             // this proc writes the keys and info to the file as well as builds the latest and greatest info
             CreateRouterInfoJob j = new CreateRouterInfoJob(getContext(), null);
             synchronized (getContext().router().routerInfoFileLock) {
@@ -156,7 +156,7 @@ class RebuildRouterInfoJob extends JobImpl {
         //MessageHistory.initialize();
         getContext().router().setRouterInfo(info);
         if (_log.shouldInfo())
-            _log.info("RouterInfo rebuilt and stored at " + infoFile + " [" + info + "]");
+            _log.info("RouterInfo rebuilt -> Stored at " + infoFile + " * RouterInfo:" + info);
     }
 
 }

@@ -288,9 +288,9 @@ class TrivialPreprocessor implements TunnelGateway.QueuePreprocessor {
         offset += 2;
         System.arraycopy(msg.getData(), msg.getOffset(), target, offset, payloadLength);
         if (_log.shouldDebug())
-            _log.debug("Subsequent fragment [" + msg.getMessageId() + "/" + msg.getFragmentNumber()+ "/"
-                       + offset + "/" + payloadLength + "]: "
-                       );
+            _log.debug("Subsequent fragment -> MessageID: " + msg.getMessageId() +
+                       " * Fragment: " + msg.getFragmentNumber() +
+                       "\n* Offset: " + offset + " bytes * Payload: " + payloadLength + " bytes");
                        //+ Base64.encode(target, offset, payloadLength));
 
         offset += payloadLength;

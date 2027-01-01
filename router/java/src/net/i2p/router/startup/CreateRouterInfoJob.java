@@ -242,7 +242,9 @@ public class CreateRouterInfoJob extends JobImpl {
             ctx.keyManager().setKeys(pubkey, privkey, signingPubKey, signingPrivKey);
 
             if (_log.shouldInfo())
-                _log.info("RouterInfo created and stored at " + ifile.getAbsolutePath() + " with private keys stored at " + kfile.getAbsolutePath() + " [" + info + "]");
+                _log.info("RouterInfo created -> Stored at " + ifile.getAbsolutePath() +
+                          " * Private keys: " + kfile.getAbsolutePath() +
+                          " * RouterInfo:" + info);
             ctx.router().eventLog().addEvent(EventLog.REKEYED, ident.calculateHash().toBase64());
         } catch (GeneralSecurityException gse) {
             _log.log(Log.CRIT, "Error building the new RouterInfo", gse);

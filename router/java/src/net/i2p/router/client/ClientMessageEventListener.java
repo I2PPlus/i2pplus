@@ -99,7 +99,8 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     @Override
     public void messageReceived(I2CPMessageReader reader, I2CPMessage message) {
         if (_runner.isDead()) {
-            if (_log.shouldInfo()) {_log.info("Received I2CP message but runner is dead [session " + message.sessionId() + ']');}
+            if (_log.shouldInfo()) {_log.info("Received an I2CP message for session " + message.sessionId() +
+                   " but the runner is dead -> Dropping it");}
             return;
         }
         if (_log.shouldDebug()) {_log.debug("Message received:\n" + message);}
@@ -890,7 +891,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
             return;
         }
         if (_log.shouldInfo()) {
-            _log.info("Updating session options for [session " + message.getSessionId() + ']');
+            _log.info("Updating session options for session " + message.getSessionId());
             if (_log.shouldDebug())
                 _log.debug("Session options -> Old: " + cfg + " * New: " + message.getSessionConfig());
         }

@@ -141,7 +141,8 @@ public class RouterClock extends Clock {
             if (!_isSystemClockBad && (offsetMs > MAX_OFFSET || offsetMs < 0 - MAX_OFFSET)) {
                 Log log = getLog();
                 if (log.shouldWarn())
-                    log.warn("Maximum offset shift exceeded [" + offsetMs + "] -> Not honoring it");
+                    log.warn("Maximum offset shift exceeded -> Not honoring it" +
+                             " * Offset: " + offsetMs + "ms");
                 return;
             }
 

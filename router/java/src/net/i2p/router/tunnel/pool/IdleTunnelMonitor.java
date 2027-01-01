@@ -178,8 +178,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
 
                 if (_log.shouldDebug()) {
                     _log.debug("Detected idle tunnel from peer [" + peer.toShortBase64() +
-                              "] -> Age: " + DataHelper.formatDuration(age) + " [" + messages +
-                              (messages > 1 ? " messages" : " message") + "]");
+                              "] -> Age: " + DataHelper.formatDuration(age) + " * Messages: " + messages);
                 }
             }
         }
@@ -256,16 +255,16 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
             dispatcher.remove(tunnel);
 
             if (_log.shouldDebug()) {
-                _log.debug("Dropped idle tunnel [" + tunnel.getReceiveTunnelId() +
-                          "] -> Messages: " + tunnel.getProcessedMessagesCount());
+                _log.debug("Dropped idle tunnel -> TunnelID: " + tunnel.getReceiveTunnelId() +
+                          " * Messages: " + tunnel.getProcessedMessagesCount());
             }
 
             // Update stats
             _context.statManager().addRateData("tunnel.idleTunnelDropped", 1);
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("Failed to idle drop transit tunnel [" + tunnel.getReceiveTunnelId() +
-                          "] -> " + DataHelper.messageOf(e));
+                _log.warn("Failed to idle drop transit tunnel -> TunnelID: " + tunnel.getReceiveTunnelId() +
+                          " * Error: " + DataHelper.messageOf(e));
             }
         }
     }

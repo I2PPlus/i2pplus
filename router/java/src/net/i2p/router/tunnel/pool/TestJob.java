@@ -4637,8 +4637,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
 
         if (_log.shouldDebug()) {
             _log.debug(Log.packRow("Sending " + (useEncryption ? "" : "unencrypted ") +
-                                   "garlic test [#" + _testId + "]" +
-                                   " -> Expiring in " +
+                                   "garlic test " + _testId + " -> Expiring in " +
                                    DataHelper.formatDuration(m.getMessageExpiration() - ctx.clock().now()),
                                    "Test period: " + testPeriod + "ms",
                                    "Sent through: " + _outTunnel, "Reply through: " + _replyTunnel));
@@ -4653,7 +4652,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 // Name the gate: the two bind for different reasons and need
                 // different tuning (router-wide cap vs this pool's budget).
                 _log.debug("In-flight " + refusalReasonText(refusal) +
-                           " -> Not dispatching test [#" + _testId + "] for " + _cfg);
+                           " -> Not dispatching test " + _testId + " for " + _cfg);
             }
             return false;
         }
@@ -4819,7 +4818,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         _cfg.clearExpeditedTest();
 
         if (_log.shouldDebug()) {
-            _log.debug(Log.packRow("Tunnel test [#" + _testId + "] succeeded in " + ms + "ms",
+            _log.debug(Log.packRow("Tunnel test " + _testId + " succeeded in " + ms + "ms",
                                    _cfg.toShortString(),
                                    "Success rate: " +
                                    String.format(Locale.ROOT, "%.1f%%", getSuccessRate() * 100)));

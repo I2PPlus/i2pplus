@@ -196,12 +196,12 @@ class LookupDestJob extends JobImpl {
             Destination d = getContext().namingService().lookup(_name);
             if (d != null) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Successful name lookup [Hostname: " + _name + "]" + d);
+                    _log.debug("Successful name lookup -> Hostname: " + _name);
                 }
                 returnDest(d);
             } else {
                 if (_log.shouldDebug()) {
-                    _log.debug("Failed name lookup [Address: " + _name.replace("\n", "") + "]");
+                    _log.debug("Failed name lookup -> Address: " + _name.replace("\n", ""));
                 }
                 returnFail();
             }

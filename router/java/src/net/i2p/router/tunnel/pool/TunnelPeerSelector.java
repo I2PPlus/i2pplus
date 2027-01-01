@@ -1342,11 +1342,11 @@ public abstract class TunnelPeerSelector extends ConnectChecker {
                     rv.add(peer);
                 } else {
                     if (log.shouldWarn())
-                        log.warn("Explicit peer [" + peerStr + "] is not selectable");
+                        log.warn("Explicit peer " + peerStr + " is not selectable");
                 }
             } catch (DataFormatException dfe) {
                 if (log.shouldError())
-                    log.error("Explicit peer [" + peerStr + "] is improperly formatted", dfe);
+                    log.error("Explicit peer " + peerStr + " is improperly formatted", dfe);
             }
         }
 

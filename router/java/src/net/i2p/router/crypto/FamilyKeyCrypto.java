@@ -485,7 +485,8 @@ public class FamilyKeyCrypto {
         if (bsig == null) {
             _negativeCache.put(h, Result.INVALID_SIG);
             if (_log.shouldInfo())
-                _log.info("Bad signature [" + ssig + "] detected for [" + h.toShortBase64() + "] Family: " + name);
+                _log.info("Bad signature detected -> Unparseable signature" +
+                      " * Router: [" + h.toShortBase64() + "] * Family: " + name);
             return Result.INVALID_SIG;
         }
         Signature sig;

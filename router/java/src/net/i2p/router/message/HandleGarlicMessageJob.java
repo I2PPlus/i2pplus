@@ -66,7 +66,8 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
         super(context);
         _log = context.logManager().getLog(HandleGarlicMessageJob.class);
         if (_log.shouldDebug()) {
-            _log.debug("Garlic Message not down a tunnel from [" + from + "]");
+            _log.debug("Garlic message not down a tunnel from [" +
+                   from.calculateHash().toShortBase64() + ']');
         }
         _message = msg;
         _msgIDBloomXorLocal = msgIDBloomXorLocal;
@@ -133,7 +134,8 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
                 } else {
                     Hash routerHash = instructions.getRouter();
                     if (routerHash == null) {
-                        _log.error("Router delivery instructions with null router hash [mode " + instructions.getDeliveryMode() + ']');
+                        _log.error("Router delivery instructions with null router hash -> Rejected" +
+                           " * Mode: " + instructions.getDeliveryMode());
                         return;
                     }
                     if (_log.shouldDebug()) {
@@ -155,8 +157,9 @@ public class HandleGarlicMessageJob extends JobImpl implements GarlicMessageRece
                 gwMessage.setMessageExpiration(data.getMessageExpiration());
                 Hash tunnelRouterHash = instructions.getRouter();
                 if (tunnelRouterHash == null) {
-                    _log.error("Tunnel delivery instructions with null router hash [mode " + instructions.getDeliveryMode() +
-                              "; tunnelId " + instructions.getTunnelId() + ']');
+                    _log.error("Tunnel delivery instructions with null router hash -> Rejected" +
+                           " * Mode: " + instructions.getDeliveryMode() +
+                           " * TunnelID: " + instructions.getTunnelId());
                     return;
                 }
                 if (_log.shouldDebug()) {

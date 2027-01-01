@@ -1684,7 +1684,7 @@ public class Banlist {
         if (version == null && ri != null) {version = ri.getVersion();}
         String reason = banReason(base, version);
         if (_log.shouldWarn()) {
-            _log.warn("Banning [" + ip + "] -> " + reason);
+            _log.warn("Banning " + ip + " -> " + reason);
         }
         if (hash != null) {
             banLogger().logBan(hash, ip, reason, _badPacketDuration, ri);
@@ -1758,7 +1758,7 @@ public class Banlist {
         if (!chargeOffense(_portHoppingIPs, ip, _context.clock().now())) {return;}
         String reason = PORT_HOP_REASON;
         if (_log.shouldWarn()) {
-            _log.warn("Banning [" + ip + "] -> " + reason);
+            _log.warn("Banning " + ip + " -> " + reason);
         }
         banLogger().logBan(ip, reason, _badPacketDuration);
         _context.blocklist().add(ip, reason);
@@ -1800,7 +1800,7 @@ public class Banlist {
         RouterInfo ri = _context.netDb().lookupRouterInfoLocally(hash);
         String reason = PORT_HOP_REASON;
         if (_log.shouldWarn()) {
-            _log.warn("Banning [" + ip + "] -> " + reason);
+            _log.warn("Banning " + ip + " -> " + reason);
         }
         banLogger().logBan(hash, ip, reason, _badPacketDuration, ri);
         _context.blocklist().add(ip, reason);
@@ -2139,7 +2139,7 @@ public class Banlist {
             return false;
         }
         if (peer.equals(_context.routerHash())) {
-            if (_log.shouldWarn()) {_log.warn("Not banning our own router!");}
+            if (_log.shouldWarn()) {_log.warn("Not banning our own router -> Already exempt");}
             return false;
         }
         boolean wasAlready = false;

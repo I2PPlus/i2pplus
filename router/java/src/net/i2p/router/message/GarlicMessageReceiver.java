@@ -311,9 +311,9 @@ public class GarlicMessageReceiver {
             // clove dated ahead of our clock it produced a negative duration and
             // read as "expired -5m ago".
             if (_log.shouldDebug()) {
-                _log.debug("Clove [" + clove.getCloveId() + "] rejected -> " + invalidReason);
+                _log.debug("Clove rejected -> " + invalidReason + " * CloveID: " + clove.getCloveId());
             } else if (_log.shouldInfo()) {
-                _log.info("Clove [" + clove.getCloveId() + "] rejected -> " + invalidReason);
+                _log.info("Clove rejected -> " + invalidReason + " * CloveID: " + clove.getCloveId());
             }
             _context.messageHistory().messageProcessingError(clove.getCloveId(),
                     clove.getData().getClass().getSimpleName(),

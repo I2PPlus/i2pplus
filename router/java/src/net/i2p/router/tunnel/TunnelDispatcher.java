@@ -1138,7 +1138,8 @@ static void registerDistributorStats(StatManager sm, long[] periods) {
 
         if (gw != null) {
             if (_log.shouldDebug())
-                _log.debug("Dispatch where we are the Inbound gateway [" + gw + "]" + msg);
+                _log.debug("Dispatch where we are the inbound gateway -> " +
+                          "TunnelID: " + id.getTunnelId() + msg);
 
             long minTime = before - Router.CLOCK_FUDGE_FACTOR;
             long maxTime = before + MAX_FUTURE_EXPIRATION;

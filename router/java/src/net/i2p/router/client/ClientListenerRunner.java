@@ -129,8 +129,8 @@ class ClientListenerRunner implements Runnable {
                             runConnection(socket);
                         } else {
                             if (_log.shouldWarn())
-                                _log.warn("Refused connection from [" + socket.getInetAddress().getHostAddress() +
-                                          ":" + socket.getPort() + ']');
+                                _log.warn("Refused connection from " + socket.getInetAddress().getHostAddress() +
+                                          ":" + socket.getPort());
                             try {
                                 socket.close();
                             } catch (IOException ioe) { /* ignored */ }
@@ -140,7 +140,7 @@ class ClientListenerRunner implements Runnable {
                             _log.error("Server error accepting", ioe);
                     } catch (Exception t) {
                         if (isAlive())
-                            _log.error("Fatal error running client listener - killing the thread!", t);
+                            _log.error("Fatal error running client listener -> Killing the thread", t);
                         _listening = false;
                         return;
                     }

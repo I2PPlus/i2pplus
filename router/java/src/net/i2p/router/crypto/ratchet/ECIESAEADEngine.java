@@ -1851,7 +1851,7 @@ public final class ECIESAEADEngine {
 
         eph.getEncodedPublicKey(enc, 0);
         if (_log.shouldDebug()) {
-            _log.debug("Elligator2 encoded ephemeral key [" + Base64.encode(enc, 0, 32) + "]");
+            _log.debug("Elligator2 encoded ephemeral key -> Key: " + Base64.encode(enc, 0, 32));
         }
 
         // tell the SKM

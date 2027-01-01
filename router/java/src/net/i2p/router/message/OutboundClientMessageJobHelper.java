@@ -246,8 +246,9 @@ class OutboundClientMessageJobHelper {
         TunnelId replyToTunnelId = replyToTunnel.getReceiveTunnelId(0); // tunnel id on that gateway
         Hash replyToTunnelRouter = replyToTunnel.getPeer(0); // inbound tunnel gateway
         if (log.shouldDebug()) {
-            log.debug("ACK for the data message will come back along [Tunnel " + replyToTunnelId
-                      + "]: " + replyToTunnel);
+            log.debug("ACK for the data message will come back along -> TunnelID: " +
+                      replyToTunnelId + " * Gateway: [" +
+                      replyToTunnelRouter.toShortBase64() + ']');
         }
         DeliveryInstructions ackInstructions = new DeliveryInstructions();
         ackInstructions.setDeliveryMode(DeliveryInstructions.DELIVERY_MODE_TUNNEL);

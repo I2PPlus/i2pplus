@@ -560,7 +560,10 @@ class ClientManager {
         if (_ctx.getBooleanProperty(PROP_DISABLE_LOOPBACK)) {runner = null;}
         else {runner = getRunner(toDest);} // check if there is a runner for it
         if (runner != null) {
-            if (_log.shouldDebug()) {_log.debug("[Message " + msgId + "] is targeting a LOCAL destination -> Distributing locally");}
+            if (_log.shouldDebug()) {
+                _log.debug("Message " + msgId + " is targeting a local destination" +
+                           " -> Distributing locally");
+            }
             if (runner != sender) {
             // run this inline so we don't clog up the job queue
             Job j = new DistributeLocal(_ctx, toDest, runner, sender, fromDest, payload, msgId, messageNonce);
@@ -577,7 +580,8 @@ class ClientManager {
         } else {
             // remote.  w00t
             if (_log.shouldDebug()) {
-                _log.debug("[Message " + msgId + "] is targeting a REMOTE destination! -> Added to the client message pool");
+                _log.debug("Message " + msgId + " is targeting a remote destination" +
+                       " -> Added to the client message pool");
             }
             runner = getRunner(fromDest);
             if (runner == null) {return;} // sender went away
