@@ -1342,9 +1342,9 @@ public class BuildHandler implements Runnable {
             // config left out of the building map holds one of the pool's build
             // slots until the build times out.
             if (_log.shouldWarn()) {
-                _log.warn("Cannot decrypt a build reply -> Failing the build" +
-                          " * MsgID: " + msg.getUniqueId() + " * " + cfg.toShortString() +
-                          Log.errorWords(re));
+                _log.warn(buildReplyRow("Cannot decrypt a build reply -> Failing the build",
+                                        cfg.toShortString(), msg.getUniqueId(),
+                                        Log.errorSegment(re)));
             }
             _exec.buildComplete(cfg, BAD_RESPONSE);
             return;
@@ -1487,8 +1487,8 @@ public class BuildHandler implements Runnable {
             }
         } else {
             if (_log.shouldWarn()) {
-                _log.warn("Tunnel reply could not be decrypted -> Bad response" +
-                          " * Tunnel: " + cfg.toShortString() + " * MsgID: " + msg.getUniqueId());
+                _log.warn(buildReplyRow("Tunnel reply could not be decrypted -> Bad response",
+                                        cfg.toShortString(), msg.getUniqueId(), null));
             }
             _context.statManager().addRateData("tunnel.corruptBuildReply", 1);
             _exec.buildComplete(cfg, BAD_RESPONSE); // don't leak
@@ -1496,6 +1496,30 @@ public class BuildHandler implements Runnable {
             // the failed build out of the immediate retry selection.
             _exec.cooldownFailedPeers(cfg);
         }
+    }
+
+    /**
+     * <p>A build reply this router could not use: the finding, then the tunnel it was
+     * for, the message it answers, and the failure behind it, packed onto as few lines
+     * as the column takes.
+     * <p>Both rows were joined by hand and both ran off the page - 128 and 126 columns
+     * for a finding of 48 and 51 - so the reader lost the tail of every one of them:
+     * the message id, which is the handle for the build it answers, and for the first
+     * row the exception's words as well. The tunnel is a segment with no label,
+     * because {@link net.i2p.router.tunnel.TunnelCreatorConfig#toShortString()} opens
+     * with the role and says what kind of tunnel it is; a {@code "Tunnel: "} in front
+     * of it repeats the word it already carries.
+     *
+     * @param head the finding, up to its first segment, never null
+     * @param tunnel the build the reply was for, from {@code toShortString()}, never null
+     * @param msgId the reply's unique id, the handle a later row can search for
+     * @param error the failure as {@link Log#errorSegment(Throwable)}, null when the row
+     *              has no exception to name
+     * @return the row, on two lines for the tunnel names a live router writes, never null
+     * @since 0.9.72+
+     */
+    static String buildReplyRow(String head, String tunnel, long msgId, String error) {
+        return Log.packRow(head, tunnel, "MsgID: " + msgId, error);
     }
 
     /**
