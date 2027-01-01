@@ -325,13 +325,15 @@ public class Reseeder {
             if (fetched <= 0) {throw new IOException("No seeds extracted");}
             if (errors <= 0) {_checker.setStatus(_t("Imported {0} router infos.", fetched));}
             else {_checker.setStatus(_t("Imported {0} router infos ({1} errors).", fetched, errors));}
-            _log.warn("Reseed acquired " + fetched + " RouterInfos from file with " + errors + " errors");
+            if (_log.shouldWarn())
+                _log.warn("Reseed acquired " + fetched + " RouterInfos from file with " + errors + " errors");
             if (fetched > 0) {_context.router().eventLog().addEvent(EventLog.RESEED, "imported " + fetched + " RouterInfos from file");}
             return fetched;
         } finally {
             try {in.close();}
             catch (IOException ioe) { /* ignored */ }
-            if (tmp != null && !tmp.delete()) {_log.warn("Failed to delete temp file " + tmp.getName());}
+            if (tmp != null && !tmp.delete() && _log.shouldWarn())
+                _log.warn("Failed to delete temp file " + tmp.getName());
         }
     }
 
@@ -478,7 +480,8 @@ public class Reseeder {
             _isRunning = true;
             _checker.setError("");
             _checker.setStatus(_t("Initiating Reseed") + "&hellip;");
-            _log.info("Starting Reseed process");
+            if (_log.shouldInfo())
+                _log.info("Starting Reseed process");
             int total;
             if (_url != null) {
                 String lc = _url.getPath().toLowerCase(Locale.US);
@@ -494,34 +497,46 @@ public class Reseeder {
             if (total >= 20) {
                 String s = ngettext("Acquired {0} router info from reseed hosts",
                                     "Acquired {0} router infos from reseed hosts", total);
-                _log.info(s + " " + getDisplayString(_url));
+                if (_log.shouldInfo())
+                    _log.info(s + " " + getDisplayString(_url));
                 _checker.setStatus(s);
                 _checker.setError("");
             } else if (total > 0) {
                 String s = ngettext("Acquired only 1 router info from reseed hosts",
                                     "Acquired only {0} router infos from reseed hosts", total);
-                _log.warn(s + " " + getDisplayString(_url));
+                if (_log.shouldWarn())
+                    _log.warn(s + " " + getDisplayString(_url));
                 _checker.setError(s);
                 _checker.setStatus("");
             } else {
                 if (total == 0 && !_context.router().gracefulShutdownInProgress()) {
-                    _log.warn("Reseed failed -> Check the network connection" +
-                                      " " + getDisplayString(_url));
-                    _log.warn("Ensure that nothing blocks outbound HTTP or HTTPS, and check the logs" +
-                                      "\n* If nothing helps, read the FAQ about reseeding manually");
+                    if (_log.shouldWarn())
+                        _log.warn("Reseed failed -> Check the network connection" +
+                                          " " + getDisplayString(_url));
+                    if (_log.shouldWarn())
+                        _log.warn("Ensure that nothing blocks outbound HTTP or HTTPS, and check the logs" +
+                                          "\n* If nothing helps, read the FAQ about reseeding manually");
                     if (_url == null || "https".equals(_url.getScheme())) {
                         if (_sproxyHost != null && _sproxyPort > 0)
-                            _log.warn("Check the current proxy setting" +
-                                              " -> Type: " + getDisplayString(_sproxyType) +
-                                               " * Host: " + _sproxyHost + " * Port: " + _sproxyPort);
+                            if (_log.shouldWarn()) {
+                                _log.warn("Check the current proxy setting" +
+                                                  " -> Type: " + getDisplayString(_sproxyType) +
+                                                   " * Host: " + _sproxyHost + " * Port: " + _sproxyPort);
+                            }
                         else
-                            _log.warn("Consider enabling a proxy for https on the reseed configuration page");
+                            if (_log.shouldWarn()) {
+                                _log.warn("Consider enabling a proxy for https on the reseed configuration page");
+                            }
                     } else {
                         if (_proxyHost != null && _proxyPort > 0)
-                            _log.warn("Check the HTTP proxy setting" +
-                                              " -> Host: " + _proxyHost + " * Port: " + _proxyPort);
+                            if (_log.shouldWarn()) {
+                                _log.warn("Check the HTTP proxy setting" +
+                                                  " -> Host: " + _proxyHost + " * Port: " + _proxyPort);
+                            }
                         else
-                            _log.warn("Consider enabling an HTTP proxy on the reseed configuration page");
+                            if (_log.shouldWarn()) {
+                                _log.warn("Consider enabling an HTTP proxy on the reseed configuration page");
+                            }
                     }
                 } // else < 0, no valid URLs
                 String old = _checker.getError();
@@ -642,7 +657,8 @@ public class Reseeder {
         private int reseed(boolean echoStatus) {
             List<URI> urlList = buildUrlList();
             if (urlList.isEmpty()) {
-                _log.warn("No valid reseed URLs");
+                if (_log.shouldWarn())
+                    _log.warn("No valid reseed URLs");
                 _checker.setError("No valid reseed URLs");
                 return -1;
             }
@@ -769,7 +785,8 @@ public class Reseeder {
 
             for (int i = 0; i < urlList.size() && _isRunning; i++) {
                 if (_context.router().gracefulShutdownInProgress()) {
-                    _log.info("Reseed aborted, shutdown in progress");
+                    if (_log.shouldInfo())
+                        _log.info("Reseed aborted, shutdown in progress");
                     return total;
                 }
                 URI url = urlList.get(i);
@@ -841,7 +858,8 @@ public class Reseeder {
                               .replace("from ","").replace("netid=2", "").replaceAll(PAREN_PATTERN.pattern(), "").replace("?", "");
             try {
                 _checker.setStatus(_t("Contacting reseed host") + ":<br>" + DataHelper.escapeHTML(trimmed));
-                _log.info("Reseeding " + s);
+                if (_log.shouldInfo())
+                    _log.info("Reseeding " + s);
                 // Don't use context time, as we may be step-changing it
                 // from the server header
                 long startTime = System.currentTimeMillis();
@@ -866,15 +884,18 @@ public class Reseeder {
                 _log.error("Error reseeding " + trimmed + " -> " + t.getMessage());
                 errors++;
             } finally {
-                if (contentRaw != null && !contentRaw.delete()) {_log.warn("Failed to delete temp file " + contentRaw.getName());}
+                if (contentRaw != null && !contentRaw.delete() && _log.shouldWarn())
+                    _log.warn("Failed to delete temp file " + contentRaw.getName());
             }
             if (errors <= 0) {
                 _checker.setStatus(_t("Acquired {0} router infos from reseed hosts", fetched));
-                _log.info("Acquired " + fetched + " RouterInfos from " + trimmed);
+                if (_log.shouldInfo())
+                    _log.info("Acquired " + fetched + " RouterInfos from " + trimmed);
 
             } else {
                 _checker.setStatus(_t("Acquired {0} router infos from reseed hosts ({1} errors)", fetched, errors));
-                _log.warn("Acquired " + fetched + " RouterInfos from " + trimmed + "-> " + errors + (errors > 1 ? " errors" : " error"));
+                if (_log.shouldWarn())
+                    _log.warn("Acquired " + fetched + " RouterInfos from " + trimmed + "-> " + errors + (errors > 1 ? " errors" : " error"));
             }
             return fetched;
         }
@@ -921,9 +942,13 @@ public class Reseeder {
                 errors++;
             } finally {
                 if (!contentRaw.delete())
-                    _log.warn("Failed to delete temp file " + contentRaw.getName());
+                    if (_log.shouldWarn()) {
+                        _log.warn("Failed to delete temp file " + contentRaw.getName());
+                    }
                 if (zip != null && !zip.delete())
-                    _log.warn("Failed to delete temp zip file " + zip.getName());
+                    if (_log.shouldWarn()) {
+                        _log.warn("Failed to delete temp zip file " + zip.getName());
+                    }
             }
 
             int[] rv = new int[2];
@@ -973,7 +998,9 @@ public class Reseeder {
                         !f.isFile()) {
                         if (_log.shouldWarn()) {_log.warn(sb.append("Skipping ").append(f).toString()); sb.setLength(0);}
                         if (!f.delete())
-                            _log.warn(sb.append("Failed to delete unwanted RouterInfo ").append(f.getName()).toString());
+                            if (_log.shouldWarn()) {
+                                _log.warn(sb.append("Failed to delete unwanted RouterInfo ").append(f.getName()).toString());
+                            }
                         sb.setLength(0);
                         errors++;
                         continue;
@@ -982,7 +1009,9 @@ public class Reseeder {
                     if (FileUtil.rename(f, to)) {fetched++;}
                     else {
                         if (!f.delete())
-                            _log.warn(sb.append("Failed to delete RouterInfo ").append(f.getName()).toString());
+                            if (_log.shouldWarn()) {
+                                _log.warn(sb.append("Failed to delete RouterInfo ").append(f.getName()).toString());
+                            }
                         sb.setLength(0);
                         errors++;
                     }
@@ -1063,12 +1092,15 @@ public class Reseeder {
             boolean fetched = get.fetch(RESEED_HEADER_TIMEOUT, RESEED_TOTAL_TIMEOUT, RESEED_INACTIVITY_TIMEOUT);
             if (fetched && get.getStatusCode() == 200) {return out;}
             int status = get.getStatusCode();
-            _log.warn("Reseed fetch failed -> Moving to the next URL" +
-                      "\n* Host: " + url.getHost() + " * HTTP Status: " + status +
-                      " * Elapsed: " + DataHelper.formatDuration(_context.clock().now() - started) +
-                      " * Budget: " + DataHelper.formatDuration(RESEED_TOTAL_TIMEOUT));
+            if (_log.shouldWarn())
+                _log.warn("Reseed fetch failed -> Moving to the next URL" +
+                          "\n* Host: " + url.getHost() + " * HTTP Status: " + status +
+                          " * Elapsed: " + DataHelper.formatDuration(_context.clock().now() - started) +
+                          " * Budget: " + DataHelper.formatDuration(RESEED_TOTAL_TIMEOUT));
             if (!out.delete())
-                _log.warn("Failed to delete temp file " + out.getName());
+                if (_log.shouldWarn()) {
+                    _log.warn("Failed to delete temp file " + out.getName());
+                }
             return null;
         }
 
@@ -1082,10 +1114,11 @@ public class Reseeder {
             String configured = _context.getProperty(PROP_SPROXY_TYPE);
             SSLEepGet.ProxyType type = reseedProxyType(configured);
             if (proxyTypeWasReplaced(configured, type)) {
-                _log.warn("Reseed SSL proxy type unusable -> Fetching over HTTP instead" +
-                          "\n* Configured: " + configured.trim() +
-                          " * Property: " + PROP_SPROXY_TYPE +
-                          " * Valid: " + RESEED_PROXY_TYPES);
+                if (_log.shouldWarn())
+                    _log.warn("Reseed SSL proxy type unusable -> Fetching over HTTP instead" +
+                              "\n* Configured: " + configured.trim() +
+                              " * Property: " + PROP_SPROXY_TYPE +
+                              " * Valid: " + RESEED_PROXY_TYPES);
             }
             return type;
         }

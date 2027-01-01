@@ -1324,7 +1324,8 @@ public class FloodfillPeerSelector extends PeerSelector {
             // label, so the reader cannot tell a total from a reason.
             buf.append("\n* Rejected: ").append(rejectedTotal(rejects)).append(" * ").append(tally);
         }
-        _log.debug(buf.toString());
+        if (_log.shouldDebug())
+            _log.debug(buf.toString());
     }
 
     /**

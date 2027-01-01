@@ -1395,7 +1395,8 @@ public class PersistentDataStore extends TransientDataStore {
                         if (_log.shouldWarn())
                             _log.warn("RouterInfo [" + truncHash + "] does not match [" +
                                       _key.toShortBase64() + "] from " + FileUtil.displayPath(_routerFile));
-                        _log.warn("Banning: [" + truncHash + "] for 1h -> Corrupt RouterInfo");
+                        if (_log.shouldWarn())
+                            _log.warn("Banning: [" + truncHash + "] for 1h -> Corrupt RouterInfo");
                         _banLogger.logBan(_key, _context, "Corrupt RouterInfo", 60L*60*1000);
                         _context.banlist().banlistRouter(_key, "Corrupt RouterInfo", null, null, now + 60L*60*1000);
                         _routerFile.delete();

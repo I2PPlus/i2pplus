@@ -413,12 +413,14 @@ public class FloodfillNetworkDatabaseFacade extends KademliaNetworkDatabaseFacad
         // No use sending if we have no addresses, unless maybe we used to have addresses? Not worth it...
         if (localRouterInfo.getAddresses().isEmpty()) {return;}
         if (_context.router().getUptime() > PUBLISH_JOB_DELAY) {
-            _log.info("Publishing our RouterInfo");
+            if (_log.shouldInfo())
+                _log.info("Publishing our RouterInfo");
             sendStore(localRouterInfo.getIdentity().calculateHash(), localRouterInfo, null, null, PUBLISH_TIMEOUT, null);
         } else {
             // Transports may rapidly force republishes at startup as they collect addresses and reachability status from UPnP,
             // peers, and peer testing so "debounce" them by delaying slightly
-            _log.info("Delaying slightly before publishing our RouterInfo");
+            if (_log.shouldInfo())
+                _log.info("Delaying slightly before publishing our RouterInfo");
             DelayedPublish dp = new DelayedPublish(localRouterInfo);
             dp.schedule(3*1000L);
         }

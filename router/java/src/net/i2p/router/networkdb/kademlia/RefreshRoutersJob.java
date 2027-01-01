@@ -119,9 +119,13 @@ class RefreshRoutersJob extends JobImpl {
     private void logSuspendedReason() {
         RouterContext ctx = getContext();
         if (ctx.jobQueue().getMaxLag() > 500)
-            _log.info("Job lag over 500ms, suspending Refresh Routers job");
+            if (_log.shouldInfo()) {
+                _log.info("Job lag over 500ms, suspending Refresh Routers job");
+            }
         else if (ctx.commSystem().getStatus() == Status.DISCONNECTED)
-            _log.info("Network disconnected, suspending Refresh Routers job");
+            if (_log.shouldInfo()) {
+                _log.info("Network disconnected, suspending Refresh Routers job");
+            }
     }
 
     /**
@@ -210,11 +214,13 @@ class RefreshRoutersJob extends JobImpl {
     private void logRefreshCompletion() {
         int netDbCount = getContext().netDb().getKnownRouters();
         if (netDbCount > 10000) {
-            _log.info("Finished refreshing NetDb -> Over 10000 known routers * Job will rerun in " +
-                      DataHelper.formatDuration(_restartDelayMs));
+            if (_log.shouldInfo())
+                _log.info("Finished refreshing NetDb -> Over 10000 known routers * Job will rerun in " +
+                          DataHelper.formatDuration(_restartDelayMs));
         } else {
-            _log.info("Finished refreshing NetDb routers -> Job will rerun in " +
-                      DataHelper.formatDuration(_restartDelayMs));
+            if (_log.shouldInfo())
+                _log.info("Finished refreshing NetDb routers -> Job will rerun in " +
+                          DataHelper.formatDuration(_restartDelayMs));
         }
     }
 

@@ -1385,10 +1385,11 @@ public class RepublishLeaseSetJob extends JobImpl {
               Long lastWarn = _lastShortExpiryLog.get(_dest);
               if (lastWarn == null || (now - lastWarn > SHORT_EXPIRY_LOG_INTERVAL)) {
                   _lastShortExpiryLog.put(_dest, now);
-                  _log.warn("LeaseSet" + name + " [" + shortHash() +
-                            "] expiring in only " + (effectiveExpiry / 1000) +
-                            "s, under the " + (LEASE_ELIGIBILITY_FLOOR_MS / 1000) +
-                            "s mint floor\n* No lease in the copy had enough life for a normal mint");
+                  if (_log.shouldWarn())
+                      _log.warn("LeaseSet" + name + " [" + shortHash() +
+                                "] expiring in only " + (effectiveExpiry / 1000) +
+                                "s, under the " + (LEASE_ELIGIBILITY_FLOOR_MS / 1000) +
+                                "s mint floor\n* No lease in the copy had enough life for a normal mint");
               }
           }
         scheduleRepublish(computeNextRepublish(effectiveExpiry));

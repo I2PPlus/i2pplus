@@ -510,7 +510,8 @@ public class SearchJob extends JobImpl {
         Hash to = router.getIdentity().getHash();
         TunnelInfo inTunnel = getContext().tunnelManager().selectInboundExploratoryTunnel(to);
         if (inTunnel == null) {
-            _log.warn("No Inbound tunnels available to receive search replies!");
+            if (_log.shouldWarn())
+                _log.warn("No Inbound tunnels available to receive search replies!");
             getContext().jobQueue().addJob(new FailedJob(getContext(), router));
             return;
         }
@@ -526,7 +527,8 @@ public class SearchJob extends JobImpl {
 
         TunnelInfo outTunnel = getContext().tunnelManager().selectOutboundExploratoryTunnel(to);
         if (outTunnel == null) {
-            _log.warn("No Outbound tunnels available to send search through!");
+            if (_log.shouldWarn())
+                _log.warn("No Outbound tunnels available to send search through!");
             getContext().jobQueue().addJob(new FailedJob(getContext(), router));
             return;
         }

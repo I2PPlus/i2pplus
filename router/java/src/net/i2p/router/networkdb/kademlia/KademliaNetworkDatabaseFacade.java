@@ -890,8 +890,9 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             _exploreJob.getTiming().setStartAfter(now + EXPLORE_JOB_DELAY);
             _context.jobQueue().addJob(_exploreJob);
         } else if (QUIET) {
-            _log.warn("Operating in QUIET MODE - not exploring or pushing data proactively, simply reactively " +
-                      "\n* This should NOT be used in production!");
+            if (_log.shouldWarn())
+                _log.warn("Operating in QUIET MODE - not exploring or pushing data proactively, simply reactively " +
+                          "\n* This should NOT be used in production!");
         }
         // PublishLocalRouterInfoJob is now started from Router.setNetDbReady()
     }
@@ -4904,7 +4905,8 @@ return false;
             long n = e.getValue().getAndSet(0);
             if (n > 0) {counts.put(e.getKey(), n);}
         }
-        if (!counts.isEmpty()) {_log.debug(routerDropRow(counts));}
+        if (!counts.isEmpty() && _log.shouldDebug())
+            _log.debug(routerDropRow(counts));
     }
 
     /**

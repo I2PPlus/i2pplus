@@ -381,7 +381,8 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
         else if (type == DatabaseLookupMessage.Type.EXPL || type == DatabaseLookupMessage.Type.ANY) {
             msg.append(" -> Direct search for Exploratory or Any from floodfill");
         }
-        _log.info(msg.toString());
+        if (_log.shouldInfo())
+            _log.info(msg.toString());
     }
 
     /**

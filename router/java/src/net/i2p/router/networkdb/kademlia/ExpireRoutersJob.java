@@ -69,7 +69,9 @@ class ExpireRoutersJob extends JobImpl {
                 if (removed == 1)
                     _log.info("Deleted " + removed + " expired RouterInfo file from NetDb");
                 else if (removed > 1)
-                    _log.info("Deleted " + removed + " expired RouterInfo files from NetDb");
+                    if (_log.shouldInfo()) {
+                        _log.info("Deleted " + removed + " expired RouterInfo files from NetDb");
+                    }
                 else if (_log.shouldDebug() && _facade.getKnownRouters() > 2000)
                     _log.debug("No expired RouterInfo files found -> Next check in " +
                                DataHelper.formatDuration(RERUN_DELAY_MS / 5));

@@ -217,8 +217,9 @@ class StartExplorersJob extends JobImpl {
             } catch (NumberFormatException nfe) {
                 // The config key stays greppable as the value; the words say what
                 // was rejected and what the run does instead.
-                _log.warn("Invalid explorer bucket count -> Ignoring the override" +
-                          " * router.exploreBuckets: " + exploreBucketsProp);
+                if (_log.shouldWarn())
+                    _log.warn("Invalid explorer bucket count -> Ignoring the override" +
+                              " * router.exploreBuckets: " + exploreBucketsProp);
             }
         }
 
@@ -277,7 +278,8 @@ class StartExplorersJob extends JobImpl {
                 requeue(delay);
                 return;
             } catch (NumberFormatException nfe) {
-                _log.warn("Invalid explorer delay property: " + exploreDelayProp);
+                if (_log.shouldWarn())
+                    _log.warn("Invalid explorer delay property: " + exploreDelayProp);
                 // fallback below
             }
         }
@@ -337,8 +339,9 @@ class StartExplorersJob extends JobImpl {
             } catch (NumberFormatException nfe) {
                 // The dotted property name is what the reader greps and fixes; the bad
                 // value is printed so they can see the typo.
-                _log.warn("Invalid router.explorePeersDelay property -> Using the default delay" +
-                          " * Value: " + exploreDelay);
+                if (_log.shouldWarn())
+                    _log.warn("Invalid router.explorePeersDelay property -> Using the default delay" +
+                              " * Value: " + exploreDelay);
                 return MIN_RERUN_DELAY_MS;
             }
         }
