@@ -8,6 +8,7 @@ import net.i2p.client.I2PSession;
 import net.i2p.client.I2PSessionException;
 import net.i2p.client.I2PSessionMuxedListener;
 import net.i2p.client.streaming.I2PSocketManager;
+import net.i2p.data.DataHelper;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 import net.i2p.util.Log;
@@ -94,7 +95,7 @@ class MessageHandler implements I2PSessionMuxedListener {
         } catch (I2PSessionException ise) {
             _context.statManager().addRateData("stream.packetReceiveFailure", 1);
             if (_log.shouldWarn())
-                _log.warn("Error receiving the message -> " + ise.getMessage());
+                _log.warn("Error receiving the message -> " + DataHelper.messageOf(ise));
             return;
         }
         if (data == null) {
@@ -131,7 +132,7 @@ class MessageHandler implements I2PSessionMuxedListener {
             // above counts every packet.
             String dest = destTag(session);
             _log.warnThrottled("streaming-bad-packet-" + dest,
-                               invalidPacketRow(dest, data.length, e.getMessage()));
+                               invalidPacketRow(dest, data.length, DataHelper.messageOf(e)));
         }
     }
 

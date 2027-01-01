@@ -6,6 +6,7 @@ import java.util.Locale;
 import net.i2p.I2PAppContext;
 import net.i2p.I2PException;
 import net.i2p.data.ByteArray;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.SigningPublicKey;
 import net.i2p.util.ByteCache;
@@ -252,7 +253,7 @@ class PacketHandler {
             } catch (I2PException ie) {
                 log.warnThrottled("streaming-forged-packet",
                                   "Received forged packet for " + con.shortLabel() +
-                                  " -> Dropped: " + ie.getMessage());
+                                  " -> Dropped: " + DataHelper.messageOf(ie));
             }
             return;
         }
@@ -263,7 +264,7 @@ class PacketHandler {
             } catch (I2PException ie) {
                 log.warnThrottled("streaming-forged-reset",
                                   "Received forged reset for " + con.shortLabel() +
-                                  " -> Ignored: " + ie.getMessage());
+                                  " -> Ignored: " + DataHelper.messageOf(ie));
             }
             return;
         }
@@ -336,7 +337,7 @@ class PacketHandler {
             } catch (I2PException ie) {
                 log.warnThrottled("streaming-misrouted-signature-failed",
                                   "Signature verification failed for " + con.shortLabel() +
-                                  " -> Dropped: " + ie.getMessage() + packet.formatAsString(false));
+                                  " -> Dropped: " + DataHelper.messageOf(ie) + packet.formatAsString(false));
                 if (packet.isFlagSet(Packet.FLAG_SYNCHRONIZE)) {
                     sendResetUnverified(packet);
                 }
