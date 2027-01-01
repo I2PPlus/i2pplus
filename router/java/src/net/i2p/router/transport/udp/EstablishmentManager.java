@@ -669,9 +669,10 @@ public class EstablishmentManager {
      */
     private void logPolicyReject(InboundEstablishState2 state, RuntimeException e) {
         if (!_log.shouldDebug()) {return;}
-        _log.debug("[SSU] SessionConfirmed declined -> RouterInfo rejected by local policy"
-                   + "\n* " + state.toShortString()
-                   + " * Reason: " + corruptConfirmReason(e));
+        if (_log.shouldDebug())
+            _log.debug("[SSU] SessionConfirmed declined -> RouterInfo rejected by local policy"
+                       + "\n* " + state.toShortString()
+                       + " * Reason: " + corruptConfirmReason(e));
     }
 
     /**
@@ -1703,7 +1704,8 @@ public class EstablishmentManager {
         }
         if (window.isEmpty())
             {return;}
-        _log.warn(terminationTally(window));
+        if (_log.shouldWarn())
+            _log.warn(terminationTally(window));
     }
 
     /**
@@ -5134,7 +5136,8 @@ public class EstablishmentManager {
                 }
             }
             if (removed == 0 || !_log.shouldWarn()) {return;}
-            _log.warn(failsafeRemovalRow(what, limit, removed, oldest, hashes));
+            if (_log.shouldWarn())
+                _log.warn(failsafeRemovalRow(what, limit, removed, oldest, hashes));
         }
     }
 

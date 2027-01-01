@@ -2441,11 +2441,13 @@ public int getEstimatedRTT(Hash peer) {
                         _log.warn("Changing NTCP cost from " + oldCost + " to " + newCost);
                     // fall thru and republish
                 } else {
-                    _log.info("No change to the NTCP address -> Cost unchanged too");
+                    if (_log.shouldInfo())
+                        _log.info("No change to the NTCP address -> Cost unchanged too");
                     return false;
                 }
             } else {
-                _log.info("No change to the NTCP address -> No previous address");
+                if (_log.shouldInfo())
+                    _log.info("No change to the NTCP address -> No previous address");
                 return false;
             }
         }

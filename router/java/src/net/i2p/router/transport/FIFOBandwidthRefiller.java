@@ -278,14 +278,16 @@ public class FIFOBandwidthRefiller implements Runnable {
         _lastStatusRates = key;
         _lastStatusBacklogged = backlogged;
         if (changed) {
-            _log.debug(statusRow("Bandwidth limits changed", "", rates, burst,
-                               _limiter.getStatus().toString()));
+            if (_log.shouldDebug())
+                _log.debug(statusRow("Bandwidth limits changed", "", rates, burst,
+                                   _limiter.getStatus().toString()));
         } else {
             String outcome = backlogged ? "Senders are queued" : "Senders are released";
             String finding = backlogged ? "Bandwidth allowance exhausted"
                                         : "Bandwidth allowance recovered";
-            _log.debug(statusRow(finding, outcome, rates, burst,
-                                 _limiter.getStatus().toString()));
+            if (_log.shouldDebug())
+                _log.debug(statusRow(finding, outcome, rates, burst,
+                                     _limiter.getStatus().toString()));
         }
     }
 

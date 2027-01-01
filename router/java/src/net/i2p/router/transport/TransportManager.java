@@ -679,7 +679,8 @@ public class TransportManager implements TransportEventListener {
             _upnpRefresher.schedule(UPNP_REFRESH_TIME);
         }
         configTransports();
-        _log.debug("Starting up the Transport Manager");
+        if (_log.shouldDebug())
+            _log.debug("Starting up the Transport Manager");
         // Let's do this in a predictable order to make testing easier
         // Start NTCP first so it can get notified from SSU
         List<Transport> tps = new ArrayList<>();
@@ -702,7 +703,8 @@ public class TransportManager implements TransportEventListener {
         _outboundMaintainer.schedule(MAINTAINER_INTERVAL);
         // kick UPnP - Do this to get the ports opened even before UDP registers an address
         transportAddressChanged();
-        _log.debug("Done start listening on transports");
+        if (_log.shouldDebug())
+            _log.debug("Done start listening on transports");
         _context.router().rebuildRouterInfo();
     }
 

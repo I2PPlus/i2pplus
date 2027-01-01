@@ -308,7 +308,8 @@ public class CommSystemFacadeImpl extends CommSystemFacade {
      * @throws IllegalStateException if already running
      */
     public synchronized void startup() {
-        _log.info("Starting the Comm System");
+        if (_log.shouldInfo())
+            _log.info("Starting the Comm System");
         _manager.startListening();
         startTimestamper();
         startNetMonitor();

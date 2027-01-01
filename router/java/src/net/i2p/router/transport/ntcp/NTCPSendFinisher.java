@@ -116,11 +116,13 @@ class NTCPSendFinisher {
             _executor.shutdownNow();
             try {
                 if (!_executor.awaitTermination(5, TimeUnit.SECONDS)) {
-                    _log.warn("NTCP Send Finisher did not terminate promptly");
+                    if (_log.shouldWarn())
+                        _log.warn("NTCP Send Finisher did not terminate promptly");
                 }
             } catch (InterruptedException ie) {
                 Thread.currentThread().interrupt();
-                _log.warn("Interrupted while waiting for NTCP Send Finisher shutdown");
+                if (_log.shouldWarn())
+                    _log.warn("Interrupted while waiting for NTCP Send Finisher shutdown");
             }
             _executor = null;
         }

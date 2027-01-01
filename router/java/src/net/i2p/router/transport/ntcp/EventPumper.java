@@ -1125,7 +1125,8 @@ class EventPumper implements Runnable {
             _transport.establishing(con);
         } catch (IOException ioe) {
             if (ioe.toString().contains("reset by peer")) {
-                _log.warn("Error accepting NTCP connection: " + ioe.getMessage());
+                if (_log.shouldWarn())
+                    _log.warn("Error accepting NTCP connection: " + ioe.getMessage());
             } else {
                 _log.error("Error accepting NTCP connection", ioe);
             }
