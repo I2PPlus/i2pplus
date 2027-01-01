@@ -200,13 +200,30 @@ public class FloodfillPeerSelector extends PeerSelector {
         kbuckets.getAll(matches);
         List<Hash> rv = matches.get(maxNumRouters);
         if (_log.shouldDebug()) {
-            _log.debug("Searching for " + maxNumRouters + " peers close to [" +
-                       key.toShortBase64() + ']' +
-                       "\n* All hashes: " + matches.size() +
+            _log.debug(nearestSearchRow(key, maxNumRouters, matches.size()) +
                        PeerLogFormatter.peerList(peersToIgnore, "Ignoring", peersToIgnore.size(), MAX_LOGGED_PEERS) +
                        PeerLogFormatter.peerList(rv, "Matched", rv.size(), MAX_LOGGED_PEERS));
         }
         return rv;
+    }
+
+    /**
+     * <p>The head of the debug row for one closest-peer search - what was asked for and
+     * how much of the routing table was looked at. The two counts are segments rather
+     * than clauses of the sentence so the key's hash tag, the one value the console log
+     * viewer resolves, stays on the finding's own line at any key.
+     * <p>The peer sub-lists are not part of this - {@link PeerLogFormatter#peerList} lays
+     * out its own label lines, and this row is the head they hang off.
+     *
+     * @param key the routing key the search is centred on
+     * @param requested how many peers the caller asked for
+     * @param examined how many hashes in the routing table the collector looked at
+     * @return the head of the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String nearestSearchRow(Hash key, int requested, int examined) {
+        return Log.packRow("Searching for peers close to [" + key.toShortBase64() + ']',
+                           "Requested: " + requested, "Examined: " + examined + " hashes");
     }
 
     /**
