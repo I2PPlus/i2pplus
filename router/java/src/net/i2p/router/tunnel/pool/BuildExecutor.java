@@ -3856,6 +3856,21 @@ public class BuildExecutor implements Runnable {
     }
 
     /**
+     * <p>Characters of pool nickname the expiry row's first line has room for: the column an
+     * emitted message has, less the longest head that line can open with.
+     * <p>The head is one indivisible run - finding, arrow and pool label - so the packer can
+     * move the segments off it but cannot shorten it. Naming the budget here is what lets a
+     * test pin the row at the longest nickname rather than at a convenient one.
+     */
+    static final int POOL_NAME_LIMIT = 100 - "Outbound build expired unanswered -> Pool: ".length();
+
+    /**
+     * <p>Marker on a pool nickname cut to {@link #POOL_NAME_LIMIT}. It is counted inside
+     * that budget, not added to it, so a cut name is no wider than a name that fits.
+     */
+    private static final String TRUNCATION = "...";
+
+    /**
      * <p>The WARN row for a build that got no reply, laid out by the shared packer.
      * <p>The row was joined by hand, and the one part of it the operator chose is the
      * longest: a pool nickname is free text. "Inbound build expired unanswered -&gt; Pool:
@@ -3891,13 +3906,23 @@ public class BuildExecutor implements Runnable {
      * happened, and the reader had to guess that the name was a pool rather than the peer
      * that failed to answer. An exploratory build has no nickname: it is named for what it
      * is, not left blank.
+     * <p>The nickname is cut to {@link #POOL_NAME_LIMIT} because it rides the head's line
+     * and the head cannot be broken: the longest one in a live ring was 77 characters of
+     * free text the operator chose, which put the row's first line at 121 columns and left
+     * the tunnel length, the gateway and the peer we asked off the page.
      *
      * @param nickname the pool's nickname, null for an exploratory build
      * @return the {@code "Pool: x"} segment, never null
      * @since 0.9.72+
      */
     static String poolSegment(String nickname) {
-        return "Pool: " + (nickname != null ? nickname : "Exploratory");
+        if (nickname == null) {
+            return "Pool: Exploratory";
+        }
+        if (nickname.length() <= POOL_NAME_LIMIT) {
+            return "Pool: " + nickname;
+        }
+        return "Pool: " + nickname.substring(0, POOL_NAME_LIMIT - TRUNCATION.length()) + TRUNCATION;
     }
 
     /**

@@ -83,6 +83,32 @@ public class BuildExpiryReportTest {
     }
 
     /**
+     * <p>The longest nickname in a live ring - 77 characters of free text the operator chose
+     * - is cut to what the head's line has room for, so the tunnel length, the gateway and
+     * the peer we asked stay on the row instead of past the page. The cut is marked, and the
+     * budget is the constant rather than a number counted for this fixture.
+     */
+    @Test
+    public void testAnOverlongPoolNameIsCutToTheHeadBudget() {
+        String nickname = "I2PSnark - Young_A.,_Yung _M.Malicious_cryptography_ Exposing_cryptovirology";
+        assertTrue("the fixture is longer than the measured one: " + nickname.length(),
+                   nickname.length() > BuildExecutor.POOL_NAME_LIMIT);
+        String row = BuildExecutor.expiredBuildRow(false, nickname, 3, "Us", hash(31), null);
+        String[] lines = row.split("\n");
+        assertEquals(row, 2, lines.length);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= 100);
+        }
+        assertTrue("the cut is marked: " + lines[0], lines[0].endsWith(TRUNCATION));
+        assertTrue("the rest of the row is intact: " + lines[1],
+                   lines[1].contains("Tunnel length: 3 hops") && lines[1].contains("Gateway: Us") &&
+                   lines[1].contains("Asked: ["));
+    }
+
+    /** <p>The marker that says a pool name was cut, spelled as the row writes it. */
+    private static final String TRUNCATION = "...";
+
+    /**
      * <p>A report that fits is still one line - the packer does not wrap what fits, so fixing
      * the long-nickname case does not spend a second line on every expiry.
      */
