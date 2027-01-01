@@ -901,7 +901,7 @@ public class Storage implements Closeable {
             File[] files = f.listFiles();
             if (files == null) {
                 if (_log.shouldWarn()) {
-                    _log.warn("[Snark] WARNING: Skipping '" + f + "' -> Not a normal file!");
+                    _log.warn("[Snark] Skipping '" + f + "' -> Not a normal file");
                 }
                 return;
             }
