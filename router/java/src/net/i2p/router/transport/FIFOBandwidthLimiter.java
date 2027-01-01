@@ -1,6 +1,7 @@
 package net.i2p.router.transport;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -765,9 +766,8 @@ public class FIFOBandwidthLimiter {
             satisfied.add(req);
             long waited = now() - req.getRequestTime();
             if (_log.shouldDebug())
-                 _log.debug("Granting inbound request " + req + " fully (waited "
-                            + waited
-                            + "ms) pending " + _pendingInboundRequests.size());
+                 _log.debug(fullGrantRow("inbound", req.segments(), waited,
+                                         _pendingInboundRequests.size(), -1));
             if (waited > 10)
                 _context.statManager().addRateData("bwLimiter.inboundDelayedTime", waited);
         }
@@ -787,9 +787,8 @@ public class FIFOBandwidthLimiter {
             if (req.getAborted()) {
                 // connection decided they don't want the data anymore
                 if (_log.shouldDebug())
-                     _log.debug("Aborting inbound request -> Dropping it"
-                                + "\n* " + req + " * Waited: " + DataHelper.formatDuration(waited)
-                                + " * Pending requests: " + _pendingInboundRequests.size());
+                     _log.debug(abortRow("inbound", req.segments(), waited,
+                                             _pendingInboundRequests.size()));
                 _pendingInboundRequests.remove(i);
                 i--;
                 continue;
@@ -811,18 +810,14 @@ public class FIFOBandwidthLimiter {
             satisfied.add(req);
             if (req.getPendingRequested() > 0) {
                 if (_log.shouldDebug())
-                     _log.debug("Allocating " + allocated + " bytes inbound as a partial grant -> Request: " + req +
-                                "\n* Waited: " + DataHelper.formatDuration(waited) +
-                                "\n* Pending requests: " + _pendingInboundRequests.size() +
-                                " * Longest wait: " +
-                                DataHelper.formatDuration(locked_getLongestInboundWait()));
+                     _log.debug(partialGrantRow(allocated, "inbound", false, req.segments(),
+                                                waited, _pendingInboundRequests.size(),
+                                                locked_getLongestInboundWait()));
             } else {
                 if (_log.shouldDebug())
-                     _log.debug("Allocating " + allocated + " bytes inbound to finish a partial grant -> Request: " + req +
-                                "\n* Waited: " + DataHelper.formatDuration(waited) +
-                                "\n* Pending requests: " + _pendingInboundRequests.size() +
-                                " * Longest wait: " +
-                                DataHelper.formatDuration(locked_getLongestInboundWait()));
+                     _log.debug(partialGrantRow(allocated, "inbound", true, req.segments(),
+                                                waited, _pendingInboundRequests.size(),
+                                                locked_getLongestInboundWait()));
                 _pendingInboundRequests.remove(i);
                 i--;
                 if (waited > 10)
@@ -874,10 +869,9 @@ public class FIFOBandwidthLimiter {
             satisfied.add(req);
             long waited = now() - req.getRequestTime();
             if (_log.shouldDebug())
-                 _log.debug("Granting outbound request " + req + " fully (waited "
-                            + waited
-                            + "ms) pending " + _pendingOutboundRequests.size()
-                            + ", longest waited " + locked_getLongestOutboundWait() + " out");
+                 _log.debug(fullGrantRow("outbound", req.segments(), waited,
+                                         _pendingOutboundRequests.size(),
+                                         locked_getLongestOutboundWait()));
             if (waited > 10)
                 _context.statManager().addRateData("bwLimiter.outboundDelayedTime", waited);
         }
@@ -897,9 +891,8 @@ public class FIFOBandwidthLimiter {
             if (req.getAborted()) {
                 // connection decided they don't want the data anymore
                 if (_log.shouldDebug())
-                     _log.debug("Aborting outbound request -> Dropping it"
-                                + "\n* " + req + " * Waited: " + DataHelper.formatDuration(waited)
-                                + " * Pending requests: " + _pendingOutboundRequests.size());
+                     _log.debug(abortRow("outbound", req.segments(), waited,
+                                             _pendingOutboundRequests.size()));
                 _pendingOutboundRequests.remove(i);
                 i--;
                 continue;
@@ -921,24 +914,97 @@ public class FIFOBandwidthLimiter {
             satisfied.add(req);
             if (req.getPendingRequested() > 0) {
                 if (_log.shouldDebug())
-                     _log.debug("Allocating " + allocated + " bytes outbound as a partial grant -> Request: " + req +
-                                "\n* Waited: " + DataHelper.formatDuration(waited) +
-                                "\n* Pending requests: " + _pendingOutboundRequests.size() +
-                                " * Longest wait: " +
-                                DataHelper.formatDuration(locked_getLongestOutboundWait()));
+                     _log.debug(partialGrantRow(allocated, "outbound", false, req.segments(),
+                                                waited, _pendingOutboundRequests.size(),
+                                                locked_getLongestOutboundWait()));
             } else {
                 if (_log.shouldDebug())
-                     _log.debug("Allocating " + allocated + " bytes outbound to finish a partial grant -> Request: " + req +
-                                "\n* Waited: " + DataHelper.formatDuration(waited) +
-                                "\n* Pending requests: " + _pendingOutboundRequests.size() +
-                                " * Longest wait: " +
-                                DataHelper.formatDuration(locked_getLongestOutboundWait()));
+                     _log.debug(partialGrantRow(allocated, "outbound", true, req.segments(),
+                                                waited, _pendingOutboundRequests.size(),
+                                                locked_getLongestOutboundWait()));
                 _pendingOutboundRequests.remove(i);
                 i--;
                 if (waited > 10)
                     _context.statManager().addRateData("bwLimiter.outboundDelayedTime", waited);
             }
         }
+    }
+
+    /**
+     * <p>The row for a request given everything it asked for in one pass.
+     * <p>Hand-joined, the request's own text sat in the middle of the sentence -
+     * "Granting inbound request Req: 42 priority: 5 12000/12000 bytes fully (waited
+     * 43ms) pending 7" - 118 columns, with the wait and the queue size, the two
+     * numbers that say whether the limiter is the bottleneck, past the page. The
+     * wait also ran in bare milliseconds, so a sub-second wait printed as a number
+     * with no unit and a long one as a five-digit run.
+     *
+     * @param direction {@code inbound} or {@code outbound}
+     * @param request the request, in labelled segments, from
+     *                {@code SimpleRequest.segments()}
+     * @param waited how long the request waited, in ms
+     * @param pending requests still queued when this one was granted
+     * @param longest the longest wait in the queue, in ms, or -1 to leave it off
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String fullGrantRow(String direction, List<String> request, long waited,
+                               int pending, long longest) {
+        List<String> segs = new ArrayList<>(request);
+        segs.add("Waited: " + DataHelper.formatDuration(waited));
+        segs.add("Pending requests: " + pending);
+        if (longest >= 0)
+            segs.add("Longest wait: " + DataHelper.formatDuration(longest));
+        return Log.packRow("Granting an " + direction + " request in full", segs);
+    }
+
+    /**
+     * <p>The row for a pass that granted part of what a request asked for, and
+     * whether that part finished the request or left it queued.
+     * <p>The request text rode inside the sentence after a {@code Request:} label
+     * that then contained three more labels, and the row spent two continuation
+     * lines whatever the values held.
+     *
+     * @param allocated bytes granted by this pass
+     * @param direction {@code inbound} or {@code outbound}
+     * @param finished whether the grant completed the request
+     * @param request the request, in labelled segments, from
+     *                {@code SimpleRequest.segments()}
+     * @param waited how long the request waited, in ms
+     * @param pending requests still queued when this grant ran
+     * @param longest the longest wait in the queue, in ms
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String partialGrantRow(int allocated, String direction, boolean finished,
+                                  List<String> request, long waited, int pending,
+                                  long longest) {
+        List<String> segs = new ArrayList<>(request);
+        segs.add("Waited: " + DataHelper.formatDuration(waited));
+        segs.add("Pending requests: " + pending);
+        segs.add("Longest wait: " + DataHelper.formatDuration(longest));
+        return Log.packRow("Allocating " + allocated + " bytes " + direction +
+                           (finished ? " to finish a partial grant" : " as a partial grant"),
+                           segs);
+    }
+
+    /**
+     * <p>The row for a request the connection stopped wanting before it was served.
+     *
+     * @param direction {@code inbound} or {@code outbound}
+     * @param request the request, in labelled segments, from
+     *                {@code SimpleRequest.segments()}
+     * @param waited how long the request waited before it was dropped, in ms
+     * @param pending requests still queued after this one went
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String abortRow(String direction, List<String> request, long waited,
+                           int pending) {
+        List<String> segs = new ArrayList<>(request);
+        segs.add("Waited: " + DataHelper.formatDuration(waited));
+        segs.add("Pending requests: " + pending);
+        return Log.packRow("Aborting an " + direction + " request -> Dropping it", segs);
     }
 
     /**
@@ -1174,6 +1240,24 @@ public class FIFOBandwidthLimiter {
          */
         public void setSeqNum(long num) { /** <p>_requestId = num; */ }
         public long getSeqNum() { return _requestId; }
+
+        /**
+        /**
+         * <p>The request as labelled segments, for a log row built with
+         * {@link Log#packRow}.
+         * <p>{@link #toString()} writes the three values as one run, so a row that
+         * labels that run nests three segments inside its own label and the packer
+         * cannot break between them - the request alone left 45 columns for the rest
+         * of a 100-column line.
+         *
+         * @return the id, the priority and the bytes granted so far, never null
+         * @since 0.9.72+
+         */
+        List<String> segments() {
+            return Arrays.asList("Request: " + _requestId,
+                                 "Priority: " + _priority,
+                                 "Granted: " + _allocated + " of " + _total + " bytes");
+        }
 
         /**
          * <p>The string representation of the request.
