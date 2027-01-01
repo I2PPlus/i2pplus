@@ -3280,7 +3280,7 @@ class ConnectionManager {
             Reason why = shouldRejectConnection(ping);
             if (why != null) {
                 if ((!_defaultOptions.getDisableRejectLogging()) || _log.shouldWarn())
-                    _log.logAlways(Log.WARN, "Dropping ping: " + why + "\n* From: [" + dest.toBase32().substring(0, 8) + "]");
+                    _log.logAlways(Log.WARN, "Dropping ping: " + why + "\n* From: [" + dest.calculateHash().toShortBase32() + "]");
                 return false;
             }
         } else {
@@ -3293,7 +3293,7 @@ class ConnectionManager {
                 // claims to come from keeps the eight-character Base 32 form.
                 _log.logAlways(Log.WARN, "Dropping a ping relayed to a third party -> From: [" +
                                          con.getRemotePeer().calculateHash().toShortBase64() + "]" +
-                                         " * Target: [" + dest.toBase32().substring(0, 8) + "]");
+                                         " * Target: [" + dest.calculateHash().toShortBase32() + "]");
                 return false;
             }
         }
