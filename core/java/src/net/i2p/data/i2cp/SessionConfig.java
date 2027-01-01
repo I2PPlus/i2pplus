@@ -336,7 +336,7 @@ public class SessionConfig extends DataStructureImpl {
         boolean ok = DSAEngine.getInstance().verifySignature(getSignature(), data, spk);
         if (!ok) {
             Log log = I2PAppContext.getGlobalContext().logManager().getLog(SessionConfig.class);
-            if (log.shouldWarn()) log.warn("DSA signature failed!");
+            if (log.shouldWarn()) log.warn("DSA signature verification failed");
         }
         return ok;
     }
