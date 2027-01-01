@@ -1136,7 +1136,7 @@ public class BuildHandler implements Runnable {
     public void run() {
         while (!_manager.isShutdown() && !Thread.currentThread().isInterrupted()) {
             try {handleInboundRequest();}
-            catch (RuntimeException e) {_log.log(Log.CRIT, "Catastrophic tunnel build failure! -> " +  e.getMessage());}
+            catch (RuntimeException e) {_log.log(Log.CRIT, "Catastrophic tunnel build failure! -> " +  DataHelper.messageOf(e));}
         }
         if (_log.shouldDebug()) {_log.debug("Completed handling Inbound build requests");}
     }

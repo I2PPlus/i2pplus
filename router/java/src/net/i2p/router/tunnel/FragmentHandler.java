@@ -855,7 +855,7 @@ class FragmentHandler {
             if (_log.shouldWarn()) {
                 _log.warn("Receiving an unfragmented message" + (router != null ? " from [" +
                           router.toShortBase64() + "]" : "") +
-                          " -> Malformed, dropping it (" + ime.getMessage() + ")");
+                          " -> Malformed, dropping it (" + DataHelper.messageOf(ime) + ")");
             }
         }
     }

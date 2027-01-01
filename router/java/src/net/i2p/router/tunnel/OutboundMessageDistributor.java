@@ -2,6 +2,7 @@ package net.i2p.router.tunnel;
 
 import java.util.HashSet;
 import java.util.Set;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 import net.i2p.data.i2np.DatabaseLookupMessage;
@@ -178,7 +179,7 @@ class OutboundMessageDistributor {
                     msg = umsg.convert();
                 } catch (I2NPMessageException ime) {
                     if (_log.shouldInfo())
-                        _log.info("Unable to convert to standard message class at zero-hop Inbound Gateway \n* " + ime.getMessage());
+                        _log.info("Unable to convert to standard message class at zero-hop Inbound Gateway \n* " + DataHelper.messageOf(ime));
                     return;
                 }
             }

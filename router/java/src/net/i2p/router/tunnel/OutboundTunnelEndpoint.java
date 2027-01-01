@@ -1,5 +1,6 @@
 package net.i2p.router.tunnel;
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
@@ -138,7 +139,7 @@ class OutboundTunnelEndpoint {
                         msg = umsg.convert();
                     } catch (I2NPMessageException ime) {
                         if (_log.shouldInfo())
-                            _log.info("Unable to convert to standard message class at zero-hop Inbound Gateway \n* " + ime.getMessage());
+                            _log.info("Unable to convert to standard message class at zero-hop Inbound Gateway \n* " + DataHelper.messageOf(ime));
                         return;
                     }
                 }

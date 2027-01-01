@@ -243,7 +243,7 @@ class BuildReplyHandler {
                         DataHelper.fromProperties(data, 0, props);
                     } catch (DataFormatException dfe) {
                         if (log.shouldWarn())
-                            log.warn("Error reading properties (ReplyId " + reply.getUniqueId() + ") -> " + dfe.getMessage());
+                            log.warn("Error reading properties (ReplyId " + reply.getUniqueId() + ") -> " + DataHelper.messageOf(dfe));
                         props = null;
                     }
                 }

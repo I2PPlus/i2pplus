@@ -265,7 +265,7 @@ class IdleTunnelMonitor extends SimpleTimer2.TimedEvent {
         } catch (Exception e) {
             if (_log.shouldWarn()) {
                 _log.warn("Failed to idle drop transit tunnel [" + tunnel.getReceiveTunnelId() +
-                          "] -> " + e.getMessage());
+                          "] -> " + DataHelper.messageOf(e));
             }
         }
     }

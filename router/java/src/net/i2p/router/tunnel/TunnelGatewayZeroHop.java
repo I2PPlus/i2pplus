@@ -1,5 +1,6 @@
 package net.i2p.router.tunnel;
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.TunnelId;
 import net.i2p.data.i2np.I2NPMessage;
@@ -56,7 +57,7 @@ class TunnelGatewayZeroHop extends TunnelGateway {
                 if (_log.shouldDebug())
                     _log.debug("Unable to convert to standard message class at zero-hop inbound gateway", ime);
                 else if (_log.shouldInfo())
-                    _log.info("Unable to convert to standard message class at zero-hop inbound gateway -> " + ime.getMessage());
+                    _log.info("Unable to convert to standard message class at zero-hop inbound gateway -> " + DataHelper.messageOf(ime));
                 return false;
             }
         }
