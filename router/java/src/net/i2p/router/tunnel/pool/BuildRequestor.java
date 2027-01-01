@@ -353,7 +353,8 @@ public abstract class BuildRequestor {
 
         TunnelInfo pairedTunnel = selectPairedTunnel(ctx, pool, cfg, exec, log);
         if (pairedTunnel == null) {
-            log.info("Tunnel build failed -> No paired or exploratory tunnel available for " + cfg.toShortString());
+            if (log.shouldInfo())
+                log.info("Tunnel build failed -> No paired or exploratory tunnel available for " + cfg.toShortString());
             // No blocking sleep here: the BuildExecutor thread serves ALL pools,
             // so sleeping on it stalls every pool's building.  Retries are
             // paced by the executor loop (build-pass spacing) plus the per-pool
@@ -366,7 +367,8 @@ public abstract class BuildRequestor {
 
         I2NPMessage msg = createTunnelBuildMessage(ctx, pool, cfg, pairedTunnel, exec);
         if (msg == null) {
-            log.info("Tunnel build failed -> Hop RouterInfo unavailable for " + cfg.toShortString());
+            if (log.shouldInfo())
+                log.info("Tunnel build failed -> Hop RouterInfo unavailable for " + cfg.toShortString());
             // Local netdb miss, not a peer failure: excluded from pool backoff
             exec.buildComplete(cfg, NO_NETDB, "Hop RouterInfo unavailable");
             return false;
@@ -609,7 +611,8 @@ public abstract class BuildRequestor {
             // Length-1 outbound config: getBuildRequestPeer() has no hop to
             // return, so there is nothing to address the request to. Fail the
             // build rather than dereferencing null below.
-            log.info("No next hop for outbound build: " + cfg.toShortString());
+            if (log.shouldInfo())
+                log.info("No next hop for outbound build: " + cfg.toShortString());
             exec.buildComplete(cfg, OTHER_FAILURE, "No next hop for outbound build");
             return;
         }
@@ -625,7 +628,8 @@ public abstract class BuildRequestor {
             peer = ctx.netDb().lookupRouterInfoLocally(nextHop);
         }
         if (peer == null) {
-            log.info("Next hop RouterInfo not found for outbound build: " + cfg.toShortString());
+            if (log.shouldInfo())
+                log.info("Next hop RouterInfo not found for outbound build: " + cfg.toShortString());
             // Local netdb miss, not a peer failure: excluded from pool backoff
             exec.buildComplete(cfg, NO_NETDB, "Next hop not in netdb");
             return;
@@ -639,7 +643,8 @@ public abstract class BuildRequestor {
                 replySKM = ctx.sessionKeyManager();
             }
             if (replySKM == null) {
-                log.warn("No SessionKeyManager available for garlic reply to: " + cfg.toShortString());
+                if (log.shouldWarn())
+                    log.warn("No SessionKeyManager available for garlic reply to: " + cfg.toShortString());
                 exec.buildComplete(cfg, OTHER_FAILURE, "No session key manager");
                 return;
             }
@@ -873,7 +878,8 @@ public abstract class BuildRequestor {
             if (!BuildMessageGenerator.isBlank(cfg, hopIndex)) {
                 RouterInfo peerInfo = hopRIs[hopIndex];
                 if (peerInfo == null) {
-                    log.warn("Peer not found for hop " + hopIndex + ": [" + cfg.getPeer(hopIndex).toShortBase64() + "] in " + cfg);
+                    if (log.shouldWarn())
+                        log.warn("Peer not found for hop " + hopIndex + ": [" + cfg.getPeer(hopIndex).toShortBase64() + "] in " + cfg);
                     return null;
                 }
                 key = peerInfo.getIdentity().getPublicKey();

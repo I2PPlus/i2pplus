@@ -456,7 +456,8 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                             long now = System.currentTimeMillis();
                             timingBuf.append("\n* Flushed messages in buffer, some remain (displayed to now: ").append(now - afterDisplayed).append(")");
                             timingBuf.append(" Total time: ").append(now - start);
-                            _log.debug(timingBuf.toString());
+                            if (_log.shouldDebug())
+                                _log.debug(timingBuf.toString());
                         }
                         return true;
                     } else {
@@ -475,7 +476,8 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                             long now = System.currentTimeMillis();
                             timingBuf.append("\n* Flushed all messages in buffer, none remain (displayed to now: ").append(now - afterDisplayed).append(")");
                             timingBuf.append(" Total time: ").append(now - start);
-                            _log.debug(timingBuf.toString());
+                            if (_log.shouldDebug())
+                                _log.debug(timingBuf.toString());
                         }
                         return false;
                     }
@@ -497,7 +499,8 @@ class BatchedPreprocessor extends TrivialPreprocessor {
                         long now = System.currentTimeMillis();
                         timingBuf.append(" Not flushing (displayed to now: ").append(now - afterDisplayed).append(")");
                         timingBuf.append(" Total time: ").append(now - start).append("ms");
-                        _log.debug(timingBuf.toString());
+                        if (_log.shouldDebug())
+                            _log.debug(timingBuf.toString());
                     }
                     return true;
                 }
@@ -518,7 +521,9 @@ class BatchedPreprocessor extends TrivialPreprocessor {
             timingBuf.append("; Total time: ").append(System.currentTimeMillis()-start).append("ms");
 
         if (timingBuf != null)
-            _log.debug(timingBuf.toString());
+            if (_log.shouldDebug()) {
+                _log.debug(timingBuf.toString());
+            }
         // sent everything from the pending list, no need to delayed flush
         return false;
     }

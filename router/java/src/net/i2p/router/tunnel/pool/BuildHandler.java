@@ -2250,7 +2250,8 @@ public class BuildHandler implements Runnable {
                 mayDisconnectUnlessOurHop(from);
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (double hop)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (double hop)", null, null, System.currentTimeMillis() + bantime);
-                _log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (We are 2 hops in a row!)");
+                if (_log.shouldWarn())
+                    _log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (We are 2 hops in a row!)");
             } else if (shouldLog) {_log.warn("Dropping HOSTILE Tunnel Request from UNKNOWN -> We are the next hop");}
             return;
         }
@@ -3013,7 +3014,8 @@ public class BuildHandler implements Runnable {
         long last = _nextHopSummaryLog.get();
         if (now - last < NEXT_HOP_SUMMARY_INTERVAL_MS) {return false;}
         if (!_nextHopSummaryLog.compareAndSet(last, now)) {return false;}
-        log.warn(nextHopSummaryText(takeNextHopWindow(), now - last));
+        if (log.shouldWarn())
+            log.warn(nextHopSummaryText(takeNextHopWindow(), now - last));
         return true;
     }
 

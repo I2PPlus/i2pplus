@@ -2263,7 +2263,8 @@ public class TunnelPool {
             warning = toString() + " -> No tunnels available\n* " + state;
         }
         if (!warning.contains("Ping")) {
-            _log.warn(warning);
+            if (_log.shouldWarn())
+                _log.warn(warning);
         }
     }
 
@@ -2788,7 +2789,8 @@ public class TunnelPool {
         if (missingSince > 0) {
             buf.append(" * Session gone: ").append(DataHelper.formatDuration(now - missingSince));
         }
-        _log.info(buf.toString());
+        if (_log.shouldInfo())
+            _log.info(buf.toString());
     }
 
     /**
@@ -13826,14 +13828,16 @@ public class TunnelPool {
 
         // Check for common failure patterns
         if (failures > 8 && uptime > 10L * 60 * 1000) {
-            _log.info("High tunnel failure rate detected for " + toString() +
-                      ": " + failures + " consecutive failures" +
-                      "\n* Consider checking network connectivity and peer selection");
+            if (_log.shouldInfo())
+                _log.info("High tunnel failure rate detected for " + toString() +
+                          ": " + failures + " consecutive failures" +
+                          "\n* Consider checking network connectivity and peer selection");
 
             // Suggest configuration adjustments
             if (getSettings().getLength() > 3) {
-                _log.info("Consider reducing tunnel length for " + toString() +
-                          " from " + getSettings().getLength() + " to improve reliability.");
+                if (_log.shouldInfo())
+                    _log.info("Consider reducing tunnel length for " + toString() +
+                              " from " + getSettings().getLength() + " to improve reliability.");
             }
         }
 
@@ -13845,8 +13849,9 @@ public class TunnelPool {
 
         // Check if same peers appear in multiple failures
         if (failedPeers.size() < cfg.getLength() / 2) {
-            _log.info("Repeated peer failures detected in " + toString() +
-                      ". Consider reviewing peer selection criteria.");
+            if (_log.shouldInfo())
+                _log.info("Repeated peer failures detected in " + toString() +
+                          ". Consider reviewing peer selection criteria.");
         }
     }
 

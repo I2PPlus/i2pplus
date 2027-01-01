@@ -3816,9 +3816,10 @@ public class BuildExecutor implements Runnable {
             return;
         }
         if (!shouldLogBudgetExhausted(_context.clock().now())) { return; }
-        _log.warn("Outbound-bandwidth build budget exhausted -> No build may start" +
-                  "\n* In flight: " + concurrent + " * outbound: " + maxKBps + " KBps" +
-                  " * per-pool ceiling: " + legitimate);
+        if (_log.shouldWarn())
+            _log.warn("Outbound-bandwidth build budget exhausted -> No build may start" +
+                      "\n* In flight: " + concurrent + " * outbound: " + maxKBps + " KBps" +
+                      " * per-pool ceiling: " + legitimate);
     }
 
     /**
@@ -3850,9 +3851,10 @@ public class BuildExecutor implements Runnable {
      */
     private void logExpiredBuildWarn(TunnelCreatorConfig cfg) {
         int length = cfg.getLength();
-        _log.warn(expiredBuildRow(cfg.isInbound(), cfg.getDestinationNickname(), length,
-                                  gatewayRole(cfg, length), contactedHop(cfg),
-                                  requestMsgIdSegment(cfg)));
+        if (_log.shouldWarn())
+            _log.warn(expiredBuildRow(cfg.isInbound(), cfg.getDestinationNickname(), length,
+                                      gatewayRole(cfg, length), contactedHop(cfg),
+                                      requestMsgIdSegment(cfg)));
     }
 
     /**
@@ -4251,7 +4253,8 @@ public class BuildExecutor implements Runnable {
                 buf.append("never");
             }
         }
-        _log.debug(buf.toString());
+        if (_log.shouldDebug())
+            _log.debug(buf.toString());
     }
 
     /**
@@ -6086,19 +6089,22 @@ public class BuildExecutor implements Runnable {
         String hop = firstHop != null ? "[" + firstHop.toShortBase64() + "]" : "the first hop";
         String tried = hopsTried > 0 ? " * Hops tried: " + hopsTried : "";
         if (gate == FirstHopGate.RECENT_FAILURE) {
-            _log.debug("Build gated (first hop failures) -> " + hop + " has " +
-                       getFirstHopFailureCount(firstHop) + " recent failures" + tried +
-                       "\n* " + cfg);
+            if (_log.shouldDebug())
+                _log.debug("Build gated (first hop failures) -> " + hop + " has " +
+                           getFirstHopFailureCount(firstHop) + " recent failures" + tried +
+                           "\n* " + cfg);
         } else if (gate == FirstHopGate.STAGGERED) {
             long held = staggerHoldMs(lastDispatchTo(firstHop), System.currentTimeMillis(),
                                       MIN_BUILD_SPACING_MS);
-            _log.debug("Build gated (dispatch spacing) -> A request went to " + hop + " " +
-                       DataHelper.formatDuration(MIN_BUILD_SPACING_MS - held) + " ago" + tried +
-                       "\n* " + cfg);
+            if (_log.shouldDebug())
+                _log.debug("Build gated (dispatch spacing) -> A request went to " + hop + " " +
+                           DataHelper.formatDuration(MIN_BUILD_SPACING_MS - held) + " ago" + tried +
+                           "\n* " + cfg);
         } else {
             int shared = countBuildsToFirstHop(_currentlyBuildingMap.values(), firstHop, cfg);
-            _log.debug("Build gated (pacing) -> First hop " + hop + " already has a build in flight" +
-                       tried + "\n* Builds to it: " + shared + " * " + cfg);
+            if (_log.shouldDebug())
+                _log.debug("Build gated (pacing) -> First hop " + hop + " already has a build in flight" +
+                           tried + "\n* Builds to it: " + shared + " * " + cfg);
         }
     }
 
@@ -6742,9 +6748,11 @@ public class BuildExecutor implements Runnable {
             return;
         }
         if (info) {
-            _log.info(row);
+            if (_log.shouldInfo())
+                _log.info(row);
         } else {
-            _log.debug(row);
+            if (_log.shouldDebug())
+                _log.debug(row);
         }
     }
 
