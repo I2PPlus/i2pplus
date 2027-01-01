@@ -356,7 +356,7 @@ public class BlockFile implements Closeable {
             }
         }
         _wasMounted = mounted != 0;
-        if (_wasMounted)
+        if (_wasMounted && log.shouldWarn())
             log.warn("Warning - file was not previously closed");
         if(fileLen != file.length())
             throw new IOException("Expected file length " + fileLen +
@@ -512,10 +512,11 @@ public class BlockFile implements Closeable {
         if (page == null) { return null; }
         bsl = new BSkipList<>(spanSize, this, page.intValue(), key, val, true);
         if (file.canWrite()) {
-            log.info("Checking skiplist " + name + " in blockfile " + file);
+            if (log.shouldInfo())
+                log.info("Checking skiplist " + name + " in blockfile " + file);
             if (bsl.bslck(true, false))
                 log.logAlways(Log.WARN, "Repaired skiplist " + name + " in blockfile " + file);
-            else
+            else if (log.shouldInfo())
                 log.info("No errors in skiplist " + name + " in blockfile " + file);
         }
         openIndices.put(name, bsl);
@@ -722,7 +723,8 @@ public class BlockFile implements Closeable {
                 log.error("Error with list " + slname, ioe);
             }
         }
-        log.info("Checked meta index and " + items + " skiplists");
+        if (log.shouldInfo())
+            log.info("Checked meta index and " + items + " skiplists");
         if(freeListStart != 0) {
             try {
                    if (flb == null)

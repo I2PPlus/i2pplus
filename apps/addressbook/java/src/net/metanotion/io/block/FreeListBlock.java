@@ -263,7 +263,8 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
      */
     public boolean flbck(boolean fix) throws IOException {
         Log log = I2PAppContext.getGlobalContext().logManager().getLog(BlockFile.class);
-        log.info(toString());
+        if (log.shouldInfo())
+            log.info(toString());
         if (nextPage > 0)
             (new FreeListBlock(file, nextPage)).flbck(fix);
         return true;
