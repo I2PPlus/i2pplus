@@ -1429,12 +1429,11 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                 // it goes after the arrow, and the peer and the root cause are packed
                 // onto that line while they fit, the overflow on a continuation beside
                 // the count of lines this throttle already swallowed.
-                _log.warn(Log.placeTally(
-                          Log.packRow("[SSU] Corrupt SessionConfirmed received -> Rejected while "
-                                      + stateWords(_currentState),
+                _log.warn(EstablishmentManager.corruptConfirmRow(
+                          "Rejected while " + stateWords(_currentState),
+                          Log.suppressedTally(suppressed),
                           "Peer: " + Addresses.toString(_aliceIP, _alicePort),
-                          "Reason: " + EstablishmentManager.corruptConfirmReason(re)),
-                          Log.suppressedTally(suppressed)));
+                          "Reason: " + EstablishmentManager.corruptConfirmReason(re)));
             }
             // No bad-packet strike here. The exception is rethrown below and
             // EstablishmentManager.receiveSessionConfirmed() strikes for every

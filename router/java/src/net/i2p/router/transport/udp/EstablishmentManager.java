@@ -547,9 +547,31 @@ public class EstablishmentManager {
      * @since 0.9.72+
      */
     static String corruptConfirmOutcome(boolean holdOff) {
-        return holdOff ? "Rejected, new handshakes refused for " +
+        return holdOff ? "Rejected, handshakes refused for " +
                          DataHelper.formatDuration(FAMILY_HOLD_OFF_MS)
                        : "Rejected";
+    }
+
+    /**
+     * <p>The row for a SessionConfirmed this router could not accept: the outcome of the
+     * rejection, then the peer and the root cause, packed onto as few lines as the column takes.
+     * <p>The event used to read "Corrupt SessionConfirmed received", and a 82-column head leaves
+     * no room for the peer beside it - the packer pushed the peer down, then {@link
+     * Log#placeTally} pushed the reason down to make room for the repeat count, so the dominant
+     * case cost three lines: 38 of the 44 rows in a 44-minute live window, 114 lines for one
+     * finding repeated some 3,700 times.
+     *
+     * @param outcome what was done with the confirmation, after the arrow, never null
+     * @param tally the collapsed-repeats clause from {@link Log#suppressedTally}, empty for none
+     * @param segments the labelled values - the peer, the stage where the confirmation arrived,
+     *                 and the root cause
+     * @return the row, on two lines for a peer named by an IPv4 address and three for an IPv6 one,
+     *         never null
+     * @since 0.9.72+
+     */
+    static String corruptConfirmRow(String outcome, String tally, String... segments) {
+        return Log.placeTally(Log.packRow("[SSU] Corrupt SessionConfirmed -> " + outcome, segments),
+                              tally);
     }
 
     /**
@@ -2445,12 +2467,10 @@ public class EstablishmentManager {
                 } else {
                     if (_log.shouldWarn() && shouldLogCorruptConfirm(_context.clock().now())) {
                         long suppressed = takeCorruptConfirmSuppressed();
-                        _log.warn(Log.placeTally(
-                                  Log.packRow("[SSU] Corrupt SessionConfirmed received -> " +
-                                              corruptConfirmOutcome(holdOff),
-                                  state.peerAndStage(arrived),
-                                  "Reason: " + corruptConfirmReason(e)),
-                                  Log.suppressedTally(suppressed)));
+                        _log.warn(corruptConfirmRow(corruptConfirmOutcome(holdOff),
+                                                    Log.suppressedTally(suppressed),
+                                                    state.peerAndStage(arrived),
+                                                    "Reason: " + corruptConfirmReason(e)));
                     }
                     // Track probing attempts, keyed on the bare address: the
                     // blocklist takes no port, and one tracker entry per port would

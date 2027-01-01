@@ -107,8 +107,8 @@ public class FamilyHoldOffTest {
         assertEquals("Rejected", EstablishmentManager.corruptConfirmOutcome(false));
         String held = EstablishmentManager.corruptConfirmOutcome(true);
         assertTrue(held, held.startsWith("Rejected, "));
-        assertTrue(held, held.contains("new handshakes refused for 5m"));
-        assertEquals("Rejected, new handshakes refused for 5m", held);
+        assertTrue(held, held.contains("handshakes refused for 5m"));
+        assertEquals("Rejected, handshakes refused for 5m", held);
     }
 
     /**
