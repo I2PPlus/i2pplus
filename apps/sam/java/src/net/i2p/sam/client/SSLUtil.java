@@ -12,6 +12,7 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocketFactory;
 import net.i2p.I2PAppContext;
 import net.i2p.crypto.KeyStoreUtil;
+import net.i2p.util.FileUtil;
 import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
 
@@ -112,13 +113,14 @@ class SSLUtil {
             }
         }
         if (success) {
-            logAlways("Created self-signed certificate for " + cname + " in keystore: " + ks.getAbsolutePath() + "\n" +
-                           "The certificate was generated randomly, and is not associated with your " +
-                           "IP address, host name, router identity, or destination keys.");
+            logAlways(KeyStoreUtil.createdCertRow(cname, FileUtil.displayPath(ks)));
         } else {
-            error("Failed to create SAM SSL keystore.\n" +
-                       "If you create the keystore manually, you must add " + PROP_KEYSTORE_PASSWORD + " and " + PROP_KEY_PASSWORD +
-                       " to " + (new File(I2PAppContext.getGlobalContext().getConfigDir(), DEFAULT_SAMCLIENT_CONFIGFILE)).getAbsolutePath());
+            String clientConfig = FileUtil.displayPath(new File(I2PAppContext.getGlobalContext()
+                                                                      .getConfigDir(),
+                                                                      DEFAULT_SAMCLIENT_CONFIGFILE));
+            error(KeyStoreUtil.keystoreFailedRow("the SAM client SSL keystore",
+                                                 PROP_KEYSTORE_PASSWORD + " and " + PROP_KEY_PASSWORD,
+                                                 clientConfig, null));
         }
         return success;
     }
@@ -173,7 +175,7 @@ class SSLUtil {
             KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
             fis = new FileInputStream(ks);
             keyStore.load(fis, ksPass.toCharArray());
-            KeyStoreUtil.logCertExpiration(keyStore, ks.getAbsolutePath(), 180*24*60*60*1000L);
+            KeyStoreUtil.logCertExpiration(keyStore, FileUtil.displayPath(ks), 180*24*60*60*1000L);
             KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
             kmf.init(keyStore, keyPass.toCharArray());
             sslc.init(kmf.getKeyManagers(), null, I2PAppContext.getGlobalContext().random());

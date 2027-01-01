@@ -19,6 +19,7 @@ import javax.net.ssl.SSLServerSocketFactory;
 import net.i2p.client.I2PClient;
 import net.i2p.crypto.KeyStoreUtil;
 import net.i2p.router.RouterContext;
+import net.i2p.util.FileUtil;
 import net.i2p.util.I2PSSLSocketFactory;
 import net.i2p.util.Log;
 import net.i2p.util.SecureDirectory;
@@ -39,6 +40,12 @@ class SSLClientListenerRunner extends ClientListenerRunner {
     private static final String PROP_KEY_PASSWORD = "i2cp.keyPassword";
     /** <p>Alias of the key in the keystore. */
     private static final String KEY_ALIAS = "i2cp";
+    /**
+     * <p>The note on the row for a keystore this code could not create: the program it
+     * calls out to, so a reader whose Java has no keytool knows which step failed.
+     */
+    private static final String KEYTOOL_NOTE =
+            "This is for the Sun/Oracle keytool, others may be incompatible";
     /** <p>File the certificate is written out as text. */
     private static final String ASCII_KEYFILE = "i2cp.local.crt";
     /**
@@ -62,8 +69,7 @@ class SSLClientListenerRunner extends ClientListenerRunner {
         if (ks.exists()) {
             boolean rv = _context.getProperty(PROP_KEY_PASSWORD) != null;
             if (!rv)
-                _log.error("I2CP SSL error, must set " + PROP_KEY_PASSWORD + " in " +
-                           (new File(_context.getConfigDir(), "router.config")).getAbsolutePath());
+                _log.error(noKeyPasswordRow(configFile()));
             return rv;
         }
         File dir = ks.getParentFile();
@@ -107,18 +113,40 @@ class SSLClientListenerRunner extends ClientListenerRunner {
             }
         }
         if (success) {
-            _log.logAlways(Log.INFO, "Created self-signed certificate for " + cname + " in keystore: " + ks.getAbsolutePath() + "\n" +
-                           "* The certificate was generated randomly, and is not " +
-                           "associated with your IP address, host name, router " +
-                           "identity, or destination keys.");
+            _log.logAlways(Log.INFO, KeyStoreUtil.createdCertRow(cname, FileUtil.displayPath(ks)));
         } else {
-            _log.error("Failed to create I2CP SSL keystore.\n" +
-                       "* This is for the Sun/Oracle keytool, others may be incompatible.\n" +
-                       "* If you create the keystore manually, you must add " +
-                       PROP_KEYSTORE_PASSWORD + " and " + PROP_KEY_PASSWORD +
-                       " to " + (new File(_context.getConfigDir(), "router.config")).getAbsolutePath());
+            _log.error(KeyStoreUtil.keystoreFailedRow("the I2CP SSL keystore",
+                                                      PROP_KEYSTORE_PASSWORD + " and " + PROP_KEY_PASSWORD,
+                                                      configFile(), KEYTOOL_NOTE));
         }
         return success;
+    }
+
+    /**
+     * <p>The row for the I2CP key password missing from the config: the parameter to set
+     * and the file it belongs in.
+     * <p>Both places that found it missing named the config file by its absolute path -
+     * forty columns of install directory and the account that owns it, in a log the reader
+     * pastes for help. The two rows also disagreed about the same condition, one calling it
+     * an "I2CP SSL error" and the other a missing password.
+     *
+     * @param configFile the config file, as {@link FileUtil#displayPath(File)} renders it
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String noKeyPasswordRow(String configFile) {
+        return "No key password for I2CP SSL -> Set " + PROP_KEY_PASSWORD + " in " + configFile;
+    }
+
+    /**
+     * <p>The router's config file, named as a log should name it - from the data directory
+     * the reader is already standing in.
+     *
+     * @return the path to log, never null
+     * @since 0.9.72+
+     */
+    private String configFile() {
+        return FileUtil.displayPath(new File(_context.getConfigDir(), "router.config"));
     }
 
     /**
@@ -150,15 +178,14 @@ class SSLClientListenerRunner extends ClientListenerRunner {
         String ksPass = _context.getProperty(PROP_KEYSTORE_PASSWORD, KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD);
         String keyPass = _context.getProperty(PROP_KEY_PASSWORD);
         if (keyPass == null) {
-            _log.error("No key password, set " + PROP_KEY_PASSWORD +
-                       " in " + (new File(_context.getConfigDir(), "router.config")).getAbsolutePath());
+            _log.error(noKeyPasswordRow(configFile()));
             return false;
         }
         try (InputStream fis = new BufferedInputStream(new FileInputStream(ks))) {
             SSLContext sslc = SSLContext.getInstance("TLS");
             KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
             keyStore.load(fis, ksPass.toCharArray());
-            KeyStoreUtil.logCertExpiration(keyStore, ks.getAbsolutePath(), 180*24*60*60*1000L);
+            KeyStoreUtil.logCertExpiration(keyStore, FileUtil.displayPath(ks), 180*24*60*60*1000L);
             KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
             kmf.init(keyStore, keyPass.toCharArray());
             sslc.init(kmf.getKeyManagers(), null, _context.random());

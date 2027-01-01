@@ -366,6 +366,51 @@ public final class KeyStoreUtil {
     }
 
     /**
+     * <p>The row for a self-signed certificate created on the reader's behalf: the name it
+     * was made for, where it went, and what it does not promise.
+     * <p>Three subsystems wrote this row in their own words and all three named the key
+     * store by its absolute path, so the install directory and the account that owns it
+     * went into every log file on the machine, and the warning under it ran to 134 columns
+     * past the end of the log page. The path is now the one the reader can use from their
+     * own data directory, and the warning is one line inside the column.
+     *
+     * @param cname the name the certificate was made for
+     * @param location the key store's path, as {@link FileUtil#displayPath(File)} renders it
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    public static String createdCertRow(String cname, String location) {
+        return "Created self-signed certificate for " + cname + " -> Stored in " + location +
+               "\n* It is not associated with your IP address, host name, router identity, " +
+               "or destination keys";
+    }
+
+    /**
+     * <p>The row for a key store that could not be created: what the reader does instead,
+     * and the file their answer belongs in.
+     * <p>The file used to be named by its absolute path, which spends forty columns the
+     * advice needs and puts the install directory in a log the reader pastes for help.
+     * "manually" became "yourself" and the sentence lost the columns the parameter names
+     * take back.
+     *
+     * @param which the key store, named by the subsystem that wanted it
+     * @param params the parameters to set by hand, joined by {@code " and "}
+     * @param configFile where those parameters go, as {@link FileUtil#displayPath(File)}
+     *                   renders it
+     * @param note one extra line of advice, null or empty for none
+     * @return the row, on two lines, or three where a note is given, never null
+     * @since 0.9.72+
+     */
+    public static String keystoreFailedRow(String which, String params, String configFile, String note) {
+        StringBuilder sb = new StringBuilder(192);
+        sb.append("Failed to create ").append(which).append(" -> No certificate was stored");
+        if (note != null && !note.isEmpty()) {sb.append("\n* ").append(note);}
+        sb.append("\n* If you create it yourself, set ").append(params)
+          .append(" in ").append(configFile);
+        return sb.toString();
+    }
+
+    /**
      * <p>Validate expiration for all private key certs in a key store.
      * Use this for keystores containing selfsigned certs where the
      * user will be expected to renew an expiring cert.
