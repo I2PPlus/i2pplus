@@ -270,7 +270,7 @@ public class FIFOBandwidthRefiller implements Runnable {
                        " * Burst rate out: " + _outboundBurstKBytesPerSecond + "KB/s";
         // the four rates are the comparison key, whatever shape the dump below
         // writes them in
-        String key = rates + " * " + burst;
+        String key = statusKey(rates, burst);
         boolean backlogged = _limiter.isBacklogged();
         if (!statusChanged(key, _lastStatusRates, backlogged, _lastStatusBacklogged))
             return;
@@ -278,14 +278,61 @@ public class FIFOBandwidthRefiller implements Runnable {
         _lastStatusRates = key;
         _lastStatusBacklogged = backlogged;
         if (changed) {
-            _log.debug("Bandwidth limits changed -> " + rates +
-                       "\n* " + burst + "\n* " + _limiter.getStatus());
+            _log.debug(statusRow("Bandwidth limits changed", "", rates, burst,
+                               _limiter.getStatus().toString()));
         } else {
-            String event = backlogged ? "Bandwidth allowance exhausted -> Senders are queued" :
-                                       "Bandwidth allowance recovered -> Senders are released";
-            _log.debug(event + "\n* " + rates +
-                       "\n* " + burst + "\n* " + _limiter.getStatus());
+            String outcome = backlogged ? "Senders are queued" : "Senders are released";
+            String finding = backlogged ? "Bandwidth allowance exhausted"
+                                        : "Bandwidth allowance recovered";
+            _log.debug(statusRow(finding, outcome, rates, burst,
+                                 _limiter.getStatus().toString()));
         }
+    }
+
+    /**
+     * <p>The comparison key that decides whether the status dump is written at all - the
+     * four rates, joined, whatever shape the dump below writes them in. The limiter's own
+     * tally is deliberately not part of it: it moves every pass, and keying on it wrote
+     * the dump on every refill tick.
+     *
+     * @param rates the steady-state in and out rates as one segment
+     * @param burst the burst in and out rates as one segment
+     * @return the key, never null
+     * @since 0.9.72+
+     */
+    static String statusKey(String rates, String burst) {
+        return rates + " * " + burst;
+    }
+
+    /**
+     * <p>The status dump: what happened, then the two rate segments and the limiter's
+     * tally, packed onto as few lines as the column takes.
+     * <p>Both call sites joined the same three parts by hand with the same markers, and the
+     * backlog pair spelled its outcome inside the finding string, so an arrow could end up
+     * in front of the rates as well. The packer places the segments now and the outcome is
+     * a separate argument, so the row carries exactly one arrow.
+     *
+     * @param finding what happened, before the arrow
+     * @param outcome what the router did about it, after the arrow, empty for a rate change
+     * @param rates the steady-state in and out rates as one segment
+     * @param burst the burst in and out rates as one segment
+     * @param limiter the limiter's tally, one line of {@code key: value} segments
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String statusRow(String finding, String outcome, String rates, String burst,
+                            String limiter) {
+        List<String> segments = new ArrayList<String>(4);
+        if (outcome.isEmpty()) {
+            // A rate change has no separate outcome: the new rates are the finding.
+            finding += " -> " + rates;
+        } else {
+            finding += " -> " + outcome;
+            segments.add(rates);
+        }
+        segments.add(burst);
+        segments.add(limiter);
+        return Log.packRow(finding, segments);
     }
 
     /**
