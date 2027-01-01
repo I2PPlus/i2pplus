@@ -393,7 +393,7 @@ public class EepHead extends EepGet {
             buf.append("\r\n");
         }
         buf.append("Connection: close\r\n\r\n");
-        if (_log.shouldDebug()) _log.debug("Request: [" + buf.toString() + "]");
+        if (_log.shouldDebug()) _log.debug("Request: " + buf);
         return buf.toString();
     }
 

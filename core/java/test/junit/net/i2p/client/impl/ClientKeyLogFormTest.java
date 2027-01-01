@@ -18,6 +18,9 @@ import org.junit.Test;
  */
 public class ClientKeyLogFormTest {
 
+    /** <p>Runs the client-key log-form cases; it holds no state. */
+    public ClientKeyLogFormTest() {}
+
     /** <p>Why a fixture key was rejected. */
     private static final IllegalArgumentException WHY =
             new IllegalArgumentException("Bad length: 43");
@@ -54,9 +57,9 @@ public class ClientKeyLogFormTest {
     @Test
     public void aShortKeyIsUnchanged() {
         String row = RequestLeaseSetMessageHandler.badClientKeyRow("abc", WHY);
-        assertTrue(row, row.startsWith("BAD client key: [abc]"));
+        assertTrue(row, row.startsWith("BAD client key -> Not used * Key: abc"));
         row = RequestLeaseSetMessageHandler.badClientKeyRow("abcdef", WHY);
-        assertTrue(row, row.startsWith("BAD client key: [abcdef]"));
+        assertTrue(row, row.startsWith("BAD client key -> Not used * Key: abcdef"));
     }
 
     /**

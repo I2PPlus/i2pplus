@@ -140,7 +140,9 @@ public class Clock implements Timestamper.UpdateListener {
         if (!force) {
             if (!_isSystemClockBad && (offsetMs > MAX_OFFSET || offsetMs < 0 - MAX_OFFSET)) {
                 Log log = getLog();
-                if (log.shouldWarn()) log.warn("Maximum offset shift exceeded [" + offsetMs + "], NOT HONORING IT");
+                if (log.shouldWarn())
+                    log.warn("Maximum offset shift exceeded -> Not honoring it" +
+                             " * Offset: " + offsetMs + "ms");
                 return;
             }
 

@@ -173,9 +173,8 @@ class I2CPMessageProducer {
                     // The whole value runs off the line - one snark poolMembers
                     // list was 346 characters - so the row carries its length and
                     // the start of it, enough to tell which property is meant.
-                    _log.warn("Not passing on session config property [" + key +
-                              "] -> Over 255 characters" +
-                              "\n* Characters: " + val.length() +
+                    _log.warn("Not passing on session config property -> Over 255 characters" +
+                              "\n* Key: " + key + " * Characters: " + val.length() +
                               " * Value: " + val.substring(0, Math.min(64, val.length())));
                 continue;
             }

@@ -576,7 +576,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                 leaseSet.encrypt(key);
                 _context.keyRing().put(h, key);
             } catch (DataFormatException dfe) {
-                _log.error("BAD LeaseSet key: [" + keyPrefix(sk) + "]");
+                _log.error("BAD LeaseSet key -> Not cached * Key: " + keyPrefix(sk));
                 _context.keyRing().remove(h);
             }
         } else {
@@ -618,7 +618,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                             PrivateKey pk = new PrivateKey(EncType.ECIES_X25519, b);
                             clientKeys.add(pk.toPublic());
                         } catch (IllegalArgumentException iae) {
-                            _log.error("BAD private key: [" + keyPrefix(p) + "]", iae);
+                            _log.error("BAD private key -> Not used * Key: " + keyPrefix(p), iae);
                         }
                     }
                     int i = 0;
@@ -650,7 +650,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                             PrivateKey pk = new PrivateKey(EncType.ECIES_X25519, b);
                             clientKeys.add(pk);
                         } catch (IllegalArgumentException iae) {
-                            _log.error("BAD private key: [" + keyPrefix(p) + "]", iae);
+                            _log.error("BAD private key -> Not used * Key: " + keyPrefix(p), iae);
                         }
                     }
                     int i = 0;
@@ -851,7 +851,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
      * @since 0.9.72+
      */
     static String badClientKeyRow(String b64, IllegalArgumentException iae) {
-        return "BAD client key: [" + keyPrefix(b64) + ']' + Log.errorWords(iae);
+        return "BAD client key -> Not used * Key: " + keyPrefix(b64) + Log.errorWords(iae);
     }
 
     /**
@@ -876,7 +876,8 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                                 privKey.fromBase64(spk.substring(colon + 1));
                                 privKeys.add(privKey);
                             } catch (DataFormatException dfe) {
-                                _log.error("BAD private key: [" + keyPrefix(spk.substring(colon + 1)) + "]", dfe);
+                                _log.error("BAD private key -> Not used * Key: " +
+                                           keyPrefix(spk.substring(colon + 1)), dfe);
                             }
                         } else if (_log.shouldDebug()) {
                             _log.debug("Ignoring private key with unconfigured crypto type: " + type);
@@ -895,7 +896,7 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                         privKey.fromBase64(spk);
                         privKeys.add(privKey);
                     } catch (DataFormatException dfe) {
-                        _log.error("BAD private key: [" + keyPrefix(spk) + "]", dfe);
+                        _log.error("BAD private key -> Not used * Key: " + keyPrefix(spk), dfe);
                     }
                 } else if (_log.shouldDebug()) {
                     _log.debug("Ignoring private key with unconfigured crypto type: " + type);

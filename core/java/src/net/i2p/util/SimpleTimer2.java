@@ -1029,7 +1029,8 @@ public class SimpleTimer2 {
                 return;
             }
             if (_log.shouldDebug())
-                _log.debug("Scheduling: " + this + " (Timeout: " + timeoutMs + "ms) [" + _state + "]");
+                _log.debug("Scheduling " + this + " -> Timeout: " + timeoutMs +
+                           "ms * State: " + _state);
             if (timeoutMs <= 0) {
                 // streaming timers do call with timeoutMs == 0
                 if (timeoutMs < 0 && _log.shouldWarn())
@@ -1224,7 +1225,8 @@ public class SimpleTimer2 {
         private boolean checkAndPrepareRun(long now) {
             if (Thread.currentThread().isInterrupted()) {
                 if (_log.shouldWarn())
-                    _log.warn("Interrupted: " + this + " [" + _state + "]");
+                    _log.warn("Interrupted before running -> Skipping the task" +
+                           " * Task: " + this + " * State: " + _state);
                 return false;
             }
             if (_rescheduleAfterRun)
