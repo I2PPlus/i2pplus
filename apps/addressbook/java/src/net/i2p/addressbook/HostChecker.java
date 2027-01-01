@@ -900,7 +900,7 @@ public class HostChecker {
             // hit it locally instead of re-fetching over the network.
             return lookupLeaseSetRemotely(hostname, destHash, startTime, existingResponseTime);        } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("HostChecker LeaseSet lookup error for " + hostname + " -> " + e.getMessage());
+                _log.warn("HostChecker LeaseSet lookup error for " + hostname + " -> " + DataHelper.messageOf(e));
             }
 
             PingResult result = createPingResult(false, startTime, -1, hostname, leaseSetTypes);
@@ -1118,7 +1118,7 @@ public class HostChecker {
 
         } catch (Exception e) {
             if (_log.shouldWarn()) {
-                _log.warn("HostChecker LeaseSet lookup error for " + hostname + " -> " + e.getMessage());
+                _log.warn("HostChecker LeaseSet lookup error for " + hostname + " -> " + DataHelper.messageOf(e));
             }
 
             PingResult retained = retainRecentUp(hostname, startTime);
@@ -1354,7 +1354,7 @@ public class HostChecker {
                 }
                 savePingResults();
                 if (_log.shouldWarn()) {
-                    _log.warn("HostChecker ping error for " + displayHostname + " -> " + e.getMessage());
+                    _log.warn("HostChecker ping error for " + displayHostname + " -> " + DataHelper.messageOf(e));
                 }
             }
             return result;
@@ -1367,7 +1367,7 @@ public class HostChecker {
                     }
                 } catch (Exception e) {
                     if (_log.shouldWarn()) {
-                        _log.warn("Error destroying SocketManager HostChecker for " + displayHostname + ": " + e.getMessage());
+                        _log.warn("Error destroying SocketManager HostChecker for " + displayHostname + ": " + DataHelper.messageOf(e));
                     }
                 }
             }
@@ -1488,7 +1488,7 @@ public class HostChecker {
 
         } catch (Exception e) {
             if (_log.shouldInfo()) {
-                _log.info("HostChecker eephead probe error for " + hostname + " -> " + e.getMessage());
+                _log.info("HostChecker eephead probe error for " + hostname + " -> " + DataHelper.messageOf(e));
             }
 
             PingResult result = createPingResult(false, startTime, -1, hostname, leaseSetTypes != null ? leaseSetTypes : "[]");
@@ -1719,12 +1719,12 @@ public class HostChecker {
         } catch (IOException e) {
             if (_log.shouldError()) {
                 _log.error("Cannot save the HostChecker results -> The file is not written" +
-                           "\n* Reason: " + e.getMessage() + " * File: " + FileUtil.displayPath(_hostsCheckFile));
+                           "\n* Reason: " + DataHelper.messageOf(e) + " * File: " + FileUtil.displayPath(_hostsCheckFile));
             }
         } catch (Exception e) {
             if (_log.shouldError())
                 _log.error("Cannot save the HostChecker results -> The file is not written" +
-                           "\n* Reason: " + e.getMessage(), e);
+                           "\n* Reason: " + DataHelper.messageOf(e), e);
         }
     }
 
@@ -2735,7 +2735,7 @@ public class HostChecker {
             }
         } catch (Exception e) {
             if (_log.shouldDebug()) {
-                _log.debug("Error checking blacklist for " + hostname + ": " + e.getMessage());
+                _log.debug("Error checking blacklist for " + hostname + ": " + DataHelper.messageOf(e));
             }
             return false;
         }
