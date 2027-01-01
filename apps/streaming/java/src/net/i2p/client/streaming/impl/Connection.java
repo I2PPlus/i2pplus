@@ -6252,15 +6252,20 @@ class Connection {
      * tally the log throttle appends to a throttled row. That reservation was paid on
      * every stall row and collected on almost none: the throttle key is per connection,
      * so a live router wrote 52 stall rows in 24 minutes and not one carried a tally,
-     * while the 84-column budget split the segments of 37 of them across two lines. The
-     * row now packs to within four columns of the house maximum, and when a tally does
-     * land, {@link net.i2p.util.Log} re-wraps the row at a segment boundary rather than
-     * pushing it past the limit - that is where the tally's width is paid for, on the
-     * one row that has one.
+     * while the 84-column budget split the segments of 37 of them across two lines. It
+     * then sat four columns short of the house maximum, a margin the row cannot pay for:
+     * the tree's own packer, {@link net.i2p.util.Log#packRow(String, String...)}, fills
+     * to the maximum, and on the measured five-segment row those four columns are the
+     * whole difference between two lines and three - its segments render at exactly 100
+     * characters, so at 96 the last two of them fell onto a 31-character third line. 19
+     * of the 58 held rows in a 44-minute live window paid that line. When a tally does
+     * land, {@link net.i2p.util.Log#placeTally(String, String)} re-wraps the row at a
+     * segment boundary rather than pushing it past the limit - that is where the tally's
+     * width is paid for, on the one row that has one.
      *
      * @since 0.9.72+
      */
-    private static final int STALL_SEG_LINE_MAX = 96;
+    private static final int STALL_SEG_LINE_MAX = 100;
 
     /**
      * <p>This sends all 'normal' packets (acks and data) for the first time.

@@ -31,16 +31,15 @@ public class ConnectionStallRowTest {
     private static final int MAX_LINE = 100;
 
     /**
-     * <p>The packing budget {@link Connection} fills a stall row's segment lines to -
-     * four columns short of {@link #MAX_LINE}, not short by the width of the
-     * collapsed-repeats tally in {@link #TALLY}. The row used to reserve the tally's
-     * sixteen columns on every line it wrote and almost never collected them: a live
-     * router wrote 52 held rows in 24 minutes and none carried a tally, while the
-     * reservation split the segments of 37 of them across two lines. The tally's width
-     * is paid where it lands instead - {@code Log} re-wraps a row at a segment boundary
-     * rather than pushing it past the column, pinned in the core log tests.
+     * <p>The packing budget {@link Connection} fills a stall row's segment lines to - the
+     * house column, {@link #MAX_LINE}, and not four columns short of it. The row used to
+     * reserve the collapsed-repeats tally's sixteen columns on every line it wrote and almost
+     * never collected them: a live router wrote 52 held rows in 24 minutes and none carried a
+     * tally, while the reservation split the segments of 37 of them across two lines. The
+     * tally's width is paid where it lands instead - {@code Log} re-wraps a row at a segment
+     * boundary rather than pushing it past the column, pinned in the core log tests.
      */
-    private static final int STALL_BUDGET = 96;
+    private static final int STALL_BUDGET = 100;
 
     /** <p>The worst-case collapsed-repeats tally the suppressor appends. */
     private static final String TALLY = " (1/1000 shown)";
@@ -217,6 +216,26 @@ public class ConnectionStallRowTest {
         assertTrue(lines[1], lines[1].contains("Last received: 45s"));
         assertTrue(lines[1], lines[1].contains("Progress: 10m"));
         assertTrue(lines[1], lines[1].contains("Resends: 30"));
+    }
+
+    /**
+     * <p>The row a live router actually wrote, with the stream ID and the three ages it
+     * carried. Its five segments render at exactly the house column, so a budget four columns
+     * short of it put the last two of them on a third line 31 characters long - 19 of the 58
+     * held rows in a 44-minute window paid that line for nothing.
+     */
+    @Test
+    public void theMeasuredFiveSegmentRowHoldsTwoLines() {
+        String row = Connection.stallHeldRow("[w7rqnwkn]", 90_300L, 77_600L, 33, 0, 79_500L,
+                                             "V-ZXWA/gEXDWw");
+        String[] lines = row.split("\n");
+        assertEquals("the finding, then all five numbers on one line: " + row, 2, lines.length);
+        assertTrue("the segments need the whole column: " + lines[1], lines[1].length() > 96);
+        for (String line : lines) {
+            assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
+        }
+        assertTrue(lines[1], lines[1].contains("Progress"));
+        assertTrue(lines[1], lines[1].contains("Resends: 33"));
     }
 
     /**
