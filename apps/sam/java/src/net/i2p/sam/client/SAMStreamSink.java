@@ -20,7 +20,9 @@ import javax.net.ssl.SSLServerSocketFactory;
 import javax.net.ssl.SSLSocket;
 import net.i2p.I2PAppContext;
 import net.i2p.data.Base32;
+import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
+import net.i2p.data.Destination;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 import net.i2p.util.I2PAppThread;
@@ -541,7 +543,8 @@ public class SAMStreamSink {
         @Override
         public void streamConnectedReceived(String dest, String id) {
             if (_log.shouldDebug())
-                _log.debug("Connection " + id + " received from " + dest);
+                _log.debug(Log.packRow("Sink connection opened -> Receiving from " + destinationLabel(dest),
+                                       "ID: " + id));
 
             try {
                 Sink sink = new Sink(id, dest);
@@ -939,12 +942,49 @@ public class SAMStreamSink {
         return true;
     }
 
+    /** <p>How a row names a reported destination with no hash to name it by. */
+    private static final String DEST_UNKNOWN = "[unknown]";
+
+    /**
+     * <p>A destination the SAM server reported, named in the one form the console log
+     * links to a destination - its LeaseSet hash in short base32, in brackets.
+     * <p>
+     * The name arrives as text on the SAM stream and is often a placeholder, so the
+     * fallback says so instead of printing a prefix of a 450-character address, which
+     * is dead text in the log viewer.
+     * <p>
+     * Package-visible and static so the form can be tested without a session.
+     *
+     * @param dest the destination as the SAM server reported it, may be null
+     * @return e.g. {@code [tc73n4ki]}, {@code [unknown]} when the name is not a
+     *         destination string
+     * @since 0.9.72+
+     */
+    static String destinationLabel(String dest) {
+        if (dest == null || dest.isEmpty()) {
+            return DEST_UNKNOWN;
+        }
+        try {
+            String b32 = new Destination(dest).calculateHash().toShortBase32();
+            return b32 != null ? '[' + b32 + ']' : DEST_UNKNOWN;
+        } catch (DataFormatException | IllegalStateException e) {
+            // not a destination string, or its keys are not set, so there is no hash
+            return DEST_UNKNOWN;
+        }
+    }
+
     /** <p>One open SAM session receiving messages. */
     private class Sink {
         /** <p>The SAM connection id. */
         private final String _connectionId;
         /** <p>The remote destination, for datagram modes. */
         private final String _remoteDestination;
+        /**
+         * <p>The remote destination in the form a log row names it by. Resolved once
+         * here: parsing and hashing a destination for every message is a cost the
+         * receive path should not pay for a DEBUG row.
+         */
+        private final String _destLabel;
         /** <p>Whether the session has been closed. */
         private volatile boolean _closed;
         /** <p>When the session opened. */
@@ -964,6 +1004,7 @@ public class SAMStreamSink {
         public Sink(String conId, String remDest) throws IOException {
             _connectionId = conId;
             _remoteDestination = remDest;
+            _destLabel = destinationLabel(remDest);
             _closed = false;
             _lastReceivedOn = _context.clock().now();
             _context.statManager().createRateStat("sink." + conId + ".totalReceived", "Data size received", "swarm", new long[] { RateConstants.ONE_MINUTE });
@@ -1031,9 +1072,14 @@ public class SAMStreamSink {
                 closed();
                 return;
             }
-            if (_log.shouldDebug())
-                _log.debug("Received " + len + " on " + _connectionId + " after " + (_context.clock().now()-_lastReceivedOn)
-                       + "ms with " + _remoteDestination.substring(0,6));
+            if (_log.shouldDebug()) {
+                long since = _context.clock().now() - _lastReceivedOn;
+                _log.debug(Log.packRow("Received data -> Appended to the sink file",
+                                       "Size: " + len + " bytes",
+                                       "Connection: " + _connectionId,
+                                       "Since last message: " + DataHelper.formatDuration(since),
+                                       "Destination: " + _destLabel));
+            }
 
             _lastReceivedOn = _context.clock().now();
         }
