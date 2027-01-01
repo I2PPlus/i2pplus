@@ -830,7 +830,7 @@ public class PersistentDataStore extends TransientDataStore {
             if (_log.shouldDebug()) {
                 _log.error("Error writing to disk", ioe);
             } else {
-                _log.error("Error writing to disk (" + ioe.getMessage() + ")");
+                _log.error("Error writing to disk (" + DataHelper.messageOf(ioe) + ")");
             }
         }
         if (shouldDelete && dbFile != null) {dbFile.delete();}

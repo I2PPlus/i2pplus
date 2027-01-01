@@ -10,6 +10,7 @@ package net.i2p.router.networkdb.kademlia;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
@@ -232,7 +233,7 @@ class HandleFloodfillDatabaseStoreMessageJob extends JobImpl {
                     }
                 }
             } catch (UnsupportedCryptoException uce) {
-                if (_log.shouldError()) {_log.error("Unsupported Encryption: " + uce.getMessage());}
+                if (_log.shouldError()) {_log.error("Unsupported Encryption: " + DataHelper.messageOf(uce));}
                 invalidMessage = uce.getMessage();
                 dontBlamePeer = true;
             } catch (IllegalArgumentException iae) {invalidMessage = iae.getMessage();}

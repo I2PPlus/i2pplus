@@ -5,6 +5,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicLong;
+import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.RateStat;
@@ -434,14 +435,14 @@ public class DBHistory {
             _failedLookupRate.load(props, PROP_PREFIX + "failedLookupRate", true);
         } catch (IllegalArgumentException iae) {
             if (_log.shouldWarn())
-                _log.warn("The saved failed-lookup rate is corrupt -> Resetting it * Error: " + iae.getMessage());
+                _log.warn("The saved failed-lookup rate is corrupt -> Resetting it * Error: " + DataHelper.messageOf(iae));
         }
 
         try {_invalidReplyRate.load(props, PROP_PREFIX + "invalidReplyRate", true);}
         catch (IllegalArgumentException iae) {
             if (_log.shouldWarn())
                 _log.warn("The saved invalid-reply rate is corrupt -> Resetting it" +
-                         " * Error: " + iae.getMessage());
+                         " * Error: " + DataHelper.messageOf(iae));
         }
     }
 

@@ -877,7 +877,7 @@ public class Reseeder {
                 fetched = stats[0];
                 errors = stats[1];
             } catch (Exception t) {
-                _log.error("Error reseeding " + trimmed + " -> " + t.getMessage());
+                _log.error("Error reseeding " + trimmed + " -> " + DataHelper.messageOf(t));
                 errors++;
             } finally {
                 if (contentRaw != null && !contentRaw.delete() && _log.shouldWarn())

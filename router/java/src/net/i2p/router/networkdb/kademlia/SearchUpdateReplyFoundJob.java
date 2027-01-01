@@ -1,6 +1,7 @@
 package net.i2p.router.networkdb.kademlia;
 
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.DatabaseEntry;
 import net.i2p.data.Hash;
 import net.i2p.data.LeaseSet;
@@ -158,10 +159,10 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
                 if (_log.shouldDebug()) {
                     if (KademliaNetworkDatabaseFacade.isStaleRouterInfo(iae.getMessage())) {
                         _log.debug("Stale RouterInfo from [" + _peer.toShortBase64() +
-                                   "] -> " + iae.getMessage());
+                                   "] -> " + DataHelper.messageOf(iae));
                     } else {
                         _log.debug("Invalid data packet from [" + _peer.toShortBase64() +
-                                   "] -> " + iae.getMessage());
+                                   "] -> " + DataHelper.messageOf(iae));
                         // blame the peer
                         getContext().profileManager().dbLookupReply(_peer, 0, 0, 1, 0, timeToReply);
                     }
