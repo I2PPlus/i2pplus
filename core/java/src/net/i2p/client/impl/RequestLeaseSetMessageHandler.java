@@ -737,13 +737,13 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
         } catch (DataFormatException dfe) {
             if (isLS2 && leaseSet instanceof LeaseSet2) {
                 LeaseSet2 ls2 = (LeaseSet2) leaseSet;
-                _log.error("Unable to sign LeaseSet -> " + dfe.getMessage() +
+                _log.error("Unable to sign LeaseSet -> " + DataHelper.messageOf(dfe) +
                         "\n* Leases: " + leaseSet.getLeaseCount() +
                         " * Published: " + DataHelper.formatTime(ls2.getPublished()) +
                         " * Expires: " + DataHelper.formatTime(ls2.getExpires()) +
                         " * Now: " + DataHelper.formatTime(_context.clock().now()));
             } else {
-                _log.error("Unable to sign LeaseSet: " + dfe.getMessage());
+                _log.error("Unable to sign LeaseSet: " + DataHelper.messageOf(dfe));
             }
             session.propagateError("Error signing the LeaseSet", dfe);
             // Transient expiry (e.g., "LeaseSet expired X seconds ago" from LeaseSet2.writeHeader)

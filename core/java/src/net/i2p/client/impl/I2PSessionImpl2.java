@@ -430,7 +430,7 @@ class I2PSessionImpl2 extends I2PSessionImpl {
             try {return DataHelper.decompress(compressed);}
             catch (IOException ioe) {
                 _log.warnThrottled("session-decompress-failed",
-                                   "Decompressing the message failed -> Dropped: " + ioe.getMessage());
+                                   "Decompressing the message failed -> Dropped: " + DataHelper.messageOf(ioe));
                 return null;
             }
         }

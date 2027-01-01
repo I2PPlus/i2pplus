@@ -1578,7 +1578,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
             if (_producer != null) { // only null if overridden by I2PSimpleSession
                 try {_producer.disconnect(this);}
                 catch (I2PSessionException ipe) {
-                    if (_log.shouldWarn()) {_log.warn("Error destroying the session -> " +  ipe.getMessage());}
+                    if (_log.shouldWarn()) {_log.warn("Error destroying the session -> " +  DataHelper.messageOf(ipe));}
                 }
             } else if (!_context.isRouterContext()) {
                 // Simple session, prevent error on router side in I2CP reader
@@ -1713,7 +1713,7 @@ public abstract class I2PSessionImpl implements I2PSession, I2CPMessageReader.I2
             } catch (I2PSessionException ise) {
                 if (_log.shouldError()) {
                     _log.error(getName() + " -> Reconnect failed on attempt " + (i+1) +
-                               " * Cause: " + ise.getMessage());
+                               " * Cause: " + DataHelper.messageOf(ise));
                 }
             }
         }

@@ -10,6 +10,7 @@ package net.i2p.data.i2cp;
  */
 
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 import net.i2p.util.ThreadNames;
 
@@ -180,7 +181,7 @@ public class I2CPMessageReader {
                 try {
                     in.close();
                 } catch (IOException ioe) {
-                    _log.error("Error closing the stream -> IO Error: " + ioe.getMessage());
+                    _log.error("Error closing the stream -> IO Error: " + DataHelper.messageOf(ioe));
                 }
             }
         }
@@ -193,7 +194,7 @@ public class I2CPMessageReader {
             try {
                 run2();
             } catch (RuntimeException e) {
-                _log.log(Log.CRIT, "Uncaught I2CP error \n* Error: " + e.getMessage());
+                _log.log(Log.CRIT, "Uncaught I2CP error \n* Error: " + DataHelper.messageOf(e));
                 _listener.readError(I2CPMessageReader.this, e);
                 _listener.disconnected(I2CPMessageReader.this);
                 cancelRunner();
@@ -223,7 +224,7 @@ public class I2CPMessageReader {
                         if (_stayAlive) {
                             _log.warnThrottled("i2cp-io-read-failed",
                                                "Reading the I2CP stream failed -> Closing the reader: " +
-                                               ioe.getMessage());
+                                               DataHelper.messageOf(ioe));
                             _listener.readError(I2CPMessageReader.this, ioe);
                         } // else triggered by cancelRunner(), ignore SocketException
                         _listener.disconnected(I2CPMessageReader.this);
@@ -235,7 +236,7 @@ public class I2CPMessageReader {
                         throw oom;
                     } catch (RuntimeException e) {
                         _log.log(Log.CRIT, "Unhandled error reading the I2CP stream -> Closing the reader: " +
-                                          e.getMessage());
+                                          DataHelper.messageOf(e));
                         _listener.readError(I2CPMessageReader.this, e);
                         _listener.disconnected(I2CPMessageReader.this);
                         cancelRunner();
@@ -250,7 +251,7 @@ public class I2CPMessageReader {
                         Thread.currentThread().interrupt();
                         // we should break away here.
                         if (_log.shouldWarn())
-                            _log.warn("Left the paused I2CP stream -> Interrupted: " + ie.getMessage());
+                            _log.warn("Left the paused I2CP stream -> Interrupted: " + DataHelper.messageOf(ie));
                         _listener.disconnected(I2CPMessageReader.this);
                         cancelRunner();
                     }

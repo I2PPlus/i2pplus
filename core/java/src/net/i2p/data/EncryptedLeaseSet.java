@@ -970,11 +970,11 @@ public class EncryptedLeaseSet extends LeaseSet2 {
             decrypt(clientKey);
         } catch (DataFormatException dfe) {
             if (_log.shouldWarn())
-                _log.warn("Encrypted LeaseSet2 decryption failure -> " + dfe.getMessage());
+                _log.warn("Encrypted LeaseSet2 decryption failure -> " + DataHelper.messageOf(dfe));
             return false;
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Encrypted LeaseSet2 decryption failure -> " + ioe.getMessage());
+                _log.warn("Encrypted LeaseSet2 decryption failure -> " + DataHelper.messageOf(ioe));
             return false;
         }
         if (_log.shouldDebug()) {

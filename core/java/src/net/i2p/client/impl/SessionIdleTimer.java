@@ -140,7 +140,7 @@ class SessionIdleTimer extends SimpleTimer2.TimedEvent {
             try {
                 _session.getProducer().updateTunnels(_session, _reduceQuantity);
             } catch (I2PSessionException ise) {
-                _log.error("Error attempting to reduce tunnel count on idle for " + sessionName + " (" + ise.getMessage() + ")");
+                _log.error("Error attempting to reduce tunnel count on idle for " + sessionName + " (" + DataHelper.messageOf(ise) + ")");
             }
             _session.setReduced();
             _lastActive = lastActivity;
