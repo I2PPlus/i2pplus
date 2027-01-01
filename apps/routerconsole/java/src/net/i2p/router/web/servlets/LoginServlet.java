@@ -328,7 +328,8 @@ public class LoginServlet extends HttpServlet {
                 RouterContext rctx = (RouterContext) ctx;
                 ConsolePasswordManager mgr = new ConsolePasswordManager(rctx);
                 if (mgr.saveMD5(RouterConsoleRunner.PROP_CONSOLE_PW, REALM, username, password)) {
-                    _log.info("Password set for user: " + username);
+                    if (_log.shouldInfo())
+                        _log.info("Console password saved -> The next login uses it");
                     req.setAttribute("success", "Password set successfully. Please log in.");
                     req.setAttribute("theme", getLoginTheme());
                     String newCsrfToken = Long.toString(System.currentTimeMillis()) + "-" + UUID.randomUUID().toString();
@@ -702,7 +703,8 @@ public class LoginServlet extends HttpServlet {
                 sm.restoreSession(token, username, expiresAt);
                 if (_log.shouldDebug()) {_log.debug("Loaded persisted session for user: " + username);}
             } catch (NumberFormatException e) {
-                _log.warn("Invalid persisted session data (length: " + data.length() + ")");
+                if (_log.shouldWarn())
+                    _log.warn("Invalid persisted session data (length: " + data.length() + ")");
             }
         }
     }
