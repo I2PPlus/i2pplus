@@ -318,6 +318,9 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
     /** <p>Cap on stored inbound tokens, enforced at put time as well as in the cleaner. */
     private static final int MAX_INBOUND_TOKENS = 5000;
 
+    /** <p>Most of a decoded datagram a row shows - a peer sends up to the 1400 bytes a UDP packet holds. */
+    static final int CONTENTS_LIMIT = Log.segmentBudget("Contents: ");
+
     /**
      * <p>Datagrams the receive worker may have waiting in front of it. This is the throttle the
      * receive path always lacked: past it a datagram is dropped rather than queued, and the
@@ -1957,14 +1960,14 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
                     }
                 } else {
                     if (_log.shouldInfo()) {
-                        _log.info("Received a datagram with no query waiting -> Dropping it"
-                                  + "\n* Contents: " + bev);
+                        _log.info(Log.packRow("Received a datagram with no query waiting -> Dropping it",
+                                              "Contents: " + contents(bev)));
                     }
                 }
             } else {
                 if (_log.shouldWarn()) {
-                    _log.warn("Received an unknown message type -> Dropping it\n* Contents: "
-                              + bev);
+                    _log.warn(Log.packRow("Received an unknown message type -> Dropping it",
+                                          "Contents: " + contents(bev)));
                 }
                 throw new InvalidBEncodingException("Unknown type: " + type);
             }
@@ -1978,6 +1981,23 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
                           + SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(e)));
             }
         }
+    }
+    /**
+     * <p>Renders a decoded datagram for a log row, cut to the columns one
+     * continuation line carries. The rows that print it already say the datagram
+     * was dropped, so the whole structure - up to the 1400 bytes a UDP packet
+     * holds - spends fourteen lines of the log page to repeat a finding the first
+     * line made.
+     * <p>
+     * Package-visible and static so the bound can be tested without a router.
+     *
+     * @param bev the decoded datagram, never null
+     * @return its rendering, at most {@link #CONTENTS_LIMIT} characters, marked
+     *         with {@code ...} when it was cut
+     * @since 0.9.72+
+     */
+    static String contents(BEValue bev) {
+        return Log.bounded(bev.toString(), CONTENTS_LIMIT);
     }
 
     /**
