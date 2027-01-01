@@ -521,7 +521,10 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
                     if (pk.equals(e.getKey().getPublicKey())) {
                         privKeys.addAll(e.getValue().getPrivateKeys());
                         if (_log.shouldInfo()) {
-                            _log.info("Creating LeaseInfo for [" + dest.toBase32().substring(0, 8) + "] " + "with private key from [" + e.getKey().toBase32().substring(0, 8) + "]");
+                            _log.info("Creating LeaseInfo for [" +
+                                      dest.calculateHash().toShortBase32() +
+                                      "] with private key from [" +
+                                      e.getKey().toBase32().substring(0, 8) + "]");
                         }
                         break;
                     }
@@ -530,21 +533,26 @@ class RequestLeaseSetMessageHandler extends HandlerImpl {
             if (!privKeys.isEmpty()) {
                 if (signingPrivKey != null) {
                     li = new LeaseInfo(privKeys, signingPrivKey);
-                    if (_log.shouldInfo()) _log.info("Creating LS1 LeaseInfo for [" + dest.toBase32().substring(0, 8) + "] with configured private keys");
+                    if (_log.shouldInfo()) _log.info("Creating LS1 LeaseInfo for [" + dest.calculateHash().toShortBase32() + "] with configured private keys");
                 } else if (isLS2) {
                     li = new LeaseInfo(privKeys);
-                    if (_log.shouldInfo()) _log.info("Creating LS2 LeaseInfo for [" + dest.toBase32().substring(0, 8) + "] with configured private keys");
+                    if (_log.shouldInfo()) _log.info("Creating LS2 LeaseInfo for [" + dest.calculateHash().toShortBase32() + "] with configured private keys");
                 } else {
                     li = new LeaseInfo(privKeys, dest);
-                    if (_log.shouldInfo()) _log.info("Creating LS1 LeaseInfo for [" + dest.toBase32().substring(0, 8) + "] with configured private keys and new revocation key");
+                    if (_log.shouldInfo()) {
+                        _log.info("Creating LS1 LeaseInfo for [" +
+                                  dest.calculateHash().toShortBase32() +
+                                  "] with configured private keys and new "
+                                  + "revocation key");
+                    }
                 }
             } else {
                 li = new LeaseInfo(dest, types, isLS2);
-                if (_log.shouldInfo()) _log.info("Creating LeaseInfo for [" + dest.toBase32().substring(0, 8) + "] without configured private keys");
+                if (_log.shouldInfo()) _log.info("Creating LeaseInfo for [" + dest.calculateHash().toShortBase32() + "] without configured private keys");
             }
             _existingLeaseSets.put(dest, li);
         } else {
-            if (_log.shouldInfo()) _log.info("Caching old LeaseInfo keys for [" + dest.toBase32().substring(0, 8) + "]");
+            if (_log.shouldInfo()) _log.info("Caching old LeaseInfo keys for [" + dest.calculateHash().toShortBase32() + "]");
         }
 
         if (isLS2) {
