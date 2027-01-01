@@ -209,9 +209,9 @@ class SimpleBandwidthEstimator implements BandwidthEstimator {
     @Override
     public synchronized String toString() {
         return "\n* SimpleBandwidthEstimator: " +
-                " _bKFiltered " + _bKFiltered +
-                " _tAck " + _tAck + "; " +
-                DataHelper.formatSize2Decimal((long) (_bKFiltered * 1000 * _opts.getMaxMessageSize()), false) +
-                "Bps";
+                DataHelper.formatSize2Decimal((long) (_bKFiltered * 1000 * _opts.getMaxMessageSize()), false) + "Bps" +
+                " * Last ack: " + (_tAck > 0
+                        ? DataHelper.formatDuration(_context.clock().now() - _tAck) + " ago"
+                        : "never");
     }
 }
