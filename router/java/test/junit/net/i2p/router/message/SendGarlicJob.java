@@ -28,37 +28,66 @@ import java.util.Set;
  *
  */
 public class SendGarlicJob extends JobImpl {
+    /** <p>Logger for the send rows this job writes as it hands the message over.</p> */
     private Log _log;
-    // private RouterInfo _target;
+    /** <p>Recipient, message, certificate and session tags to wrap.</p> */
     private GarlicConfig _config;
+    /** <p>Job queued once the message has been sent.</p> */
     private Job _onSend;
+    /** <p>Job queued when the send fails or times out.</p> */
     private Job _onSendFailed;
+    /** <p>Job queued when a reply matching the selector arrives.</p> */
     private ReplyJob _onReply;
+    /** <p>Job queued when the reply fails or times out.</p> */
     private Job _onReplyFailed;
+    /** <p>How long to wait for the reply before timing the send out, in ms.</p> */
     private long _timeoutMs;
+    /** <p>Priority the outbound message is queued at.</p> */
     private int _priority;
+    /** <p>Picks which incoming message is the reply to this send.</p> */
     private MessageSelector _replySelector;
+    /** <p>The garlic message once wrapped, null until it is built.</p> */
     private GarlicMessage _message;
+    /** <p>Session key wrapped into the garlic clove.</p> */
     private SessionKey _wrappedKey;
+    /** <p>Session tags wrapped into the garlic clove.</p> */
     private Set<SessionTag> _wrappedTags;
 
     /**
-     * <p>Send a garlic message and invoke the appropriate callbacks on reply, failure, or timeout.
+     * <p>Send a garlic message and invoke the appropriate callbacks on reply, failure,
+     * or timeout, wrapping a fresh session key and no tags.
      *
      * @param ctx the router context the job runs in; it supplies the log and must not be null
-     * @param config ???
-     * @param onSend after the ping is successful
-     * @param onSendFailed after the ping fails or times out
-     * @param onReply ???
-     * @param onReplyFailed ???
-     * @param timeoutMs how long to wait before timing out
-     * @param priority how high priority to send this test
-     * @param replySelector ???
+     * @param config the recipient, the message, the certificate and the tags to wrap
+     * @param onSend queued after the ping is successful
+     * @param onSendFailed queued after the ping fails or times out
+     * @param onReply queued when a message matching {@code replySelector} arrives
+     * @param onReplyFailed queued when that reply fails or times out
+     * @param timeoutMs how long to wait before timing out, in ms
+     * @param priority how high to queue the outbound message
+     * @param replySelector picks which incoming message answers this send
      */
     public SendGarlicJob(RouterContext ctx, GarlicConfig config, Job onSend, Job onSendFailed, ReplyJob onReply, Job onReplyFailed, long timeoutMs, int priority, MessageSelector replySelector) {
         this(ctx, config, onSend, onSendFailed, onReply, onReplyFailed, timeoutMs, priority, replySelector, new SessionKey(), new HashSet<SessionTag>());
     }
 
+    /**
+     * <p>The same send with the session key and tags to wrap, for a test that has
+     * already established the session the clove is built for.
+     *
+     * @param ctx the router context the job runs in; it supplies the log and must not be null
+     * @param config the recipient, the message, the certificate and the tags to wrap
+     * @param onSend queued after the ping is successful
+     * @param onSendFailed queued after the ping fails or times out
+     * @param onReply queued when a message matching {@code replySelector} arrives
+     * @param onReplyFailed queued when that reply fails or times out
+     * @param timeoutMs how long to wait before timing out, in ms
+     * @param priority how high to queue the outbound message
+     * @param replySelector picks which incoming message answers this send
+     * @param wrappedKey the session key to wrap into the clove
+     * @param wrappedTags the session tags to wrap into the clove
+     * @throws IllegalArgumentException if there is no config, or it names no recipient
+     */
     public SendGarlicJob(RouterContext ctx, GarlicConfig config, Job onSend, Job onSendFailed, ReplyJob onReply, Job onReplyFailed, long timeoutMs, int priority, MessageSelector replySelector, SessionKey wrappedKey, Set<SessionTag> wrappedTags) {
         super(ctx);
         _log = ctx.logManager().getLog(SendGarlicJob.class);
@@ -104,8 +133,17 @@ public class SendGarlicJob extends JobImpl {
         }
 
         public void runJob() {
-            if (_config.getRecipient() != null) _log.info("sending garlic to recipient " + _config.getRecipient().getIdentity().getHash().toBase64());
-            else _log.info("sending garlic to public key " + _config.getRecipientPublicKey());
+            if (_log.shouldInfo()) {
+                if (_config.getRecipient() != null) {
+                    String router = _config.getRecipient().getIdentity().getHash().toBase64().substring(0, 6);
+                    _log.info(Log.packRow("Garlic message ready -> Sending it to a known peer",
+                                          "Router: [" + router + ']'));
+                } else {
+                    _log.info(Log.packRow("Garlic message ready -> Sending it to a public key",
+                                          "Key: " + Log.bounded(String.valueOf(_config.getRecipientPublicKey()),
+                                                                 Log.segmentBudget("Key: "))));
+                }
+            }
             sendGarlic();
         }
     }
