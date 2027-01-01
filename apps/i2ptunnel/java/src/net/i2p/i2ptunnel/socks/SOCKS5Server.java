@@ -270,7 +270,7 @@ class SOCKS5Server extends SOCKSServer {
 
         case Command.BIND:
             if (_log.shouldDebug())
-                _log.debug("BIND command is not supported!");
+                _log.debug("BIND command not supported -> Replying COMMAND_NOT_SUPPORTED");
             sendRequestReply(Reply.COMMAND_NOT_SUPPORTED, AddressType.DOMAINNAME, null, "0.0.0.0", 0, out);
             throw new SOCKSException("BIND command not supported");
 
@@ -388,7 +388,7 @@ class SOCKS5Server extends SOCKSServer {
                 if (command != Command.UDP_ASSOCIATE) {
                     connHostName = Addresses.toString(ip);
                     if (_log.shouldWarn())
-                        _log.warn("IPV6 address type in request! Is your client secure?");
+                        _log.warn("IPv6 address type in the request -> Using the address as a hostname");
                 }
                 break;
 
@@ -526,11 +526,11 @@ class SOCKS5Server extends SOCKSServer {
         setupServer();
 
         if (connHostName == null) {
-            _log.error("BUG: destination hostname has not been initialized!");
+            _log.error("Destination hostname not set -> Failing the SOCKS request");
             throw new SOCKSException("BUG! See the logs!");
         }
         if (connPort == 0) {
-            _log.error("BUG: destination port has not been initialized!");
+            _log.error("Destination port not set -> Failing the SOCKS request");
             throw new SOCKSException("BUG! See the logs!");
         }
 

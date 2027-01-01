@@ -107,7 +107,7 @@ class SOCKS4aServer extends SOCKSServer {
             break;
         case Command.BIND:
             if (_log.shouldDebug())
-                _log.debug("BIND command is not supported!");
+                _log.debug("BIND command not supported -> Replying CONNECTION_REFUSED");
             sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
             throw new SOCKSException("BIND command not supported");
         default:
@@ -241,11 +241,11 @@ class SOCKS4aServer extends SOCKSServer {
         setupServer();
 
         if (connHostName == null) {
-            _log.error("BUG: destination host name has not been initialized!");
+            _log.error("Destination hostname not set -> Failing the SOCKS request");
             throw new SOCKSException("BUG! See the logs!");
         }
         if (connPort == 0) {
-            _log.error("BUG: destination port has not been initialized!");
+            _log.error("Destination port not set -> Failing the SOCKS request");
             throw new SOCKSException("BUG! See the logs!");
         }
 
