@@ -2435,9 +2435,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                 // already-detached socket carries no message, and the old line threw
                 // NPE from inside its own catch, so an operator saw a stack trace
                 // instead of the bind reason.
-                String msg = DataHelper.messageOf(ex).replace("java.net.BindException: ", "");
-                msg = msg.replace("Address already used", "Address in use -> Ensure you only have one instance of I2P running");
-                _log.error("Error listening for connections on " + address + ":" + localPort + " -> " + msg);
+                String row = listenFailRow(address, localPort, DataHelper.messageOf(ex));
+                _log.error(row);
                 boolean wasStopped = close(true);
                 if (wasStopped) {
                     try {Thread.sleep(500);}
@@ -2448,12 +2447,61 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                         return;
                     }
                 }
-                l.log("✖ Error listening for connections on " + address + ":" + localPort + " -> " + msg);
+                l.log("✖ " + row);
                 notifyEvent("openBaseClientResult", "error");
             }
             synchronized (this) {notifyAll();}
         }
     }
+
+    /**
+     * <p>The row for a tunnel's local listening socket that could not be opened - the
+     * reason the bind failed and the address and port it failed on.
+     * <p>The old line put the socket in the sentence and the exception's own words after
+     * the arrow, so a bind failure ran past the log page, and the one message it reworded
+     * was {@code Address already used} - not a string any JDK emits, so the advice about a
+     * second I2P instance never reached an operator. The bind conflict is matched on the
+     * words the JDKs actually say now, and the socket is what is in use, not the address.
+     * <p>A failure with no message names the exception class rather than logging nothing,
+     * and the JDK's own trailing detail is dropped from a conflict row because the row has
+     * already said what it means.
+     *
+     * @param address the local address the tunnel tried to listen on
+     * @param port the local port the tunnel tried to listen on
+     * @param words the bind failure's own words, from {@link DataHelper#messageOf}
+     * @return the row, on one line for any address a JDK renders, never null
+     * @since 0.9.72+
+     */
+    static String listenFailRow(String address, int port, String words) {
+        String socket = address + ':' + port;
+        if (words.startsWith("Address already in use")) {
+            return Log.packRow("Error listening for connections -> " + socket + " is already in use",
+                               "Advice: Ensure you only have one instance of I2P running");
+        }
+        String reason = words.replace("java.net.BindException: ", "");
+        if (reason.length() > REASON_LIMIT) {
+            reason = reason.substring(0, REASON_LIMIT - TRUNCATION.length()) + TRUNCATION;
+        }
+        return Log.packRow("Error listening for connections -> " + reason,
+                           "Port: " + socket);
+    }
+
+    /**
+     * <p>House maximum for one emitted log line, the width {@link Log#packRow} lays rows
+     * to. Restated here because the packer's own constant is package-private to core.
+     */
+    private static final int LINE_LIMIT = 100;
+
+    /**
+     * <p>Characters the bind failure's own words may use in the listen-failure row.
+     * <p>Computed, not guessed: the log page less the row's fixed words, so a JDK message
+     * longer than this is cut rather than pushing the port off the finding's line. The
+     * string below is that row with an empty reason in it.
+     */
+    static final int REASON_LIMIT = LINE_LIMIT - "Error listening for connections -> ".length();
+
+    /** <p>Marks a failure message cut to {@link #REASON_LIMIT}, counted inside the budget. */
+    private static final String TRUNCATION = "...";
 
     /**
      * <p>Create the local server socket, with SSL if enabled.
