@@ -25,11 +25,6 @@ public LogoutServlet() {
     private static final Log _log = I2PAppContext.getGlobalContext().logManager().getLog(LogoutServlet.class);
 
     @Override
-    public void init() throws ServletException {
-        _log.info("=== LogoutServlet.init() CALLED ===");
-    }
-
-    @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         handle(req, resp);
@@ -62,7 +57,8 @@ public LogoutServlet() {
         String sessionToken = SessionManager.getSessionCookie(req);
         if (sessionToken != null) {
             SessionManager.getInstance().invalidateSession(sessionToken);
-            _log.info("User logged out");
+            if (_log.shouldInfo())
+                _log.info("User logged out");
         }
 
         Cookie sessionCookie = new Cookie(
