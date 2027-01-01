@@ -24,12 +24,21 @@ import java.util.List;
  * @since 0.9.10 moved from net.i2p.router.networkdb.kademlia
  */
 public class KBucketSetTest extends TestCase {
+    /** <p>Context supplying the log and the random source.</p> */
     private I2PAppContext context;
+    /** <p>The bucket set under test.</p> */
     private KBucketSet<Hash> set;
+    /** <p>Root hash the buckets are measured from.</p> */
     private Hash usHash;
+    /** <p>Logger for the audit failures this test counts but does not throw on.</p> */
     private Log log;
+    /** <p>Entries a bucket holds before it splits.</p> */
     private static final int K = 8;
+    /** <p>Bits of XOR distance one bucket level covers.</p> */
     private static final int B = 1;
+
+    /** <p>Holds the bucket set this run builds in {@link #setUp()}.</p> */
+    public KBucketSetTest() {}
 
     public void setUp() {
         context = I2PAppContext.getGlobalContext();
@@ -43,6 +52,10 @@ public class KBucketSetTest extends TestCase {
         addRandom(1000);
     }
 
+    /**
+     * <p>Adds a thousand random keys to the set and checks each one lands in the
+     * bucket its XOR distance puts it in.
+     */
     public void testRandom() {
         addRandom(1000);
     }
@@ -57,6 +70,10 @@ public class KBucketSetTest extends TestCase {
         }
     }
 
+    /**
+     * <p>Our own hash is never stored: a bucket set measured from a root hash holds
+     * everyone but the router at that root.
+     */
     public void testSelf() {
         // new implementation will never include myself
         assertFalse(set.add(usHash));
@@ -113,7 +130,11 @@ public class KBucketSetTest extends TestCase {
             for (Hash sds : b.getEntries()) {
                 int range = set.getRange(sds);
                 if (range < b.getRangeBegin() || range > b.getRangeEnd()) {
-                    log.error("Hash " + sds + " with range " + range + " does not belong in " + b);
+                    log.errorThrottled("kademlia-audit",
+                                       Log.packRow("Audit found a key outside its bucket -> The test fails",
+                                                   "Key: " + keyLabel(sds),
+                                                   "Range: " + range,
+                                                   "Bucket: " + b));
                     errors++;
                 }
             }
@@ -133,13 +154,18 @@ public class KBucketSetTest extends TestCase {
         for (KBucket<Hash> b : set.getBuckets()) {
             int beg = b.getRangeBegin();
             if (beg != lastEnd + 1) {
-                log.error("Out of order: " + b);
+                log.errorThrottled("kademlia-order",
+                                   Log.packRow("Bucket ranges are not contiguous -> The test fails",
+                                               "Bucket: " + b,
+                                               "Expected to start at: " + (lastEnd + 1)));
                 errors++;
             }
             lastEnd = b.getRangeEnd();
         }
         if (lastEnd != (bits * (1 << (B - 1))) - 1) {
-            log.error("Out of order: last=" + lastEnd);
+            log.error(Log.packRow("Bucket ranges do not cover the key space -> The test fails",
+                                  "Last range: " + lastEnd,
+                                  "Expected: " + ((bits * (1 << (B - 1))) - 1)));
             errors++;
         }
         assertTrue(errors == 0);
@@ -157,7 +183,11 @@ public class KBucketSetTest extends TestCase {
                 Hash rand = set.generateRandomKey(b);
                 int range = set.getRange(rand);
                 if (range < b.getRangeBegin() || range > b.getRangeEnd()) {
-                    log.error("Generate random key failed range=" + range + " for " + rand + " meant for bucket " + b);
+                    log.errorThrottled("kademlia-genrandom",
+                                       Log.packRow("Generated key fell outside its bucket -> The test fails",
+                                                   "Range: " + range,
+                                                   "Key: " + keyLabel(rand),
+                                                   "Bucket: " + b));
                     errors++;
                 }
             }
@@ -264,6 +294,10 @@ public class KBucketSetTest extends TestCase {
         assertNotNull(maxB.getBuckets());
     }
 
+    /**
+     * <p>The debug stat getters report a populated set, so a console page reading
+     * them cannot divide by a bucket count of zero.
+     */
     public void testDebugStatGetters() {
         assertTrue(set.size() > 0);
         assertTrue(set.getBucketCount() > 0);
@@ -275,6 +309,11 @@ public class KBucketSetTest extends TestCase {
         assertTrue(fullest * set.getBucketCount() >= set.size() / 2);
     }
 
+    /**
+     * <p>One debug row per bucket: the ranges tile the whole distance range and the
+     * per-row counts add up to the set's size, so a console page built from them
+     * cannot leave entries unaccounted for.
+     */
     public void testDebugBucketRows() {
         List<String[]> rows = set.getDebugBucketRows();
         assertEquals(set.getBucketCount(), rows.size());
@@ -290,5 +329,16 @@ public class KBucketSetTest extends TestCase {
         assertEquals("0", rows.get(0)[2]);
         assertEquals("255", rows.get(rows.size() - 1)[3]);
         assertEquals(set.getRoot(), usHash);
+    }
+
+    /**
+     * <p>Eight characters of a key's hash in the bracketed form the console links, so
+     * a key named in a failure row is a link instead of 44 characters of base32.
+     *
+     * @param hash the key's hash, not null
+     * @return the bracketed eight-character form, never null
+     */
+    private static String keyLabel(Hash hash) {
+        return '[' + hash.toBase32().substring(0, 8) + ']';
     }
 }
