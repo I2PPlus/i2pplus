@@ -286,7 +286,22 @@ abstract class EstablishBase implements EstablishState {
                 throw new IllegalStateException("Stray data after handshake");
         }
         if (_log.shouldDebug())
-            _log.debug(prefix() + "\n* Receiving: " + src.remaining() + " Received: " + _received);
+            _log.debug(receivingRow(prefix(), src.remaining(), _received));
+    }
+
+    /**
+     * <p>The row for one handshake read - how many bytes came in and how many this
+     * state has now put together. The state leads, as it does on every row both
+     * establish states write, and the two counts are segments the packer places.
+     *
+     * @param state this establish state, as {@link #prefix()} renders it
+     * @param read bytes in the buffer just read
+     * @param total bytes this state has received so far
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String receivingRow(String state, int read, int total) {
+        return Log.packRow(state, "Read: " + read + " bytes", "Received: " + total + " bytes");
     }
 
     /**
@@ -351,7 +366,7 @@ abstract class EstablishBase implements EstablishState {
             changeState(State.CORRUPT);
         }
         if (_log.shouldInfo())
-            _log.info("[NTCP] Handshake failed -> " + reason + " * " + _con.shortTag() + errorText(e));
+            _log.info(handshakeFailRow(reason, _con.shortTag(), errorText(e)));
         if (!bySkew)
             _context.statManager().addRateData("ntcp.receiveCorruptEstablishment", 1);
         releaseBufs(false);
@@ -406,9 +421,25 @@ abstract class EstablishBase implements EstablishState {
     }
 
     /**
-     * <p>A cause as one continuation line for a failure row: its class and its
-     * message, with no trace, because the trace of a failed handshake is the
-     * establish job's own frames.
+     * <p>The row for a handshake that failed - the reason, the connection, and the
+     * cause when there is one. Both establish states write this row and used to build
+     * it by hand, each with its own spacing around the same three parts.
+     *
+     * @param reason the failure in words, also returned by {@link #getFailReason}
+     * @param subject the connection, as its short tag or the state's own rendering
+     * @param error the cause as a segment, from {@link #errorText(Exception)}
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String handshakeFailRow(String reason, String subject, String error) {
+        return Log.packRow("[NTCP] Handshake failed -> " + reason, subject, error);
+    }
+
+    /**
+     * <p>A cause as a labelled segment for a failure row: its class and its message,
+     * with no trace, because the trace of a failed handshake is the establish job's own
+     * frames. The segment carries no continuation marker - {@link Log#packRow} decides
+     * which line it lands on.
      *
      * @param e the cause, null when the failure has no exception behind it
      * @return the labelled segment, or an empty string if there is no cause
@@ -416,7 +447,7 @@ abstract class EstablishBase implements EstablishState {
      */
     static String errorText(Exception e) {
         if (e == null) {return "";}
-        return "\n* Error: " + e.getClass().getSimpleName() + ": " + e.getMessage();
+        return "Error: " + e.getClass().getSimpleName() + ": " + e.getMessage();
     }
 
     /**

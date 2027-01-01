@@ -857,7 +857,8 @@ class OutboundNTCP2State implements EstablishState {
         changeState(State.CORRUPT);
         _failReason = reason;
         if (_log.shouldInfo())
-            _log.info("[NTCP] Handshake failed -> " + reason + " * " + this + EstablishBase.errorText(e));
+            _log.info(EstablishBase.handshakeFailRow(reason, toString(),
+                                                     EstablishBase.errorText(e)));
         // The Noise handshake state is four lines of hashes with no words beside
         // them - a bug is chased at DEBUG, not in the row a user reads, and the
         // trace of these calls is the establish job's own frames.
