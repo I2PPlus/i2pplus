@@ -23,6 +23,15 @@ import org.junit.Test;
  */
 public class GraphHealLadderDecisionTest {
 
+    /**
+     * <p>Holds the cases that pin the heal ladder's rung ordering and the watchdog
+     * report that names why the ladder is running. Both are static calculations, so
+     * the harness needs no router, RRD file or graphing thread.
+     */
+    public GraphHealLadderDecisionTest() {
+    }
+
+
     /** <p>Report throttle constants mirroring the generator's. */
     private static final long REPEAT_MS = 120_000L;
 
@@ -234,41 +243,95 @@ public class GraphHealLadderDecisionTest {
     ///////////// formatLedgerDrift
 
     /**
-     * <p>The whole point of the line: all six StatManager counters are present with
-     * greppable names. Without them the next occurrence is another open question,
-     * because the console cannot tell a wedged consumer from a rate that stopped
-     * coalescing from the coalesce early return.
+     * <p>The whole point of the report: all six StatManager counters are present with
+     * words a reader can parse. Without them the next occurrence is another open
+     * question, because the console cannot tell a wedged consumer from a rate that
+     * stopped coalescing from the coalesce early return.
      */
     @Test
-    public void testLineCarriesEveryDiagnosticCounter() {
+    public void testReportCarriesEveryDiagnosticCounter() {
         String msg = driftLine(7, 12_000L);
-        assertTrue(msg, msg.startsWith("RRD ledger drift:"));
-        assertTrue(msg, msg.contains("overruns=3"));
-        assertTrue(msg, msg.contains("superseded=41"));
-        assertTrue(msg, msg.contains("pending=7"));
-        assertTrue(msg, msg.contains("oldest_pending_ms=12000"));
-        assertTrue(msg, msg.contains("backlog_collapses=5"));
-        assertTrue(msg, msg.contains("coalesce_skips=180"));
+        assertTrue(msg, msg.startsWith("RRD ledger drift -> "));
+        assertTrue(msg, msg.contains("* Samples evicted: 3"));
+        assertTrue(msg, msg.contains("* Samples superseded: 41"));
+        assertTrue(msg, msg.contains("* Samples queued: 7"));
+        assertTrue(msg, msg.contains("* Oldest queued: 12s"));
+        assertTrue(msg, msg.contains("* Backlog collapses: 5"));
+        assertTrue(msg, msg.contains("* Coalesce skips: 180"));
     }
 
-    /** <p>The ledger figures are all in the line too, so the loss is quantified. */
+    /** <p>The ledger figures are all in the report too, so the loss is quantified. */
     @Test
-    public void testLineCarriesTheLedgerFigures() {
+    public void testReportCarriesTheLedgerFigures() {
         String msg = driftLine(7, 12_000L);
-        assertTrue(msg, msg.contains("3/25 listeners"));
-        assertTrue(msg, msg.contains("max 4"));
-        assertTrue(msg, msg.contains("permanent 2"));
-        assertTrue(msg, msg.contains("backfilled 1"));
-        assertTrue(msg, msg.contains("rebuilt=0"));
-        assertTrue(msg, msg.contains("reopened=1"));
-        assertTrue(msg, msg.contains("coalesced=1800"));
-        assertTrue(msg, msg.contains("mechanism=" + DriftCause.DELIVERY_BACKED_UP.describe()));
+        assertTrue(msg, msg.contains("3 of 25 listeners"));
+        assertTrue(msg, msg.contains("* Largest gap: 4 steps"));
+        assertTrue(msg, msg.contains("* Steps lost: 2"));
+        assertTrue(msg, msg.contains("* Steps backfilled: 1"));
+        assertTrue(msg, msg.contains("* Listeners rebuilt: 0"));
+        assertTrue(msg, msg.contains("* Listeners reopened: 1"));
+        assertTrue(msg, msg.contains("* Steps coalesced: 1800"));
+        assertTrue(msg, msg.contains("* Cause: " + DriftCause.DELIVERY_BACKED_UP.describe()));
     }
 
-    /** <p>One line only: a log entry that wraps is a log entry nobody greps. */
+    /**
+     * <p>An empty delivery queue says so. The accessor reports zero for it and a duration
+     * formatter renders that as a sample of zero age - the same words a queue that drains
+     * instantly writes, and telling those apart is the point of these counters.
+     */
     @Test
-    public void testLineStaysOnOneLine() {
-        assertFalse(driftLine(7, 12_000L).contains("\n"));
+    public void testAnIdleQueueSaysNone() {
+        String msg = GraphGenerator.formatLedgerDrift(37, 1, 1, 98, 0, 0, 0, 3614,
+                                                      DriftCause.WRITE_PATH, 0, 0, 0, 0L, 0, 0);
+        assertTrue(msg, msg.contains("* Oldest queued: none"));
+        assertFalse(msg, msg.contains("0ms"));
+    }
+
+    /**
+     * <p>Every rendered line sits inside the column, and the report spends no line the
+     * segments could not have fitted onto the one above. The fifteen values were one
+     * 362-column line on a live router - three and a half pages wide, so the counters
+     * past the first screenful could not be read at all, which is the only reason they
+     * are in the report.
+     */
+    @Test
+    public void testReportStaysInsideTheColumn() {
+        assertPackedInside(driftLine(7, 12_000L), 5);
+    }
+
+    /**
+     * <p>The same at the widest inputs these counters reach - five-digit listener
+     * counts, nine-digit step counts and a three-day-old queued sample. A break counted
+     * by hand for the measured figures runs over at these.
+     */
+    @Test
+    public void testWidestReportStaysInsideTheColumn() {
+        assertPackedInside(GraphGenerator.formatLedgerDrift(99999, 99999, 999999, 999999, 999999,
+                                                            99999, 99999, 999999999,
+                                                            DriftCause.DELIVERY_OVERRUN,
+                                                            999999, 999999, 99999, THREE_DAYS_MS,
+                                                            999999, 999999), 6);
+    }
+
+    /** <p>The column an emitted log message may run to, as the logging rules give it. */
+    private static final int LINE_LIMIT = 100;
+
+    /** <p>Three days, the oldest queued sample worth pricing - the formatter says `3d`. */
+    private static final long THREE_DAYS_MS = 3L * 24 * 60 * 60 * 1000;
+
+    /**
+     * <p>Asserts the row holds {@code lines} rendered lines and not one of them runs
+     * past the column.
+     *
+     * @param row the report as written
+     * @param lines the rendered lines it must fit in
+     */
+    private static void assertPackedInside(String row, int lines) {
+        String[] rendered = row.split("\n");
+        assertEquals(row, lines, rendered.length);
+        for (String line : rendered) {
+            assertTrue(line + "\nruns " + line.length() + " chars", line.length() <= LINE_LIMIT);
+        }
     }
 
     private static String driftLine(int pending, long oldestPendingMs) {

@@ -1333,12 +1333,17 @@ public class GraphGenerator implements Runnable, ClientApp {
     }
 
     /**
-     * <p>Compose the ledger-drift log line.
-     * <p>Pure and single-line, so the wording and the six StatManager counters can be
-     * asserted in a unit test. The counters are the point of the line: an operator
-     * reading "pending climbing with oldest-pending-age climbing" knows the consumer is
-     * wedged, "pending zero with a flat coalesce count" knows the rate stopped
+     * <p>Compose the ledger-drift report.
+     * <p>Pure, so the wording and the six StatManager counters can be asserted in a
+     * unit test. The counters are the point of the report: an operator reading
+     * "Samples queued climbing with Oldest queued climbing" knows the consumer is
+     * wedged, "Samples queued zero with a flat Coalesced count" knows the rate stopped
      * coalescing, and a climbing skip count points at the coalesce early return.
+     * <p>Fifteen values, and they were all written on one line - 362 columns, three and a
+     * half times the column, measured on a live router - so everything past the first
+     * screenful was unread, and the breakdown was a {@code key=value} dump with
+     * {@code snake_case} keys. The packer lays the report out at the column the log page
+     * has, breaking between labelled segments and never inside a value.
      *
      * @param totalListeners listeners being tracked
      * @param drifters number of listeners with positive drift
@@ -1352,24 +1357,48 @@ public class GraphGenerator implements Runnable, ClientApp {
      * @param overruns StatManager sample overruns
      * @param superseded StatManager same-step supersessions
      * @param pending StatManager delivery queue depth
-     * @param oldestPendingMs StatManager age of the oldest queued sample
+     * @param oldestPendingMs StatManager age of the oldest queued sample, zero when the
+     *                        delivery queue is idle
      * @param backlogCollapses StatManager coalesce backlog collapses
      * @param coalesceSkips StatManager coalesce skips
-     * @return a single-line message beginning "RRD ledger drift:"
+     * @return the report, on as few lines as the column takes, never null
      * @since 0.9.71+
      */
     static String formatLedgerDrift(int totalListeners, int drifters, long maxDrift, long permanentSteps,
                                     long healedSteps, int rebuilt, int reopened, long coalesced,
                                     DriftCause mechanism, long overruns, long superseded, int pending,
                                     long oldestPendingMs, long backlogCollapses, long coalesceSkips) {
-        return "RRD ledger drift: " + drifters + "/" + totalListeners
-               + " listeners have coalesced steps they never stored (max " + maxDrift
-               + ", permanent " + permanentSteps + ", backfilled " + healedSteps
-               + ") [mechanism=" + mechanism.describe()
-               + ", rebuilt=" + rebuilt + ", reopened=" + reopened + ", coalesced=" + coalesced
-               + ", overruns=" + overruns + ", superseded=" + superseded
-               + ", pending=" + pending + ", oldest_pending_ms=" + oldestPendingMs
-               + ", backlog_collapses=" + backlogCollapses + ", coalesce_skips=" + coalesceSkips + ']';
+        return Log.packRow("RRD ledger drift -> " + drifters + " of " + totalListeners +
+                           " listeners coalesced steps they never stored, graphs show the gap",
+                           "Steps lost: " + permanentSteps,
+                           "Steps backfilled: " + healedSteps,
+                           "Largest gap: " + maxDrift + " steps",
+                           "Listeners rebuilt: " + rebuilt,
+                           "Listeners reopened: " + reopened,
+                           "Steps coalesced: " + coalesced,
+                           "Cause: " + mechanism.describe(),
+                           "Samples queued: " + pending,
+                           "Oldest queued: " + oldestQueuedLabel(oldestPendingMs),
+                           "Samples evicted: " + overruns,
+                           "Samples superseded: " + superseded,
+                           "Coalesce skips: " + coalesceSkips,
+                           "Backlog collapses: " + backlogCollapses);
+    }
+
+    /**
+     * <p>The age of the oldest queued sample, or the word for a queue that is empty.
+     * <p>The accessor reports zero when nothing is waiting, and a duration formatter
+     * turns that into {@code 0ms} - a measurement of zero age where the fact is that
+     * there is nothing queued at all. That is the distinction this report exists to
+     * draw: a queue that is backing up and a queue that is empty are different
+     * mechanisms, and {@code 0ms} renders them the same way.
+     *
+     * @param oldestPendingMs age of the oldest queued sample, zero when the queue is idle
+     * @return the formatted age with its unit, or {@code none} when nothing is queued
+     * @since 0.9.72+
+     */
+    private static String oldestQueuedLabel(long oldestPendingMs) {
+        return oldestPendingMs <= 0 ? "none" : DataHelper.formatDuration(oldestPendingMs);
     }
 
     /**
@@ -1475,12 +1504,11 @@ public class GraphGenerator implements Runnable, ClientApp {
             // ERROR, which is how the real stall report above stops being read.
             // Still visible because this class is explicitly configured at DEBUG.
             if (_log.shouldWarn())
-                _log.warn(formatLedgerDrift(_listeners.size(), drifters, maxDrift, permanentSteps,
-                                            healedSteps, rebuilt, reopened, coalesced, mechanism,
-                                            sm.getSampleOverruns(), sm.getSampleSuperseded(),
-                                            sm.getSamplePending(), sm.getSampleOldestPendingAgeMs(),
-                                            sm.getCoalesceBacklogCollapses(), sm.getCoalesceSkips()) +
-                          " -> Graphs show the gap until the ladder heals it");
+                {_log.warn(formatLedgerDrift(_listeners.size(), drifters, maxDrift, permanentSteps,
+                                             healedSteps, rebuilt, reopened, coalesced, mechanism,
+                                             sm.getSampleOverruns(), sm.getSampleSuperseded(),
+                                             sm.getSamplePending(), sm.getSampleOldestPendingAgeMs(),
+                                             sm.getCoalesceBacklogCollapses(), sm.getCoalesceSkips()));}
         }
     }
 
