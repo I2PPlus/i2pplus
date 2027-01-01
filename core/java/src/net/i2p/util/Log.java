@@ -328,6 +328,9 @@ public class Log {
     /** <p>What starts a continuation line of an entry that had to be re-wrapped. */
     private static final String CONTINUATION = "* ";
 
+    /** <p>Marks a value cut short by {@link #bounded}, counted inside the budget. */
+    private static final String TRUNCATION = "...";
+
     /**
      * <p>Attach the tally to the entry's last line, re-wrapping that line only when
      * the tally would push it past {@link #LINE_LIMIT}.
@@ -511,6 +514,32 @@ public class Log {
      */
     public static int segmentBudget(String label) {
         return LINE_LIMIT - CONTINUATION.length() - label.length();
+    }
+
+    /**
+     * <p>Cuts a value to a budget and marks the cut, for a value this router does
+     * not size - what a peer put in a datagram, what a client wrote to a socket.
+     * Such a value is bounded only by what the remote chose to send, so an
+     * unbounded rendering spends the log page repeating a finding the first line
+     * already made.
+     * <p>
+     * The marker is counted inside the budget, so the result is never longer than
+     * {@code budget} even when the value was cut. Size the budget with
+     * {@link #segmentBudget} from the label the value follows, not from the bare
+     * column - a value that fits the column still overflows once the row puts a
+     * {@code * } prefix on its line.
+     *
+     * @param value the text to bound, not null
+     * @param budget how many characters the result may hold, at least four
+     * @return the value unchanged when it fits, otherwise its prefix followed by
+     *         {@code ...}
+     * @since 0.9.72+
+     */
+    public static String bounded(String value, int budget) {
+        if (value.length() <= budget) {
+            return value;
+        }
+        return value.substring(0, budget - TRUNCATION.length()) + TRUNCATION;
     }
 
     /**
