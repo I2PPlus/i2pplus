@@ -15,6 +15,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import net.i2p.I2PException;
 import net.i2p.client.streaming.I2PSocket;
 import net.i2p.client.streaming.I2PSocketAddress;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.util.EventDispatcher;
 import net.i2p.util.PortMapper;
@@ -208,12 +209,12 @@ public class I2PTunnelClient extends I2PTunnelClientBase {
         } catch (IOException ex) {
             if (_log.shouldWarn()) {
                 _log.warn("Cannot reach the target -> Dropping the client connection" +
-                          "\n* Port: " + getLocalPort() + " * Reason: " + ex.getMessage());
+                          "\n* Port: " + getLocalPort() + " * Reason: " + DataHelper.messageOf(ex));
             }
         } catch (I2PException ex) {
             if (_log.shouldWarn()) {
                 _log.warn("Cannot reach the target -> Dropping the client connection" +
-                          "\n* Port: " + getLocalPort() + " * Reason: " + ex.getMessage());
+                          "\n* Port: " + getLocalPort() + " * Reason: " + DataHelper.messageOf(ex));
             }
         } catch (RejectedExecutionException ree) {
             // The pool was saturated after the tunnel admitted this connection, so

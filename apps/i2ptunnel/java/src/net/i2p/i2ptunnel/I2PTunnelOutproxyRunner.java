@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import javax.net.ssl.SSLException;
 import net.i2p.I2PAppContext;
 import net.i2p.data.ByteArray;
+import net.i2p.data.DataHelper;
 import net.i2p.util.ByteCache;
 import net.i2p.util.Clock;
 import net.i2p.util.I2PAppThread;
@@ -196,12 +197,12 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
             // Preserve interrupt status
             Thread.currentThread().interrupt();
             if (_log.shouldError())
-                _log.error("Interrupted (" + ex.getMessage() + ")");
+                _log.error("Interrupted (" + DataHelper.messageOf(ex) + ")");
         } catch (SSLException she) {
             _log.error("SSL error", she);
         } catch (IOException ex) {
             if (_log.shouldDebug())
-                _log.debug("Error forwarding (" + ex.getMessage() + ")");
+                _log.debug("Error forwarding (" + DataHelper.messageOf(ex) + ")");
         } catch (IllegalStateException ise) {
             if (_log.shouldWarn())
                 _log.warn("Forwarding through outproxy stopped -> Connection closed underneath us" +
@@ -293,16 +294,16 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
                 }
             } catch (SocketException ex) {
                 if (_log.shouldDebug()) {
-                    _log.debug(direction + " Socket closed - error reading/writing (" + ex.getMessage() + ")");
+                    _log.debug(direction + " Socket closed - error reading/writing (" + DataHelper.messageOf(ex) + ")");
                 }
             } catch (InterruptedIOException ex) {
                 if (_log.shouldWarn())
-                    _log.warn(direction + " Closing connection due to timeout (" + ex.getMessage() + ")");
+                    _log.warn(direction + " Closing connection due to timeout (" + DataHelper.messageOf(ex) + ")");
                 // Restore interrupt state
                 Thread.currentThread().interrupt();
             } catch (IOException ex) {
                 if (_log.shouldWarn() && !Thread.currentThread().isInterrupted()) {
-                    _log.warn(direction + " Error forwarding (" + ex.getMessage() + ")");
+                    _log.warn(direction + " Error forwarding (" + DataHelper.messageOf(ex) + ")");
                 }
             } finally {
                 _cache.release(ba);
@@ -311,7 +312,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
                     in.close();
                 } catch (IOException ex) {
                     if (_log.shouldWarn())
-                        _log.warn(direction + " Error closing input stream (" + ex.getMessage() + ")");
+                        _log.warn(direction + " Error closing input stream (" + DataHelper.messageOf(ex) + ")");
                 }
                 try {
                     // If onTimeout is set, don't close output stream from socket side if no data received
@@ -322,7 +323,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
                     }
                 } catch (IOException ioe) {
                     if (_log.shouldWarn())
-                        _log.warn(direction + " Error closing output stream (" + ioe.getMessage() + ")");
+                        _log.warn(direction + " Error closing output stream (" + DataHelper.messageOf(ioe) + ")");
                 }
 
                 finishLatch.countDown();

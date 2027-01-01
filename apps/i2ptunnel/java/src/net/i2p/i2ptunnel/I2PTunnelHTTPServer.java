@@ -2297,7 +2297,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             if (_log.shouldError()) {
                 _log.error("[HTTPServer] Out of Memory error -> Dropping the request" +
                            clientContinuation(tunnelId, peerB32) +
-                           "\n* Error: " + oom.getMessage());
+                           "\n* Error: " + DataHelper.messageOf(oom));
             }
         }
     }
@@ -2411,7 +2411,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // without ever sending a request generates thousands of these.
                 if (log.shouldDebug() && ste.getMessage() != null
                         && shouldLogRequestError(peerB32, ctx.clock().now())) {
-                    log.debug("[HTTPServer] Request error -> " + ste.getMessage() +
+                    log.debug("[HTTPServer] Request error -> " + DataHelper.messageOf(ste) +
                               clientSegments(tunnelId, peerB32));
                 }
             }
@@ -2428,7 +2428,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 catch (IOException ioe) { /* ignored */ }
                 if (log.shouldDebug() && eofe.getMessage() != null
                         && shouldLogRequestError(peerB32, ctx.clock().now())) {
-                    log.debug("[HTTPServer] Request error -> " + eofe.getMessage() +
+                    log.debug("[HTTPServer] Request error -> " + DataHelper.messageOf(eofe) +
                               clientSegments(tunnelId, peerB32));
                 }
             }
@@ -2467,7 +2467,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 catch (IOException ioe) { /* ignored */ }
             }
             if (log.shouldDebug() && bre.getMessage() != null) {
-                log.debug("[HTTPServer] Request error -> " + bre.getMessage() +
+                log.debug("[HTTPServer] Request error -> " + DataHelper.messageOf(bre) +
                           clientSegments(tunnelId, peerB32));
             }
             return null;
@@ -3634,7 +3634,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // not a server fault - the 105 lines this made in one run were all
                 // "EOF reached before the end of the headers"
                 if (_log.shouldDebug()) {
-                    _log.debug("[HTTPServer] Error compressing -> " + ioe.getMessage() +
+                    _log.debug("[HTTPServer] Error compressing -> " + DataHelper.messageOf(ioe) +
                                clientContinuation(_tunnelId, _clientB32) +
                                urlSuffix(req));
                 }
@@ -4961,7 +4961,7 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             String peerB32 = socket.getPeerDestination().toBase32();
             _blocklistManager.logBlockedDestination(peerB32);
             try {socket.close();}
-            catch (IOException ioe) {_log.error("[HTTPServer] " + getTunnelLogId(socket.getThisDestination()) + " Error closing socket (" + ioe.getMessage() + ")");}
+            catch (IOException ioe) {_log.error("[HTTPServer] " + getTunnelLogId(socket.getThisDestination()) + " Error closing socket (" + DataHelper.messageOf(ioe) + ")");}
             throw new BadRequestException(command.toString() + "-> Matches blocklist entry \"" + matchedString + "\"");
         }
     }

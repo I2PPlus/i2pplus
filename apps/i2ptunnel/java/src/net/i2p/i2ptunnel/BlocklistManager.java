@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 
 /**
@@ -186,7 +187,7 @@ public class BlocklistManager {
             }
         } catch (IOException e) {
             if (_log.shouldError()) {
-                _log.error("[HTTPServer] Error reading blocklist file (" + e.getMessage() + ")");
+                _log.error("[HTTPServer] Error reading blocklist file (" + DataHelper.messageOf(e) + ")");
             }
             return null;
         }
@@ -197,7 +198,7 @@ public class BlocklistManager {
             return Pattern.compile(regexBuilder.toString());
         } catch (Exception e) {
             if (_log.shouldError()) {
-                _log.error("[HTTPServer] Error compiling regex pattern (" + e.getMessage() + ")");
+                _log.error("[HTTPServer] Error compiling regex pattern (" + DataHelper.messageOf(e) + ")");
             }
             return null;
         }
@@ -228,7 +229,7 @@ public class BlocklistManager {
                 blocklistClients.createNewFile();
                 _blocklistClientsLastModified = blocklistClients.lastModified();
             } catch (IOException e) {
-                _log.error("[HTTPServer] Error creating file for blocked destination (" + e.getMessage() + ")");
+                _log.error("[HTTPServer] Error creating file for blocked destination (" + DataHelper.messageOf(e) + ")");
                 return;
             }
         }
@@ -253,7 +254,7 @@ public class BlocklistManager {
                     writer.write(destination);
                     writer.newLine();
                 } catch (IOException e) {
-                    _log.error("[HTTPServer] Error logging blocked destination (" + e.getMessage() + ")");
+                    _log.error("[HTTPServer] Error logging blocked destination (" + DataHelper.messageOf(e) + ")");
                     return;
                 }
                 _clientBlockList.add(destination);
@@ -301,7 +302,7 @@ public class BlocklistManager {
                     }
                 }
             } catch (IOException e) {
-                _log.error("[HTTPServer] Error reading client blocklist file (" + e.getMessage() + ")");
+                _log.error("[HTTPServer] Error reading client blocklist file (" + DataHelper.messageOf(e) + ")");
                 throw e;
             }
             _blocklistClientsLastModified = currentLastModified;

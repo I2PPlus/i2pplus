@@ -1354,7 +1354,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
             } catch (I2PException ipe) {
                 _log.warnThrottled("server-accept-recover",
                                    "Cannot accept on the server socket -> Attempting to recover" +
-                                   "\n* Reason: " + ipe.getMessage());
+                                   "\n* Reason: " + DataHelper.messageOf(ipe));
                 closeSilently(i2ps);
                 if (!recoverServerSocket()) {
                     break;
@@ -1366,7 +1366,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                 }
                 _log.warnThrottled("server-accept-reconnect",
                                    "Cannot accept on the server socket -> Reconnecting" +
-                                   "\n* Reason: " + ce.getMessage());
+                                   "\n* Reason: " + DataHelper.messageOf(ce));
                 reconnectServerSocket();
             } catch (SocketTimeoutException ste) {
                 closeSilently(i2ps);
@@ -1537,7 +1537,7 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         } catch (IOException ex) {
             if (_log.shouldWarn()) {
                 _log.warn("Failure attempting to connect to server " + getSocketString(socket.getLocalPort()) +
-                          " -> " + ex.getMessage());
+                          " -> " + DataHelper.messageOf(ex));
             }
         }
     }

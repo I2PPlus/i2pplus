@@ -130,7 +130,7 @@ public class GunzipOutputStream extends InflaterOutputStream {
             // with the footer's data (which would fail, causing ZLIB err)
             IOException ioe = new EOFException("Extra data written to gunzipper");
             if (_log.shouldWarn())
-               _log.warn("EOF: " + ioe.getMessage());
+               _log.warn("EOF: " + DataHelper.messageOf(ioe));
             throw ioe;
         }
         boolean isFinished = inf.finished();

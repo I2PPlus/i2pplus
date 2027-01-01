@@ -2336,7 +2336,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             throw ioe;
                         }
                         if (_log.shouldInfo()) {
-                            _log.info(getPrefix(requestId) + "Retrying after connection failure -> " + ioe.getMessage());
+                            _log.info(getPrefix(requestId) + "Retrying after connection failure -> " + DataHelper.messageOf(ioe));
                         }
                         long sleepMs = connectRetrySleepMs(getConnectAttemptDelayMs(connectAttempts),
                                                           connectCooldownMs(ioe), connectDeadline,
@@ -3127,7 +3127,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             } catch (IOException ioe) {
                 if (!quiet && _log.shouldInfo()) {
                     _log.info(getPrefix(requestId) + "I2P reconnect failed (attempt " + attempt +
-                              '/' + emptyBudget + "): " + ioe.getMessage());
+                              '/' + emptyBudget + "): " + DataHelper.messageOf(ioe));
                 }
                 // Fail fast once the client outbound pool is provably dead:
                 // no further attempt can succeed, so return null to surface a
@@ -4013,7 +4013,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                     result[0] = _context.namingService().lookup(hostname);
                 } catch (Exception e) {
                     if (_log.shouldDebug()) {
-                        _log.debug("[HTTPClient] Naming lookup exception for " + hostname + ": " + e.getMessage());
+                        _log.debug("[HTTPClient] Naming lookup exception for " + hostname + ": " + DataHelper.messageOf(e));
                     }
                 } finally {
                     synchronized (done) {

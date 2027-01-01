@@ -565,7 +565,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         } catch (IOException ioe) {
             String failMsg = "Error opening key file for " + nickname + " -> ";
             if (log != null) {log.log("✖ " + failMsg + " -> Please review console logs for more info");}
-            logger.error(failMsg + ioe.getMessage());
+            logger.error(failMsg + DataHelper.messageOf(ioe));
             throw new IllegalArgumentException("Error opening key file", ioe);
         }
         sockManager.setName("Client");
@@ -669,7 +669,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         try {return InetAddress.getByName(getTunnel().listenHost);}
         catch (UnknownHostException uhe) {
             l.log("✖ Could not find listen host to bind to [" + getTunnel().host + "]");
-            if (_log.shouldError()) _log.error("Error finding host to bind to -> " + uhe.getMessage());
+            if (_log.shouldError()) _log.error("Error finding host to bind to -> " + DataHelper.messageOf(uhe));
             notifyEvent("openBaseClientResult", "error");
             return null;
         }
@@ -1087,7 +1087,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                     // outcome is reported once, after the walk.
                     if (_log.shouldDebug()) {
                         _log.debug("Connect failed (tunnel " + i + "/" + tunnelCount + "): " +
-                                   e.getMessage() + (more ? ", retrying" : ", giving up"));
+                                   DataHelper.messageOf(e) + (more ? ", retrying" : ", giving up"));
                     }
                     if (!more) {
                         stopReason = walkStopReason(hostedDead, hostedLeasesDead, poolDown,
@@ -1117,7 +1117,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                                 -1 : Math.max(0, deadlineMs - walkStartMs);
                 _log.info(walkFailureLine(destinationTag(dest), legsFailed, legsRefused,
                                           timeoutFailures, tunnelCount,
-                                          lastEx != null ? lastEx.getMessage() : null, stopReason,
+                                          lastEx != null ? DataHelper.messageOf(lastEx) : null, stopReason,
                                           remainingMs, windowMs,
                                           hostedInboundSegment(hostedInbound),
                                           hostedLeaseSegment(hostedLeases)));
@@ -2873,7 +2873,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             open = false;
             try {if (ss != null) ss.close();}
             catch (IOException ex) {
-                if (_log.shouldDebug()) {_log.debug("Error closing tunnel " + nickname + " -> " + ex.getMessage());}
+                if (_log.shouldDebug()) {_log.debug("Error closing tunnel " + nickname + " -> " + DataHelper.messageOf(ex));}
                 return false;
             }
         }

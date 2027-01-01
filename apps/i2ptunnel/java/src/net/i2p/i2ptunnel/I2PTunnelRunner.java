@@ -1838,7 +1838,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                         }
                     }
                 } catch (IOException ioe) {
-                    if (_log.shouldDebug()) {_log.debug("First-byte race leg " + label + " failed -> " + ioe.getMessage());}
+                    if (_log.shouldDebug()) {_log.debug("First-byte race leg " + label + " failed -> " + DataHelper.messageOf(ioe));}
                 }
                 if (failures.incrementAndGet() >= 2) {
                     settled.countDown();
@@ -2876,7 +2876,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
             _keepAliveSocket = false;
             onNoDataFailure(she);
         } catch (IOException ex) {
-            if (_log.shouldLog(Log.DEBUG)) {_log.debug("Error forwarding (" + ex.getMessage() + ")");}
+            if (_log.shouldLog(Log.DEBUG)) {_log.debug("Error forwarding (" + DataHelper.messageOf(ex) + ")");}
             _keepAliveI2P = false;
             _keepAliveSocket = false;
             onNoDataFailure(ex);
@@ -3183,8 +3183,8 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                 if (_log.shouldDebug()) {
                     boolean fnshd;
                     synchronized (finishLock) {fnshd = finished;}
-                    if (!fnshd) {_log.debug(direction + " IO Error: Error forwarding -> " + ex.getMessage());}
-                    else {_log.debug(direction + " IO Error caused by other direction -> " + ex.getMessage());}
+                    if (!fnshd) {_log.debug(direction + " IO Error: Error forwarding -> " + DataHelper.messageOf(ex));}
+                    else {_log.debug(direction + " IO Error caused by other direction -> " + DataHelper.messageOf(ex));}
                 }
                 _failure = ex;
                 // Force cleanup to prevent stuck threads
@@ -3225,7 +3225,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                 if (!keepAliveFrom && in != null) {
                     try {in.close();}
                     catch (IOException ex) {
-                        if (_log.shouldWarn()) {_log.warn(direction + " Error closing input stream (" + ex.getMessage() + ")");}
+                        if (_log.shouldWarn()) {_log.warn(direction + " Error closing input stream (" + DataHelper.messageOf(ex) + ")");}
                     }
                 }
 
@@ -3255,7 +3255,7 @@ public class I2PTunnelRunner extends I2PAppThread implements DoneCallback {
                         if (keepAliveTo || resumePending) {out.flush();}
                     }
                 } catch (IOException ioe) {
-                    if (_log.shouldLog(Log.DEBUG)) {_log.debug(direction + " Error flushing stream before close (" + ioe.getMessage() + ")");}
+                    if (_log.shouldLog(Log.DEBUG)) {_log.debug(direction + " Error flushing stream before close (" + DataHelper.messageOf(ioe) + ")");}
                 }
                 synchronized (finishLock) {
                     finished = true;
