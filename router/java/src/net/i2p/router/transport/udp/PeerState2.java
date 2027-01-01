@@ -1540,11 +1540,37 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             // Throttled: a confused or spoofed peer repeats this per ACK block, and the
             // bitfield plus the hex dump of the ranges is a dozen lines per occurrence.
             _log.warnThrottled("ssu2-bad-ack-block",
-                               "[SSU] Received Bad ACK block -> Dropping it * Peer: " + toShortString() +
-                               "\n* Through: " + ackThru + " packets * Acks: " + acks +
-                               (ranges != null ? " * Ranges: " + (ranges.length / 2) : "") +
-                               " * Reason: " + e);
+                               badAckRow(ackThru, acks,
+                                         ranges != null ? ranges.length / 2 : -1,
+                                         e.toString(), peerSegments()));
         }
+    }
+
+    /**
+     * <p>The row for an ACK block we could not read. The peer is named by its own
+     * labels rather than nested inside a {@code Peer:} label, and every number of
+     * the block is a segment of its own.
+     * <p>Hand-joined the row ran 122 columns on a live router - the peer run is
+     * three segments by itself - and the reason the block was rejected, the one
+     * part that says what the peer did wrong, fell off the page.
+     *
+     * @param ackThru the sequence number the block acknowledges through
+     * @param acks the entries in the block's single-packet ack bitfield
+     * @param rangeCount the ack ranges the block carried, -1 when it carried none
+     * @param reason why the block could not be read, the exception's own text
+     * @param peer the peer's labelled segments, from {@link #peerSegments()}
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String badAckRow(long ackThru, int acks, int rangeCount, String reason,
+                            List<String> peer) {
+        List<String> segs = new ArrayList<>(peer);
+        segs.add("Through: " + ackThru + " packets");
+        segs.add("Acks: " + acks);
+        if (rangeCount >= 0)
+            segs.add("Ranges: " + rangeCount);
+        segs.add("Reason: " + reason);
+        return Log.packRow("[SSU] Received Bad ACK block -> Dropping it", segs);
     }
 
 
