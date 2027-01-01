@@ -96,7 +96,7 @@ public class ExternalMain implements ClientApp, NotificationService {
         boolean isHeadless = Boolean.parseBoolean(headless);
         if (isHeadless) {
             if (log.shouldWarn())
-                log.warn("Headless environment: not starting desktopgui!");
+                log.warn("Headless environment -> Not starting desktopgui");
             return;
         }
         if (SystemVersion.isMac())
@@ -110,7 +110,7 @@ public class ExternalMain implements ClientApp, NotificationService {
                 try {
                     startUp();
                 } catch(Exception e) {
-                    log.error("Failed while running desktopgui!", e);
+                    log.error("desktopgui startup failed", e);
                 }
 
             }

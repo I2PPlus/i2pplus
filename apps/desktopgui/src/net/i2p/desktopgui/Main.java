@@ -143,7 +143,7 @@ public class Main implements RouterApp, NotificationService {
         boolean isHeadless = Boolean.parseBoolean(headless);
         if (isHeadless) {
             if (log.shouldWarn())
-                log.warn("Headless environment: not starting desktopgui!");
+                log.warn("Headless environment -> Not starting desktopgui");
             changeState(START_FAILED, "Headless environment: not starting desktopgui!", null);
             return;
         }
@@ -162,7 +162,7 @@ public class Main implements RouterApp, NotificationService {
                 try {
                     startUp();
                 } catch(Exception e) {
-                    log.error("Failed while running desktopgui!", e);
+                    log.error("desktopgui startup failed", e);
                     changeState(START_FAILED, "Failed while running desktopgui!", e);
                 }
 
