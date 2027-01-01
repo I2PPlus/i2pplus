@@ -308,7 +308,9 @@ public class SAMReader {
                         String name = pair.substring(0, eq);
                         String val = pair.substring(eq+1);
                         if (val.length() <= 0) {
-                            _log.error("Empty value for " + name);
+                            _log.errorThrottled("sam-empty-parameter",
+                                                Log.packRow("SAM parameter with no value -> Skipped",
+                                                            "Parameter: " + name));
                             continue;
                         }
                         while ( (val.charAt(0) == '\"') && (!val.isEmpty()) )

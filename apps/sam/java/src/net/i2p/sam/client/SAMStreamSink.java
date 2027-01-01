@@ -335,11 +335,14 @@ public class SAMStreamSink {
                         ByteArrayInputStream bais = new ByteArrayInputStream(data, off, len);
                         String line = DataHelper.readLine(bais);
                         if (line == null) {
-                            _log.error("DGRcvr no header line");
+                            _log.errorThrottled("dg-no-header-line",
+                                                "Datagram with no header line -> Dropped");
                             continue;
                         }
                         if (_mode == DG && line.length() < 516) {
-                            _log.error("DGRcvr line too short: \"" + line + '\n');
+                            _log.errorThrottled("dg-short-header",
+                                                Log.packRow("Datagram header too short -> Dropped",
+                                                            "Size: " + line.length() + " bytes"));
                             continue;
                         }
                         String[] parts = line.split(" ");
@@ -432,7 +435,9 @@ public class SAMStreamSink {
                                             dest[dlen++] = b;
                                         } else if (dlen == dest.length) {
                                             dlen++;
-                                            _log.error("First line from the forward port exceeds 1024 bytes -> Truncating it");
+                                            _log.errorThrottled("fwd-long-first-line",
+                                                                "First line from the forward port exceeds "
+                                                                + "1024 bytes -> Truncating it");
                                         }
                                     }
                                 }
@@ -442,7 +447,9 @@ public class SAMStreamSink {
                         }
                         sink.closed();
                     } catch (IOException ioe) {
-                        _log.error("Reading the forwarded connection failed -> Closing it", ioe);
+                        _log.errorThrottled("fwd-read-failed",
+                                            Log.packRow("Reading the forwarded connection failed -> Closing it",
+                                                        "Error: " + DataHelper.messageOf(ioe)));
                     }
                 }
             } catch (IOException ioe) {
@@ -684,7 +691,9 @@ public class SAMStreamSink {
                                     dest[dlen++] = b;
                                 } else if (dlen == dest.length) {
                                     dlen++;
-                                    _log.error("First line from the bridge exceeds 1024 bytes -> Truncating it");
+                                    _log.errorThrottled("bridge-long-first-line",
+                                                        "First line from the bridge exceeds "
+                                                        + "1024 bytes -> Truncating it");
                                 }
                             }
                         }
