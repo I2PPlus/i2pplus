@@ -193,7 +193,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
         if (_log.shouldDebug()) {
             if (toTunnel != null) {
                 _log.debug("NetDb Lookup received with replies going to [" + fromKey.toShortBase64() +
-                           "] -> [Tunnel " + toTunnel + "]");
+                           "] -> TunnelID: " + toTunnel);
             } else {
                 _log.debug("Handling database lookup message for [" + searchKey.toShortBase64() + "] with replies to [" +
                            fromKey.toShortBase64() + "]");
@@ -381,8 +381,9 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
             return;
         }
         if (_log.shouldDebug()) {
-            _log.debug("Sending data matching key [" + key.toShortBase32() + "] to [" +
-                       toPeer.toShortBase64() + "] via [TunnelId " + replyTunnel + "]");
+            _log.debug("Sending data matching key [" + key.toShortBase32() +
+                       "] -> Replying to [" + toPeer.toShortBase64() +
+                       "] * TunnelID: " + replyTunnel);
         }
         DatabaseStoreMessage msg = new DatabaseStoreMessage(getContext());
         if (data.isLeaseSet()) {getContext().statManager().addRateData("netDb.lookupsMatchedLeaseSet", 1);}
@@ -403,7 +404,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
     protected void sendClosest(Hash key, Set<Hash> routerHashes, Hash toPeer, TunnelId replyTunnel) {
         if (_log.shouldDebug()) {
             _log.debug("Sending " + routerHashes.size() + " of our closest routers to [" +
-                       key.toShortBase64() + "] -> [Tunnel " + replyTunnel + "]");
+                       key.toShortBase64() + "] -> TunnelID: " + replyTunnel);
         }
         DatabaseSearchReplyMessage msg = new DatabaseSearchReplyMessage(getContext());
         msg.setFromHash(_us);

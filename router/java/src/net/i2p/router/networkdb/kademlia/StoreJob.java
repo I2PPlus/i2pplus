@@ -244,8 +244,8 @@ abstract class StoreJob extends JobImpl {
                 } else {ds = _facade.getDataStore().get(peer);}
                 if ((ds == null) || !(ds.getType() == DatabaseEntry.KEY_TYPE_ROUTERINFO)) {
                     if (_log.shouldInfo()) {
-                        _log.info("Error selecting closest hash that wasn't a Router! [" +
-                                  peer.toShortBase64() + "]: " + ds);
+                        _log.info("Closest hash for a store is not a router -> Skipping it" +
+                                  " * Peer: [" + peer.toShortBase64() + "] * Entry: " + ds);
                     }
                     _state.addSkipped(peer);
                     skipped++;
@@ -607,9 +607,10 @@ abstract class StoreJob extends JobImpl {
             StoreMessageSelector selector = new StoreMessageSelector(ctx, getJobId(), peer, msg.getReplyToken(), expiration);
 
             if (_log.shouldDebug()) {
-                    _log.debug("Sending encrypted store [" + sent + "] to [" + to.toShortBase64() +
-                               "]\n Via: " + outTunnel + " with reply to " + replyGW.toShortBase64() +
-                               "] -> [TunnelId: " + replyTunnelId + "]");
+                    _log.debug("Sending encrypted store -> " + sent +
+                               "\n* To: [" + to.toShortBase64() + "] * Via: " + outTunnel +
+                               " * Reply gateway: [" + replyGW.toShortBase64() +
+                               "] * TunnelID: " + replyTunnelId);
 
             }
             ctx.messageRegistry().registerPending(selector, onReply, onFail);
@@ -864,7 +865,8 @@ abstract class StoreJob extends JobImpl {
             StoreMessageSelector selector = new StoreMessageSelector(ctx, getJobId(), peer, msg.getReplyToken(), expiration);
 
             if (_log.shouldDebug()) {
-                _log.debug("Sending encrypted store [" + sent + "] to [" + to.toShortBase64() + "]\n* Via: " + outTunnel);
+                _log.debug("Sending encrypted store -> " + sent + " * To: [" +
+                           to.toShortBase64() + "] * Via: " + outTunnel);
             }
             ctx.messageRegistry().registerPending(selector, onReply, onFail);
             ctx.tunnelDispatcher().dispatchOutbound(sent, outTunnel.getSendTunnelId(0), null, to);

@@ -359,7 +359,7 @@ public class SearchJob extends JobImpl {
                 if (_state.getPending().isEmpty()) {
                     // we tried to find some peers, but there weren't any and no one else is going to answer
                     if (_log.shouldInfo()) {
-                        _log.info("No peers left, and no search queries pending! -> Already queried: " +
+                        _log.info("No peers left, and no search queries pending -> Already queried: " +
                                   _state.getAttemptedSize() + " (Failed: " + _state.getFailedSize() + ")");
                     }
                     fail();
@@ -386,8 +386,9 @@ public class SearchJob extends JobImpl {
                         getContext().netDb().lookupRouterInfo(peer, null, null, _timeoutMs);
                     } else if (!(ds.getType() == DatabaseEntry.KEY_TYPE_ROUTERINFO)) {
                         if (_log.shouldWarn()) {
-                            _log.warn("Error selecting closest hash that wasn't a router! "
-                                      + peer + " : " + ds.getClass().getName());
+                            _log.warn("Closest hash for a search is not a router -> Skipping it" +
+                                      " * Peer: [" + peer.toShortBase64() + "] * Entry: " +
+                                      ds.getClass().getName());
                         }
                         _state.replyTimeout(peer);
                     } else {
@@ -511,7 +512,7 @@ public class SearchJob extends JobImpl {
         TunnelInfo inTunnel = getContext().tunnelManager().selectInboundExploratoryTunnel(to);
         if (inTunnel == null) {
             if (_log.shouldWarn())
-                _log.warn("No Inbound tunnels available to receive search replies!");
+                _log.warn("No inbound tunnel to receive search replies -> Failing the search");
             getContext().jobQueue().addJob(new FailedJob(getContext(), router));
             return;
         }
@@ -528,7 +529,7 @@ public class SearchJob extends JobImpl {
         TunnelInfo outTunnel = getContext().tunnelManager().selectOutboundExploratoryTunnel(to);
         if (outTunnel == null) {
             if (_log.shouldWarn())
-                _log.warn("No Outbound tunnels available to send search through!");
+                _log.warn("No outbound tunnel to send the search through -> Failing the search");
             getContext().jobQueue().addJob(new FailedJob(getContext(), router));
             return;
         }
@@ -536,8 +537,8 @@ public class SearchJob extends JobImpl {
 
         if (_log.shouldDebug()) {
             _log.debug("Sending search to [" + to.toShortBase64() + "] for [" +
-                       getState().getTarget().toShortBase32() + "]\n* Replies: through [" +
-                       inTunnel.getPeer(0).toShortBase64() + "] via [Tunnel " + inTunnelId + "]");
+                       getState().getTarget().toShortBase32() + "] -> Replies come back through [" +
+                       inTunnel.getPeer(0).toShortBase64() + "]\n* TunnelID: " + inTunnelId);
         }
 
         SearchMessageSelector sel = new SearchMessageSelector(getContext(), router, _expiration, _state);
