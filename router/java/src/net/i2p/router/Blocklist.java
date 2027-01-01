@@ -35,6 +35,7 @@ import net.i2p.router.transport.udp.UDPTransport;
 import net.i2p.update.UpdateManager;
 import net.i2p.update.UpdateType;
 import net.i2p.util.Addresses;
+import net.i2p.util.FileUtil;
 import net.i2p.util.LHMCache;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
@@ -756,9 +757,11 @@ public class Blocklist {
             // missing one is their defect, not the user's, and it is reported
             // ungated so a quiet log level cannot hide it.
             if (isPackagerList(blf.id)) {
-                _log.logAlways(Log.WARN, "System blocklist missing or empty -> Contact the packager * File: " + blFile);
+                _log.logAlways(Log.WARN, "System blocklist missing or empty -> Contact the packager" +
+                                         " * File: " + FileUtil.displayPath(blFile));
             } else if (_log.shouldWarn()) {
-                _log.warn("Blocklist file missing or empty -> Nothing loaded * File: " + blFile);
+                _log.warn("Blocklist file missing or empty -> Nothing loaded" +
+                          " * File: " + FileUtil.displayPath(blFile));
             }
             return count;
         }
@@ -821,17 +824,48 @@ public class Blocklist {
         // save to tell the update manager
         if (read > 0) {blf.version = blFile.lastModified();}
         if (_log.shouldWarn()) {
-            _log.warn("Read " + read + " valid entries -> Blocking " +
-                      ipcount + " IPs and " + peercount + " router hashes" +
-                      "\n* File: " + blFile +
-                      "\n* Removed: " + badcount + " bad entries and comment lines" +
-                      " * Elapsed: " + (_context.clock().now() - start) + "ms");
+            _log.warn(blocklistReadRow(read, ipcount, peercount, blf.id,
+                                       FileUtil.displayPath(blFile), badcount,
+                                       _context.clock().now() - start));
         }
         if (truncated) {
-            _log.logAlways(Log.WARN, "Stopped reading the blocklist feed -> Entry cap reached" +
-                                     "\n* Entries: " + MAX_FEED_ENTRIES + " * File: " + blFile);
+            _log.logAlways(Log.WARN, Log.packRow("Stopped reading the blocklist feed -> Entry cap reached",
+                                                 "Entries: " + MAX_FEED_ENTRIES,
+                                                 "File: " + FileUtil.displayPath(blFile)));
         }
         return count;
+    }
+
+    /**
+     * <p>The row for one blocklist file that was read: what it contributed, what it
+     * blocks, which file it was, and what was thrown away on the way.
+     * <p>The file used to be named by its absolute path, so the install directory
+     * and the account owning it went into a log the reader pastes for help, and
+     * those thirty-five columns bought a third line for a row that fits on two. The
+     * list is named as well as its file, because once the paths are shortened the
+     * installed list and the reader's own list are the same word - a live router
+     * read {@code /home/i2p/i2p/blocklist.txt} and {@code /home/i2p/.i2p/blocklist.txt}
+     * as two rows that would both have said {@code blocklist.txt}.
+     *
+     * @param read entries the file contributed
+     * @param ipcount addresses covered by its IPv4 entries, with the ranges summed
+     *                and overlaps counted twice
+     * @param peercount router hashes the file added
+     * @param listId which list this is, one of the {@code ID_*} names
+     * @param location the file, as {@link FileUtil#displayPath(File)} renders it
+     * @param badcount lines that were comments or did not parse
+     * @param elapsedMs how long the read took
+     * @return the row, on two lines for the lists a live router reads, never null
+     * @since 0.9.72+
+     */
+    static String blocklistReadRow(int read, long ipcount, int peercount, String listId,
+                                   String location, int badcount, long elapsedMs) {
+        return Log.packRow("Read " + read + " valid entries -> Blocking " + ipcount +
+                           " IPs and " + peercount + " router hashes",
+                           "List: " + listId,
+                           "File: " + location,
+                           "Comments or bad lines: " + badcount,
+                           "Elapsed: " + DataHelper.formatDuration(elapsedMs));
     }
 
     /**

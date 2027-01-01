@@ -671,26 +671,34 @@ public class FileUtil {
 
     /**
      * <p>A file's location as a log row names it - the path relative to the config
-     * directory when it is under that directory, the absolute path anywhere else.
+     * directory when the file is under that directory, the path relative to the
+     * install directory when it is under that one, and the absolute path anywhere
+     * else.
      * <p>A row that prints {@link File#getAbsolutePath()} puts the install
      * directory, and with it the account that owns it, into a log the operator
      * pastes into a help ticket - a fact about one machine and nothing about the
      * file, and one that pins every example written from such a log to that
-     * install. The path relative to the config directory is the one the advice on
-     * those rows acts on: "delete that file and restart" is answered by a reader
-     * who knows where their own config directory is.
+     * install. The relative form is what the advice on those rows acts on: "delete
+     * that file and restart" is answered by a reader who knows where their own
+     * config directory is, and a list the packager installed is found the same way
+     * from the install directory. The config directory is tried first because the
+     * reader's own files are the ones that row is usually about, and a file under
+     * both directories is named from it.
      *
      * @param f the file to name, not null
      * @return the location to log, never null
      * @since 0.9.72+
      */
     public static String displayPath(File f) {
-        File cfg = I2PAppContext.getGlobalContext().getConfigDir();
-        return displayPath(f, cfg != null ? cfg.getAbsolutePath() : null);
+        I2PAppContext ctx = I2PAppContext.getGlobalContext();
+        File cfg = ctx.getConfigDir();
+        File inst = ctx.getBaseDir();
+        return displayPath(f, cfg != null ? cfg.getAbsolutePath() : null,
+                           inst != null ? inst.getAbsolutePath() : null);
     }
 
     /**
-     * <p>The same choice with the base named, so the rule can be checked without a
+     * <p>The same choice with one base named, so the rule can be checked without a
      * context.
      *
      * @param f the file to name, not null
@@ -700,10 +708,45 @@ public class FileUtil {
      * @since 0.9.72+
      */
     static String displayPath(File f, String configDir) {
+        return displayPath(f, configDir, null);
+    }
+
+    /**
+     * <p>The same choice with both bases named, tried in order: the first directory
+     * the file is under wins, and a file under neither keeps its absolute path.
+     *
+     * @param f the file to name, not null
+     * @param configDir the reader's config directory, tried first, null or empty to
+     *                  skip it
+     * @param installDir the directory the router was installed into, tried second,
+     *                   null or empty to skip it
+     * @return the location to log, never null
+     * @since 0.9.72+
+     */
+    static String displayPath(File f, String configDir, String installDir) {
         String abs = f.getAbsolutePath();
-        if (configDir == null || configDir.isEmpty()) {return abs;}
-        String dir = configDir.endsWith(File.separator) ? configDir : configDir + File.separator;
-        return abs.startsWith(dir) ? abs.substring(dir.length()) : abs;
+        String rel = relativize(abs, configDir);
+        if (rel == null) {rel = relativize(abs, installDir);}
+        return rel != null ? rel : abs;
+    }
+
+    /**
+     * <p>{@code abs} with the directory's own prefix cut off, or null when the file
+     * is not under that directory. A directory written with a trailing separator
+     * names the same directory and a sibling whose name merely begins with it does
+     * not hold the file, so the separator is required at the cut - cutting without
+     * it renders a location that looks relative and resolves to nothing.
+     *
+     * @param abs the absolute path to shorten
+     * @param dir the directory to cut, null or empty for none
+     * @return the path from that directory down, or null when it does not hold the
+     *         file
+     * @since 0.9.72+
+     */
+    private static String relativize(String abs, String dir) {
+        if (dir == null || dir.isEmpty()) {return null;}
+        String p = dir.endsWith(File.separator) ? dir : dir + File.separator;
+        return abs.startsWith(p) ? abs.substring(p.length()) : null;
     }
 
     /**

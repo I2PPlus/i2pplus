@@ -18,8 +18,10 @@ import org.junit.Test;
  * expires in 170 days}. That is a fact about one machine and nothing about the
  * certificate, and it pins every example written from such a log to that install.
  * Under the config directory the row names the path relative to it, which is the part
- * a reader can act on; anywhere else the absolute path stays, because a file outside
- * the config directory is a fact about that install and the row should say so.
+ * a reader can act on; under the install directory it names it from there, since a list
+ * or a key the packager put next to the router is found the same way; anywhere else the
+ * absolute path stays, because a file outside both is a fact about that install and the
+ * row should say so.
  *
  * <p>The rule is one choice over two arguments, so these cases run it directly - no
  * context, no file on disk.
@@ -124,5 +126,56 @@ public class FileDisplayPathTest {
             String shown = FileUtil.displayPath(new File(CONFIG, "console.ks"), base);
             assertTrue("empty location for base " + base, shown.length() > 0);
         }
+    }
+
+    /** <p>An install directory of a standard install, as the router sees it. */
+    private static final String INSTALL = File.separator + "home" + File.separator + "i2p" +
+                                          File.separator + "i2p";
+
+    /**
+     * <p>A file the packager installed next to the router is named from the install
+     * directory down. Its absolute path is the one form that leaks the account the router
+     * runs as, and the reader finds the file by looking in their own install directory,
+     * which is what the shortened form tells them to open.
+     */
+    @Test
+    public void aFileInstalledWithTheRouterIsNamedFromTheInstall() {
+        File bl = new File(INSTALL + File.separator + "blocklist.txt");
+        assertEquals("blocklist.txt", FileUtil.displayPath(bl, CONFIG, INSTALL));
+    }
+
+    /**
+     * <p>A file under both directories is named from the config directory: the reader's own
+     * files are what those rows are about, and naming one file two ways in two rows is
+     * worse than naming it one way.
+     */
+    @Test
+    public void theConfigDirectoryIsTriedFirst() {
+        File cfg = new File(CONFIG + File.separator + "router.config");
+        assertEquals("router.config", FileUtil.displayPath(cfg, CONFIG, File.separator + "home"));
+    }
+
+    /**
+     * <p>A file under neither directory keeps its absolute path - a relative form would
+     * claim a relationship to one of them that does not exist, and the reader needs the
+     * real location to find the file at all.
+     */
+    @Test
+    public void aFileUnderNeitherDirectoryKeepsItsAbsolutePath() {
+        File bl = new File(File.separator + "etc" + File.separator + "blocklist.txt");
+        assertEquals(bl.getAbsolutePath(), FileUtil.displayPath(bl, CONFIG, INSTALL));
+    }
+
+    /**
+     * <p>No install directory to fall back on is not a reason to print nothing: the config
+     * directory is still tried, and a file outside it keeps its absolute path.
+     */
+    @Test
+    public void noInstallDirectoryChangesNothingForOtherFiles() {
+        File bl = new File(INSTALL + File.separator + "blocklist.txt");
+        assertEquals(bl.getAbsolutePath(), FileUtil.displayPath(bl, CONFIG, null));
+        assertEquals(bl.getAbsolutePath(), FileUtil.displayPath(bl, CONFIG, ""));
+        File cfg = new File(CONFIG + File.separator + "router.config");
+        assertEquals("router.config", FileUtil.displayPath(cfg, CONFIG, null));
     }
 }
