@@ -1574,7 +1574,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             }
                             if (currentProxy == null) {
                                 if (_log.shouldWarn()) {
-                                    _log.warn("[HTTPClient] Cannot connect to site -> No outproxy configured \n* Request: " + requestURI);
+                                    _log.warn("[HTTPClient] Cannot connect to site -> No outproxy configured\n* Request: " + requestURI);
                                 }
                                 writeErrorPage(out, reader, "noproxy", ERR_NO_OUTPROXY);
                                 return;
