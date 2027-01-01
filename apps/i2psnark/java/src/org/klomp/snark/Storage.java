@@ -666,10 +666,26 @@ public class Storage implements Closeable {
             try {
                 tf.syncRAF();
             } catch (IOException ioe) {
-                _log.warn("[Snark] Syncing a torrent file failed -> Pieces may need re-check after a crash" +
-                          "\n* File: " + tf.name + SnarkLogFormatter.error(ioe));
+                _log.warn(fileSyncFailRow(tf.name, Log.errorSegment(ioe)));
             }
         }
+    }
+
+    /**
+     * <p>The row for a torrent file that could not be flushed to disk - which file, and
+     * what the operating system said when it refused.
+     * <p>The file path is the long value here, so it gets the line to itself and the
+     * failure rides below it; the finding stays short enough to read on the first line.
+     *
+     * @param file the torrent file that failed to sync
+     * @param errorWords the failure as one bare segment, from {@link Log#errorSegment}
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String fileSyncFailRow(String file, String errorWords) {
+        return Log.packRow("[Snark] Syncing a torrent file failed -> " +
+                           "Pieces may need re-check after a crash",
+                           "File: " + file, errorWords);
     }
 
     /**
@@ -2890,8 +2906,7 @@ public class Storage implements Closeable {
             if (_log.shouldWarn()) {
                 // No trace: the allocation site is this method, and the piece request
                 // it could not honor is what a reader needs.
-                _log.warn("[Snark] Acquiring a piece buffer failed -> Dropping the piece request" +
-                          "\n* Piece: " + piece + SnarkLogFormatter.error(oom));
+                _log.warn(pieceBufferFailRow(piece, Log.errorSegment(oom)));
             }
             return null;
         }
@@ -2909,6 +2924,24 @@ public class Storage implements Closeable {
         }
         setActivity();
         return rv;
+    }
+
+    /**
+     * <p>The row for a piece buffer the heap could not provide - which piece the request
+     * was for, and the error's own words. No stack trace is worth a row here: the
+     * allocation site is this method, and the piece that went unserved is what a reader
+     * needs to know what the download does next.
+     * <p>The finding and the piece number fit one line for any piece count a torrent
+     * actually reaches, with the error below when its words are longer than that.
+     *
+     * @param piece the piece whose buffer could not be allocated
+     * @param errorWords the failure as one bare segment, from {@link Log#errorSegment}
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String pieceBufferFailRow(int piece, String errorWords) {
+        return Log.packRow("[Snark] Piece buffer allocation failed -> Dropping the request",
+                           "Piece: " + piece, errorWords);
     }
 
     /**
