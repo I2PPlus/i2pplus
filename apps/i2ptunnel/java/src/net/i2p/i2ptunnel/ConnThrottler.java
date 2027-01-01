@@ -161,10 +161,10 @@ class ConnThrottler {
                 if (rec.countSince(now - _checkPeriod) > _max) {
                     long until = now + _throttlePeriod;
                     String date = DataHelper.formatTime(until);
-                    _log.logAlways(Log.WARN, "Throttling " + _action + " until " + date +
-                                             " after exceeding max of " + _max +
-                                             " in " + DataHelper.formatDuration(_checkPeriod) +
-                                             "\n* Client: [" + h.toShortBase32() + "]");
+                    _log.logAlways(Log.WARN,
+                                   throttleRow(_action, "Client [" + h.toShortBase32() + ']',
+                                               _max, DataHelper.formatDuration(_checkPeriod),
+                                               date));
                     rec.ban(until);
                     return true;
                 }
@@ -176,14 +176,62 @@ class ConnThrottler {
             if (_totalThrottleUntil == 0) {
                 _totalThrottleUntil = Clock.getInstance().now() + _totalThrottlePeriod;
                 String date = DataHelper.formatTime(_totalThrottleUntil);
-                _log.logAlways(Log.WARN, "*** Throttling " + _action + " from ALL peers until " + date +
-                                         " after exceeding max of " + _totalMax +
-                                         " in " + DataHelper.formatDuration(_checkPeriod));
+                _log.logAlways(Log.WARN,
+                               throttleRow(_action, "All peers", _totalMax,
+                                           DataHelper.formatDuration(_checkPeriod), date));
             }
             return true;
         }
         return false;
     }
+
+    /**
+     * <p>The row for a throttle taking effect - which tunnel is throttling, who hit the
+     * limit, what the limit was, and when the throttle lifts.
+     * <p>Both call sites spelled the same sentence by hand, one of them with a {@code ***}
+     * bolted on the front, and the per-client row spent a second line on the client hash
+     * that fits on the first. The finding now leads and the reason follows the arrow, so
+     * the two rows cannot drift apart and each fills one line.
+     * <p>The tunnel's display name is user text of no fixed length and it sits in the
+     * subject, where it cannot be moved down without taking the finding with it, so it is
+     * cut to {@link #NAME_LIMIT} - the columns the first line has left over once the
+     * offender, the limit and the window are on it.
+     *
+     *
+     * @param action what is being throttled, the tunnel's display name
+     * @param who hit the limit, {@code Client [hash]} for one peer, All peers for the total
+     * @param limit the connection limit that was exceeded, in the check period
+     * @param period the window the limit is counted over, already formatted with a unit
+     * @param until when the throttle lifts, already formatted as a point in time
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String throttleRow(String action, String who, int limit, String period, String until) {
+        String name = action.length() > NAME_LIMIT
+                    ? action.substring(0, NAME_LIMIT - TRUNCATION.length()) + TRUNCATION
+                    : action;
+        return Log.packRow("Throttling " + name + " -> " + who + " exceeded " + limit +
+                           " connections in " + period, "Until: " + until);
+    }
+
+    /**
+     * <p>House maximum for one emitted log line, the width {@link Log#packRow} lays rows
+     * to. Restated here because the packer's own constant is package-private to core.
+     */
+    private static final int LINE_LIMIT = 100;
+
+    /**
+     * <p>Characters of a tunnel display name the throttle row shows, the ellipsis included.
+     * <p>Computed, not guessed: it is what the page has left on the finding's line once the
+     * row carries its widest offender, limit and window - the string below is that row with
+     * an empty name in it - which is why the space after {@code Throttling} is doubled in
+     * that string, the slot the name would fill is still there.
+     */
+    static final int NAME_LIMIT = LINE_LIMIT -
+                                  "Throttling  -> Client [abcdefgh] exceeded 999999 connections in 1h".length();
+
+    /** <p>Marks a display name cut to {@link #NAME_LIMIT}, counted inside the budget. */
+    private static final String TRUNCATION = "...";
 
     /**
      * <p>Resets all throttling state.
