@@ -3537,8 +3537,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                 }
             }
             if (_log.shouldDebug()) {
-                _log.debug("I2CP host [" + i2cpHost + "] I2CP port " + port + " opts [" + opts
-                           + "] oldOpts [" + oldOpts + "]");
+                _log.debug("Reconfiguring the I2CP connection -> Host: " + i2cpHost +
+                           " * Port: " + port +
+                           "\n* Opts: " + opts + " * Old opts: " + oldOpts);
             }
             if (snarksActive) {
                 Properties p = new Properties();

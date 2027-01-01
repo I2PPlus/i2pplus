@@ -1224,7 +1224,8 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
         }
         ClientID.Profile p = ClientID.getByName(setting);
         if (p == null && _log.shouldWarn()) {
-            _log.warn("Unknown " + PROP_CLIENT_ID + " [" + setting + "], identifying as I2PSnark");
+            _log.warn("Unknown " + PROP_CLIENT_ID + " -> Identifying as I2PSnark" +
+                       " * Value: " + setting);
         }
         return p;
     }
@@ -2723,7 +2724,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
                     return dest;
                 }
                 if (_log.shouldDebug()) {
-                    _log.debug("Using naming service for lookup of [" + ip + "]");
+                    _log.debug("Using naming service for lookup of " + ip);
                 }
                 Destination dest = _context.namingService().lookup(ip);
                 if (h != null) {
@@ -2732,7 +2733,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
                 return dest;
             }
             if (_log.shouldDebug()) {
-                _log.debug("Creating Destination for [" + ip + "]");
+                _log.debug("Creating Destination for " + ip);
             }
             try {
                 return new Destination(ip.substring(0, ip.length() - 4));
@@ -2742,7 +2743,7 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
             }
         } else {
             if (_log.shouldDebug()) {
-                _log.debug("Creating Destination for [" + ip + "]");
+                _log.debug("Creating Destination for " + ip);
             }
             try {
                 return new Destination(ip);

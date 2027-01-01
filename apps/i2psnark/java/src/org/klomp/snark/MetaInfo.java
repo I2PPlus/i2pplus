@@ -963,7 +963,7 @@ public class MetaInfo {
             // we don't want the exception to propagate through
             // to Storage.putPiece()
             if (_log.shouldDebug()) {
-                _log.debug("Error checking piece [" + piece + "] for " + name);
+                _log.debug("Error checking piece -> Continuing * Piece: " + piece + " * File: " + name);
             }
             return false;
         }

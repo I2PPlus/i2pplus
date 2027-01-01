@@ -2084,8 +2084,8 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
             Peer peer, BitField havePieces, boolean record, Set<Integer> allowed) {
         if (halted) {
             if (_log.shouldInfo()) {
-                _log.info("We don't want anything from " + SnarkLogFormatter.peer(peer)
-                          + " as we are halted!");
+                _log.info("Not requesting pieces -> We are halted" +
+                          " * Peer: " + SnarkLogFormatter.peer(peer));
             }
             return null;
         }
@@ -2585,9 +2585,10 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
             wantedPiece = wantedMap.get(Integer.valueOf(piece));
             if (wantedPiece == null) {
                 if (_log.shouldDebug()) {
-                    _log.debug("Received unwanted piece [" + piece + "/" + metainfo.getPieces()
-                               + "] from " + SnarkLogFormatter.peer(peer) + " for "
-                                 + metainfo.getName());
+                    _log.debug("Received unwanted piece -> Dropping it * Piece: " + piece +
+                               " * Total: " + metainfo.getPieces() + " pieces" +
+                               "\n* From: " + SnarkLogFormatter.peer(peer) +
+                               " * File: " + metainfo.getName());
                 }
 
                 // No need to announce have piece to peers.
@@ -3164,7 +3165,7 @@ class PeerCoordinator implements PeerListener, BandwidthListener {
             }
             p.setRequested(peer, true);
             if (_log.shouldInfo()) {
-                _log.info("Suggest: requesting piece [" + p + "] from "
+                _log.info("Suggest: requesting piece " + p + " from "
                           + SnarkLogFormatter.peer(peer));
             }
             return live != null

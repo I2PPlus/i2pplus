@@ -146,7 +146,7 @@ public class FetchAndAdd extends Snark implements EepGet.StatusListener, Runnabl
      * @return the populated temp file, or null on failure (the temp file is already deleted)
      */
     private File get() {
-        if (_log.shouldDebug()) _log.debug("Requesting [" + _url + "]");
+        if (_log.shouldDebug()) _log.debug("Requesting " + _url);
         File out = null;
         try {
             out = SecureFile.createTempFile("torrentFile", null, _mgr.util().getTempDir());
