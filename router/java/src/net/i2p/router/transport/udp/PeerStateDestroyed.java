@@ -384,7 +384,8 @@ class PeerStateDestroyed implements SSU2Payload.PayloadCallback, SSU2Sender {
 
             int payloadLen = len - (SHORT_HEADER_SIZE + MAC_LEN);
             if (_log.shouldDebug())
-                _log.debug("New " + len + " byte packet [#" + n + "] received from " + this);
+                _log.debug("Received a new " + len + " byte packet -> Packet number: " + n +
+                             " * From: " + this);
             SSU2Payload.processPayload(_context, this, data, off + SHORT_HEADER_SIZE, payloadLen, false, from);
         } catch (Exception e) {
             // Debug, not warn: an unparseable packet from a peer we have already

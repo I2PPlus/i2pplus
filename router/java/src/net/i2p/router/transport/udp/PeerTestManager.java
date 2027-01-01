@@ -488,7 +488,8 @@ class PeerTestManager {
     private synchronized PeerTestState startTest(PeerState bob) {
         if (_currentTest != null) {
             if (_log.shouldWarn())
-                _log.warn("We are already running a test: " + _currentTest + ", aborting test with Bob [" + bob + "]");
+                _log.warn("Already running a peer test -> Aborting the test with Bob" +
+                      " * Bob: [" + bob.getRemotePeer().toShortBase64() + ']');
             return null;
         }
         InetAddress bobIP = bob.getRemoteIPAddress();
@@ -501,7 +502,7 @@ class PeerTestManager {
         }
         if (_transport.isTooClose(bobIP.getAddress())) {
             if (_log.shouldWarn())
-                _log.warn("Not running test with Bob too close to us [" + bobIP + "]");
+                _log.warn("Not running test with Bob -> Too close to us * Address: " + bobIP);
             return null;
         }
         // Checked before anything is spent on the test - the state below consumes
@@ -991,7 +992,7 @@ class PeerTestManager {
                     // We don't have a SNAT state for IPv6, so set FIREWALLED.
                     status = isIPv6 ? Status.IPV4_UNKNOWN_IPV6_FIREWALLED : Status.IPV4_SNAT_IPV6_UNKNOWN;
                     if (_log.shouldWarn())
-                        _log.warn("Test complete, SYMMETRIC NAT! " + status);
+                        _log.warn("Peer test complete -> Symmetric NAT * Status: " + status);
                 }
             }
         } else if (test.getReceiveCharlieTime() > 0) {
@@ -1328,14 +1329,14 @@ class PeerTestManager {
         if (data.length < PEERTEST_HEADER_LENGTH) {
             _log.warnThrottled("ssu2-peertest-too-short",
                                "Peer test message too short -> Dropping it * Size: " + data.length +
-                               " bytes * From: [" + from + ']');
+                               " bytes * From: " + from);
             return;
         }
         if (data[0] != 2) {
             // Throttled: an out-of-session peer test packet is attacker-controllable.
             _log.warnThrottled("ssu2-peertest-bad-version",
                                "Peer test message with a bad version " + (data[0] & 0xff) + " -> Dropping it" +
-                               " * From: [" + from + ']');
+                               " * From: " + from);
             return;
         }
         long nonce = DataHelper.fromLong(data, 1, 4);
@@ -1344,7 +1345,7 @@ class PeerTestManager {
         if (iplen != 0 && iplen != 6 && iplen != 18) {
             _log.warnThrottled("ssu2-peertest-bad-iplen",
                                "Peer test message with a bad IP address length " + iplen + " -> Dropping it" +
-                               " * From: [" + from + ']');
+                               " * From: " + from);
             return;
         }
         // The address is iplen bytes ending at peerTestMinLength(iplen), so a
@@ -1354,7 +1355,7 @@ class PeerTestManager {
             _log.warnThrottled("ssu2-peertest-short-address",
                                "Peer test address truncated -> Dropping it" +
                                "\n* Size: " + data.length +
-                               " bytes * Declared: " + iplen + " bytes * From: [" + from + ']');
+                               " bytes * Declared: " + iplen + " bytes * From: " + from);
             return;
         }
         boolean isIPv6 = iplen == 18;
@@ -1378,7 +1379,7 @@ class PeerTestManager {
             state = _activeTests.get(lNonce);
 
         if (_log.shouldDebug())
-            _log.debug("Received PeerTest message from [" + fromPeer + "] -> " +
+            _log.debug("Received PeerTest message from " + fromPeer + " -> " +
                        "Time: " + DataHelper.formatTime(time) +
                        " * Message: " + msg +
                        " * Status: " + statusCode(status) +
@@ -1409,7 +1410,7 @@ class PeerTestManager {
                 // Throttled: an out-of-session peer test packet is attacker-controllable.
                 _log.warnThrottled("ssu2-peertest-out-of-session",
                                    "Peer test message " + msg + " out of session -> Dropping it" +
-                                   " * From: [" + from + ']');
+                                   " * From: " + from);
                 return;
             }
             fromPeer.setLastReceiveTime(now);
@@ -1492,7 +1493,7 @@ class PeerTestManager {
             if (state == null) {
                 _log.warnThrottled("ssu2-peertest-no-state",
                                    "No peer test state for message " + msg + " -> Dropping it" +
-                                   " * From: [" + from + ']');
+                                   " * From: " + from);
                 return;
             }
         }
@@ -1500,7 +1501,7 @@ class PeerTestManager {
         if (skew > MAX_SKEW || skew < 0 - MAX_SKEW) {
             _log.warnThrottled("ssu2-peertest-skew",
                                "Peer test message " + msg + " is too skewed -> Dropping it" +
-                               " * From: [" + from + "] * Skew: " + skew + "ms");
+                               " * From: " + from + " * Skew: " + skew + "ms");
             return;
         }
 
@@ -1531,8 +1532,8 @@ class PeerTestManager {
                 }
                 if (_throttle.shouldThrottle(fromIP)) {
                     _log.warnThrottled("ssu2-peertest-throttle",
-                                       "Peer test throttled -> Dropping it * From: [" +
-                                       Addresses.toString(fromIP, fromPort) + ']');
+                                       "Peer test throttled -> Dropping it * From: " +
+                                       Addresses.toString(fromIP, fromPort));
                     sendRejectToAlice(SSU2Util.TEST_REJECT_BOB_LIMIT, data, fromPeer);
                     fromPeer.setLastSendTime(now);
                     return;
@@ -1618,8 +1619,8 @@ class PeerTestManager {
                 // the block below handles, and every check further down reads it
                 if (testIP == null) {
                     _log.warnThrottled("peertest-no-address",
-                                       "Peer test message #2 has no address -> Dropping it * From: [" +
-                                       Addresses.toString(fromIP, fromPort) + ']');
+                                       "Peer test message #2 has no address -> Dropping it * From: " +
+                                       Addresses.toString(fromIP, fromPort));
                     return;
                 }
                 InetAddress aliceIP;
@@ -1683,7 +1684,7 @@ class PeerTestManager {
                                                "] not found for peer test -> Rejecting it"
                                                + "\n* Charlie: [" +
                                                (fromPeer != null ? fromPeer.getRemotePeer().toShortBase64() : "null") +
-                                               "] * From: [" + from + ']');
+                                               "] * From: " + from);
                         rcode = SSU2Util.TEST_REJECT_CHARLIE_UNKNOWN_ALICE;
                     }
                 }

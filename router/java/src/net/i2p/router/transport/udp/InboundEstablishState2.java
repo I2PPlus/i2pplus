@@ -184,7 +184,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                     (ENFORCE_TOKEN && !_transport.getEstablisher().isInboundTokenValid(_remoteHostId, token)))) {
             // i2pd thru 0.9.55 ignores zero token + termination in retry
             if (_log.shouldInfo()) {
-                _log.info("[SSU] Invalid token [" + token + "] in Session Request from: " + aliceIP);
+                _log.info("[SSU] Invalid token in Session Request -> Rejecting it" +
+                          " * Token: " + token + " * From: " + aliceIP);
             }
             if (token == 0) {
                 throw new GeneralSecurityException("Zero token in Session Request from: " + aliceIP);
@@ -966,7 +967,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
     @Override
     public void gotRIFragment(byte[] data, boolean isHandshake, boolean flood, boolean isGzipped, int frag, int totalFrags) {
         if (_log.shouldDebug()) {
-            _log.debug("[SSU] Received RouterInfo fragment [" + frag + " / " + totalFrags + "]");
+            _log.debug("[SSU] Received RouterInfo fragment -> Fragment " + frag +
+                             " of " + totalFrags);
         }
         // not supported, we fragment the whole message now
         throw new IllegalStateException("Fragmented RouterInfo");
@@ -1499,8 +1501,8 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
                     throw new GeneralSecurityException("BAD SessionConfirmed fragment [" + frag + " / " + totalfrag + "]");
                 if (_sessConfFragments[frag] != null) {
                     if (_log.shouldInfo())
-                        _log.info("[SSU] Received duplicate SessionConfirmed fragment [" + frag + "] from " +
-                                  peerAddress() + " -> Ignored");
+                        _log.info("[SSU] Received duplicate SessionConfirmed fragment -> Ignoring it" +
+                                  " * Fragment: " + frag + " * From: " + peerAddress());
                     // there is no facility to ack individual fragments
                     //packetReceived();
                     return null;

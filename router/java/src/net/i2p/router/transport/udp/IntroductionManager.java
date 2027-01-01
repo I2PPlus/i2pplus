@@ -257,7 +257,8 @@ class IntroductionManager {
             RouterInfo ri = _context.netDb().lookupRouterInfoLocally(hash);
             if (ri == null) {
                 if (_log.shouldInfo())
-                    _log.info("No local RouterInfo for selected peer [" + cur + "]");
+                    _log.info("No local RouterInfo for selected peer -> Requesting it" +
+                        " * Router: [" + hash.toShortBase64() + ']');
                 // ask him for it so we have it for next time
                 DatabaseLookupMessage dlm = new DatabaseLookupMessage(_context);
                 dlm.setSearchKey(hash);

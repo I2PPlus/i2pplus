@@ -1211,14 +1211,14 @@ class EventPumper implements Runnable {
                 if (shouldInfo) {
                     // Throttled: one per refused connection from this address.
                     _log.infoThrottled("ntcp-refuse-banned",
-                                       "Refusing a Session Request from a blocklisted IP address [" + ba + ']');
+                                       "Refusing a Session Request -> Blocklisted IP address * Address: " + ba);
                 }
                 break;
             case LIMIT:
                 if (shouldWarn) {
                     _log.warnThrottled("ntcp-refuse-limit",
-                                       "Refusing a Session Request from [" + ba + "] ->" +
-                                       " Near the NTCP connection limit");
+                                       "Refusing a Session Request -> Near the NTCP connection limit" +
+                                       " * Address: " + ba);
                 }
                 break;
             default:
@@ -1751,7 +1751,7 @@ class EventPumper implements Runnable {
             // Throttled: one per inbound connection that dies before its first message.
             _log.infoThrottled("ntcp-inbound-nodata-blocked",
                                reason + " on an inbound connection before any data" +
-                               " -> Blocking the IP [" + ipStr + "]" +
+                               " -> Blocking " + ipStr +
                                (count > 1 ? " * Prior blocks: " + count : ""));
         } else {
             count = 1;

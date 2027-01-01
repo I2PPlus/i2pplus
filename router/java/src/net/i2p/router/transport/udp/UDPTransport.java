@@ -877,7 +877,8 @@ public class UDPTransport extends TransportImpl {
                 try {
                     bindToAddrs.add(InetAddress.getByName(bt));
                 } catch (UnknownHostException uhe) {
-                    _log.error("Invalid SSU bind interface specified [" + bt + "]", uhe);
+                    _log.error("Invalid SSU bind interface specified -> Not binding * Interface: " +
+                             bt, uhe);
                 }
             }
         }
@@ -2014,12 +2015,12 @@ public class UDPTransport extends TransportImpl {
                                 RouterAddress local = new RouterAddress(getPublishStyle(), localOpts, DEFAULT_COST);
                                 replaceCurrentExternalAddress(local, true);
                                 if (_log.shouldWarn())
-                                    _log.warn("New IPv6 address, assuming still firewalled [" +
-                                              newIP + "]:" + ourPort);
+                                    _log.warn("New IPv6 address -> Assuming still firewalled * Address: " +
+                                              newIP + ":" + ourPort);
                             } else {
                                 if (_log.shouldInfo())
-                                    _log.info("Same IPv6 address, assuming still firewalled [" +
-                                              newIP + "]:" + ourPort);
+                                    _log.info("Same IPv6 address -> Assuming still firewalled * Address: " +
+                                              newIP + ":" + ourPort);
                                 return false;
                             }
                             rebuild = false;
@@ -2783,7 +2784,7 @@ public class UDPTransport extends TransportImpl {
         if (altByIdent != altByHost && _log.shouldWarn())
             _log.warn("[SSU] Mismatch on removing a peer -> Dropping the alternates" +
                       "\n* Peer: " + peer.toShortString() +
-                      (remoteId != null ? " * RemoteHostId: [" + remoteId + "]" : "") +
+                      (remoteId != null ? " * Remote host: " + remoteId : "") +
                       (altByIdent != null ? " * byID: " + altByIdent.toShortString() : "") +
                       (altByHost != null ? " * byHost: " + altByHost.toShortString() : ""));
 
@@ -3987,7 +3988,7 @@ public class UDPTransport extends TransportImpl {
                 case IPV4_SNAT_IPV6_OK:
                 case IPV4_SNAT_IPV6_UNKNOWN:
                 if (_log.shouldDebug())
-                    _log.debug("IPv4 Introducers required because our status is [" + status + "]");
+                    _log.debug("IPv4 introducers required -> Our status: " + status);
                 return true;
                 default:
                     break;

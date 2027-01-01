@@ -662,8 +662,9 @@ public abstract class TransportImpl implements Transport {
             msg.discardData();
         } else {
             if (debug) {
-                _log.debug(String.format("[%s] Failed to send %s to [%s] -> Queue time: %s\n* %s",
-                                     style, msg.getMessageType(), peerHash, DataHelper.formatDuration(queueTime), msg));
+                _log.debug("[" + style + "] Failed to send " + msg.getMessageType() +
+                                   " to [" + peerHash + "] -> Queue time: " +
+                                   DataHelper.formatDuration(queueTime));
             }
             if (msg.getExpiration() < now) {
                 _context.statManager().addRateData("transport.expiredOnQueueLifetime", queueTime);

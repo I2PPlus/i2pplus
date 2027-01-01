@@ -1075,7 +1075,8 @@ class PacketBuilder2 {
         }
         if (_log.shouldInfo()) {
             for (int i = 0; i < rv.size(); i++) {
-                _log.info("[SSU] Packet [" + i + ": " + rv.get(i).getPacket().getLength() + " bytes]");
+                _log.info("[SSU] Built packet -> Index: " + i +
+                          " * Size: " + rv.get(i).getPacket().getLength() + " bytes");
             }
         }
         if (rv.size() != count)

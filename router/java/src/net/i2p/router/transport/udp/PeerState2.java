@@ -900,7 +900,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             // per packet, and the frames are our own receive path. The debug
             // branch called _log.warn(), so enabling debug attached a stack trace.
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Unparseable packet from [" + from + "] -> Dropping it, " + len +
+                _log.debug("[SSU] Unparseable packet from " + from + " -> Dropping it, " + len +
                            " bytes, " + DataHelper.messageOf(e));
             }
         }
@@ -1480,9 +1480,11 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             }
             if (shouldLogDebug()) {
                 if (state != null) {
-                    _log.debug("[SSU] Received duplicate fragment [" + frag + "] for " + state);
+                    _log.debug("[SSU] Received duplicate fragment -> Ignoring it" +
+                            " * Fragment: " + frag + " * State: " + state);
                 } else {
-                    _log.debug("[SSU] Received duplicate fragment [" + frag + "] " + this);
+                    _log.debug("[SSU] Received duplicate fragment -> Ignoring it" +
+                            " * Fragment: " + frag + " * Peer: " + this);
                 }
             }
             return;
@@ -1498,7 +1500,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 return;
             }
             if (shouldLogDebug()) {
-                _log.debug("[SSU] Complete message received! " + state);
+                _log.debug("[SSU] Complete message received" + state);
             }
             _context.statManager().addRateData(STAT_RECEIVED_COMPLETE_TIME, state.getLifetime(), state.getLifetime());
             _context.statManager().addRateData(STAT_RECEIVED_COMPLETE_FRAGMENTS, state.getFragmentCount(), state.getLifetime());

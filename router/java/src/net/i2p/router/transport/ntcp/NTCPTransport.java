@@ -1707,7 +1707,8 @@ public int getEstimatedRTT(Hash peer) {
         try {
             return InetAddress.getByName(bindTo);
         } catch (UnknownHostException uhe) {
-            _log.error("[NTCP] Invalid bind interface specified [" + bindTo + "]", uhe);
+            _log.error("[NTCP] Invalid bind interface specified -> Not binding * Interface: " +
+                             bindTo, uhe);
             return null;
         }
     }
