@@ -251,7 +251,8 @@ public class SAMStreamSink {
             if (_log.shouldDebug())
                 _log.debug("Handshake complete.  we are " + ourDest);
             if (_isV32) {
-                _log.debug("Starting pinger");
+                if (_log.shouldDebug())
+                    _log.debug("Starting pinger");
                 Thread t = new Pinger(out);
                 t.start();
             }
@@ -328,7 +329,8 @@ public class SAMStreamSink {
                     int len = p.getLength();
                     int off = p.getOffset();
                     byte[] data = p.getData();
-                    _log.info("Received datagram (length " + len + " bytes)");
+                    if (_log.shouldInfo())
+                        _log.info("Received datagram (length " + len + " bytes)");
                     if (_mode == DG || _mode == RAWHDR) {
                         ByteArrayInputStream bais = new ByteArrayInputStream(data, off, len);
                         String line = DataHelper.readLine(bais);
@@ -344,11 +346,13 @@ public class SAMStreamSink {
                         int i = 0;
                         if (_mode == DG) {
                             String dest = parts[0];
-                            _log.info("Datagram is from " + dest);
+                            if (_log.shouldInfo())
+                                _log.info("Datagram is from " + dest);
                             i++;
                         }
-                        for ( ; i < parts.length; i++) {
-                            _log.info("Parameter: " + parts[i]);
+                        if (_log.shouldInfo()) {
+                            for ( ; i < parts.length; i++)
+                                _log.info("Parameter: " + parts[i]);
                         }
                         int left = bais.available();
                         sink.received(data, off + len - left, left);
@@ -1053,7 +1057,8 @@ public class SAMStreamSink {
             try {
                 _out.close();
             } catch (IOException ioe) {
-                _log.info("Error closing", ioe);
+                if (_log.shouldInfo())
+                    _log.info("Error closing", ioe);
             }
         }
         /**

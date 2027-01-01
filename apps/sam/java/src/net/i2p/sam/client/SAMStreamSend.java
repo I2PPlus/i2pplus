@@ -440,9 +440,9 @@ public class SAMStreamSend {
                 if (destination == null) {
                     _log.error("No naming lookup reply found!");
                     return null;
-                } else {
-                    _log.info("We are " + destination);
                 }
+                if (_log.shouldInfo())
+                    _log.info("We are " + destination);
                 return destination;
             } catch (IOException e) {
                 _log.error("Error handshaking", e);
@@ -554,7 +554,8 @@ public class SAMStreamSend {
                         _samOut.write(msg);
                         _samOut.flush();
                     }
-                    _log.debug("STREAM CONNECT sent, waiting for STREAM STATUS");
+                    if (_log.shouldDebug())
+                        _log.debug("STREAM CONNECT sent, waiting for STREAM STATUS");
                     boolean ok = _eventHandler.waitForStreamStatusReply();
                     if (!ok)
                         throw new IOException("STREAM CONNECT failed");
@@ -690,7 +691,8 @@ public class SAMStreamSend {
                     try {
                         _samOut.close();
                     } catch (IOException ioe) {
-                        _log.info("Error closing", ioe);
+                        if (_log.shouldInfo())
+                            _log.info("Error closing", ioe);
                     }
                 } else {
                     try {
@@ -701,7 +703,8 @@ public class SAMStreamSend {
                             // we can't close this yet, we will lose data
                         }
                     } catch (IOException ioe) {
-                        _log.info("Error closing", ioe);
+                        if (_log.shouldInfo())
+                            _log.info("Error closing", ioe);
                     }
                 }
             } else if (_dgSock != null) {

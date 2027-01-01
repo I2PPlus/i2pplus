@@ -275,7 +275,8 @@ public class SAMReader {
                         baos.write(c);
                     }
                     if (c == -1) {
-                        _log.info("EOF reading from the SAM Bridge");
+                        if (_log.shouldInfo())
+                            _log.info("EOF reading from the SAM Bridge");
                         break;
                     }
                 } catch (IOException ioe) {
