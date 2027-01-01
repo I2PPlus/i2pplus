@@ -255,15 +255,17 @@ public class RouterThrottleImpl implements RouterThrottle {
                     int chance = (int) (probAccept * 100);
                     if (v < probAccept*100) { // ok
                         if (_log.shouldInfo()) {
-                            _log.info("Probabilistically accepting a tunnel request -> Chance: "
-                                      + chance + "% * Tunnels: " + numTunnels
-                                      + " * Average: " + (int) avg);
+                            _log.info(Log.packRow("Tunnel count growing fast -> Accepting",
+                                                  "Accept chance: " + chance + "%",
+                                                  "Tunnels: " + numTunnels,
+                                                  "Average tunnels: " + (int) avg));
                         }
                     } else {
                         if (_log.shouldWarn()) {
-                            _log.warn("Probabilistically refusing a tunnel request -> Chance: "
-                                      + chance + "% * Tunnels: " + numTunnels
-                                      + " * Average: " + (int) avg);
+                            _log.warn(Log.packRow("Tunnel count growing fast -> Refusing",
+                                                  "Accept chance: " + chance + "%",
+                                                  "Tunnels: " + numTunnels,
+                                                  "Average tunnels: " + (int) avg));
                         }
                         if (probAccept <= 0.5) {
                             setTunnelStatus("[rejecting/overload]" + _x("Rejecting most tunnel requests" + ":<br>" + _x("High number of requests")));
@@ -295,10 +297,14 @@ public class RouterThrottleImpl implements RouterThrottle {
                 probAccept = probAccept * probAccept; // square the decelerator for test times
                 int v = _context.random().nextInt(100);
                 int chance = (int) (probAccept * 100);
+                // Nothing is accepted or refused here - the block only reports, and
+                // probAccept is the chance of reporting at all, so a bad stretch is
+                // reported in about one pass in 1/probAccept.
                 if (v < probAccept*100 && _log.shouldInfo()) { // ok
-                    _log.info("Probabilistically accepting a tunnel request -> Chance: "
-                              + chance + "% * Test time: " + DataHelper.formatDuration((long) avg1m)
-                              + " * Usual: " + DataHelper.formatDuration((long) avg1h));
+                    _log.info(Log.packRow("Tunnel test times growing -> Reported this pass",
+                                          "Test time: " + DataHelper.formatDuration((long) avg1m),
+                                          "Usual: " + DataHelper.formatDuration((long) avg1h),
+                                          "Report chance: " + chance + "%"));
                 }
             }
         }
