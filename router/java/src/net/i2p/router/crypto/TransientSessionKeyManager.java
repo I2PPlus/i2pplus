@@ -255,11 +255,11 @@ public class TransientSessionKeyManager extends SessionKeyManager {
         long now = _context.clock().now();
         if (sess.getLastUsedDate() < now - SESSION_LIFETIME_MAX_MS) {
             if (_log.shouldInfo())
-                _log.info("Expiring old session key -> Established "
-                          + DataHelper.formatTime(sess.getEstablishedDate())
-                          + ", unused for "
-                          + DataHelper.formatDuration(now - sess.getLastUsedDate())
-                          + " * Peer: " + toString(target));
+                _log.info(Log.packRow("Expiring old session key -> Established "
+                                      + DataHelper.formatTime(sess.getEstablishedDate())
+                                      + ", unused for "
+                                      + DataHelper.formatDuration(now - sess.getLastUsedDate()),
+                                      "Peer: " + toString(target)));
             return null;
         }
         return sess.getCurrentKey();
@@ -618,13 +618,51 @@ public class TransientSessionKeyManager extends SessionKeyManager {
                 }
             }
         }
-        _log.logAlways(Log.WARN, "TOO MANY SESSION TAGS! Removed " + removed.size()
-                     + " tag sets arbitrarily, with " + tags + " tags,"
-                     + "where there are " + old + " long lasting sessions, "
-                     + recent + " ones created in the last few minutes, and "
-                     + large + " sessions with more than 100 tags (and "
-                     + absurd + " with more than 1000!), leaving a total of "
-                     + _inboundTagSets.size() + " tags behind");
+        _log.logAlways(Log.WARN,
+                       tagPurgeRow(removed.size(), tags, old, recent, large, absurd,
+                                   _inboundTagSets.size()));
+    }
+
+    /**
+     * <p>The row that opens a session-tag cleanup.
+     * <p>The old wording was a shout with the size of the overage in a semicolon
+     * clause; a measurement belongs in a labelled segment beside the finding.
+     *
+     * @param overage the number of tags by which the limit was exceeded
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String tagLimitRow(int overage) {
+        return Log.packRow("Session tag limit exceeded -> Starting a cleanup",
+                           "Over the limit: " + overage + " tags");
+    }
+
+    /**
+     * <p>The tally of what a session-tag cleanup removed and what it left behind.
+     * <p>Hand-joined the row ran 270 columns, so the two counts a reader wants -
+     * how many sets went, how many tags remain - sat past the end of the page, and
+     * the sentence carrying them ran its clauses together without a separator.
+     *
+     * @param removed tag sets the cleanup dropped
+     * @param tags individual tags removed with those sets
+     * @param old sets older than nine minutes when the sweep ran
+     * @param recent sets created in the last four minutes, which the sweep keeps
+     * @param large sets holding more than 100 tags
+     * @param absurd sets holding more than 1,000 tags
+     * @param left tags still held when the cleanup finished
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String tagPurgeRow(int removed, int tags, int old, int recent, int large,
+                              int absurd, int left) {
+        return Log.packRow("Session tag cleanup finished -> Dropped the excess tag sets",
+                           "Removed: " + removed + " tag sets",
+                           "Tags removed: " + tags,
+                           "Older than 9m: " + old + " sets",
+                           "Newer than 4m: " + recent + " sets",
+                           "Over 100 tags: " + large + " sets",
+                           "Over 1,000 tags: " + absurd + " sets",
+                           "Tags left: " + left);
     }
 
     /**
