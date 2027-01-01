@@ -976,8 +976,9 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
         BlindData obd = _context.netDb().getBlindData(spk);
         if (obd == null) {
             _context.netDb().setBlindData(bd);
-            _log.info("Stored new blinding data for [" + bd.getBlindedHash().toShortBase32() +
-                      "] -> Kept in the netDB");
+            if (_log.shouldInfo())
+                _log.info("Stored new blinding data for [" + bd.getBlindedHash().toShortBase32() +
+                          "] -> Kept in the netDB");
         } else {
             // update if changed
             PrivateKey okey = obd.getAuthPrivKey();
@@ -989,15 +990,17 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
                 if (obd.getDestination() != null && bd.getDestination() == null) {
                     try {bd.setDestination(obd.getDestination());}
                     catch (IllegalArgumentException iae) {
-                        _log.warn("Blinding destination mismatch for [" +
-                                  obd.getBlindedHash().toShortBase32() +
-                                  "] -> Kept the stored entry: " + iae.getMessage());
+                        if (_log.shouldWarn())
+                            _log.warn("Blinding destination mismatch for [" +
+                                      obd.getBlindedHash().toShortBase32() +
+                                      "] -> Kept the stored entry: " + iae.getMessage());
                         return;
                     }
                 }
                 _context.netDb().setBlindData(obd);
-                _log.info("Updated blinding data for [" + bd.getBlindedHash().toShortBase32() +
-                          "] -> Replaced in the netDB");
+                if (_log.shouldInfo())
+                    _log.info("Updated blinding data for [" + bd.getBlindedHash().toShortBase32() +
+                              "] -> Replaced in the netDB");
             } else {
                 long oexp = obd.getExpiration();
                 long nexp = bd.getExpiration();
@@ -1005,9 +1008,10 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
                     obd.setExpiration(nexp);
                     // to force save at shutdown
                     _context.netDb().setBlindData(bd);
-                    _log.info("Extended the blinding expiration for [" +
-                              obd.getBlindedHash().toShortBase32() + "] -> By " +
-                              DataHelper.formatDuration(nexp - oexp));
+                    if (_log.shouldInfo())
+                        _log.info("Extended the blinding expiration for [" +
+                                  obd.getBlindedHash().toShortBase32() + "] -> By " +
+                                  DataHelper.formatDuration(nexp - oexp));
                 } else if (_log.shouldDebug()) {
                     _log.debug("Blinding data unchanged for [" +
                                obd.getBlindedHash().toShortBase32() + "]");

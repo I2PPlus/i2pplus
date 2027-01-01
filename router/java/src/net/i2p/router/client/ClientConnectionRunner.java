@@ -1490,7 +1490,8 @@ class ClientConnectionRunner {
             synchronized (_alreadyProcessed) {
                 inLock = _context.clock().now();
                 if (_alreadyProcessed.contains(_messageId)) {
-                    _log.info("Skipping the status update -> Already delivered * Message: " + _messageId);
+                    if (_log.shouldInfo())
+                        _log.info("Skipping the status update -> Already delivered * Message: " + _messageId);
                     alreadyProcessed = true;
                 } else {
                     _alreadyProcessed.add(_messageId);

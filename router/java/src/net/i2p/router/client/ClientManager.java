@@ -156,8 +156,9 @@ class ClientManager {
                 t.start();
                 _listeners.add(listener);
             } catch (ClassNotFoundException e) {
-                _log.warn("Loading domain client listener failed -> No listener runs" +
-                          Log.errorWords(e));
+                if (_log.shouldWarn())
+                    _log.warn("Loading domain client listener failed -> No listener runs" +
+                              Log.errorWords(e));
             } catch (ClassCastException e) {
                 _log.error("Error creating DomainClientListenerRunner", e);
             } catch (NoSuchMethodException e) {
@@ -211,7 +212,8 @@ class ClientManager {
      */
     public synchronized void shutdown(String msg) {
         _isStarted = false;
-        _log.info("Shutting down the ClientManager");
+        if (_log.shouldInfo())
+            _log.info("Shutting down the ClientManager");
         for (ClientListenerRunner listener : _listeners) {listener.stopListening();}
         _listeners.clear();
         // CHM values() iterator is thread-safe, no external sync needed

@@ -68,7 +68,8 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
      */
     @Override
     public synchronized void startup() {
-        _log.info("Starting up the Router Client Manager");
+        if (_log.shouldInfo())
+            _log.info("Starting up the Router Client Manager");
         int port = _context.getProperty(PROP_CLIENT_PORT, DEFAULT_PORT);
         _manager = new ClientManager(_context, port);
         _manager.start();
