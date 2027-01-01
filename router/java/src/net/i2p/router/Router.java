@@ -1980,7 +1980,7 @@ public class Router implements RouterClock.ClockShiftListener {
         int delay = 2000;
         if (_log.shouldWarn()) {_log.warn("Stopping ClientManager");}
         try {_context.clientManager().shutdown();}
-        catch (Throwable t) {_log.error("[ClientManager] " + t.getMessage());} // NOSONAR shutdown path
+        catch (Throwable t) {_log.error("[ClientManager] " + DataHelper.messageOf(t));} // NOSONAR shutdown path
         if (waitForClients) {
             // Give time for the disconnect messages to get to them
             // so they can shut down correctly before the JVM goes away.
@@ -2001,14 +2001,14 @@ public class Router implements RouterClock.ClockShiftListener {
         // shut down I2PAppContext tasks here
 
         try {_context.elGamalEngine().shutdown();}
-        catch (Throwable t) {_log.log(Log.CRIT, "[ElGamal engine] " + t.getMessage());}
+        catch (Throwable t) {_log.log(Log.CRIT, "[ElGamal engine] " + DataHelper.messageOf(t));}
 
         if (contexts.isEmpty()) { /* ignored */ } // any thing else to shut down?
         else {
             _log.logAlways(Log.WARN, "Warning - " + contexts.size() + " routers remaining in this JVM, not releasing all resources");
         }
         try {((FortunaRandomSource)_context.random()).shutdown();}
-        catch (Throwable t) {_log.log(Log.CRIT, "[FortunaRandomSource] " + t.getMessage());}
+        catch (Throwable t) {_log.log(Log.CRIT, "[FortunaRandomSource] " + DataHelper.messageOf(t));}
 
         // logManager shut down in finalShutdown()
         _watchdog.shutdown();

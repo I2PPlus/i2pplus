@@ -195,7 +195,7 @@ public class GarlicMessageParser {
                 if (debug) {_log.debug("Got cloves: " + rv.getCloveCount());}
                 return rv;
             } catch (DataFormatException dfe) {
-                if (warn) {_log.warn("Unable to read CloveSet -> " + dfe.getMessage());}
+                if (warn) {_log.warn("Unable to read CloveSet -> " + DataHelper.messageOf(dfe));}
                 return null;
             }
         }

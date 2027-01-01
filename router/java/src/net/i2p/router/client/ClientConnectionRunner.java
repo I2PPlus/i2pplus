@@ -1326,17 +1326,17 @@ class ClientConnectionRunner {
             msg.writeMessage(_out);
             _out.flush();
         } catch (I2CPMessageException ime) {
-            _log.error("Cannot send an I2CP message to the client -> Closing connection: " + ime.getMessage());
+            _log.error("Cannot send an I2CP message to the client -> Closing connection: " + DataHelper.messageOf(ime));
             stopRunning();
         } catch (EOFException eofe) {
             // only warn if client went away
             if (_log.shouldWarn())
-                _log.warn("Cannot send an I2CP message to the client -> The client disappeared: " + eofe.getMessage());
+                _log.warn("Cannot send an I2CP message to the client -> The client disappeared: " + DataHelper.messageOf(eofe));
             _disconnected = true;
             stopRunning();
         } catch (IOException ioe) {
             if (_log.shouldWarn())
-                _log.warn("Cannot send an I2CP message to the client -> Closing connection: " + ioe.getMessage());
+                _log.warn("Cannot send an I2CP message to the client -> Closing connection: " + DataHelper.messageOf(ioe));
             _disconnected = true;
             stopRunning();
         } catch (Exception t) {
@@ -1534,12 +1534,12 @@ class ClientConnectionRunner {
                 // ladder instead of being lost with the attempt that failed.
                 long delay = retryLater();
                 if (delay < 0) {
-                    _log.error("Abandoning the delivery status update -> " + ime.getMessage()
+                    _log.error("Abandoning the delivery status update -> " + DataHelper.messageOf(ime)
                                + "\n* Message: " + _messageId + " * Attempts: " + _requeueCount
                                + " * Session: " + _sessId);
                 } else {
                     _log.warnThrottled("client-status-queue-full",
-                                       "Sending the delivery status update failed -> " + ime.getMessage()
+                                       "Sending the delivery status update failed -> " + DataHelper.messageOf(ime)
                                        + "\n* Message: " + _messageId + " * Retrying in " + delay + "ms");
                 }
             }

@@ -297,7 +297,7 @@ class RequestLeaseSetJob extends JobImpl {
                               "] -> Retrying"
                               + "\n* Attempt: " + _attempts + " of " + attempts
                               + " * Wait: " + DataHelper.formatDuration(nextWait)
-                              + " * Error: " + ime.getMessage());
+                              + " * Error: " + DataHelper.messageOf(ime));
                 getTiming().setStartAfter(when + nextWait);
                 getContext().jobQueue().addJob(this);
                 return;
@@ -308,7 +308,7 @@ class RequestLeaseSetJob extends JobImpl {
             _log.warn("Giving up on the LeaseSet request for [Session " + id.getSessionId() +
                       "] -> The client is not draining its queue"
                       + "\n* Attempts: " + _attempts + " of " + attempts
-                      + (lastFailure != null ? " * Error: " + lastFailure.getMessage() : ""));
+                      + (lastFailure != null ? " * Error: " + DataHelper.messageOf(lastFailure) : ""));
         failEarlyRequest("Error sending I2CP message");
     }
 

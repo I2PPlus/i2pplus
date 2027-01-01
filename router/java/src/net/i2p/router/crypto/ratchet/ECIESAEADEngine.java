@@ -1448,7 +1448,7 @@ public final class ECIESAEADEngine {
             if (_log.shouldWarn()) {
                 boolean gseNotNull = gse.getMessage() != null && !gse.getMessage().equals("null");
                 _log.warn("Decryption failure of NewSessionReply part 2" +
-                          (gseNotNull ? " (General Security Exception: " + gse.getMessage() + ")" : ""));
+                          (gseNotNull ? " (General Security Exception: " + DataHelper.messageOf(gse) + ")" : ""));
                 if (_log.shouldDebug()) {_log.debug("State at failure: " + state);}
             }
             state.destroy();

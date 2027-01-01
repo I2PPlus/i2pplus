@@ -172,7 +172,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
     @Override
     public void readError(I2CPMessageReader reader, Exception error) {
         if (_runner.isDead()) {return;}
-        if (_log.shouldWarn()) {_log.warn("Unclassified error occurred -> Error: " + error.getMessage());}
+        if (_log.shouldWarn()) {_log.warn("Unclassified error occurred -> Error: " + DataHelper.messageOf(error));}
         // Is this is a little drastic for an unknown message type?
         // Send the whole exception string over for diagnostics
         _runner.disconnectClient(error.toString());
@@ -818,7 +818,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
                 if (_log.shouldWarn()) {
                     _log.warn("Rejected expired LeaseSet from [" + destDesc + "] (" +
                               (rerequest ? "rerequesting" : "no pending request") + "): " +
-                              iae.getMessage());
+                              DataHelper.messageOf(iae));
                 }
                 return;
             }
@@ -993,7 +993,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
                         if (_log.shouldWarn())
                             _log.warn("Blinding destination mismatch for [" +
                                       obd.getBlindedHash().toShortBase32() +
-                                      "] -> Kept the stored entry: " + iae.getMessage());
+                                      "] -> Kept the stored entry: " + DataHelper.messageOf(iae));
                         return;
                     }
                 }

@@ -7,6 +7,7 @@ package net.i2p.router.client;
  * your children, but it might.  Use at your own risk.
  */
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Payload;
 import net.i2p.data.i2cp.I2CPMessageException;
@@ -87,7 +88,7 @@ class MessageReceivedJob extends JobImpl {
             // Throttled per destination: a client that has stopped reading fails every
             // delivery until its queue drains, and the reason is the same each time.
             _log.warnThrottled("client-deliver-failed-" + _runner.getDestHash(),
-                               "Sending data to the client failed -> " + ime.getMessage()
+                               "Sending data to the client failed -> " + DataHelper.messageOf(ime)
                                + "\n* Destination: [" + _runner.getDestHash().toShortBase32() + "]");
             if (_log.shouldDebug())
                 _log.debug("Sending data to the client failed", ime);
