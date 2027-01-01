@@ -2,6 +2,7 @@ package net.i2p.router.transport.udp;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -59,6 +60,22 @@ public class SSUEstablishStateRowTest {
     }
 
     /**
+     * <p>The accepted-RetryToken row carries the token and the peer as segments. The
+     * form it replaces named the token inside the sentence and then handed the whole
+     * establish state to a continuation line, so it spent two lines whatever the
+     * values held.
+     */
+    @Test
+    public void theRetryTokenRowPacksTheTokenAndThePeer() {
+        String row = OutboundEstablishState2.retryTokenRow(42L, PEER_AND_STATE);
+        assertTrue(row, row.startsWith("[SSU] Accepted a RetryToken -> Waiting for SessionCreated"));
+        assertTrue("the token is hex: " + row, row.contains("Token: 0x000000000000002a"));
+        assertFalse("no token inside the sentence: " + row, row.contains("RetryToken 42"));
+        assertTrue("the peer is still named: " + row, row.contains(PEER_AND_STATE));
+        assertEquals(row, 2, row.split("\n").length);
+    }
+
+    /**
      * <p>The skew is the reason, so it stays in the sentence with its unit; the peer and the
      * stage are what gets moved down.
      */
@@ -71,13 +88,15 @@ public class SSUEstablishStateRowTest {
     }
 
     /**
-     * <p>No emitted line runs past the page, for any of the three rows, with the longest
+     * <p>No emitted line runs past the page, for any of these rows, with the longest
      * stage name the state machine has.
      */
     @Test
     public void noLineRunsPastThePage() {
         String[] rows = {OutboundEstablishState2.duplicateSessionCreatedRow(PEER_AND_STATE),
                          OutboundEstablishState2.ignoredRetryRow(42L, PEER_AND_STATE),
+                         OutboundEstablishState2.retryTokenRow(-7151825711813521182L,
+                                                               PEER_AND_STATE),
                          OutboundEstablishState2.skewFailureRow("288027ms", PEER_AND_STATE)};
         for (String row : rows) {
             for (String line : row.split("\n")) {

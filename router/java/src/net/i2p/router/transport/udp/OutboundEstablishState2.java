@@ -783,9 +783,9 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
             throw new GeneralSecurityException("Max skew of 2m exceeded (" + _skew + "ms) in Retry");
         // required, but we don't really need it until Session Created, just check there
         createNewState(_routerAddress);
-        if (_log.shouldDebug())
-            _log.debug("[SSU] Received a RetryToken " + token + "\n* " + this);
         _currentState = OutboundState.OB_STATE_RETRY_RECEIVED;
+        if (_log.shouldDebug())
+            _log.debug(retryTokenRow(token, toShortString()));
     }
 
     /**
@@ -1128,6 +1128,25 @@ class OutboundEstablishState2 extends OutboundEstablishState implements SSU2Payl
      */
     static String ignoredRetryRow(long token, String peerAndState) {
         return Log.packRow("[SSU] Received a Retry -> Ignoring it",
+                           "Token: " + SSU2Util.hexId(token), peerAndState);
+    }
+
+    /**
+     * <p>The row for a RetryToken accepted on a retried handshake, which moves the
+     * exchange on to SessionCreated.
+     * <p>The token is hex, not a signed decimal - see {@code SSU2Util.hexId(long)} -
+     * and the peer and the stage ride as segments. The old form put the token in the
+     * sentence and then dumped the whole establish state onto a continuation line of
+     * its own, spending two lines on what the packer lays out in one or two of its
+     * choosing.
+     *
+     * @param token the token the Retry carried, signed as read from the wire
+     * @param peerAndState the peer and the stage, as {@link #toShortString()} renders them
+     * @return the row, every emitted line inside the log page
+     * @since 0.9.72+
+     */
+    static String retryTokenRow(long token, String peerAndState) {
+        return Log.packRow("[SSU] Accepted a RetryToken -> Waiting for SessionCreated",
                            "Token: " + SSU2Util.hexId(token), peerAndState);
     }
 

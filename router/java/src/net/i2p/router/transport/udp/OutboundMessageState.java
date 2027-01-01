@@ -1,5 +1,6 @@
 package net.i2p.router.transport.udp;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.i2p.I2PAppContext;
@@ -416,11 +417,11 @@ class OutboundMessageState implements CDPQEntry {
      */
     static String sendWindowSkipLine(int fragment, int numFragments, long msgId,
                                      int roomLeft, int fragmentSize) {
-        return "Skipping a fragment -> No room left in the send window" +
-               "\n* Fragment: " + (fragment + 1) + " of " + numFragments +
-               " * Room left: " + roomLeft + " bytes" +
-               " * Fragment size: " + fragmentSize + " bytes" +
-               " * MsgID: " + msgId;
+        return Log.packRow("Skipping a fragment -> No room left in the send window",
+                           Arrays.asList("Fragment: " + (fragment + 1) + " of " + numFragments,
+                                         "Room left: " + roomLeft + " bytes",
+                                         "Fragment size: " + fragmentSize + " bytes",
+                                         "MsgID: " + msgId));
     }
 
     /**

@@ -122,8 +122,9 @@ class InboundMessageState implements CDQEntry {
                     // Throttled: the fragment number is attacker-supplied. MAX_FRAGMENTS
                     // is a constant, so it adds nothing to a per-fragment line.
                     _log.warnThrottled("ssu-inbound-frag-num",
-                                       "Invalid fragment number " + fragmentNum + " -> Dropping it" +
-                                       "\n* Peer: [" + _from.toShortBase64() + "] * MsgID: " + _messageId);
+                                       invalidFragmentRow(fragmentNum,
+                                                          "[" + _from.toShortBase64() + "]",
+                                                          _messageId));
                     return false;
                 }
                 // Grow the array to accommodate the fragment
@@ -346,5 +347,24 @@ class InboundMessageState implements CDQEntry {
             buf.append(" (Lifetime: ").append(getLifetime()).append("ms)");
             return buf.toString();
         }
+    }
+
+    /**
+     * <p>The row for a fragment number too large for the message it arrived on. The
+     * number is attacker-supplied, so the row is throttled rather than written once per
+     * packet.
+     * <p>The peer and the message id are segments beside the finding, so the row stays
+     * one line for any pair of values. {@code MAX_FRAGMENTS} is not printed - it is a
+     * constant, so no row could ever vary it.
+     *
+     * @param fragment the fragment number the peer asked for
+     * @param routerTag the peer, in its bracketed hash form
+     * @param msgId the message the fragment belongs to
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String invalidFragmentRow(int fragment, String routerTag, long msgId) {
+        return Log.packRow("Invalid fragment number " + fragment + " -> Dropping it",
+                           "Router: " + routerTag, "MsgID: " + msgId);
     }
 }

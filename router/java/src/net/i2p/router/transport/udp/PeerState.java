@@ -2323,9 +2323,30 @@ public class PeerState {
             _bwEstimator.addSample(bytesACKed);
         }
         if (numSends >= 2 && _log.shouldDebug()) {
-            _log.debug("[" + _shortHash + "] -> ACKed after " + numSends + " sends"
-                       + "\n* Lifetime: " + DataHelper.formatDuration(lifetime) + " * Size: " + bytesACKed + " bytes");
+            _log.debug(ackedAfterRetransmitRow(shortRouterTag(), numSends, lifetime,
+                                               bytesACKed));
         }
+    }
+
+    /**
+     * <p>The row for a message the peer acknowledged only after more than one send -
+     * one row per retransmitted message, at debug.
+     * <p>The lifetime is the whole round trip across every send and the size is what
+     * the peer acknowledged, so the row says what the retransmit cost rather than only
+     * that it happened.
+     *
+     * @param routerTag the peer, in its bracketed hash form
+     * @param numSends times the message was sent before the ACK, always two or more
+     * @param lifetime how long the message lived from its first send to its ACK, in ms
+     * @param bytesACKed size of the message the peer acknowledged, in bytes
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String ackedAfterRetransmitRow(String routerTag, int numSends, long lifetime,
+                                          int bytesACKed) {
+        return Log.packRow(routerTag + " -> ACKed after " + numSends + " sends",
+                           "Lifetime: " + DataHelper.formatDuration(lifetime),
+                           "Size: " + bytesACKed + " bytes");
     }
 
     /** <p>This is the value specified in RFC 2988. */

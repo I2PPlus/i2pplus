@@ -156,16 +156,19 @@ public class SendWindowSkipTest {
     }
 
     /**
-     * <p>The arrow points at the reason, and the measurements follow it as segments
-     * on a continuation line - the old line led with the window value and put the
-     * action after the arrow.
+     * <p>The arrow points at the reason and the measurements ride the row as
+     * segments - the old line led with the window value and put the action after the
+     * arrow, then hand-broke the segments onto a line of their own even though they
+     * fit under the head.
      */
     @Test
     public void theArrowPointsAtTheReason() {
-        String line = OutboundMessageState.sendWindowSkipLine(1, 3, 9L, 1, 2);
-        assertTrue(line, line.startsWith("Skipping a fragment -> No room left in the send window\n* "));
-        assertFalse(line, line.contains("Send window limited to"));
-        assertEquals(line, 1, line.split("->", -1).length - 1);
+        String row = OutboundMessageState.sendWindowSkipLine(1, 3, 9L, 1, 2);
+        assertEquals("Skipping a fragment -> No room left in the send window" +
+                     " * Fragment: 2 of 3 * Room left: 1 bytes" +
+                     "\n* Fragment size: 2 bytes * MsgID: 9", row);
+        assertFalse(row, row.contains("Send window limited to"));
+        assertEquals(row, 1, row.split("->", -1).length - 1);
     }
 
     /**

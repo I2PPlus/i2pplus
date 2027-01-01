@@ -2482,8 +2482,10 @@ public class UDPTransport extends TransportImpl {
             if ( (oldPeer != null) && (oldPeer != peer) ) {
                 // this happens a lot
                 if (_log.shouldInfo())
-                    _log.info(alreadyConnectedLine("PBID", oldPeer.toShortString(),
-                                                   peer.toShortString()));
+                    _log.info(alreadyConnectedLine("PBID", oldPeer.shortRouterTag(),
+                                                   oldPeer.getRemoteHostId().toString(),
+                                                   peer.shortRouterTag(),
+                                                   peer.getRemoteHostId().toString()));
                 // transfer over the old state/inbound message fragments/etc
                 peer.loadFrom(oldPeer);
                 oldEstablishedOn = oldPeer.getKeyEstablishedTime();
@@ -2525,8 +2527,10 @@ public class UDPTransport extends TransportImpl {
         if (oldPeer2 != null && oldPeer2 != peer && oldPeer2 != oldPeer) {
             // this shouldn't happen, should have been removed above
             if (_log.shouldWarn())
-                _log.warn(alreadyConnectedLine("PBRH", oldPeer2.toShortString(),
-                                               peer.toShortString()));
+                _log.warn(alreadyConnectedLine("PBRH", oldPeer2.shortRouterTag(),
+                                               oldPeer2.getRemoteHostId().toString(),
+                                               peer.shortRouterTag(),
+                                               peer.getRemoteHostId().toString()));
             // transfer over the old state/inbound message fragments/etc
             // Send destroy before loadFrom(), because loadFrom() sets dead = true
             sendDestroy(oldPeer2, SSU2Util.REASON_REPLACED);
@@ -2585,21 +2589,33 @@ public class UDPTransport extends TransportImpl {
     }
 
     /**
-     * <p>The entry for a peer replaced while establishing a second session with
-     * the same router. The tag says which map held the previous peer - PBID for
-     * the remote router hash, PBRH for the remote host id. Each peer goes on
-     * its own continuation line so the entry stays readable.
+     * <p>The row for a peer replaced while establishing a second session with the
+     * same router. The tag says which map held the previous peer - PBID for the
+     * remote router hash, PBRH for the remote host id.
+     * <p>Both peers are flat {@code key: value} segments under the finding, so the
+     * row is two lines. Hand-broken, with each peer pushed onto its own continuation
+     * line, it spent three lines and the second and third were half empty. The
+     * session direction is not printed: the tag already names the half of the pair
+     * the router collided on, and a replaced session's direction is not something a
+     * reader acts on.
      *
      * @param kind PBID or PBRH
-     * @param oldPeer the peer being replaced, as its own short string
-     * @param peer the peer taking its place, as its own short string
-     * @return the log entry, never null
+     * @param oldTag the peer being replaced, in its bracketed hash form
+     * @param oldAddress the address that peer's session was on
+     * @param tag the peer taking its place, in its bracketed hash form
+     * @param address the address the new session is on
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
-    static String alreadyConnectedLine(String kind, String oldPeer, String peer) {
-        return "Router already connected (" + kind + ") -> Replacing the previous peer" +
-               "\n* Old: " + oldPeer +
-               "\n* New: " + peer;
+    static String alreadyConnectedLine(String kind, String oldTag, String oldAddress,
+                                       String tag, String address) {
+        List<String> segs = new ArrayList<>(4);
+        segs.add("Old router: " + oldTag);
+        segs.add("Old address: " + oldAddress);
+        segs.add("New router: " + tag);
+        segs.add("New address: " + address);
+        return Log.packRow("Router already connected (" + kind +
+                           ") -> Replacing the previous peer", segs);
     }
 
     /**
