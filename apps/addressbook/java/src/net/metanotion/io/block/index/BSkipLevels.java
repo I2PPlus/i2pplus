@@ -88,8 +88,9 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
         bottom = bsl.spanHash.get(Integer.valueOf(spanPage));
         if (bottom == null) {
             // FIXME recover better?
-            bf.log.error("No span found in cache???");
-            throw new IOException("No span found in cache???");
+            bf.log.error(Log.packRow("Bottom span of a skip level is not in the cache -> Level not loaded",
+                                     "Span page: " + spanPage));
+            throw new IOException("No span found in cache for level page " + levelPage);
         }
 
         this.levels = (BSkipLevels<K, V>[]) new BSkipLevels[maxLen];

@@ -713,7 +713,8 @@ public class BlockFile implements Closeable {
                     fail = getIndex(slname, keyser, new IdentityBytes()) == null;
                 }
                 if (fail) {
-                    log.error("Can't find list? " + slname);
+                    log.error(Log.packRow("Skip list named in the meta index did not open -> Skipped",
+                                          "List: " + slname));
                     continue;
                 }
                 // The check is now done in getIndex(), no need to do here...
