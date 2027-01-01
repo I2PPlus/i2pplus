@@ -204,7 +204,7 @@ public class TunnelGatewayMessage extends FastI2NPMessageImpl {
      */
     @Override
     public String toString() {
-        return "\n* TunnelGatewayMessage: MessageID: " + getUniqueId() + "; TunnelID: " + getTunnelId() + "\n* Message: " + _msg;
+        return "\n* TunnelGatewayMessage: MessageID: " + getUniqueId() + " * TunnelID: " + getTunnelId() + "\n* Message: " + _msg;
     }
 
 }

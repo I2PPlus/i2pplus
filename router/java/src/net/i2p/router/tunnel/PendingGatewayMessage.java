@@ -174,17 +174,17 @@ class PendingGatewayMessage implements CDQEntry {
             buf.append(" targeting [");
             buf.append(_toRouter.toShortBase64() + "] ");
             if (_toTunnel != null)
-                buf.append("\n* [TunnelID ").append(_toTunnel.getTunnelId() + "]: ");
+                buf.append("\n* TunnelID ").append(_toTunnel.getTunnelId()).append(": ");
         }
         if (_toTunnel == null)
             buf.append("\n* ");
         buf.append("Actual lifetime: ");
         buf.append(getLifetime()).append("ms");
-        buf.append("; Potential lifetime: ");
+        buf.append(" * Potential lifetime: ");
         buf.append(_expiration - _created).append("ms");
-        buf.append("; Size: ").append(_remaining.length);
-        buf.append("; Offset: ").append(_offset);
-        buf.append("; Frag: ").append(_fragmentNumber);
+        buf.append(" * Size: ").append(_remaining.length).append(" bytes");
+        buf.append(" * Offset: ").append(_offset);
+        buf.append(" * Fragment: ").append(_fragmentNumber);
         return buf.toString();
     }
 }

@@ -128,7 +128,7 @@ public class UnknownI2NPMessage extends FastI2NPMessageImpl {
 
     @Override
     public String toString() {
-        return "Unknown I2NP Message: Type: " + _type + "; Length: " + calculateWrittenLength();
+        return "Unknown I2NP Message: Type: " + _type + " * Length: " + calculateWrittenLength() + " bytes";
     }
 
 }

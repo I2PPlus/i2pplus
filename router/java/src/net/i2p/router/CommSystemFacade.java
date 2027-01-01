@@ -1009,7 +1009,7 @@ public abstract class CommSystemFacade implements Service {
          */
         @Override
         public String toString() {
-            return super.toString() + " (" + code + "; " + status + ')';
+            return super.toString() + " (" + status + ')';
         }
 
         /**
