@@ -390,7 +390,7 @@ public class SidebarHelper extends HelperBase {
          * <p>Renders the state and its localized description for debug output.
          */
         @Override
-        public String toString() {return "(" + state + "; " + msg + ')';}
+        public String toString() {return "(" + state + ", " + msg + ')';}
     }
 
     /**
