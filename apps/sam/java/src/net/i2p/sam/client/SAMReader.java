@@ -293,7 +293,7 @@ public class SAMReader {
                 StringTokenizer tok = new StringTokenizer(line);
 
                 if (tok.countTokens() <= 0) {
-                    _log.error("Invalid SAM line: [" + line + "]");
+                    _log.error("Empty SAM command line -> Closing the connection");
                     break;
                 }
 

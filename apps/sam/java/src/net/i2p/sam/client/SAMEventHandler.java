@@ -107,7 +107,8 @@ public class SAMEventHandler extends SAMClientEventListenerImpl {
      */
     @Override
     public void unknownMessageReceived(String major, String minor, Properties params) {
-        _log.error("Unhandled message: [" + major + "] [" + minor + "] [" + params + "]");
+        _log.error("Unhandled message -> Ignoring it * Major: " + major +
+                       " * Minor: " + minor + " * Params: " + params);
     }
 
 
