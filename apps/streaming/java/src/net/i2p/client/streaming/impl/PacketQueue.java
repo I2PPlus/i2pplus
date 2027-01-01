@@ -2,7 +2,9 @@ package net.i2p.client.streaming.impl;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.i2p.I2PAppContext;
@@ -551,15 +553,14 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
              // router may return a second status for a message we already resolved — so
              // INFO rather than WARN to avoid flooding the log with late duplicates.
              _log.infoThrottled("statusNoConnection",
-                 "Status for a connection we no longer track -> " + statusWords(status) +
-                 " (Status: " + status + ")" +
-                 "\n* MsgID: " + msgId);
+                    statusRow("Status for a connection we no longer track", status,
+                              msgId, null));
              return;
          }
 
          _log.infoThrottled("statusReceived",
-                            "Message status received -> " + statusWords(status) +
-                            " (Status: " + status + ")" + statusTail(msgId, con));
+                            statusRow("Message status received", status, msgId,
+                                      con.shortLabel()));
 
           switch (status) {
              case MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE:
@@ -569,10 +570,10 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                  // means depends on the connection - see softFailureResendsNow().
                  final boolean connectPhase = con.getHighestAckedThrough() < 0;
                  _log.warnThrottled("statusBestEffortFail",
-                                    "Best-effort delivery failed -> " +
-                                    (connectPhase ? "Retransmit scheduled"
-                                                  : "Left to the retransmit timer") +
-                                    " (Status: " + status + ")" + statusTail(msgId, con));
+                                    statusRow("Best-effort delivery failed" +
+                                              (connectPhase ? "Retransmit scheduled"
+                                                            : "Left to the retransmit timer"),
+                                              status, msgId, con.shortLabel()));
                  _messageStatusMap.remove(id);
                  if (softFailureResendsNow(status, connectPhase)) {
                      retransmitAfterSoftFailure(con, status);
@@ -581,8 +582,8 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
              case MessageStatusMessage.STATUS_SEND_GUARANTEED_FAILURE:
                  // Guaranteed delivery failed — message definitely not sent, trigger retransmit
                  _log.warnThrottled("statusGuaranteedFail",
-                                    "Guaranteed delivery failed -> Retransmit scheduled" +
-                                    " (Status: " + status + ")" + statusTail(msgId, con));
+                                    statusRow("Guaranteed delivery failed", status, msgId,
+                                              con.shortLabel()));
                  _messageStatusMap.remove(id);
                  retransmitAfterSoftFailure(con, status);
                  break;
@@ -593,8 +594,8 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             // overflow in router-side I2CP queue, sent as of 0.9.29, trigger immediate retransmit
             case MessageStatusMessage.STATUS_SEND_FAILURE_LOCAL:
                 _log.warnThrottled("statusSoftFail",
-                    "Soft failure, retransmit scheduled -> " + statusWords(status) +
-                    " (Status: " + status + ")" + statusTail(msgId, con));
+                    statusRow("Soft failure, retransmit scheduled", status, msgId,
+                              con.shortLabel()));
                 _messageStatusMap.remove(id);
                 retransmitAfterSoftFailure(con, status);
                 break;
@@ -611,8 +612,8 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 // router's netDB has not fetched yet retransmits on every pass,
                 // and one destination produced 3,141 identical rows in 75 minutes.
                 _log.infoThrottled("statusNoLeaseSet-" + con.shortLabel(),
-                                   "No LeaseSet for the destination -> Retransmit scheduled" +
-                                   " (Status: " + status + ")" + statusTail(msgId, con));
+                                   statusRow("No LeaseSet for the destination", status, msgId,
+                                             con.shortLabel()));
                 _messageStatusMap.remove(id);
                 // Retransmit, but keep the outbound tunnel: the missing lease is
                 // the failure, and another tunnel reaches the same missing lease.
@@ -642,18 +643,15 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                 if (con.getHighestAckedThrough() >= 0) {
                     // a retxed SYN succeeded before the first SYN failed
                     _log.warnThrottled("statusHardFailConnected",
-                                       "Hard failure while already connected -> " +
-                                       statusWords(status) + " (Status: " + status + ")" +
-                                       statusTail(msgId, con));
+                                       statusRow("Hard failure while already connected",
+                                                 status, msgId, con.shortLabel()));
                 } else if (!con.getIsConnected() || con.getHighestAckedThrough() < 0) {
                     _log.warnThrottled("statusHardFailClosed",
-                                       "Hard failure while already closed -> " +
-                                       statusWords(status) + " (Status: " + status + ")" +
-                                       statusTail(msgId, con));
+                                       statusRow("Hard failure while already closed",
+                                                 status, msgId, con.shortLabel()));
                 } else {
                     _log.warnThrottled("statusHardFail",
-                        "Hard failure -> " + statusWords(status) + " (Status: " + status + ")" +
-                        statusTail(msgId, con));
+                        statusRow("Hard failure", status, msgId, con.shortLabel()));
                     _messageStatusMap.remove(id);
                     IOException ioe = new I2PSocketException(status);
                     con.getOutputStream().streamErrorOccurred(ioe);
@@ -677,21 +675,18 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
             case MessageStatusMessage.STATUS_SEND_GUARANTEED_SUCCESS:
             case MessageStatusMessage.STATUS_SEND_SUCCESS_LOCAL:
                 _log.infoThrottled("statusSuccess",
-                    "Delivery succeeded -> " + statusWords(status) +
-                    " (Status: " + status + ")" + statusTail(msgId, con));
+                    statusRow("Delivery succeeded", status, msgId, con.shortLabel()));
                 _messageStatusMap.remove(id);
                 break;
 
             case MessageStatusMessage.STATUS_SEND_ACCEPTED:
                 _log.infoThrottled("statusAccepted",
-                    "Send accepted -> " + statusWords(status) +
-                    " (Status: " + status + ")" + statusTail(msgId, con));
+                    statusRow("Send accepted", status, msgId, con.shortLabel()));
                 break;
 
             default:
                 _log.warnThrottled("statusUnknown",
-                    "Unrecognized status -> " + statusWords(status) +
-                    " (Status: " + status + ")" + statusTail(msgId, con));
+                    statusRow("Unrecognized status", status, msgId, con.shortLabel()));
                 _messageStatusMap.remove(id);
                 break;
         }
@@ -766,18 +761,30 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
     }
 
     /**
-     * <p>The tail every status row carries: the message ID and the connection the
-     * status arrived for, on one continuation line. Joined to the sentence with
-     * {@code " on "} they read as a broken segment - "on From: [x] * To: [y]" -
-     * and pushed the outcome past the end of the line.
+     * <p>The row every {@code messageStatus()} report writes: what happened, what the
+     * router's status code means, the code itself for grepping, and who it was about.
+     * <p>Hand-joined, the status words and the code sat in the head's sentence and the
+     * message ID and the connection always started a line of their own, even when the
+     * whole row fit on one - a soft-failure row under 30 characters cost two lines, and
+     * the 161-character best-effort row put its reason in the middle of nothing.
      *
+     * @param head the finding up to the arrow, never null
+     * @param status the status code the router reported, as defined in
+     *               {@link MessageStatusMessage}
      * @param msgId the message the router reported on
-     * @param con the connection the status belongs to, never null
-     * @return a continuation line starting with the {@code \n* } marker, never null
+     * @param connection the connection labelled as {@code Connection.shortLabel()}
+     *                   renders it, null when no connection is known
+     * @return the row, packed onto as few lines as the column holds, never null
      * @since 0.9.72+
      */
-    static String statusTail(long msgId, Connection con) {
-        return "\n* MsgID: " + msgId + " * " + con.shortLabel();
+    static String statusRow(String head, int status, long msgId, String connection) {
+        List<String> segs = new ArrayList<>(4);
+        segs.add(statusWords(status));
+        segs.add("Status: " + status);
+        segs.add("MsgID: " + msgId);
+        if (connection != null && !connection.isEmpty())
+            segs.add(connection);
+        return Log.packRow(head + " ->", segs);
     }
 
     /**
