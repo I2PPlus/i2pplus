@@ -73,6 +73,9 @@ public class SocketController implements RouterApp {
     /** <p>Default control socket port. */
     private static final int DEFAULT_PORT = 7640;
 
+    /** <p>Most of a client's request a row shows - that socket takes whatever the client sends. */
+    static final int INPUT_LIMIT = Log.segmentBudget("Input: ");
+
     /**
      * <p>RouterApp (new way)
      *
@@ -208,6 +211,23 @@ public class SocketController implements RouterApp {
         return server;
     }
 
+    /**
+     * <p>Renders what a client sent for a log row, cut to the columns one
+     * continuation line carries. This socket accepts whatever the client writes
+     * and the handler only discards it, so an unbounded rendering spends the log
+     * page on a request that was never going to be handled.
+     * <p>
+     * Package-visible and static so the bound can be tested without a router.
+     *
+     * @param o the deserialized request, never null
+     * @return its rendering, at most {@link #INPUT_LIMIT} characters, marked with
+     *         {@code ...} when it was cut
+     * @since 0.9.72+
+     */
+    static String boundedInput(Object o) {
+        return Log.bounded(String.valueOf(o), INPUT_LIMIT);
+    }
+
     /** <p>Handles one connected client. */
     private class Handler implements Runnable {
         /** <p>The client's socket. */
@@ -228,7 +248,8 @@ public class SocketController implements RouterApp {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8))) {
                 while (true) {
                     Object o = Jsoner.deserialize(reader);
-                    _log.log(Log.WARN, "Unhandled JSON input: " + o);
+                    _log.log(Log.WARN, Log.packRow("Unhandled JSON input -> Discarded",
+                                                   "Input: " + boundedInput(o)));
                 }
             } catch (DeserializationException pe) {
                 _log.error("i2pcontrol handler", pe);
