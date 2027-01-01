@@ -2,6 +2,7 @@ package net.metanotion.io.block.index;
 // License: BSD-3-Clause. See docs/LICENSES.md
 
 import java.io.IOException;
+import net.i2p.util.Log;
 import net.metanotion.io.Serializer;
 import net.metanotion.io.block.BlockFile;
 import net.metanotion.util.skiplist.SkipList;
@@ -205,8 +206,10 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
                 }
                 V rv = this.valSer.construct(v);
                 if (rv == null) {
-                    bf.log.error("Null deserialized value in entry " + i + " page " + curPage +
-                                        " key=" + ckey);
+                    bf.log.error(Log.packRow("Deserialized entry with no value -> Dropped from the span",
+                                             "Entry: " + i,
+                                             "Page: " + curPage,
+                                             "Key: " + ckey));
                     fail++;
                 }
                 if (fail > 0)

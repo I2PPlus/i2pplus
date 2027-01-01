@@ -212,16 +212,21 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
                 }
                 // Drop bad entry without throwing exception
                 if (keys[i] == null || vals[i] == null) {
-                    bf.log.error("Dropping null data in entry " + i + " page " + curPage +
-                                        " key=" + this.keys[i] + " val=" + this.vals[i]);
+                    bf.log.error(Log.packRow("Entry with no key or value -> Dropped from the span",
+                                             "Entry: " + i,
+                                             "Page: " + curPage,
+                                             "Missing: " + (keys[i] == null ? "key" : "value")));
                     continue;
                 }
                 keyData = this.keySer.getBytes(keys[i]);
                 valData = this.valSer.getBytes(vals[i]);
                 // Drop bad entry without throwing exception
                 if (keyData.length > 65535 || valData.length > 65535) {
-                    bf.log.error("Dropping huge data in entry " + i + " page " + curPage +
-                                        " keylen=" + keyData.length + " vallen=" + valData.length);
+                    bf.log.error(Log.packRow("Entry larger than 65535 bytes -> Dropped from the span",
+                                             "Entry: " + i,
+                                             "Page: " + curPage,
+                                             "Key size: " + keyData.length + " bytes",
+                                             "Value size: " + valData.length + " bytes"));
                     continue;
                 }
                 pageCounter[0] += 4;
@@ -393,8 +398,10 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
             }
             // Drop bad entry without throwing exception
             if (this.keys[i] == null || this.vals[i] == null) {
-                bf.log.error("Null deserialized data in entry " + i + " page " + curPage +
-                                    " key=" + this.keys[i] + " val=" + this.vals[i]);
+                bf.log.error(Log.packRow("Deserialized entry with no key or value -> Dropped from the span",
+                                         "Entry: " + i,
+                                         "Page: " + curPage,
+                                         "Missing: " + (this.keys[i] == null ? "key" : "value")));
                 fail++;
                 nKeys--;
                 i--;
