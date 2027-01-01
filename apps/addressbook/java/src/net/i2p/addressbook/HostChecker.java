@@ -1284,7 +1284,8 @@ public class HostChecker {
 
             long tunnelBuildTime = System.currentTimeMillis() - tunnelBuildStart;
             if (_log.shouldDebug()) {
-                _log.debug("SocketManager ready for HostChecker ping in " + tunnelBuildTime + "ms -> " + displayHostname + " [6,4]");
+                _log.debug("SocketManager ready for HostChecker ping in " + tunnelBuildTime +
+                           "ms -> " + displayHostname);
             }
 
             long tunnelReadyTimeout = System.currentTimeMillis() + 30000;

@@ -109,7 +109,7 @@ class AddressBook implements Iterable<Map.Entry<String, HostTxtEntry>> {
                 if (_log.shouldInfo()) {
                     String eTag = get.getEtag();
                     String lastMod = get.getLastModified();
-                    _log.info("Checking [" + loc.replace("http://", "") + "] -> " +
+                    _log.info("Checking " + loc.replace("http://", "") + " -> " +
                               (lastMod != null ? "Last modified: " + lastMod : eTag != null ? "ETag: " +
                               eTag : "No ETag or Last Modified headers"));
                 }
