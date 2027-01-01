@@ -422,7 +422,8 @@ public class SMTPClient {
                 if (result == 250) {mailSent = true;}
                 else {
                     error += _t("Error sending mail") + " (" + result +  ")\n";
-                    _log.warn("The SMTP server did not accept the message -> Reply code: " + result);
+                    if (_log.shouldWarn())
+                        _log.warn("The SMTP server did not accept the message -> Reply code: " + result);
                 }
             }
         } catch (IOException e) {

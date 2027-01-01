@@ -1330,7 +1330,8 @@ public class WebMail extends HttpServlet {
                     _so.connectError = null;
                     if (log.shouldInfo()) log.info("Added " + added + " new emails");
                 } else {
-                    log.warn("New mail was found but the mail cache is gone -> The messages cannot be listed");
+                    if (log.shouldWarn())
+                        log.warn("New mail was found but the mail cache is gone -> The messages cannot be listed");
                 }
                 _mb.setNewMailListener(_so);
                 _so.isFetching = false;

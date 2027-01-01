@@ -146,8 +146,9 @@ public class POP3MailBox implements NewMailListener {
         synchronized(synchronizer) {
             try {checkConnection();} // we must be connected to know the UIDL to ID mapping
             catch (IOException ioe) {
-                _log.warn("Fetching the header for [" + LogHelper.head(uidl) + "] failed -> No POP3 connection" +
-                          "\n* Error: " + ioe);
+                if (_log.shouldWarn())
+                    _log.warn("Fetching the header for [" + LogHelper.head(uidl) + "] failed -> No POP3 connection" +
+                              "\n* Error: " + ioe);
                 return null;
             }
             int id = getIDfromUIDL(uidl);
@@ -194,8 +195,9 @@ public class POP3MailBox implements NewMailListener {
         synchronized(synchronizer) {
             try {checkConnection();} // we must be connected to know the UIDL to ID mapping
             catch (IOException ioe) {
-                _log.warn("Fetching the body for [" + LogHelper.head(uidl) + "] failed -> No POP3 connection" +
-                          "\n* Error: " + ioe);
+                if (_log.shouldWarn())
+                    _log.warn("Fetching the body for [" + LogHelper.head(uidl) + "] failed -> No POP3 connection" +
+                              "\n* Error: " + ioe);
                 return null;
             }
             int id = getIDfromUIDL(uidl);
@@ -217,7 +219,8 @@ public class POP3MailBox implements NewMailListener {
         synchronized(synchronizer) {
             try {checkConnection();} // we must be connected to know the UIDL to ID mapping
             catch (IOException ioe) {
-                _log.warn("Fetching " + requests.size() + " bodies failed -> No POP3 connection\n* Error: " + ioe);
+                if (_log.shouldWarn())
+                    _log.warn("Fetching " + requests.size() + " bodies failed -> No POP3 connection\n* Error: " + ioe);
                 return;
             }
             for (FetchRequest fr : requests) {
@@ -235,7 +238,8 @@ public class POP3MailBox implements NewMailListener {
             if (srs.isEmpty()) {return;}
             try {sendCmds(srs);}
             catch (IOException ioe) {
-                _log.warn("Fetching message bodies failed -> Reconnecting\n* Error: " + ioe);
+                if (_log.shouldWarn())
+                    _log.warn("Fetching message bodies failed -> Reconnecting\n* Error: " + ioe);
                 if (socket != null) {
                     try {socket.close();}
                     catch (IOException e) { /* ignored */ }
@@ -828,8 +832,9 @@ public class POP3MailBox implements NewMailListener {
                     if (ok && !loginOK) {
                         lastError += '\n' + _t("Mail server login failed, wrong username or password.") +
                                      '\n' + _t("Logout and then login again with the correct username and password.");
-                        _log.warn("POP3 login rejected by " + host + ':' + port +
-                                  " -> Check the username and password");
+                        if (_log.shouldWarn())
+                            _log.warn("POP3 login rejected by " + host + ':' + port +
+                                      " -> Check the username and password");
                     } else {
                         _log.warnThrottled("pop3handshake", "POP3 handshake with " + host + ':' + port +
                                            " -> " + lastLine);
