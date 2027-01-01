@@ -287,7 +287,9 @@ public class SAMStreamSend {
             if (sender != null) {
                 sender.closed();
                 if (_log.shouldDebug())
-                    _log.debug("Connection " + sender.getConnectionId() + " closed to " + sender.getDestination());
+                    _log.debug(Log.packRow("Stream closed -> Removed from the open connections",
+                                           "Connection: " + sender.getConnectionId(),
+                                           "Destination: " + SAMClientLog.destinationLabel(sender.getDestination())));
             } else {
                 _log.error(Log.packRow("Stream close for a connection that is not open -> Nothing to close",
                                        "Connection: " + id));
@@ -437,13 +439,15 @@ public class SAMStreamSend {
                     _log.debug("Naming lookup sent");
                 String destination = eventHandler.waitForNamingReply("ME");
                 if (_log.shouldDebug())
-                    _log.debug("Naming lookup reply found: " + destination);
+                    _log.debug(Log.packRow("Naming lookup for our own name -> Reply received",
+                                           "Destination: " + SAMClientLog.destinationLabel(destination)));
                 if (destination == null) {
-                    _log.error("No naming lookup reply found!");
+                    _log.error("Naming lookup for our own name -> No reply received");
                     return null;
                 }
                 if (_log.shouldInfo())
-                    _log.info("We are " + destination);
+                    _log.info(Log.packRow("Our own destination -> Read back from the bridge",
+                                          "Destination: " + destination));
                 return destination;
             } catch (IOException e) {
                 _log.error("Error handshaking", e);

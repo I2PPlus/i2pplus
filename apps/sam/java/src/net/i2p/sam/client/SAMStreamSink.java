@@ -524,7 +524,9 @@ public class SAMStreamSink {
             if (sink != null) {
                 sink.closed();
                 if (_log.shouldDebug())
-                    _log.debug("Connection " + sink.getConnectionId() + " closed to " + sink.getDestination());
+                    _log.debug(Log.packRow("Stream closed -> Removed from the open connections",
+                                           "Connection: " + sink.getConnectionId(),
+                                           "Destination: " + sink._destLabel));
             } else {
                 _log.error(Log.packRow("Stream close for a connection that is not open -> Nothing to close",
                                        "Connection: " + id));
@@ -917,13 +919,15 @@ public class SAMStreamSink {
                     _log.debug("Naming lookup sent");
                 String destination = eventHandler.waitForNamingReply("ME");
                 if (_log.shouldDebug())
-                    _log.debug("Naming lookup reply found: " + destination);
+                    _log.debug(Log.packRow("Naming lookup for our own name -> Reply received",
+                                           "Destination: " + SAMClientLog.destinationLabel(destination)));
                 if (destination == null) {
-                    _log.error("No naming lookup reply found!");
+                    _log.error("Naming lookup for our own name -> No reply received");
                     return null;
                 }
                 if (_log.shouldInfo())
-                    _log.info(_destFile + " is located at " + destination);
+                    _log.info(Log.packRow("Our own destination -> Read back from the bridge",
+                                          "Destination: " + destination));
                 if (mode == V1DG || mode == V1RAW) {
                     // fake it so the sink starts
                     eventHandler.streamConnectedReceived(destination, "FAKE");
