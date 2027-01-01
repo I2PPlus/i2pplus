@@ -33,6 +33,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import net.i2p.I2PAppContext;
 import net.i2p.data.Base64;
+import net.i2p.data.DataHelper;
 import net.i2p.i2pcontrol.I2PControlVersion;
 import net.i2p.i2pcontrol.security.SecurityManager;
 import net.i2p.i2pcontrol.servlets.configuration.ConfigurationManager;
@@ -371,7 +372,7 @@ public class JSONRPC2Servlet extends HttpServlet {
             out.println(jsonResp);
             out.close();
         } catch (JSONRPC2ParseException e) {
-            _log.error("Unable to parse JSONRPC2Message: " + e.getMessage());
+            _log.error("Unable to parse JSONRPC2Message: " + DataHelper.messageOf(e));
         }
     }
 
