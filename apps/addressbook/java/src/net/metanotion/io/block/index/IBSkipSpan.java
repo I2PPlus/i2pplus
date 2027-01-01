@@ -285,10 +285,13 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
                 previousFirstKey.compareTo(nextFirstKey) >= 0) {
                 // TODO remove, but if we are at the bottom of a level
                 // we have to remove the level too, which is a mess
-                bf.log.error("Corrupt database, span out of order " + ((BSkipSpan)bss.prev).page +
-                                    " first key " + previousFirstKey +
-                                    " next page " + bss.page +
-                                    " first key " + nextFirstKey);
+                bf.log.errorThrottled("ibss-span-out-of-order",
+                                      Log.packRow("Span pages out of order walking forward "
+                                                  + "through the chain -> Left as read",
+                                                  "Page: " + ((BSkipSpan) bss.prev).page,
+                                                  "First key: " + previousFirstKey,
+                                                  "Next page: " + bss.page,
+                                                  "Next first key: " + nextFirstKey));
             }
             np = bss.nextPage;
         }
@@ -315,10 +318,13 @@ public class IBSkipSpan<K extends Comparable<? super K>, V> extends BSkipSpan<K,
                 previousFirstKey.compareTo(nextFirstKey) >= 0) {
                 // TODO remove, but if we are at the bottom of a level
                 // we have to remove the level too, which is a mess
-                bf.log.error("Corrupt database, span out of order " + bss.page +
-                                    " first key " + previousFirstKey +
-                                    " next page " + ((BSkipSpan)bss.next).page +
-                                    " first key " + nextFirstKey);
+                bf.log.errorThrottled("ibss-span-out-of-order",
+                                      Log.packRow("Span pages out of order walking back "
+                                                  + "through the chain -> Left as read",
+                                                  "Page: " + bss.page,
+                                                  "First key: " + previousFirstKey,
+                                                  "Next page: " + ((BSkipSpan) bss.next).page,
+                                                  "Next first key: " + nextFirstKey));
             }
             np = bss.prevPage;
         }

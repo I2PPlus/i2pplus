@@ -314,12 +314,13 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
                 for (int i = 0; i < min; i++) {
                     SkipLevels<K, V> cur = lv.levels[i];
                     if (cur != after) {
-                        if (cur != null)
-                            bf.log.warn("Level " + i + " was wrong, fixing for " + lv.print());
-                        else
-                            bf.log.warn("Level " + i + " was null, fixing for " + lv.print());
                         lv.levels[i] = after;
                         modified = true;
+                        if (bf.log.shouldWarn())
+                            bf.log.warn(Log.packRow("Level pointer " + (cur == null ? "missing" : "wrong") +
+                                                    " -> Repaired",
+                                                    "Level: " + i,
+                                                    "Table: " + lv.print().trim()));
                     }
                 }
             } else {
@@ -327,8 +328,11 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
                 for (int i = 0; i < lv.levels.length; i++) {
                     if (lv.levels[i] != null) {
                         lv.levels[i] = null;
-                        bf.log.warn("Last level " + i + " was non-null, fixing for " + lv.print());
                         modified = true;
+                        if (bf.log.shouldWarn())
+                            bf.log.warn(Log.packRow("Higher level pointer on the bottom level -> Cleared",
+                                                    "Level: " + i,
+                                                    "Table: " + lv.print().trim()));
                     }
                 }
             }
