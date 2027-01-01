@@ -361,7 +361,8 @@ class NewsFetcher extends UpdateRunner {
                                     _mgr.notifyVersionConstraint(this, _currentURI, ROUTER_SIGNED, "", ver, msg);
                                     return;
                             }
-                            _log.logAlways(Log.CRIT, "Router is out of date, current version is: " + ver + " -> Update advised!");
+                            _log.logAlways(Log.CRIT, "Router is out of date -> " +
+                                   "Update advised * Available version: " + ver);
 
                             // Not supported: a minversion above our version
                             // does not make us look for a second news entry
@@ -550,7 +551,7 @@ class NewsFetcher extends UpdateRunner {
                 _mgr.notifyVersionAvailable(this, _currentURI, NEWS, "", HTTP, null, newVer, "");
                 _isNewer = true;
                 checkForUpdates();
-            } else if (_log.shouldError()) {_log.error("Failed to copy the news file!");}
+            } else if (_log.shouldError()) {_log.error("Copying the news file failed");}
         } else if (_log.shouldWarn()) {_log.warn("News transfer finished -> No file written, probably Not Modified (304)");}
         _success = true;
     }
