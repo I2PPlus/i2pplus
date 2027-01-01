@@ -1195,7 +1195,7 @@ public class Router implements RouterClock.ClockShiftListener {
             SigningPrivateKey key = _context.keyManager().getSigningPrivateKey();
 
             if (key == null) {
-                _log.log(Log.CRIT, "Internal Error -> Private signing key not known!");
+                _log.log(Log.CRIT, "Publishing our statistics failed -> Private signing key not known");
                 return;
             }
             ri.sign(key);

@@ -394,7 +394,7 @@ public class RouterTimestamper extends Timestamper {
         } catch (Throwable t) { // NOSONAR top-level thread handler
             synchronized (this) { notifyAll(); }
             if (_log != null)
-                _log.log(Log.CRIT, "Timestamper died!", t);
+                _log.log(Log.CRIT, "Timestamper thread died", t);
         }
     }
 

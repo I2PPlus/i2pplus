@@ -489,7 +489,7 @@ public class TransportManager implements TransportEventListener {
             }
         }
         if (_transports.isEmpty())
-            _log.log(Log.CRIT, "No transports are enabled - router cannot function!");
+            _log.log(Log.CRIT, "No transports are enabled -> The router cannot function");
     }
 
     /**

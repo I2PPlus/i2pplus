@@ -174,7 +174,8 @@ public class RouterWatchdog implements Runnable {
                        DataHelper.formatSize(max) + "B");
 
             if (_consecutiveErrors == 1) {
-                _log.log(Log.CRIT, "Router appears hung, or there is severe network congestion. Watchdog starts barking!");
+                _log.log(Log.CRIT, "Router appears hung or the network is severely " +
+                                   "congested -> Watchdog event recorded");
                  _context.router().eventLog().addEvent(EventLog.WATCHDOG);
                 // This works on linux...
                 // It won't on windows, and we can't call i2prouter.bat either, it does something
@@ -274,7 +275,7 @@ public class RouterWatchdog implements Runnable {
             _consecutiveErrors++;
             dumpStatus();
             if (shutdownOnHang()) {
-                _log.log(Log.CRIT, "Router hung! Restart forced by Watchdog!");
+                _log.log(Log.CRIT, "Router hung -> Forcing a restart");
                 try { Thread.sleep(30L*1000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
                 // halt and not system.exit, since some of the shutdown hooks might be misbehaving
                 Runtime.getRuntime().halt(Router.EXIT_HARD_RESTART);

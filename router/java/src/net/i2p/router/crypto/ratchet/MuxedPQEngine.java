@@ -163,7 +163,7 @@ final class MuxedPQEngine {
             keyManager.reportDecryptResult(false, isok);
             if (isok) {
                 if (debug)
-                    _log.debug("PQ new session decryption successful!");
+                    _log.debug("PQ new session decrypted");
                 return rv;
             }
             // Counted whether or not the log level shows anything: this is the only

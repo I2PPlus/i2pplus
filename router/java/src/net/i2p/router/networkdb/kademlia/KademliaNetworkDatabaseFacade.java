@@ -891,8 +891,8 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
             _context.jobQueue().addJob(_exploreJob);
         } else if (QUIET) {
             if (_log.shouldWarn())
-                _log.warn("Operating in QUIET MODE - not exploring or pushing data proactively, simply reactively " +
-                          "\n* This should NOT be used in production!");
+                _log.warn("NetDb quiet mode enabled -> Exploring and pushing only reactively, " +
+                          "not intended for production");
         }
         // PublishLocalRouterInfoJob is now started from Router.setNetDbReady()
     }
@@ -3194,8 +3194,8 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
     private String validate(Hash key, RouterInfo routerInfo) throws IllegalArgumentException {
         if (!key.equals(routerInfo.getIdentity().getHash())) {
             if (_log.shouldWarn()) {
-                _log.warn("Invalid NetDbStore attempt! Key [" + key.toShortBase64() + "] " +
-                          "does not match identity for RouterInfo [" +
+                _log.warn("NetDb store refused -> Key [" + key.toShortBase64() +
+                          "] does not match the RouterInfo identity [" +
                           routerInfo.getIdentity().getHash().toShortBase64() + "]");
             }
             return "Key does not match routerInfo.identity";

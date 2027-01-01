@@ -1319,7 +1319,7 @@ public class IterativeSearchJob extends FloodSearchJob {
             isClientReplyTunnel = false;
             isDirect = true;
             if (_facade.isClientDb() && _log.shouldWarn()) {
-                _log.warn("Warning! Direct search selected in a client NetDb context! (DbId: " + _facade + ")");
+                _log.warn("Direct search selected in " + _facade + " -> Searching without a tunnel");
             }
             ctx.statManager().addRateData("netDb.RILookupDirect", 1);
         } else {

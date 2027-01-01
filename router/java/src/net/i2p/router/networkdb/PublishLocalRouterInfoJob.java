@@ -158,7 +158,7 @@ public class PublishLocalRouterInfoJob extends JobImpl {
                 getContext().router().rebuildNewIdentity();
             }
         } catch (DataFormatException dfe) {
-            _log.error("Error signing the updated local RouterInfo!", dfe);
+            _log.error("Signing the updated local RouterInfo failed", dfe);
         }
         _runCount.set(0);
         requeue(getDelay());

@@ -454,8 +454,9 @@ class TunnelParticipant {
                     stat = 1;
                 } else {
                     if (_log.shouldWarn()) {
-                        _log.warn("Lookup of next hop [" + _config.getSendTo().toShortBase64() +
-                                  "] failed! Where do we go for " + _config + "? -> Message dropped: " + _msg);
+                        _log.warn("Next hop [" + _config.getSendTo().toShortBase64() +
+                                  "] lookup failed -> Message dropped"
+                                  + " * Tunnel: " + _config + " * Message: " + _msg);
                     }
                     stat = 0;
                 }
@@ -501,13 +502,13 @@ class TunnelParticipant {
             if (ri != null) {
                 _nextHopCache = ri;
                 if (_log.shouldWarn()) {
-                    _log.warn("Lookup of next hop [" + _config.getSendTo().toShortBase64() +
-                              "] failed, but we found it!! -> " + _msg + " dropped");
+                    _log.warn("Next hop [" + _config.getSendTo().toShortBase64() +
+                              "] lookup timed out -> Found it too late, message dropped");
                 }
             } else {
                 if (_log.shouldWarn()) {
-                    _log.warn("Lookup of next hop [" + _config.getSendTo().toShortBase64() +
-                              "] failed! -> " + _msg + " dropped");
+                    _log.warn("Next hop [" + _config.getSendTo().toShortBase64() +
+                              "] lookup timed out -> Message dropped");
                 }
             }
             _context.statManager().addRateData("tunnel.participantLookupSuccess", 0);

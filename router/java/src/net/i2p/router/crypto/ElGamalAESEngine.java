@@ -166,7 +166,8 @@ public final class ElGamalAESEngine {
             decrypted = decryptNewSession(data, targetPrivateKey, foundTags, usedKey, foundKey);
             if (decrypted != null) {
                 if (!foundTags.isEmpty() && shouldDebug)
-                    _log.debug("ElGamal decrypt success!\n* Found " + foundTags.size() + " Tags: " + tagsToString(foundTags));
+                    _log.debug("ElGamal decrypted a new session -> Found " +
+                               foundTags.size() + " Tags: " + tagsToString(foundTags));
             } else {
                 _context.statManager().updateFrequency("crypto.elGamalAES.decryptFailed");
                 if (_log.shouldWarn())
@@ -403,7 +404,7 @@ public final class ElGamalAESEngine {
                 if (rv == null)
                     _log.warn("Decrypting failed with a known existing tag as either an existing message or a new session");
                 else
-                    _log.warn("Decrypting succeeded as a new session, even though it used an existing tag!");
+                    _log.warn("Decrypting succeeded as a new session, even though the tag was an existing one");
             }
             return rv;
         }

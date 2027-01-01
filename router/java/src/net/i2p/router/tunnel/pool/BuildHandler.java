@@ -1136,7 +1136,8 @@ public class BuildHandler implements Runnable {
     public void run() {
         while (!_manager.isShutdown() && !Thread.currentThread().isInterrupted()) {
             try {handleInboundRequest();}
-            catch (RuntimeException e) {_log.log(Log.CRIT, "Catastrophic tunnel build failure! -> " +  DataHelper.messageOf(e));}
+            catch (RuntimeException e) {_log.log(Log.CRIT, "Catastrophic tunnel build " +
+                                                      "failure -> " + DataHelper.messageOf(e));}
         }
         if (_log.shouldDebug()) {_log.debug("Completed handling Inbound build requests");}
     }
@@ -2251,7 +2252,8 @@ public class BuildHandler implements Runnable {
                 _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (double hop)", bantime);
                 _context.banlist().banlistRouter(from, "Hostile Tunnel Request (double hop)", null, null, System.currentTimeMillis() + bantime);
                 if (_log.shouldWarn())
-                    _log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (We are 2 hops in a row!)");
+                    _log.warn("Banning [" + fromPeer + "] for " + period +
+                          "m -> Hostile Tunnel Request, we are 2 hops in a row");
             } else if (shouldLog) {_log.warn("Dropping HOSTILE Tunnel Request from UNKNOWN -> We are the next hop");}
             return;
         }
@@ -2265,7 +2267,8 @@ public class BuildHandler implements Runnable {
                     mayDisconnectUnlessOurHop(from);
                     _banLogger.logBan(from, getIPPortFromHash(from), "Hostile Tunnel Request (previous hop)", bantime);
                     _context.banlist().banlistRouter(from, "Hostile Tunnel Request (previous hop)", null, null, System.currentTimeMillis() + bantime);
-                    if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period + "m -> Hostile Tunnel Request (We are the previous hop!)");}
+                    if (shouldLog) {_log.warn("Banning [" + fromPeer + "] for " + period +
+                                   "m -> Hostile Tunnel Request, we are the previous hop");}
                 } else if (shouldLog) {_log.warn("Dropping HOSTILE Tunnel Request from UNKNOWN -> We are the previous hop");}
                 return;
             }

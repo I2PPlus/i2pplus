@@ -735,7 +735,8 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
             }
         }
         if (_log.shouldWarn())
-            _log.warn((isPortForwarded ? "Mapping is successful!" : "Mapping has failed!") + " ("+ nbOfTries + " tries)");
+            _log.warn("UPnP port mapping -> " + (isPortForwarded ? "Forwarded" : "Failed") +
+                      " * Attempts: " + nbOfTries);
         return isPortForwarded;
     }
 
@@ -1644,7 +1645,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         if(add == null) {
                     if (_serviceLacksAPM) {
             if (_log.shouldWarn())
-                _log.warn("Couldn't find AddPortMapping action!");
+                _log.warn("UPnP device has no AddPortMapping action");
             } else {
             _serviceLacksAPM = true;
             _log.logAlways(Log.WARN, "UPnP device does not support port forwarding");
@@ -1958,7 +1959,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         Action remove = service.getAction("DeletePortMapping");
         if(remove == null) {
             if (_log.shouldWarn()) {
-            _log.warn("Couldn't find DeletePortMapping action!");
+            _log.warn("UPnP device has no DeletePortMapping action");
             }
             return false;
         }
@@ -2001,7 +2002,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         Action remove = service.getAction("DeletePinhole");
         if (remove == null) {
             if (_log.shouldWarn()) {
-            _log.warn("Couldn't find DeletePinhole action!");
+            _log.warn("UPnP device has no DeletePinhole action");
             }
             return false;
         }
@@ -2052,7 +2053,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
             _log.info("UPnP forwarding " + ports.size() + " ports");
         synchronized(lock) {
             if(forwardCallback != null && forwardCallback != cb && cb != null) {
-                _log.error("ForwardPortCallback changed from "+forwardCallback+" to "+cb+" - using new value, but this is very strange!");
+                _log.error("UPnP replaced an already registered forward port callback -> Using the new callback");
             }
             forwardCallback = cb;
             if (portsToForward.isEmpty()) {

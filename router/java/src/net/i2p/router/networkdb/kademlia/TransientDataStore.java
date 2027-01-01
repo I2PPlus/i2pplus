@@ -298,7 +298,7 @@ class TransientDataStore implements DataStore {
                     rv = true;
                 } else if (newDate < oldDate) {
                     if (_log.shouldDebug()) {
-                        _log.debug("Almost clobbered a LeaseSet! [" + key.toShortBase32() +
+                        _log.debug("Almost clobbered a LeaseSet [" + key.toShortBase32() +
                                    "] -> Keeping the newer one" +
                                    "\n* Stored expiry: " + DataHelper.formatTime(oldDate) +
                                    " * Offered expiry: " + DataHelper.formatTime(newDate));
