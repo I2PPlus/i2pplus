@@ -9,6 +9,8 @@ import net.i2p.util.ByteCache;
 import net.i2p.util.Log;
 import net.i2p.util.SimpleTimer2;
 
+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;
+
 /**
  * <p>Gather fragments of I2NPMessages at a tunnel endpoint, making them available
  * for reading when complete.
@@ -29,10 +31,31 @@ class FragmentedMessage {
     private TunnelId _toTunnel;
     /** <p>The fragments received so far. */
     private final ByteArray[] _fragments;
-    /** <p>True once the final fragment arrived. */
+    /**
+     * <p>True once the final fragment arrived. Set, never cleared, and written
+     * only as a plain {@code true} — a read-modify-write here could drop the
+     * flag when two pump threads handle fragments of one message at once, and
+     * {@link #isComplete()} would then wait for a last fragment that has
+     * already been seen.
+     */
     private volatile boolean _lastReceived;
-    /** <p>Highest fragment number received. */
+    /**
+     * <p>Highest fragment number received, -1 before the first. Raised through
+     * {@link #HIGH_FRAGMENT_UPDATER}: fragments of one message are handled by
+     * whichever message-pump thread picks their job up, so a plain
+     * read-modify-write can lose a raise, and the completion scan then stops
+     * below a fragment that arrived and hands on a truncated message.
+     */
     private volatile int _highFragmentNum;
+
+    /**
+     * <p>CAS accessor for {@link #_highFragmentNum}, so a raise from one pump
+     * thread cannot clobber another's.
+     *
+     * @since 0.9.72+
+     */
+    private static final AtomicIntegerFieldUpdater<FragmentedMessage> HIGH_FRAGMENT_UPDATER =
+        AtomicIntegerFieldUpdater.newUpdater(FragmentedMessage.class, "_highFragmentNum");
     /** <p>When the reassembly started. */
     private final long _createdOn;
     /** <p>True once all fragments are in. */
@@ -105,9 +128,9 @@ class FragmentedMessage {
         ba.setValid(length);
         ba.setOffset(0);
         _fragments[fragmentNum] = ba;
-        _lastReceived = _lastReceived || isLast;
-        if (fragmentNum > _highFragmentNum)
-            _highFragmentNum = fragmentNum;
+        if (isLast)
+            _lastReceived = true;
+        raiseHighFragment(fragmentNum);
         return true;
     }
 
@@ -145,12 +168,28 @@ class FragmentedMessage {
         ba.setValid(length);
         ba.setOffset(0);
         _fragments[0] = ba;
-        _lastReceived = _lastReceived || isLast;
+        if (isLast)
+            _lastReceived = true;
         _toRouter = toRouter;
         _toTunnel = toTunnel;
-        if (_highFragmentNum < 0)
-            _highFragmentNum = 0;
+        raiseHighFragment(0);
         return true;
+    }
+
+    /**
+     * <p>Raise the high-water fragment number, without losing a raise made by
+     * another thread while this one read the field. The number only ever grows
+     * after the constructor, so a failed CAS means the winner already recorded a
+     * fragment at least as high and the retry settles on the next round.
+     *
+     * @param fragmentNum the fragment number just received, 0 or more
+     * @since 0.9.72+
+     */
+    private void raiseHighFragment(int fragmentNum) {
+        int high = _highFragmentNum;
+        while (!HIGH_FRAGMENT_UPDATER.compareAndSet(this, high, Math.max(high, fragmentNum))) {
+            high = _highFragmentNum;
+        }
     }
 
     /**
