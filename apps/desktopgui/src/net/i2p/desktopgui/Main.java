@@ -142,7 +142,8 @@ public class Main implements RouterApp, NotificationService {
         String headless = System.getProperty("java.awt.headless");
         boolean isHeadless = Boolean.parseBoolean(headless);
         if (isHeadless) {
-        	log.warn("Headless environment: not starting desktopgui!");
+            if (log.shouldWarn())
+                log.warn("Headless environment: not starting desktopgui!");
             changeState(START_FAILED, "Headless environment: not starting desktopgui!", null);
             return;
         }

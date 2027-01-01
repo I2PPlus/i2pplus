@@ -95,7 +95,8 @@ public class ExternalMain implements ClientApp, NotificationService {
         String headless = System.getProperty("java.awt.headless");
         boolean isHeadless = Boolean.parseBoolean(headless);
         if (isHeadless) {
-        	log.warn("Headless environment: not starting desktopgui!");
+            if (log.shouldWarn())
+                log.warn("Headless environment: not starting desktopgui!");
             return;
         }
         if (SystemVersion.isMac())
