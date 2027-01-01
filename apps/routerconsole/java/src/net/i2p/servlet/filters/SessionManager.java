@@ -197,7 +197,8 @@ public class SessionManager {
     public void invalidateSession(String token) {
         if (token != null) {
             _sessions.remove(token);
-            _log.debug("Invalidated session");
+            if (_log.shouldDebug())
+                _log.debug("Invalidated session");
         }
     }
 
@@ -228,7 +229,8 @@ public class SessionManager {
             }
         }
         if (removed > 0) {
-            _log.debug("Cleaned up " + removed + " expired sessions");
+            if (_log.shouldDebug())
+                _log.debug("Cleaned up " + removed + " expired sessions");
         }
     }
 

@@ -193,7 +193,8 @@ public class GraphGenerator implements Runnable, ClientApp {
             if ("error".equals(severity)) {
                 _log.error("rrd4j: " + message, cause);
             } else if ("warn".equals(severity)) {
-                _log.warn("rrd4j: " + message, cause);
+                if (_log.shouldWarn())
+                    _log.warn("rrd4j: " + message, cause);
             } else if (_log.shouldDebug()) {
                 _log.debug("rrd4j: " + message);
             }

@@ -634,12 +634,16 @@ class NewsFetcher extends UpdateRunner {
             // Persist any new CRL entries
             List<CRLEntry> crlEntries = parser.getCRLEntries();
             if (crlEntries != null) {persistCRLEntries(crlEntries);}
-            else {_log.info("No CRL entries found in news feed");}
+            else if (_log.shouldInfo()) {
+                _log.info("No CRL entries found in news feed");
+            }
 
             // Block any new blocklist entries
             BlocklistEntries ble = parser.getBlocklistEntries();
             if (ble != null && ble.isVerified()) {processBlocklistEntries(ble);}
-            else {_log.info("No blocklist entries found in news feed");}
+            else if (_log.shouldInfo()) {
+                _log.info("No blocklist entries found in news feed");
+            }
 
             // store entries and metadata in old news.xml format
             String sudVersion = su3.getVersionString();

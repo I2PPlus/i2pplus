@@ -174,10 +174,12 @@ public class BlocklistEntries {
         }
         byte[] data = DataHelper.getUTF8(buf.toString());
         boolean rv = ctx.dsa().verifySignature(ssig, data, spubkey);
-        if (rv)
-            log.info("Blocklist feed sig ok");
-        else
+        if (rv) {
+            if (log.shouldInfo())
+                log.info("Blocklist feed sig ok");
+        } else {
             log.error("Blocklist feed sig verify fail: " + signer);
+        }
         verified = rv;
         return rv;
     }

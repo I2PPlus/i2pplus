@@ -195,7 +195,8 @@ public class ShellService implements ClientApp {
                 } else if (i + 1 < args.length) {
                     name = args[++i];
                 } else if (log != null) {
-                    log.warn("Shell service option has no value -> Ignored * Option: " + args[i]);
+                    if (log.shouldWarn())
+                        log.warn("Shell service option has no value -> Ignored * Option: " + args[i]);
                 }
             } else if (args[i].startsWith(DISPLAY_NAME_OPTION)) {
                 if (args[i].contains("=")) {
@@ -203,7 +204,8 @@ public class ShellService implements ClientApp {
                 } else if (i + 1 < args.length) {
                     displayName = args[++i];
                 } else if (log != null) {
-                    log.warn("Shell service option has no value -> Ignored * Option: " + args[i]);
+                    if (log.shouldWarn())
+                        log.warn("Shell service option has no value -> Ignored * Option: " + args[i]);
                 }
             } else {
                 if (log != null && log.shouldDebug())

@@ -501,6 +501,7 @@ public class AuthFilter implements Filter {
 
     @Override
     public void destroy() {
-        _log.info("AuthFilter destroyed");
+        if (_log.shouldInfo())
+            _log.info("AuthFilter destroyed");
     }
 }

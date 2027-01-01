@@ -149,7 +149,8 @@ public class UpdateHandler {
         if (mgr == null) {return;}
         if (mgr.isUpdateInProgress(ROUTER_SIGNED) || mgr.isUpdateInProgress(ROUTER_UNSIGNED) ||
             mgr.isUpdateInProgress(ROUTER_SIGNED_SU3) || mgr.isUpdateInProgress(ROUTER_DEV_SU3)) {
-            _log.warn("Router update is already running");
+            if (_log.shouldWarn())
+                _log.warn("Router update is already running");
             return;
         }
         mgr.update(type);

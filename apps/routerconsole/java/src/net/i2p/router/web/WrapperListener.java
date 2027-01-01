@@ -110,7 +110,8 @@ class WrapperListener {
                     wce.consume();
                     if (!(_ctxt.router().gracefulShutdownInProgress() ||
                           _ctxt.router().isFinalShutdownInProgress())) {
-                        log.warn("Graceful shutdown initiated by SIGHUP");
+                        if (log.shouldWarn())
+                            log.warn("Graceful shutdown initiated by SIGHUP");
                         ConfigServiceHandler.registerWrapperNotifier(_ctxt, Router.EXIT_GRACEFUL, false);
                         _ctxt.router().shutdownGracefully();
                     }

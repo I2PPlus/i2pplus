@@ -457,21 +457,25 @@ public class RouterConsoleRunner implements RouterApp {
                        System.getProperty("os.version");
             Log log = _context.logManager().getLog(RouterConsoleRunner.class);
             log.logAlways(WARN, s);
-            _log.warn(s);
+            if (_log.shouldWarn())
+                _log.warn(s);
             if (noJava8) {
                 s = "Java 8 or higher is required, please upgrade Java";
                 log.logAlways(WARN, s);
-                _log.warn(s);
+                if (_log.shouldWarn())
+                    _log.warn(s);
             }
             if (openARM) {
                 s = "OpenJDK 8 is not recommended for ARM. Use OpenJDK 9 (or higher) or Oracle Java 8 (or higher)";
                 log.logAlways(WARN, s);
-                _log.warn(s);
+                if (_log.shouldWarn())
+                    _log.warn(s);
             }
             if (isZero) {
                 s = "OpenJDK Zero is a very slow interpreter-only JVM. Not recommended for use with I2P. Please use a faster JVM if possible.";
                 log.logAlways(WARN, s);
-                _log.warn(s);
+                if (_log.shouldWarn())
+                    _log.warn(s);
             }
         }
     }
@@ -589,7 +593,8 @@ public class RouterConsoleRunner implements RouterApp {
                 // see https://bz.apache.org/bugzilla/show_bug.cgi?id=39804 and apps/jetty/build.xml
                 Class.forName("org.eclipse.jetty.apache.jsp.JettyJasperInitializer");
             } catch (ClassNotFoundException cnfe) {
-                _log.warn("JettyJasperInitializer not found");
+                if (_log.shouldWarn())
+                    _log.warn("JettyJasperInitializer not found");
             }
             WebAppContext wac = (WebAppContext)(rootWebApp.getHandler());
             initialize(_context, wac);
@@ -682,7 +687,8 @@ public class RouterConsoleRunner implements RouterApp {
                     hosts.add(host);
                 } catch (Exception ioe) {
                     _log.error("Unable to bind the Router Console to " + host + " port " + _listenPort, ioe);
-                    _log.warn("You may ignore this warning if the console is still available at http://localhost:" + _listenPort);
+                    if (_log.shouldWarn())
+                        _log.warn("You may ignore this warning if the console is still available at http://localhost:" + _listenPort);
                 }
             }
             if (hosts.isEmpty()) {
@@ -792,9 +798,10 @@ public class RouterConsoleRunner implements RouterApp {
                         hosts.add(host);
                     } catch (Exception e) {
                         _log.error("Unable to bind the Router Console to " + host + " port " + sslPort + " for SSL", e);
-                        if (SystemVersion.isGNU())
+                        if (SystemVersion.isGNU() && _log.shouldWarn())
                             _log.warn("Probably because GNU classpath does not support Sun keystores");
-                        _log.warn("You may ignore this warning if the console is still available at https://localhost:" + sslPort);
+                        if (_log.shouldWarn())
+                            _log.warn("You may ignore this warning if the console is still available at https://localhost:" + sslPort);
                     }
                 }
                 if (hosts.isEmpty()) {
@@ -864,18 +871,20 @@ public class RouterConsoleRunner implements RouterApp {
                     }
                     // No trace at WARN: the frames are Jetty's connector start, and the
                     // connector and the exception's words say what a reader needs.
-                    _log.warn("Starting a console listener failed -> Trying the next one" +
-                              "\n* Connector: " + conn + Log.errorWords(me));
+                    if (_log.shouldWarn())
+                        _log.warn("Starting a console listener failed -> Trying the next one" +
+                                  "\n* Connector: " + conn + Log.errorWords(me));
                     error = true;
                 }
             }
             if (error) {
                 String port = (_listenPort != null) ? _listenPort : ((_sslListenPort != null) ? _sslListenPort : Integer.toString(DEFAULT_LISTEN_PORT));
-                _log.warn("Error starting one or more listeners of the Router Console server.\n" +
-                          "If your console is still accessible at http://127.0.0.1:" + port + "/,\n" +
-                          "this may be a problem only with binding to the IPV6 address ::1.\n" +
-                          "If so, you may ignore this error, or remove the\n" +
-                          "\"::1,\" in the \"clientApp.0.args\" line of the clients.config file.");
+                if (_log.shouldWarn())
+                    _log.warn("Error starting one or more listeners of the Router Console server.\n" +
+                              "If your console is still accessible at http://127.0.0.1:" + port + "/,\n" +
+                              "this may be a problem only with binding to the IPV6 address ::1.\n" +
+                              "If so, you may ignore this error, or remove the\n" +
+                              "\"::1,\" in the \"clientApp.0.args\" line of the clients.config file.");
             }
         }
     }
@@ -966,8 +975,9 @@ public class RouterConsoleRunner implements RouterApp {
                     rootServletHandler.addServletWithMapping(noWebApp, path + ".jsp");
                     rootServletHandler.addServletWithMapping(noWebApp, path + "/*");
                 } else {
-                    _log.warn("Mapping a not-started webapp -> nowebapp.jsp not found" +
-                             " * Webapp: " + notStarted.get(i));
+                    if (_log.shouldWarn())
+                        _log.warn("Mapping a not-started webapp -> nowebapp.jsp not found" +
+                                 " * Webapp: " + notStarted.get(i));
                 }
             } catch (Throwable me) {
                 _log.error("Error mapping not-started webapp", me);
@@ -1014,7 +1024,7 @@ public class RouterConsoleRunner implements RouterApp {
             String ksPW = _context.getProperty(PROP_KEYSTORE_PASSWORD, KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD);
             KeyStoreUtil.logCertExpiration(ks, ksPW, 180*24*60*60*1000L);
             boolean rv = _context.getProperty(PROP_KEY_PASSWORD) != null;
-            if (!rv)
+            if (!rv && _log.shouldWarn())
                 _log.warn("Router Console SSL key password not set -> SSL unavailable, falling back to HTTP" +
                           "\n* Parameter: " + PROP_KEY_PASSWORD +
                           "\n* Keystore: " + FileUtil.displayPath(ks));
@@ -1172,7 +1182,8 @@ public class RouterConsoleRunner implements RouterApp {
                     _jettyTimer.start();
                 } catch (Exception e) {
                     Log ilog = ctx.logManager().getLog(RouterConsoleRunner.class);
-                    ilog.warn("ScheduledExecutorScheduler start failed", e);
+                    if (ilog.shouldWarn())
+                        ilog.warn("ScheduledExecutorScheduler start failed", e);
                 }
             }
             context.getServletContext().setAttribute("org.eclipse.jetty.server.session.timer", _jettyTimer);

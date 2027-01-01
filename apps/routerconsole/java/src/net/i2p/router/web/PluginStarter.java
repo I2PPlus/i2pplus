@@ -434,7 +434,8 @@ public class PluginStarter implements Runnable {
                     throw new Exception(foo);
                 } else {
                     pluginUpdate.delete();
-                    log.info("Plugin updated: " + appName);
+                    if (log.shouldInfo())
+                        log.info("Plugin updated: " + appName);
                 }
             } // silently fail to update, because we have not restarted.
         }
@@ -600,7 +601,8 @@ public class PluginStarter implements Runnable {
                     File f = files[i];
                     try {
                         addPath(f.toURI().toURL());
-                        log.info("INFO: Adding translation plugin to classpath: " + f);
+                        if (log.shouldInfo())
+                            log.info("INFO: Adding translation plugin to classpath: " + f);
                         added = true;
                     } catch (ClassCastException e) {
                         log.logAlways(Log.WARN, "Java version: " + System.getProperty("java.version") +
