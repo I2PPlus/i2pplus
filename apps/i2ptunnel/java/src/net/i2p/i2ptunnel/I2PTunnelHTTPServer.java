@@ -3733,10 +3733,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
             if (serverin != null) try { serverin.close(); } catch (IOException ioe) { /* ignored */ }
             try { _webserver.close(); } catch (IOException ioe) { /* ignored */ }
             if (_log.shouldDebug()) {
-                _log.debug("[HTTPServer] Finished the response copy -> Compressed: " +
-                           _shouldCompress + " * Keep-alive: " + _keepalive +
-                           clientContinuation(_tunnelId, _clientB32) +
-                           urlSuffix(req));
+                _log.debug(Sender.responseCopyRow(_shouldCompress, _keepalive,
+                                                  _tunnelId, _clientB32, req));
             }
         }
 
@@ -4151,13 +4149,28 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          * @since 0.9.71+
          */
         static String describeTarget(String label, String request) {
+            String seg = targetSegment(label, request);
+            return seg.isEmpty() ? "" : SEGMENT + seg;
+        }
+
+        /**
+         * <p>The same far-side label as a bare segment, for a caller that lays its row
+         * out with {@link Log#packRow} - the packer writes the separator itself, and a
+         * segment that arrives carrying one is written twice.
+         *
+         * @param label far-side identity; may be null
+         * @param request parsed request line or path; may be null
+         * @return the segment, "" if neither is known, never null
+         * @since 0.9.72+
+         */
+        static String targetSegment(String label, String request) {
             boolean hasLabel = label != null && !label.isEmpty();
             boolean hasRequest = request != null && !request.isEmpty()
                 && !request.equals("Unknown request");
             if (!hasLabel && !hasRequest)
                 return "";
             StringBuilder sb = new StringBuilder();
-            sb.append(" * Target: ").append(hasLabel ? label : "[?]");
+            sb.append("Target: ").append(hasLabel ? label : "[?]");
             if (hasRequest)
                 sb.append(' ').append(request);
             return sb.toString();
@@ -4176,9 +4189,109 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
          * @since 0.9.72+
          */
         static String describeClient(String clientLabel) {
-            return (clientLabel == null || clientLabel.isEmpty())
-                   ? "" : " * Client: " + clientLabel;
+            String seg = clientSegment(clientLabel);
+            return seg.isEmpty() ? "" : SEGMENT + seg;
         }
+
+        /**
+         * <p>The same client label as a bare segment, for a {@link Log#packRow} caller.
+         *
+         * @param clientLabel the bracketed prefix from {@link #setClientLabel(String)};
+         *                    may be null
+         * @return the segment, "" when the client is unknown, never null
+         * @since 0.9.72+
+         */
+        static String clientSegment(String clientLabel) {
+            return (clientLabel == null || clientLabel.isEmpty())
+                   ? "" : "Client: " + clientLabel;
+        }
+
+        /**
+         * <p>The separator the hand-joined transfer rows put between their segments.
+         */
+        private static final String SEGMENT = " * ";
+
+        /**
+         * <p>Columns the failure's own words get before the row would run past the log
+         * page. When the write was refused by the streaming layer, the reason it reports
+         * is a packet description - longer than the whole row it belongs to.
+         */
+        static final int REASON_LIMIT = Log.segmentBudget("Reason: ");
+
+        /**
+         * <p>What a cut value ends with, so a reader sees the reason was shortened.
+         */
+        private static final String TRUNCATION = "...";
+
+        /**
+         * <p>The row for a response copy that failed part-way.
+         * <p>Hand-joined it measured 151 columns on a live router: the reason is the
+         * streaming layer's own packet description when the write was refused, and the
+         * direction, target and client labels - which say whose transfer died - fell off
+         * the end of the page. The reason is cut to what the page holds and the packer
+         * lays the rest out.
+         *
+         * @param reason the failure's own words, never null
+         * @param direction which half of the transfer failed
+         * @param target the far-side segment from {@link #targetSegment(String, String)},
+         *               "" when nothing is known
+         * @param client the client segment from {@link #clientSegment(String)}, "" when
+         *               nothing is known
+         * @return the row, never null
+         * @since 0.9.72+
+         */
+        static String sendFailedRow(String reason, String direction, String target,
+                                    String client) {
+            List<String> segs = new ArrayList<>(4);
+            segs.add("Reason: " + (reason.length() > REASON_LIMIT
+                                   ? reason.substring(0, REASON_LIMIT - TRUNCATION.length()) +
+                                     TRUNCATION
+                                   : reason));
+            segs.add("Direction: " + direction);
+            if (!target.isEmpty())
+                segs.add(target);
+            if (!client.isEmpty())
+                segs.add(client);
+            return Log.packRow("[HTTPServer] Send failed -> Aborting the transfer", segs);
+        }
+
+        /**
+         * <p>The row for a response copy that finished, at DEBUG.
+         * <p>Hand-joined the row ran 107 columns on the page: the two flags sat in the
+         * head's sentence and the client and the request each started a line of their own
+         * whatever the line above held. The packer puts them where they fit, and the URL
+         * is cut to what one line holds - a long request line is a value, not a page.
+         *
+         * @param compressed whether the response was compressed
+         * @param keepalive whether the connection stays open for another request
+         * @param tunnelId the client tunnel label, may be null
+         * @param peerB32 the client's base32 address, may be null
+         * @param request the request line, may be null
+         * @return the row, every line inside the log page, never null
+         * @since 0.9.72+
+         */
+        static String responseCopyRow(boolean compressed, boolean keepalive, String tunnelId,
+                                      String peerB32, String request) {
+            List<String> segs = new ArrayList<>(5);
+            segs.add("Compressed: " + compressed);
+            segs.add("Keep-alive: " + keepalive);
+            if (tunnelId != null && !tunnelId.isEmpty())
+                segs.add("Tunnel: " + tunnelId);
+            if (peerB32 != null && !peerB32.isEmpty())
+                segs.add("Client: " + HttpHeaderFormatter.shortB32(peerB32));
+            if (request != null && !request.isEmpty() && !request.equals("Unknown request"))
+                segs.add("URL: " + (request.length() > URL_LIMIT
+                                    ? request.substring(0, URL_LIMIT - TRUNCATION.length()) +
+                                      TRUNCATION
+                                    : request));
+            return Log.packRow("[HTTPServer] Finished the response copy", segs);
+        }
+
+        /**
+         * <p>Characters the request line gets, the row budget less its own label and the
+         * continuation prefix the packer writes in front of it.
+         */
+        static final int URL_LIMIT = Log.segmentBudget("URL: ");
 
         /**
          * <p>Format a transfer rate as {@code 10.5K/s} / {@code 1.2M/s}, in bytes
@@ -4311,11 +4424,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 } else {
                     if (_log != null) {
                         _log.warnThrottled("httpserver-send-failed",
-                                           "[HTTPServer] Send failed -> Aborting the transfer" +
-                                           " * Reason: " + sendErr +
-                                           "\n* Direction: " + _name +
-                                           describeTarget(_targetLabel, _requestLabel) +
-                                           describeClient(_clientLabel));
+                                           sendFailedRow(sendErr, _name,
+                                                         targetSegment(_targetLabel,
+                                                                       _requestLabel),
+                                                         clientSegment(_clientLabel)));
                     }
                 }
                 synchronized(this) {_failure = ioe;}
