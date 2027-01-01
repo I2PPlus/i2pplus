@@ -1128,9 +1128,9 @@ class Packet {
                 // A WARN, not an ERROR, because the input is untrusted and this
                 // repeats for every packet from the same peer.
                 Log l = ctx.logManager().getLog(Packet.class);
-                if (l.shouldWarn()) {l.warn("Wrote " + written + " of " + size + " bytes for " + type
-                                           + " signature of " + sigSpace + " option bytes, cannot verify "
-                                           + toString());}
+                if (l.shouldWarn()) {
+                    l.warn(optionBlockRow(type, sigSpace, written, size, toString()));
+                }
                 return false;
             }
             off = 0;
@@ -1143,7 +1143,7 @@ class Packet {
             // sigtype mismatch
             Log l = ctx.logManager().getLog(Packet.class);
             l.warnThrottled("packet-signature-illegal-type",
-                            "Signature failed -> " + iae.getMessage() + toString());
+                            signatureTypeRow(iae.getMessage(), toString()));
             ok = false;
         } finally {
             if (saved != null) {
@@ -1154,9 +1154,69 @@ class Packet {
         else {
             Log l = ctx.logManager().getLog(Packet.class);
             l.warnThrottled("packet-signature-failed",
-                            "Signature failed using SigningPublicKey " + spk + toString());
+                            signatureFailRow(spk.toString(), toString()));
         }
         return ok;
+    }
+
+    /**
+     * <p>The row for a packet whose option block we cannot rebuild, so the bytes the
+     * sender signed over are unknown and the signature cannot be checked at all.
+     * <p>Hand-joined the row named the sizes in prose - "Wrote 40 of 52 bytes for EdDSA
+     * signature of 12 option bytes, cannot verify" - and glued the packet onto the end of
+     * the sentence with no separator between them.
+     *
+     * @param sigType the signature type the packet declares
+     * @param sigSpace the signature space that type implies, in bytes
+     * @param written the length our rebuild came out at, in bytes
+     * @param size the length the packet arrived at, in bytes
+     * @param packet the packet itself, as {@code formatAsString()} renders it
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String optionBlockRow(SigType sigType, int sigSpace, int written, int size,
+                                 String packet) {
+        return Log.packRow("Cannot rebuild the option block of a received packet" +
+                           " -> Refusing to verify its signature",
+                           "Signature: " + sigType + " over " + sigSpace + " bytes",
+                           "Rebuilt: " + written + " of " + size + " bytes",
+                           packet);
+    }
+
+    /**
+     * <p>The row for a signature the verifier rejected out of hand because the type the
+     * packet declares does not fit the packet - a mismatch in the packet, not a bad key.
+     * <p>The old row read "Signature failed" for both cases and left the reader with no
+     * way to tell a malformed packet from a spoofed one.
+     *
+     * @param reason the verifier's own words, the exception's message
+     * @param packet the packet itself, as {@code formatAsString()} renders it
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String signatureTypeRow(String reason, String packet) {
+        return Log.packRow("Signature type in a received packet does not fit the packet" +
+                           " -> Refusing to verify it",
+                           "Reason: " + reason,
+                           packet);
+    }
+
+    /**
+     * <p>The row for a packet that failed verification against the key it names.
+     * <p>The key's own text already opens with the words {@code SigningPublicKey}, so the
+     * row that wrote them first printed them twice and ran 110 columns on a live router,
+     * with the packet description glued to the key with no separator.
+     *
+     * @param key the signing public key the packet names, as its own text renders it
+     * @param packet the packet itself, as {@code formatAsString()} renders it
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String signatureFailRow(String key, String packet) {
+        return Log.packRow("Signature on a received packet does not match its key" +
+                           " -> Dropping the packet",
+                           "Key: " + key,
+                           packet);
     }
 
     /**
