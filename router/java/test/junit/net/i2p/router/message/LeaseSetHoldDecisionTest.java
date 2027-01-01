@@ -1,6 +1,7 @@
 package net.i2p.router.message;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -138,4 +139,36 @@ public class LeaseSetHoldDecisionTest {
         assertEquals(MIN, OutboundClientMessageOneShotJob.leaseSetRetryHoldMs(NOW - 60_000, NOW, exp,
                                                                              POLL, MIN, MARGIN));
     }
+
+    /**
+     * <p>The hold row says what the send is waiting on, how long the retry is away, and
+     * how many times this message has already been held - and it fits on the subject's
+     * own line, which the hand-joined version did not.
+     */
+    @Test
+    public void theHoldRowFitsTheSubjectLine() {
+        String row = OutboundClientMessageOneShotJob.leaseSetHoldRow("[abcdefghij]",
+                                                                    "LeaseSet search",
+                                                                    "1.5s", 2);
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row, row.startsWith("[abcdefghij] -> Holding the send"));
+        assertTrue(row, row.contains(" * Reason: LeaseSet search"));
+        assertTrue(row, row.contains(" * Retry in: 1.5s * Waits: 2"));
+        assertTrue(row + " (" + row.length() + ')', row.length() <= 100);
+    }
+
+    /**
+     * <p>A long reason cannot push the row past the page - the packer moves it to a
+     * continuation line rather than letting one line run on.
+     */
+    @Test
+    public void aLongReasonMovesDownNotPastThePage() {
+        String row = OutboundClientMessageOneShotJob.leaseSetHoldRow(
+                "[abcdefghij]", "the floodfill holding the LeaseSet is rate-limiting us",
+                "45s", 12);
+        for (String part : row.split("\n")) {
+            assertTrue(part + " (" + part.length() + ')', part.length() <= 100);
+        }
+    }
+
 }

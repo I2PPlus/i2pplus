@@ -458,14 +458,33 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         getContext().statManager().addRateData("client.leaseSetHoldRetry", 1);
         if (_log.shouldInfo()) {
             _log.infoThrottled(debugKey(_toString, "leaseset-hold"),
-                               _toString + " -> Holding the send"
-                               + "\n* Reason: " + why
-                               + " * Retry in: " + DataHelper.formatDuration(waitMs)
-                               + " * Waits: " + _lsHolds);
+                               leaseSetHoldRow(_toString, why,
+                                               DataHelper.formatDuration(waitMs), _lsHolds));
         }
         LeaseSetRetryHoldEvent hold = new LeaseSetRetryHoldEvent();
         hold.schedule(waitMs);
         return true;
+    }
+
+    /**
+     * <p>The row for a send held while the client's LeaseSet is searched for again.
+     * <p>The packer lays the row out, not the call site: the subject here is a lease-set
+     * hash tag of a fixed 10 columns, so the reason, the wait and the count all fit on
+     * the subject's own line and a hand-joined continuation spent a line the row never
+     * needed.
+     *
+     * @param subject the destination whose send is held, as its lease-set hash tag
+     * @param why what the send is waiting on, in words
+     * @param retryIn how long before the retry, already formatted with its unit
+     * @param waits how many times this message has been held, including this one
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String leaseSetHoldRow(String subject, String why, String retryIn, int waits) {
+        return Log.packRow(subject + " -> Holding the send",
+                           "Reason: " + why,
+                           "Retry in: " + retryIn,
+                           "Waits: " + waits);
     }
 
     /** <p>Minimum time left for the reply after sending. */
