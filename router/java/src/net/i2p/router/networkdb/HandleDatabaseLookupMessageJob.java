@@ -132,16 +132,46 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
         return false;
     }
 
+    /**
+     * <p>The row for a lookup we cannot answer: it asks for the answer to come back to us, and
+     * names no tunnel to send it down.
+     * <p>The old row said only that the lookup was dropped and that replies went to us, which is
+     * the condition, not the reason it cannot be answered, and it was written once per query with
+     * no throttle - 2,013 rows in a 6h41m live window.
+     *
+     * @param key the key being searched for, as its six-character prefix
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String noReplyTunnelRow(String key) {
+        return "Dropping a NetDb Lookup for [" + key + "] -> It asks for a reply to us" +
+               " with no reply tunnel";
+    }
+
+    /**
+     * <p>The row for a lookup whose search key is the all-zeros hash, which no entry is stored
+     * under, so nothing can answer it.
+     * <p>"fake hash key" named the constant rather than the condition, and the row was written
+     * once per query with no throttle - 244 rows in the same 6h41m window.
+     *
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String fakeSearchKeyRow() {
+        return "Dropping a NetDb Lookup -> The search key is the all-zeros hash";
+    }
+
+
     public void runJob() {
 
         Hash fromKey = _message.getFrom();
         TunnelId toTunnel = _message.getReplyTunnel();
         Hash searchKey = _message.getSearchKey();
         if (toTunnel == null && fromKey.equals(_us)) {
-            if (_log.shouldWarn()) {
-                // exploratory, no reply key/tag. i2pd bug?
-                _log.warn("Dropping NetDb Lookup for [" + searchKey.toShortBase64() + "] with replies to us");
-            }
+            // Exploratory lookup with no reply tunnel and our own key as the reply target -
+            // an i2pd bug. Throttled, so a flood of them reports one row and a count.
+            _log.warnThrottled("netDb-lookup-no-reply-tunnel",
+                               noReplyTunnelRow(searchKey.toShortBase64()));
             return;
         }
 
@@ -155,7 +185,7 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
         }
 
         if (searchKey.equals(Hash.FAKE_HASH)) { // i2pd bug?
-            if (_log.shouldWarn()) {_log.warn("Dropping NetDb Lookup for fake hash key");}
+            _log.warnThrottled("netDb-lookup-fake-key", fakeSearchKeyRow());
             getContext().statManager().addRateData("netDb.DLMAllZeros", 1);
             return;
         }
