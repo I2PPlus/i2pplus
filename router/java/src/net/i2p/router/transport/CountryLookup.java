@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterAddress;
 import net.i2p.data.router.RouterInfo;
@@ -299,7 +300,7 @@ public class CountryLookup {
                     String hostAddress = address.getHostAddress();
                     _log.debug("Country not found for IP address: " + hostAddress);
                 } catch (UnknownHostException e) {
-                    _log.debug("Unknown host while attempting to resolve address: " + e.getMessage());
+                    _log.debug("Unknown host while attempting to resolve address: " + DataHelper.messageOf(e));
                 }
             }
             return "xx";

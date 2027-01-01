@@ -3327,7 +3327,7 @@ public class UDPTransport extends TransportImpl {
         } catch (IllegalArgumentException iae) {
             if (_log.shouldWarn())
                 _log.warn("Queueing the injected message failed for " + peer.toShortString() +
-                          "\n* Error: " + iae.getMessage());
+                          "\n* Error: " + DataHelper.messageOf(iae));
         }
     }
 
@@ -3358,7 +3358,7 @@ public class UDPTransport extends TransportImpl {
         } catch (IllegalArgumentException iae) {
             if (_log.shouldWarn())
                 _log.warn("Queueing the injected messages failed for " + peer.toShortString() +
-                          "\n* Error: " + iae.getMessage());
+                          "\n* Error: " + DataHelper.messageOf(iae));
         }
     }
 
@@ -3384,7 +3384,7 @@ public class UDPTransport extends TransportImpl {
         } catch (IllegalArgumentException iae) {
             if (_log.shouldWarn())
                 _log.warn("Queueing the injected messages failed for " + peer.toShortString() +
-                          "\n* Error: " + iae.getMessage());
+                          "\n* Error: " + DataHelper.messageOf(iae));
         }
     }
 

@@ -246,7 +246,7 @@ public class GeoIP {
             long ts = j.runit();
             if (ts > 0) {updateOurCountry(ts);}
         } catch (Exception e) {
-            _log.error("Error during GeoIP lookup (" + e.getMessage() + ")");
+            _log.error("Error during GeoIP lookup (" + DataHelper.messageOf(e) + ")");
         }
     }
 
@@ -667,7 +667,7 @@ public class GeoIP {
             }
         } catch (Exception e) {
             if (_log.shouldWarn())
-                _log.warn("ASN lookup failed for " + ipAddress + " -> " + e.getMessage());
+                _log.warn("ASN lookup failed for " + ipAddress + " -> " + DataHelper.messageOf(e));
         }
         return null;
     }
@@ -2044,7 +2044,7 @@ public class GeoIP {
                         // has an unreadable country database is a country column
                         // that stays empty.
                         if (_log.shouldWarn())
-                            _log.warn("Country database open failed -> " + e.getMessage());
+                            _log.warn("Country database open failed -> " + DataHelper.messageOf(e));
                         reader = null;
                     }
                     if (reader == null) {
@@ -2068,7 +2068,7 @@ public class GeoIP {
             return lc;
         } catch (Exception e) {
             if (_log.shouldDebug())
-                _log.debug("Country database lookup failed for " + ip + " -> " + e.getMessage());
+                _log.debug("Country database lookup failed for " + ip + " -> " + DataHelper.messageOf(e));
             return null;
         }
     }

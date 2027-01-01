@@ -287,7 +287,7 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
             // peer-driven rejection tells the reader nothing the row does not -
             // a hostile peer decides how often we get here.
             if (_log.shouldInfo())
-                _log.info("[SSU] Inbound handshake rejected -> " + rie.getMessage() + " * " + toShortString());
+                _log.info("[SSU] Inbound handshake rejected -> " + DataHelper.messageOf(rie) + " * " + toShortString());
             int reason = rie.getReason();
             PeerStateDestroyed psd = createPeerStateDestroyed(reason);
             _transport.addRecentlyClosed(psd);
@@ -302,13 +302,13 @@ class InboundEstablishState2 extends InboundEstablishState implements SSU2Payloa
         } catch (DataFormatException dfe) {
             // No in-session response is possible, so this row is all the peer gets.
             if (_log.shouldInfo())
-                _log.info("[SSU] Inbound handshake rejected -> " + dfe.getMessage() + " * " + toShortString());
+                _log.info("[SSU] Inbound handshake rejected -> " + DataHelper.messageOf(dfe) + " * " + toShortString());
             throw new GeneralSecurityException("IES2 Payload Error", dfe);
         } catch (Exception e) {
             // Not a peer-driven rejection - ours, so the trace stays with the row.
             if (_log.shouldInfo())
                 _log.info("[SSU] Inbound handshake failed -> " + e.getClass().getSimpleName() + ": " +
-                          e.getMessage() + " * " + toShortString(), e);
+                          DataHelper.messageOf(e) + " * " + toShortString(), e);
             throw new GeneralSecurityException("IES2 Payload Error", e);
         }
     }

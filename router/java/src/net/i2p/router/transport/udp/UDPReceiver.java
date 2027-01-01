@@ -3,6 +3,7 @@ package net.i2p.router.transport.udp;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
 import net.i2p.router.transport.FIFOBandwidthLimiter;
 import net.i2p.util.I2PThread;
@@ -221,7 +222,7 @@ class UDPReceiver {
                     }
                 } catch (IOException ioe) {
                     if (_log.shouldDebug()) {_log.debug("Error receiving UDP packet", ioe);}
-                    else if (_log.shouldWarn()) {_log.warn("Error receiving UDP packet: " + ioe.getMessage());}
+                    else if (_log.shouldWarn()) {_log.warn("Error receiving UDP packet: " + DataHelper.messageOf(ioe));}
                     packet.release();
                     if (_socket.isClosed()) {
                         if (_keepRunning) {

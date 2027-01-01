@@ -609,7 +609,7 @@ public class NTCPTransport extends TransportImpl {
                     } catch (IllegalStateException ise) {
                         // Connection is already in progress, this is expected in race conditions
                         if (_log.shouldDebug()) {
-                            _log.debug("Ignoring IllegalStateException for connection already in progress: " + con + " - " + ise.getMessage());
+                            _log.debug("Ignoring IllegalStateException for connection already in progress: " + con + " - " + DataHelper.messageOf(ise));
                         }
                         // Don't log as warning since this is expected behavior
                     }
@@ -633,7 +633,7 @@ public class NTCPTransport extends TransportImpl {
         } else if (e instanceof IllegalStateException) {
             if (isExpectedRaceCondition(e)) {
                 // This is an expected race condition, log at debug level only
-                if (_log.shouldDebug()) _log.debug("[NTCP] Race condition during channel setup - " + e.getMessage());
+                if (_log.shouldDebug()) _log.debug("[NTCP] Race condition during channel setup - " + DataHelper.messageOf(e));
             } else {
                 // Other IllegalStateExceptions are still warnings
                 String msg = e.getMessage();

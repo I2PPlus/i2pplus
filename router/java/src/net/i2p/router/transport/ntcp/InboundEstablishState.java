@@ -694,14 +694,14 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
                 NTCP2Payload.processPayload(_context, this, payload, 0, _msg3p2len - MAC_SIZE, true);
             } catch (IOException ioe) {
                 if (_log.shouldInfo()) {
-                    _log.info("Bad handshake message #3 payload -> " + ioe.getMessage());
+                    _log.info("Bad handshake message #3 payload -> " + DataHelper.messageOf(ioe));
                 }
                 // probably payload frame/block problems
                 // setDataPhase() will send termination
                 if (_msg3p2FailReason < 0) {_msg3p2FailReason = NTCPConnection.REASON_FRAMING;}
             } catch (DataFormatException dfe) {
                 if (_log.shouldInfo()) {
-                    _log.info("Bad handshake message #3 payload -> " + dfe.getMessage());
+                    _log.info("Bad handshake message #3 payload -> " + DataHelper.messageOf(dfe));
                 }
                 // gotRI() names its own reason for every validation failure, so an
                 // unset reason here means the router info itself did not parse.
@@ -721,7 +721,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             } catch (I2NPMessageException ime) {
                 // shouldn't happen, no I2NP msgs in msg3p2
                 if (_log.shouldInfo()) {
-                    _log.info("Bad handshake message #3 payload -> " + ime.getMessage());
+                    _log.info("Bad handshake message #3 payload -> " + DataHelper.messageOf(ime));
                 }
                 // setDataPhase() will send termination
                 if (_msg3p2FailReason < 0) {_msg3p2FailReason = 0;}
@@ -825,7 +825,7 @@ class InboundEstablishState extends EstablishBase implements NTCP2Payload.Payloa
             // buffer length error, or a state error out of the noise library
             if (_log.shouldWarn())
                 _log.warn("[NTCP] Bad outbound handshake message #2 -> The handshake state rejected it"
-                          + "\n* Error: " + e.getMessage());
+                          + "\n* Error: " + DataHelper.messageOf(e));
             fail("Bad handshake message #2 out", e);
             return;
         }

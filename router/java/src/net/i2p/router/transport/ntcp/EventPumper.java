@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Hash;
 import net.i2p.data.router.RouterAddress;
 import net.i2p.data.router.RouterIdentity;
@@ -1126,7 +1127,7 @@ class EventPumper implements Runnable {
         } catch (IOException ioe) {
             if (ioe.toString().contains("reset by peer")) {
                 if (_log.shouldWarn())
-                    _log.warn("Error accepting NTCP connection: " + ioe.getMessage());
+                    _log.warn("Error accepting NTCP connection: " + DataHelper.messageOf(ioe));
             } else {
                 _log.error("Error accepting NTCP connection", ioe);
             }
@@ -1607,7 +1608,7 @@ class EventPumper implements Runnable {
             }
         } catch (CancelledKeyException cke) {
             if (buf != null) releaseBuf(buf);
-            if (shouldInfo) _log.info("Error reading on " + con + " -> " + cke.getMessage());
+            if (shouldInfo) _log.info("Error reading on " + con + " -> " + DataHelper.messageOf(cke));
             con.close();
             _context.statManager().addRateData("ntcp.readError", 1);
         } catch (IOException ioe) {
@@ -1778,7 +1779,7 @@ class EventPumper implements Runnable {
             countInboundNoMessage(ip != null ? Addresses.toString(ip).replace("/", "") : null,
                                   con, "IO failure " + ioe);
         } else if (shouldInfo) {
-            _log.info("Error reading: " + con + " (" + ioe.getMessage() + ")");
+            _log.info("Error reading: " + con + " (" + DataHelper.messageOf(ioe) + ")");
         }
         if (con.isEstablished()) {
             _context.statManager().addRateData("ntcp.readError", 1);
@@ -2031,7 +2032,7 @@ class EventPumper implements Runnable {
                 key.attach(chan);
             } catch (ClosedChannelException cce) {
                 if (debug) _log.debug("Error registering server socket", cce);
-                else if (warn) _log.warn("Error registering server socket: " + cce.getMessage());
+                else if (warn) _log.warn("Error registering server socket: " + DataHelper.messageOf(cce));
             }
         }
     }
@@ -2085,7 +2086,7 @@ class EventPumper implements Runnable {
                     _log.warn("[NTCP] Outbound registration error for " +
                               con.getRemotePeer() + ": " +
                               e.getClass().getSimpleName() +
-                              " - " + e.getMessage());
+                              " - " + DataHelper.messageOf(e));
                 }
                 if (isNetworkingError) {
                     _transport.markUnreachable(con.getRemotePeer().calculateHash());

@@ -1226,7 +1226,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         } catch (IllegalArgumentException iae) {
             if (shouldLogDebug()) {_log.debug("RouterInfo store failure: " + ri, iae);}
             else if (_log.shouldWarn()) {
-                _log.warn(netDbStoreRow(ri.getHash().toShortBase64(), iae.getMessage()));
+                _log.warn(netDbStoreRow(ri.getHash().toShortBase64(), DataHelper.messageOf(iae)));
             }
         }
     }
@@ -1630,7 +1630,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
                 _transport.send(pkt);
             } catch (IOException ioe) {
                 if (_log.shouldWarn()) {
-                    _log.warn("[SSU] Failed to send SessionDestroy -> " + ioe.getMessage());
+                    _log.warn("[SSU] Failed to send SessionDestroy -> " + DataHelper.messageOf(ioe));
                 }
             }
             _transport.getEstablisher().receiveSessionDestroy(_remoteHostId, this);
@@ -1904,7 +1904,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
         } catch (IOException ioe) {
             if (_log.shouldWarn()) {
                 _log.warn("[SSU] Failed to send NewToken after successful migration to "
-                          + from + " -> " + ioe.getMessage()
+                          + from + " -> " + DataHelper.messageOf(ioe)
                           + "\n* " + toShortString());
             }
         }
@@ -1928,7 +1928,7 @@ public class PeerState2 extends PeerState implements SSU2Payload.PayloadCallback
             _transport.send(pkt);
         } catch (IOException ioe) {
             if (_log.shouldWarn()) {
-                _log.warn("[SSU] Failed to send SessionDestroy -> " + ioe.getMessage());
+                _log.warn("[SSU] Failed to send SessionDestroy -> " + DataHelper.messageOf(ioe));
             }
         }
         _transport.getEstablisher().receiveSessionDestroy(_remoteHostId, this);
