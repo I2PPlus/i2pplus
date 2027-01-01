@@ -1853,12 +1853,8 @@ public class IterativeSearchJob extends FloodSearchJob {
             long timeRemaining = _expiration - getContext().clock().now();
             String kind = entryKind(_isLease);
             String reason = failureReason(_giveUpReason, neverQueried);
-            String msg = "Search for " + kind +
-                         " " + keyTag() + " failed -> " + reason +
-                         "\n* Peers queried: " + tries +
-                         " * Elapsed: " + DataHelper.formatDuration(time) +
-                         " * Window left: " + DataHelper.formatDuration(Math.max(0, timeRemaining)) +
-                         skipTally();
+            String msg = searchFailedRow(kind, keyTag(), reason, neverQueried, tries, time,
+                                         Math.max(0, timeRemaining), _skipReasons);
             // The reason is the finding, not which destination hit it: a router
             // with no tunnels yet fails every pending search in the same second,
             // and 36 of these rows went out in one second of one startup. One
@@ -1939,17 +1935,65 @@ public class IterativeSearchJob extends FloodSearchJob {
      * @since 0.9.72+
      */
     static String skipTally(int[] reasons) {
+        List<String> segs = skipSegments(reasons);
+        if (segs.isEmpty()) {return "";}
+        StringBuilder buf = new StringBuilder(64 + 40 * SKIP_REASON_COUNT);
+        for (String seg : segs) {buf.append(" * ").append(seg);}
+        return buf.toString();
+    }
+
+    /**
+     * <p>The same tally as the segments themselves, for a caller laying its row out with
+     * {@link Log#packRow(String, List)} - the packer writes the separators, and a segment
+     * that arrives carrying one is written twice.
+     *
+     * @param reasons counts indexed by the {@code SKIP_*} constants, at least
+     *                {@link #SKIP_REASON_COUNT} long, never null
+     * @return the {@code Skipped} total followed by one entry per non-zero reason, empty
+     *         when nothing was skipped, never null
+     * @since 0.9.72+
+     */
+    static List<String> skipSegments(int[] reasons) {
+        List<String> segs = new ArrayList<>(SKIP_REASON_COUNT + 1);
         int total = 0;
         for (int i = 0; i < SKIP_REASON_COUNT; i++) {total += reasons[i];}
-        if (total == 0) {return "";}
-        StringBuilder buf = new StringBuilder(64 + 40 * SKIP_REASON_COUNT);
-        buf.append(" * Skipped: ").append(total);
+        if (total == 0) {return segs;}
+        segs.add("Skipped: " + total);
         for (int i = 0; i < SKIP_REASON_COUNT; i++) {
-            if (reasons[i] > 0) {
-                buf.append(" * ").append(skipReasonText(i)).append(": ").append(reasons[i]);
-            }
+            if (reasons[i] > 0) {segs.add(skipReasonText(i) + ": " + reasons[i]);}
         }
-        return buf.toString();
+        return segs;
+    }
+
+    /**
+     * <p>The row for a search that ended with no answer: the key, the reason, and how far
+     * the search got.
+     * <p>The count of peers asked was on every row, and on the row where nobody was asked it
+     * said the head twice - {@code "No peer was ever queried"} beside {@code "Peers queried:
+     * 0"} - while being the segment that ran the line to 101 columns, past the page. The
+     * segments are packed rather than joined by hand, because the skip tally is one segment
+     * per reason and the row's width depends on how many of them are non-zero.
+     *
+     * @param kind what was searched for, as {@code entryKind} names it
+     * @param keyTag the key, in the bracketed short form the log page links
+     * @param reason why the search ended, after the arrow
+     * @param neverQueried true when no peer was asked at all - the reason names that, so the
+     *                     row does not also print the zero
+     * @param tries how many peers were asked
+     * @param elapsedMs how long the search ran
+     * @param windowMs how much of the search's window was left, never negative
+     * @param reasons the skip counts indexed by the {@code SKIP_*} constants
+     * @return the row, on two lines for the tallies a live router writes, never null
+     * @since 0.9.72+
+     */
+    static String searchFailedRow(String kind, String keyTag, String reason, boolean neverQueried,
+                                  int tries, long elapsedMs, long windowMs, int[] reasons) {
+        List<String> segs = new ArrayList<>(6);
+        if (!neverQueried) {segs.add("Peers queried: " + tries);}
+        segs.add("Elapsed: " + DataHelper.formatDuration(elapsedMs));
+        segs.add("Window left: " + DataHelper.formatDuration(windowMs));
+        segs.addAll(skipSegments(reasons));
+        return Log.packRow("Search for " + kind + " " + keyTag + " failed -> " + reason, segs);
     }
 
     /**
