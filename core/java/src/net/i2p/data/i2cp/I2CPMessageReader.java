@@ -194,7 +194,7 @@ public class I2CPMessageReader {
             try {
                 run2();
             } catch (RuntimeException e) {
-                _log.log(Log.CRIT, "Uncaught I2CP error \n* Error: " + DataHelper.messageOf(e));
+                _log.log(Log.CRIT, "Uncaught I2CP error\n* Error: " + DataHelper.messageOf(e));
                 _listener.readError(I2CPMessageReader.this, e);
                 _listener.disconnected(I2CPMessageReader.this);
                 cancelRunner();
