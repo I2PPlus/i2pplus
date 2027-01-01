@@ -2481,10 +2481,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             return Log.packRow("Error listening for connections -> " + socket + " is already in use",
                                "Advice: Ensure you only have one instance of I2P running");
         }
-        String reason = words.replace("java.net.BindException: ", "");
-        if (reason.length() > REASON_LIMIT) {
-            reason = reason.substring(0, REASON_LIMIT - TRUNCATION.length()) + TRUNCATION;
-        }
+        String reason = Log.bounded(words.replace("java.net.BindException: ", ""), REASON_LIMIT);
         return Log.packRow("Error listening for connections -> " + reason,
                            "Port: " + socket);
     }
@@ -2502,9 +2499,6 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
      * string below is that row with an empty reason in it.
      */
     static final int REASON_LIMIT = LINE_LIMIT - "Error listening for connections -> ".length();
-
-    /** <p>Marks a failure message cut to {@link #REASON_LIMIT}, counted inside the budget. */
-    private static final String TRUNCATION = "...";
 
     /**
      * <p>Create the local server socket, with SSL if enabled.
