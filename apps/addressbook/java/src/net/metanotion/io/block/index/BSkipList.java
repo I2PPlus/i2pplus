@@ -4,6 +4,7 @@ package net.metanotion.io.block.index;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.HashMap;
+import net.i2p.util.Log;
 import net.metanotion.io.Serializer;
 import net.metanotion.io.block.BlockFile;
 import net.metanotion.util.skiplist.*;
@@ -140,7 +141,8 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
                 if (!bf.file.canWrite())
                     return;
         if (isClosed) {
-            bf.log.error("Already closed!! " + this, new Exception());
+            bf.log.error(Log.packRow("Flush of a closed skip list -> Skipped",
+                                     "List page: " + skipPage));
             return;
         }
         try {
@@ -163,7 +165,8 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
      */
     public void delete() throws IOException {
         if (isClosed) {
-            bf.log.error("Already closed!! " + this, new Exception());
+            bf.log.error(Log.packRow("Delete of a closed skip list -> Skipped",
+                                     "List page: " + skipPage));
             return;
         }
         SkipLevels curLevel = stack;

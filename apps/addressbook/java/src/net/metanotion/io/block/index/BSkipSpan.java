@@ -2,6 +2,7 @@ package net.metanotion.io.block.index;
 // License: BSD-3-Clause. See docs/LICENSES.md
 
 import java.io.IOException;
+import net.i2p.util.Log;
 import net.metanotion.io.Serializer;
 import net.metanotion.io.block.BlockFile;
 import net.metanotion.util.skiplist.SkipList;
@@ -107,7 +108,8 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
     @Override
     public void killInstance() {
         if (isKilled) {
-            bf.log.error("Already killed!! " + this, new Exception());
+            bf.log.error(Log.packRow("Killing a span twice -> Skipped",
+                                     "Span page: " + page));
             return;
         }
         if (bf.log.shouldDebug())
@@ -158,7 +160,8 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
      */
     private void fflush() {
         if (isKilled) {
-            bf.log.error("Already killed!! " + this, new Exception());
+            bf.log.error(Log.packRow("Flush of a killed span -> Skipped",
+                                     "Span page: " + page));
             return;
         }
         try {
@@ -175,7 +178,8 @@ public class BSkipSpan<K extends Comparable<? super K>, V> extends SkipSpan<K, V
             bf.file.writeShort((short) keys.length);
             bf.file.writeShort((short) nKeys);
             if (nKeys <= 0 && prev != null)
-                bf.log.error("Flushing with no entries?" + this, new Exception());
+                bf.log.error(Log.packRow("Flush of an empty span with a predecessor -> Written anyway",
+                                         "Span page: " + page));
 
             int curPage = this.page;
             int[] curNextPage = new int[1];

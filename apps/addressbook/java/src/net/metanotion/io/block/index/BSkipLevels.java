@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import net.i2p.util.Log;
 import net.metanotion.io.block.BlockFile;
 import net.metanotion.util.skiplist.SkipLevels;
 import net.metanotion.util.skiplist.SkipList;
@@ -206,7 +207,8 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     @Override
     public void flush() {
         if (isKilled) {
-            bf.log.error("Already killed!! " + this, new Exception());
+            bf.log.error(Log.packRow("Flush of a killed skip level -> Skipped",
+                                     "Level page: " + levelPage));
             return;
         }
         try {
@@ -232,7 +234,8 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     @Override
     public void killInstance() {
         if (isKilled) {
-            bf.log.error("Already killed!! " + this, new Exception());
+            bf.log.error(Log.packRow("Killing a skip level twice -> Skipped",
+                                     "Level page: " + levelPage));
             return;
         }
         if (bf.log.shouldDebug())

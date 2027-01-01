@@ -180,7 +180,9 @@ private static final long MAGIC = 0x2366724c69737423L;  // "#frList#"
             throw new IllegalStateException("full");
         if (getMagic(freePage) == MAGIC_FREE) {
             Log log = I2PAppContext.getGlobalContext().logManager().getLog(BlockFile.class);
-            log.error("Double free page " + freePage, new Exception());
+            log.error(Log.packRow("Free page listed twice -> Not added to the free list",
+                                  "Page: " + freePage,
+                                  "Free list block page: " + page));
             return;
         }
         branches[len++] = freePage;
