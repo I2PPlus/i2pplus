@@ -2477,6 +2477,26 @@ public class Tuner extends SimpleTimer2.TimedEvent {
     /** <p>How many blind parameters a row names before tallying the rest. */
     private static final int BLIND_LIST_LIMIT = 8;
 
+    /** <p>Label for a blind parameter whose signal name StatManager has never heard of. */
+    private static final String NO_SUCH_STAT = "No such stat: ";
+
+    /**
+     * <p>Label for a blind parameter whose signal is registered but has recorded nothing
+     * since startup.
+     */
+    private static final String NEVER_RECORDED = "Never recorded: ";
+
+    /**
+     * <p>Columns one entry of the blind-signal list may take: the column an emitted
+     * message has, less the {@code * } a continuation line opens with, less the longer of
+     * the two cause labels.
+     * <p>A parameter name and the signal it never read is 40-80 characters, and the
+     * longest pair measured on a live router put its line at 108 columns. The packer
+     * starts a fresh line for an entry it cannot fit and then runs past the limit with it,
+     * so the budget has to be applied to the entry, not to the row.
+     */
+    static final int BLIND_ENTRY_LIMIT = 100 - 2 - NEVER_RECORDED.length();
+
     /** <p>When the blind-parameter tally was last written. */
     private long _lastBlindReportMs;
     /** <p>The count the last blind tally row carried, -1 before the first row. */
@@ -3412,7 +3432,7 @@ public class Tuner extends SimpleTimer2.TimedEvent {
             if (blind > BLIND_LIST_LIMIT)
                 continue;
             List<String> into = bp.hasRegisteredSignal() ? silent : unregistered;
-            into.add(param.getName() + " on " + bp._statName);
+            into.add(blindSignalEntry(param.getName(), bp._statName));
         }
         try {
             _context.statManager().addRateData(PARAM_BLIND_STAT, blind);
@@ -3436,6 +3456,24 @@ public class Tuner extends SimpleTimer2.TimedEvent {
 
 
     /**
+     * <p>One entry of the blind-signal list: the parameter and the signal it never read.
+     * <p>The pair is cut to {@link #BLIND_ENTRY_LIMIT} by dropping the signal name, which
+     * is the half the reader cannot act on - the parameter is the config key to look at,
+     * and the signal it is tuned on is in the Tuner source beside that key. A parameter
+     * name on its own is under half the budget, so the pair is the only case that needs
+     * cutting.
+     *
+     * @param name the parameter's config key
+     * @param statName the signal the parameter never read
+     * @return the entry, never longer than the entry budget, never null
+     * @since 0.9.72+
+     */
+    static String blindSignalEntry(String name, String statName) {
+        String entry = name + " on " + statName;
+        return entry.length() <= BLIND_ENTRY_LIMIT ? entry : name;
+    }
+
+    /**
      * <p>The row naming the parameters whose tuning signal has never produced a number,
      * as {@link Log#packRow packed} segments.
      * <p>A parameter and the signal it never read is one segment, and the packer breaks
@@ -3445,6 +3483,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
      * <p>Each entry carries its own cause, because the two groups are interleaved by the
      * packing: a signal StatManager has never heard of is a defect in the Tuner, a
      * registered signal that recorded nothing may be an event this router has not had.
+     * The labels are short because the entry is what needs the columns - the longest pair
+     * measured on a live router put a labelled line at 108 columns.
      *
      * @param blind how many parameters cannot adapt
      * @param total how many parameters have a signal to read
@@ -3459,10 +3499,10 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                                   List<String> silent, int listLimit) {
         List<String> segments = new ArrayList<>(unregistered.size() + silent.size() + 2);
         for (String param : unregistered) {
-            segments.add("Stat never registered: " + param);
+            segments.add(NO_SUCH_STAT + param);
         }
         for (String param : silent) {
-            segments.add("No events since startup: " + param);
+            segments.add(NEVER_RECORDED + param);
         }
         if (blind > listLimit) {
             segments.add("Remaining parameters: " + (blind - listLimit));

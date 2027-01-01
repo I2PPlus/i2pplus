@@ -20,6 +20,9 @@ import org.junit.Test;
  * unreadable block. The row also put both causes under one label each, so once the
  * entries wrapped a reader could not tell which parameters had an unregistered signal
  * and which had a signal that simply never fired.
+ * <p>Packing the list fixed the 577 columns and left a narrower problem: an entry is a
+ * parameter name and a signal name, 40-81 characters, and under a 24-character cause label
+ * the longest one still ran its line to 108 columns. The label is what has to give.
  */
 public class TunerBlindSignalRowTest {
 
@@ -84,9 +87,9 @@ public class TunerBlindSignalRowTest {
         for (int i = 1; i < lines.length; i++) {
             assertTrue("a continuation line: " + lines[i], lines[i].startsWith("* "));
             for (String segment : lines[i].substring(2).split(" \\* ")) {
-                if (segment.startsWith("Stat never registered: ")) {
+                if (segment.startsWith("No such stat: ")) {
                     unregistered++;
-                } else if (segment.startsWith("No events since startup: ")) {
+                } else if (segment.startsWith("Never recorded: ")) {
                     silent++;
                 } else {
                     assertTrue("a labelled entry: " + segment, false);
@@ -138,8 +141,57 @@ public class TunerBlindSignalRowTest {
                                            Collections.<String>emptyList(), LIST_LIMIT);
         String[] lines = row.split("\n");
         assertEquals("head plus one entry: " + row, 2, lines.length);
-        assertTrue(lines[1], lines[1].startsWith("* Stat never registered: "));
+        assertTrue(lines[1], lines[1].startsWith("* No such stat: "));
         for (String emitted : lines) {
+            assertTrue("over " + LINE_LIMIT + " (" + emitted.length() + "): " + emitted,
+                       emitted.length() <= LINE_LIMIT);
+        }
+    }
+
+    /**
+     * <p>The longest parameter-and-signal pair measured on a live router keeps both halves,
+     * and a longer one drops the signal rather than the parameter. The pair is what pushed
+     * two of the row's lines to 104 and 108 columns: the packer gives an entry a line of
+     * its own when it will not fit, and an 81-character entry under a 25-character label
+     * runs off the end of that line.
+     */
+    @Test
+    public void anEntryFitsTheColumnsAnEntryHas() {
+        String name = "i2p.tunnel.requestThrottle.burst1sThreshold";
+        String stat = "tunnel.throttleParticipatingReject";
+        assertEquals("the measured live entry", 81, (name + " on " + stat).length());
+        assertEquals(name + " on " + stat, Tuner.blindSignalEntry(name, stat));
+
+        String longName = "i2p.tunnel.requestThrottle.burst1sThresholdAdjusted";
+        String longStat = "tunnel.throttleParticipatingRejectImmediately";
+        assertEquals("the signal is the half the reader cannot act on", longName,
+                     Tuner.blindSignalEntry(longName, longStat));
+        assertTrue("a parameter name has to fit the entry budget",
+                   longName.length() <= Tuner.BLIND_ENTRY_LIMIT);
+    }
+
+    /**
+     * <p>The eight entries a live router actually wrote, at their real lengths, put no
+     * line past the column. That row was 10 lines with two of them over it.
+     */
+    @Test
+    public void theMeasuredLiveEntriesFitTheColumn() {
+        List<String> silent = Arrays.asList(
+                Tuner.blindSignalEntry("i2p.router.maxDispatchAge", "transport.dispatchExpired"),
+                Tuner.blindSignalEntry("i2p.tunnel.build.maxLookupLimit", "tunnel.dropLookupThrottle"),
+                Tuner.blindSignalEntry("tunnel.pumper.queueCapacity", "tunnel.pumperQueueFull"),
+                Tuner.blindSignalEntry("i2ptunnel.maxConnections", "i2ptunnel.clientConnectionShed"),
+                Tuner.blindSignalEntry("i2p.tunnel.requestThrottle.minLimit",
+                                       "tunnel.throttleParticipatingReject"),
+                Tuner.blindSignalEntry("i2p.tunnel.requestThrottle.maxLimit",
+                                       "tunnel.throttleParticipatingReject"),
+                Tuner.blindSignalEntry("i2p.tunnel.requestThrottle.percentLimit",
+                                       "tunnel.throttleParticipatingReject"),
+                Tuner.blindSignalEntry("i2p.tunnel.requestThrottle.burst1sThreshold",
+                                       "tunnel.throttleParticipatingReject"));
+        String row = Tuner.blindSignalsRow(10, 148, Collections.<String>emptyList(), silent,
+                                           LIST_LIMIT);
+        for (String emitted : row.split("\n")) {
             assertTrue("over " + LINE_LIMIT + " (" + emitted.length() + "): " + emitted,
                        emitted.length() <= LINE_LIMIT);
         }
