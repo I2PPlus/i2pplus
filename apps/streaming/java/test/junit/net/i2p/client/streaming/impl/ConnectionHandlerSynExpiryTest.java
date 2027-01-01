@@ -174,14 +174,17 @@ public class ConnectionHandlerSynExpiryTest {
     }
 
     /**
-     * <p>A log line is read at 3am, so the sweep's summary has to fit one line at
-     * its widest: many expiries, a queue at its bound, and a wide cap.
+     * <p>A log line is read at 3am, so every line of the sweep's summary has to sit
+     * inside the page at its widest: many expiries, a queue at its bound, and a wide
+     * cap.
      */
     @Test
     public void testTallyFitsOneLogLine() {
         String msg = ConnectionHandler.synExpiryTally(12, 60000, 4096, 4096);
-        assertTrue("emitted line is " + msg.length() + " chars: " + msg,
-                   msg.length() <= 100);
+        for (String line : msg.split("\n")) {
+            assertTrue("emitted line is " + line.length() + " chars: " + line,
+                       line.length() <= 100);
+        }
     }
 
     /**

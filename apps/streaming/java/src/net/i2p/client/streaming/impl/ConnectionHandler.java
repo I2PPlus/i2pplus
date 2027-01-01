@@ -638,10 +638,13 @@ class ConnectionHandler {
      * @since 0.9.72+
      */
     static String synExpiryTally(int expired, int timeoutMs, int depth, int max) {
-        return "SYN queue expired " + expired +
-               (expired == 1 ? " connection" : " connections") +
-               " -> Accept window " + timeoutMs + "ms * Queued: " + depth +
-               " SYNs * " + synQueueLimitText(max);
+        List<String> segs = new ArrayList<>(3);
+        segs.add("Window: " + timeoutMs + "ms");
+        segs.add("Queued: " + depth + " SYNs");
+        segs.add(synQueueLimitText(max));
+        return Log.packRow("SYN queue expired " + expired +
+                           (expired == 1 ? " connection" : " connections") +
+                           " -> They waited out the accept window", segs);
     }
 
     /**

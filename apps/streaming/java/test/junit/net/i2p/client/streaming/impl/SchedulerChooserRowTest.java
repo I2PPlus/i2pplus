@@ -3,6 +3,8 @@ package net.i2p.client.streaming.impl;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import net.i2p.util.Log;
+
 import org.junit.Test;
 
 /**
@@ -89,16 +91,40 @@ public class SchedulerChooserRowTest {
     }
 
     /**
-     * <p>Three rendered lines, all inside the log page, with the widest values this site
-     * can produce.
+     * <p>Two rendered lines without the throttle tally, both inside the log page,
+     * with the widest values this site can produce. Hand-broken, the row spent three
+     * before the tally was ever considered: the state on one line and the peer with
+     * the stream IDs on another, each half empty.
      */
     @Test
     public void theRowFitsTheLogPage() {
-        String row = SchedulerChooser.noSchedulerRow(PEER, "3oAw1g/1rIpTQ", WIDEST_STATE) +
-                     " (1/1000 shown)";
-        String[] lines = row.split("\n");
-        assertEquals(row, 3, lines.length);
-        for (String line : lines) {
+        String row = SchedulerChooser.noSchedulerRow(PEER, "3oAw1g/1rIpTQ", WIDEST_STATE);
+        assertEquals(row, 2, row.split("\n").length);
+        assertInsidePage(row);
+    }
+
+    /**
+     * <p>The throttle tally rides the line it counts, and where it would push that
+     * line over the page the logger re-wraps at the last segment boundary - so the
+     * widest row with its tally is three lines, none of them over.
+     */
+    @Test
+    public void theRowStillFitsWithItsThrottleTally() {
+        String row = Log.placeTally(SchedulerChooser.noSchedulerRow(PEER, "3oAw1g/1rIpTQ",
+                                                                   WIDEST_STATE),
+                                    Log.suppressedTally(999));
+        assertEquals(row, 3, row.split("\n").length);
+        assertTrue(row, row.endsWith("(1/1000 shown)"));
+        assertInsidePage(row);
+    }
+
+    /**
+     * <p>Every rendered line of the row inside the log page.
+     *
+     * @param row the row to measure
+     */
+    private static void assertInsidePage(String row) {
+        for (String line : row.split("\n")) {
             assertTrue("line runs " + line.length() + " chars: " + line,
                        line.length() <= MAX_LINE);
         }

@@ -5048,17 +5048,19 @@ class Connection {
      * @param silentTrial true when the remote had said nothing since the hold began,
      *                    which is the case that used to close the stream instead of
      *                    trying another path
-     * @return the log line
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String holEscalationLine(String label, int sends, long heldMs, long peerSilentMs,
                                     int trials, int maxTrials, boolean silentTrial) {
-        return label + " -> Head-of-line deadline reached" +
-               (silentTrial ? " with the remote silent, changing the path"
-                            : ", changing the path") +
-               "\n* Sends: " + sends + " * Held on this path: " + DataHelper.formatDuration(heldMs) +
-               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
-               " * Paths tried: " + trials + " of " + maxTrials;
+        List<String> segs = new ArrayList<>(4);
+        segs.add("Sends: " + sends);
+        segs.add("Held on this path: " + DataHelper.formatDuration(heldMs));
+        segs.add("Peer silent: " + DataHelper.formatDuration(peerSilentMs));
+        segs.add("Paths tried: " + trials + " of " + maxTrials);
+        return Log.packRow(label + " -> Head-of-line deadline reached" +
+                           (silentTrial ? " with the remote silent, changing the path"
+                                        : ", changing the path"), segs);
     }
 
     /**
@@ -5164,16 +5166,18 @@ class Connection {
      * @param heldMs how long this packet has been unacknowledged on the path being tried
      * @param silenceBoundMs how long that silence may run before the hold ends,
      *                       from {@link #holdSilenceBoundMs(long, int, long, long)}
-     * @return the log row, with the values on a continuation line
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String establishedHoldLine(String label, int sends, int cap, long peerSilentMs,
                                       long heldMs, long silenceBoundMs) {
-        return label + " -> Established stream held past its bounds" +
-               "\n* Sends: " + sends + " * Cap: " + cap +
-               " * Held on this path: " + DataHelper.formatDuration(heldMs) +
-               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
-               " * Silence bound: " + DataHelper.formatDuration(silenceBoundMs);
+        List<String> segs = new ArrayList<>(5);
+        segs.add("Sends: " + sends);
+        segs.add("Cap: " + cap);
+        segs.add("Held on this path: " + DataHelper.formatDuration(heldMs));
+        segs.add("Peer silent: " + DataHelper.formatDuration(peerSilentMs));
+        segs.add("Silence bound: " + DataHelper.formatDuration(silenceBoundMs));
+        return Log.packRow(label + " -> Established stream held past its bounds", segs);
     }
 
     /**
@@ -5192,16 +5196,18 @@ class Connection {
      * @param peerSilentMs how long ago the remote last sent us a packet
      * @param trials path trials this episode spent, {@code 0} if it never changed path
      * @param maxTrials the allowance, {@link #STALL_PATH_TRIALS}
-     * @return the log row, with the values on a continuation line
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String establishedCloseLine(String label, int sends, int cap, long heldMs,
                                        long peerSilentMs, int trials, int maxTrials) {
-        return label + " -> Established stream given up, closing" +
-               "\n* Sends: " + sends + " * Cap: " + cap +
-               " * Held on this path: " + DataHelper.formatDuration(heldMs) +
-               " * Peer silent: " + DataHelper.formatDuration(peerSilentMs) +
-               " * Paths tried: " + trials + " of " + maxTrials;
+        List<String> segs = new ArrayList<>(5);
+        segs.add("Sends: " + sends);
+        segs.add("Cap: " + cap);
+        segs.add("Held on this path: " + DataHelper.formatDuration(heldMs));
+        segs.add("Peer silent: " + DataHelper.formatDuration(peerSilentMs));
+        segs.add("Paths tried: " + trials + " of " + maxTrials);
+        return Log.packRow(label + " -> Established stream given up, closing", segs);
     }
 
     /**

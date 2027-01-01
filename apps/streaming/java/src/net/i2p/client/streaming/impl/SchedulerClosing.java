@@ -1,6 +1,7 @@
 package net.i2p.client.streaming.impl;
 
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 
 /**
  * <p>Scheduler used for after both SYNs have been ACKed and both sides
@@ -108,7 +109,8 @@ class SchedulerClosing extends SchedulerImpl {
             remaining = nextSend - now;
         }
         if (_log.shouldDebug())
-            _log.debug("Event occurred with " + remaining + "ms remaining\n* " + con); // ms?
+            _log.debug("Event on a closing stream -> Next send in " +
+                       DataHelper.formatDuration(remaining) + "\n* " + con);
         if (remaining <= 0) {
             if (con.getCloseSentOn() <= 0) {
                 con.sendAvailable();

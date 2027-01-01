@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.net.SocketTimeoutException;
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
@@ -486,8 +487,10 @@ class MessageInputStream extends InputStream {
      */
     private void logBufferFull(long messageId, int available) {
         _log.warnThrottled("streaming-buffer-size-exceeded",
-                           "Dropping message " + messageId + " -> Buffer size exceeded" +
-                           "\n* Available: " + available + " bytes");
+                           Log.packRow("Dropping message " + messageId +
+                                         " -> Buffer size exceeded",
+                                         Collections.singletonList("Available: " + available +
+                                                                   " bytes")));
         synchronized (_dataLock) {
             _dataLock.notifyAll();
         }

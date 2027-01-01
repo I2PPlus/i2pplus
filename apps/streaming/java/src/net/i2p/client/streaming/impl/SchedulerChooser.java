@@ -206,14 +206,16 @@ class SchedulerChooser {
      * @param streamIds this connection's receive and send stream IDs, as
      *                  {@link Connection#streamIds()} prints them
      * @param state what state left the connection unmatched, in prose
-     * @return the row on three lines - the finding, the state, then the connection
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String noSchedulerRow(String peer, String streamIds, String state) {
-        return "No streaming scheduler matched this connection ->" +
-               " Every task it queues is dropped" +
-               "\n* State: " + state +
-               "\n* Peer: " + peer + " * Stream: " + streamIds;
+        List<String> segs = new ArrayList<>(3);
+        segs.add("State: " + state);
+        segs.add("Peer: " + peer);
+        segs.add("Stream: " + streamIds);
+        return Log.packRow("No streaming scheduler matched this connection ->" +
+                           " Every task it queues is dropped", segs);
     }
 }
 
