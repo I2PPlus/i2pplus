@@ -1415,8 +1415,8 @@ class ConnectionHandler {
         }
         if (_manager.wasRecentlyClosed(packet.getSendStreamId())) {
             _log.warnThrottled("streaming-recently-closed",
-                               "Dropped packet for a recently closed stream [" +
-                               Packet.toId(packet.getSendStreamId()) + ']');
+                               "Dropped packet for a recently closed stream -> Stream: " +
+                               Packet.toId(packet.getSendStreamId()));
             if (_log.shouldDebug()) {_log.debug("Packet for recently closed stream -> " + packet);}
             packet.releasePayload();
             return;

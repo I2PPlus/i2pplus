@@ -365,7 +365,7 @@ public class I2PSocketEepGet extends EepGet {
             buf.append("User-Agent: ").append(USER_AGENT).append("\r\n");
         buf.append("\r\n");
         if (_log.shouldDebug())
-            _log.debug("Request: [" + buf + "]");
+            _log.debug("Request: " + buf);
         return buf.toString();
     }
 
