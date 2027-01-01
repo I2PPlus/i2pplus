@@ -808,8 +808,9 @@ public class SAMStreamSink {
                         // destination file and let SAM create a transient destination.
                         dest = "TRANSIENT";
                         if (!new File(_destFile).delete() && _log.shouldWarn())
-                            _log.warn("Deleting the old destination file failed -> Replacing it anyway" +
-                                      "\n* File: " + _destFile);
+                            _log.warn(Log.packRow("Deleting the old destination file failed -> "
+                                                  + "Replacing it anyway",
+                                                  "File: " + _destFile));
                         if (_log.shouldDebug())
                             _log.debug("Requesting new transient destination");
                     }
