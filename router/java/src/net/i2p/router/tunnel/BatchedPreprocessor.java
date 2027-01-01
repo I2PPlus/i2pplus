@@ -520,10 +520,8 @@ class BatchedPreprocessor extends TrivialPreprocessor {
         if (timingBuf != null)
             timingBuf.append("; Total time: ").append(System.currentTimeMillis()-start).append("ms");
 
-        if (timingBuf != null)
-            if (_log.shouldDebug()) {
-                _log.debug(timingBuf.toString());
-            }
+        if (timingBuf != null && _log.shouldDebug())
+            _log.debug(timingBuf.toString());
         // sent everything from the pending list, no need to delayed flush
         return false;
     }

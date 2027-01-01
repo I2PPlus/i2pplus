@@ -2173,10 +2173,8 @@ public class Router implements RouterClock.ClockShiftListener {
 
         if (!SystemVersion.isAndroid()) {
             File f = getPingFile();
-            if (!f.delete())
-                if (_log.shouldWarn()) {
-                    _log.warn("Failed to delete ping file " + f.getName());
-                }
+            if (!f.delete() && _log.shouldWarn())
+                _log.warn("Failed to delete ping file " + f.getName());
         }
 
         // Only do this on Android. On desktop, rogue threads

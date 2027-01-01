@@ -65,18 +65,17 @@ class ExpireRoutersJob extends JobImpl {
         if (getContext().commSystem().getStatus() != Status.DISCONNECTED &&
             _facade.getKnownRouters() > 1000) {
             int removed = expireKeys();
-            if (_log.shouldInfo())
+            if (_log.shouldInfo()) {
                 if (removed == 1)
                     _log.info("Deleted " + removed + " expired RouterInfo file from NetDb");
                 else if (removed > 1)
-                    if (_log.shouldInfo()) {
-                        _log.info("Deleted " + removed + " expired RouterInfo files from NetDb");
-                    }
+                    _log.info("Deleted " + removed + " expired RouterInfo files from NetDb");
                 else if (_log.shouldDebug() && _facade.getKnownRouters() > 2000)
                     _log.debug("No expired RouterInfo files found -> Next check in " +
                                DataHelper.formatDuration(RERUN_DELAY_MS / 5));
                 else if (_log.shouldDebug())
                     _log.debug("No expired RouterInfo files found -> Next check in " + DataHelper.formatDuration(RERUN_DELAY_MS));
+            }
         }
         if (getContext().netDb().getKnownRouters() > 2000)
             requeue(RERUN_DELAY_MS / 5);

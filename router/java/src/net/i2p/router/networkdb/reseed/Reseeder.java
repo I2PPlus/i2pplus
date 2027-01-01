@@ -517,26 +517,22 @@ public class Reseeder {
                         _log.warn("Ensure that nothing blocks outbound HTTP or HTTPS, and check the logs" +
                                           "\n* If nothing helps, read the FAQ about reseeding manually");
                     if (_url == null || "https".equals(_url.getScheme())) {
-                        if (_sproxyHost != null && _sproxyPort > 0)
-                            if (_log.shouldWarn()) {
+                        if (_sproxyHost != null && _sproxyPort > 0) {
+                            if (_log.shouldWarn())
                                 _log.warn("Check the current proxy setting" +
-                                                  " -> Type: " + getDisplayString(_sproxyType) +
-                                                   " * Host: " + _sproxyHost + " * Port: " + _sproxyPort);
-                            }
-                        else
-                            if (_log.shouldWarn()) {
-                                _log.warn("Consider enabling a proxy for https on the reseed configuration page");
-                            }
+                                          " -> Type: " + getDisplayString(_sproxyType) +
+                                           " * Host: " + _sproxyHost + " * Port: " + _sproxyPort);
+                        } else if (_log.shouldWarn()) {
+                            _log.warn("Consider enabling a proxy for https on the reseed configuration page");
+                        }
                     } else {
-                        if (_proxyHost != null && _proxyPort > 0)
-                            if (_log.shouldWarn()) {
+                        if (_proxyHost != null && _proxyPort > 0) {
+                            if (_log.shouldWarn())
                                 _log.warn("Check the HTTP proxy setting" +
-                                                  " -> Host: " + _proxyHost + " * Port: " + _proxyPort);
-                            }
-                        else
-                            if (_log.shouldWarn()) {
-                                _log.warn("Consider enabling an HTTP proxy on the reseed configuration page");
-                            }
+                                          " -> Host: " + _proxyHost + " * Port: " + _proxyPort);
+                        } else if (_log.shouldWarn()) {
+                            _log.warn("Consider enabling an HTTP proxy on the reseed configuration page");
+                        }
                     }
                 } // else < 0, no valid URLs
                 String old = _checker.getError();
@@ -941,14 +937,10 @@ public class Reseeder {
                 _log.error(msg);
                 errors++;
             } finally {
-                if (!contentRaw.delete())
-                    if (_log.shouldWarn()) {
-                        _log.warn("Failed to delete temp file " + contentRaw.getName());
-                    }
-                if (zip != null && !zip.delete())
-                    if (_log.shouldWarn()) {
-                        _log.warn("Failed to delete temp zip file " + zip.getName());
-                    }
+                if (!contentRaw.delete() && _log.shouldWarn())
+                    _log.warn("Failed to delete temp file " + contentRaw.getName());
+                if (zip != null && !zip.delete() && _log.shouldWarn())
+                    _log.warn("Failed to delete temp zip file " + zip.getName());
             }
 
             int[] rv = new int[2];
@@ -997,10 +989,8 @@ public class Reseeder {
                         !name.endsWith(ROUTERINFO_SUFFIX) ||
                         !f.isFile()) {
                         if (_log.shouldWarn()) {_log.warn(sb.append("Skipping ").append(f).toString()); sb.setLength(0);}
-                        if (!f.delete())
-                            if (_log.shouldWarn()) {
-                                _log.warn(sb.append("Failed to delete unwanted RouterInfo ").append(f.getName()).toString());
-                            }
+                        if (!f.delete() && _log.shouldWarn())
+                            _log.warn(sb.append("Failed to delete unwanted RouterInfo ").append(f.getName()).toString());
                         sb.setLength(0);
                         errors++;
                         continue;
@@ -1008,10 +998,8 @@ public class Reseeder {
                     File to = new File(netDbDir, name);
                     if (FileUtil.rename(f, to)) {fetched++;}
                     else {
-                        if (!f.delete())
-                            if (_log.shouldWarn()) {
-                                _log.warn(sb.append("Failed to delete RouterInfo ").append(f.getName()).toString());
-                            }
+                        if (!f.delete() && _log.shouldWarn())
+                            _log.warn(sb.append("Failed to delete RouterInfo ").append(f.getName()).toString());
                         sb.setLength(0);
                         errors++;
                     }
@@ -1097,10 +1085,8 @@ public class Reseeder {
                           "\n* Host: " + url.getHost() + " * HTTP Status: " + status +
                           " * Elapsed: " + DataHelper.formatDuration(_context.clock().now() - started) +
                           " * Budget: " + DataHelper.formatDuration(RESEED_TOTAL_TIMEOUT));
-            if (!out.delete())
-                if (_log.shouldWarn()) {
-                    _log.warn("Failed to delete temp file " + out.getName());
-                }
+            if (!out.delete() && _log.shouldWarn())
+                _log.warn("Failed to delete temp file " + out.getName());
             return null;
         }
 

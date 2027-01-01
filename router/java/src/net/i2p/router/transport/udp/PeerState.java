@@ -1343,16 +1343,12 @@ public class PeerState {
                 undeliverable.add(state.getMessageId());
             }
         }
-        if (expired != null && !expired.isEmpty())
-            if (_log.shouldInfo()) {
-                _log.info(messagesRow("Message expired before it reached [" + _shortHash +
-                                      "] -> Failing " + expired.size() + " messages", expired));
-            }
-        if (undeliverable != null && !undeliverable.isEmpty())
-            if (_log.shouldWarn()) {
-                _log.warn(messagesRow("Unable to send a direct message to [" + _shortHash +
-                                      "] -> Dropping " + undeliverable.size() + " messages", undeliverable));
-            }
+        if (expired != null && !expired.isEmpty() && _log.shouldInfo())
+            _log.info(messagesRow("Message expired before it reached [" + _shortHash +
+                                  "] -> Failing " + expired.size() + " messages", expired));
+        if (undeliverable != null && !undeliverable.isEmpty() && _log.shouldWarn())
+            _log.warn(messagesRow("Unable to send a direct message to [" + _shortHash +
+                                  "] -> Dropping " + undeliverable.size() + " messages", undeliverable));
 
         if (failedSize > 0) {
             if (totalFail) {
@@ -1365,12 +1361,10 @@ public class PeerState {
                 boolean heldOff = hash != null && est != null;
                 if (heldOff)
                     est.markFirstMessageFailure(hash);
-                if (logWarn)
-                    if (_log.shouldWarn()) {
-                        _log.warn(firstMessageFailRow(toShortString(),
-                                                      heldOff ? EstablishmentManager.FIRST_FAIL_BACKOFF_MS
-                                                              : -1));
-                    }
+                if (logWarn && _log.shouldWarn())
+                    _log.warn(firstMessageFailRow(toShortString(),
+                                                  heldOff ? EstablishmentManager.FIRST_FAIL_BACKOFF_MS
+                                                          : -1));
                 _transport.sendDestroy(this, SSU2Util.REASON_FRAME_TIMEOUT);
                 _transport.dropPeer(this, true, "OB First Message Fail");
                 _cachedOutboundCount = 0;

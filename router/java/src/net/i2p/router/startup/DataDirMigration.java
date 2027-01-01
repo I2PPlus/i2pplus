@@ -1011,10 +1011,8 @@ public class DataDirMigration {
             if (!sd.mkdir()) {return false;}
         }
         boolean rv = FileUtil.rename(from, to);
-        if (!rv)
-            if (_log.shouldWarn()) {
-                _log.warn("Moving " + from.getName() + " failed -> Destination: " + to.getPath());
-            }
+        if (!rv && _log.shouldWarn())
+            _log.warn("Moving " + from.getName() + " failed -> Destination: " + to.getPath());
         return rv;
     }
 
