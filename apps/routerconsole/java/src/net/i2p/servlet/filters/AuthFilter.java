@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Cookie;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
 import net.i2p.router.web.CSSHelper;
 import net.i2p.router.web.ConsolePasswordManager;
@@ -470,7 +471,7 @@ public class AuthFilter implements Filter {
         } catch (Exception e) {
             _log.warnThrottled("authfilter-basic-auth-failed",
                                "Cannot read the basic authorization header -> Redirecting to the login page" +
-                               "\n* Reason: " + e.getMessage());
+                               "\n* Reason: " + DataHelper.messageOf(e));
         }
         return null;
     }

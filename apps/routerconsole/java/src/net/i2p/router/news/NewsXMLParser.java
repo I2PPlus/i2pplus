@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Log;
 import org.cybergarage.util.Debug;
 import org.cybergarage.xml.Attribute;
@@ -420,13 +421,13 @@ public class NewsXMLParser {
                             throw ipe;
                           case SKIP_ENTRY:
                             if (_log.shouldDebug())
-                                _log.debug("Skipped a news entry -> " + ipe.getMessage());
+                                _log.debug("Skipped a news entry -> " + DataHelper.messageOf(ipe));
                             e = null;
                             break;
                           case REMOVE_ATTRIBUTE:
                           case REMOVE_ELEMENT:
                             if (_log.shouldDebug())
-                                _log.debug("Removed a news element -> " + ipe.getMessage());
+                                _log.debug("Removed a news element -> " + DataHelper.messageOf(ipe));
                             continue;
                           case ALLOW_ALL:
                           default:

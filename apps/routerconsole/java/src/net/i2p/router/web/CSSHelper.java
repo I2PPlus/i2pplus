@@ -10,6 +10,7 @@ import java.util.WeakHashMap;
 import javax.servlet.http.HttpSession;
 
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.router.Router;
 import net.i2p.router.RouterContext;
 import net.i2p.servlet.util.ServletUtil;
@@ -336,7 +337,7 @@ public class CSSHelper extends HelperBase {
             // still renders and FormHandler's static fallback validates on submit.
             _log.warnThrottled("csshelper-nonce-session-gone",
                                "Session expired mid-render -> Using the static nonce" +
-                               "\n* Reason: " + ise.getMessage());
+                               "\n* Reason: " + DataHelper.messageOf(ise));
             return getNonce();
         }
         return rv;

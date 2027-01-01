@@ -326,7 +326,7 @@ public class GraphListener implements RateSummaryListener {
                 // org.jrobin.core.RrdException: Bad sample timestamp 1264343107. Last update time was 1264343172, at least one second step is required
                 _log.warnThrottled("graphlistener-sample-step",
                                    "Cannot record the sample for " + rateName() + " -> Skipped this step" +
-                                   "\n* Reason: " + re.getMessage());
+                                   "\n* Reason: " + DataHelper.messageOf(re));
             } catch (RuntimeException rte) {
                 // Broad guard: any unchecked throwable from the RRD library must be counted the
                 // same way as IOException, or it escapes the periodic rate tick, kills that rate

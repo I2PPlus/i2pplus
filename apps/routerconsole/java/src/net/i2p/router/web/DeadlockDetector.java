@@ -6,6 +6,7 @@ import java.lang.management.ThreadMXBean;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.i2p.app.ClientAppManager;
 import net.i2p.app.NotificationService;
+import net.i2p.data.DataHelper;
 import net.i2p.router.RouterContext;
 import net.i2p.router.util.EventLog;
 import net.i2p.util.Log;
@@ -141,7 +142,7 @@ public class DeadlockDetector extends SimpleTimer2.TimedEvent {
             Log log = ctx.logManager().getLog(DeadlockDetector.class);
             log.warnThrottled("deadlockdetector-notify-failed",
                               "Cannot notify the desktop GUI of the deadlock -> The notification is lost" +
-                              "\n* Reason: " + t.getMessage());
+                              "\n* Reason: " + DataHelper.messageOf(t));
             return false;
         }
         return true;
