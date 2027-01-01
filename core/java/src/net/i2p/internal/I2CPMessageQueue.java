@@ -137,7 +137,8 @@ public abstract class I2CPMessageQueue implements Closeable {
     public void close() {
         if (!offer(new PoisonI2CPMessage())) {
             Log log = I2PAppContext.getGlobalContext().logManager().getLog(I2CPMessageQueue.class);
-            log.warn("Failed to send close message - queue full");
+            if (log.shouldWarn())
+                log.warn("Failed to send close message - queue full");
         }
     }
 }

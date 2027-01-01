@@ -108,9 +108,10 @@ class PersistenceHelper {
                 return rv >= 0 ? rv : 0;
             } catch (NumberFormatException nfe) {
                 Log log = I2PAppContext.getGlobalContext().logManager().getLog(PersistenceHelper.class);
-                log.warn("Parsing persisted stat value failed -> Using zero" +
-                         "\n* Statistic: " + prefix + name + " * Value: " + val +
-                         Log.errorWords(nfe));
+                if (log.shouldWarn())
+                    log.warn("Parsing persisted stat value failed -> Using zero" +
+                             "\n* Statistic: " + prefix + name + " * Value: " + val +
+                             Log.errorWords(nfe));
             }
         }
         return 0;
@@ -131,9 +132,10 @@ class PersistenceHelper {
                 return Double.parseDouble(val);
             } catch (NumberFormatException nfe) {
                 Log log = I2PAppContext.getGlobalContext().logManager().getLog(PersistenceHelper.class);
-                log.warn("Parsing persisted stat value failed -> Using zero" +
-                         "\n* Statistic: " + prefix + name + " * Value: " + val +
-                         Log.errorWords(nfe));
+                if (log.shouldWarn())
+                    log.warn("Parsing persisted stat value failed -> Using zero" +
+                             "\n* Statistic: " + prefix + name + " * Value: " + val +
+                             Log.errorWords(nfe));
             }
         }
         return 0;
@@ -156,9 +158,10 @@ class PersistenceHelper {
                 return rv >= 0 ? rv : 0;
             } catch (NumberFormatException nfe) {
                 Log log = I2PAppContext.getGlobalContext().logManager().getLog(PersistenceHelper.class);
-                log.warn("Parsing persisted stat value failed -> Using zero" +
-                         "\n* Statistic: " + prefix + name + " * Value: " + val +
-                         Log.errorWords(nfe));
+                if (log.shouldWarn())
+                    log.warn("Parsing persisted stat value failed -> Using zero" +
+                             "\n* Statistic: " + prefix + name + " * Value: " + val +
+                             Log.errorWords(nfe));
             }
         }
         return 0;

@@ -948,10 +948,12 @@ public class EncryptedLeaseSet extends LeaseSet2 {
             _log.debug("Outer signature: " + _signature);
         }
         if (!super.verifySignature()) {
-            _log.warn("Encrypted LeaseSet2 outer signature verification failed");
+            if (_log.shouldWarn())
+                _log.warn("Encrypted LeaseSet2 outer signature verification failed");
             return false;
         }
-        _log.info("Encrypted LeaseSet2 outer signature verification succeeded");
+        if (_log.shouldInfo())
+            _log.info("Encrypted LeaseSet2 outer signature verification succeeded");
         if (_unblindedSPK == null) {
             // Not a finding: an encrypted lease set is encrypted for whoever
             // asked for it, so a router storing or relaying one normally has no
@@ -967,10 +969,12 @@ public class EncryptedLeaseSet extends LeaseSet2 {
         try {
             decrypt(clientKey);
         } catch (DataFormatException dfe) {
-            _log.warn("Encrypted LeaseSet2 decryption failure -> " + dfe.getMessage());
+            if (_log.shouldWarn())
+                _log.warn("Encrypted LeaseSet2 decryption failure -> " + dfe.getMessage());
             return false;
         } catch (IOException ioe) {
-            _log.warn("Encrypted LeaseSet2 decryption failure -> " + ioe.getMessage());
+            if (_log.shouldWarn())
+                _log.warn("Encrypted LeaseSet2 decryption failure -> " + ioe.getMessage());
             return false;
         }
         if (_log.shouldDebug()) {
@@ -980,8 +984,12 @@ public class EncryptedLeaseSet extends LeaseSet2 {
             _log.debug("Inner sig: " + _decryptedLS2.getSignature());
         }
         boolean rv = _decryptedLS2.verifySignature();
-        if (!rv) _log.warn("Encrypted LeaseSet2 inner signature verification failed");
-        else _log.info("Encrypted LeaseSet2 inner signature verification succeeded");
+        if (!rv) {
+            if (_log.shouldWarn())
+                _log.warn("Encrypted LeaseSet2 inner signature verification failed");
+        } else if (_log.shouldInfo()) {
+            _log.info("Encrypted LeaseSet2 inner signature verification succeeded");
+        }
         return rv;
     }
 

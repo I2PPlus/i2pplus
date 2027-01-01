@@ -332,8 +332,9 @@ public class FortunaRandomSource extends RandomSource implements EntropyHarveste
             // state it had, so the only signal is this warning. No trace - the
             // frames are GNU-Crypto's seeding loop, and the row says what was lost.
             Log log = _context.logManager().getLog(FortunaRandomSource.class);
-            log.warn("Feeding reseed entropy failed -> Keeping PRNG state" +
-                     Log.errorWords(e));
+            if (log.shouldWarn())
+                log.warn("Feeding reseed entropy failed -> Keeping PRNG state" +
+                         Log.errorWords(e));
         }
     }
 

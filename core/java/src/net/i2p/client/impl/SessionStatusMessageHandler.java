@@ -42,18 +42,26 @@ class SessionStatusMessageHandler extends HandlerImpl {
         SessionStatusMessage msg = (SessionStatusMessage) message;
         session.setSessionId(msg.getSessionId());
         switch (msg.getStatus()) {
-            case SessionStatusMessage.STATUS_CREATED: _log.info("Session created successfully");
+            case SessionStatusMessage.STATUS_CREATED:
+                if (_log.shouldInfo())
+                    _log.info("Session created successfully");
                 break;
-            case SessionStatusMessage.STATUS_DESTROYED: _log.warn("Session destroyed");
+            case SessionStatusMessage.STATUS_DESTROYED:
                 // Spec says router should send this message in response to DestroySessionMessage.
                 // However, Java router side does not, other implementations may.
                 // As this should be only in response to DestroySession, should be safe to ignore it here.
+                if (_log.shouldWarn())
+                    _log.warn("Session destroyed");
                 break;
-            case SessionStatusMessage.STATUS_INVALID: _log.warn("Session invalid");
+            case SessionStatusMessage.STATUS_INVALID:
+                if (_log.shouldWarn())
+                    _log.warn("Session invalid");
                 session.propagateError("Invalid", new I2PSessionException("Session Status Message received"));
                 session.destroySession(); // ok, honor this destroy message, because we're b0rked
                 break;
-            case SessionStatusMessage.STATUS_UPDATED: _log.info("Session status updated");
+            case SessionStatusMessage.STATUS_UPDATED:
+                if (_log.shouldInfo())
+                    _log.info("Session status updated");
                 break;
             default: if (_log.shouldWarn()) _log.warn("Unknown session status sent: " + msg.getStatus());
         }
