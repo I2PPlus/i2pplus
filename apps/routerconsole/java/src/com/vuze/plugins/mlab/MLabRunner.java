@@ -110,7 +110,8 @@ public class MLabRunner {
         if (!_running.compareAndSet(false, true)) {
             listener.reportSummary("Test already running");
             listener.reportDetail("Test already running");
-            _log.warn("Test already running");
+            if (_log.shouldWarn())
+                _log.warn("Bandwidth test requested while another test runs -> Declined");
             return null;
         }
         final ToolRun run = new ToolRunImpl();
@@ -121,7 +122,8 @@ public class MLabRunner {
                 public void run() {
                     boolean completed = false;
                     try{
-                        _log.warn("Starting NDT Test");
+                        if (_log.shouldWarn())
+                            _log.warn("Bandwidth test requested -> Starting the test");
 
                         // String host = "ndt.iupui.donar.measurement-lab.org";
                         // String host = "jlab4.jlab.org";
@@ -182,24 +184,24 @@ public class MLabRunner {
                                         boolean ipv6 = !Addresses.isConnected() && Addresses.isConnectedIPv6();
                                         for (Object o : ips) {
                                             String ip = (String) o;
-                                            if (ipv6) {
-                                                if (ip.indexOf(':') >= 0) {
-                                                    server_host = ip;
-                                                    _log.warn("Using provided IP: " + server_host);
-                                                    break;
-                                                }
-                                            } else {
-                                                if (ip.indexOf('.') >= 0) {
-                                                    server_host = ip;
-                                                    _log.warn("Using provided IP: " + server_host);
-                                                    break;
-                                                }
+                                            // an IPv6 test takes an address with a colon, an IPv4 test one with a dot
+                                            boolean usable = ipv6 ? ip.indexOf(':') >= 0 : ip.indexOf('.') >= 0;
+                                            if (!usable) {
+                                                continue;
                                             }
+                                            server_host = ip;
+                                            if (_log.shouldWarn())
+                                                _log.warn(Log.packRow("Name server listed its servers -> Using one",
+                                                                      "Address: " + server_host,
+                                                                      "Family: " + (ipv6 ? "IPv6" : "IPv4")));
+                                            break;
                                         }
                                     }
                                 }
                             } catch (Exception e) {
-                                if (_log.shouldWarn()) {_log.warn("Failed to get server", e);}
+                                if (_log.shouldWarn())
+                                    _log.warn(Log.packRow("Name server reply could not be read -> Falling back",
+                                                          "Error: " + DataHelper.messageOf(e)));
                             }
                         }
 
@@ -208,7 +210,8 @@ public class MLabRunner {
                             server_host = "ndt.iupui.donar.measurement-lab.org";
                             useSSL = false;
                             if (_log.shouldWarn()) {
-                                _log.warn("Failed to select server, falling back to donar method");
+                                _log.warn(Log.packRow("Name server gave no address -> Using the built-in server",
+                                                      "Server: " + server_host));
                             }
                         }
 
@@ -233,9 +236,9 @@ public class MLabRunner {
                             {
                                 public void cancelled() {
                                     cancelled.set(true);
-                                    _log.warn("TRL cancelling test");
+                                    if (_log.shouldWarn())
+                                        _log.warn("Bandwidth test cancelled -> Stopping the test");
                                     test.killIt();
-                                    _log.warn("TRL cancelled test");
                                 }
 
                                 public String getStatus() {
@@ -275,7 +278,8 @@ public class MLabRunner {
                                 "Bps, down=" + DataHelper.formatSize2Decimal(down_bps, false) + "Bps";
                         }
 
-                        _log.warn(result_str);
+                        if (_log.shouldWarn())
+                            _log.warn(result_str);
                         completed = true;
                         if (listener != null){
                             listener.reportSummary(result_str);
@@ -364,7 +368,12 @@ public class MLabRunner {
                 try{
                     l.cancelled();
                 }catch( Throwable e ){
-                    _log.warn("?", e);
+                    if (_log.shouldWarn())
+                        _log.warnThrottled("mlab-listener-cancel",
+                                          Log.packRow("Bandwidth test cancel reported to a listener "
+                                                      + "-> The listener failed",
+                                                      "Listener: " + l.getClass().getName(),
+                                                      "Error: " + DataHelper.messageOf(e)));
                 }
             }
         }
@@ -379,7 +388,11 @@ public class MLabRunner {
                 try{
                     l.cancelled();
                 }catch( Throwable e ){
-                    _log.warn("?", e);
+                    if (_log.shouldWarn())
+                        _log.warn(Log.packRow("Listener added after the bandwidth test stopped "
+                                              + "-> Its notification failed",
+                                              "Listener: " + l.getClass().getName(),
+                                              "Error: " + DataHelper.messageOf(e)));
                 }
             }
         }
