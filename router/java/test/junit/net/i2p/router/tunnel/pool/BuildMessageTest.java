@@ -6,6 +6,7 @@ import net.i2p.I2PAppContext;
 import net.i2p.crypto.EncType;
 import net.i2p.crypto.KeyPair;
 import net.i2p.data.Base64;
+import net.i2p.data.DataHelper;
 import net.i2p.data.EmptyProperties;
 import net.i2p.data.Hash;
 import net.i2p.data.PrivateKey;
@@ -36,20 +37,32 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * <p>Creates an encrypted TunnelBuildMessage, decrypts its layers (as it would be
- * during transmission), injects replies, then handles the TunnelBuildReplyMessage
- * (unwrapping the reply encryption and reading the replies).
+ * <p>Creates an encrypted TunnelBuildMessage, decrypts its layers as they would be
+ * during transmission, injects replies, then handles the TunnelBuildReplyMessage by
+ * unwrapping the reply encryption and reading the replies.
  *
  * <p>Runs all six build types: outbound and inbound, each in ElGamal, ECIES and
  * short-ECIES form.
  */
 public class BuildMessageTest extends TestCase {
+    /** <p>Identity hash of each hop, in tunnel order.</p> */
     private Hash _peers[];
+    /** <p>Private key of each hop, matching {@link #_peers}.</p> */
     private PrivateKey _privKeys[];
+    /** <p>Public key of each hop, matching {@link #_peers}.</p> */
     private PublicKey _pubKeys[];
+    /** <p>Router the reply is addressed to, carried in every build record.</p> */
     private Hash _replyRouter;
+    /** <p>Tunnel id the reply is addressed to, carried in every build record.</p> */
     private long _replyTunnel;
 
+    /** <p>A build-message test needs no state of its own before a run.</p> */
+    public BuildMessageTest() {}
+
+    /**
+     * <p>Builds, layers, decrypts and replies to a tunnel build message of each of
+     * the six build types, and asserts every peer agreed to the tunnel.
+     */
     public void testBuildMessage() {
         // Absolute config path - the no-arg constructor would write
         // router.config into the working directory, i.e. the source tree.
@@ -69,9 +82,9 @@ public class BuildMessageTest extends TestCase {
      */
     private void x_testBuildMessage(RouterContext ctx, int testType) {
         Log log = ctx.logManager().getLog(getClass());
-        if (log.shouldDebug()) {
-            log.debug("\n================================================================" + "\nTest " + testType + "\n================================================================");
-        }
+        if (log.shouldDebug())
+            log.debug(Log.packRow("Build message test starting -> Encrypting the records",
+                                  "Build: " + typeName(testType)));
         // set our keys to avoid NPE
         KeyPair kpr = ctx.keyGenerator().generatePKIKeys((testType == 1 || testType == 4) ? EncType.ELGAMAL_2048 : EncType.ECIES_X25519);
         PublicKey k1 = kpr.getPublic();
@@ -106,9 +119,9 @@ public class BuildMessageTest extends TestCase {
         }
         BuildMessageGenerator.layeredEncrypt(ctx, msg, cfg, order);
 
-        if (log.shouldDebug()) {
-            log.debug("\n================================================================" + "\nMessage fully encrypted" + "\n" + cfg.toStringFull() + "\n================================================================");
-        }
+        if (log.shouldDebug())
+            log.debug(Log.packRow("Build message fully encrypted -> Read back for the reply",
+                                  cfg.toStringFull()));
 
         if (testType == 3 || testType == 6) {
             // test read/write for new messages
@@ -117,7 +130,7 @@ public class BuildMessageTest extends TestCase {
                 I2NPMessage msg2 = (new I2NPMessageHandler(ctx)).readMessage(data);
                 msg = (TunnelBuildMessage) msg2;
             } catch (Exception e) {
-                log.error("TBM out/in fail", e);
+                log.error("Tunnel build message could not be read back -> The test fails", e);
                 assertTrue(e.toString(), false);
             }
         }
@@ -160,23 +173,59 @@ public class BuildMessageTest extends TestCase {
             msg.setRecord(ourSlot, reply);
 
             if (testType == 1 || testType == 4) {
-                if (log.shouldDebug()) {
-                    log.debug("Read slot " + ourSlot + " containing hop " + i + " @ " + _peers[i].toBase64() + " receives on " + ourId + " sending to " + nextId + " replyKey " + Base64.encode(req.readReplyKey().getData()) + " replyIV " + Base64.encode(req.readReplyIV()) + " on " + nextPeer.toBase64() + " inGW? " + isInGW + " outEnd? " + isOutEnd + " time difference " + (now - time));
-                }
+                if (log.shouldDebug())
+                    log.debug(Log.packRow("Build record read at this hop -> Decrypting with ElGamal",
+                                          "Slot: " + ourSlot,
+                                          "Hop: " + i,
+                                          "Router: " + routerHash(_peers[i]),
+                                          "Receives on: " + ourId,
+                                          "Sends to: " + nextId,
+                                          "Reply key: " + Log.bounded(Base64.encode(req.readReplyKey().getData()),
+                                                                      Log.segmentBudget("Reply key: ")),
+                                          "Reply IV: " + Base64.encode(req.readReplyIV()),
+                                          "Next router: " + routerHash(nextPeer),
+                                          "Inbound gateway: " + isInGW,
+                                          "Outbound endpoint: " + isOutEnd,
+                                          "Request time skew: " + DataHelper.formatDuration(now - time)));
             } else if (testType == 2 || testType == 5) {
-                if (log.shouldDebug()) {
-                    log.debug("Read slot " + ourSlot + " containing hop " + i + " @ " + _peers[i].toBase64() + " receives on " + ourId + " sending to " + nextId + " replyKey " + Base64.encode(req.readReplyKey().getData()) + " replyIV " + Base64.encode(req.readReplyIV()) + " chachaKey " + Base64.encode(req.getChaChaReplyKey().getData()) + " chachaAD " + Base64.encode(req.getChaChaReplyAD()) + " on " + nextPeer.toBase64() + " inGW? " + isInGW + " outEnd? " + isOutEnd + " time difference " + (now - time));
-                }
+                if (log.shouldDebug())
+                    log.debug(Log.packRow("Build record read at this hop -> Decrypting with ECIES",
+                                          "Slot: " + ourSlot,
+                                          "Hop: " + i,
+                                          "Router: " + routerHash(_peers[i]),
+                                          "Receives on: " + ourId,
+                                          "Sends to: " + nextId,
+                                          "Reply key: " + Log.bounded(Base64.encode(req.readReplyKey().getData()),
+                                                                      Log.segmentBudget("Reply key: ")),
+                                          "ChaCha key: " + Log.bounded(
+                                                  Base64.encode(req.getChaChaReplyKey().getData()),
+                                                  Log.segmentBudget("ChaCha key: ")),
+                                          "ChaCha AD: " + Base64.encode(req.getChaChaReplyAD()),
+                                          "Next router: " + routerHash(nextPeer),
+                                          "Inbound gateway: " + isInGW,
+                                          "Outbound endpoint: " + isOutEnd,
+                                          "Request time skew: " + DataHelper.formatDuration(now - time)));
             } else {
-                if (log.shouldDebug()) {
-                    log.debug("Read slot " + ourSlot + " containing hop " + i + " @ " + _peers[i].toBase64() + " receives on " + ourId + " sending to " + nextId + " chachaKey " + Base64.encode(req.getChaChaReplyKey().getData()) + " chachaAD " + Base64.encode(req.getChaChaReplyAD()) + " on " + nextPeer.toBase64() + " inGW? " + isInGW + " outEnd? " + isOutEnd + " time difference " + (now - time));
-                }
+                if (log.shouldDebug())
+                    log.debug(Log.packRow("Build record read at this hop -> Decrypting with short ECIES",
+                                          "Slot: " + ourSlot,
+                                          "Hop: " + i,
+                                          "Router: " + routerHash(_peers[i]),
+                                          "Receives on: " + ourId,
+                                          "Sends to: " + nextId,
+                                          "ChaCha key: " + Log.bounded(
+                                                  Base64.encode(req.getChaChaReplyKey().getData()),
+                                                  Log.segmentBudget("ChaCha key: ")),
+                                          "ChaCha AD: " + Base64.encode(req.getChaChaReplyAD()),
+                                          "Next router: " + routerHash(nextPeer),
+                                          "Inbound gateway: " + isInGW,
+                                          "Outbound endpoint: " + isOutEnd,
+                                          "Request time skew: " + DataHelper.formatDuration(now - time)));
             }
         }
 
-        if (log.shouldDebug()) {
-            log.debug("\n================================================================" + "\nAll hops traversed and replies gathered" + "\n================================================================");
-        }
+        if (log.shouldDebug())
+            log.debug("All hops traversed -> Replies gathered for every record");
 
         // now all of the replies are populated, toss 'em into a reply message and handle it
         TunnelBuildReplyMessage reply;
@@ -192,7 +241,7 @@ public class BuildMessageTest extends TestCase {
                 reply = (OutboundTunnelBuildReplyMessage) msg2;
             } catch (Exception e) {
                 reply = null;
-                log.error("OTBRM out/in fail", e);
+                log.error("Tunnel build reply message could not be read back -> The test fails", e);
                 assertTrue(e.toString(), false);
             }
         } else {
@@ -212,10 +261,45 @@ public class BuildMessageTest extends TestCase {
             if (statuses[record].code != 0) allAgree = false;
         }
 
-        if (log.shouldDebug()) {
-            log.debug("\n================================================================" + "\nTest " + testType + " complete, all peers agree? " + allAgree + "\n================================================================");
-        }
+        if (log.shouldDebug())
+            log.debug(Log.packRow("Build message test complete -> "
+                                  + (allAgree ? "All peers agreed" : "A peer disagreed"),
+                                  "Build: " + typeName(testType)));
         assertTrue("All peers agree", allAgree);
+    }
+
+    /**
+     * <p>What a build type number builds, for a row that has to say more than the
+     * number.
+     *
+     * @param testType the build type: 1-3 outbound and 4-6 inbound, each in
+     *                 ElGamal, ECIES and short-ECIES form
+     * @return the build in words, never null
+     */
+    private static String typeName(int testType) {
+        String direction = testType > 3 ? "inbound" : "outbound";
+        switch (testType > 3 ? testType - 3 : testType) {
+        case 1:
+            return direction + " ElGamal";
+        case 2:
+            return direction + " ECIES";
+        case 3:
+            return direction + " short ECIES";
+        default:
+            return "unknown build type " + testType;
+        }
+    }
+
+    /**
+     * <p>Six characters of a router's hash in the bracketed form the console links,
+     * so a peer named in a test row is a link instead of 44 characters of base64
+     * nobody compares by eye.
+     *
+     * @param hash the router's identity hash, not null
+     * @return the bracketed six-character form, never null
+     */
+    private static String routerHash(Hash hash) {
+        return '[' + hash.toBase64().substring(0, 6) + ']';
     }
 
     private static final List<Integer> pickOrder() {
