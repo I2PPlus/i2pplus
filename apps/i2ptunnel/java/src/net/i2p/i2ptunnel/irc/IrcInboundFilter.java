@@ -92,7 +92,8 @@ public class IrcInboundFilter implements Runnable {
             in = new BufferedReader(new InputStreamReader(remote.getInputStream(), StandardCharsets.ISO_8859_1));
             output=local.getOutputStream();
         } catch (IOException e) {
-            _log.warn("[IRC Client] Inbound streams not opened -> " + IRCFilter.failureReason(e));
+            if (_log.shouldWarn())
+                _log.warn("[IRC Client] Inbound streams not opened -> " + IRCFilter.failureReason(e));
             return;
         }
         if (_log.shouldDebug())
@@ -188,12 +189,14 @@ public class IrcInboundFilter implements Runnable {
         if (IRCFilter.isMotd(line)) {
             _motdLines++;
             if (IRCFilter.isMotdEnd(line)) {
-                _log.debug("[IRC Client] MOTD received -> " + _motdLines + " lines");
+                if (_log.shouldDebug())
+                    _log.debug("[IRC Client] MOTD received -> " + _motdLines + " lines");
                 _motdLines = 0;
             }
             return;
         }
         if (IRCFilter.isChatter(line)) {return;}
-        _log.debug("[IRC Client] Inbound message -> " + IRCFilter.echo(line));
+        if (_log.shouldDebug())
+            _log.debug("[IRC Client] Inbound message -> " + IRCFilter.echo(line));
     }
 }

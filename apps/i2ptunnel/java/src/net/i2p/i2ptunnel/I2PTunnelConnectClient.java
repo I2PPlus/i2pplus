@@ -405,14 +405,17 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
             // finally cleanup below.
             runnerStarted = true;
         } catch (IOException ex) {
-            _log.info(getPrefix(requestId) + "Error trying to connect", ex);
+            if (_log.shouldInfo())
+                _log.info(getPrefix(requestId) + "Error trying to connect", ex);
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch (I2PException ex) {
-            _log.info(getPrefix(requestId) + "Error trying to connect", ex);
+            if (_log.shouldInfo())
+                _log.info(getPrefix(requestId) + "Error trying to connect", ex);
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } catch (OutOfMemoryError oom) {
             IOException ex = new IOException("OOM");
-            _log.info(getPrefix(requestId) + "Error trying to connect", ex);
+            if (_log.shouldInfo())
+                _log.info(getPrefix(requestId) + "Error trying to connect", ex);
             handleClientException(ex, out, targetRequest, usingWWWProxy, currentProxy, requestId);
         } finally {
             // Once a runner started, its own finally closes both the local

@@ -247,8 +247,9 @@ public class I2PTunnelIRCClient extends I2PTunnelClientBase {
         } catch (IOException | I2PException ex) {
             // generally NoRouteToHostException or a connect timeout
             String reason = ex.getMessage();
-            _log.warn("[IRC Client] Connect failed after " + failures + " attempts -> " +
-                      (reason != null ? reason : ex.getClass().getSimpleName()));
+            if (_log.shouldWarn())
+                _log.warn("[IRC Client] Connect failed after " + failures + " attempts -> " +
+                          (reason != null ? reason : ex.getClass().getSimpleName()));
             try {
                 // Send a response so the user doesn't just see a disconnect
                 // and blame his router or the network.

@@ -106,18 +106,21 @@ class SOCKS4aServer extends SOCKSServer {
         case Command.CONNECT:
             break;
         case Command.BIND:
-            _log.debug("BIND command is not supported!");
+            if (_log.shouldDebug())
+                _log.debug("BIND command is not supported!");
             sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
             throw new SOCKSException("BIND command not supported");
         default:
-            _log.debug("Unknown command in request (" + Integer.toHexString(command) + ")");
+            if (_log.shouldDebug())
+                _log.debug("Unknown command in request (" + Integer.toHexString(command) + ")");
             sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
             throw new SOCKSException("Invalid command in request");
         }
 
         connPort = in.readUnsignedShort();
         if (connPort == 0) {
-            _log.debug("SOCKS request named TCP port 0 -> Refusing the connection");
+            if (_log.shouldDebug())
+                _log.debug("SOCKS request named TCP port 0 -> Refusing the connection");
             sendRequestReply(Reply.CONNECTION_REFUSED, InetAddress.getByName("127.0.0.1"), 0, out);
             throw new SOCKSException("Invalid port number in request");
         }
@@ -146,14 +149,16 @@ class SOCKS4aServer extends SOCKSServer {
             }
             if (addr != null && !addr.isLoopbackAddress() &&
                 !addr.isSiteLocalAddress() && !addr.isLinkLocalAddress()) {
-                _log.warn("IPV4 address type in request: " + connHostName + ". Is your client secure?");
+                if (_log.shouldWarn())
+                    _log.warn("IPV4 address type in request: " + connHostName + ". Is your client secure?");
             }
         }
 
         // Check if the requested IP should be mapped to a domain name
         String mappedDomainName = getMappedDomainNameForIP(connHostName);
         if (mappedDomainName != null) {
-            _log.debug("IPV4 address " + connHostName + " was mapped to domain name " + mappedDomainName);
+            if (_log.shouldDebug())
+                _log.debug("IPV4 address " + connHostName + " was mapped to domain name " + mappedDomainName);
             connHostName = mappedDomainName;
         }
 
@@ -314,7 +319,8 @@ class SOCKS4aServer extends SOCKSServer {
                 }
             }
             confirmConnection();
-            _log.debug("Connection confirmed - exchanging data");
+            if (_log.shouldDebug())
+                _log.debug("Connection confirmed - exchanging data");
         } catch (DataFormatException e) {
             closeDestSocket(destSock);
             try {

@@ -1848,7 +1848,8 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
     private boolean closetask(int num, CloseMode mode, Logging l) {
         boolean closed = false;
 
-        _log.debug(getPrefix() + "closetask(): looking for task " + num);
+        if (_log.shouldDebug())
+            _log.debug(getPrefix() + "closetask(): looking for task " + num);
         for (I2PTunnelTask t : tasks) {
             int id = t.getId();
             if (_log.shouldDebug()) {
@@ -1887,7 +1888,8 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
         List<I2PTunnelTask> removed = new ArrayList<>();
         for (I2PTunnelTask t : tasks) {
             if (!t.isOpen()) {
-                _log.debug(getPrefix() + "Purging inactive tunnel: [" + t.getId() + "] " + t.toString());
+                if (_log.shouldDebug())
+                    _log.debug(getPrefix() + "Purging inactive tunnel: [" + t.getId() + "] " + t.toString());
                 removed.add(t);
             }
         }

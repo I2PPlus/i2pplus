@@ -73,8 +73,9 @@ public class IrcSession {
     boolean end(String reason, long idleMs) {
         if (!_ended.compareAndSet(false, true))
             return false;
-        _log.warn(endLine(reason, _peerTag, System.currentTimeMillis() - _startedOn,
-                          _linesIn.get(), _linesOut.get(), idleMs));
+        if (_log.shouldWarn())
+            _log.warn(endLine(reason, _peerTag, System.currentTimeMillis() - _startedOn,
+                              _linesIn.get(), _linesOut.get(), idleMs));
         return true;
     }
 

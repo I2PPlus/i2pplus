@@ -1247,7 +1247,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                     protocol = requestURI.getScheme();
                     host = requestURI.getHost();
                     if (protocol == null || host == null) {
-                        _log.warn("[HTTPClient] Null protocol or host: " + request + ' ' + protocol + ' ' + host);
+                        if (_log.shouldWarn())
+                            _log.warn("[HTTPClient] Null protocol or host: " + request + ' ' + protocol + ' ' + host);
                         method = null;
                         break;
                     }
@@ -1293,14 +1294,16 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                 requestURI = new URI(newURI);
                             } catch(URISyntaxException use) {
                                 // shouldnt happen
-                                _log.warn(getPrefix(requestId) +
-                                          "Rebuilding request URI failed -> Dropping request" +
-                                          "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
+                                if (_log.shouldWarn())
+                                    _log.warn(getPrefix(requestId) +
+                                              "Rebuilding request URI failed -> Dropping request" +
+                                              "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                 method = null;
                                 break;
                             }
                         } else {
-                            _log.warn("[HTTPClient] Bad I2P / B64 destination: " + request);
+                            if (_log.shouldWarn())
+                                _log.warn("[HTTPClient] Bad I2P / B64 destination: " + request);
                             host = null;
                             break;
                         }
@@ -1328,9 +1331,10 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                     requestURI = replaceQuery(requestURI, query);
                                 } catch(URISyntaxException use) {
                                     // shouldn't happen
-                                    _log.warn(getPrefix(requestId) +
-                                              "Replacing query failed -> Dropping request" +
-                                              "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
+                                    if (_log.shouldWarn())
+                                        _log.warn(getPrefix(requestId) +
+                                                  "Replacing query failed -> Dropping request" +
+                                                  "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                     method = null;
                                     break;
                                 }
@@ -1433,10 +1437,11 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                             conflictURI = changeURI(requestURI, alias, 0, null);
                                         } catch(URISyntaxException use) {
                                             // shouldn't happen
-                                            _log.warn(getPrefix(requestId) +
-                                                      "Building redirect link failed -> Dropping request" +
-                                                      "\n* Request: " + sanitizeLogValue(request) +
-                                                      Log.errorWords(use));
+                                            if (_log.shouldWarn())
+                                                _log.warn(getPrefix(requestId) +
+                                                          "Building redirect link failed -> Dropping request" +
+                                                          "\n* Request: " + sanitizeLogValue(request) +
+                                                          Log.errorWords(use));
                                             method = null;
                                             break;
                                         }
@@ -1503,9 +1508,10 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                             if (newURI.contains(":80/")) {newURI = newURI.replace(":80/", "/");}
                             try {requestURI = new URI(newURI);}
                             catch (URISyntaxException use) { // shouldnt happen
-                                _log.warn(getPrefix(requestId) +
-                                          "Rebuilding request path failed -> Dropping request" +
-                                          "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
+                                if (_log.shouldWarn())
+                                    _log.warn(getPrefix(requestId) +
+                                              "Rebuilding request path failed -> Dropping request" +
+                                              "\n* Request: " + sanitizeLogValue(request) + Log.errorWords(use));
                                 method = null;
                                 break;
                             }

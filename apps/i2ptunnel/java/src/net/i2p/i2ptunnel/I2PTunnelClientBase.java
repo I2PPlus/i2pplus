@@ -688,7 +688,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     public void startRunning() {
         I2PTunnel tun = getTunnel();
         if (tun == null) {
-            _log.warn("Cannot start: tunnel is null");
+            if (_log.shouldWarn())
+                _log.warn("Cannot start: tunnel is null");
             open = false;
             notifyEvent("openBaseClientResult", "error");
             return;
@@ -711,7 +712,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
     private void startup() {
         I2PTunnel tun = getTunnel();
         if (tun == null) {
-            _log.warn("Tunnel is null in startup");
+            if (_log.shouldWarn())
+                _log.warn("Tunnel is null in startup");
             open = false;
             notifyEvent("openBaseClientResult", "error");
             return;
@@ -2442,7 +2444,8 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                     try {Thread.sleep(500);}
                     catch (InterruptedException ie) {Thread.currentThread().interrupt(); /* ignored */ }
                     if (!open) {
-                        _log.info("Tunnel on " + address + ":" + localPort + " restarting");
+                        if (_log.shouldInfo())
+                            _log.info("Tunnel on " + address + ":" + localPort + " restarting");
                         notifyEvent("openBaseClientResult", "started");
                         return;
                     }
@@ -2844,12 +2847,14 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
                 if ((!forced) && (!mySockets.isEmpty())) {
                     if (_openStarted > 0 && (System.currentTimeMillis() - _openStarted) > _socketOpenTimeout) {
                         String timeoutMsg = "Timed out waiting for active connections to close in " + nickname + " tunnel, proceeding with close";
-                        _log.warn(timeoutMsg);
+                        if (_log.shouldWarn())
+                            _log.warn(timeoutMsg);
                         l.log(timeoutMsg);
                     } else {
                         String noCloseMsg = "Not closing " + nickname + " tunnel -> Active connections remain...";
                         l.log(noCloseMsg);
-                        _log.debug(noCloseMsg);
+                        if (_log.shouldDebug())
+                            _log.debug(noCloseMsg);
                         for (I2PSocket s : mySockets) {l.log(" -> " + s.toString());}
                         return false;
                     }

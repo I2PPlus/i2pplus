@@ -139,18 +139,21 @@ class SOCKS5Server extends SOCKSServer {
 
         switch (method) {
           case Method.USERNAME_PASSWORD:
-            _log.debug("Username/Password authentication required");
+            if (_log.shouldDebug())
+                _log.debug("Username/Password authentication required");
             sendInitReply(Method.USERNAME_PASSWORD, out);
             verifyPassword(in, out, client);
             return;
 
           case Method.NO_AUTH_REQUIRED:
-            _log.debug("No authentication required");
+            if (_log.shouldDebug())
+                _log.debug("No authentication required");
             sendInitReply(Method.NO_AUTH_REQUIRED, out);
             return;
 
           default:
-            _log.debug("No suitable authentication methods found (" + Integer.toHexString(method) + ")");
+            if (_log.shouldDebug())
+                _log.debug("No suitable authentication methods found (" + Integer.toHexString(method) + ")");
             sendInitReply(Method.NO_ACCEPTABLE_METHODS, out);
             throw new SOCKSException("Unsupported authentication method");
         }
@@ -542,7 +545,8 @@ class SOCKS5Server extends SOCKSServer {
         try {
             destSock = connectToDestination(t, out);
             confirmConnection();
-            _log.debug("Connection confirmed - exchanging data");
+            if (_log.shouldDebug())
+                _log.debug("Connection confirmed - exchanging data");
             return destSock;
         } catch (DataFormatException e) {
             if (_log.shouldWarn())

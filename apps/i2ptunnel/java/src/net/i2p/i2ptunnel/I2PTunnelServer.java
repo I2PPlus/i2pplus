@@ -464,9 +464,10 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         } catch (IOException | InvalidDefinitionException bad) {
             String msg = "Cannot start server tunnel with access filter " + file + ": " + bad.getMessage();
             if (context.getProperty(PROP_FILTER_ALLOW_ON_ERROR, false)) {
-                log.warn("Access filter could not be read -> Starting unfiltered (" +
-                         PROP_FILTER_ALLOW_ON_ERROR + ": true) * File: " + file +
-                         Log.errorWords(bad));
+                if (log.shouldWarn())
+                    log.warn("Access filter could not be read -> Starting unfiltered (" +
+                             PROP_FILTER_ALLOW_ON_ERROR + ": true) * File: " + file +
+                             Log.errorWords(bad));
                 if (logging != null) {logging.log("▲ WARNING: " + msg);}
                 return IncomingConnectionFilter.ALLOW;
             }
@@ -568,7 +569,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                     if (!fail && ++retries < MAX_RETRIES) {
                         msg = msg + " -> Retrying in " + DataHelper.formatDuration(RETRY_DELAY);
                         this.l.log(msg);
-                        _log.warn(msg);
+                        if (_log.shouldWarn())
+                            _log.warn(msg);
                     } else {
                         msg = msg.concat(" -> Giving up (maximum retries exceeded)");
                         this.l.log(msg);
@@ -646,7 +648,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         }
         if (remaining < 60*24*60*60*1000L) {
             String msg = "Offline signature for tunnel " + name + detail + " expires in " + DataHelper.formatDuration(remaining);
-            _log.warn(msg);
+            if (_log.shouldWarn())
+                _log.warn(msg);
             l.log("▲ WARNING: " + msg);
         }
     }
@@ -913,9 +916,10 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         if (now - last < REJECT_WARN_MS) {return;}
         if (_lastRejectWarn.compareAndSet(last, now)) {
             int max = _maxConnections;
-            _log.warn("Connection cap reached for " + remoteHost + ':' + remotePort +
-                      " -> Rejecting the new connection"
-                      + "\n* Maximum: " + max + " * Active: " + _activeConnections.get());
+            if (_log.shouldWarn())
+                _log.warn("Connection cap reached for " + remoteHost + ':' + remotePort +
+                          " -> Rejecting the new connection"
+                          + "\n* Maximum: " + max + " * Active: " + _activeConnections.get());
         }
     }
 
@@ -952,10 +956,11 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
             why = "Backlog at nine tenths of queue capacity";
             measure = "";
         }
-        _log.warn("Handler queue full for " + remoteHost + ':' + remotePort + " -> " + why +
-                  "\n* Queued connections: " + queueDepth + " of " + cap +
-                  " * Threads: " + active + " of " + threads +
-                  " * Connection slots: " + _activeConnections.get() + measure);
+        if (_log.shouldWarn())
+            _log.warn("Handler queue full for " + remoteHost + ':' + remotePort + " -> " + why +
+                      "\n* Queued connections: " + queueDepth + " of " + cap +
+                      " * Threads: " + active + " of " + threads +
+                      " * Connection slots: " + _activeConnections.get() + measure);
     }
 
     /**
@@ -1307,8 +1312,9 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                             try {
                                 new Handler(socketToHandle).run();
                             } catch (Exception e) {
-                                _log.warn("Handling connection for " + remoteHost + ':' + remotePort +
-                                          " failed -> Closing socket" + Log.errorWords(e));
+                                if (_log.shouldWarn())
+                                    _log.warn("Handling connection for " + remoteHost + ':' + remotePort +
+                                              " failed -> Closing socket" + Log.errorWords(e));
                                 closeSilently(socketToHandle);
                             } finally {
                                 releaseConnection();
@@ -1408,7 +1414,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
             if (i2pss == null) {
                 throw new I2PException("Failed to recreate server socket");
             }
-            _log.info("Successfully recovered server socket");
+            if (_log.shouldInfo())
+                _log.info("Successfully recovered server socket");
             return true;
         } catch (I2PException re) {
             _log.error("Failed to recover server socket, destroying tunnel", re);

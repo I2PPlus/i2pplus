@@ -174,7 +174,7 @@ class FileFilterDefinitionElement extends FilterDefinitionElement {
                 into.put(hash, new DestTracker(hash, threshold, recorderConnections));
             }
         }
-        if (skipped > 0)
+        if (skipped > 0 && _log.shouldWarn())
             _log.warn("Access list entries beyond the limit were ignored -> Raise the limit to use them" +
                       "\n* File: " + file + " * Read: " + into.size() + " entries * Ignored: " + skipped + " entries");
     }

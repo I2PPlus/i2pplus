@@ -316,8 +316,9 @@ public abstract class LocalHTTPServer {
                 if (!validHost(host)) {
                     // The rejected name is not logged: the query is percent-decoded,
                     // so the value may itself carry control characters.
-                    _log.warn("Address helper add refused -> Host name is not storable" +
-                              " * Length: " + host.length() + " characters");
+                    if (_log.shouldWarn())
+                        _log.warn("Address helper add refused -> Host name is not storable" +
+                                  " * Length: " + host.length() + " characters");
                     out.write(ERR_ADD.getBytes(StandardCharsets.UTF_8));
                     return;
                 }

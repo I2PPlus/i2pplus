@@ -90,7 +90,8 @@ public class IrcOutboundFilter implements Runnable {
             in = new BufferedReader(new InputStreamReader(local.getInputStream(), StandardCharsets.ISO_8859_1));
             output=remote.getOutputStream();
         } catch (IOException e) {
-            _log.warn("[IRC Client] Outbound streams not opened -> " + IRCFilter.failureReason(e));
+            if (_log.shouldWarn())
+                _log.warn("[IRC Client] Outbound streams not opened -> " + IRCFilter.failureReason(e));
             return;
         }
         if (_log.shouldDebug())

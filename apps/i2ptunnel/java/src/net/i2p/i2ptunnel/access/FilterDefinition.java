@@ -77,8 +77,9 @@ class FilterDefinition {
     private static void warnIfUnbreachable(int widest) {
         if (widest <= AccessCounter.MAX_RETAINED || widest == Integer.MAX_VALUE)
             return;
-        _log.warn(UNBREACHABLE + "\n* Attempts: " + widest +
-                  "\n* Retained: " + AccessCounter.MAX_RETAINED);
+        if (_log.shouldWarn())
+            _log.warn(UNBREACHABLE + "\n* Attempts: " + widest +
+                      "\n* Retained: " + AccessCounter.MAX_RETAINED);
     }
 
     /**
