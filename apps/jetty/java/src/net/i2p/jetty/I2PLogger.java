@@ -76,9 +76,11 @@ public class I2PLogger implements Logger {
      */
     public void info(String msg,Object arg0, Object arg1) {
         if (arg0 == null && arg1 == null) {
-            _log.info(msg);
+            if (_log.shouldInfo())
+                _log.info(msg);
         } else if (arg0 != null && arg1 == null && arg0 instanceof Throwable) {
-            _log.info(msg, (Throwable) arg0);
+            if (_log.shouldInfo())
+                _log.info(msg, (Throwable) arg0);
         } else if (_log.shouldInfo()) {
             synchronized(_buffer) {
                 format(msg,arg0,arg1);
@@ -96,7 +98,8 @@ public class I2PLogger implements Logger {
      * @param msg the message to log @param th the throwable
      */
     public void debug(String msg,Throwable th) {
-        _log.debug(msg,th);
+        if (_log.shouldDebug())
+            _log.debug(msg,th);
     }
 
     /**
@@ -109,9 +112,11 @@ public class I2PLogger implements Logger {
      */
     public void debug(String msg,Object arg0, Object arg1) {
         if (arg0 == null && arg1 == null) {
-            _log.debug(msg);
+            if (_log.shouldDebug())
+                _log.debug(msg);
         } else if (arg0 != null && arg1 == null && arg0 instanceof Throwable) {
-            _log.debug(msg, (Throwable) arg0);
+            if (_log.shouldDebug())
+                _log.debug(msg, (Throwable) arg0);
         } else if (_log.shouldDebug()) {
             synchronized(_buffer) {
                 format(msg,arg0,arg1);
@@ -133,7 +138,8 @@ public class I2PLogger implements Logger {
      */
     public void warn(String msg,Object arg0, Object arg1) {
         if (arg0 == null && arg1 == null) {
-            _log.warn(msg);
+            if (_log.shouldWarn())
+                _log.warn(msg);
         } else if (arg0 != null && arg1 == null && arg0 instanceof Throwable) {
             warn(msg, (Throwable) arg0);
         } else if (_log.shouldWarn()) {
@@ -429,7 +435,8 @@ public class I2PLogger implements Logger {
      * @since Jetty 7
      */
     public void info(String msg, Throwable th) {
-        _log.info(msg,th);
+        if (_log.shouldInfo())
+            _log.info(msg,th);
     }
 
     /**
