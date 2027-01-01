@@ -1862,7 +1862,7 @@ public class EstablishmentManager {
                         queueCount = queued.size(); // O(1), safe
                         if (_log.shouldInfo()) {
                             _log.info("[SSU] Queueing an outbound establishment -> Waiting for a free slot" +
-                                      "\n* Peer: [" + to + "] * Queued: " + queueCount);
+                                      "\n* Address: " + to + " * Queued: " + queueCount);
                         }
                     } else {
                         perPeerFull = true;
@@ -1896,12 +1896,13 @@ public class EstablishmentManager {
             if (perPeerFull) {
                 if (_log.shouldWarn())
                     _log.warn("[SSU] Too many messages queued for one peer -> Failing the message" +
-                              "\n* Peer: [" + to + "] * Queued: " + MAX_QUEUED_PER_PEER);
+                              "\n* Address: " + to + " * Queued: " + MAX_QUEUED_PER_PEER);
                 _transport.failed(msg, "Too many pending messages for the given peer");
                 _context.statManager().addRateData("udp.establishOverflow", MAX_QUEUED_PER_PEER, deferred);
             } else {
                 if (_log.shouldWarn())
-                    _log.warn("[SSU] Too many pending outbound establishments -> Failing the message * Peer: [" + to + ']');
+                    _log.warn("[SSU] Too many pending outbound establishments -> " +
+                              "Failing the message * Address: " + to);
                 _transport.failed(msg, "Too many pending outbound connections");
                 _context.statManager().addRateData("udp.establishRejected", deferred);
             }
@@ -2237,7 +2238,7 @@ public class EstablishmentManager {
                 if (_log.shouldInfo()) {
                     _log.infoThrottled("ssu-sessionreq-blocklisted",
                                        "[SSU] Session Request from a blocklisted IP address -> Dropping it" +
-                                       " * From: [" + from + "]");
+                                       " * From: " + from);
                 } else if (isBanned && _log.shouldInfo()) {
                         _log.infoThrottled("ssu-sessionreq-banned",
                                            "[SSU] Session Request from a banned Router -> Dropping it" +
@@ -2260,7 +2261,7 @@ public class EstablishmentManager {
                 // per-source rate accounting that survives address rotation.
                 if (!shouldAllowInboundEstablishment()) {
                     _log.infoThrottled("ssu-sessionreq-flood-drop",
-                                       "[SSU] Dropping an inbound establishment from [" + Addresses.toString(fromIP) + "]" +
+                                       "[SSU] Dropping an inbound establishment from " + Addresses.toString(fromIP) +
                                        " -> Over the inbound connection limit");
                     _context.statManager().addRateData("udp.establishDropped", 1);
                     sendTerminationPacket(from, packet, REASON_LIMITS);
@@ -2273,7 +2274,7 @@ public class EstablishmentManager {
                             // this is common, finally get a packet after the IES2 timeout
                             _log.infoThrottled("ssu-sessionreq-tempbanned",
                                                "[SSU] Session Request from a temporarily banned peer -> Dropping it" +
-                                               " * From: [" + from + "]");
+                                               " * From: " + from);
                              _context.statManager().addRateData("udp.establishBadIP", 1);
                              // use this code for a temp ban
                              sendTerminationPacket(from, packet, REASON_MSG1);
@@ -2303,7 +2304,7 @@ public class EstablishmentManager {
                     // The guard said shouldDebug() and called _log.warn(), so
                     // enabling debug attached a stack trace to every junk packet.
                     if (_log.shouldDebug())
-                        _log.debug("[SSU] Corrupt Session or Token Request from [" + from + "] -> " +
+                        _log.debug("[SSU] Corrupt Session or Token Request from " + from + " -> " +
                                    DataHelper.messageOf(gse), gse);
                 }
                 _context.statManager().addRateData("udp.establishDropped", 1);
@@ -3428,7 +3429,7 @@ public class EstablishmentManager {
             }
             if (charlieRI == null) {
                 // Debug: it may show up later, and the caller retries.
-                if (_log.shouldDebug()) {_log.debug("[SSU] Charlie's RouterInfo not found [" + charlie + ']');}
+                if (_log.shouldDebug()) {_log.debug("[SSU] Charlie's RouterInfo not found for " + charlie);}
                 charlie2.setIntroState(bobHash, istate);
                 // maybe it will show up later
                 return;
@@ -3530,7 +3531,7 @@ public class EstablishmentManager {
                 // Debug, not warn: an unparseable HolePunch response is remote
                 // junk, triggerable per packet, and the frames are our own
                 // receive path.
-                _log.debug("[SSU] Unparseable HolePunch packet from [" + id + "] -> Dropping it, " + len +
+                _log.debug("[SSU] Unparseable HolePunch packet from " + id + " -> Dropping it, " + len +
                            " bytes, " + DataHelper.messageOf(e), e);
             }
             return;
@@ -3784,7 +3785,7 @@ public class EstablishmentManager {
             // is not using, and we use the source port. Expected, self-correcting,
             // and nothing for the operator to do.
             if (_log.shouldDebug()) {
-                _log.debug("[SSU] HolePunch from [" + id + "] -> Published port " + port +
+                _log.debug("[SSU] HolePunch from " + id + " -> Published port " + port +
                            " is not the source port" +
                            "\n* Using the source port instead");
             }
@@ -4958,7 +4959,7 @@ public class EstablishmentManager {
             // Throttled: six callers, all on a packet path a peer controls at will.
             if (_log != null)
                 _log.warnThrottled("ssu2-holepunch-unexpected",
-                                   "[SSU] " + msg + " -> Ignoring it * From: [" + _from + "]");
+                                   "[SSU] " + msg + " -> Ignoring it * From: " + _from);
         }
     }
 
