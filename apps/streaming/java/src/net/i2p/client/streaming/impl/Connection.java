@@ -966,11 +966,22 @@ class Connection {
      * pin sample. The reference the relative pin ceiling is taken from: a window
      * is pinned when it has fallen away from what this connection was itself
      * achieving, not from a router-wide number it was never expected to reach.
-     * Volatile: written on the ACK path, read by the floor-check timer.
+     * Volatile and raised through a CAS: written on the ACK path and by the
+     * floor-check timer, two threads, so a plain read-modify-write would let one
+     * clobber the other's raise and under-read the peak.
      *
      * @since 0.9.72+
      */
     private volatile int _windowPeakMsgs;
+
+    /**
+     * <p>CAS accessor for {@link #_windowPeakMsgs}, so a raise from the ACK path
+     * cannot clobber one from the floor-check timer, or the other way round.
+     *
+     * @since 0.9.72+
+     */
+    private static final AtomicIntegerFieldUpdater<Connection> WINDOW_PEAK_UPDATER =
+        AtomicIntegerFieldUpdater.newUpdater(Connection.class, "_windowPeakMsgs");
 
     /**
      * <p>Whether the current pin has been reported, so a connection pinned for an
@@ -3499,8 +3510,7 @@ class Connection {
      */
     private void noteWindowPin(long now) {
         int window = _options.getWindowSize();
-        int peak = noteWindowPeak(_windowPeakMsgs, window);
-        _windowPeakMsgs = peak;
+        int peak = raiseWindowPeak(window);
         int ceiling = windowPinCeiling(peak, PINNED_WINDOW_CEILING_MSGS,
                                        PINNED_WINDOW_PEAK_PCT);
         long since = noteWindowPinned(now, _windowPinnedSince, window, ceiling);
@@ -3575,7 +3585,27 @@ class Connection {
      * @since 0.9.72+
      */
     void noteWindowHighWater(int windowMsgs) {
-        _windowPeakMsgs = noteWindowPeak(_windowPeakMsgs, windowMsgs);
+        raiseWindowPeak(windowMsgs);
+    }
+
+    /**
+     * <p>Raise the high-water mark to {@code windowMsgs} if that is higher, without
+     * losing a raise from the other caller. The mark only ever grows, so a failed
+     * CAS means the winner recorded a value at least as large as the loser's — the
+     * retry settles on the next round rather than spinning.
+     *
+     * @param windowMsgs window at this sample, in messages
+     * @return the peak after the raise, in messages
+     * @since 0.9.72+
+     */
+    private int raiseWindowPeak(int windowMsgs) {
+        int peak = _windowPeakMsgs;
+        int raised = noteWindowPeak(peak, windowMsgs);
+        while (!WINDOW_PEAK_UPDATER.compareAndSet(this, peak, raised)) {
+            peak = _windowPeakMsgs;
+            raised = noteWindowPeak(peak, windowMsgs);
+        }
+        return raised;
     }
 
     /**
