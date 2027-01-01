@@ -226,10 +226,10 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             }
         } catch (IOException e) {
             if (_log.shouldDebug())
-                _log.debug("Processing a SAM command failed -> " + e.getMessage() +
+                _log.debug("Processing a SAM command failed -> " + DataHelper.messageOf(e) +
                            "\n* Command: " + SAMHandler.loggable(msg, 2));
         } catch (SAMException e) {
-            _log.error("Processing a SAM command failed unexpectedly -> " + e.getMessage() +
+            _log.error("Processing a SAM command failed unexpectedly -> " + DataHelper.messageOf(e) +
                        "\n* Command: " + SAMHandler.loggable(msg, 2));
         } catch (RuntimeException e) {
             _log.error("Processing a SAM command failed unexpectedly" +
@@ -241,7 +241,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 closeClientSocket();
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
+                    _log.warn("Closing the SAM client socket failed -> " + DataHelper.messageOf(e));
             }
             if (rawSession != null) {
                 rawSession.close();
@@ -360,7 +360,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             }
         } catch (DataFormatException e) {
             _log.error("Rejected SESSION CREATE -> The destination is not valid" +
-                       " * Error: " + e.getMessage());
+                       " * Error: " + DataHelper.messageOf(e));
             return writeString("SESSION STATUS RESULT=INVALID_KEY" + "\n* Error: " + e.getMessage());
         } catch (I2PSessionException e) {
             logSessionError(e);
@@ -643,7 +643,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                               Log.errorWords(e));
                 return false;
             } catch (I2PSessionException e) {
-                _log.error("Sending a message failed -> " + e.getMessage());
+                _log.error("Sending a message failed -> " + DataHelper.messageOf(e));
                 return false;
             }
         } else {
@@ -812,23 +812,23 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 notifyStreamOutgoingConnection ( id, "INVALID_KEY", null );
             } catch (SAMInvalidDirectionException e) {
                 if (_log.shouldWarn())
-                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
+                    _log.warn("STREAM CONNECT failed -> " + DataHelper.messageOf(e) + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "INVALID_DIRECTION", null );
             } catch (ConnectException e) {
                 if (_log.shouldWarn())
-                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
+                    _log.warn("STREAM CONNECT failed -> " + DataHelper.messageOf(e) + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "CONNECTION_REFUSED", null );
             } catch (NoRouteToHostException e) {
                 if (_log.shouldWarn())
-                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
+                    _log.warn("STREAM CONNECT failed -> " + DataHelper.messageOf(e) + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "CANT_REACH_PEER", null );
             } catch (InterruptedIOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
+                    _log.warn("STREAM CONNECT failed -> " + DataHelper.messageOf(e) + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "TIMEOUT", null );
             } catch (I2PException e) {
                 if (_log.shouldWarn())
-                    _log.warn("STREAM CONNECT failed -> " + e.getMessage() + " * ID: " + id);
+                    _log.warn("STREAM CONNECT failed -> " + DataHelper.messageOf(e) + " * ID: " + id);
                 notifyStreamOutgoingConnection ( id, "I2P_ERROR", null );
             }
         } catch (IOException e) {
@@ -941,7 +941,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             closeClientSocket();
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
+                _log.warn("Closing the SAM client socket failed -> " + DataHelper.messageOf(e));
         }
     }
 
@@ -1009,7 +1009,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             closeClientSocket();
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
+                _log.warn("Closing the SAM client socket failed -> " + DataHelper.messageOf(e));
         }
     }
 
@@ -1196,7 +1196,7 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
             closeClientSocket();
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Closing the SAM client socket failed -> " + e.getMessage());
+                _log.warn("Closing the SAM client socket failed -> " + DataHelper.messageOf(e));
         }
     }
 }

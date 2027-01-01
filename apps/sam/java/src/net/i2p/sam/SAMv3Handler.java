@@ -21,6 +21,7 @@ import net.i2p.client.I2PSessionException;
 import net.i2p.crypto.SigType;
 import net.i2p.data.Base64;
 import net.i2p.data.DataFormatException;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.util.Log;
 import net.i2p.util.PasswordManager;
@@ -300,10 +301,10 @@ class SAMv3Handler extends SAMv1Handler
                 ((SAMv3StreamSession)streamSession).stopForwardingIncoming();
             } catch (SAMException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Stopping the forwarded streams failed -> " + e.getMessage());
+                    _log.warn("Stopping the forwarded streams failed -> " + DataHelper.messageOf(e));
             } catch (InterruptedIOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Stopping the forwarded streams was interrupted -> " + e.getMessage());
+                    _log.warn("Stopping the forwarded streams was interrupted -> " + DataHelper.messageOf(e));
             }
         }
         die();
@@ -469,7 +470,7 @@ class SAMv3Handler extends SAMv1Handler
             return writeString("SESSION STATUS RESULT=OK DESTINATION=" + dest + '\n');
         } catch (DataFormatException e) {
             _log.error("Rejected SESSION CREATE -> The destination is not valid" +
-                       " * Error: " + e.getMessage());
+                       " * Error: " + DataHelper.messageOf(e));
             return writeString("SESSION STATUS RESULT=INVALID_KEY", e.getMessage());
         } catch (I2PSessionException e) {
             logSessionError(e);
@@ -784,7 +785,7 @@ class SAMv3Handler extends SAMv1Handler
                 return true;
             } catch (SAMException e) {
             if (_log.shouldWarn())
-                _log.warn("Forwarding incoming streams failed -> " + e.getMessage());
+                _log.warn("Forwarding incoming streams failed -> " + DataHelper.messageOf(e));
             notifyStreamResult ( true, "I2P_ERROR", "Forwarding failed : " + e.getMessage() );
             }
         } catch (IOException e) { /* ignored */ }
@@ -807,13 +808,13 @@ class SAMv3Handler extends SAMv1Handler
             return true;
         } catch (InterruptedIOException e) {
             if (_log.shouldWarn())
-                _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
+                _log.warn("Accepting an incoming stream failed -> " + DataHelper.messageOf(e));
             try {
                 notifyStreamResult(verbose, "TIMEOUT", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }
         } catch (SAMException e) {
             if (_log.shouldWarn())
-                _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
+                _log.warn("Accepting an incoming stream failed -> " + DataHelper.messageOf(e));
             try {
                 notifyStreamResult(verbose, "ALREADY_ACCEPTING", e.getMessage());
             } catch (IOException ioe) { /* client gone */ }

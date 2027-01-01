@@ -15,6 +15,7 @@ import net.i2p.client.I2PSessionMuxedListener;
 import net.i2p.client.streaming.I2PServerSocket;
 import net.i2p.client.streaming.I2PSocket;
 import net.i2p.data.DataFormatException;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 import net.i2p.util.I2PAppThread;
@@ -540,7 +541,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                     continue;
                 } catch (ConnectException ce) {
                     if (_log.shouldWarn())
-                        _log.warn("Accepting an incoming stream failed -> " + ce.getMessage());
+                        _log.warn("Accepting an incoming stream failed -> " + DataHelper.messageOf(ce));
                     try {
                         Thread.sleep(50);
                     } catch (InterruptedException ie) {
@@ -549,7 +550,7 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
                     continue;
                 } catch (I2PException ipe) {
                     if (_log.shouldWarn())
-                        _log.warn("Accepting an incoming stream failed -> " + ipe.getMessage());
+                        _log.warn("Accepting an incoming stream failed -> " + DataHelper.messageOf(ipe));
                     break;
                 }
                 int port = i2ps.getLocalPort();

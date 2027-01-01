@@ -537,7 +537,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
             rec.startThread(new I2PAppThread(
                 new Pipe(fromI2P, toClient, bridge, nick), "SAMPipeI2C"));
         } catch (ConnectException e) {
-            if (_log.shouldWarn()) _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
+            if (_log.shouldWarn()) _log.warn("Accepting an incoming stream failed -> " + DataHelper.messageOf(e));
             try {
                 Thread.sleep(50);
             } catch (InterruptedException ie) {
@@ -545,7 +545,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
             }
             handler.stopHandling();
         } catch (I2PException e) {
-            if (_log.shouldWarn()) _log.warn("Accepting an incoming stream failed -> " + e.getMessage());
+            if (_log.shouldWarn()) _log.warn("Accepting an incoming stream failed -> " + DataHelper.messageOf(e));
             handler.stopHandling();
         } catch (IOException e) {
             handler.stopHandling();
@@ -682,7 +682,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                 } catch (SocketTimeoutException ste) {
                     continue;
                 } catch (ConnectException ce) {
-                    if (_log.shouldWarn()) _log.warn("Error accepting connection -> " + ce.getMessage());
+                    if (_log.shouldWarn()) _log.warn("Error accepting connection -> " + DataHelper.messageOf(ce));
                     try {
                         Thread.sleep(50);
                     } catch (InterruptedException ie) {
@@ -690,7 +690,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                     }
                     continue;
                 } catch (I2PException ipe) {
-                    if (_log.shouldWarn()) _log.warn("Error accepting connection -> " + ipe.getMessage());
+                    if (_log.shouldWarn()) _log.warn("Error accepting connection -> " + DataHelper.messageOf(ipe));
                     break;
                 }
 
@@ -726,7 +726,7 @@ class SAMv3StreamSession extends SAMStreamSession implements Session {
                         clientServerSock = SocketChannel.open(addr);
                     }
                 } catch (IOException ioe) {
-                    if (_log.shouldWarn()) _log.warn("Error forwarding -> " + ioe.getMessage());
+                    if (_log.shouldWarn()) _log.warn("Error forwarding -> " + DataHelper.messageOf(ioe));
                     try {
                         i2ps.reset();
                     } catch (IOException ee) { /* ignored */ }

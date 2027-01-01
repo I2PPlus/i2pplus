@@ -69,7 +69,7 @@ class SAMHandlerFactory {
         } catch (IOException e) {
             if (log.shouldWarn()) {
                 log.warn("No SAM handshake from " + peer + " -> Failed to read the handshake" +
-                         "\n* Error: " + e.getMessage());
+                         "\n* Error: " + DataHelper.messageOf(e));
             }
             return null;
         } catch (RuntimeException e) {
@@ -156,7 +156,7 @@ class SAMHandlerFactory {
                 throw new SAMException("BUG! (in handler instantiation)");
             }
         } catch (IOException e) {
-            log.error("Error creating the handler for version " + verMajor + "\n* Error: " + e.getMessage());
+            log.error("Error creating the handler for version " + verMajor + "\n* Error: " + DataHelper.messageOf(e));
             throw new SAMException("IOException caught during SAM handler instantiation");
         }
         if (authenticated) {
