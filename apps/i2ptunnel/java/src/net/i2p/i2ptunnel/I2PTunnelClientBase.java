@@ -569,7 +569,10 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             throw new IllegalArgumentException("Error opening key file", ioe);
         }
         sockManager.setName("Client");
-        if (logger.shouldInfo()) {logger.info("[" + nickname + "] Built a new socket manager: " + sockManager.getSession());}
+        if (logger.shouldInfo()) {
+            logger.info("Built a new socket manager -> " + nickname +
+                        " * Session: " + sockManager.getSession());
+        }
         tunnel.addSession(sockManager.getSession());
         return sockManager;
     }
@@ -699,7 +702,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             while (sockMgr == null) {
                 verifySocketManager();
                 if (sockMgr == null) {
-                    _log.error("Unable to connect to router and build tunnels for [" + _handlerName + "]");
+                    _log.error("Unable to connect to router and build tunnels for " + _handlerName);
                     try {Thread.sleep((long) 10*1000);}
                     catch (InterruptedException ie) {Thread.currentThread().interrupt(); return;}
                 }
@@ -718,7 +721,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
             notifyEvent("openBaseClientResult", "error");
             return;
         }
-        if (_log.shouldDebug()) {_log.debug("Startup [ClientID " + _clientId + "]");}
+        if (_log.shouldDebug()) {_log.debug("Startup with client ID " + _clientId);}
         boolean isDaemon = tun.getContext().isRouterContext(); // prevent JVM exit when running outside the router
         open = true;
         _openStarted = _context.clock().now();
@@ -2699,7 +2702,7 @@ public abstract class I2PTunnelClientBase extends I2PTunnelTask implements Runna
         if (s == null) return;
         ThreadPoolExecutor tpe = _executor;
         if (tpe == null) {
-            _log.error("No executor for socket!");
+            _log.error("No executor for socket -> Shedding the connection");
             writeShedResponse(s);
             return;
         }

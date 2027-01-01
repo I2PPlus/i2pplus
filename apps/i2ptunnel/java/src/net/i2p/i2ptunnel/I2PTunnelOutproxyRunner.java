@@ -265,7 +265,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
             String to = "todo";
 
             if (_log.shouldDebug()) {
-                _log.debug(direction + " Forwarding between [" + from + "] and [" + to + "]");
+                _log.debug(direction + " Forwarding between " + from + " and " + to);
             }
 
             ByteArray ba = _cache.acquire();
@@ -329,7 +329,7 @@ public class I2PTunnelOutproxyRunner extends I2PAppThread {
                 finishLatch.countDown();
 
                 if (_log.shouldInfo()) {
-                    _log.info(direction + " Done forwarding between [" + from + "] and [" + to + "]");
+                    _log.info(direction + " Done forwarding between " + from + " and " + to);
                 }
             }
         }

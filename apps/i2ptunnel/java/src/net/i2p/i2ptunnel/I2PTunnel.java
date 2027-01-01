@@ -1889,7 +1889,8 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
         for (I2PTunnelTask t : tasks) {
             if (!t.isOpen()) {
                 if (_log.shouldDebug())
-                    _log.debug(getPrefix() + "Purging inactive tunnel: [" + t.getId() + "] " + t.toString());
+                    _log.debug(getPrefix() + "Purging inactive tunnel -> TunnelID: " + t.getId() +
+                              " " + t.toString());
                 removed.add(t);
             }
         }
@@ -2014,7 +2015,7 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
                     return result;
                 } catch (DataFormatException dfe) {
                     if (log.shouldWarn())
-                        log.warn("File is not a base64 destination either - failing!");
+                        log.warn("File is not a base64 destination either -> Failing");
                     return null;
                 }
             }

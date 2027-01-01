@@ -1205,14 +1205,14 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                         if (requestURI.getRawUserInfo() != null || requestURI.getRawFragment() != null) {
                             // these should never be sent to the proxy in the request line
                             if (_log.shouldWarn()) {
-                                _log.warn(getPrefix(requestId) + "Removing userinfo or fragment [" + request + "]");
+                                _log.warn(getPrefix(requestId) + "Removing userinfo or fragment from " + request);
                             }
                             requestURI = changeURI(requestURI, null, 0, null);
                         }
                         if (requestURI.getPath() == null || requestURI.getPath().length() <= 0) {
                             // Add a path
                             if (_log.shouldDebug()) {
-                                _log.debug(getPrefix(requestId) + "Adding / path to [" + request + "]");
+                                _log.debug(getPrefix(requestId) + "Adding / path to " + request);
                             }
                             requestURI = changeURI(requestURI, null, 0, "/");
                         }
@@ -1388,8 +1388,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                             ahelperConflict = true;
                                             if (_log.shouldWarn()) {
                                                 _log.warn(getPrefix(requestId) +
-                                                        "Addresshelper key conflict for [" + destination +
-                                                        "] -> Using the addressbook destination" +
+                                                        "Addresshelper key conflict for " + destination +
+                                                        " -> Using the addressbook destination" +
                                                         "\n* Trusted key: " + old.length() +
                                                         " bytes * Specified key: " + ahelperKey.length() + " bytes");
                                             }
@@ -1405,8 +1405,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                                 ahelperConflict = true;
                                                 if (_log.shouldWarn()) {
                                                     _log.warn(getPrefix(requestId) +
-                                                            "Addresshelper key conflict for [" + destination +
-                                                            "] -> Using the addressbook destination" +
+                                                            "Addresshelper key conflict for " + destination +
+                                                            " -> Using the addressbook destination" +
                                                             "\n* Trusted key: " + destB64.length() +
                                                             " bytes * Specified key: " + ahelperKey.length() + " bytes");
                                                 }
@@ -1560,7 +1560,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                     outproxyName = currentProxy.substring(0,12) + "...";
                                 }
                                 if (_log.shouldDebug()) {
-                                    _log.debug("[HTTPClient] Selected [" + outproxyName + "] SSL outproxy for " + host);
+                                    _log.debug("[HTTPClient] Selected SSL outproxy " + outproxyName + " for " + host);
                                 }
                             } else {
                                 currentProxy = selectProxy(hostLowerCase);
@@ -1569,7 +1569,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                     outproxyName = currentProxy.substring(0,12) + "...";
                                 }
                                 if (_log.shouldDebug()) {
-                                    _log.debug("[HTTPClient] Selected [" + outproxyName + "] outproxy for " + host);
+                                    _log.debug("[HTTPClient] Selected outproxy " + outproxyName + " for " + host);
                                 }
                             }
                             if (currentProxy == null) {
@@ -1587,7 +1587,8 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                                 outproxyName = destination.substring(0,15) + "...";
                             }
                             if (_log.shouldDebug()) {
-                                _log.debug(getPrefix(requestId) + " for [" + host + "] forwarded via outproxy: " + outproxyName);
+                                _log.debug(getPrefix(requestId) + " forwarded to " + host +
+                           " via outproxy " + outproxyName);
                             }
                         }
                     } else {

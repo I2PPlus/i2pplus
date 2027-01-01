@@ -848,7 +848,7 @@ public class TunnelController implements Logging {
             _sessions = sessions;
         } else {
             if (_log.shouldInfo()) {
-                _log.info("No sessions to acquire for " + getName() + " [Standby mode]");
+                _log.info("No sessions to acquire -> Standby mode * Tunnel: " + getName());
             }
         }
     }

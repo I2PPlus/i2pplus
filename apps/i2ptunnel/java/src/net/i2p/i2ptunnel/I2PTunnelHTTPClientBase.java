@@ -332,11 +332,13 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         if (proxy != null && proxy.length() > 20) {proxyName = proxy.substring(0,12) + "...";}
         if (isSSL) {
             if (_log.shouldInfo()) {
-                _log.info("[HTTPClient] SSL request via outproxy [" + proxyName + "] -> " + (ok ? "Succeeded" : "Failed") + "\n* Target: " + host);
+                _log.info("[HTTPClient] SSL request via outproxy -> " + (ok ? "Succeeded" : "Failed") +
+                       " * Proxy: " + proxyName + " * Target: " + host);
             }
         } else {
             if (_log.shouldInfo()) {
-                _log.info("[HTTPClient] Request via outproxy [" + proxyName + "] -> " + (ok ? "Succeeded" : "Failed") + "\n* Target: " + host);
+                _log.info("[HTTPClient] Request via outproxy -> " + (ok ? "Succeeded" : "Failed") +
+                       " * Proxy: " + proxyName + " * Target: " + host);
             }
         }
     }
@@ -691,7 +693,7 @@ public abstract class I2PTunnelHTTPClientBase extends I2PTunnelClientBase implem
         if (authRequired.equals("false")) {return AuthResult.AUTH_GOOD;}
         if (s instanceof InternalSocket) {
             if (_log.shouldInfo()) {
-                _log.info(getPrefix(requestId) + "Access via internal socket: no authorization required!");
+                _log.info(getPrefix(requestId) + "Access via internal socket -> No authorization required");
             }
             return AuthResult.AUTH_GOOD;
         }

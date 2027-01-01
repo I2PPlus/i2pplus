@@ -393,7 +393,8 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
         if (getTunnel().port != null) {
             try {portNum = Integer.parseInt(getTunnel().port);}
             catch (NumberFormatException nfe) {
-                _log.error("Invalid port specified [" + getTunnel().port + "], reverting to " + portNum);
+                _log.error("Invalid port specified -> Reverting to " + portNum +
+                       " * Port: " + getTunnel().port);
             }
         }
 
@@ -1337,9 +1338,9 @@ public class I2PTunnelServer extends I2PTunnelTask implements Runnable {
                     }
                 } catch (RejectedExecutionException ree) {
                     _log.warnThrottled("server-pool-saturated",
-                                       "Server handler pool saturated for [" +
-                                       remoteHost.toString().replace("/", "") + ':' + remotePort +
-                                       "] -> Closing the connection");
+                                       "Server handler pool saturated -> Closing the connection" +
+                                       " * From: " + remoteHost.toString().replace("/", "") +
+                                       ':' + remotePort);
                     closeSilently(socketToHandle);
                     releaseConnection();
                 }
