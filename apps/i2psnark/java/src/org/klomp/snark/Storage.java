@@ -666,7 +666,8 @@ public class Storage implements Closeable {
             try {
                 tf.syncRAF();
             } catch (IOException ioe) {
-                _log.warn(fileSyncFailRow(tf.name, Log.errorSegment(ioe)));
+                if (_log.shouldWarn())
+                    _log.warn(fileSyncFailRow(tf.name, Log.errorSegment(ioe)));
             }
         }
     }
@@ -1979,7 +1980,8 @@ public class Storage implements Closeable {
                 // name, the file was created with the safe fallback name above. Log a warning.
                 if (_preserveFileNames && !origName.equals(name)) {
                     String msg = "[Snark] Filename contained illegal characters, using safe fallback: " + origName + " -> " + name;
-                    _log.warn(msg);
+                    if (_log.shouldWarn())
+                        _log.warn(msg);
                     if (listener != null) {
                         listener.addMessage(msg);
                     }
@@ -2585,7 +2587,8 @@ public class Storage implements Closeable {
         if (!I2PAppContext.getGlobalContext().isRouterContext()) {
             System.out.println(" • " + msg);
         }
-        _log.warn(msg);
+        if (_log.shouldWarn())
+            _log.warn(msg);
     }
 
     /**
@@ -3427,7 +3430,8 @@ public class Storage implements Closeable {
             synchronized (tf) {
                 deleted = workFile.delete();
                 if (!deleted) {
-                    _log.warn("[Snark] Unable to delete staging file: " + workFile);
+                    if (_log.shouldWarn())
+                        _log.warn("[Snark] Unable to delete staging file: " + workFile);
                 }
                 tf.RAFfile = finalFile;
                 tf.isSparse = false;

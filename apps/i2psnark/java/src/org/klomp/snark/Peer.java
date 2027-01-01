@@ -916,9 +916,10 @@ public class Peer implements Comparable<Peer>, BandwidthListener {
         try {
             csock.close();
         } catch (IOException ioe) {
-            _log.warn("Closing the socket to " + peerName()
-                      + " failed -> Ignored the error"
-                      + SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(ioe)));
+            if (_log.shouldWarn())
+                _log.warn("Closing the socket to " + peerName()
+                          + " failed -> Ignored the error"
+                          + SnarkLogFormatter.onOwnLine(SnarkLogFormatter.error(ioe)));
         }
     }
 

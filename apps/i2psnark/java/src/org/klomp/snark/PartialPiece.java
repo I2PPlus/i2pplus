@@ -722,7 +722,8 @@ class PartialPiece implements Comparable<PartialPiece> {
      * @since 0.9.62
      */
     public static void warn(String s) {
-        _log.warn(s);
+        if (_log.shouldWarn())
+            _log.warn(s);
     }
 
     /**
@@ -732,7 +733,8 @@ class PartialPiece implements Comparable<PartialPiece> {
      * @since 0.9.71+
      */
     public static void debug(String s) {
-        _log.debug(s);
+        if (_log.shouldDebug())
+            _log.debug(s);
     }
 
     /**
@@ -742,6 +744,7 @@ class PartialPiece implements Comparable<PartialPiece> {
      * @since 0.9.68+
      */
     public static void info(String s) {
-        _log.info(s);
+        if (_log.shouldInfo())
+            _log.info(s);
     }
 }

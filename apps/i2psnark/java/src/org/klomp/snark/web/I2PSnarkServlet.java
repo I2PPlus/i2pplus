@@ -3998,7 +3998,8 @@ public class I2PSnarkServlet extends BasicServlet {
         } catch (IOException ioe) {
             String msg = ioe.getMessage() != null ? ioe.getMessage() : ioe.toString();
             _manager.addMessage(_t("Error creating a torrent for \"{0}\"", baseFile.getAbsolutePath()) + ": " + msg);
-            _log.warn("Error creating a torrent: " + msg);
+            if (_log.shouldWarn())
+                _log.warn("Error creating a torrent: " + msg);
         }
     }
 
@@ -8210,7 +8211,8 @@ public class I2PSnarkServlet extends BasicServlet {
         int rat = I2PSnarkUtil.parseInt(r, 0);
         Comment com = new Comment(c, _manager.util().getCommentsName(), rat);
         boolean changed = snark.addComments(Collections.singletonList(com));
-        if (!changed) {_log.warn("Add of comment ID " + com.getID() + " failed");}
+        if (!changed && _log.shouldWarn())
+            _log.warn("Add of comment ID " + com.getID() + " failed");
     }
 
     /**
@@ -8229,7 +8231,8 @@ public class I2PSnarkServlet extends BasicServlet {
                     int id = I2PSnarkUtil.parseInt(key.substring(8), -1);
                     if (id >= 0) {
                         boolean changed = cs.remove(id);
-                        if (!changed) {_log.warn("Delete of comment ID " + id + " failed");}
+                        if (!changed && _log.shouldWarn())
+                            _log.warn("Delete of comment ID " + id + " failed");
                     }
                 }
             }

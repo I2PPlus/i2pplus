@@ -247,8 +247,9 @@ class TrackerProbe {
                 } catch (RuntimeException re) {
                     // No trace: the frames are the probe's own handshake, and the
                     // exception's words say why it failed.
-                    _log.warn("BEP-15 probe failed -> Leaving the tracker's support unknown" +
-                              "\n* Tracker: " + key + SnarkLogFormatter.error(re));
+                    if (_log.shouldWarn())
+                        _log.warn("BEP-15 probe failed -> Leaving the tracker's support unknown" +
+                                  "\n* Tracker: " + key + SnarkLogFormatter.error(re));
                 } finally {
                     _inFlight.remove(key);
                 }
