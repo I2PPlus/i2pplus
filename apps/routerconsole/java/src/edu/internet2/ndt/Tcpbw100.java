@@ -72,6 +72,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.i2p.I2PAppContext;
+import net.i2p.data.DataHelper;
 import net.i2p.util.Addresses;
 import net.i2p.util.I2PAppThread;
 import net.i2p.util.I2PSSLSocketFactory;
@@ -655,7 +656,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                 try {run2();}
                 finally {_bTestInProgress.set(false);}
             } else if (_log.shouldWarn()) {
-                _log.warn("Test in progress, not running another one");
+                _log.warn("Bandwidth test already running -> Declining the second request");
             }
         }
 
@@ -687,7 +688,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                 while (true) {
                     if (sPanel.wantToStop()) {
                         if (_log.shouldWarn())
-                            _log.warn("cancelled");
+                            _log.warn("Bandwidth test cancelled by the user -> No test started");
                         break;
                     }
                     if (testsNum == 0) {
@@ -700,7 +701,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                     if (testNo == testsNum) {break;} // If test count scheduled is complete, quit
                     if (sPanel.wantToStop()) { // If user stops the test, quit
                         if (_log.shouldWarn())
-                            _log.warn("Bandwidth test was cancelled");
+                            _log.warn("Bandwidth test cancelled by the user -> Stopping after this test");
                         break;
                     }
                     sPanel.setText("");
@@ -771,7 +772,8 @@ public class Tcpbw100 extends JApplet implements ActionListener {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Error while loading language files:\n" + e.getMessage());
             if (_log.shouldWarn())
-                _log.warn("bundle", e);
+                _log.warn(Log.packRow("Language files could not be read -> A dialog reports the failure",
+                                      Log.errorSegment(e)));
         }
 
         createMainWindow();
@@ -938,7 +940,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
      * <p>Display current status in Applet window.
      *
      * @param msg String value of status
-     * */
+     */
     public void showStatus(String msg) {
         synchronized(this) {_displayStatus = msg;}
         if (_log.shouldWarn()) {_log.warn("Bandwidth test status: " + msg);}
@@ -1010,12 +1012,16 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             try {outSocket = newSocket(hostAddress, iC2sport);}
             catch (UnknownHostException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Don't know about host: " + sHostName, e);
+                    _log.warn(Log.packRow("Send test server name could not be resolved -> The test stops",
+                                          "Host: " + sHostName,
+                                          Log.errorSegment(e)));
                 _sErrMsg = _resBundDisplayMsgs.getString("unknownServer") + "\n";
                 return true;
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Couldn't get 2nd connection to: " + sHostName, e);
+                    _log.warn(Log.packRow("Send test could not open its data connection -> The test stops",
+                                          "Address: " + hostAddress + ':' + iC2sport,
+                                          Log.errorSegment(e)));
                 _sErrMsg = _resBundDisplayMsgs.getString("serverBusy15s") + "\n";
                 return true;
             }
@@ -1048,7 +1054,9 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                 if (c == 'z') {c = '0';}
                 _yabuff2Write[i] = c++;
             }
-            if (_log.shouldWarn()) {_log.warn("******Send buffer size =" + i);}
+            if (_log.shouldWarn())
+                _log.warn(Log.packRow("Send test buffer filled -> Starting the transfer",
+                                      "Size: " + i + " bytes"));
 
             _iPkts = 0;
             _dTime = System.currentTimeMillis();
@@ -1063,7 +1071,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                     try {Thread.sleep(10000);} // sleep for 10s
                     catch (InterruptedException e) {
                         if (_log.shouldWarn())
-                            _log.warn("Thread interrupted", e);
+                            _log.warn("Send test transfer wait interrupted -> Closing the stream early");
                         // Thread was interrupted while timing 10 seconds of the C->S test.
                         // So, streaming 10 seconds of data may not be complete.
                         // But, the throughput is correctly calculated based on number of sent packets
@@ -1073,7 +1081,8 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                         outSocket.close();
                     } catch (IOException e) {
                         if (_log.shouldWarn())
-                            _log.warn("Caught IOException while closing stream after thread interrupted", e);
+                            _log.warn(Log.packRow("Send test stream close failed -> Ignored",
+                                                  Log.errorSegment(e)));
                     }
                 }
             }.start();
@@ -1094,12 +1103,13 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                 try {outStream.write(_yabuff2Write, 0, _yabuff2Write.length);}
                 catch (SocketException e) { // normal after 10 seconds
                     if (_log.shouldDebug())
-                        _log.debug("SocketException while writing to server (normal)", e);
+                        _log.debug("Send test write stopped by the server -> Expected at the end", e);
                     break;
                 }
                 catch (IOException ioe) {
                     if (_log.shouldWarn())
-                        _log.warn("Client socket timed out");
+                        _log.warn(Log.packRow("Send test write failed -> Stopping the transfer",
+                                              Log.errorSegment(ioe)));
                     break;
                 }
                 /*
@@ -1116,14 +1126,19 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             c2sspdUpdateTimer.cancel();
             _dTime = System.currentTimeMillis() - _dTime;
             if (_log.shouldWarn())
-                _log.warn(_dTime + " millisec test completed" + "," + _yabuff2Write.length + ","+ _iPkts);
+                _log.warn(Log.packRow("Send test finished -> Measuring the throughput",
+                                      "Duration: " + DataHelper.formatDuration((long) _dTime),
+                                      "Buffer: " + _yabuff2Write.length + " bytes",
+                                      "Packets: " + _iPkts));
             if (_dTime == 0) {_dTime = 1;}
 
             // Calculate C2S throughput in kbps
+            double c2skbps = ((NDTConstants.EIGHT * _iPkts * _yabuff2Write.length) / NDTConstants.KILO) / _dTime;
             if (_log.shouldWarn())
-                _log.warn((NDTConstants.EIGHT * _iPkts * _yabuff2Write.length) / _dTime + " KB/s outbound"); //*8 for calculating bits
+                _log.warn(Log.packRow("Send test throughput -> Measured at the client",
+                                      "Rate: " + String.format(Locale.ROOT, "%.1f", c2skbps) + " kbit/s"));
 
-            _dC2sspd = ((NDTConstants.EIGHT * _iPkts * _yabuff2Write.length) / NDTConstants.KILO) / _dTime;
+            _dC2sspd = c2skbps;
 
             // The client has stopped streaming data, and the server is now expected to send a TEST_MSG message with the throughout it calculated.
             // So, it's now time to receive the throughput (c2sspd) from the server.
@@ -1216,12 +1231,16 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             try {inSocket = newSocket(hostAddress, iS2cport);}
             catch (UnknownHostException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Don't know about host: " + sHostName, e);
+                    _log.warn(Log.packRow("Receive test server name could not be resolved -> The test stops",
+                                          "Host: " + sHostName,
+                                          Log.errorSegment(e)));
                 _sErrMsg = "unknown server\n";
                 return true;
             } catch (IOException e) {
                 if (_log.shouldWarn())
-                    _log.warn("Couldn't get 3rd connection to: " + sHostName, e);
+                    _log.warn(Log.packRow("Receive test could not open its data connection -> The test stops",
+                                          "Address: " + hostAddress + ':' + iS2cport,
+                                          Log.errorSegment(e)));
                 _sErrMsg = "Server Failed while receiving data\n";
                 return true;
             }
@@ -1272,18 +1291,24 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             } catch (IOException ioExcep) {
                 // New addition to handle Exception
                 if (_log.shouldWarn())
-                    _log.warn("Couldn't perform s2c testing to: " + sHostName, ioExcep);
+                    _log.warn(Log.packRow("Receive test lost its data connection -> The test fails",
+                                          "Address: " + hostAddress,
+                                          Log.errorSegment(ioExcep)));
                 _sErrMsg = "Server Failed while reading socket data\n";
                 return true;
             } finally {s2cspdUpdateTimer.cancel();}
 
             // Get time duration during which bytes were received
             _dTime = System.currentTimeMillis() - _dTime;
-            if (_log.shouldWarn())
-                _log.warn(iBitCount + " bytes " + (NDTConstants.EIGHT * iBitCount) / _dTime + " kb/s " + _dTime / NDTConstants.KILO + " secs");
-
             // Calculate throughput
-            _dS2cspd = ((NDTConstants.EIGHT * iBitCount) / NDTConstants.KILO) / _dTime;
+            double s2ckbps = ((NDTConstants.EIGHT * iBitCount) / NDTConstants.KILO) / _dTime;
+            if (_log.shouldWarn())
+                _log.warn(Log.packRow("Receive test finished -> Measuring the throughput",
+                                      "Received: " + iBitCount + " bytes",
+                                      "Rate: " + String.format(Locale.ROOT, "%.1f", s2ckbps) + " kbit/s",
+                                      "Duration: " + DataHelper.formatDuration((long) _dTime)));
+
+            _dS2cspd = s2ckbps;
 
             /*
              * Once the "send" window is complete, server sends TEST_MSG message with throughout as calculated
@@ -1349,9 +1374,10 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
             // Client has to send its throughput to server inside a TEST_MSG
             buff = Double.toString(_dS2cspd * NDTConstants.KILO).getBytes(StandardCharsets.UTF_8);
-            String tmpstr4 = new String(buff, 0, buff.length, StandardCharsets.UTF_8);
             if (_log.shouldWarn())
-                _log.warn("Sending '" + tmpstr4 + "' back to server");
+                _log.warn(Log.packRow("Receive test reporting its throughput -> Sent to the server",
+                                      "Rate: " + String.format(Locale.ROOT, "%.1f",
+                                                                _dS2cspd * NDTConstants.KILO) + " bit/s"));
             paramProtoObj.send_json_msg(MessageType.TEST_MSG, buff);
 
             // Get web100 variables from server
@@ -1388,7 +1414,9 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                 // new addition to handle Exception
                 _sErrMsg = _resBundDisplayMsgs.getString("s2cThroughputFailed") + "\n";
                 if (_log.shouldWarn())
-                    _log.warn("Couldn't perform s2c testing to: " + sHostName, ioExcep);
+                    _log.warn(Log.packRow("Receive test lost its control connection -> The test fails",
+                                          "Address: " + hostAddress,
+                                          Log.errorSegment(ioExcep)));
                 _sErrMsg += "Server Failed while reading socket data\n";
                 return true;
             }
@@ -1452,7 +1480,9 @@ public class Tcpbw100 extends JApplet implements ActionListener {
              * Note that there are length constraints to keys- values: 64/256 characters respectively
              */
             if (_log.shouldWarn())
-                _log.warn("USERAGENT " + getUserAgent());
+                _log.warn(Log.packRow("Bandwidth test reporting its client details -> Sent to the server",
+                                      "Agent: " + Log.bounded(getUserAgent(),
+                                                              Log.segmentBudget("Agent: "))));
             paramProtoObj.send_json_msg(MessageType.TEST_MSG, (NDTConstants.META_CLIENT_OS + ":" + "Linux").getBytes(StandardCharsets.UTF_8));
             paramProtoObj.send_json_msg(MessageType.TEST_MSG, (NDTConstants.META_BROWSER_OS + ":" + UserAgentTools.getBrowser(getUserAgent())[2]).getBytes(StandardCharsets.UTF_8));
             paramProtoObj.send_json_msg(MessageType.TEST_MSG, (NDTConstants.META_CLIENT_KERNEL_VERSION + ":" + "4.15.0-38-generic").getBytes(StandardCharsets.UTF_8));
@@ -1524,13 +1554,17 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             ctlSocket = newSocket(hostAddress, ctlport); // Create socket to host specified by user and the default port
         } catch (UnknownHostException e) {
             if (_log.shouldWarn())
-                _log.warn("Don't know about host: " + sHostName, e);
+                _log.warn(Log.packRow("Test server name could not be resolved -> The test stops",
+                                      "Host: " + sHostName,
+                                      Log.errorSegment(e)));
             _sErrMsg = _resBundDisplayMsgs.getString("unknownServer") + "\n";
             _bFailed = true;
             return;
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Couldn't get the connection to: " + sHostName + " " + ctlport, e);
+                _log.warn(Log.packRow("Test server refused the control connection -> The test stops",
+                                      "Address: " + hostAddress + ':' + ctlport,
+                                      Log.errorSegment(e)));
             _sErrMsg = _resBundDisplayMsgs.getString("serverNotRunning") + " (" + sHostName + ":" + ctlport + ")\n";
             _bFailed = true;
             return;
@@ -1597,13 +1631,19 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                         ctlSocket = newSocket(hostAddress, ctlport);
                     } catch (UnknownHostException e) {
                         if (_log.shouldWarn())
-                            _log.warn("Don't know about host: " + sHostName, e);
+                            _log.warn(Log.packRow("Test server name could not be resolved for the retry "
+                                                  + "-> The test stops",
+                                                  "Host: " + sHostName,
+                                                  Log.errorSegment(e)));
                         _sErrMsg = _resBundDisplayMsgs.getString("unknownServer") + "\n";
                         _bFailed = true;
                         return;
                     } catch (IOException e) {
                         if (_log.shouldWarn())
-                            _log.warn("Couldn't get the connection to: " + sHostName + " " + ctlport, e);
+                            _log.warn(Log.packRow("Test server refused the retry control connection "
+                                                  + "-> The test stops",
+                                                  "Address: " + hostAddress + ':' + ctlport,
+                                                  Log.errorSegment(e)));
                         _sErrMsg = _resBundDisplayMsgs.getString("serverNotRunning") + " (" + sHostName + ":" + ctlport + ")\n";
                         _bFailed = true;
                         return;
@@ -1642,7 +1682,8 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             String tmpstr3 = new String(msg.getBody(), StandardCharsets.UTF_8);
             wait = parseMsgBodyToInt(tmpstr3);
             if (_log.shouldWarn())
-                _log.warn("wait flag received = " + wait);
+                _log.warn(Log.packRow("Server queue reply -> " + queueWords(wait),
+                                      "Status: " + wait));
 
             // SRV_QUEUE message received indicating "ready to start tests" status, proceed to running tests
             if (wait == NDTConstants.SRV_QUEUE_TEST_STARTS_NOW) {break;}
@@ -1716,20 +1757,24 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             _bFailed = true;
             return;
         }
-        if (_log.shouldWarn())
-            _log.warn("Server version: " + vVersion.substring(1));
-
+        // the version the server reports, without the Web10G/Web100 tag it appends
+        String serverVersion;
         if (vVersion.endsWith("Web10G") || vVersion.endsWith("Web100")) {
-            if (!vVersion.substring(1, vVersion.lastIndexOf('-')).equals(NDTConstants.VERSION)) {
-                _resultsTxtPane.append(_resBundDisplayMsgs.getString("diffrentVersion") + " (" + vVersion.substring(1, vVersion.lastIndexOf('-')) + ")\n");
-                if (_log.shouldWarn())
-                    _log.warn("WARNING: NDT server has different version number (" + vVersion.substring(1) + ")");
-            }
+            serverVersion = vVersion.substring(1, vVersion.lastIndexOf('-'));
+        } else {
+            serverVersion = vVersion.substring(1);
         }
-        else if (!vVersion.substring(1).equals(NDTConstants.VERSION)) {
-            _resultsTxtPane.append(_resBundDisplayMsgs.getString("diffrentVersion") + " (" + vVersion.substring(1) + ")\n");
-            if (_log.shouldWarn())
-                _log.warn("WARNING: NDT server has different version number (" + vVersion.substring(1) + ")");
+        boolean otherVersion = !serverVersion.equals(NDTConstants.VERSION);
+        if (otherVersion) {
+            _resultsTxtPane.append(_resBundDisplayMsgs.getString("diffrentVersion") + " (" + serverVersion + ")\n");
+        }
+        if (_log.shouldWarn()) {
+            if (otherVersion)
+                _log.warn(Log.packRow("NDT server version differs -> Continuing the test",
+                                      "Server: " + serverVersion,
+                                      "Client: " + NDTConstants.VERSION));
+            else
+                _log.warn("NDT server version -> Matches the client: " + serverVersion);
         }
 
         // If we have connected to a Web10G server rebrand ourselves as such
@@ -1774,7 +1819,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                 _sErrMsg = "\n" + _resBundDisplayMsgs.getString("stopped") + "\n";
                 _bFailed = true;
                 if (_log.shouldWarn())
-                    _log.warn(_sErrMsg);
+                    _log.warn("Bandwidth test cancelled by the user -> Skipping the remaining tests");
                 return;
             }
             int testId = Integer.parseInt(tokenizer.nextToken());
@@ -1811,7 +1856,9 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             // None of test_xxx catch NumberFormatException, do it here so we don't kill the whole thing
             } catch (NumberFormatException nfe) {
                 if (_log.shouldWarn())
-                    _log.warn("nfe", nfe);
+                    _log.warn(Log.packRow("Bandwidth test result could not be read as a number "
+                                          + "-> Continuing with the next test",
+                                          Log.errorSegment(nfe)));
             }
         }
 
@@ -1822,7 +1869,7 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             _sErrMsg = _resBundDisplayMsgs.getString("stopped") + "\n";
             _bFailed = true;
             if (_log.shouldWarn())
-                _log.warn(_sErrMsg);
+                _log.warn("Bandwidth test cancelled by the user -> Not waiting for the results");
             return;
         }
 
@@ -1853,7 +1900,9 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             }
         } catch (IOException e) {
             if (_log.shouldWarn())
-                _log.warn("Couldn't complete tests while waiting for MSG_LOGOUT/MSG_RESULTS for " + sHostName, e);
+                _log.warn(Log.packRow("Test results could not be read from the server -> The test fails",
+                                      "Host: " + sHostName,
+                                      Log.errorSegment(e)));
             _sErrMsg = "Couldn't complete tests while waiting for MSG_LOGOUT/MSG_RESULTS for " + sHostName + ")\n";
             _bFailed = true;
             return;
@@ -1861,15 +1910,14 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
         // Timed-out while waiting for results
         if (i == 0) {_resultsTxtPane.append(_resBundDisplayMsgs.getString("resultsTimeout") + "\n");}
-        if (_log.shouldWarn())
-            _log.warn("Calling InetAddress.getLocalHost() twice");
         try {
             _txtDiagnosis.append(_resBundDisplayMsgs.getString("client") + ": " + InetAddress.getLocalHost() + "\n");
         } catch (SecurityException e) {
             _txtDiagnosis.append(_resBundDisplayMsgs.getString("client") + ": 127.0.0.1\n");
             _resultsTxtPane.append(_resBundDisplayMsgs.getString("unableToObtainIP") + "\n");
             if (_log.shouldWarn())
-                _log.warn("Unable to obtain local IP address: using 127.0.0.1", e);
+                _log.warn(Log.packRow("Local host address could not be read -> Reporting 127.0.0.1",
+                                      Log.errorSegment(e)));
         }
 
         // Final cleanup steps after completion of tests
@@ -1895,17 +1943,21 @@ public class Tcpbw100 extends JApplet implements ActionListener {
      * @throws IOException if the connection fails
      */
     private Socket newSocket(InetAddress hostAddress, int ctlPort) throws IOException {
-        if (_log.shouldInfo()) {
-            _log.info("Connecting to " + hostAddress + ':' + ctlPort, new Exception("I did it"));
-        }
+        if (_log.shouldInfo())
+            _log.info(Log.packRow("Bandwidth test connecting -> Waiting for the socket",
+                                  "Address: " + hostAddress + ':' + ctlPort));
         Socket rv;
         if (_useSSL) {
             rv = _sslFactory.createSocket(hostAddress, ctlPort);
-            if (_log.shouldWarn()) {_log.warn("New SSL socket to " + hostAddress + ':' + ctlPort);}
+            if (_log.shouldWarn())
+                _log.warn(Log.packRow("Bandwidth test opened a TLS connection -> Connected",
+                                      "Address: " + hostAddress + ':' + ctlPort));
         } else {
             rv = new Socket();
             rv.connect(new InetSocketAddress(hostAddress, ctlPort), 30*1000);
-            if (_log.shouldWarn()) {_log.warn("New non-SSL socket to " + hostAddress + ':' + ctlPort);}
+            if (_log.shouldWarn())
+                _log.warn(Log.packRow("Bandwidth test opened a plain connection -> Connected",
+                                      "Address: " + hostAddress + ':' + ctlPort));
         }
         return rv;
     }
@@ -1945,7 +1997,12 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                         try {lSysval3 = Long.parseLong(sStrval);} // long
                         catch (Exception e) {
                             if (_log.shouldWarn())
-                                _log.warn("Exception occured reading a web100 var " + sSysvar, e);
+                                _log.warn(Log.packRow("Server result could not be read as a whole number "
+                                                      + "-> Saving -1",
+                                                      "Variable: " + sSysvar,
+                                                      "Value: " + Log.bounded(sStrval,
+                                                                              Log.segmentBudget("Value: ")),
+                                                      Log.errorSegment(e)));
                             lSysval3 = -1;
                         }
                         // save value into a key value expected by us
@@ -1956,7 +2013,11 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                         try {iSysval = Integer.parseInt(sStrval);} // integer
                         catch (Exception e) {
                             if (_log.shouldWarn())
-                                _log.warn("Exception occured reading a web100 var " + sSysvar, e);
+                                _log.warn(Log.packRow("Server result did not fit an int -> Saving -1",
+                                                      "Variable: " + sSysvar,
+                                                      "Value: " + Log.bounded(sStrval,
+                                                                              Log.segmentBudget("Value: ")),
+                                                      Log.errorSegment(e)));
                             iSysval = -1;
                         }
                         // save value into a key value expected by us
@@ -2067,7 +2128,8 @@ public class Tcpbw100 extends JApplet implements ActionListener {
                     break;
                 default: // default block indicating no match
                     if (_log.shouldWarn())
-                        _log.warn("No _iC2sData option match");
+                        _log.warn(Log.packRow("Server reported an unknown link speed -> Not displayed",
+                                              "Speed: " + _iC2sData));
                     break;
                 }
             }
@@ -2588,6 +2650,32 @@ public class Tcpbw100 extends JApplet implements ActionListener {
     }
 
     /**
+     * <p>What the server's queue reply asks for, in words. The reply is a number, and a
+     * bare 9988 in a log row says nothing about the server being busy, so the row names
+     * the condition and keeps the number beside it for grepping.
+     *
+     * @param wait the value the server sent in the queue reply body
+     * @return the condition in words, never null
+     */
+    private static String queueWords(int wait) {
+        switch (wait) {
+        case NDTConstants.SRV_QUEUE_TEST_STARTS_NOW:
+            return "Starting the tests";
+        case NDTConstants.SRV_QUEUE_SERVER_FAULT:
+            return "The server reported a fault";
+        case NDTConstants.SRV_QUEUE_SERVER_BUSY:
+            return "The server is busy";
+        case NDTConstants.SRV_QUEUE_SERVER_BUSY_60s:
+            return "The server is busy for another 60s";
+        case NDTConstants.SRV_QUEUE_HEARTBEAT:
+            return "The server is checking the client is still there";
+        default:
+            return "An unrecognised reply";
+        }
+    }
+
+
+    /**
      * <p>Parse a message body string to an integer using base 10.
      *
      * @param msg string to parse
@@ -2608,7 +2696,10 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             else {return Integer.parseInt(msg, radix);}
         } catch (NumberFormatException nfe) {
             if (_log.shouldWarn())
-                _log.warn("parse input: \"" + msg + '"', nfe);
+                _log.warn(Log.packRow("Server message body could not be read as a number -> Using 0",
+                                      "Body: " + Log.bounded(String.valueOf(msg),
+                                                             Log.segmentBudget("Body: ")),
+                                      Log.errorSegment(nfe)));
             return 0;
         }
     }
@@ -2627,14 +2718,14 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             thread_group = _thread_group;
             if (thread_group == null) {
                 if (_log.shouldWarn())
-                    _log.warn("No thread group to kill");
+                    _log.warn("Bandwidth test cancel requested -> No test was running");
                 return;
             }
             // so wantToStop() returns true
             if (_sPanel != null) {_sPanel.endTest();}
         }
         if (_log.shouldWarn())
-            _log.warn("killIt()");
+            _log.warn("Bandwidth test cancel requested -> Interrupting the test threads");
         boolean destroyed = false;
         for (int j = 0; j < 10 && !thread_group.isDestroyed(); j++) {
             Thread[] threads = new Thread[thread_group.activeCount()];
@@ -2643,23 +2734,27 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             for (int i=0;i<threads.length;i++){
                 Thread t = threads[i];
                 if (t != null) {
-                    if (_log.shouldWarn()) {_log.warn("Interrupting TG thread " + t);}
+                    if (_log.shouldWarn())
+                        _log.warn(Log.packRow("Interrupting a test thread -> Waiting for it to exit",
+                                              "Thread: " + t.getName()));
                     done++;
                     try {t.interrupt();}
                     catch (RuntimeException re) {
                         if (_log.shouldDebug())
-                            _log.debug("TG", re);
+                            _log.debug("Interrupting a test thread failed -> Continuing the cancel", re);
                     }
                     try {Thread.sleep(20);}
                     catch (InterruptedException ie) { /* ignored */ }
                     if (t.isAlive()) {
-                        if (_log.shouldWarn()) {_log.warn("Interrupting TG thread " + t + " again");}
+                        if (_log.shouldWarn())
+                            _log.warn(Log.packRow("Test thread survived the interrupt -> Interrupting it again",
+                                                  "Thread: " + t.getName()));
                         // Thread.stop() was removed in JDK 20; reassert the interrupt
                         // instead. The TestWorker exits cooperatively via wantToStop().
                         try {t.interrupt();}
                         catch (RuntimeException re) {
                             if (_log.shouldDebug())
-                                _log.debug("TG", re);
+                                _log.debug("Interrupting a surviving test thread failed -> Continuing", re);
                         }
                     }
                 }
@@ -2667,13 +2762,13 @@ public class Tcpbw100 extends JApplet implements ActionListener {
 
             if (done == 0) {
                 if (_log.shouldWarn())
-                    _log.warn("TG destroy");
+                    _log.warn("Test threads all exited -> Destroying the thread group");
                 try {
                     thread_group.destroy();
                     break;
                 } catch(Throwable e) {
                     if (_log.shouldDebug())
-                        _log.debug("TG", e);
+                        _log.debug("Destroying the test thread group failed -> Trying again", e);
                 }
             }
 
@@ -2690,8 +2785,8 @@ public class Tcpbw100 extends JApplet implements ActionListener {
         _thread_group = new
         ThreadGroup("NDT") {
             @Override public void uncaughtException(Thread t, Throwable e) {
-                if (_log.shouldWarn())
-                    _log.warn("Bandwidth test error", e);
+                _log.error(Log.packRow("Bandwidth test thread died from an uncaught error -> The test stops",
+                                       "Thread: " + t.getName()), e);
             }
         };
 
@@ -2704,8 +2799,9 @@ public class Tcpbw100 extends JApplet implements ActionListener {
             public void run() {
                 try {new TestWorker().run();}
                 catch(Throwable e) {
-                    if (!(e instanceof ThreadDeath) && _log.shouldWarn())
-                        _log.warn("Bandwidth test error", e);
+                    if (!(e instanceof ThreadDeath))
+                        _log.error(Log.packRow("Bandwidth test worker threw -> The test stops",
+                                               "Thread: " + Thread.currentThread().getName()), e);
                 } finally { /* ignored */ }
             }
         }, "TestWorker");
