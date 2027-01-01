@@ -269,13 +269,14 @@ public class BSkipList<K extends Comparable<? super K>, V> extends SkipList<K, V
      * @return true if the levels were modified.
      */
     public boolean bslck(boolean fix, boolean isMeta) {
-        bf.log.info("    size " + this.size);
-        bf.log.info("    spans " + this.spanHash.size());
-        bf.log.info("    levels " + this.levelHash.size());
-        bf.log.info("    skipPage " + this.skipPage);
-        bf.log.info("    firstSpanPage " + this.firstSpanPage);
-        bf.log.info("    firstLevelPage " + this.firstLevelPage);
-        bf.log.info("    maxLevels " + this.maxLevels());
+        bf.log.info(Log.packRow("Checking a skip list -> Reading its header",
+                                "Size: " + this.size + " entries",
+                                "Spans: " + this.spanHash.size(),
+                                "Levels: " + this.levelHash.size(),
+                                "List page: " + this.skipPage,
+                                "First span page: " + this.firstSpanPage,
+                                "First level page: " + this.firstLevelPage,
+                                "Max levels: " + this.maxLevels()));
 
         boolean rv = stack.blvlck(fix);
         return rv;

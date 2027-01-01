@@ -419,11 +419,12 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
     @Override
     @SuppressWarnings("unchecked")
     public boolean blvlck(boolean fix, int width, SkipLevels<K, V>[] prevLevels) {
-        bf.log.warn("    Skip level at width " + width);
-        bf.log.warn("        levels " + this.levels.length);
-        bf.log.warn("        first key " + this.key());
-        bf.log.warn("        spanPage " + this.spanPage);
-        bf.log.warn("        levelPage " + this.levelPage);
+        bf.log.warn(Log.packRow("Checking a skip level -> Reading its table",
+                                "Width: " + width,
+                                "Levels: " + this.levels.length,
+                                "First key: " + this.key(),
+                                "Span page: " + this.spanPage,
+                                "Level page: " + this.levelPage));
         SkipLevels<K, V> higher = null;
         for (int i = levels.length - 1; i >= 0; i--) {
             if (levels[i] != null) {

@@ -679,13 +679,14 @@ public class BlockFile implements Closeable {
      */
     public boolean bfck(boolean fix) {
         if (log.shouldInfo()) {
-            log.info("magic bytes " + magicBytes);
-            log.info("fileLen " + fileLen);
-            log.info("freeListStart " + freeListStart);
-            log.info("mounted " + mounted);
-            log.info("spanSize " + spanSize);
-            log.info("Metaindex");
-            log.info("Checking meta index in blockfile " + file);
+            log.info(Log.packRow("Checking the block file -> Reading the header",
+                                 "File: " + file,
+                                 "Magic: 0x" + Long.toHexString(magicBytes),
+                                 "Length: " + fileLen + " bytes",
+                                 "Free list page: " + freeListStart,
+                                 "Mounted flag: " + mounted,
+                                 "Span size: " + spanSize + " entries"));
+            log.info("Checking the meta index in the block file");
         }
         boolean rv = metaIndex.bslck(fix, true);
         if (rv) {
