@@ -279,8 +279,8 @@ class RequestLeaseSetJob extends JobImpl {
         try {
             _runner.doSendWait(msg, waitMs);
             if (_log.shouldInfo())
-                _log.info("LeaseSet request sent to client [Session " + id.getSessionId() +
-                          "] -> Scheduling the timeout check");
+                _log.info("LeaseSet request sent to the client -> Scheduling the timeout check" +
+                              " * Session: " + id.getSessionId());
             getContext().jobQueue().addJob(new CheckLeaseRequestStatus());
             return;
         } catch (I2CPMessageException ime) {
@@ -293,9 +293,9 @@ class RequestLeaseSetJob extends JobImpl {
             // into - a retry that lands after the request expires is only a delay.
             if (retryWorthwhile(_attempts, attempts, nextWait, when, _requestState.getExpiration())) {
                 if (_log.shouldInfo())
-                    _log.info("I2CP queue full sending the LeaseSet request for [Session " + id.getSessionId() +
-                              "] -> Retrying"
-                              + "\n* Attempt: " + _attempts + " of " + attempts
+                    _log.info("I2CP queue full sending the LeaseSet request -> Retrying"
+                              + "\n* Session: " + id.getSessionId()
+                              + " * Attempt: " + _attempts + " of " + attempts
                               + " * Wait: " + DataHelper.formatDuration(nextWait)
                               + " * Error: " + DataHelper.messageOf(ime));
                 getTiming().setStartAfter(when + nextWait);
@@ -305,9 +305,9 @@ class RequestLeaseSetJob extends JobImpl {
         }
         getContext().statManager().addRateData("client.requestLeaseSetDropped", 1);
         if (_log.shouldWarn())
-            _log.warn("Giving up on the LeaseSet request for [Session " + id.getSessionId() +
-                      "] -> The client is not draining its queue"
-                      + "\n* Attempts: " + _attempts + " of " + attempts
+            _log.warn("Giving up on the LeaseSet request -> The client is not draining its queue"
+                      + "\n* Session: " + id.getSessionId()
+                      + " * Attempts: " + _attempts + " of " + attempts
                       + (lastFailure != null ? " * Error: " + DataHelper.messageOf(lastFailure) : ""));
         failEarlyRequest("Error sending I2CP message");
     }
