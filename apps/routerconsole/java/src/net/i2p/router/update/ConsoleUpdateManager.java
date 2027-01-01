@@ -12,6 +12,7 @@ import java.net.URISyntaxException;
 import java.text.Collator;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -935,16 +936,16 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             VersionAvailable newVA = new VersionAvailable(newVersion, minVersion, method, updateSources);
             Version old = _installed.get(ui);
             if (_log.shouldInfo()) {
-                _log.info("New version available -> Item: " + ui + " * New: " + newVA + " * Installed: " + old);
+                _log.info(versionRow("New version available", ui.segments(), newVA.toString(),
+                                     String.valueOf(old)));
             }
             if (old != null && old.compareTo(newVA) >= 0) {
-                if (_log.shouldWarn()) {_log.warn(ui.toString() + ' ' + old + " already installed");}
+                warnAlreadyInstalled(ui, old);
                 return false; // don't bother updating sources
             }
             old = _downloaded.get(ui);
             if (old != null && old.compareTo(newVA) >= 0) {
-                if (_log.shouldWarn())
-                    _log.warn(ui.toString() + ' ' + old + " already downloaded");
+                warnAlreadyDownloaded(ui, old);
                 return false; // don't bother updating sources
             }
             VersionAvailable oldVA = _available.get(ui);
@@ -952,7 +953,8 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                 int comp = oldVA.compareTo(newVA);
                 if (comp > 0) {
                     if (_log.shouldWarn()) {
-                        _log.warn(ui.toString() + ' ' + oldVA + " already available");
+                        _log.warn(versionRow("A newer version is already available", ui.segments(),
+                                             oldVA.toString(), null));
                     }
                     continue;
                 } else if (comp == 0) {
@@ -961,7 +963,8 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                         // merge with existing VersionAvailable
                         // new method
                         if (_log.shouldWarn()) {
-                            _log.warn(ui.toString() + ' ' + oldVA + " updated with new source method");
+                            _log.warn(versionRow("Merged in a new source method", ui.segments(),
+                                                 oldVA.toString(), null));
                         }
                     } else if (!oldSources.containsAll(updateSources)) {
                         // merge with existing VersionAvailable
@@ -969,7 +972,8 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                         for (URI uri : updateSources) {
                             if (!oldSources.contains(uri)) {
                                 if (_log.shouldWarn()) {
-                                    _log.warn(ui.toString() + ' ' + oldVA + " adding " + uri + " to method " + method);
+                                    _log.warn(sourceRow(ui.segments(), oldVA.versionStr,
+                                                        uri.toString(), method.toString()));
                                 }
                                 try {oldSources.add(uri);}
                                 catch (UnsupportedOperationException uoe) {
@@ -979,14 +983,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                             }
                         }
                     } else {
-                        if (_log.shouldWarn()) {_log.warn(ui.toString() + ' ' + oldVA + " already available");}
+                        warnAlreadyAvailable(ui, oldVA);
                     }
                     continue;
                 }  // else new version is newer
             }
 
             // Use the new VersionAvailable
-            if (_log.shouldInfo()) {_log.info(ui.toString() + ' ' + newVA + " now available");}
+            infoVersionRecorded(ui, newVA);
             _available.put(ui, newVA);
             shouldUpdate = true;
         }
@@ -1024,11 +1028,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                       isUpdateInProgress(ROUTER_SIGNED_SU3) ||
                       isUpdateInProgress(ROUTER_DEV_SU3) ||
                       isUpdateInProgress(ROUTER_UNSIGNED))) {
-                    if (_log.shouldInfo()) {_log.info("Updating " + ui + " after notify");}
+                    if (_log.shouldInfo())
+                        _log.info(itemRow("Updating the update after the notification",
+                                          ui.segments()));
                     update_fromCheck(type, id, DEFAULT_MAX_TIME);
                 } else {
                     if (_log.shouldInfo()) {
-                        _log.info("Not updating " + ui + ", update disabled or in progress");
+                        _log.info(itemRow("Not updating the update", ui.segments(),
+                                          "Update disabled or already in progress"));
                     }
                 }
                 // ConfigUpdateHandler, SidebarHelper, SidebarRenderer handle status display
@@ -1063,27 +1070,81 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
         UpdateItem ui = new UpdateItem(type, id);
         Version old = _installed.get(ui);
         VersionAvailable newVA = new VersionAvailable(newVersion, message);
-        if (_log.shouldInfo()) {_log.info("Version constraint announced -> Item: " + ui + " * New: " + newVA + " * Installed: " + old);}
+        if (_log.shouldInfo())
+            _log.info(versionRow("Version constraint announced", ui.segments(),
+                                 newVA.toString(), String.valueOf(old)));
         if (old != null && old.compareTo(newVA) >= 0) {
-            if (_log.shouldWarn()) {_log.warn(ui.toString() + ' ' + old + " already installed");}
+            warnAlreadyInstalled(ui, old);
             return;
         }
         old = _downloaded.get(ui);
         if (old != null && old.compareTo(newVA) >= 0) {
-            if (_log.shouldWarn()) {_log.warn(ui.toString() + ' ' + old + " already downloaded");}
+            warnAlreadyDownloaded(ui, old);
             return;
         }
         VersionAvailable oldVA = _available.get(ui);
         if (oldVA != null)  {
-            if (_log.shouldWarn()) {_log.warn(ui.toString() + ' ' + oldVA + " already available");}
+            warnAlreadyAvailable(ui, oldVA);
             if (oldVA.compareTo(newVA) >= 0) {return;}
             // don't replace an unconstrained version with a constrained one
             if (oldVA.constraint == null) {return;}
             // replace constrained one
         }
         // Use the new VersionAvailable
-        if (_log.shouldInfo()) {_log.info(ui.toString() + ' ' + newVA + " now available");}
+        infoVersionRecorded(ui, newVA);
         _available.put(ui, newVA);
+    }
+
+    /**
+     * <p>The row for a version the router already has installed, which the two
+     * notify paths both reach and both used to write with the same hand-joined
+     * sentence.
+     *
+     * @param ui the update item announced, never null
+     * @param old the version installed today, never null
+     * @since 0.9.72+
+     */
+    private void warnAlreadyInstalled(UpdateItem ui, Version old) {
+        if (_log.shouldWarn())
+            _log.warn(versionRow("Already installed", ui.segments(), old.toString(), null));
+    }
+
+    /**
+     * <p>The row for a version already downloaded and not yet installed.
+     *
+     * @param ui the update item announced, never null
+     * @param old the version sitting in the download directory, never null
+     * @since 0.9.72+
+     */
+    private void warnAlreadyDownloaded(UpdateItem ui, Version old) {
+        if (_log.shouldWarn())
+            _log.warn(versionRow("Already downloaded", ui.segments(), old.toString(), null));
+    }
+
+    /**
+     * <p>The row for a version already on the available list, so the announcement
+     * adds nothing the console does not already show.
+     *
+     * @param ui the update item announced, never null
+     * @param oldVA the version already recorded as available, never null
+     * @since 0.9.72+
+     */
+    private void warnAlreadyAvailable(UpdateItem ui, VersionAvailable oldVA) {
+        if (_log.shouldWarn())
+            _log.warn(versionRow("A version is already available", ui.segments(),
+                                 oldVA.toString(), null));
+    }
+
+    /**
+     * <p>The row for a version the manager has just put on its available list.
+     *
+     * @param ui the update item announced, never null
+     * @param newVA the version now recorded, never null
+     * @since 0.9.72+
+     */
+    private void infoVersionRecorded(UpdateItem ui, VersionAvailable newVA) {
+        if (_log.shouldInfo())
+            _log.info(versionRow("New version recorded", ui.segments(), newVA.toString(), null));
     }
 
     /**
@@ -1942,6 +2003,22 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             if (id.isEmpty()) {return type.toString();}
             return type.toString() + ' ' + id;
         }
+
+        /**
+         * <p>The item as labelled segments, for a log row built with
+         * {@link net.i2p.util.Log#packRow}.
+         * <p>{@link #toString()} writes the type and the plugin name as one run, so a
+         * row that labels that run - {@code Item: PLUGIN myplugin} - nests a second
+         * label inside the first and the packer cannot break between the two.
+         *
+         * @return the type, and the plugin name when there is one, never null
+         * @since 0.9.72+
+         */
+        List<String> segments() {
+            if (id.isEmpty())
+                return Collections.singletonList("Item: " + type);
+            return Arrays.asList("Item: " + type, "Plugin: " + id);
+        }
     }
 
     /**
@@ -2329,6 +2406,79 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
             catch (NumberFormatException nfe) { /* not a date, fall through */ }
         }
         return versionStr;
+    }
+
+    /**
+     * <p>Columns the version's own text gets before the row would run past the log
+     * page. A {@code VersionAvailable} renders itself with every source URL it
+     * holds, and one news source's URL list is longer than the row it belongs to.
+     */
+    static final int VERSION_LIMIT = Log.segmentBudget("Version: ");
+
+    /**
+     * <p>What a cut value ends with, so a reader sees the text was shortened.
+     */
+    private static final String TRUNCATION = "...";
+
+    /**
+     * <p>The row for an update version the manager has just heard about.
+     * <p>Hand-joined it measured 130 columns: the item was one run under an
+     * {@code Item:} label that held two more values, and the version rendered
+     * itself with its full list of source URIs, so the installed version - the
+     * half that says whether anything needs doing at all - sat past the page.
+     *
+     * @param head the finding, up to the arrow, never null
+     * @param item the item in labelled segments, from {@code UpdateItem.segments()}
+     * @param version the version as it renders itself, with its sources
+     * @param installed what is installed today, omitted when the caller passes null
+     *                  or the word {@code null}
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String versionRow(String head, List<String> item, String version,
+                             String installed) {
+        List<String> segs = new ArrayList<>(item);
+        segs.add("Version: " + (version.length() > VERSION_LIMIT
+                                ? version.substring(0, VERSION_LIMIT - TRUNCATION.length()) +
+                                  TRUNCATION
+                                : version));
+        if (installed != null && !installed.equals("null"))
+            segs.add("Installed: " + installed);
+        return Log.packRow(head + " ->", segs);
+    }
+
+    /**
+     * <p>The row for a source added to a version the manager already holds.
+     *
+     * @param item the item in labelled segments, from {@code UpdateItem.segments()}
+     * @param version the version the source was added to
+     * @param source the URI being added
+     * @param method the update method the source belongs to
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String sourceRow(List<String> item, String version, String source,
+                            String method) {
+        List<String> segs = new ArrayList<>(item);
+        segs.add("Version: " + version);
+        segs.add("Source: " + source);
+        segs.add("Method: " + method);
+        return Log.packRow("Adding an update source -> Recording it", segs);
+    }
+
+    /**
+     * <p>The row that names an update item and what the manager did with it.
+     *
+     * @param head the finding, up to the arrow, never null
+     * @param item the item in labelled segments, from {@code UpdateItem.segments()}
+     * @param reason why, when the row has a reason to give
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String itemRow(String head, List<String> item, String... reason) {
+        List<String> segs = new ArrayList<>(item);
+        Collections.addAll(segs, reason);
+        return Log.packRow(head + " ->", segs);
     }
 
     /**
