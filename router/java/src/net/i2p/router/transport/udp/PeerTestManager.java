@@ -296,6 +296,23 @@ class PeerTestManager {
     }
 
     /**
+     * <p>A peer-test row that names the Charlie address the test tripped on.
+     * <p>Hand-joined, the three sites of this shape ran 126 to 137 columns: the
+     * finding is up to 69 characters and the test's own three segments are 50 more,
+     * so the address - the value that says which Charlie Bob picked - sat past the
+     * page. The packer breaks between segments and never inside a value.
+     *
+     * @param finding what failed and what the router did about it, up to its first segment
+     * @param test the test being failed, not null
+     * @param ra the Charlie address in question, not null
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String charlieAddressRow(String finding, PeerTestState test, RouterAddress ra) {
+        return Log.packRow(finding, test.toShortString(), "Address: " + ra);
+    }
+
+    /**
      * <p>The row for an Alice that reports our address as something other than what we
      * advertise.
      * <p>The old row ended with "on " plus the whole test state, and that state is a
@@ -1876,9 +1893,11 @@ class PeerTestManager {
                                             }
                                         } catch (UnknownHostException uhe) {
                                            if (_log.shouldWarn())
-                                                _log.warn("Charlie's IP address not found -> Failing the test * " +
-                                                          test.toShortString() + " * Address: " + ra +
-                                                          Log.errorWords(uhe));
+                                                _log.warn(Log.packRow("Charlie's IP address not found -> " +
+                                                                      "Failing the test",
+                                                                      test.toShortString(),
+                                                                      "Address: " + ra,
+                                                                      Log.errorSegment(uhe)));
                                         }
                                     }
                                 } else {
@@ -1888,15 +1907,17 @@ class PeerTestManager {
                                     String caps = ra.getOption(UDPAddress.PROP_CAPACITY);
                                     if (caps != null && caps.indexOf(UDPAddress.CAPACITY_TESTING) >= 0) {
                                     if (_log.shouldWarn())
-                                        _log.warn("Charlie's IP address not found -> Allowing it as a firewalled Charlie * " +
-                                                  test.toShortString() + " * Address: " + ra);
+                                        _log.warn(charlieAddressRow("Charlie's IP address not found -> " +
+                                                                    "Allowing it as a firewalled Charlie",
+                                                                    test, ra));
                                     charlieIP = PENDING_IP;
                                     charliePort = PENDING_PORT;
                                     } else {
                                         // fail
                                         if (_log.shouldWarn())
-                                            _log.warn("Bob picked a Charlie without the B capacity -> Failing the test * " +
-                                                      test.toShortString() + " * Address: " + ra);
+                                            _log.warn(charlieAddressRow("Bob picked a Charlie without the B " +
+                                                                        "capacity -> Failing the test",
+                                                                        test, ra));
                                     }
                                 }
                             } else {

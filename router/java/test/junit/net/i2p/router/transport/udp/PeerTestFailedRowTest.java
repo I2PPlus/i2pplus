@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import net.i2p.data.Hash;
+import net.i2p.data.router.RouterAddress;
 import net.i2p.router.transport.udp.PeerTestState.Role;
 import org.junit.Test;
 
@@ -114,6 +115,39 @@ public class PeerTestFailedRowTest {
                 assertTrue(finding + "\nover " + LINE_LIMIT + " (" + line.length() + "): " + line,
                            line.length() <= LINE_LIMIT);
             }
+        }
+    }
+
+    /**
+     * <p>A Charlie address at the form the row names it by - the transport line
+     * {@code RouterAddress.toString()} writes, with no options beside it.
+     *
+     * @return the address, never null
+     */
+    private static RouterAddress charlieAddress() {
+        return new RouterAddress("SSU2", new net.i2p.util.OrderedProperties(), 5);
+    }
+
+    /**
+     * <p>The three address-naming sites measured 126, 137 and 131 columns hand-joined:
+     * the finding is up to 69 characters and the test's own three segments are 50 more,
+     * so the Charlie address sat past the page. Packed, every line fits and the address
+     * is still on the row.
+     */
+    @Test
+    public void theMeasuredAddressRowsFitThePage() {
+        String[] findings = {"Charlie's IP address not found -> Failing the test",
+                             "Charlie's IP address not found -> Allowing it as a firewalled Charlie",
+                             "Bob picked a Charlie without the B capacity -> Failing the test"};
+        for (String finding : findings) {
+            String row = PeerTestManager.charlieAddressRow(finding, state(Role.BOB, false),
+                                                           charlieAddress());
+            for (String line : row.split("\n")) {
+                assertTrue(finding + "\nover " + LINE_LIMIT + " (" + line.length() + "): " + line,
+                           line.length() <= LINE_LIMIT);
+            }
+            assertTrue("the address is still on the row: " + row, row.contains("Address: SSU2:"));
+            assertTrue("the test is still named: " + row, row.contains("Peer test: 2967244901"));
         }
     }
 }
