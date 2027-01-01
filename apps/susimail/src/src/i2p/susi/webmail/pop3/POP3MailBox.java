@@ -701,8 +701,8 @@ public class POP3MailBox implements NewMailListener {
                     socket = null;
                     connected = false;
                 }
-                _log.warnThrottled("pop3timeout", "Rechecking POP3 mail on " + host + ':' + port +
-                                   " -> No response before the timeout");
+                _log.warnThrottled("pop3timeout",
+                                   recheckRow(host, port, "No response before the timeout", null));
             } catch (IOException e1) {
                 if (socket != null) {
                     try {socket.close();}
@@ -711,8 +711,8 @@ public class POP3MailBox implements NewMailListener {
                     connected = false;
                 }
                 lastError = _t("Cannot connect") + ": " + e1.getLocalizedMessage();
-                _log.warnThrottled("pop3recheck", "Rechecking POP3 mail on " + host + ':' + port +
-                                   " -> Reconnecting\n* Error: " + e1.getLocalizedMessage());
+                _log.warnThrottled("pop3recheck",
+                                   recheckRow(host, port, "Reconnecting", Log.errorSegment(e1)));
 
                 // we probably weren't really connected.
                 // Let's try again from the top.
@@ -726,6 +726,35 @@ public class POP3MailBox implements NewMailListener {
             }
             return result;
         }
+    }
+
+    /**
+     * <p>The row for one POP3 re-check that did not complete - what stopped the re-check,
+     * which server it was talking to, and the failure's own words when there is one.
+     * <p>Both call sites spelled the same sentence by hand and the second put a marker in
+     * front of the error, so the error sat on its own line even beside a short server
+     * name that left room for it, and an exception with no message logged
+     * {@code Error: null}. The packer places the parts now and the failure comes from the
+     * house formatter, which names the exception class when it carries no message.
+     * <p>The server is a segment rather than part of the sentence, the same form
+     * {@link #mailCountText} uses, because a host name is user text of no fixed length and
+     * embedded in the finding it would push the whole row off the page.
+     *
+     * @param host the POP3 server the re-check was talking to
+     * @param port the POP3 server's port
+     * @param outcome what the mail box does about it, after the arrow
+     * @param errorWords the failure as one bare segment, from {@link Log#errorSegment},
+     *                   null when there is no exception to report
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String recheckRow(String host, int port, String outcome, String errorWords) {
+        List<String> segments = new ArrayList<String>(2);
+        segments.add("Server: " + host + ':' + port);
+        if (errorWords != null) {
+            segments.add(errorWords);
+        }
+        return Log.packRow("Rechecking POP3 mail -> " + outcome, segments);
     }
 
     /**
