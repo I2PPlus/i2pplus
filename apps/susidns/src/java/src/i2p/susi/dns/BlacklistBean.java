@@ -333,10 +333,11 @@ public class BlacklistBean extends BaseBean {
             return true;
         }
 
+        Hash hash = null;
         try {
             // Convert b64 to Destination and try reverse lookups
             Destination dest = new Destination(b64);
-            Hash hash = dest.calculateHash();
+            hash = dest.calculateHash();
 
             // Try b32 lookup
             String b32 = hash.toBase32() + ".b32.i2p";
@@ -356,9 +357,12 @@ public class BlacklistBean extends BaseBean {
         } catch (Exception e) {
             // Log at debug level only for HostChecker to avoid spam
             if (_log.shouldDebug()) {
-                _log.debug("Blacklist check failed -> Treating the name as not blacklisted"
-                           + "\n* Name: " + b64.substring(0, Math.min(10, b64.length()))
-                           + " * Error: " + DataHelper.messageOf(e));
+                // A destination is named in the logs by its LeaseSet hash in base32, in
+                // brackets - the console links that form and not a prefix of the address.
+                String name = hash != null ? "[" + hash.toBase32().substring(0, 8) + "]"
+                                           : "not a base64 address";
+                _log.debug(Log.packRow("Blacklist check failed -> Treating the name as not blacklisted",
+                                       "Name: " + name, "Error: " + DataHelper.messageOf(e)));
             }
         }
         return false;
