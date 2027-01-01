@@ -1923,17 +1923,17 @@ public class TestJob extends JobImpl {
     }
 
     /**
-     * <p>The row naming which leg the data-trust proof came from, empty when the
-     * tunnel under test supplied it itself.  Its own {@code \n* } row because
-     * the value rows above it are already at the line limit, and the source of
-     * the proof is a separate fact from its age.
+     * <p>The segment naming which leg the data-trust proof came from, empty when the
+     * tunnel under test supplied it itself. It is a segment and not a row of its own -
+     * the source of the proof is a separate fact from its age, but the caller hands it
+     * to the packer, which decides which line it lands on.
      *
      * @param fromPair true when the newer clock belongs to the opposite direction
-     * @return the log row, never null
+     * @return the segment, empty when there is nothing to name, never null
      * @since 0.9.72+
      */
     static String proofSourceSegment(boolean fromPair) {
-        return fromPair ? "\n* Proof: Paired leg" : "";
+        return fromPair ? "Proof: Paired leg" : "";
     }
 
     /**
@@ -4282,10 +4282,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             // entry and counters, or a sweep re-offer can create a duplicate
             // TestJob and the instance cap permanently under-counts.
             if (_log.shouldWarn()) {
-                _log.warn(testRow("Deferring test for " + _cfg.toShortString() +
-                                  " -> Job queue lagging",
-                                  "Lag: " + DataHelper.formatDuration(maxLag)));
-            }            if (!scheduleRetest(_cfg.needsExpeditedTest())) {
+                _log.warn(queueLagRow(_cfg.toShortString(),
+                                      DataHelper.formatDuration(maxLag)));
+            }
+            if (!scheduleRetest(_cfg.needsExpeditedTest())) {
                 cleanupTunnelTracking();
                 decrementIfCounted();
             }
@@ -4636,10 +4636,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Sending " + (useEncryption ? "" : "unencrypted ") + "garlic test [#" + _testId +
-                       "] exp: " + DataHelper.formatDuration(m.getMessageExpiration() - ctx.clock().now()) +
-                       " testPeriod: " + testPeriod + "ms\n* " +
-                       _outTunnel + " / " + _replyTunnel);
+            _log.debug(Log.packRow("Sending " + (useEncryption ? "" : "unencrypted ") +
+                                   "garlic test [#" + _testId + "]" +
+                                   " -> Expiring in " +
+                                   DataHelper.formatDuration(m.getMessageExpiration() - ctx.clock().now()),
+                                   "Test period: " + testPeriod + "ms",
+                                   "Sent through: " + _outTunnel, "Reply through: " + _replyTunnel));
         }
 
         // The round is going on the wire: arm it and take its permits now, so
@@ -4817,8 +4819,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         _cfg.clearExpeditedTest();
 
         if (_log.shouldDebug()) {
-            _log.debug("Tunnel Test [#" + _testId + "] succeeded in " + ms + "ms\n* " + _cfg + " (Success rate: " +
-                       String.format(Locale.ROOT, "%.1f%%", getSuccessRate() * 100) + ")");
+            _log.debug(Log.packRow("Tunnel test [#" + _testId + "] succeeded in " + ms + "ms",
+                                   _cfg.toShortString(),
+                                   "Success rate: " +
+                                   String.format(Locale.ROOT, "%.1f%%", getSuccessRate() * 100)));
         }
 
         // Clean up session tags
@@ -5207,13 +5211,74 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
      * @param failures consecutive test failures it now has
      * @param threshold the pool's own removal bar, already passed
      * @param dropAt the higher bar the uncorroborated failures are held to
-     * @return the log line
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String dataTrustHeldLine(String tunnel, int failures, int threshold, int dropAt) {
-        return "Tunnel test failed -> Keeping a verified-traffic tunnel, no independent evidence" +
-               "\n* " + tunnel + " * Failures: " + failures + " * Pool bar: " + threshold +
-               " * Drop at: " + dropAt;
+        List<String> segs = new ArrayList<>(4);
+        segs.add(tunnel);
+        segs.add("Failures: " + failures);
+        segs.add("Pool bar: " + threshold);
+        segs.add("Drop at: " + dropAt);
+        return Log.packRow("Tunnel test failed -> Keeping a verified-traffic tunnel, " +
+                           "no independent evidence", segs);
+    }
+
+    /**
+     * <p>The row for a failed test on a tunnel whose own traffic was weighed as proof,
+     * with the traffic measurements beside the decision.
+     * <p>Two sites wrote this by hand as the finding plus two hand-broken continuation
+     * lines, so each spent three rendered lines and the middle one carried a single
+     * tunnel name.
+     *
+     * @param finding what the router decided, written to follow the arrow, never null
+     * @param tunnel the tunnel that failed, as its short description
+     * @param verified bytes verified as transferred on this tunnel, in bytes
+     * @param transferAge how long since the tunnel last carried anything, already
+     *                    formatted with its unit
+     * @param proof the segment naming which leg the traffic proof came from, from
+     *              {@link #proofSourceSegment(boolean)}; empty when the tunnel supplied it
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String trafficProofRow(String finding, String tunnel, long verified,
+                                  String transferAge, String proof) {
+        List<String> segs = new ArrayList<>(4);
+        segs.add(tunnel);
+        segs.add("Verified: " + verified + " bytes");
+        segs.add("Last transfer: " + transferAge + " ago");
+        if (proof != null && !proof.isEmpty()) {segs.add(proof);}
+        return Log.packRow("Tunnel test failed -> " + finding, segs);
+    }
+
+    /**
+     * <p>The row for a retest put back on the queue because the job queue is behind.
+     * <p>The tunnel is a segment rather than part of the sentence: at the 32-character
+     * nickname cap the tunnel's own name is 65 characters, so a head that named it
+     * inline reached 105 columns before any measurement was added - past the page on
+     * its own.
+     *
+     * @param tunnel the pool whose retest is deferred, as its short description
+     * @param lag how far behind the job queue is, already formatted with its unit
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String queueLagRow(String tunnel, String lag) {
+        return Log.packRow("Deferring a test -> Job queue lagging", "Lag: " + lag, tunnel);
+    }
+
+    /**
+     * <p>The row for a retest given up on because the opposite direction has no tunnel
+     * to answer it. The tunnel is a segment for the same reason as
+     * {@link #queueLagRow(String, String)}.
+     *
+     * @param direction the direction that has no tunnel, in words
+     * @param tunnel the pool whose retest is deferred, as its short description
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String noPartnerDeferralRow(String direction, String tunnel) {
+        return Log.packRow("Deferring a test -> No " + direction + " tunnel", tunnel);
     }
 
     /**
@@ -5928,12 +5993,12 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                     // budget running out, and that stays an unthrottled WARN
                     // below.
                     if (_log.shouldDebug()) {
-                        _log.debug("Tunnel Test failed -> Keeping data-carrying" +
-                                  " tunnel (exemption " + (recentExemptions + 1) + "/1)" +
-                                  "\n* " + _cfg + " * Verified bytes: " +
-                                  _cfg.getVerifiedBytesTransferred() +
-                                  " * Last transfer: " + DataHelper.formatDuration(staleMs) +
-                                  " ago" + proofSource);
+                        _log.debug(Log.packRow("Tunnel test failed -> Keeping the data-carrying tunnel",
+                                               "Exemption: " + (recentExemptions + 1) + " of 1",
+                                               _cfg.toShortString(),
+                                               "Verified: " + _cfg.getVerifiedBytesTransferred() + " bytes",
+                                               "Last transfer: " + DataHelper.formatDuration(staleMs) + " ago",
+                                               proofSource));
                     }
                     if (!scheduleRetest(false)) {
                         cleanupTunnelTracking();
@@ -5943,11 +6008,10 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 }
                 // Exceeded recent-traffic exemption limit — count as failure
                 if (_log.shouldWarn()) {
-                    _log.warn("Tunnel test failed -> Recent traffic exemption exhausted," +
-                              " counting the failure" +
-                              "\n* " + _cfg.toShortString() +
-                              "\n* Verified: " + _cfg.getVerifiedBytesTransferred() +
-                              " bytes * Last transfer: " + proofAge + " ago" + proofSource);
+                    _log.warn(trafficProofRow("Recent traffic exemption exhausted, counting the failure",
+                                              _cfg.toShortString(),
+                                              _cfg.getVerifiedBytesTransferred(),
+                                              proofAge, proofSource));
                 }
             }
             // Stale data or exhausted exemptions — count failure toward the
@@ -5965,11 +6029,11 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             int dropAt = dataCarryingDropAt(maxFailures, held);
             if (currentFailures > dropAt) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Tunnel test failed -> Marking tunnel failed after " +
-                              currentFailures + " consecutive failures" +
-                              "\n* " + _cfg.toShortString() +
-                              "\n* Verified: " + _cfg.getVerifiedBytesTransferred() +
-                              " bytes * Last transfer: " + proofAge + " ago" + proofSource);
+                    _log.warn(trafficProofRow("Marking the tunnel failed after " +
+                                              currentFailures + " consecutive failures",
+                                              _cfg.toShortString(),
+                                              _cfg.getVerifiedBytesTransferred(),
+                                              proofAge, proofSource));
                 }
                 getContext().statManager().addRateData(
                     isExploratory ? "tunnel.testExploratoryFailedCompletelyTime" : "tunnel.testFailedCompletelyTime",
@@ -5989,8 +6053,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 }
             }
             if (_log.shouldInfo()) {
-                _log.info(keepDataCarryingLine(_cfg.toShortString(), _cfg.getVerifiedBytesTransferred(),
-                                               currentFailures, maxFailures, staleMs) + proofSource);
+                _log.info(keepDataCarryingLine(_cfg.toShortString(),
+                                               _cfg.getVerifiedBytesTransferred(),
+                                               currentFailures, maxFailures, staleMs, proofSource));
             }
             // Normal delay — don't monopolize the test slot with ASAP retries
             if (!scheduleRetest(false)) {
@@ -6036,9 +6101,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 // republish cycle.  Peer lREgvu had 210 failures in 10
                 // seconds and was never excluded from selection.
                 if (_log.shouldWarn()) {
-                    _log.warn("Tunnel test failed -> Marking server pool tunnel failed after " +
-                              failures + " consecutive failures" +
-                              "\n* " + _cfg.toShortString());
+                    _log.warn(Log.packRow("Tunnel test failed -> Marking the server pool tunnel failed",
+                                          "Consecutive failures: " + failures,
+                                          _cfg.toShortString()));
                 }
                 _cfg.tunnelFailedCompletely();
                 _pool.tunnelFailed(_cfg);
@@ -6055,9 +6120,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 _pool.tunnelFailed(_cfg);
             }
             if (_log.shouldWarn()) {
-                _log.warn("Tunnel test failed (consecutive " + failures +
-                          ") -> Kept for the LeaseSet cycle" +
-                          "\n* " + _cfg.toShortString());
+                _log.warn(Log.packRow("Tunnel test failed -> Kept for the LeaseSet cycle",
+                                      "Consecutive failures: " + failures,
+                                      _cfg.toShortString()));
             }
         } else {
             // Client/exploratory: count failures with adaptive thresholds.
@@ -6072,9 +6137,9 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             if (currentFailures > maxFailures) {
                 getContext().statManager().addRateData(directionStat(_cfg.isInbound(), "Condemned"), 1);
                 if (_log.shouldInfo()) {
-                    _log.info("Tunnel test failed -> Marking failed" + (maxFailures > 3 ?
-                              " (degraded mode)" : "") +
-                              "\n* " + _cfg.toShortString());
+                    _log.info(Log.packRow("Tunnel test failed -> Marking the tunnel failed" +
+                                          (maxFailures > 3 ? " (degraded mode)" : ""),
+                                          _cfg.toShortString()));
                 }
                 getContext().statManager().addRateData(
                     isExploratory ? "tunnel.testExploratoryFailedCompletelyTime" : "tunnel.testFailedCompletelyTime",
@@ -6544,8 +6609,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
                 // the two rows that act on it - the count does not merit a second
                 // line, and "(1/3, pool may be recovering)" reads as the
                 // collapsed-repeats tally the log writes as "(1/N shown)".
-                _log.info("Deferring test for " + _cfg.toShortString() +
-                          " -> No " + direction + " tunnel");
+                _log.info(noPartnerDeferralRow(direction, _cfg.toShortString()));
             }
         }
         // The round gave up before sending anything, so the TESTING standing it
@@ -6556,26 +6620,6 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
             decrementIfCounted();
         }
     }
-
-    /**
-     * <p>A test row with one trailing measurement: head and measurement share a line
-     * when the result fits the log width, and the measurement moves to a
-     * continuation line only when it does not. The tunnel named as the subject is
-     * what makes the difference - a pool named after a long torrent title runs
-     * the row past the limit, a normally named one does not.
-     *
-     * @param head the subject and the arrow's target, never null
-     * @param segment one {@code key: value} measurement, without its bullet, never null
-     * @return the row, never null
-     * @since 0.9.72+
-     */
-    static String testRow(String head, String segment) {
-        return head.length() + segment.length() + 3 <= TEST_ROW_MAX ? head + " * " + segment
-                                                                   : head + "\n* " + segment;
-    }
-
-    /** <p>Width a test row may reach before its measurement moves to its own line. */
-    private static final int TEST_ROW_MAX = 100;
 
     /**
      * <p>What one deferral round of {@link #deferForMissingPartner} does next.
@@ -6940,27 +6984,32 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
     }
 
     /**
-     * <p>The line for a failed test on a tunnel that is still carrying data, kept
-     * because failing it would drop live traffic. Split onto continuation lines
-     * so an emitted line stays readable.
+     * <p>The row for a failed test on a tunnel that is still carrying data, kept
+     * because failing it would drop live traffic. The measurements are segments and the
+     * packer decides where the line breaks - the row used to hand-break them into two
+     * continuation lines whatever the values held.
      * <p>The tunnel is named by its own rendering, with no label in front of it -
      * that rendering already says Tunnel.
      *
      * @param tunnel the tunnel as described by its own toString()
-     * @param verified bytes verified as transferred on this tunnel
+     * @param verified bytes verified as transferred on this tunnel, in bytes
      * @param failures the consecutive test failures so far
      * @param maxFailures the failures tolerated before the tunnel is failed
      * @param staleMs ms since the last verified transfer
-     * @return the log entry, never null
+     * @param proof the segment naming which leg the traffic proof came from, from
+     *              {@link #proofSourceSegment(boolean)}; empty when the tunnel supplied it
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String keepDataCarryingLine(String tunnel, long verified, int failures,
-                                       int maxFailures, long staleMs) {
-        return "Tunnel test failed -> Keeping a verified-traffic tunnel" +
-               "\n* " + tunnel +
-               "\n* Verified: " + verified + " bytes" +
-               " * Failures: " + failures + '/' + maxFailures +
-               " * Last transfer: " + DataHelper.formatDuration(staleMs) + " ago";
+                                       int maxFailures, long staleMs, String proof) {
+        List<String> segs = new ArrayList<>(5);
+        segs.add(tunnel);
+        segs.add("Verified: " + verified + " bytes");
+        segs.add("Failures: " + failures + " of " + maxFailures);
+        segs.add("Last transfer: " + DataHelper.formatDuration(staleMs) + " ago");
+        if (proof != null && !proof.isEmpty()) {segs.add(proof);}
+        return Log.packRow("Tunnel test failed -> Keeping a verified-traffic tunnel", segs);
     }
 
     /**

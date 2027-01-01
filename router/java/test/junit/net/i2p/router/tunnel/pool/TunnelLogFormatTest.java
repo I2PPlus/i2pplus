@@ -35,11 +35,11 @@ public class TunnelLogFormatTest {
     @Test
     public void keepDataCarryingLineIsHouseStyle() {
         String entry = TestJob.keepDataCarryingLine("Outbound Client tunnel [skank.i2p / qiii4iqr]",
-                                                    12345L, 1, 3, 45000L);
+                                                    12345L, 1, 3, 45000L, "");
         assertEquals("Tunnel test failed -> Keeping a verified-traffic tunnel" +
                      "\n* Outbound Client tunnel [skank.i2p / qiii4iqr]" +
-                     "\n* Verified: 12345 bytes" +
-                     " * Failures: 1/3 * Last transfer: 45s ago", entry);
+                     " * Verified: 12345 bytes * Failures: 1 of 3" +
+                     "\n* Last transfer: 45s ago", entry);
         assertFalse("no key=value pairs: " + entry, entry.matches("(?s).*\\w+=\\w.*"));
     }
 
@@ -89,7 +89,7 @@ public class TunnelLogFormatTest {
     public void entriesStayWithinTheLineLimit() {
         long now = 1759480000000L;
         assertWithinLimit(TestJob.keepDataCarryingLine("Outbound Client tunnel [skank.i2p / qiii4iqr]",
-                                                       1234567890L, 11, 33, 450000L));
+                                                       1234567890L, 11, 33, 450000L, ""));
         assertWithinLimit(TestJob.dataTrustHeldLine(
             "Outbound Client tunnel [skank.i2p / qiii4iqr]", 5, 3, 5));
         assertWithinLimit(TestJob.thinPoolRetestLine(2, 1));

@@ -192,19 +192,18 @@ public class PairTrafficProofTest {
         assertFalse("equal stamps are the tunnel's own proof", TestJob.proofFromPair(1000, 1000));
         assertFalse(TestJob.proofFromPair(0, 0));
         assertEquals("", TestJob.proofSourceSegment(false));
-        assertEquals("\n* Proof: Paired leg", TestJob.proofSourceSegment(true));
+        assertEquals("Proof: Paired leg", TestJob.proofSourceSegment(true));
     }
 
     /**
-     * <p>The proof row is its own continuation row rather than a tail on the value
-     * rows, which are already at the house limit once the tunnel description is
-     * in them.
+     * <p>The proof is a segment of the row it belongs to, and the packer decides which
+     * line it lands on, so the entry stays inside the page at its widest.
      */
     @Test
     public void testProofRowKeepsTheEntryWithinLimits() {
         String entry = TestJob.keepDataCarryingLine(
-                "Outbound Client tunnel [I2P HTTP Proxy / nm5nyqfc]", 1024, 3, 3, 5000) +
-                TestJob.proofSourceSegment(true);
+                "Outbound Client tunnel [I2P HTTP Proxy / nm5nyqfc]", 1024, 3, 3, 5000,
+                TestJob.proofSourceSegment(true));
         for (String line : entry.split("\n")) {
             assertTrue("line over 100 chars (" + line.length() + "): " + line, line.length() <= 100);
         }
