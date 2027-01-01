@@ -371,7 +371,7 @@ class ClientManager {
      */
     public int destinationEstablished(ClientConnectionRunner runner, Destination dest) {
         if (_log.shouldDebug()) {
-            _log.debug("DestinationEstablished called for: [" + dest.toBase32().substring(0, 8) + "]");
+            _log.debug("DestinationEstablished called for: [" + dest.calculateHash().toShortBase32() + "]");
         }
 
         synchronized (_pendingRunners) {_pendingRunners.remove(runner);}
@@ -429,7 +429,7 @@ class ClientManager {
             _log.warn("Duplicate destination refused -> Already connected [" + dest.calculateHash().toShortBase32() + ']');
         }
         if (rv == SessionStatusMessage.STATUS_REFUSED) {
-            _log.error("Max sessions exceeded for: [" + dest.toBase32().substring(0, 8) + "]");
+            _log.error("Max sessions exceeded for: [" + dest.calculateHash().toShortBase32() + "]");
         }
         return rv;
     }
@@ -950,7 +950,7 @@ class ClientManager {
                 else {runner.receiveMessage(_msg.getDestinationHash(), null, _msg.getPayload());}
             } else if (_log.shouldInfo()) {
                 // no client connection... we should pool these somewhere...
-                _log.info("Message received but no current connection to [" + (dest != null ? dest.toBase32().substring(0,8) : "null") + " / " +
+                _log.info("Message received but no current connection to [" + (dest != null ? dest.calculateHash().toShortBase32() : "null") + " / " +
                           _msg.getDestinationHash().toShortBase32() + "] -> Dropped");
             }
         }

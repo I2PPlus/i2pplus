@@ -582,7 +582,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                 _log.warn(ackTimerMissRow(keyTypeTag(target),
                                           target.fingerprint(),
                                           d != null ?
-                                          "[" + d.calculateHash().toBase32().substring(0, 8) + "]" :
+                                          "[" + d.calculateHash().toShortBase32() + "]" :
                                           null));
             }
             return false;
@@ -1037,8 +1037,7 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
                     _sessionsReplaced.increment();
                     if (_log.shouldInfo())
                         _log.info("Replaced old session, new request from [" +
-                                  sess.getTarget().calculateHash().toBase32()
-                                      .substring(0, 8) + ']');
+                                  sess.getTarget().calculateHash().toShortBase32() + ']');
                 } else {
                     if (_log.shouldDebug())
                         _log.debug("Not replacing existing session for " + sess.getTarget());

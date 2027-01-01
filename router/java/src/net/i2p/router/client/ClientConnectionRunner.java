@@ -740,7 +740,7 @@ class ClientConnectionRunner {
                         else if (sencaa.equals("5") || sencaa.equals("6") || sencaa.equals("7")) {
                             if (hasPQ) {
                                 _log.error("Bad encryption type combination in i2cp.leaseSetEncType for [" +
-                                           dest.toBase32().substring(0, 8) + "]");
+                                           dest.calculateHash().toShortBase32() + "]");
                                 return SessionStatusMessage.STATUS_INVALID;
                             }
                             try {pqType = Integer.parseInt(sencaa);}
@@ -753,7 +753,7 @@ class ClientConnectionRunner {
             if (hasElg) {
                 if (hasPQ) {
                     _log.error("Bad encryption type combination in i2cp.leaseSetEncType for [" +
-                               dest.toBase32().substring(0, 8) + "]");
+                               dest.calculateHash().toShortBase32() + "]");
                     return SessionStatusMessage.STATUS_INVALID;
                 }
                 TransientSessionKeyManager tskm = new TransientSessionKeyManager(_context, tags, thresh);
@@ -777,7 +777,8 @@ class ClientConnectionRunner {
                 if (hasEC) {
                     _sessionKeyManager = new RatchetSKM(_context, dest);
                 } else {
-                    _log.error("No supported encryption types in i2cp.leaseSetEncType for key [" + dest.toBase32().substring(0,8) + "]");
+                    _log.error("No supported encryption types in i2cp.leaseSetEncType " +
+                           "for key [" + dest.calculateHash().toShortBase32() + "]");
                     return SessionStatusMessage.STATUS_INVALID;
                 }
             }

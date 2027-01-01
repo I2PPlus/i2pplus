@@ -171,7 +171,8 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
                 if (timeSinceExpiration > MAX_TIME_TO_REBUILD) {
                     if (shouldLog) {
                         if (_log.shouldError()) {
-                            _log.error("Client [" + dest.toBase32().substring(0,8) + "] has LeaseSet that expired " +
+                            _log.error("Client [" + dest.calculateHash().toShortBase32() +
+                                   "] has LeaseSet that expired " +
                                        DataHelper.formatDuration(timeSinceExpiration) + " ago");
                         }
                         _lastExpiredLogTime.put(destHash, now);
@@ -181,7 +182,9 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
                 // Request renewal immediately
                 if (_manager != null) {
                     if (_log.shouldDebug()) {
-                        _log.debug("Requesting LeaseSet renewal for [" + dest.toBase32().substring(0,8) + "]  -> All leases expired");
+                        _log.debug("Requesting LeaseSet renewal for [" +
+                               dest.calculateHash().toShortBase32() +
+                               "] -> All leases expired");
                     }
                     _manager.requestLeaseSet(dest.calculateHash(), null);
                 }
@@ -190,7 +193,7 @@ public class ClientManagerFacadeImpl extends ClientManagerFacade implements Inte
             else if (timeToExpiration < renewalWindow) {
                 // At least one lease is still valid, but we're within renewal window
                 if (_log.shouldInfo()) {
-                    _log.info("Client [" + dest.toBase32().substring(0,8) + "] leases expiring in " +
+                    _log.info("Client [" + dest.calculateHash().toShortBase32() + "] leases expiring in " +
                               DataHelper.formatDuration(timeToExpiration) + " -> Requesting renewal");
                 }
                 if (_manager != null) {
