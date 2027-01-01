@@ -1468,8 +1468,9 @@ class EventPumper implements Runnable {
             handleConnectError(con, ioe);
         } catch (NoConnectionPendingException ncpe) {
             if (_log.shouldWarn())
-                _log.warn("Finishing connection found no pending connect -> Leaving it to connect timeout" +
-                          " * " + con.shortTag() + Log.errorWords(ncpe));
+                _log.warn(Log.packRow("Finishing connection found no pending connect -> Leaving it to connect timeout",
+                                      con.shortTag(),
+                                      Log.errorSegment(ncpe)));
         }
     }
 

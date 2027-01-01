@@ -98,8 +98,9 @@ class OutboundTunnelEndpoint {
             Hash h = _config.getReceiveFrom();
             if (h != null) {
                 if (_log.shouldWarn())
-                    _log.warn(toString() + " -> Blaming the previous hop for the failed tunnel" +
-                              " * Penalty: 50% * Peer: [" + h.toShortBase64() + "]");
+                    _log.warn(Log.packRow(toString() + " -> Blaming the previous hop for the failed tunnel",
+                                          "Penalty: 50%",
+                                          "Peer: [" + h.toShortBase64() + ']'));
                 _context.profileManager().tunnelFailed(h, 50);
             }
         }

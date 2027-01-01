@@ -337,8 +337,9 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
      * @since 0.9.72+
      */
     static String garlicLeaseSetLine(Hash key, String nickname, Hash client) {
-        return "LeaseSet DatabaseStore received -> Queued it so a pending lookup can match it" +
-               " * Key: [" + key.toShortBase32() + "] * Tunnel: " + tunnelLabel(nickname, client);
+        return Log.packRow("LeaseSet DatabaseStore received -> Queued it so a pending lookup can match it",
+                           "Key: [" + key.toShortBase32() + ']',
+                           "Tunnel: " + tunnelLabel(nickname, client));
     }
 
     /**
@@ -352,8 +353,9 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
      * @since 0.9.72+
      */
     static String routerInfoStoreLine(Hash key, String nickname, Hash client) {
-        return "RouterInfo DatabaseStore received -> Queued it so a pending lookup can match it" +
-               " * Key: [" + key.toShortBase32() + "] * Tunnel: " + tunnelLabel(nickname, client);
+        return Log.packRow("RouterInfo DatabaseStore received -> Queued it so a pending lookup can match it",
+                           "Key: [" + key.toShortBase32() + ']',
+                           "Tunnel: " + tunnelLabel(nickname, client));
     }
 
     /**
@@ -509,9 +511,10 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                             } else {
                                 if (_log.shouldError()) {
                                     _log.errorThrottled("imd-garlic-drop-exploratory-tunnel-message",
-                                                        "Dropping a message that must not come down an exploratory tunnel" +
-                                                        " -> Type: " + OutboundTunnelEndpoint.typeName(data) +
-                                                        " * MsgID: " + data.getUniqueId());
+                                                        Log.packRow("Dropping a message that must not come down " +
+                                                                    "an exploratory tunnel -> Type: " +
+                                                                    OutboundTunnelEndpoint.typeName(data),
+                                                                    "MsgID: " + data.getUniqueId()));
                                 }
                             }
                             break;

@@ -851,7 +851,9 @@ void noteEstablishmentRtt(int rttMs) {
         if (toClose != null && toClose != this) {
             // won't happen as of 0.9.37
             if (_log.shouldWarn())
-                _log.warn("Multiple connections on remove, closing " + toClose + " (already closed " + this + ")");
+                _log.warn(Log.packRow("Multiple connections on remove -> Closing the duplicate",
+                                      "Closing: " + toClose,
+                                      "Already closed: " + this));
             _context.statManager().addRateData("ntcp.multipleCloseOnRemove", toClose.getUptime());
             toClose.close();
         }
@@ -972,9 +974,10 @@ void noteEstablishmentRtt(int rttMs) {
     public void send(OutNetMessage msg) {
         if (!_outbound.offer(msg)) {
             if (_log.shouldInfo())
-                _log.info("Outbound queue full on " + toShortString() +
-                          " -> Dropping the message * MsgID: " + msg.getMessageId() +
-                          " * Type: " + msg.getMessageType());
+                _log.info(Log.packRow("Outbound queue full -> Dropping the message",
+                                      toShortString(),
+                                      "MsgID: " + msg.getMessageId(),
+                                      "Type: " + msg.getMessageType()));
             _transport.getContext().statManager().addRateData("ntcp.sendBacklogTime", msg.getLifetime());
             _transport.afterSend(msg, false, false, msg.getLifetime());
             return;
@@ -1393,10 +1396,7 @@ void noteEstablishmentRtt(int rttMs) {
             if (msg.getExpiration() >= now)
                 break;
             // Throttled: once per write cycle while the queue is backed up.
-            _log.infoThrottled("ntcp2-ob-first-expired",
-                               "Expired message in the send queue -> Dropping it" +
-                               " * MsgID: " + msg.getMessageId() + " * Type: " + msg.getMessageType() +
-                               " * " + toShortString());
+            _log.infoThrottled("ntcp2-ob-first-expired", expiredSendRow(msg));
             _transport.afterSend(msg, false, false, msg.getLifetime());
         }
         _currentOutbound.add(msg);
@@ -1430,10 +1430,7 @@ void noteEstablishmentRtt(int rttMs) {
                     size += NTCP2Payload.BLOCK_HEADER_SIZE + msz;
                 } else {
                     // Throttled: once per write cycle while the queue is backed up.
-                    _log.infoThrottled("ntcp2-ob-packed-expired",
-                                       "Expired message in the send queue -> Dropping it" +
-                                       " * MsgID: " + msg.getMessageId() + " * Type: " + msg.getMessageType() +
-                                       " * " + toShortString());
+                    _log.infoThrottled("ntcp2-ob-packed-expired", expiredSendRow(msg));
                     _transport.afterSend(msg, false, false, msg.getLifetime());
                 }
             }
@@ -1874,8 +1871,9 @@ void noteEstablishmentRtt(int rttMs) {
         FIFOBandwidthLimiter.Request req = _context.bandwidthLimiter().requestOutbound(len, 0, "NTCP write");
         if (req.getPendingRequested() > 0) {
             if (_log.shouldInfo())
-                _log.info("Queued write -> Waiting for bandwidth * " + toShortString() +
-                          " * Size: " + len + " bytes");
+                _log.info(Log.packRow("Queued write -> Waiting for bandwidth",
+                                      toShortString(),
+                                      "Size: " + len + " bytes"));
             _context.statManager().addRateData("ntcp.wantsQueuedWrite", 1);
             queuedWrite(buf, req);
         } else {
@@ -2832,9 +2830,10 @@ void noteEstablishmentRtt(int rttMs) {
         @Override
         public void gotTermination(int reason, long lastReceived) {
             if (_log.shouldInfo())
-                _log.info("Received TERMINATION block -> " + terminationReasonWords(reason) +
-                          " * Code: " + reason + " * " + toShortString() +
-                          " * Total received: " + lastReceived + " frames");
+                _log.info(Log.packRow("Received TERMINATION block -> " + terminationReasonWords(reason),
+                                      "Code: " + reason,
+                                      toShortString(),
+                                      "Total received: " + lastReceived + " frames"));
             // close() calls destroy() sets _terminated
             close();
             if (reason == REASON_BANNED && _remotePeer != null) {
@@ -2852,8 +2851,9 @@ void noteEstablishmentRtt(int rttMs) {
         public void gotUnknown(int type, int len) {
             // Throttled: one per unknown block, and a peer can send them at will.
             _log.warnThrottled("ntcp2-unknown-block",
-                               "Received an unknown block type " + type + " -> Skipping it" +
-                               " * " + toShortString() + " * Length: " + len + " bytes");
+                               Log.packRow("Received an unknown block type " + type + " -> Skipping it",
+                                           toShortString(),
+                                           "Length: " + len + " bytes"));
         }
 
         @Override
@@ -3083,6 +3083,23 @@ void noteEstablishmentRtt(int rttMs) {
             case REASON_BANNED:        return "Banned";
             default:                   return "Unknown termination reason";
         }
+    }
+
+    /**
+     * <p>The row for a send-queue message that expired before it could be written,
+     * shared by the first-message and packed-block branches of one write pass.
+     * <p>Hand-joined it ran 131 columns: the finding is 48 characters and this
+     * connection's own fragment is 47 more, so the MsgID - the value that says which
+     * message died - sat past the page. The packer breaks between segments.
+     *
+     * @param msg the message that expired, not null
+     * @return the row, every line inside the log page, never null
+     */
+    private String expiredSendRow(OutNetMessage msg) {
+        return Log.packRow("Expired message in the send queue -> Dropping it",
+                           "MsgID: " + msg.getMessageId(),
+                           "Type: " + msg.getMessageType(),
+                           toShortString());
     }
 
     /**
