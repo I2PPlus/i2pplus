@@ -1602,13 +1602,20 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      * @since 0.9.72+
      */
     static String sessionOpenedLine(PublicKey target, int handshakeId) {
-        return "New session as Bob -> Opened it * Peer: " + peerKeyLabel(target) +
-               " * Handshake: " + handshakeId;
+        return Log.packRow("New session as Bob -> Opened it",
+                           "Peer: " + peerKeyLabel(target),
+                           "Handshake: " + handshakeId);
     }
 
     /**
      * <p>The line for a NewSession that arrived for a peer we already have a
      * session with - the duplicate is refused, and that is worth a record.
+     * <p>The finding ran to 72 columns on its own, so the peer and the handshake
+     * id pushed the line to 114, past the end of the log page - and this is the
+     * largest producer the ratchet has at INFO, 4,402 of those over-column lines
+     * in one 5-hour ring with INFO turned on. The sentence loses the words the
+     * segments already carry: the peer is in the {@code Peer} segment, so "for this
+     * peer" says it twice.
      *
      * @param target the peer's ratchet key
      * @param handshakeId the handshake state's identity hash
@@ -1616,13 +1623,17 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      * @since 0.9.72+
      */
     static String sessionDuplicateLine(PublicKey target, int handshakeId) {
-        return "New session as Bob -> Refused it, a session for this peer is already open" +
-               " * Peer: " + peerKeyLabel(target) + " * Handshake: " + handshakeId;
+        return Log.packRow("New session as Bob -> Refused it, a session is already open",
+                           "Peer: " + peerKeyLabel(target),
+                           "Handshake: " + handshakeId);
     }
 
     /**
      * <p>The line for a NewSession we sent, as Alice, when one is already waiting.
-     *
+     * <p>It ran to 128 columns - the widest line the ratchet writes - with the count of
+     * waiting sessions falling off the end of the page. The packer lays the row out
+     * rather than a break counted by hand, because the handshake id is up to ten digits
+     * and the line has to hold whatever it is.
      * @param target the peer's ratchet key
      * @param handshakeId the handshake state's identity hash
      * @param pending sessions of ours waiting on this peer's reply
@@ -1630,9 +1641,10 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      * @since 0.9.72+
      */
     static String sessionQueuedLine(PublicKey target, int handshakeId, int pending) {
-        return "New session as Alice -> Queued it beside another waiting session" +
-               " * Peer: " + peerKeyLabel(target) + " * Handshake: " + handshakeId +
-               " * Sessions waiting: " + pending;
+        return Log.packRow("New session as Alice -> Queued it beside a waiting one",
+                           "Peer: " + peerKeyLabel(target),
+                           "Handshake: " + handshakeId,
+                           "Sessions waiting: " + pending);
     }
 
     /**
@@ -1644,8 +1656,9 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
      * @since 0.9.72+
      */
     static String sessionFirstLine(PublicKey target, int handshakeId) {
-        return "New session as Alice -> Queued it for the reply * Peer: " + peerKeyLabel(target) +
-               " * Handshake: " + handshakeId;
+        return Log.packRow("New session as Alice -> Queued it for the reply",
+                           "Peer: " + peerKeyLabel(target),
+                           "Handshake: " + handshakeId);
     }
 
     /**

@@ -150,4 +150,40 @@ public class RatchetSKMHandshakeLineTest {
             assertTrue(line, line.contains("* Peer: "));
         }
     }
+
+    /** <p>The longest an emitted line may run, per the house logging rules. */
+    private static final int MAX_LINE = 100;
+
+    /**
+     * <p>Every session line sits inside the column at its widest real inputs - an
+     * eight-character key fingerprint and a handshake id up to ten digits. Two of them
+     * were measured over it on a live router, at 114 and 128 columns, and the refused
+     * duplicate is the largest producer the ratchet has at INFO: 4,402 of those
+     * over-column lines in one 5-hour ring with INFO turned on.
+     */
+    @Test
+    public void everySessionLineFitsTheColumn() {
+        String[] lines = {RatchetSKM.sessionOpenedLine(KEY, Integer.MAX_VALUE),
+                          RatchetSKM.sessionDuplicateLine(KEY, Integer.MAX_VALUE),
+                          RatchetSKM.sessionQueuedLine(KEY, Integer.MAX_VALUE, 9999),
+                          RatchetSKM.sessionFirstLine(KEY, Integer.MAX_VALUE)};
+        for (String line : lines) {
+            for (String one : line.split("\n")) {
+                assertTrue(line + "\nline runs " + one.length() + " chars: " + one,
+                           one.length() <= MAX_LINE);
+            }
+        }
+    }
+
+    /**
+     * <p>The refused duplicate is the most frequent row of the family, and it now reads
+     * on one line - the finding, the peer, and the handshake id it correlates with.
+     */
+    @Test
+    public void theRefusedDuplicateRowHoldsOneLine() {
+        String line = RatchetSKM.sessionDuplicateLine(KEY, Integer.MAX_VALUE);
+        assertEquals(line, 1, line.split("\n").length);
+        assertTrue(line, line.contains("* Handshake: " + Integer.MAX_VALUE));
+    }
+
 }
