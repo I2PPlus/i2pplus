@@ -715,8 +715,10 @@ public class SearchJob extends JobImpl {
                     _state.setStoredLeaseDate(newest.getLatestLeaseDate());
                     _facade.store(key, newest);
                     if (_log.shouldInfo()) {
-                        _log.info("Updated LeaseSet for [" + key.toShortBase64()
-                                  + "] -> Latest lease: " + newest.getLatestLeaseDate());
+                        _log.info("Updated LeaseSet for [" + key.toShortBase64() +
+                                  "] -> Newest lease: " +
+                                  SearchState.leaseAge(newest.getLatestLeaseDate(),
+                                                       getContext().clock().now()));
                     }
                 }
             }

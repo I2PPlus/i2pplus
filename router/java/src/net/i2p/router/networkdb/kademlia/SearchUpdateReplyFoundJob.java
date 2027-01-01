@@ -138,8 +138,10 @@ class SearchUpdateReplyFoundJob extends JobImpl implements ReplyJob {
                             _state.setStoredLeaseDate(best.getLatestLeaseDate());
                             _facade.store(ls.getHash(), best);
                             if (_log.shouldInfo()) {
-                                _log.info("Stored best initial LeaseSet from [" + _peer.toShortBase64()
-                                          + "] latest lease: " + best.getLatestLeaseDate());
+                                _log.info("Stored best initial LeaseSet from [" + _peer.toShortBase64() +
+                                          "] -> Newest lease: " +
+                                          SearchState.leaseAge(best.getLatestLeaseDate(),
+                                                               getContext().clock().now()));
                             }
                         }
                         _state.clearInitialTracking();
