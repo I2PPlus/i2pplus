@@ -321,6 +321,51 @@ public final class KeyStoreUtil {
     }
 
     /**
+     * <p>The advice for a certificate that needs replacing, shared by both expiry rows.
+     * <p>It used to be written out twice, once per row, and both copies ran off the page -
+     * 112 and 118 columns for a finding of 76 and 74. The two options are what the reader
+     * acts on, so they keep a line of their own inside the column; "you may" and "on how
+     * to renew" are the parts that were spending the columns.
+     *
+     * @since 0.9.72+
+     */
+    private static final String RENEWAL_ADVICE =
+            "If it is a local self-signed certificate, delete the keystore and restart, or ask for help";
+
+    /**
+     * <p>The row for a certificate still valid but close enough to its end to warn about.
+     * <p>The action goes after the arrow, where the reader looks for it, which retires the
+     * old second line - {@code "You should renew the certificate soon."} repeated the expiry
+     * above it and said nothing the duration did not.
+     *
+     * @param location the key store's path, as {@link FileUtil#displayPath(File)} renders it
+     * @param expiresIn how long the certificate has left, in the words the duration
+     *                  formatter gives, its unit included
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String expiringCertRow(String location, String expiresIn) {
+        return "Certificate in key store " + location + " expires in " + expiresIn +
+               " -> Renew it soon" +
+               "\n* " + RENEWAL_ADVICE;
+    }
+
+    /**
+     * <p>The row for a certificate already past its end, which fails the key store.
+     * <p>The old wording opened on the adjective - {@code "Expired certificate in key store
+     * X"} - so the two expiry rows shared no prefix and one search did not find both. As an
+     * event they do, and the arrow carries the action.
+     *
+     * @param location the key store's path, as {@link FileUtil#displayPath(File)} renders it
+     * @return the row, on two lines, never null
+     * @since 0.9.72+
+     */
+    static String expiredCertRow(String location) {
+        return "Certificate in key store " + location + " expired -> Renew it now" +
+               "\n* " + RENEWAL_ADVICE;
+    }
+
+    /**
      * <p>Validate expiration for all private key certs in a key store.
      * Use this for keystores containing selfsigned certs where the
      * user will be expected to renew an expiring cert.
@@ -362,24 +407,13 @@ public final class KeyStoreUtil {
                                     Log l = I2PAppContext.getGlobalContext()
                                             .logManager()
                                             .getLog(KeyStoreUtil.class);
-                                    l.logAlways(
-                                            Log.WARN,
-                                            "Certificate in key store "
-                                                    + location
-                                                    + " expires in "
-                                                    + DataHelper.formatDuration2(expiresIn).replace("&nbsp;", " ")
-                                                    + "\n* You should renew the certificate soon."
-                                                    + "\n* For a local self-signed certificate, you may delete the"
-                                                    + " keystore and restart, or ask for help on how to renew.");
+                                    l.logAlways(Log.WARN,
+                                            expiringCertRow(location,
+                                                            DataHelper.formatDuration2(expiresIn)
+                                                                    .replace("&nbsp;", " ")));
                                 }
                             } catch (CertificateExpiredException cee) {
-                                error(
-                                        "Expired certificate in key store "
-                                                + location
-                                                + "\n* You must renew the certificate."
-                                                + "\n* For a local self-signed certificate, you may simply delete the"
-                                                + " keystore and restart, or ask for help on how to renew.",
-                                        null);
+                                error(expiredCertRow(location), null);
                                 rv = false;
                             } catch (CertificateNotYetValidException cnyve) {
                                 error("Certificate not yet valid in key store " + location, null);
