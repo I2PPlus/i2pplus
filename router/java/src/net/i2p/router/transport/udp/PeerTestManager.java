@@ -278,6 +278,24 @@ class PeerTestManager {
     }
 
     /**
+     * <p>A peer-test row that fails the test and names Charlie's RouterInfo.
+     * <p>Hand-joined, this row ran 133 columns on a live router: the test's own three
+     * segments are 50 characters, so a 55-character finding pushed Charlie's hash off the
+     * end of the page - the one value that says which peer test failed. The packer breaks
+     * between segments and never inside a value.
+     *
+     * @param finding what failed and what the router did about it, up to its first segment
+     * @param test the test being failed, not null
+     * @param charlie the RouterInfo hash of the Charlie the test was built on, not null
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String failedTestRow(String finding, PeerTestState test, Hash charlie) {
+        return Log.packRow(finding, test.toShortString(),
+                           "Charlie: [" + charlie.toShortBase64() + ']');
+    }
+
+    /**
      * <p>The row for an Alice that reports our address as something other than what we
      * advertise.
      * <p>The old row ended with "on " plus the whole test state, and that state is a
@@ -601,7 +619,8 @@ class PeerTestManager {
                         int sent = state.incrementPacketsRelayed();
                         if (sent > MAX_RELAYED_PER_TEST_ALICE) {
                             if (_log.shouldWarn())
-                                _log.warn("Peer test sent too many packets -> Abandoning the test * " + state.toShortString());
+                                _log.warn(Log.packRow("Peer test sent too many packets -> Abandoning the test",
+                                                      state.toShortString()));
                             complete = !_currentTestComplete;
                             action = ACTION_NONE;
                         } else {
@@ -611,7 +630,9 @@ class PeerTestManager {
                                                      state.getCharlieIntroKey() != null, now);
                             if (action == ACTION_SEND_CHARLIE) {
                                 if (_log.shouldWarn())
-                                    _log.warn("Continuing the peer test without message 5 -> Retransmitting * " + state.toShortString());
+                                    _log.warn(Log.packRow("Continuing the peer test without " +
+                                                          "message 5 -> Retransmitting",
+                                                          state.toShortString()));
                             }
                             if (bobTime > 0 && charlieTime <= 0 &&
                                 state.getBeginTime() + MAX_CHARLIE_LIFETIME < now) {
@@ -924,8 +945,8 @@ class PeerTestManager {
                     // SSU2 ENABLE_SSU2_SYMNAT_TEST only, msg 5 not received, msg 7 received
                     status = isIPv6 ? Status.IPV4_UNKNOWN_IPV6_FIREWALLED : Status.IPV4_FIREWALLED_IPV6_UNKNOWN;
                     if (_log.shouldWarn())
-                        _log.warn("Peer test complete without message 5 -> Status: " + status +
-                                  " * " + test.toShortString());
+                        _log.warn(Log.packRow("Peer test complete without message 5 -> Status: " + status,
+                                              test.toShortString()));
                 } else {
                     // Got msgs 5 and 7, everything good
                 status = isIPv6 ? Status.IPV4_UNKNOWN_IPV6_OK : Status.IPV4_OK_IPV6_UNKNOWN;
@@ -989,7 +1010,7 @@ class PeerTestManager {
         }
 
         if (_log.shouldInfo())
-            _log.info("Peer test complete -> Status: " + status + " * " + test.toShortString());
+            _log.info(Log.packRow("Peer test complete -> Status: " + status, test.toShortString()));
 
         try {
             honorStatus(status, isIPv6);
@@ -1732,9 +1753,10 @@ class PeerTestManager {
                                     state.setLastSendTime(now);
                                     sendRIandPT(aliceRI, -1, aliceHash, state.getTestData(), (PeerState2) charlie, now);
                                     if (_log.shouldInfo())
-                                        _log.info("Charlie response " + SSU2Util.testCodeLabel(status) +
-                                                  " -> Picked a new Charlie * " +
-                                                  charlie.toShortString() + " * " + state.toShortString());
+                                        _log.info(Log.packRow("Charlie response " + SSU2Util.testCodeLabel(status) +
+                                                              " -> Picked a new Charlie",
+                                                              charlie.toShortString(),
+                                                              state.toShortString()));
                                     break;
                                 } catch (IOException ioe) {
                                     // give up
@@ -1744,8 +1766,9 @@ class PeerTestManager {
                     }
                 }
                 if (status != SSU2Util.TEST_ACCEPT && _log.shouldWarn())
-                    _log.warn("Charlie response " + SSU2Util.testCodeLabel(status) +
-                              " -> No more Charlie to choose from * " + state.toShortString());
+                    _log.warn(Log.packRow("Charlie response " + SSU2Util.testCodeLabel(status) +
+                                          " -> No more Charlie to choose from",
+                                          state.toShortString()));
                 state.setLastSendTime(now);
                 if (fromPeer == null) return;
                 Hash charlie = fromPeer.getRemotePeer();
@@ -1830,8 +1853,8 @@ class PeerTestManager {
                             if (ra != null) {
                                 charlieIntroKey = getIntroKey(ra);
                                 if (charlieIntroKey == null && _log.shouldWarn())
-                                    _log.warn("Charlie's IntroKey not found -> Failing the test * " + test.toShortString() +
-                                              " * Charlie: [" + charlieRI.getHash().toShortBase64() + ']');
+                                    _log.warn(failedTestRow("Charlie's IntroKey not found -> Failing the test",
+                                                            test, charlieRI.getHash()));
                                 byte[] ip = ra.getIP();
                                 if (ip != null) {
                                     if (!_transport.isValid(ip) ||
@@ -1845,8 +1868,10 @@ class PeerTestManager {
                                             charliePort = ra.getPort();
                                             if (!TransportUtil.isValidPort(charliePort)) {
                                                 if (_log.shouldWarn())
-                                                    _log.warn("Charlie's port " + charliePort + " is not valid -> Ignoring the port * " +
-                                                              test.toShortString() + " * Address: " + ra);
+                                                    _log.warn(Log.packRow("Charlie's port " + charliePort +
+                                                                          " is not valid -> Ignoring the port",
+                                                                          test.toShortString(),
+                                                                          "Address: " + ra));
                                                 charliePort = 0;
                                             }
                                         } catch (UnknownHostException uhe) {
@@ -1876,13 +1901,13 @@ class PeerTestManager {
                                 }
                             } else {
                                 if (_log.shouldWarn())
-                                    _log.warn("Charlie's address not found -> Failing the test * " + test.toShortString() +
-                                              " * Charlie: [" + charlieRI.getHash().toShortBase64() + ']');
+                                    _log.warn(failedTestRow("Charlie's address not found -> Failing the test",
+                                                            test, charlieRI.getHash()));
                             }
                         } else {
                             if (_log.shouldWarn())
-                                _log.warn("Signature failed on peer test message #4 -> Failing the test * " + test.toShortString() +
-                                          " * Charlie: [" + charlieRI.getHash().toShortBase64() + ']');
+                                _log.warn(failedTestRow("Signature failed on peer test message #4 -> Failing the test",
+                                                        test, charlieRI.getHash()));
                         }
                     } else {
                         // Without the RI we can't send msg 6, so we have to stop the test,
