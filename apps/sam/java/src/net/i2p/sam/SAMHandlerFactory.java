@@ -152,7 +152,7 @@ class SAMHandlerFactory {
                 handler = new SAMv3Handler(s, verMajor, verMinor, i2cpProps, parent);
                 break;
             default:
-                log.error("BUG! Trying to initialize the wrong SAM version!");
+                log.error("Cannot create the SAM handler -> Unknown SAM version * Version: " + verMajor);
                 throw new SAMException("BUG! (in handler instantiation)");
             }
         } catch (IOException e) {
