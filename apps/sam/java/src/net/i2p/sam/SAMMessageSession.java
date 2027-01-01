@@ -461,7 +461,8 @@ abstract class SAMMessageSession implements SAMMessageSess {
          * <p>Logs the abuse report and stops the session.
          */
         public void reportAbuse(I2PSession session, int severity) {
-            _log.warn("Abuse reported on the I2P session (Severity: " + severity + ")");
+            if (_log.shouldWarn())
+                _log.warn("Abuse reported on the I2P session (Severity: " + severity + ")");
             stopRunning();
         }
     }

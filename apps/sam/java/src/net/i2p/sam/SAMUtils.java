@@ -310,7 +310,8 @@ class SAMUtils {
      */
     public static Properties parseParams(String args) throws SAMException {
         if (args == null) {
-            _log.warn("Parsing SAM parameters failed -> No command given");
+            if (_log.shouldWarn())
+                _log.warn("Parsing SAM parameters failed -> No command given");
             return new Properties();
         }
         final Properties rv = new Properties();

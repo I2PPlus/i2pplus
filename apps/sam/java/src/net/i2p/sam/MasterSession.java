@@ -456,7 +456,8 @@ class MasterSession extends SAMv3StreamSession implements SAMDatagramReceiver, S
          * @param severity the abuse severity level
          */
         public void reportAbuse(I2PSession session, int severity) {
-            _log.warn("Abuse reported on the I2P session (Severity: " + severity + ")");
+            if (_log.shouldWarn())
+                _log.warn("Abuse reported on the I2P session (Severity: " + severity + ")");
             close();
         }
 

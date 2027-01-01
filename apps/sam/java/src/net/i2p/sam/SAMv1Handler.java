@@ -290,7 +290,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
                 String destKeystream = null;
 
                 if (dest.equals("TRANSIENT")) {
-                    _log.debug("SESSION CREATE -> Using a transient destination");
+                    if (_log.shouldDebug())
+                        _log.debug("SESSION CREATE -> Using a transient destination");
                     ByteArrayOutputStream priv = new ByteArrayOutputStream(640);
                     SAMUtils.genRandomKey(priv, null);
 
@@ -793,7 +794,8 @@ class SAMv1Handler extends SAMHandler implements SAMRawReceiver, SAMDatagramRece
 
         String dest = (String) props.remove("DESTINATION");
         if (dest == null) {
-            _log.warn("Rejected STREAM CONNECT -> No destination given");
+            if (_log.shouldWarn())
+                _log.warn("Rejected STREAM CONNECT -> No destination given");
             return false;
         }
 

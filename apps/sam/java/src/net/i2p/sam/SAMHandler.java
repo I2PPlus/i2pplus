@@ -240,8 +240,9 @@ abstract class SAMHandler implements Runnable, Handler {
             // WARN, and no trace: in the first minute this is the client manager not
             // listening yet, and the frames under it are SAM's own startup path. The
             // exception's words are the finding; the ERROR arm below keeps its trace.
-            _log.warn(what + " -> The router may not be ready yet (Uptime: " +
-                      DataHelper.formatDuration(up) + ")" + Log.errorWords(e));
+            if (_log.shouldWarn())
+                _log.warn(what + " -> The router may not be ready yet (Uptime: " +
+                          DataHelper.formatDuration(up) + ")" + Log.errorWords(e));
         } else {
             _log.error(what, e);
         }
@@ -351,7 +352,8 @@ abstract class SAMHandler implements Runnable, Handler {
             _log.warnThrottled(REPLY_ROW_SUPPRESSOR, failureReplyKey(result),
                                replyRow(str, lead));
         } else {
-            _log.debug(lead + loggable(str, lead.length()));
+            if (_log.shouldDebug())
+                _log.debug(lead + loggable(str, lead.length()));
         }
     }
 
