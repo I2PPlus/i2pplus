@@ -1318,17 +1318,11 @@ public class BuildHandler implements Runnable {
         // destination, so a per-destination key would not help.
         if (delay > 0) {
             if (_log.shouldInfo()) {
-                // One line: the reply's timing and the tunnel it belongs to are one
-                // finding, and the config's own dump is short enough to sit beside
-                // them. Only the rare late-config case, which adds a second clause,
-                // pushes the tunnel onto the continuation line.
-                _log.info("Handled reply in " + rtt + "ms * MsgID: " + msg.getUniqueId() +
-                          " -> Waited " + delay + "ms for config\n* " + cfg);
+                _log.info(handledReplyRow(rtt, msg.getUniqueId(), delay, cfg.toString()));
             }
         } else {
             _log.debugThrottled("build-reply-handled",
-                                "Handled reply -> MsgID: " + msg.getUniqueId() +
-                                " * Time: " + rtt + "ms * " + cfg);
+                                handledReplyRow(rtt, msg.getUniqueId(), 0, cfg.toString()));
         }
         List<Integer> order = cfg.getReplyOrder();
         BuildReplyHandler.Result statuses[];
@@ -1496,6 +1490,28 @@ public class BuildHandler implements Runnable {
             // the failed build out of the immediate retry selection.
             _exec.cooldownFailedPeers(cfg);
         }
+    }
+
+    /**
+     * <p>The row for one inbound build reply - how long the build took, which reply it
+     * was, and the tunnel it belongs to. Both branches used to join the same parts by
+     * hand with different wordings, and the late-config case spent a whole line on the
+     * tunnel with a hand-written marker. The packer places the tunnel now, so the two
+     * rows cannot drift apart and the tunnel moves down only when it will not fit.
+     *
+     * @param rtt ms from dispatching the build to handling its reply
+     * @param msgId the id of the reply message
+     * @param delay ms the reply waited in the queue before being handled, 0 for none
+     * @param tunnel the building tunnel, as the config renders it
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String handledReplyRow(long rtt, long msgId, long delay, String tunnel) {
+        String head = "Handled reply in " + rtt + "ms";
+        if (delay > 0) {
+            head += " -> Waited " + delay + "ms for config";
+        }
+        return Log.packRow(head, "MsgID: " + msgId, tunnel);
     }
 
     /**

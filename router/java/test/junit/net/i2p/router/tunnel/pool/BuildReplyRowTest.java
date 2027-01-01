@@ -117,6 +117,48 @@ public class BuildReplyRowTest {
     }
 
     /**
+     * <p>The routine reply row names the build time, the reply id and the tunnel, with
+     * no arrow - the build time beside the verb already says what happened, and dangling
+     * an arrow at the id would point at a value that is the subject.
+     */
+    @Test
+    public void theRoutineRowNamesTheBuildWithoutAnArrow() {
+        String row = BuildHandler.handledReplyRow(1200L, MSG_ID, 0, EXPLORATORY);
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row, row.startsWith("Handled reply in 1200ms"));
+        assertTrue(row, row.contains(" * MsgID: " + MSG_ID + " * " + EXPLORATORY));
+        assertEquals(row, 0, row.split("->", -1).length - 1);
+    }
+
+    /**
+     * <p>A reply that waited for its config says so after the arrow, and keeps the id and
+     * the tunnel. The tunnel moves down when it will not fit; it is never dropped.
+     */
+    @Test
+    public void aLateConfigRowNamesTheWaitAndKeepsTheTunnel() {
+        String row = BuildHandler.handledReplyRow(1200L, MSG_ID, 4500L, CLIENT);
+        assertTrue(row, row.contains("-> Waited 4500ms for config"));
+        assertTrue(row, row.contains("MsgID: " + MSG_ID));
+        assertTrue(row, row.contains(CLIENT));
+        assertInsideTheColumn(row, row.split("\n"));
+    }
+
+    /**
+     * <p>Exactly one arrow, and the tunnel under the longest nickname the console allows
+     * still keeps every line inside the column.
+     */
+    @Test
+    public void theLateConfigRowKeepsTheColumnAtTheNicknameCap() {
+        String row = BuildHandler.handledReplyRow(1200L, MSG_ID, 4500L, LONG_NICK);
+        assertEquals(row, 1, row.split("->", -1).length - 1);
+        for (String line : row.split("\n")) {
+            assertFalse("dangling arrow: " + line, line.endsWith("->"));
+        }
+        assertInsideTheColumn(row, row.split("\n"));
+    }
+
+
+    /**
      * <p>Every rendered line of the row sits inside the column - the defect being fixed
      * was a single line of 126 and 128 characters.
      *
