@@ -129,11 +129,11 @@ public class XI2PLocationFilter extends HandlerWrapper {
                                     if (_log.shouldWarn())
                                         _log.warn("Unable to set X-I2P-Location -> Keys not ready"
                                                   + " (safe to ignore, resolves after the first run)"
-                                                  + "\n* Error: " + e.getMessage());
+                                                  + "\n* Error: " + DataHelper.messageOf(e));
                                     return null;
                                 } catch (IOException e) {
                                     if (_log.shouldWarn())
-                                        _log.warn("Unable to set X-I2P-Location -> Location not initialized (probably safe to ignore)\n* Error: " + e.getMessage());
+                                        _log.warn("Unable to set X-I2P-Location -> Location not initialized (probably safe to ignore)\n* Error: " + DataHelper.messageOf(e));
                                     return null;
                                 }
                             }
@@ -144,7 +144,7 @@ public class XI2PLocationFilter extends HandlerWrapper {
                     }
                 } catch (IOException ioe) {
                     if (_log.shouldWarn())
-                        _log.warn("Unable to set X-I2P-Location -> Location not initialized (probably safe to ignore)\n* Error: " + ioe.getMessage());
+                        _log.warn("Unable to set X-I2P-Location -> Location not initialized (probably safe to ignore)\n* Error: " + DataHelper.messageOf(ioe));
                     return null;
                 }
             }
