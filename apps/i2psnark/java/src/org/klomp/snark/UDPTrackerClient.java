@@ -865,7 +865,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
                 payload = Datagram2.make(_context, _session, payload, to);
             } catch (DataFormatException dfe) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Datagram2 failure -> " + dfe.getMessage());
+                    _log.warn("Datagram2 failure -> " + DataHelper.messageOf(dfe));
                 }
                 return false;
             }
@@ -874,7 +874,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
                 payload = Datagram3.make(_context, _session, payload);
             } catch (DataFormatException dfe) {
                 if (_log.shouldWarn()) {
-                    _log.warn("Datagram3 failure -> " + dfe.getMessage());
+                    _log.warn("Datagram3 failure -> " + DataHelper.messageOf(dfe));
                 }
                 return false;
             }
@@ -894,7 +894,7 @@ class UDPTrackerClient implements I2PSessionMuxedListener {
             return success;
         } catch (I2PSessionException ise) {
             if (_log.shouldWarn()) {
-                _log.warn("Sending tracker request failed -> " + ise.getMessage());
+                _log.warn("Sending tracker request failed -> " + DataHelper.messageOf(ise));
             }
             return false;
         }

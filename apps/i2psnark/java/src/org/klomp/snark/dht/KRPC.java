@@ -1721,7 +1721,7 @@ public class KRPC implements I2PSessionMuxedListener, DHT {
                 // the session's own words are the reason, so nothing else is added
                 // between the event and it
                 _log.debug("Destination lookup failed for " + nInfo + " -> "
-                           + ise.getMessage());
+                           + DataHelper.messageOf(ise));
             }
         }
         // A node with no reachable destination is the normal state of a DHT walk, and

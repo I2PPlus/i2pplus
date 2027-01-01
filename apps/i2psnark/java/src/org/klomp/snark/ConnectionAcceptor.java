@@ -16,6 +16,7 @@ import net.i2p.I2PException;
 import net.i2p.client.streaming.I2PServerSocket;
 import net.i2p.client.streaming.I2PSocket;
 import net.i2p.client.streaming.RouterRestartException;
+import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.data.Hash;
 import net.i2p.util.I2PAppThread;
@@ -720,7 +721,7 @@ class ConnectionAcceptor implements Runnable {
                     // frames for every bad handshake
                     _log.info("Protocol error from a peer -> Closing the connection"
                               + "\n* Peer: " + SnarkLogFormatter.dest(h)
-                              + " * Reason: " + Log.capitalized(ihe.getMessage()));
+                              + " * Reason: " + Log.capitalized(DataHelper.messageOf(ihe)));
                 }
                 try {
                     _socket.reset();

@@ -2372,7 +2372,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
             comments.save(com);
         } catch (IOException ioe) {
             if (_log.shouldWarn()) {
-                _log.warn("Comment save error -> " + ioe.getMessage());
+                _log.warn("Comment save error -> " + DataHelper.messageOf(ioe));
             }
         }
     }
@@ -4264,7 +4264,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
         try {
             filename = sfile.getCanonicalPath();
         } catch (IOException ioe) {
-            _log.error("Unable to add torrent: " + filename + " (" + ioe.getMessage() + ")");
+            _log.error("Unable to add torrent: " + filename + " (" + DataHelper.messageOf(ioe) + ")");
             msg = _t("Error: Could not add torrent: {0}", filename) + " (" + ioe.getMessage() + ")";
             addMessageAndPrint(msg);
             return false;
@@ -6973,7 +6973,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                 } catch (Snark.RouterException e) {
                     addMessage(
                             _t("Error: Could not add torrent: {0}", name) + ": " + e.getMessage());
-                    _log.error("Unable to add torrent: " + name + "\n* Reason: " + e.getMessage());
+                    _log.error("Unable to add torrent: " + name + "\n* Reason: " + DataHelper.messageOf(e));
                     // fatal: abort the pass. Returning here skips the cleanup of
                     // torrents whose files are gone, and an empty list tells the
                     // caller to skip autostart for this cycle.
@@ -6981,7 +6981,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                 } catch (RuntimeException e) {
                     addMessage(
                             _t("Error: Could not add torrent: {0}", name) + ": " + e.getMessage());
-                    _log.error("Unable to add torrent: " + name + "\n* Reason: " + e.getMessage());
+                    _log.error("Unable to add torrent: " + name + "\n* Reason: " + DataHelper.messageOf(e));
                     disableTorrentFile(name);
                 }
                 if (ok) {
@@ -7212,11 +7212,11 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
             }
         } catch (IOException ex) {
             String msg = _t("Unable to load torrent create file filter config: ");
-            _log.error(msg + ex.getMessage());
+            _log.error(msg + DataHelper.messageOf(ex));
             addMessageAndPrint(msg + ex.getMessage());
         } catch (ClassNotFoundException ex) {
             String msg = _t("Unable to load torrent create file filter config: ");
-            _log.error(msg + ex.getMessage());
+            _log.error(msg + DataHelper.messageOf(ex));
             addMessageAndPrint(msg + ex.getMessage());
         }
     }
@@ -8191,7 +8191,7 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
             return rv;
         } catch (Exception e) {
             if (_log.shouldError()) {
-                _log.error("[Snark] Error retrieving disk usage: " + e.getMessage());
+                _log.error("[Snark] Error retrieving disk usage: " + DataHelper.messageOf(e));
             }
             return "";
         }
