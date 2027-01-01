@@ -583,8 +583,8 @@ class Connection {
      *  against a persistently choked peer. 0 = never (resets on unchoke). */
     private volatile long _lastPersistWarnTime;
     /** <p>When the current choke-toggle counting window opened, 0 when no toggle
-     *  has been counted. The window reopens after FLAP_WINDOW_MS so old toggles
-     *  cannot make a later one look like flapping. */
+     * has been counted. The window reopens after FLAP_WINDOW_MS so old toggles
+     * cannot make a later one look like flapping. */
     private volatile long _chokedFlapStart;
     /** <p>Choke toggles counted since _chokedFlapStart, reset when the flapping
      *  row is logged so a long flap reports once per FLAP_TOGGLES toggles. */
