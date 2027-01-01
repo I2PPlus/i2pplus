@@ -296,13 +296,15 @@ public class AddressbookBean extends BaseBean {
                         if (hostChecker != null) {
                             hostCategory = hostChecker.getCategory(name);
                         } else {
-                            _log.warn("HostChecker is null, cannot get category for: " + name);
+                            if (_log.shouldWarn())
+                                _log.warn("HostChecker is null, cannot get category for: " + name);
                         }
                     } catch (Exception e) {
                         _log.error("Error getting category for " + name + ": " + e.getMessage());
                     }
                     if (hostCategory == null || !category.equalsIgnoreCase(hostCategory)) {
-                        _log.debug("Skipping " + name + " - category: " + hostCategory + " != filter: " + category);
+                        if (_log.shouldDebug())
+                            _log.debug("Skipping " + name + " - category: " + hostCategory + " != filter: " + category);
                         continue;
                     }
                 }
@@ -368,7 +370,8 @@ public class AddressbookBean extends BaseBean {
                     _log.debug("Addressbook checking host " + name + " - blacklisted: " + isBlacklisted);
                 }
                 if (isBlacklisted) {
-                    _log.warn("Addressbook filtering out blacklisted host: " + name);
+                    if (_log.shouldWarn())
+                        _log.warn("Addressbook filtering out blacklisted host: " + name);
                     continue;
                 }
                 AddressBean bean = new AddressBean(name, destination);

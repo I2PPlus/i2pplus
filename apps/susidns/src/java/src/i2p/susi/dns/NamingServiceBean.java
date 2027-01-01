@@ -460,9 +460,10 @@ public class NamingServiceBean extends AddressbookBean {
                     entries = paginatedList.toArray(new AddressBean[paginatedList.size()]);
                 }
             }
-            _log.debug("Final entries count after filtering: " + (entries != null ? entries.length : 0) +
-                       " of " + filteredCount + " total" +
-                       (blacklistedHosts > 0 ? " (Blacklisted: " + blacklistedHosts + ")" : ""));
+            if (_log.shouldDebug())
+                _log.debug("Final entries count after filtering: " + (entries != null ? entries.length : 0) +
+                           " of " + filteredCount + " total" +
+                           (blacklistedHosts > 0 ? " (Blacklisted: " + blacklistedHosts + ")" : ""));
             message = generateLoadMessage();
             loaded = true;
         } catch (RuntimeException e) {warn(e);}
