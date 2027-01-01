@@ -395,12 +395,12 @@ public class SAMStreamSend {
                     samOut.write(req.getBytes(StandardCharsets.UTF_8));
                     samOut.flush();
                     if (_log.shouldDebug())
-                        _log.debug("SESSION CREATE STYLE=MASTER sent");
+                        _log.debug("SESSION CREATE sent -> Style: MASTER");
                     boolean ok = eventHandler.waitForSessionCreateReply();
                     if (!ok)
                         throw new IOException("SESSION CREATE STYLE=MASTER failed");
                     if (_log.shouldDebug())
-                        _log.debug("SESSION CREATE STYLE=MASTER reply found: " + ok);
+                        _log.debug("SESSION CREATE reply received -> Style: MASTER");
                     // PORT required even if we aren't listening for this test
                     if (mode != STREAM)
                         opts += " PORT=9999";
@@ -418,7 +418,7 @@ public class SAMStreamSend {
                 if (!ok)
                     throw new IOException("SESSION " + command + " failed");
                 if (_log.shouldDebug())
-                    _log.debug("SESSION " + command + " reply found: " + ok);
+                    _log.debug("SESSION " + command + " reply received");
 
                 if (masterMode) {
                     // do a bunch more

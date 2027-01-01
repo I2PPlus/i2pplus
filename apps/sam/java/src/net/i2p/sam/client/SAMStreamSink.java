@@ -642,7 +642,7 @@ public class SAMStreamSink {
         @Override
         public void streamStatusReceived(String result, String id, String message) {
             if (_log.shouldDebug())
-                _log.debug("Received STREAM STATUS, result=" + result);
+                _log.debug("STREAM STATUS received -> Result: " + result);
             super.streamStatusReceived(result, id, message);
             Sink sink = null;
             try {
@@ -855,12 +855,12 @@ public class SAMStreamSink {
                     samOut.write(req.getBytes(StandardCharsets.UTF_8));
                     samOut.flush();
                     if (_log.shouldDebug())
-                        _log.debug("SESSION CREATE STYLE=MASTER sent");
+                        _log.debug("SESSION CREATE sent -> Style: MASTER");
                     boolean ok = eventHandler.waitForSessionCreateReply();
                     if (!ok)
                         throw new IOException("SESSION CREATE STYLE=MASTER failed");
                     if (_log.shouldDebug())
-                        _log.debug("SESSION CREATE STYLE=MASTER reply found: " + ok);
+                        _log.debug("SESSION CREATE reply received -> Style: MASTER");
                 }
 
                 String req = "SESSION " + command + " STYLE=" + style + ' ' + _conOptions + ' ' + sopts + '\n';
@@ -876,7 +876,7 @@ public class SAMStreamSink {
                 if (!ok)
                     throw new IOException("SESSION " + command + " failed");
                 if (_log.shouldDebug())
-                    _log.debug("SESSION " + command + " reply found: " + ok);
+                    _log.debug("SESSION " + command + " reply received");
                 if (masterMode) {
                     // do a bunch more
                     req = "SESSION ADD STYLE=STREAM FROM_PORT=99 ID=stream99\n";
