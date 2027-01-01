@@ -15,15 +15,15 @@ import net.i2p.data.SigningPublicKey;
 import net.i2p.data.SimpleDataStructure;
 
 /**
- * <p>Pins how the sink tool names the peer a message arrived from. The console log
- * links a bracketed eight-character base32 string to that destination and reads a
- * bracketed six-character base64 string as a router instead, so a prefix of the
- * address text the SAM server reported is dead text in the log viewer, and the
- * whole address - some 450 characters of it - buries the row it sits on.
+ * <p>Pins how the two SAM client tools name a destination the bridge reported. The
+ * console log links a bracketed eight-character base32 string to that destination and
+ * reads a bracketed six-character base64 string as a router instead, so a prefix of the
+ * address text the SAM server reported is dead text in the log viewer, and the whole
+ * address - some 450 characters of it - buries the row it sits on.
  *
  * @since 0.9.72+
  */
-public class SinkDestinationLabelTest {
+public class ClientDestinationLabelTest {
 
     /** <p>Bytes for the key fields a destination has to carry before it can be hashed.</p> */
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -32,7 +32,7 @@ public class SinkDestinationLabelTest {
      * <p>One instance per test method, as JUnit builds a fresh test object for each
      * one; the helper is static and carries nothing.
      */
-    public SinkDestinationLabelTest() {}
+    public ClientDestinationLabelTest() {}
 
     /**
      * <p>A destination carrying the key material a live one has, so that its hash
@@ -69,7 +69,7 @@ public class SinkDestinationLabelTest {
     @Test
     public void aDestinationIsItsShortBase32Hash() throws Exception {
         Destination dest = destination();
-        String label = SAMStreamSink.destinationLabel(dest.toBase64());
+        String label = SAMClientLog.destinationLabel(dest.toBase64());
         assertEquals(10, label.length());
         assertEquals('[', label.charAt(0));
         assertEquals(']', label.charAt(label.length() - 1));
@@ -84,9 +84,9 @@ public class SinkDestinationLabelTest {
      */
     @Test
     public void aNameThatIsNotADestinationHasNoHash() {
-        assertEquals("[unknown]", SAMStreamSink.destinationLabel("FAKEFROM"));
-        assertEquals("[unknown]", SAMStreamSink.destinationLabel("abcdefghijklmnopqrstuvwxyz234567.b32.i2p"));
-        assertEquals("[unknown]", SAMStreamSink.destinationLabel(""));
-        assertEquals("[unknown]", SAMStreamSink.destinationLabel(null));
+        assertEquals("[unknown]", SAMClientLog.destinationLabel("FAKEFROM"));
+        assertEquals("[unknown]", SAMClientLog.destinationLabel("abcdefghijklmnopqrstuvwxyz234567.b32.i2p"));
+        assertEquals("[unknown]", SAMClientLog.destinationLabel(""));
+        assertEquals("[unknown]", SAMClientLog.destinationLabel(null));
     }
 }

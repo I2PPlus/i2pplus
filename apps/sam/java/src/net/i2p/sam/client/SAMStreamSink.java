@@ -20,9 +20,7 @@ import javax.net.ssl.SSLServerSocketFactory;
 import javax.net.ssl.SSLSocket;
 import net.i2p.I2PAppContext;
 import net.i2p.data.Base32;
-import net.i2p.data.DataFormatException;
 import net.i2p.data.DataHelper;
-import net.i2p.data.Destination;
 import net.i2p.stat.RateConstants;
 import net.i2p.stat.StatManager;
 import net.i2p.util.I2PAppThread;
@@ -557,7 +555,8 @@ public class SAMStreamSink {
         @Override
         public void streamConnectedReceived(String dest, String id) {
             if (_log.shouldDebug())
-                _log.debug(Log.packRow("Sink connection opened -> Receiving from " + destinationLabel(dest),
+                _log.debug(Log.packRow("Sink connection opened -> Receiving from "
+                                       + SAMClientLog.destinationLabel(dest),
                                        "ID: " + id));
 
             try {
@@ -961,37 +960,6 @@ public class SAMStreamSink {
         return true;
     }
 
-    /** <p>How a row names a reported destination with no hash to name it by. */
-    private static final String DEST_UNKNOWN = "[unknown]";
-
-    /**
-     * <p>A destination the SAM server reported, named in the one form the console log
-     * links to a destination - its LeaseSet hash in short base32, in brackets.
-     * <p>
-     * The name arrives as text on the SAM stream and is often a placeholder, so the
-     * fallback says so instead of printing a prefix of a 450-character address, which
-     * is dead text in the log viewer.
-     * <p>
-     * Package-visible and static so the form can be tested without a session.
-     *
-     * @param dest the destination as the SAM server reported it, may be null
-     * @return e.g. {@code [tc73n4ki]}, {@code [unknown]} when the name is not a
-     *         destination string
-     * @since 0.9.72+
-     */
-    static String destinationLabel(String dest) {
-        if (dest == null || dest.isEmpty()) {
-            return DEST_UNKNOWN;
-        }
-        try {
-            String b32 = new Destination(dest).calculateHash().toShortBase32();
-            return b32 != null ? '[' + b32 + ']' : DEST_UNKNOWN;
-        } catch (DataFormatException | IllegalStateException e) {
-            // not a destination string, or its keys are not set, so there is no hash
-            return DEST_UNKNOWN;
-        }
-    }
-
     /** <p>One open SAM session receiving messages. */
     private class Sink {
         /** <p>The SAM connection id. */
@@ -1023,7 +991,7 @@ public class SAMStreamSink {
         public Sink(String conId, String remDest) throws IOException {
             _connectionId = conId;
             _remoteDestination = remDest;
-            _destLabel = destinationLabel(remDest);
+            _destLabel = SAMClientLog.destinationLabel(remDest);
             _closed = false;
             _lastReceivedOn = _context.clock().now();
             _context.statManager().createRateStat("sink." + conId + ".totalReceived", "Data size received", "swarm", new long[] { RateConstants.ONE_MINUTE });
