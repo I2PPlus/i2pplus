@@ -272,7 +272,8 @@ class JobQueueRunner extends I2PThread {
             _liveThreads.decrementAndGet();
         }
 
-        if (_context.router().isAlive()) {_log.debug("Queue runner " + _id + " removed (idle)");}
+        if (_context.router().isAlive() && _log.shouldDebug())
+            _log.debug("Queue runner " + _id + " removed (idle)");
         _context.jobQueue().removeRunner(_id, this);
     }
 

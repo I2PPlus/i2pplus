@@ -67,10 +67,12 @@ class BootCommSystemJob extends JobImpl {
         Job bootDb = new BootNetworkDbJob(getContext());
         boolean useTrusted = getContext().getBooleanProperty(PROP_USE_TRUSTED_LINKS);
         if (useTrusted) {
-            _log.debug("Using trusted links");
+            if (_log.shouldDebug())
+                _log.debug("Using trusted links");
             getContext().jobQueue().addJob(new BuildTrustedLinksJob(getContext(), bootDb));
         } else {
-            _log.debug("Not using trusted links - boot db");
+            if (_log.shouldDebug())
+                _log.debug("Not using trusted links - boot db");
             getContext().jobQueue().addJob(bootDb);
         }
     }

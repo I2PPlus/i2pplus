@@ -164,8 +164,9 @@ public class CoalesceStatsEvent extends SimpleTimer2.TimedEvent {
             // streaming is not installed - nothing to register, and no reason to
             // say so on every router that runs without it
         } catch (ReflectiveOperationException | RuntimeException e) {
-            _log.warn("Registering streaming stats failed -> Those stats stay unreported" +
-                      Log.errorWords(e));
+            if (_log.shouldWarn())
+                _log.warn("Registering streaming stats failed -> Those stats stay unreported" +
+                          Log.errorWords(e));
         }
     }
 

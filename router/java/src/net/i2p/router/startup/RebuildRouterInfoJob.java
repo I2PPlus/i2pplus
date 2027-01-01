@@ -81,7 +81,8 @@ class RebuildRouterInfoJob extends JobImpl {
      * @param alreadyRunning carried along on the recursive retries but never read
      */
     void rebuildRouterInfo(boolean alreadyRunning) {
-        _log.debug("Rebuilding the new RouterInfo");
+        if (_log.shouldDebug())
+            _log.debug("Rebuilding the new RouterInfo");
         RouterInfo info = null;
         File infoFile = CreateRouterInfoJob.infoFile(getContext());
         File keyFile = CreateRouterInfoJob.identityFile(getContext(), CreateRouterInfoJob.KEYS_FILENAME);
@@ -142,7 +143,9 @@ class RebuildRouterInfoJob extends JobImpl {
             }
 
         } else {
-            _log.warn("Private key file " + keyFile.getAbsolutePath() + " deleted!  Rebuilding a brand new router identity!");
+            if (_log.shouldWarn())
+                _log.warn("Private key file " + keyFile.getAbsolutePath() +
+                          " deleted!  Rebuilding a brand new router identity!");
             // this proc writes the keys and info to the file as well as builds the latest and greatest info
             CreateRouterInfoJob j = new CreateRouterInfoJob(getContext(), null);
             synchronized (getContext().router().routerInfoFileLock) {
@@ -152,7 +155,8 @@ class RebuildRouterInfoJob extends JobImpl {
 
         //MessageHistory.initialize();
         getContext().router().setRouterInfo(info);
-        _log.info("RouterInfo rebuilt and stored at " + infoFile + " [" + info + "]");
+        if (_log.shouldInfo())
+            _log.info("RouterInfo rebuilt and stored at " + infoFile + " [" + info + "]");
     }
 
 }

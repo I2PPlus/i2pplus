@@ -44,7 +44,8 @@ public class Restarter implements Runnable {
         long start = System.currentTimeMillis();
         _context.router().eventLog().addEvent(EventLog.SOFT_RESTART);
         Log log = _context.logManager().getLog(Router.class);
-        log.warn("Performing a soft restart");
+        if (log.shouldWarn())
+            log.warn("Performing a soft restart");
         log.logAlways(Log.WARN, "Stopping the Client Manager");
         // NOTE: DisconnectMessageHandler keys off "restart"
         try {_context.clientManager().shutdown("Router restart");}

@@ -973,7 +973,8 @@ public class DataDirMigration {
            .append(" * Log files removed: ").append(_removedLogs)
            .append("\n* Config files rewritten: ").append(_rewritten)
            .append(" * Files with paths rewritten: ").append(_rewrittenPaths);
-        _log.warn(buf.toString());
+        if (_log.shouldWarn())
+            _log.warn(buf.toString());
 
         String dir = I2PAppContext.KEYS_DIR_NAME + '/' + I2PAppContext.DESTINATIONS_DIR_NAME + '/';
         for (String name : _movedKeys) {
@@ -1011,7 +1012,9 @@ public class DataDirMigration {
         }
         boolean rv = FileUtil.rename(from, to);
         if (!rv)
-            _log.warn("Moving " + from.getName() + " failed -> Destination: " + to.getPath());
+            if (_log.shouldWarn()) {
+                _log.warn("Moving " + from.getName() + " failed -> Destination: " + to.getPath());
+            }
         return rv;
     }
 

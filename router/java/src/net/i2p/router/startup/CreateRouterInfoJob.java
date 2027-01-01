@@ -135,7 +135,8 @@ public class CreateRouterInfoJob extends JobImpl {
 
     @Override
     public void runJob() {
-        _log.debug("Creating the new RouterInfo");
+        if (_log.shouldDebug())
+            _log.debug("Creating the new RouterInfo");
         // create a new router info and store it where LoadRouterInfoJob looks
         synchronized (getContext().router().routerInfoFileLock) {
             createRouterInfo();

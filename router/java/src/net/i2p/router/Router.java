@@ -782,11 +782,17 @@ public class Router implements RouterClock.ClockShiftListener {
         /**
          * <p>Log that the SSDP scan is about to begin.
          */
-        public void beforeScan() {_log.info("SSDP scan starting");}
+        public void beforeScan() {
+            if (_log.shouldInfo())
+                _log.info("SSDP scan starting");
+        }
         /**
          * <p>Log that the SSDP scan has finished.
          */
-        public void afterScan() {_log.info("SSDP scan finished");}
+        public void afterScan() {
+            if (_log.shouldInfo())
+                _log.info("SSDP scan finished");
+        }
     }
 
     /**
@@ -933,7 +939,8 @@ public class Router implements RouterClock.ClockShiftListener {
                 props.remove(PROP_SHUTDOWN_IN_PROGRESS);
             } else {
                 // normal not to exist at first install
-                if (log != null) {log.warn("Configuration file " + filename + " does not exist");}
+                if (log != null && log.shouldWarn())
+                    log.warn("Configuration file " + filename + " does not exist");
                 else {System.err.println("Configuration file " + filename + " does not exist");} // NOSONAR
             }
         } catch (IOException ioe) {
@@ -1114,7 +1121,9 @@ public class Router implements RouterClock.ClockShiftListener {
         synchronized(_stateLock) {
             if (_state == State.STARTING_3) {changeState(State.EXPL_TUNNELS_READY);}
             else if (_state == State.NETDB_READY) {changeState(State.RUNNING);}
-            else {_log.warn("Invalid state " + _state + " for setExplTunnelsReady()");}
+            else if (_log.shouldWarn()) {
+                _log.warn("Invalid state " + _state + " for setExplTunnelsReady()");
+            }
         }
     }
 
@@ -1670,9 +1679,10 @@ public class Router implements RouterClock.ClockShiftListener {
             }
         }
         if (!dir.exists() && !dir.mkdirs()) {
-            log.warn("Router identity backup could not be written -> " +
-                     "The old identity is deleted without a copy" +
-                     "\n* Directory: " + dir.getPath());
+            if (log.shouldWarn())
+                log.warn("Router identity backup could not be written -> " +
+                         "The old identity is deleted without a copy" +
+                         "\n* Directory: " + dir.getPath());
             return;
         }
         long stamp = System.currentTimeMillis();
@@ -1704,11 +1714,13 @@ public class Router implements RouterClock.ClockShiftListener {
                 boolean removed = f.delete();
                 sb.setLength(0);
                 if (removed) {
-                    _log.info(sb.append("Removing old identity file: ")
-                                .append(f.getPath()).toString());
+                    if (_log.shouldInfo())
+                        _log.info(sb.append("Removing old identity file: ")
+                                    .append(f.getPath()).toString());
                 } else {
-                    _log.warn(sb.append("Could not remove old identity file: ")
-                                .append(f.getPath()).toString());
+                    if (_log.shouldWarn())
+                        _log.warn(sb.append("Could not remove old identity file: ")
+                                    .append(f.getPath()).toString());
                 }
             }
         }
@@ -1813,9 +1825,11 @@ public class Router implements RouterClock.ClockShiftListener {
                             if (success) {
                                 success = jbigiLib.delete();
                                 if (success) {
-                                    _log.info("Processor change detected, moved jbigi library to " +
-                                                       path + ".bak");
-                                    _log.info("Check logs for successful installation of new library");
+                                    if (_log.shouldInfo())
+                                        _log.info("Processor change detected, moved jbigi library to " +
+                                                           path + ".bak");
+                                    if (_log.shouldInfo())
+                                        _log.info("Check logs for successful installation of new library");
                                 }
                             }
                         }
@@ -2160,7 +2174,9 @@ public class Router implements RouterClock.ClockShiftListener {
         if (!SystemVersion.isAndroid()) {
             File f = getPingFile();
             if (!f.delete())
-                _log.warn("Failed to delete ping file " + f.getName());
+                if (_log.shouldWarn()) {
+                    _log.warn("Failed to delete ping file " + f.getName());
+                }
         }
 
         // Only do this on Android. On desktop, rogue threads
@@ -2171,7 +2187,10 @@ public class Router implements RouterClock.ClockShiftListener {
         // Since 0.8.8, for Android and the wrapper
         for (Runnable task : _context.getFinalShutdownTasks()) {
             try {task.run();}
-            catch (Throwable t) {_log.warn("Running final shutdown task " + t);}
+            catch (Throwable t) {
+                if (_log.shouldWarn())
+                    _log.warn("Running final shutdown task " + t);
+            }
         }
         _context.getFinalShutdownTasks().clear();
 

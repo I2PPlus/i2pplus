@@ -1379,7 +1379,8 @@ public class Banlist {
         }
         if (window.isEmpty())
             return;
-        _log.warn(banMintedTally(window));
+        if (_log.shouldWarn())
+            _log.warn(banMintedTally(window));
         if (_mintedByCause.size() > MINT_TALLY_PRUNE_AT) {
             for (Iterator<Map.Entry<String, MintedBans>> i = _mintedByCause.entrySet().iterator(); i.hasNext();) {
                 MintedBans mb = i.next().getValue();

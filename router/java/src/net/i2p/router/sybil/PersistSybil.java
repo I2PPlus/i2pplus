@@ -264,10 +264,12 @@ public class PersistSybil {
             if (deleted) {
                 System.out.println("Successfully deleted sybil blocklist file: " + blocklistFile);
             } else {
-                _log.warn("Failed to delete sybil blocklist file:  " + blocklistFile);
+                if (_log.shouldWarn())
+                    _log.warn("Failed to delete sybil blocklist file:  " + blocklistFile);
             }
         } else {
-            _log.warn("Cannot delete non-existent sybil blocklist file: " + blocklistFile);
+            if (_log.shouldWarn())
+                _log.warn("Cannot delete non-existent sybil blocklist file: " + blocklistFile);
         }
     }
 

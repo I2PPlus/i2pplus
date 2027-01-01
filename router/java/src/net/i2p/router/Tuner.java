@@ -1484,8 +1484,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 fis = new FileInputStream(_file);
                 _props.load(fis);
             } catch (IOException ioe) {
-                _log.warn("Reading tuned values failed -> Using defaults" +
-                          " * File: " + _file + Log.errorWords(ioe));
+                if (_log.shouldWarn())
+                    _log.warn("Reading tuned values failed -> Using defaults" +
+                              " * File: " + _file + Log.errorWords(ioe));
             } finally {
                 if (fis != null) { try { fis.close(); } catch (IOException ig) { /* load already failed and was logged; a close failure adds nothing */ } }
             }
@@ -1514,8 +1515,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                 _dirty = false;
                 _lastSaveMs = System.currentTimeMillis();
             } catch (IOException ioe) {
-                _log.warn("Saving tuned values failed -> Trying again on next pass" +
-                          " * File: " + _file + Log.errorWords(ioe));
+                if (_log.shouldWarn())
+                    _log.warn("Saving tuned values failed -> Trying again on next pass" +
+                              " * File: " + _file + Log.errorWords(ioe));
             } finally {
                 if (fos != null) { try { fos.close(); } catch (IOException ig) { /* save already failed and was logged; a close failure adds nothing */ } }
             }
@@ -2163,7 +2165,8 @@ public class Tuner extends SimpleTimer2.TimedEvent {
         if (bp == null) {
             if (!_invariantGapWarned) {
                 _invariantGapWarned = true;
-                _log.warn("Auto-Tuner invariant names an unregistered parameter -> " + name);
+                if (_log.shouldWarn())
+                    _log.warn("Auto-Tuner invariant names an unregistered parameter -> " + name);
             }
             return;
         }
@@ -8191,8 +8194,9 @@ public class Tuner extends SimpleTimer2.TimedEvent {
                     // One line. The third line used to promise that repeats would
                     // not be logged, which is a fact about the logging, not about
                     // the failure.
-                    _log.warn("Target " + target + " for " + _name + " did not take effect"
-                              + " -> Runtime still reports " + current);
+                    if (_log.shouldWarn())
+                        _log.warn("Target " + target + " for " + _name + " did not take effect"
+                                  + " -> Runtime still reports " + current);
                 }
             } else {
                 _lastAppliedTarget = 0;

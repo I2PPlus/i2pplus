@@ -146,9 +146,10 @@ public class NtpClient {
             String koDReason = kisses.get(ipAddress);
             if (koDReason != null) {
                 if (log != null) {
-                    log.warn("Skipping the NTP query -> This server sent a Kiss-code response earlier" +
-                             "\n* Server: " + serverName + " (" + ipAddress + ")" +
-                             "\n* Reason: " + koDReason);
+                    if (log.shouldWarn())
+                        log.warn("Skipping the NTP query -> This server sent a Kiss-code response earlier" +
+                                 "\n* Server: " + serverName + " (" + ipAddress + ")" +
+                                 "\n* Reason: " + koDReason);
                 }
                 return null;
             }

@@ -355,9 +355,10 @@ public class DecayingHashSet extends DecayingBloomFilter {
         if (now - _lastOverCapWarnNanos < _durationMs * 1000000L)
             return;
         _lastOverCapWarnNanos = now;
-        _log.warn("DecayingHashSet is over the soft cap -> Deferring the decay, memory tracks traffic"
-                  + "\n* Entries: " + getInsertedCount() + " * Soft cap: " + _maxEntries
-                  + " * Since the last decay: " + DataHelper.formatDuration(_durationMs));
+        if (_log.shouldWarn())
+            _log.warn("DecayingHashSet is over the soft cap -> Deferring the decay, memory tracks traffic"
+                      + "\n* Entries: " + getInsertedCount() + " * Soft cap: " + _maxEntries
+                      + " * Since the last decay: " + DataHelper.formatDuration(_durationMs));
     }
 
     /**

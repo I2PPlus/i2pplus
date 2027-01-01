@@ -1408,8 +1408,9 @@ public final class ECIESAEADEngine {
                 // something.
                 String why = gse.getMessage() != null && !gse.getMessage().isEmpty()
                              ? "\n* Error: " + gse.getMessage() : "";
-                _log.warn(Log.placeTally(nsrFailureLine("MAC check failed on part 1", st, key) + why,
-                                         suffix));
+                if (_log.shouldWarn())
+                    _log.warn(Log.placeTally(nsrFailureLine("MAC check failed on part 1", st, key) + why,
+                                             suffix));
             }
             if (_log.shouldDebug()) {_log.debug("State at failure: " + state);}
             // restore original data for subsequent ElG attempt

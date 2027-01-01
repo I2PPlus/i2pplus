@@ -536,7 +536,8 @@ public class JobQueue {
         if (since.isEmpty()) {
             return;
         }
-        _log.warn(dropSummaryLine(since, readyJobs, getMaxLag(), DROP_LOG_CLASSES));
+        if (_log.shouldWarn())
+            _log.warn(dropSummaryLine(since, readyJobs, getMaxLag(), DROP_LOG_CLASSES));
     }
 
     /**

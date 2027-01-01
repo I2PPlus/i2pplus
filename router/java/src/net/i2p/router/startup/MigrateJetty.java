@@ -122,7 +122,8 @@ abstract class MigrateJetty {
                 }
             }
             if (!hasLatestJetty()) {
-                log.warn("WARNING: Jetty 7 unavailable, cannot migrate " + client);
+                if (log.shouldWarn())
+                    log.warn("WARNING: Jetty 7 unavailable, cannot migrate " + client);
                 continue;
             }
             if (app.args == null)
@@ -133,12 +134,14 @@ abstract class MigrateJetty {
                 continue;
             if (!migrated1) {
                 // migration from 0.9.29 or earlier (2017-02-27) straight to 2.9.0 or later
-                log.warn("WARNING: Unable to migrate " + client +
-                                   ", delete client or uninstall and reinstall I2P+");
+                if (log.shouldWarn())
+                    log.warn("WARNING: Unable to migrate " + client +
+                                       ", delete client or uninstall and reinstall I2P+");
                 app.disabled = true;
                 continue;
             }
-            log.warn("Migrating " + client);
+            if (log.shouldWarn())
+                log.warn("Migrating " + client);
             // migration 2 below here
             // Note that JettyStart automatically copies and adds jetty-gzip.xml
             // to the command line, not in the arg list here,
@@ -150,12 +153,14 @@ abstract class MigrateJetty {
                 if (!xmlFile.isAbsolute())
                     xmlFile = new File(ctx.getAppDir(), xml);
                 if (!xmlFile.exists()) {
-                    log.warn("WARNING: XML file " + xmlFile + " not found, cannot migrate " + client);
+                    if (log.shouldWarn())
+                        log.warn("WARNING: XML file " + xmlFile + " not found, cannot migrate " + client);
                     continue;
                 }
                 boolean ok = backupFile(xmlFile, backupSuffix);
                 if (!ok) {
-                    log.warn("WARNING: Failed to backup up XML file " + xmlFile + ", cannot migrate " + client);
+                    if (log.shouldWarn())
+                        log.warn("WARNING: Failed to backup up XML file " + xmlFile + ", cannot migrate " + client);
                     continue;
                 }
                 File tmpFile = new File(xmlFile + ".tmp");
@@ -167,13 +172,15 @@ abstract class MigrateJetty {
                     if (!ok)
                         throw new IOException();
                 } catch (IOException ioe) {
-                    log.warn("WARNING: Failed to migrate XML file " + xmlFile +
-                                       ", cannot migrate " + client);
+                    if (log.shouldWarn())
+                        log.warn("WARNING: Failed to migrate XML file " + xmlFile +
+                                           ", cannot migrate " + client);
                     continue;
                 }
                 migration2success = true;
             }
-            log.warn("Migrated " + client);
+            if (log.shouldWarn())
+                log.warn("Migrated " + client);
         }
         if (migration2success)
             ctx.router().saveConfig(PROP_JETTY9_MIGRATED_2, "true");

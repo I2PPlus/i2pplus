@@ -375,7 +375,8 @@ public class Blocklist {
                                           _context.getBooleanProperty(GeoIP.PROP_BLOCK_MY_COUNTRY);
 
         if (!blocklistEnabled) {
-            _log.warn("All blocklists disabled -> \'router.blocklist.enable=false\' is configured");
+            if (_log.shouldWarn())
+                _log.warn("All blocklists disabled -> \'router.blocklist.enable=false\' is configured");
             disable();
             return;
         }
@@ -387,19 +388,25 @@ public class Blocklist {
         if (blocklistTorEnabled) {
             blFile = new File(_context.getBaseDir(), BLOCKLIST_FILE_TOR_EXITS);
             files.add(new BLFile(blFile, ID_TOR));
-        } else {_log.warn("Tor blocklist disabled -> \'router.blocklistTor.enable=false\' is configured");}
+        } else if (_log.shouldWarn()) {
+            _log.warn("Tor blocklist disabled -> \'router.blocklistTor.enable=false\' is configured");
+        }
 
         if (blocklistFeedEnabled) {
             files.add(new BLFile(_blocklistFeedFile, ID_FEED));
-        } else {_log.warn("Feed blocklist disabled -> \'router.blocklistFeed.enable=false\' is configured");}
+        } else if (_log.shouldWarn()) {
+            _log.warn("Feed blocklist disabled -> \'router.blocklistFeed.enable=false\' is configured");
+        }
 
         if (blocklistCountryEnabled) {
             blFile = new File(_context.getConfigDir(), BLOCKLIST_COUNTRY_FILE);
             files.add(new BLFile(blFile, ID_COUNTRY));
             if (_context.getBooleanProperty(PROP_BLOCKLIST_COUNTRIES_ENABLED)) {
-                _log.warn("Countries blocklist enabled -> \'router.blocklistCountries.enable=true\' is configured");
+                if (_log.shouldWarn())
+                    _log.warn("Countries blocklist enabled -> \'router.blocklistCountries.enable=true\' is configured");
             } else if (_context.router().isHidden()) {
-                _log.warn("Countries blocklist enabled -> Router is operating in hidden mode");
+                if (_log.shouldWarn())
+                    _log.warn("Countries blocklist enabled -> Router is operating in hidden mode");
             }
         }
 
@@ -479,7 +486,9 @@ public class Blocklist {
                             umgr.notifyInstalled(UpdateType.BLOCKLIST, blf.id, Long.toString(blf.version));
                         }
                     }
-                } else {_log.warn("No update manager");}
+                } else if (_log.shouldWarn()) {
+                    _log.warn("No update manager");
+                }
             }
         }
     }
