@@ -1318,12 +1318,12 @@ class ClientPeerSelector extends TunnelPeerSelector {
             // attempt would otherwise re-size the window by walking the
             // transports' connection counts again.
             long activityWindow = getActivityWindow(ctx);
-            // When very few candidates remain, start at tier 1 (accept
-            // connecting) rather than tier 0 (accept any) to still
-            // prefer peers with an active transport session.
-            // Below CONNECTING_PREF_BUILD_SUCCESS (60%) also start at tier 1,
-            // widening the acceptable pool faster than the attempt ladder
-            // would reach it on its own.
+            // When very few candidates remain, or build success is below
+            // CONNECTING_PREF_BUILD_SUCCESS (60%), the ladder starts one rung higher, at
+            // tier 1 rather than tier 0. The two rungs apply the same bar - a candidate
+            // must be established or connecting until attempt 6 lifts it - so the starting
+            // rung decides only which rung the accept is tallied against, not what is
+            // accepted.
             int tier = (matches.size() < 3
                       || params.buildSuccess < CONNECTING_PREF_BUILD_SUCCESS) ? 1 : 0;
             // One selection in FIRST_HOP_PROBE_EVERY orders the batch unknown-first,
@@ -1912,37 +1912,52 @@ class ClientPeerSelector extends TunnelPeerSelector {
                 counted[0] = v == null ? 0L : v;
                 return 0L;
             });
-            log.info(acceptedFirstHopLine(tier, PeerLogFormatter.routerHashTag(firstHop, ctx.routerHash()),
-                                          established || connecting, attempt, attempts, remaining,
-                                          buildSuccess, counted[0]));
+            log.info(acceptedFirstHopLine(PeerLogFormatter.routerHashTag(firstHop, ctx.routerHash()),
+                                          established, connecting, attempt, attempts,
+                                          remaining, buildSuccess, counted[0]));
         }
     }
 
     /**
-     * <p>The record for the first hop a build actually took, and how many accepts
-     * this tier has had since the line was last written. The count is what makes
-     * the rate limit honest: a line that appears once a minute reads as one accept
-     * a minute, when the quality loop may have accepted forty.
+     * <p>The record for the first hop a build actually took, and how many accepts this
+     * rung has had since the row was last written. The count is what makes the rate limit
+     * honest: a row that appears once a minute reads as one accept a minute, when the
+     * quality loop may have accepted forty.
+     * <p>The row says what the reader needs in plain words - whether we are connected to
+     * the gateway, connecting to it, or connected to it at all - and not the number of the
+     * rung it was accepted on. The rung number is jargon, and two of its three values mean
+     * the same thing to the reader anyway: the bar only changes at the last rung.
+     * <p>The measurements are handed to the packer, which puts as many of them on the
+     * finding's line as the log page takes and moves the rest down.
      *
-     * @param tier the tier the gateway was accepted at
      * @param gatewayTag the gateway's log tag, from {@link PeerLogFormatter#routerHashTag}
-     * @param hasSession whether a transport session with it is established or connecting
+     * @param established whether a transport session with it is established
+     * @param connecting whether one is being built
      * @param attempt the attempt number it was accepted on
      * @param attempts total quality attempts made
      * @param remaining candidates left in the set when it was taken
      * @param buildSuccess the tunnel build success ratio, 0 to 1
-     * @param accepts accepts at this tier since this line was last written
-     * @return the line to log, on two lines, never null
+     * @param accepts accepts at this rung since this row was last written
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
-    static String acceptedFirstHopLine(int tier, String gatewayTag, boolean hasSession, int attempt,
-                                       int attempts, int remaining, double buildSuccess, long accepts) {
-        return "First hop accepted at tier " + tier + " -> Gateway " + gatewayTag +
-               (hasSession ? " has a transport session" : " has no transport session") +
-               "\n* Attempts: " + attempt + " of " + attempts +
-               " * Candidates: " + remaining +
-               " * Build success: " + String.format(Locale.ROOT, "%.2f", buildSuccess) +
-               " * Accepts since last line: " + accepts;
+    static String acceptedFirstHopLine(String gatewayTag, boolean established, boolean connecting,
+                                       int attempt, int attempts, int remaining,
+                                       double buildSuccess, long accepts) {
+        String connection;
+        if (established) {
+            connection = "Accepted a first hop we are already connected to";
+        } else if (connecting) {
+            connection = "Accepted a first hop we are connecting to";
+        } else {
+            connection = "Accepted a first hop we are not connected to";
+        }
+        List<String> segments = new ArrayList<String>(4);
+        segments.add("Attempts: " + attempt + " of " + attempts);
+        segments.add("Candidates: " + remaining);
+        segments.add("Build success: " + String.format(Locale.ROOT, "%.2f", buildSuccess));
+        segments.add("Accepts since last row: " + accepts);
+        return Log.packRow(connection + " -> Gateway " + gatewayTag, segments);
     }
 
     /**
