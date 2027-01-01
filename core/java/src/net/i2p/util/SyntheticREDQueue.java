@@ -453,7 +453,9 @@ public class SyntheticREDQueue implements BandwidthEstimator {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Accepted bytes: " + bytes + "; Factor: " + factor + " " + this);
+            _log.debug("Bytes accepted by the queue -> Kept for the estimate" +
+                       " * Size: " + bytes + " bytes * Factor: " +
+                       String.format(Locale.ROOT, "%.2f", factor) + this);
         }
         return true;
     }
