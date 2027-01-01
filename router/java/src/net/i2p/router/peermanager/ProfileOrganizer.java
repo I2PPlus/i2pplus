@@ -7427,10 +7427,10 @@ public class ProfileOrganizer {
         double threshold = highStress ? 0.10 : 0.20;
         if (ratio >= threshold) return false;
         if (_log.shouldDebug()) {
-            _log.debug("Demoting peer from fast tier (startup): [" +
-                       profile.getPeer().toShortBase64() +
-                       "]\n* ratio: " + String.format(Locale.ROOT, "%.2f", ratio * 100) + "% below " +
-                       String.format(Locale.ROOT, "%.0f", threshold * 100) + "% threshold");
+            _log.debug(Log.packRow("Demoting peer from fast tier -> Startup acceptance " +
+                                   "below the minimum [" + profile.getPeer().toShortBase64() + "]",
+                                   "Acceptance: " + percent(ratio, 2) +
+                                   " * Minimum: " + percent(threshold, 0)));
         }
         return true;
     }
@@ -7460,25 +7460,67 @@ public class ProfileOrganizer {
         long timedOut = th.getLifetimeTimedOut();
         if (lastBwReject > 0 && (now - lastBwReject) < TUNNEL_DEMOTION_COOLDOWN_MS) {
             if (_log.shouldDebug()) {
-                long remaining = (TUNNEL_DEMOTION_COOLDOWN_MS - (now - lastBwReject)) / 60000;
-                 _log.debug("Demoting peer from high-cap tier (bandwidth cooldown active): [" +
-                            profile.getPeer().toShortBase64() +
-                            "]\n* ratio: " + String.format(Locale.ROOT, "%.2f", ratio * 100) + "%" +
-                            " (" + agreed + " accept / " + rejected + " reject / " +
-                            timedOut + " timeout)" +
-                            "\n* Cooldown: " + remaining + " min remaining");
+                _log.debug(demoteRow("high-cap tier", "Bandwidth cooldown active",
+                                     profile.getPeer().toShortBase64(), ratio,
+                                     agreed, rejected, timedOut,
+                                     TUNNEL_DEMOTION_COOLDOWN_MS - (now - lastBwReject)));
             }
             return true;
         }
 
         if (_log.shouldDebug()) {
-             _log.debug("Demoting peer from high-cap tier due to low tunnel acceptance: [" +
-                        profile.getPeer().toShortBase64() +
-                        "]\n* ratio: " + String.format(Locale.ROOT, "%.2f", ratio * 100) + "%" +
-                        " (" + agreed + " accept / " + rejected + " reject / " +
-                        timedOut + " timeout)");
+            _log.debug(demoteRow("high-cap tier", "Low tunnel acceptance",
+                                 profile.getPeer().toShortBase64(), ratio,
+                                 agreed, rejected, timedOut, 0));
         }
         return true;
+    }
+
+    /**
+     * <p>The row for one peer demoted out of a tier for its tunnel acceptance - the tier,
+     * what it was demoted for, which peer it is, and the request counts behind the call.
+     * <p>Both high-cap sites joined the same parts by hand: the reason sat in a
+     * parenthetical in front of the peer hash, the counts sat in a second parenthetical
+     * with no label of their own, and the cooldown was divided into whole minutes, so a
+     * cooldown under a minute read as "0 min". The packer places the segments now and the
+     * cooldown goes through the house duration formatter.
+     *
+     * @param tier the tier the peer is leaving, in prose, such as "high-cap tier"
+     * @param reason why it is being demoted, the clause after the arrow
+     * @param hash the peer's router info hash, six characters, bracketed here
+     * @param ratio the lifetime tunnel acceptance ratio in [0.0, 1.0]
+     * @param agreed lifetime tunnel requests accepted
+     * @param rejected lifetime tunnel requests rejected
+     * @param timedOut lifetime tunnel requests that timed out
+     * @param cooldownMs ms left on the bandwidth-rejection cooldown, 0 or less for none
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String demoteRow(String tier, String reason, String hash, double ratio,
+                            long agreed, long rejected, long timedOut, long cooldownMs) {
+        List<String> segments = new ArrayList<String>(3);
+        segments.add("Acceptance: " + percent(ratio, 2));
+        segments.add("Accepted: " + agreed + " * Rejected: " + rejected +
+                     " * Timed out: " + timedOut);
+        if (cooldownMs > 0) {
+            segments.add("Cooldown remaining: " + DataHelper.formatDuration(cooldownMs));
+        }
+        return Log.packRow("Demoting peer from " + tier + " -> " + reason + " [" + hash + "]",
+                           segments);
+    }
+
+    /**
+     * <p>A fraction of a whole as a percentage with the decimals the reader needs, in a
+     * locale the {@code .} separator survives - the tier thresholds are compared here, not
+     * in the reader's locale.
+     *
+     * @param fraction the value to render, 0.2 for twenty percent
+     * @param decimals how many digits to show after the decimal point, 0 or more
+     * @return the value followed by {@code %}, never null
+     * @since 0.9.72+
+     */
+    static String percent(double fraction, int decimals) {
+        return String.format(Locale.ROOT, "%1$." + decimals + "f", fraction * 100) + '%';
     }
 
     /**
