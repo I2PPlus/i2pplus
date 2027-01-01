@@ -783,8 +783,9 @@ public class I2PSocketManagerFull implements I2PSocketManager {
                     }
                 }
                 if (session == _session) {
-                    _log.warn("No DSA subsession found for peer [" + h.toShortBase64() + "]"
-                              + " -> Falling back to the primary session");
+                    if (_log.shouldWarn())
+                        _log.warn("No DSA subsession found for peer [" + h.toShortBase64() + "]"
+                                  + " -> Falling back to the primary session");
                 }
             }
          }

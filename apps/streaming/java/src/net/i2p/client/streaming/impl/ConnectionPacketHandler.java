@@ -230,7 +230,8 @@ class ConnectionPacketHandler {
         long total = 0;
         for (Long n : window.values()) {total += n.longValue();}
         _context.statManager().addRateData(STAT_AFTER_CLOSE_PACKETS, total);
-        _log.warn(afterCloseTally(window, resets));
+        if (_log.shouldWarn())
+            _log.warn(afterCloseTally(window, resets));
     }
 
     /**

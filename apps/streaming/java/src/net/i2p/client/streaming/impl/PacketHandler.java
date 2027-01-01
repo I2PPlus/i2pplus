@@ -225,7 +225,8 @@ class PacketHandler {
         if (suffix != null) {
             buf.append(" ").append(suffix);
         }
-        log.debug(buf.toString());
+        if (log.shouldDebug())
+            log.debug(buf.toString());
     }
 
     /**

@@ -6989,10 +6989,11 @@ class Connection {
                 // only row that says a transfer ended with the router still carrying
                 // it. Once per stream, and the established-plus-backlog guard is what
                 // keeps the thousands of ordinary clean closes at debug.
-                _log.info(cleanCloseBacklogLine(shortLabel(), outstanding,
-                                                _lifetimeBytesSent.get(),
-                                                Math.max(0, _context.clock().now() - _lastReceivedOn),
-                                                stallOpenAtClose));
+                if (_log.shouldInfo())
+                    _log.info(cleanCloseBacklogLine(shortLabel(), outstanding,
+                                                    _lifetimeBytesSent.get(),
+                                                    Math.max(0, _context.clock().now() - _lastReceivedOn),
+                                                    stallOpenAtClose));
             }
             _outputStream.closeInternal();
         } else {
