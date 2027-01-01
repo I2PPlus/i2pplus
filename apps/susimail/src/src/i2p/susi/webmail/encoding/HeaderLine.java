@@ -379,7 +379,7 @@ public class HeaderLine extends Encoding {
                             lastCharWasQuoted = true;
                             continue;
                         } catch (IOException e1) {
-                            _log.error("Decoding the encoded-word failed -> Encoding: " + enc + " * Error: " + e1.getMessage());
+                            _log.error("Decoding the encoded-word failed -> Encoding: " + enc + " * Error: " + DataHelper.messageOf(e1));
                         } catch (RuntimeException e1) {
                             _log.error("Decoding the encoded-word failed -> Encoding: " + enc, e1);
                         }
