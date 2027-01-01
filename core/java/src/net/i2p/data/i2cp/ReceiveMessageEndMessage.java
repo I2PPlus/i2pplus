@@ -112,7 +112,7 @@ public class ReceiveMessageEndMessage extends I2CPMessageImpl {
         StringBuilder buf = new StringBuilder(); // NOPMD - AvoidUnnecessaryStringBuilderCreation
         buf.append("[ReceiveMessageEndMessage: ");
         buf.append(" SessionId: ").append(_sessionId);
-        buf.append("; MessageId: ").append(_messageId);
+        buf.append(" * MessageId: ").append(_messageId);
         buf.append("]");
         return buf.toString();
     }

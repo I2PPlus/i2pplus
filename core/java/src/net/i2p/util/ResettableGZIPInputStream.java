@@ -223,7 +223,7 @@ public class ResettableGZIPInputStream extends InflaterInputStream {
      */
     @Override
     public String toString() {
-        return "Read: " + getTotalRead() + "; Expanded: " + getTotalExpanded() + "; Remaining: " + getRemaining() + "; Finished: " + getFinished();
+        return "Read: " + getTotalRead() + " * Expanded: " + getTotalExpanded() + " * Remaining: " + getRemaining() + " * Finished: " + getFinished();
     }
 
     /**

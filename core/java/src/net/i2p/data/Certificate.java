@@ -353,13 +353,13 @@ public class Certificate extends DataStructureImpl {
         else buf.append("Unknown type (").append(getCertificateType()).append(')');
 
         if (_payload == null) {
-            buf.append("; Payload: null");
+            buf.append(" * Payload: null");
         } else {
-            buf.append("; Payload size: ").append(_payload.length);
+            buf.append(" * Payload size: ").append(_payload.length);
 
             if (getCertificateType() == CERTIFICATE_TYPE_SIGNED
                     && _payload.length == CERTIFICATE_LENGTH_SIGNED_WITH_HASH) {
-                buf.append("; Signed by hash: ")
+                buf.append(" * Signed by hash: ")
                         .append(Base64.encode(_payload, Signature.SIGNATURE_BYTES, Hash.HASH_LENGTH));
             } else {
                 int len = 32;
