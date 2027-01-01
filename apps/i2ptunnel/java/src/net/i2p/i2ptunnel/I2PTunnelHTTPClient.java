@@ -4030,9 +4030,7 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
                 }
                 if (!done[0]) {
                     if (_log.shouldWarn()) {
-                        _log.warn("[HTTPClient] Naming lookup timed out after " + timeoutMs +
-                                  "ms -> No destination" +
-                                  "\n* Host: " + hostname);
+                        _log.warn(namingTimeoutRow(hostname, timeoutMs));
                     }
                     lookupThread.interrupt();
                     // Brief join to let the interrupted lookup terminate cleanly
@@ -4045,6 +4043,27 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             }
         }
         return result[0];
+    }
+
+    /**
+     * <p>The row for a naming-service lookup that ran out of time - the name we asked for
+     * and how long we waited, and what the request is left with: no destination.
+     * <p>The name is the long value here. A full base32 address with its {@code .i2p}
+     * suffix is 56 characters and cannot be cut without losing the part that says what
+     * kind of name it was, so the finding keeps the first line and the name gets the second
+     * one, rather than the row being shortened until the name is unreadable. The wait goes
+     * through the house duration formatter - a five second timeout printed as
+     * {@code 5000ms} is a number the reader has to divide.
+     *
+     * @param hostname the name handed to the naming service, an IDN or a base32 address
+     * @param timeoutMs how long the lookup was allowed, in ms
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String namingTimeoutRow(String hostname, long timeoutMs) {
+        return Log.packRow("[HTTPClient] Naming lookup timed out after " +
+                           DataHelper.formatDuration(timeoutMs) + " -> No destination",
+                           "Host: " + hostname);
     }
 
 }
