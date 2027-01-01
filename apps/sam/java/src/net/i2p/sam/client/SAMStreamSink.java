@@ -521,7 +521,8 @@ public class SAMStreamSink {
                 if (_log.shouldDebug())
                     _log.debug("Connection " + sink.getConnectionId() + " closed to " + sink.getDestination());
             } else {
-                _log.error("Not connected to " + id + " but the connection was just closed?");
+                _log.error(Log.packRow("Stream close for a connection that is not open -> Nothing to close",
+                                       "Connection: " + id));
             }
         }
 
@@ -537,7 +538,9 @@ public class SAMStreamSink {
             if (sink != null) {
                 sink.received(data, offset, length);
             } else {
-                _log.error("Not connected to " + id + " but received " + length + "?");
+                _log.error(Log.packRow("Stream data for a connection that is not open -> Dropped",
+                                       "Connection: " + id,
+                                       "Size: " + length + " bytes"));
             }
         }
 
@@ -586,7 +589,8 @@ public class SAMStreamSink {
             Sink sink;
             synchronized (_remotePeers) {
                 if (_remotePeers.isEmpty()) {
-                    _log.error("Not connected but received datagram " + length + "?");
+                    _log.error(Log.packRow("Datagram for a connection that is not open -> Dropped",
+                                           "Size: " + length + " bytes"));
                     return;
                 }
                 sink = _remotePeers.values().iterator().next();
@@ -603,7 +607,8 @@ public class SAMStreamSink {
             Sink sink;
             synchronized (_remotePeers) {
                 if (_remotePeers.isEmpty()) {
-                    _log.error("Not connected but received raw " + length + "?");
+                    _log.error(Log.packRow("Raw datagram for a connection that is not open -> Dropped",
+                                           "Size: " + length + " bytes"));
                     return;
                 }
                 sink = _remotePeers.values().iterator().next();
