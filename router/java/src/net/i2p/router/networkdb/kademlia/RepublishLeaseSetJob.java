@@ -1175,6 +1175,12 @@ public class RepublishLeaseSetJob extends JobImpl {
      * @param timeUntilExpiry milliseconds until the earliest lease of the stored set expires
      */
     private void refloatLeaseSet(LeaseSet storedLeaseSet, String name, long now, long timeUntilExpiry) {
+        // The lease set as the subject of the rows below, rather than the " for 'x'"
+        // suffix spliced into the middle of each sentence - at the nickname cap that
+        // suffix pushed the sentence past the log page before any measurement was added.
+        String identity = leaseSetIdentity(storedLeaseSet != null ?
+                                           getTunnelName(storedLeaseSet.getDestination()) : "",
+                                           shortHash());
         LeaseSet fresh = getFreshPoolLeaseSet(name, timeUntilExpiry);
         long freshTimeUntilExpiry = fresh != null ? fresh.getEarliestLeaseDate() - now : 0;
         // When the whole fresh set lives, i.e. its longest lease. The set's first
@@ -1254,10 +1260,8 @@ public class RepublishLeaseSetJob extends JobImpl {
             Integer seen = _supplyDeferrals.merge(_dest, 1, Integer::sum);
             pool.requestFreshTunnelBuild();
             if (_log.shouldInfo()) {
-                _log.info("Waiting on fresh tunnels" + name + " [" + shortHash() +
-                          "] -> The pool is not stocked for a mint"
-                          + "\n* Time until expiry: " + DataHelper.formatDuration(timeUntilExpiry)
-                          + " * Attempt: " + seen + " of " + MAX_SUPPLY_DEFERRALS);
+                _log.info(supplyWaitRow(identity, DataHelper.formatDuration(timeUntilExpiry),
+                                        seen, MAX_SUPPLY_DEFERRALS));
             }
             scheduleRepublish(MISSING_LEASESET_RETRY);
             return;
@@ -1273,10 +1277,9 @@ public class RepublishLeaseSetJob extends JobImpl {
             // of spinning, while still asking the pool for replacements so the
             // re-mint becomes meaningful once capacity arrives.
             if (_log.shouldInfo()) {
-                _log.info("Holding off an ineffective re-mint" + name + " [" + shortHash() +
-                          "] -> Same " + freshCount + " leases, expiry still " +
-                          DataHelper.formatDuration(timeUntilExpiry) + " away"
-                          + "\n* Next attempt in " + DataHelper.formatDuration(backoff - sinceLastIneffective));
+                _log.info(heldRemintRow(identity, freshCount,
+                                        DataHelper.formatDuration(timeUntilExpiry),
+                                        DataHelper.formatDuration(backoff - sinceLastIneffective)));
             }
             if (pool != null) {pool.requestFreshTunnelBuild();}
             scheduleRepublish(computeNextRepublish(timeUntilExpiry));
@@ -1294,18 +1297,14 @@ public class RepublishLeaseSetJob extends JobImpl {
             // repeating at WARN; it is the steady state of a pool waiting on
             // builds, and saying so 170 times a burst buries the real alarms.
             if (_log.shouldWarn() && emergency && !ineffective) {
-                _log.warn("Re-minting LeaseSet" + name + " [" + shortHash() +
-                          "] -> Inside the emergency window" +
-                          "\n* Expires in: " + DataHelper.formatDuration(timeUntilExpiry) +
-                          " * Viable leases: " + freshCount + " of " + target);
+                _log.warn(emergencyRemintRow(identity,
+                                             DataHelper.formatDuration(timeUntilExpiry),
+                                             freshCount, target));
             } else if (_log.shouldInfo()) {
-                _log.info("Requesting re-mint of LeaseSet" + name + " [" + shortHash() +
-                          "] -> Extends the published lifetime" +
-                          "\n* First lease: " + DataHelper.formatDuration(freshTimeUntilExpiry) +
-                          " * Last lease: " + DataHelper.formatDuration(Math.max(freshLastLease, 0)) +
-                          " * Viable leases: " + freshCount + " of " + target +
-                          (undeliverableLeases > 0 ? "\n* Replacing " + undeliverableLeases +
-                           " dead leases" : ""));
+                _log.info(extendRemintRow(identity,
+                                          DataHelper.formatDuration(freshTimeUntilExpiry),
+                                          DataHelper.formatDuration(Math.max(freshLastLease, 0)),
+                                          freshCount, target, undeliverableLeases));
             }
             getContext().clientManager().requestLeaseSet(_dest, fresh);
             _remintDefers.remove(_dest);
@@ -1547,6 +1546,98 @@ public class RepublishLeaseSetJob extends JobImpl {
      */
     private String shortHash() {
         return _dest.toShortBase32();
+    }
+
+    /**
+     * <p>The lease set as a row subject - its nickname when the operator named one, and
+     * always eight characters of its base32 hash, the form the console log viewer
+     * resolves.
+     * <p>The nickname is the long half of every row this job writes: at the 32-character
+     * cap the identity is 45 columns, and the heads below are worded so that identity
+     * still fits the page with the finding beside it.
+     *
+     * @param nickname the tunnel nickname the operator gave the destination, empty when
+     *                 there is none
+     * @param shortHash eight base32 characters of the destination hash
+     * @return the subject, never null
+     * @since 0.9.72+
+     */
+    static String leaseSetIdentity(String nickname, String shortHash) {
+        return nickname == null || nickname.isEmpty() ? "[" + shortHash + "]"
+                                                     : '\'' + nickname + "' [" + shortHash + ']';
+    }
+
+    /**
+     * <p>The row for a mint deferred because the pool holds no viable lease to publish.
+     *
+     * @param identity the lease set, as {@link #leaseSetIdentity(String, String)}
+     * @param expiry how long until the published copy expires, already formatted
+     * @param attempt this deferral's number in the run
+     * @param limit the deferrals allowed before the job stops asking
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String supplyWaitRow(String identity, String expiry, int attempt, int limit) {
+        return Log.packRow("LeaseSet " + identity + " -> The pool is not stocked for a mint",
+                           "Expires in: " + expiry,
+                           "Attempt: " + attempt + " of " + limit);
+    }
+
+    /**
+     * <p>The row for a re-mint held off because re-publishing the identical lease set
+     * cannot move the expiry, so the next emergency pass is no closer.
+     *
+     * @param identity the lease set, as {@link #leaseSetIdentity(String, String)}
+     * @param leases viable leases the held-off re-mint would have published, unchanged
+     * @param expiry how long until the published copy expires, already formatted
+     * @param retryIn how long before the next attempt, already formatted
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String heldRemintRow(String identity, int leases, String expiry, String retryIn) {
+        return Log.packRow("LeaseSet " + identity + " -> Ineffective re-mint held off",
+                           "Leases: " + leases,
+                           "Expires in: " + expiry,
+                           "Next attempt: " + retryIn);
+    }
+
+    /**
+     * <p>The row for a re-mint inside the emergency window, where a thin copy still
+     * beats a lapsed one.
+     *
+     * @param identity the lease set, as {@link #leaseSetIdentity(String, String)}
+     * @param expiry how long until the published copy expires, already formatted
+     * @param leases viable leases the re-mint publishes
+     * @param target the lease count the pool aims for
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String emergencyRemintRow(String identity, String expiry, int leases, int target) {
+        return Log.packRow("LeaseSet " + identity + " -> Re-minting inside the emergency window",
+                           "Expires in: " + expiry,
+                           "Viable leases: " + leases + " of " + target);
+    }
+
+    /**
+     * <p>The row for a re-mint that extends the advertised lifetime.
+     *
+     * @param identity the lease set, as {@link #leaseSetIdentity(String, String)}
+     * @param firstLease how long the earliest-expiring new lease holds, already formatted
+     * @param lastLease how long the latest-expiring new lease holds, already formatted
+     * @param leases viable leases the re-mint publishes
+     * @param target the lease count the pool aims for
+     * @param deadLeases stored leases that cannot deliver a connect and are being
+     *                   replaced; nothing is printed for zero
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String extendRemintRow(String identity, String firstLease, String lastLease,
+                                  int leases, int target, int deadLeases) {
+        return Log.packRow("LeaseSet " + identity + " -> Re-minting to extend the lifetime",
+                           "First lease: " + firstLease,
+                           "Last lease: " + lastLease,
+                           "Viable leases: " + leases + " of " + target,
+                           deadLeases > 0 ? "Replacing " + deadLeases + " dead leases" : "");
     }
 
     /** <p>Cleanup stale entries. */

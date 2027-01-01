@@ -508,13 +508,13 @@ public class HandleDatabaseLookupMessageJob extends JobImpl {
      * @param toPeer the peer the reply goes to
      * @param msgId the id of the message being wrapped
      * @param tagFingerprint eight characters of the reply tag's Base 64
-     * @return the line to log, on two lines, never null
+     * @return the row, every line inside the log page, never null
      * @since 0.9.72+
      */
     static String encryptedReplyLine(String replyKind, String tagKind, Hash toPeer, long msgId,
                                      String tagFingerprint) {
-        return "Sending " + replyKind + " reply -> To [" + toPeer.toShortBase64() + ']' +
-               "\n* MsgID: " + msgId + " * " + tagKind + " Tag: " + tagFingerprint;
+        return Log.packRow("Sending " + replyKind + " reply -> To [" + toPeer.toShortBase64() + ']',
+                           "MsgID: " + msgId, tagKind + " Tag: " + tagFingerprint);
     }
 
     @Override

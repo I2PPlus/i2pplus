@@ -111,14 +111,15 @@ public class EncryptedReplyLineTest {
     }
 
     /**
-     * <p>The message id rides on the continuation line beside the tag, so a reader
-     * can grep the id across the dispatch and send records for the same reply.
+     * <p>The message id rides on the finding's own line, so a reader can grep the id
+     * across the dispatch and send records for the same reply without leaving the line
+     * that says what happened to it.
      */
     @Test
-    public void theMessageIdIsOnTheValuesLine() {
+    public void theMessageIdSharesTheFindingLine() {
         String[] parts = aeadLine().split("\n");
-        assertEquals("two lines", 2, parts.length);
-        assertTrue(parts[1], parts[1].startsWith("* MsgID: " + MSG_ID + " * "));
+        assertTrue(parts[0], parts[0].contains("MsgID: " + MSG_ID));
+        assertTrue(parts[0], parts[0].contains("To [" + PEER.toShortBase64() + ']'));
     }
 
     /**
