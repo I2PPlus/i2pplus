@@ -433,12 +433,16 @@ public class DBHistory {
         try {
             _failedLookupRate.load(props, PROP_PREFIX + "failedLookupRate", true);
         } catch (IllegalArgumentException iae) {
-            _log.warn("The saved failed-lookup rate is corrupt -> Resetting it * Error: " + iae.getMessage());
+            if (_log.shouldWarn())
+                _log.warn("The saved failed-lookup rate is corrupt -> Resetting it * Error: " + iae.getMessage());
         }
 
         try {_invalidReplyRate.load(props, PROP_PREFIX + "invalidReplyRate", true);}
-        catch (IllegalArgumentException iae) {_log.warn("The saved invalid-reply rate is corrupt -> Resetting it" +
-                                                       " * Error: " + iae.getMessage());}
+        catch (IllegalArgumentException iae) {
+            if (_log.shouldWarn())
+                _log.warn("The saved invalid-reply rate is corrupt -> Resetting it" +
+                         " * Error: " + iae.getMessage());
+        }
     }
 
     /**

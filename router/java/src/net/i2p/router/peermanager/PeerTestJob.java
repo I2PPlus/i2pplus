@@ -494,7 +494,8 @@ public class PeerTestJob extends JobImpl {
     private void testPeer(RouterInfo peer) {
         TunnelInfo inTunnel = getInboundTunnelId();
         if (inTunnel == null) {
-            _log.warn("Cannot start a peer test -> No inbound tunnel to receive the reply");
+            if (_log.shouldWarn())
+                _log.warn("Cannot start a peer test -> No inbound tunnel to receive the reply");
             return;
         }
         TunnelId inTunnelId = inTunnel.getReceiveTunnelId(0);
@@ -514,7 +515,8 @@ public class PeerTestJob extends JobImpl {
 
         TunnelInfo outTunnel = getOutboundTunnelId();
         if (outTunnel == null) {
-            _log.warn("Cannot start a peer test -> No outbound tunnel to send the test through");
+            if (_log.shouldWarn())
+                _log.warn("Cannot start a peer test -> No outbound tunnel to send the test through");
             return;
         }
 

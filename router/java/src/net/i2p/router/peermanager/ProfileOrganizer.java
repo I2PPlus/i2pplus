@@ -2927,7 +2927,8 @@ public class ProfileOrganizer {
 
         // Attempt to acquire write lock
         if (!getWriteLock()) {
-            _log.warn("Write lock unavailable during reorganize -> Lightweight expiration only");
+            if (_log.shouldWarn())
+                _log.warn("Write lock unavailable during reorganize -> Lightweight expiration only");
 
             getReadLock();
             try {

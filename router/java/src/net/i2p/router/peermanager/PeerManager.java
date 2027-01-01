@@ -190,7 +190,8 @@ class PeerManager {
             else if (start - _lastStore > STORE_TIME) {
                 _lastStore = start;
                 try {
-                    _log.info("Started writing peer profiles to disk");
+                    if (_log.shouldInfo())
+                        _log.info("Started writing peer profiles to disk");
                     storeProfiles();
                     if (uptime > 4*60*60*1000L) {
                         int count = _persistenceHelper.deleteOldProfiles(EXPIRE_AGE);
@@ -203,8 +204,9 @@ class PeerManager {
                     // load - measured live as 8,000 against 11,188 files.
                     int stored = _persistenceHelper.recountStoredProfiles();
                     long finished = System.currentTimeMillis();
-                    _log.info("Finished writing peer profiles to disk -> Stored: " + stored +
-                              " files * Took: " + (finished - start) + "ms");
+                    if (_log.shouldInfo())
+                        _log.info("Finished writing peer profiles to disk -> Stored: " + stored +
+                                  " files * Took: " + (finished - start) + "ms");
                 } catch (Exception t) {_log.log(Log.CRIT, "Error storing profiles", t);}
             }
             long delay;

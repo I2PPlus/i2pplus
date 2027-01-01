@@ -995,8 +995,9 @@ _context.statManager().createRequiredRateStat(STAT_STORED_PROFILES,
                 return null;
             return Hash.create(b);
         } catch (RuntimeException dfe) {
-            _log.warn("Parsing hash out of profile file name failed -> Ignoring file" +
-                      " * Name: " + key + Log.errorWords(dfe));
+            if (_log.shouldWarn())
+                _log.warn("Parsing hash out of profile file name failed -> Ignoring file" +
+                          " * Name: " + key + Log.errorWords(dfe));
             return null;
         }
     }
