@@ -121,25 +121,30 @@ public class TrustedUpdate {
      * @since 0.7.12
      */
     public final boolean addKey(String key, String name) {
-        if (_log.shouldDebug()) _log.debug("Adding " + name + ": " + key);
+        if (_log.shouldDebug()) {
+            _log.debug("Adding a trusted update key -> Name: " + name +
+                       " * Key: " + Log.bounded(key, 12));
+        }
         SigningPublicKey signingPublicKey = new SigningPublicKey();
         try {
             // fromBase64() will throw a DFE if length is not right
             signingPublicKey.fromBase64(key);
         } catch (DataFormatException dfe) {
-            _log.error("Invalid signing key for " + name + " : " + key, dfe);
+            _log.error("Invalid signing key for " + name + " -> Not added" +
+                       " * Key: " + Log.bounded(key, 12), dfe);
             return false;
         }
         String oldName = _trustedKeys.get(signingPublicKey);
         // already there?
         if (name.equals(oldName)) return true;
         if (oldName != null && !oldName.isEmpty()) {
-            _log.error("Key for " + name + " already stored for different name " + oldName + " : " + key);
+            _log.error("Trusted update key already stored -> Under another name: " + oldName +
+                       " * Key: " + Log.bounded(key, 12));
             return false;
         }
         if ((!name.isEmpty()) && _trustedKeys.containsValue(name)) {
             _log.error("Key mismatch for " + name + " -> A different key is already stored under that name" +
-                       "\n* Key: " + key);
+                       "\n* Key: " + Log.bounded(key, 12));
             return false;
         }
         _trustedKeys.put(signingPublicKey, name);

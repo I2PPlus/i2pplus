@@ -290,9 +290,11 @@ public class EncryptedLeaseSet extends LeaseSet2 {
         if (_published <= 0) _alpha = Blinding.generateAlpha(ctx, spk, _secret);
         else _alpha = Blinding.generateAlpha(ctx, spk, _secret, _published);
         SigningPublicKey rv = Blinding.blind(spk, _alpha);
-        if (_log.shouldDebug()) _log.debug("Blind:" + "\n* orig: " + spk +
-                                          "\n* secret: " + _secret +
-                                          "\n* alpha: " + _alpha + "\n* blinded: " + rv);
+        if (_log.shouldDebug()) {
+            _log.debug("Blinding the LeaseSet's signing key -> Original: " + spk +
+                       " * Secret: " + Log.bounded(_secret, 12) +
+                       "\n* Alpha: " + _alpha + " * Blinded: " + rv);
+        }
         return rv;
     }
 
