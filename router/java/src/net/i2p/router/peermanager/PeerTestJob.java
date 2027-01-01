@@ -528,7 +528,7 @@ public class PeerTestJob extends JobImpl {
             prof.setLastTestStarted(getContext().clock().now());
         }
         if (_log.shouldDebug()) {
-            _log.debug("Initiating peer test of [" + shortHash + "] \n* Outbound: " + outTunnel + "\n* Inbound: " + inTunnel);
+            _log.debug("Initiating peer test of [" + shortHash + "]\n* Outbound: " + outTunnel + "\n* Inbound: " + inTunnel);
         } else if (_log.shouldInfo()) {
             _log.info("Initiating peer test of [" + shortHash + "]");
         }

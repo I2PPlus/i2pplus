@@ -71,7 +71,7 @@ class HopProcessor {
                 long now = ctx.clock().now();
                 if (_log.shouldWarn()) {
                     _log.warn("Banning [" + prev.toShortBase64() +
-                              "] for 24h -> Attempted mid-tunnel injection \n* Expected: [" +
+                              "] for 24h -> Attempted mid-tunnel injection\n* Expected: [" +
                               _config.getReceiveFrom().toShortBase64() + "]");
                 }
                 BanLogger banLog = BanLogger.getInstance();

@@ -5615,7 +5615,7 @@ static List<PendingTest> prioritizeBatch(List<PendingTest> scan, long now) {
         int replyDeferrals = _cfg.bumpReplyPartnerDeferrals();
         if (_log.shouldWarn()) {
             _log.warn("Tunnel Test failed -> Reply partner " + _replyTunnel +
-                      " already implicated in a recent failure \n* Deferring test of " + _cfg +
+                      " already implicated in a recent failure\n* Deferring test of " + _cfg +
                       " (" + replyDeferrals + "/" + MAX_REPLY_PARTNER_DEFERRALS + ")");
         }
         deferForMissingPartner(_pool.getPairedPool(),

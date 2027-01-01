@@ -211,7 +211,7 @@ public class InNetMessagePool implements Service {
                 if (type > 0 && type < _handlerJobBuilders.length) {
                     HandlerJobBuilder builder = _handlerJobBuilders[type];
                     if (_log.shouldDebug()) {
-                        _log.debug("Adding " + messageBody.getClass().getSimpleName() + " to the pool \n* Builder: " + builder);
+                        _log.debug("Adding " + messageBody.getClass().getSimpleName() + " to the pool\n* Builder: " + builder);
                     }
                     if (builder != null) {
                         Job job = builder.createJob(messageBody, fromRouter, fromRouterHash);

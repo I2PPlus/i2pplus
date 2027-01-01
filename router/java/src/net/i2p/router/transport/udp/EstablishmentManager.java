@@ -2829,7 +2829,7 @@ public class EstablishmentManager {
         }
 
         if (_log.shouldDebug())
-            _log.debug("Inbound SSU handle successfully established to [" + peer.getRemotePeer().toShortBase64() + "] \n* " + state);
+            _log.debug("Inbound SSU handle successfully established to [" + peer.getRemotePeer().toShortBase64() + "]\n* " + state);
 
         _transport.addRemotePeerState(peer);
         boolean isIPv6 = state.getSentIP().length == 16;
@@ -2905,7 +2905,7 @@ public class EstablishmentManager {
 
         if (_log.shouldDebug()) {
             _log.debug("Outbound SSU handle successfully established to [" +
-                       peer.getRemotePeer().toShortBase64() + "] \n* " + state);
+                       peer.getRemotePeer().toShortBase64() + "]\n* " + state);
         }
 
         _transport.addRemotePeerState(peer);

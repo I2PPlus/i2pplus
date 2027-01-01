@@ -829,7 +829,7 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
             _runner.disconnectClient("Invalid LeaseSet: " + iae.getMessage() + " [dest: " + destDesc + "]");
             return;
         }
-        if (_log.shouldInfo()) {_log.info("New LeaseSet created \n* " + dest);}
+        if (_log.shouldInfo()) {_log.info("New LeaseSet created\n* " + dest);}
 
         // leaseSetCreated takes care of all the LeaseRequestState stuff (including firing any jobs)
         _runner.leaseSetCreated(ls);
