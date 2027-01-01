@@ -299,7 +299,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
         if (bf.log.shouldDebug())
             bf.log.debug("Finished level search, found " + lvls.size() + " levels");
         if (!this.equals(lvls.last())) {
-            bf.log.error("First level is out of order! " + print());
+            bf.log.error("First level out of order " + print());
         // TODO switch stack and other fields for the skiplist - hard to test
         }
         // traverse the levels, back-to-front
@@ -364,7 +364,7 @@ public class BSkipLevels<K extends Comparable<? super K>, V> extends SkipLevels<
             if (bf.log.shouldDebug())
                 bf.log.debug("Adding " + cur.print());
             if (!cur.equals(this) && cur.key() == null && bf.log.shouldDebug())
-                bf.log.debug("Null KEY!!! " + cur.print());
+                bf.log.debug("Null key in the level list " + cur.print());
             cur = cur.levels[0];
         }
         // If there were no nulls at level 0 in the middle,

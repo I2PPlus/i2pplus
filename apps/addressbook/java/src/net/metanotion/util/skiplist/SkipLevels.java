@@ -211,7 +211,8 @@ public class SkipLevels<K extends Comparable<? super K>, V> implements Flushable
                     if (bottom.firstKey().equals(ssres.firstKey())) {
                         // bottom copied the next span to itself
                         if (_log.shouldInfo()) {
-                            _log.info("First Level, bottom.remove() copied and did not return itself!!!! in remove " + key);
+                            _log.info("First level: the bottom span copied the next " +
+                                  "span and did not return itself while removing " + key);
                             _log.info("Us:     " + print());
                             _log.info("next:   " + levels[0].print());
                             _log.info("ssres.firstKey():   " + ssres.firstKey());
