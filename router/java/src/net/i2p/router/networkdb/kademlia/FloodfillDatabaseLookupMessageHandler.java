@@ -267,6 +267,38 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
     }
 
     /**
+     * <p>The row for a direct lookup whose reply key names this router, from a peer we can
+     * identify - the pre-0.9.67 loopback bug, answered by rewriting the reply key to the peer the
+     * lookup really came from.
+     * <p>The old row read "from us, actually from [x]", which states the bug as a contradiction
+     * instead of the correction being made, and it was written once per lookup with no throttle -
+     * 2,013 rows in a 6h41m live window.
+     *
+     * @param searchType what is being searched for, as {@code typeToString} names it
+     * @param peerKey the peer the lookup came from, as its six-character prefix
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String loopbackFixedRow(String searchType, String peerKey) {
+        return "Fixing a direct " + searchType + " lookup -> Its reply key named us," +
+               " rewriting it to [" + peerKey + ']';
+    }
+
+    /**
+     * <p>The row for the same loopback lookup when nothing identifies the peer it came from, so
+     * there is no reply key to write and the lookup cannot be answered at all.
+     *
+     * @param searchType what is being searched for, as {@code typeToString} names it
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String loopbackDroppedRow(String searchType) {
+        return "Dropping a direct " + searchType + " lookup -> Its reply key is ours" +
+               " and no peer was identified";
+    }
+
+
+    /**
      * <p>Handle special cases:
      * - Fix loopback DLM bug (pre-0.9.67) where from was set to self
      * - Reject direct floodfill-to-floodfill lookups of type EXPL or ANY.
@@ -283,9 +315,8 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
             // Fix loopback bug (pre-0.9.67)
             if (dlm.getFrom().equals(_context.routerHash())) {
                 if (fromHash != null) {
-                    if (_log.shouldWarn()) {
-                        _log.warn("Fixing direct " + searchType + " lookup from us, actually from [" + fromHash.toShortBase64() + "]");
-                    }
+                    _log.warnThrottled("netDb-dlm-loopback-fixed",
+                                       loopbackFixedRow(searchType, fromHash.toShortBase64()));
                     DatabaseLookupMessage newdlm = new DatabaseLookupMessage(_context);
                     newdlm.setFrom(fromHash);
                     newdlm.setSearchType(dlm.getSearchType());
@@ -294,9 +325,7 @@ public class FloodfillDatabaseLookupMessageHandler implements HandlerJobBuilder 
                     if (dont != null) {newdlm.setDontIncludePeers(dont);}
                     return newdlm;
                 } else {
-                    if (_log.shouldWarn()) {
-                        _log.warn("Dropping direct " + searchType + " lookup from our own router");
-                    }
+                    _log.warnThrottled("netDb-dlm-own-router", loopbackDroppedRow(searchType));
                     _context.statManager().addRateData("netDb.lookupsDropped", 1);
                     return null;
                 }
