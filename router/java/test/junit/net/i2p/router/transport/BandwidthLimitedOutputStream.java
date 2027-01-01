@@ -9,6 +9,7 @@ package net.i2p.router.transport;
  *
  */
 
+import net.i2p.data.DataHelper;
 import net.i2p.data.router.RouterIdentity;
 import net.i2p.router.RouterContext;
 import net.i2p.util.Log;
@@ -17,13 +18,31 @@ import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
+/**
+ * <p>Wraps an outbound stream so every write asks the bandwidth limiter for an
+ * allocation first, the way a real transport connection does. Used to run a test
+ * against a throttled link.
+ */
 public class BandwidthLimitedOutputStream extends FilterOutputStream {
+    /** <p>Peer the stream is charged to, null when the test has no peer.</p> */
     private RouterIdentity _peer;
+    /** <p>Bandwidth-limiter target naming the peer, or {@code "unknown"}.</p> */
     private String _peerTarget;
+    /** <p>Context supplying the clock and the bandwidth limiter.</p> */
     private RouterContext _context;
+    /** <p>Logger for the slow-allocation warning.</p> */
     private Log _log;
+    /** <p>The allocation request the last write is waiting on, for a test to inspect.</p> */
     private FIFOBandwidthLimiter.Request _currentRequest;
 
+    /**
+     * <p>Throttles every write through the context's bandwidth limiter, charging
+     * the bytes to {@code peer}.
+     *
+     * @param context supplies the clock and the bandwidth limiter
+     * @param source the stream the bytes finally go to
+     * @param peer the peer to charge, null to charge an unnamed target
+     */
     public BandwidthLimitedOutputStream(RouterContext context, OutputStream source, RouterIdentity peer) {
         super(source);
         _context = context;
@@ -34,19 +53,28 @@ public class BandwidthLimitedOutputStream extends FilterOutputStream {
         _currentRequest = null;
     }
 
+    /**
+     * <p>The allocation request the last write is waiting on, so a test can see the
+     * stream is throttled. Null before the first write.
+     *
+     * @return the pending request, or null if none is outstanding
+     */
     public FIFOBandwidthLimiter.Request getCurrentRequest() {
         return _currentRequest;
     }
 
     @Override
     public void write(int val) throws IOException {
-        if (_log.shouldDebug()) _log.debug("Writing a single byte!", new Exception("Single byte from..."));
+        if (_log.shouldDebug())
+            _log.debug("Bandwidth-limited stream asked to write one byte -> Requesting an allocation");
         long before = _context.clock().now();
         FIFOBandwidthLimiter.Request req = _context.bandwidthLimiter().requestOutbound(1, 0, _peerTarget);
         // only a single byte, no need to loop
         req.waitForNextAllocation();
         long waited = _context.clock().now() - before;
-        if ((waited > 1000) && (_log.shouldWarn())) _log.warn("Waiting to write a byte took too long [" + waited + "ms");
+        if (waited > 1000 && _log.shouldWarn())
+            _log.warn(Log.packRow("Waiting to write one byte took over a second -> Continuing the write",
+                                  "Waited: " + DataHelper.formatDuration(waited)));
         out.write(val);
     }
 
