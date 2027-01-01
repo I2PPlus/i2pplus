@@ -275,7 +275,7 @@ public class LoginServlet extends HttpServlet {
         if (sessionCSRF == null || csrfToken == null || !csrfToken.equals(sessionCSRF)) {
             _log.warnThrottled("loginservlet-csrf-failed",
                                "CSRF token does not match the session -> Re-displaying the login form" +
-                               "\n* Client: [" + req.getRemoteAddr() + ':' + req.getRemotePort() + ']');
+                               "\n* Client: " + req.getRemoteAddr() + ':' + req.getRemotePort());
             String newCsrfToken = Long.toString(System.currentTimeMillis()) + "-" + UUID.randomUUID().toString();
             session.setAttribute("loginCSRF", newCsrfToken);
             req.setAttribute("I2P+CSRFTOKEN", newCsrfToken);
@@ -364,7 +364,7 @@ public class LoginServlet extends HttpServlet {
         if (sm.isBlocked(clientIp)) {
             _log.warnThrottled("loginservlet-ip-blocked",
                                "Too many failed logins -> Blocked the client" +
-                               "\n* Client: [" + clientIp + ':' + req.getRemotePort() + ']');
+                               "\n* Client: " + clientIp + ':' + req.getRemotePort());
             req.setAttribute("error", "Too many failed attempts. Please try again later.");
             req.setAttribute("theme", getLoginTheme());
             req.getRequestDispatcher("/login.jsp").forward(req, resp);

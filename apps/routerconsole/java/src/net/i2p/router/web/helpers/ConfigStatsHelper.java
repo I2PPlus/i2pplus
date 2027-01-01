@@ -127,7 +127,8 @@ public class ConfigStatsHelper extends HelperBase {
                 _currentCanBeGraphed = false;
             } else {
                 if (_log.shouldError())
-                    _log.error("Stat does not exist?! [" + _currentStatName + "]");
+                    _log.error("Stat does not exist -> Nothing to display" +
+                           " * Stat: " + _currentStatName);
                 return false;
             }
         }
