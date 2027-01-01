@@ -302,6 +302,107 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
     }
 
     /**
+     * <p>The row that names a device the router has found, by the labels a reader
+     * uses to tell two gateways apart.
+     * <p>The old row wrote the name and the identifier into one sentence with a
+     * colon - {@code "UPnP IGD found : Linksys WRT54G UDN: uuid:..."} - so the name
+     * rode inside the words and the identifier had no label of its own.
+     *
+     * @param name the device's friendly name, may be null
+     * @param ip the address the device answers from on the LAN, may be null
+     * @param udn the device's unique identifier, never null
+     * @param lease the lease time the device grants, in seconds, or -1 to leave it off
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String deviceRow(String name, String ip, String udn, int lease) {
+        List<String> segs = new ArrayList<>(4);
+        if (name != null && !name.isEmpty())
+            segs.add("Device: " + name);
+        if (ip != null && !ip.isEmpty())
+            segs.add("Address: " + ip);
+        segs.add("Identifier: " + udn);
+        if (lease >= 0)
+            segs.add("Lease: " + DataHelper.formatDuration(lease * 1000L));
+        return Log.packRow("UPnP device found -> Talking to it", segs);
+    }
+
+    /**
+     * <p>The row for a second device found while one is already in use.
+     *
+     * @param name the newly found device's friendly name, may be null
+     * @param ip the newly found device's LAN address, may be null
+     * @param udn the newly found device's unique identifier, never null
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String deviceRow(String name, String ip, String udn) {
+        return deviceRow(name, ip, udn, -1);
+    }
+
+    /**
+     * <p>The setting that pins the router to one of several UPnP devices.
+     * <p>The old row buried the key and its value inside a sentence - "To always use
+     * X at 192.168.1.1, add the ignore property to advanced configuration and
+     * restart" - 111 to 133 columns, and the router wrote it as three separate log
+     * events: the finding on one, then one row per device, so one event cost three
+     * lines of the log page and named the finding twice over.
+     *
+     * @param name the device to keep, by its friendly name, may be null
+     * @param ip that device's LAN address, may be null
+     * @param udn the identifier to put in the setting - the other device's, the one
+     *            to ignore, never null
+     * @return the row, never null
+     * @since 0.9.72+
+     */
+    static String ignoreRow(String name, String ip, String udn) {
+        List<String> segs = new ArrayList<>(3);
+        if (name != null && !name.isEmpty())
+            segs.add("Keep: " + name);
+        if (ip != null && !ip.isEmpty())
+            segs.add("Address: " + ip);
+        segs.add("Setting: " + PROP_IGNORE + '=' + udn);
+        return Log.packRow("Multiple UPnP devices found -> To keep this one, set it", segs);
+    }
+
+    /**
+     * <p>The row for a device the router has stopped using in favour of a better
+     * one - both named, each by its own labels, with the external address each one
+     * reported beside it.
+     * <p>Hand-joined the row ran 150 columns: the old device's name, its external IP
+     * in parentheses, the new device's name, its identifier and its external IP all
+     * in one sentence with no separators at all.
+     *
+     * @param oldName the device being dropped, by friendly name, may be null
+     * @param oldIp its LAN address, may be null
+     * @param oldExternal the external address it reported, may be null
+     * @param name the device being taken up, by friendly name, may be null
+     * @param ip its LAN address, may be null
+     * @param udn its unique identifier, never null
+     * @param extIP the external address it reports, may be null
+     * @return the row, every line inside the log page, never null
+     * @since 0.9.72+
+     */
+    static String replaceRow(String oldName, String oldIp, String oldExternal, String name,
+                             String ip, String udn, String extIP) {
+        List<String> segs = new ArrayList<>(7);
+        if (oldName != null && !oldName.isEmpty())
+            segs.add("Dropped: " + oldName);
+        if (oldIp != null && !oldIp.isEmpty())
+            segs.add("Dropped address: " + oldIp);
+        if (oldExternal != null && !oldExternal.isEmpty())
+            segs.add("Dropped external: " + oldExternal);
+        if (name != null && !name.isEmpty())
+            segs.add("Using: " + name);
+        if (ip != null && !ip.isEmpty())
+            segs.add("Address: " + ip);
+        segs.add("Identifier: " + udn);
+        if (extIP != null && !extIP.isEmpty())
+            segs.add("External: " + extIP);
+        return Log.packRow("A better UPnP device appeared -> Replacing the old one", segs);
+    }
+
+    /**
      * <p>A device-supplied answer in the form a row carries it - its first line, so
      * a value holding a line break cannot start a row of its own, bounded to
      * {@code max} characters with the whole length named when anything was dropped.
@@ -462,11 +563,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                         String oldname = _router.getFriendlyName();
                         String oldudn = _router.getUDN();
                         String oldip = getIP(_router);
-                        _log.logAlways(Log.WARN, "Multiple UPnP devices found");
-                        _log.logAlways(Log.WARN, "To always use " + name + " at " + ip +
-                                       ", add \"" + PROP_IGNORE + '=' + oldudn + "\" to advanced configuration and restart.");
-                        _log.logAlways(Log.WARN, "To force use of disconnected device " + oldname + " at " + oldip +
-                                       ", add \"" + PROP_IGNORE + '=' + udn + "\" to advanced configuration and restart.");
+                        _log.logAlways(Log.WARN, deviceRow(name, ip, udn));
+                        _log.logAlways(Log.WARN, ignoreRow(name, ip, oldudn));
+                        _log.logAlways(Log.WARN, ignoreRow(oldname, oldip, udn));
                     }
                 }
                 if (ignore) {
@@ -475,11 +574,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                     String oldname = _router.getFriendlyName();
                     String oldudn = _router.getUDN();
                     String oldip = getIP(_router);
-                    _log.logAlways(Log.WARN, "Multiple UPnP devices found");
-                    _log.logAlways(Log.WARN, "To always use " + name + " at " + ip +
-                                   ", add \"" + PROP_IGNORE + '=' + oldudn + "\" to advanced configuration and restart.");
-                    _log.logAlways(Log.WARN, "To always use " + oldname + " at " + oldip +
-                                   ", add \"" + PROP_IGNORE + '=' + udn + "\" to advanced configuration.");
+                    _log.logAlways(Log.WARN, deviceRow(name, ip, udn));
+                    _log.logAlways(Log.WARN, ignoreRow(name, ip, oldudn));
+                    _log.logAlways(Log.WARN, ignoreRow(oldname, oldip, udn));
                     _otherUDNs.put(udn, dev);
                     if (!subscriptionFailed) {
                         boolean ok = subscribe(service);
@@ -501,7 +598,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                         String oldip = getIP(_router);
                         if (oldip != null)
                             oldname += ' ' + oldip;
-                        _log.warn("Replacing device " + oldname + " (external IP " + curIP + ") with new device " + name + " UDN: " + udn + " external IP: " + extIP);
+                        _log.warn(replaceRow(oldname, oldip, curIP, name, ip, udn, extIP));
                     }
                     _otherUDNs.put(oldudn, _router);
                 }
@@ -531,7 +628,7 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
             fpc.portForwardStatus(removeMap);
 
         if (_log.shouldWarn())
-            _log.warn("UPnP IGD found : " + name + " UDN: " + udn + " lease time: " + dev.getLeaseTime());
+            _log.warn(deviceRow(name, ip, udn, dev.getLeaseTime()));
 
         if (!subscriptionFailed) {
             for (Service svc : services) {
