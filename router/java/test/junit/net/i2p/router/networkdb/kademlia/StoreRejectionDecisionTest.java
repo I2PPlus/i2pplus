@@ -230,11 +230,12 @@ public class StoreRejectionDecisionTest {
         // and then the backing array rewritten under the live hash
         key.toByteArray()[0] = (byte) 0x7f;
         String clause = clause(key, ls, true);
-        assertEquals(rewritten("Key", was), clause);
-        assertFalse("the honest side is not accused: " + clause,
-                    clause.contains("LeaseSet bytes"));
-        assertTrue("the form is a bracketed 8-character base32 hash: " + clause,
-                   clause.matches("(?s).*\\(was \\[[a-z2-7]{8}\\]\\)$"));
+        String tail = "Key rendered as the LeaseSet [" + was + "] before its bytes were rewritten";
+        // the stale form is the form the other side still holds, so the row says so
+        assertEquals("\n* " + tail, clause);
+        assertTrue("the coincidence with the other side is named: " + clause,
+                   clause.contains("the LeaseSet [" + was + ']'));
+        assertTrue("the form is an 8-character base32 hash: " + was, was.matches("[a-z2-7]{8}"));
     }
 
     /**
@@ -319,7 +320,7 @@ public class StoreRejectionDecisionTest {
         key.toByteArray()[0] = (byte) 0x7f;
         ls.toByteArray()[31] = (byte) 0x55;
         String clause = clause(key, ls, true);
-        assertEquals(rewritten("Key and LeaseSet", keyWas, lsWas), clause);
+        assertEquals(rewritten("Key", keyWas, lsWas), clause);
         assertFalse("one continuation row: " + clause, clause.substring(2).contains("\n"));
     }
 
@@ -383,13 +384,15 @@ public class StoreRejectionDecisionTest {
      */
     private static String rewritten(String who, String... was) {
         StringBuilder sb = new StringBuilder("\n* ");
-        sb.append(who).append(" bytes were rewritten after rendering (")
-          .append(was.length > 1 ? "were" : "was").append(' ');
+        sb.append(who).append(" rendered as ");
         for (int i = 0; i < was.length; i++) {
-            if (i > 0) {sb.append(", ");}
+            // the second side is named beside its own form, so the two forms cannot
+            // be read the wrong way round
+            if (i > 0) {sb.append(" and ").append(i == 1 ? "LeaseSet" : "side").append(" as ");}
             sb.append('[').append(was[i]).append(']');
         }
-        return sb.append(')').toString();
+        return sb.append(was.length > 1 ? " before their bytes were rewritten"
+                                        : " before its bytes were rewritten").toString();
     }
 
     /**

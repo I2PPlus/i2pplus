@@ -3650,6 +3650,9 @@ return false;
      * the reader is asking about, and it drops the doubled "in ... to in ...". The start
      * bound is only named when it is the reason the entry is unusable, and both bounds
      * stay offsets so the segment still fits the column.
+     * <p>The key names what expires. A refused LS2 row carries the entry's own expiry
+     * beside this window, and one key with two numbers reads as a row that disagrees
+     * with itself.
      *
      * @param earliest the start of the first lease in epoch ms, zero or negative when
      *                 unset
@@ -3661,12 +3664,12 @@ return false;
      */
     static String leaseWindow(long earliest, long latest, long now) {
         if (latest <= 0) {return null;}
-        if (latest <= now) {return "Expired: " + leaseDate(latest, now);}
+        if (latest <= now) {return "Leases expired: " + leaseDate(latest, now);}
         if (earliest > now) {
             return "Usable in: " + leaseOffset(earliest, now) +
-                   " * Expires in: " + leaseOffset(latest, now);
+                   " * Leases expire in: " + leaseOffset(latest, now);
         }
-        return "Expires in: " + leaseOffset(latest, now);
+        return "Leases expire in: " + leaseOffset(latest, now);
     }
 
     /**
@@ -3687,6 +3690,8 @@ return false;
      * <p>The LS2 expiry as a log segment, or null when the entry is not an LS2 or the
      * expiry repeats the lease window the row has already printed - see
      * {@link #reportsExpiry(long, long, long)}.
+     * <p>The key names the entry rather than its leases, so a row that carries
+     * {@link #leaseWindow} beside this holds two dates and not one date twice.
      *
      * @param leaseSet the entry being refused
      * @param latest the end of the last lease in epoch ms, as the row printed it
@@ -3698,8 +3703,8 @@ return false;
         if (!(leaseSet instanceof LeaseSet2)) {return null;}
         long expires = ((LeaseSet2) leaseSet).getExpires();
         if (!reportsExpiry(expires, latest, now)) {return null;}
-        return expires >= now ? "Expires in: " + leaseOffset(expires, now)
-                              : "Expired: " + leaseDate(expires, now);
+        return expires >= now ? "LeaseSet expires in: " + leaseOffset(expires, now)
+                              : "LeaseSet expired: " + leaseDate(expires, now);
     }
 
     /**
@@ -5477,17 +5482,44 @@ return false;
         // that appeared nowhere else in 3h19m, while the key beside it appeared in
         // 35 other rows - the destination on the head was the recycled bytes, and
         // the row asserted the rewrite without giving the form it replaced.
+        // Each side is named by its role, and the stale form is given as a bracketed
+        // short hash. That form is usually the hash the head already shows for the
+        // other side, and namedAs says so - a bare bracketed repeat of the head reads
+        // as clutter instead of as the byte cache handing back the same array.
         String keyWas = renderedFormTag(key);
         String lsWas = renderedFormTag(lsHash);
         if (keyWas != null && lsWas != null) {
-            sb.append("\n* Key and LeaseSet bytes were rewritten after rendering (were ")
-              .append(keyWas).append(", ").append(lsWas).append(')');
+            sb.append("\n* Key rendered as ").append(keyWas)
+              .append(" and LeaseSet as ").append(lsWas)
+              .append(" before their bytes were rewritten");
         } else if (keyWas != null) {
-            sb.append("\n* Key bytes were rewritten after rendering (was ").append(keyWas).append(')');
+            sb.append("\n* Key rendered as ").append(namedAs(keyWas, liveShortBase32(lsHash), "LeaseSet"))
+              .append(" before its bytes were rewritten");
         } else if (lsWas != null) {
-            sb.append("\n* LeaseSet bytes were rewritten after rendering (was ").append(lsWas).append(')');
+            sb.append("\n* LeaseSet rendered as ").append(namedAs(lsWas, liveShortBase32(key), "key"))
+              .append(" before its bytes were rewritten");
         }
         return sb.toString();
+    }
+
+    /**
+     * <p>A stale rendered form, with the other side's name in front of it when the two
+     * are the same hash.
+     * <p>The stale form is usually the form the head is already showing for the other
+     * side - the rewritten hash is holding bytes that used to belong to its partner -
+     * and a bracketed value repeated from the line above reads as clutter, not as the
+     * coincidence it is. Naming the other side turns the repeat into the finding.
+     *
+     * @param rendered the stale form as {@link #renderedFormTag(Hash)} wrote it
+     * @param otherLive the 8-character short form of the hash on the other side of the
+     *                  mismatch, rendered from its live bytes
+     * @param otherName what to call that other side in prose
+     * @return {@code rendered} unchanged, or {@code "the <otherName> <rendered>"} when
+     *         the two forms are the same
+     * @since 0.9.72+
+     */
+    static String namedAs(String rendered, String otherLive, String otherName) {
+        return ("[" + otherLive + "]").equals(rendered) ? "the " + otherName + ' ' + rendered : rendered;
     }
 
     /**

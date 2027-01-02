@@ -226,7 +226,7 @@ public class LeaseSetStoreReasonTest {
         long now = 1_700_000_000_000L;
         String seg = KademliaNetworkDatabaseFacade.leaseWindow(now + 165_600L,
                                                                now + 9 * MINUTE, now);
-        assertEquals("Usable in: 165.6s * Expires in: 9m", seg);
+        assertEquals("Usable in: 165.6s * Leases expire in: 9m", seg);
     }
 
     /**
@@ -236,11 +236,11 @@ public class LeaseSetStoreReasonTest {
     @Test
     public void anOpenWindowGivesItsEnd() {
         long now = 1_700_000_000_000L;
-        assertEquals("Expires in: 9m",
+        assertEquals("Leases expire in: 9m",
                      KademliaNetworkDatabaseFacade.leaseWindow(now - 5 * MINUTE,
                                                                now + 9 * MINUTE, now));
         // a start bound in the past is not a fact worth a second date
-        assertEquals("Expires in: 9m",
+        assertEquals("Leases expire in: 9m",
                      KademliaNetworkDatabaseFacade.leaseWindow(1, now + 9 * MINUTE, now));
     }
 
@@ -252,7 +252,7 @@ public class LeaseSetStoreReasonTest {
     @Test
     public void anExpiredWindowSaysItExpired() {
         long now = 1_700_000_000_000L;
-        assertEquals("Expired: 60s ago",
+        assertEquals("Leases expired: 60s ago",
                      KademliaNetworkDatabaseFacade.leaseWindow(now - 4 * MINUTE,
                                                                now - MINUTE, now));
     }
@@ -335,9 +335,32 @@ public class LeaseSetStoreReasonTest {
         lease.setTunnelId(tid);
         lease.setEndDate(now + 20 * MINUTE);
         ls2.addLease(lease);
-        assertEquals("Expires in: 20m",
+        assertEquals("LeaseSet expires in: 20m",
                      KademliaNetworkDatabaseFacade.ls2Expiry(ls2, now + 9 * MINUTE, now));
         // the same instant as the last lease end is one fact, already printed
         assertNull(KademliaNetworkDatabaseFacade.ls2Expiry(ls2, ls2.getExpires(), now));
+    }
+
+    /**
+     * <p>A refused LS2 row prints the lease window and the entry's own expiry, and the
+     * live rows did: {@code * Expires in: 9m} on the window's line and {@code * Expires
+     * in: 10m} on the next, one key with two numbers, which reads as a row that
+     * contradicts itself rather than as two dates. Each key names what it measures.
+     */
+    @Test
+    public void theTwoExpiryKeysDiffer() {
+        long now = 1_700_000_000_000L;
+        LeaseSet2 ls2 = new LeaseSet2();
+        Lease2 lease = new Lease2();
+        lease.setGateway(Hash.create(new byte[32]));
+        TunnelId tid = new TunnelId();
+        tid.setTunnelId(7);
+        lease.setTunnelId(tid);
+        lease.setEndDate(now + 20 * MINUTE);
+        ls2.addLease(lease);
+        String window = KademliaNetworkDatabaseFacade.leaseWindow(now, now + 9 * MINUTE, now);
+        String expiry = KademliaNetworkDatabaseFacade.ls2Expiry(ls2, now + 9 * MINUTE, now);
+        assertEquals("Leases expire in: 9m", window);
+        assertEquals("LeaseSet expires in: 20m", expiry);
     }
 }
