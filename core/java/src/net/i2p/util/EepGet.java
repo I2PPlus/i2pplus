@@ -2141,9 +2141,10 @@ public class EepGet {
                 // the retry count alone showed "Attempt 0/10" for the first
                 // attempt and let a final "Attempt 10/10" read as one to go.
                 if (_log.shouldInfo())
-                    _log.info("[Eepget] Attempt " + (_currentAttempt + 1) + '/' + (_numRetries + 1) +
-                              " from " + hostLabel(_url) + " failed -> " + lastReason +
-                              "\n* URL: " + pathLabel(_url));
+                    _log.info(Log.packRow("[Eepget] Attempt " + (_currentAttempt + 1) + '/' +
+                                          (_numRetries + 1) + " from " + hostLabel(_url) +
+                                          " failed -> " + lastReason,
+                                          "URL: " + pathLabel(_url)));
                 if (ioe instanceof MalformedURLException ||
                     ioe instanceof UnknownHostException ||
                     ioe instanceof ConnectException) // proxy or nonproxied host Connection Refused

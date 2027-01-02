@@ -143,8 +143,9 @@ public class TrustedUpdate {
             return false;
         }
         if ((!name.isEmpty()) && _trustedKeys.containsValue(name)) {
-            _log.error("Key mismatch for " + name + " -> A different key is already stored under that name" +
-                       "\n* Key: " + Log.bounded(key, 12));
+            _log.error(Log.packRow("Key mismatch for " + name +
+                                   " -> A different key is already stored under that name",
+                                   "Key: " + Log.bounded(key, 12)));
             return false;
         }
         _trustedKeys.put(signingPublicKey, name);

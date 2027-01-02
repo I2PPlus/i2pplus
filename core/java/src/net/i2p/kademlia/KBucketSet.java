@@ -892,11 +892,13 @@ public class KBucketSet<T extends SimpleDataStructure> {
         }
 
         if (_log.shouldDebug()) {
-            _log.debug("Picking a random key inside a bucket -> Bucket bits: " + obegin + '-' + oend +
-                       "\n* Scaled bits: " + begin + '-' + end +
-                       " * Fixed bits: " + fixed +
-                       "\n* Fixed value: " + fixedBits +
-                       " * Random bits: " + numNonZero);
+            _log.debug(Log.packRow("Picking a random key inside a bucket" +
+                                   " -> Reporting the bit layout",
+                                   "Bucket bits: " + obegin + '-' + oend,
+                                   "Scaled bits: " + begin + '-' + end,
+                                   "Fixed bits: " + fixed,
+                                   "Fixed value: " + fixedBits,
+                                   "Random bits: " + numNonZero));
         }
         byte[] data = variance.toByteArray();
         T key = makeKey(data);
