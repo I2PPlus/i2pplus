@@ -105,7 +105,7 @@ public class TunnelPoolUsableTunnelTest {
     @Test
     public void testTheReplacementRowNamesTheFailedFlag() {
         assertEquals("Failed outright", TunnelPool.replaceeReason(info(true, TunnelTestStatus.GOOD)));
-        assertEquals("FAILING", TunnelPool.replaceeReason(info(false, TunnelTestStatus.FAILING)));
-        assertEquals("FAILED", TunnelPool.replaceeReason(info(false, TunnelTestStatus.FAILED)));
+        assertEquals("Failing its tests", TunnelPool.replaceeReason(info(false, TunnelTestStatus.FAILING)));
+        assertEquals("Failed its tests", TunnelPool.replaceeReason(info(false, TunnelTestStatus.FAILED)));
     }
 }

@@ -5815,7 +5815,7 @@ public class TunnelPool {
         if (_log.shouldWarn()) {
             _log.warn(capReplacementRow(toString(), usable, maxUsable, target,
                                         replaceeReason(replacee),
-                                        info.getTestStatus().toString()));
+                                        addedStatusSegment(info.getTestStatus())));
         }
         return true;
     }
@@ -5852,14 +5852,54 @@ public class TunnelPool {
     /**
      * <p>Why a swapped-out tunnel was eligible, for the replacement row.
      * <p>The status alone is not enough: the flag that makes a GOOD-status tunnel
-     * replaceable is not visible in it, and a row reading "Removed: GOOD" asks the
+     * replaceable is not visible in it, and a row reading "Removed: Good" asks the
      * reader what was good about removing it.
      *
      * @param replacee the tunnel taken out of the pool
      * @return the reason, as prose with a capital first letter
      */
     static String replaceeReason(TunnelInfo replacee) {
-        return replacee.getTunnelFailed() ? "Failed outright" : replacee.getTestStatus().toString();
+        return replacee.getTunnelFailed() ? "Failed outright" : statusWords(replacee.getTestStatus());
+    }
+
+    /**
+     * <p>A test status in words, for a row that names one.
+     * <p>The enum's own name is a constant from the source, not a finding. The live
+     * log wrote {@code Removed: TOO_SLOW * Added: UNTESTED} on 143 rows of one 7h
+     * window, and an ALL-CAPS identifier makes the reader open the enum to learn
+     * what the router decided. The words say it in the same number of columns.
+     *
+     * @param status the status to name, never null
+     * @return the status in words, capitalized for a {@code key: value} segment,
+     *         never null
+     * @since 0.9.72+
+     */
+    static String statusWords(TunnelTestStatus status) {
+        switch (status) {
+            case UNTESTED:     return "Untested";
+            case TESTING:      return "Still testing";
+            case GOOD:         return "Good";
+            case FAILING:      return "Failing its tests";
+            case FAILED:       return "Failed its tests";
+            case TOO_SLOW:     return "Too slow";
+            case OVER_BUDGET:  return "Over the pool budget";
+            default:           return status.toString();
+        }
+    }
+
+    /**
+     * <p>The replacement tunnel's status as a segment, or nothing at all.
+     * <p>A tunnel swapped in at the cap has not been tested yet - that is the
+     * normal state, and 164 of 164 live rows said so - so the segment repeated
+     * the row's own subject, a replacement that has just happened. It is written
+     * only when the replacement is in a state the reader would not expect.
+     *
+     * @param status the replacement tunnel's test status, never null
+     * @return a {@code "Added: x"} segment, or null when there is nothing to add
+     * @since 0.9.72+
+     */
+    static String addedStatusSegment(TunnelTestStatus status) {
+        return status == TunnelTestStatus.UNTESTED ? null : "Added: " + statusWords(status);
     }
 
     /**
@@ -5878,18 +5918,20 @@ public class TunnelPool {
      * @param target the ordinary active-count target
      * @param removed why the swapped-out tunnel was eligible, from
      *                {@link #replaceeReason(TunnelInfo)}
-     * @param added the replacement tunnel's test status
+     * @param addedSegment the replacement's status segment from
+     *                     {@link #addedStatusSegment(TunnelTestStatus)}, null when
+     *                     the replacement is in the expected untested state
      * @return the row, its segments broken between lines to fit the page
      * @since 0.9.72+
      */
     static String capReplacementRow(String pool, int usable, int maxUsable, int target,
-                                    String removed, String added) {
+                                    String removed, String addedSegment) {
         return Log.packRow(pool + " -> Replaced a non-GOOD tunnel at the cap",
                            "Usable tunnels: " + usable,
                            "Maximum: " + maxUsable,
                            "Target: " + target,
                            "Removed: " + removed,
-                           "Added: " + added);
+                           addedSegment);
     }
 
     /**

@@ -1,6 +1,10 @@
 package net.i2p.router.tunnel.pool;
 
+import net.i2p.router.TunnelTestStatus;
+
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -40,7 +44,7 @@ public class TunnelPoolCapRowTest {
      */
     @Test
     public void thePoolLeadsAndTheReplacementFollowsTheArrow() {
-        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "TOO_SLOW", "UNTESTED");
+        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "Too slow", null);
         assertTrue(row, row.startsWith(POOL + " -> Replaced a non-GOOD tunnel at the cap"));
     }
 
@@ -68,7 +72,7 @@ public class TunnelPoolCapRowTest {
      */
     @Test
     public void theCountsAreSegmentsNotAParenthetical() {
-        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "TOO_SLOW", "UNTESTED");
+        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "Too slow", null);
         assertFalse("no bracketed aside: " + row, row.contains("(") || row.contains(")"));
         assertTrue(row, hasSegment(row, "Usable tunnels: 9"));
         assertTrue(row, hasSegment(row, "Maximum: 9"));
@@ -82,7 +86,7 @@ public class TunnelPoolCapRowTest {
      */
     @Test
     public void everyCountNamesWhatItCounts() {
-        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "TOO_SLOW", "UNTESTED");
+        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "Too slow", null);
         assertTrue(row, row.contains("Usable tunnels: 9"));
         // Not "usable 9": the label is a key, not a sentence fragment.
         assertFalse(row, row.contains("usable 9"));
@@ -96,25 +100,56 @@ public class TunnelPoolCapRowTest {
      */
     @Test
     public void theCapEvidenceIsReadableOffTheRow() {
-        String atCap = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "TOO_SLOW", "UNTESTED");
+        String atCap = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "Too slow", null);
         assertTrue(atCap, atCap.contains("Usable tunnels: 9"));
         assertTrue(atCap, atCap.contains("Maximum: 9"));
         assertTrue(atCap, atCap.contains("Target: 8"));
-        String overBudget = TunnelPool.capReplacementRow(POOL, 12, 12, 4, "Failed outright", "UNTESTED");
+        String overBudget = TunnelPool.capReplacementRow(POOL, 12, 12, 4, "Failed outright", null);
         assertTrue(overBudget, overBudget.contains("Usable tunnels: 12"));
         assertTrue(overBudget, overBudget.contains("Target: 4"));
     }
 
     /**
-     * <p>Both sides of the swap stay on the row: which tunnel left and why, and what status
-     * the one that took its slot has. A row that named only the replacement could not be
-     * tied to the test round that failed the old one.
+     * <p>The tunnel that left is named with why it left, in words. The live row wrote
+     * {@code Removed: TOO_SLOW} on 143 rows of one 7h window - an identifier from the
+     * source, so the reader had to open the enum to learn what the router had decided.
      */
     @Test
     public void bothSidesOfTheSwapStayOnTheRow() {
-        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "Failed outright", "UNTESTED");
+        String row = TunnelPool.capReplacementRow(POOL, 9, 9, 8, "Failed outright",
+                                                  "Added: Still testing");
         assertTrue(row, hasSegment(row, "Removed: Failed outright"));
-        assertTrue(row, hasSegment(row, "Added: UNTESTED"));
+        assertTrue(row, hasSegment(row, "Added: Still testing"));
+        assertFalse("no enum name in the row: " + row, row.contains("TOO_SLOW"));
+    }
+
+    /**
+     * <p>A replacement that has just been swapped in has not been tested yet, and every
+     * live row said so - 164 of 164. A segment that can only state the expected state of
+     * the subject repeats the row, so it is written only when the replacement is in a
+     * state the reader would not expect.
+     */
+    @Test
+    public void anExpectedUntestedReplacementIsNotAnnounced() {
+        assertNull("untested is the expected state",
+                   TunnelPool.addedStatusSegment(TunnelTestStatus.UNTESTED));
+        assertEquals("Still testing",
+                     TunnelPool.statusWords(TunnelTestStatus.TESTING));
+        assertEquals("Added: Too slow",
+                     TunnelPool.addedStatusSegment(TunnelTestStatus.TOO_SLOW));
+    }
+
+    /**
+     * <p>Every status has words, so no row falls back to the enum name.
+     */
+    @Test
+    public void everyStatusHasWords() {
+        for (TunnelTestStatus status : TunnelTestStatus.values()) {
+            String words = TunnelPool.statusWords(status);
+            assertFalse("no identifier for " + status, words.equals(status.name()));
+            assertTrue("capitalized for a segment: " + words,
+                       Character.isUpperCase(words.charAt(0)));
+        }
     }
 
     /**
@@ -124,7 +159,7 @@ public class TunnelPoolCapRowTest {
     @Test
     public void everyLineFitsThePage() {
         String row = TunnelPool.capReplacementRow("Client pool Purokishi - Pool 2", 12, 12, 4,
-                                                  "Failed outright", "UNTESTED");
+                                                  "Failed outright", null);
         String[] lines = row.split("\n");
         for (String line : lines) {
             assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= MAX_LINE);
@@ -139,10 +174,10 @@ public class TunnelPoolCapRowTest {
      */
     @Test
     public void theCountsAreNeverDropped() {
-        String row = TunnelPool.capReplacementRow(POOL, 0, 0, 0, "TOO_SLOW", "TESTING");
+        String row = TunnelPool.capReplacementRow(POOL, 0, 0, 0, "Too slow", "Added: Still testing");
         assertTrue(row, row.contains("Usable tunnels: 0"));
         assertTrue(row, row.contains("Maximum: 0"));
         assertTrue(row, row.contains("Target: 0"));
-        assertTrue(row, row.contains("Added: TESTING"));
+        assertTrue(row, row.contains("Added: Still testing"));
     }
 }
