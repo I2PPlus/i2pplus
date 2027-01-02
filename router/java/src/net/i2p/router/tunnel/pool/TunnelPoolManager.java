@@ -2108,7 +2108,7 @@ public class TunnelPoolManager implements TunnelManagerFacade {
                                 _log.debug("Replacing slow tunnels -> Kept a slow tunnel in place for its transfer"
                                            + "\n* Pool: " + pool + " * Tunnel ID: " + gatewayTunnelId(pool, cfg)
                                            + "\n* Latency: " + cfg.getAverageLatency() + "ms * Threshold: " +
-                                           poolThreshold + "ms * Last traffic: " +
+                                           poolThreshold + "ms * Last real data: " +
                                            DataHelper.formatDuration(now - cfg.getLastRealTraffic()) + " ago");
                             }
                             break;

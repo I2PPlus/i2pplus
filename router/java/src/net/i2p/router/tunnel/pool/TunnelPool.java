@@ -7401,7 +7401,7 @@ public class TunnelPool {
                 Hash gw = oldestTunnel.getPeer(0);
                 _log.debug(toString() + " -> Withheld lease rotation for a live connection" +
                            "\n* Gateway: " + (gw != null ? "[" + gw.toShortBase64() + "]" : "Unknown") +
-                           " * Last traffic: " + DataHelper.formatDuration(now - oldestTunnel.getLastRealTraffic()) +
+                           " * Last real data: " + DataHelper.formatDuration(now - oldestTunnel.getLastRealTraffic()) +
                            " ago * Withheld: " + _rotationWithholds);
             }
             return;
@@ -8311,6 +8311,14 @@ public class TunnelPool {
      * finding about the tunnel at all. Printing the denominator the gate used is
      * also how the tolerance in {@link #SOFT_FAILURE_MESSAGE_TOLERANCE} gets
      * checked against live traffic after a deploy.
+     * <p>The two traffic labels are deliberately different, because the two
+     * counters are. The count is every message that passed through the tunnel,
+     * a test round included; the age is {@link
+     * net.i2p.router.tunnel.TunnelCreatorConfig#getLastRealTraffic()}, stamped
+     * only where user data was delivered. A live router wrote "Carried: 352
+     * messages * Last traffic: Never", which reads as a contradiction until the
+     * reader knows the 352 were tests - so the age says what kind of traffic it
+     * has never seen.
      *
      * @param softFailures the streak that crossed the bar
      * @param messages messages pumped through the tunnel since it was built
@@ -8318,8 +8326,7 @@ public class TunnelPool {
      *                        epoch, or 0 if it never has
      * @param now current time in ms since the epoch
      * @return the segments naming the traffic, the failing share and how long ago the
-     *         tunnel last carried anything, in order
-     *         how long ago the tunnel last carried anything
+     *         tunnel last carried real data, in order
      * @since 0.9.72+
      */
     static List<String> softCondemnSegments(int softFailures, int messages, long lastRealTraffic,
@@ -8332,7 +8339,7 @@ public class TunnelPool {
         List<String> segs = new ArrayList<>(3);
         segs.add("Carried: " + messages + " messages");
         segs.add("Share failed: " + share + '%');
-        segs.add("Last traffic: " +
+        segs.add("Last real data: " +
                  (lastRealTraffic > 0 ? DataHelper.formatDuration(now - lastRealTraffic) : "Never"));
         return segs;
     }
