@@ -328,7 +328,10 @@ public class ExploreJob extends SearchJob {
                     if (ctx.banlist().isBanlisted(peer)) {
                         return false;
                     }
-                    if (_log.shouldDebug()) {_log.debug("Direct followup to " + from + " for " + peer);}
+                    if (_log.shouldDebug()) {
+                        _log.debug("Direct followup to [" + from.toShortBase64() + "] for [" +
+                                   peer.toShortBase64() + "]");
+                    }
                     DirectLookupJob j = new DirectLookupJob(getContext(), (FloodfillNetworkDatabaseFacade) _facade, peer, ri, null, null);
                     j.runJob(); // inline (SearchReplyJob thread)
                     return true;

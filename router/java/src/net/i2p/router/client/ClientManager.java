@@ -569,7 +569,10 @@ class ClientManager {
             Job j = new DistributeLocal(_ctx, toDest, runner, sender, fromDest, payload, msgId, messageNonce);
             j.runJob();
             } else {
-                if (_log.shouldWarn()) {_log.warn("Loopback attempt from client " + fromDest.getHash());}
+                if (_log.shouldWarn()) {
+                    _log.warn("Loopback attempt -> Client: [" +
+                              fromDest.getHash().toShortBase32() + "]");
+                }
                 int rc = MessageStatusMessage.STATUS_SEND_FAILURE_LOOPBACK;
                 sender.updateMessageDeliveryStatus(fromDest, msgId, messageNonce, rc);
             }

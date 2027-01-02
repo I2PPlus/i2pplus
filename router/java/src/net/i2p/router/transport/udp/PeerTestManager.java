@@ -1857,7 +1857,7 @@ class PeerTestManager {
                         _log.info("Charlie is connecting " + test);
                 } else if (_context.banlist().isBanlisted(h)) {
                     if (_log.shouldInfo())
-                        _log.info("Test fail ban " + h);
+                        _log.info("Test fail ban -> Router: [" + h.toShortBase64() + "]");
                 } else {
                     // bob should have sent it to us. Don't bother to lookup
                     // remotely if he didn't, or it was out-of-order or lost.
@@ -1937,12 +1937,14 @@ class PeerTestManager {
                         // we can declare success.
                         if (test.getCharlieIP() != null) {
                             if (_log.shouldWarn())
-                                _log.warn("Charlie's RouterInfo not found but got msg 5 -> Declaring success " + test + ' ' + h);
+                                _log.warn("Charlie's RouterInfo not found but got msg 5 -> Declaring success " +
+                                         test + " * Router: [" + h.toShortBase64() + "]");
                             testComplete();
                             return;
                         }
                         if (_log.shouldWarn())
-                            _log.warn("Charlie's RouterInfo not found " + test + ' ' + h);
+                            _log.warn("Charlie's RouterInfo not found -> " + test +
+                                         " * Router: [" + h.toShortBase64() + "]");
                     }
                 }
                 if (charlieIntroKey == null || charlieIP == null || charliePort <= 0) {

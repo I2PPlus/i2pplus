@@ -351,7 +351,8 @@ public class FamilyKeyCrypto {
             return Result.NO_FAMILY;
         Result rv = verify(ri, name);
         if (_log.shouldInfo())
-            _log.info("Result: " + rv + " for " + name + ' ' + ri.getHash());
+            _log.info("Result: " + rv + " for " + name + " [" +
+                      ri.getHash().toShortBase64() + "]");
         return rv;
     }
 

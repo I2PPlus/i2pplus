@@ -356,7 +356,10 @@ class ClientMessageEventListener implements I2CPMessageReader.I2CPMessageEventLi
 
         id = _runner.getSessionId(dest.calculateHash()); // get the new session ID
 
-        if (_log.shouldInfo()) {_log.info("Session " + id + " established for " + dest.calculateHash());}
+        if (_log.shouldInfo()) {
+            _log.info("Session " + id + " established -> Destination: [" +
+                      dest.calculateHash().toShortBase32() + "]");
+        }
         if (isPrimary) {
             sendStatusMessage(id, status);
             startCreateSessionJob(cfg);

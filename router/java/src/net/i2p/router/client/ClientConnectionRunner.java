@@ -1120,7 +1120,8 @@ class ClientConnectionRunner {
         // produce a 60s client timeout; refuse before allocating request state.
         if (set.getLeaseCount() <= 0) {
             if (_log.shouldWarn())
-                _log.warn("Requesting LeaseSet with no leases for " + h);
+                _log.warn("Requesting LeaseSet with no leases -> Destination: [" +
+                          h.toShortBase32() + "]");
             if (onFailedJob != null)
                 _context.jobQueue().addJob(onFailedJob);
             return;

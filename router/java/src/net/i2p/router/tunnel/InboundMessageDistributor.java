@@ -94,9 +94,10 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
      */
     public void distribute(I2NPMessage msg, Hash target, TunnelId tunnel) {
         if (_log.shouldDebug()) {
-            _log.debug("InboundMessageDistributor for " + _clientNickname + " [" +
-                       ((_client != null) ? _client.toShortBase32() : "NULL") + "] to " +
-                       target + " / " + tunnel + " : " + msg);
+            _log.debug("Distributing an inbound message -> Client: " + _clientNickname +
+                          " [" + ((_client != null) ? _client.toShortBase32() : "NULL") + "]" +
+                          "\n* Router: [" + target.toShortBase64() + "] * Tunnel: " + tunnel +
+                          " * Message: " + msg);
         }
         int type = msg.getType();
 
@@ -248,7 +249,9 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                 return;
             }
             if (_log.shouldLog(Log.DEBUG))
-                _log.debug("Distributing Inbound tunnel msg type " + type + " back out " + out + " targeting " + target);
+                _log.debug("Distributing an inbound tunnel message -> Type: " + type +
+                              " * Out: " + out + " * Router: [" +
+                              target.toShortBase64() + "]");
             TunnelId outId = out.getSendTunnelId(0);
             if (outId == null) {
                 if (_log.shouldLog(Log.ERROR)) {

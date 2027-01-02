@@ -800,7 +800,10 @@ public class PersistentDataStore extends TransientDataStore {
         if (isShuttingDown(_context)) {return;}
 
         if (data == null) {
-            if (_log.shouldWarn()) {_log.warn("Attempted to write NULL data for key: " + key);}
+            if (_log.shouldWarn()) {
+                _log.warn("Attempted to write NULL data -> Key: [" +
+                          key.toShortBase64() + "]");
+            }
             return;
         }
 

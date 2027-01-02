@@ -68,8 +68,9 @@ class InboundEndpointProcessor {
         if (!last.equals(prev)) {
             // shouldn't happen now that we have good dup ID detection in BuildHandler
             if (_log.shouldWarn())
-                _log.warn("Attempted Inbound Endpoint injection from " + prev
-                               + ", expected " + last);
+                _log.warn("Attempted Inbound Endpoint injection -> Sent by: [" +
+                            prev.toShortBase64() + "] * Expected: [" +
+                            last.toShortBase64() + "]");
             return false;
         }
 

@@ -105,7 +105,10 @@ class LookupDestJob extends JobImpl {
                 if (b != null) {
                     if (b.length == Hash.HASH_LENGTH) {
                         h = Hash.create(b);
-                        if (_log.shouldDebug()) {_log.debug("Converting name lookup " + name + " to " + h);}
+                        if (_log.shouldDebug()) {
+                        _log.debug("Converting name lookup " + name +
+                                   " -> Destination: [" + h.toShortBase32() + "]");
+                    }
                         name = null;
                     } else if (b.length >= 35) {
                         // encrypted LS2
@@ -132,8 +135,9 @@ class LookupDestJob extends JobImpl {
                             }
                             h = bd.getBlindedHash();
                             if (_log.shouldDebug()) {
-                                _log.debug("Converting name lookup " + name + " to blinded " + h +
-                                           " using BlindData:\n" + bd);
+                                _log.debug("Converting name lookup " + name + " to blinded [" +
+                                           h.toShortBase32() + "]" +
+                                           "\n* Blind data: " + bd);
                             }
                             name = null;
                         } catch (RuntimeException re) {
@@ -248,7 +252,10 @@ class LookupDestJob extends JobImpl {
                 if (_log.shouldDebug()) {_log.debug("Successful destination lookup " + dest);}
                 returnDest(dest);
             } else {
-                if (_log.shouldDebug()) {_log.debug("Failed destination lookup [Hash: " + _hash + "]");}
+                if (_log.shouldDebug()) {
+                    _log.debug("Failed destination lookup -> Destination: [" +
+                               _hash.toShortBase32() + "]");
+                }
                 returnFail();
             }
         }

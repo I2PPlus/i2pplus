@@ -3285,7 +3285,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             nudged++;
         }
         if (nudged == 0 && _log.shouldDebug()) {
-            _log.debug("Starvation nudge found no pools for client " + client);
+            _log.debug("Starvation nudge found no pools -> Client: [" +
+                          client.toShortBase32() + "]");
         }
         return nudged;
     }

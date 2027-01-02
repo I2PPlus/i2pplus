@@ -732,7 +732,8 @@ public class IterativeSearchJob extends FloodSearchJob {
         _maxConcurrent = (ctx.router().getUptime() > 30*60*1000 || known > 1000) ? ctx.getProperty("netdb.maxConcurrent", _maxConcurrentDefault) :
                           ctx.getProperty("netdb.maxConcurrent", _maxConcurrentDefault + 1);
         if (fromLocalDest != null && !isLease && _log.shouldWarn()) {
-            _log.warn("Iterative search for RouterInfo [" + key.toShortBase64() + "] down client tunnel " + fromLocalDest);
+            _log.warn("Iterative search for RouterInfo [" + key.toShortBase64() +
+                         "] down client tunnel [" + fromLocalDest.toShortBase32() + "]");
         }
         // FloodSearchJob does not extend SearchJob, so increment here
         ctx.statManager().addRateData("netDb.searchCount", 1);

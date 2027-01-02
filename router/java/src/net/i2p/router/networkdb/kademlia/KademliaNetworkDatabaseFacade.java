@@ -563,7 +563,10 @@ public abstract class KademliaNetworkDatabaseFacade extends NetworkDatabaseFacad
 
         _elj = new ExpireLeasesJob(_context, this);
         _banLogger = BanLogger.get(context);
-        if (_log.shouldLog(Log.DEBUG)) {_log.debug("Created KademliaNetworkDatabaseFacade for DbId: " + _dbid);}
+        if (isClientDb() && _log.shouldDebug()) {
+            _log.debug("Created the NetDb facade for a client database" +
+                       " -> Destination: [" + _dbid.toShortBase32() + "]");
+        }
 
         /* stats */
         context.statManager().createRateStat("netDb.exploreKeySet", "NetDb keys queued for exploration", "NetworkDatabase", RATES);
