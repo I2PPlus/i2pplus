@@ -2315,11 +2315,28 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
      */
     static String clientSegments(String tunnelId, String peerB32) {
         StringBuilder buf = new StringBuilder(96);
-        if (tunnelId != null && !tunnelId.isEmpty()) {buf.append(" * Tunnel: ").append(tunnelId);}
-        if (peerB32 != null && !peerB32.isEmpty()) {
-            buf.append(" * Client: ").append(HttpHeaderFormatter.shortB32(peerB32));
-        }
+        for (String seg : clientSegmentList(tunnelId, peerB32)) {buf.append(" * ").append(seg);}
         return buf.toString();
+    }
+
+    /**
+     * <p>The same segments as a list, for a caller laying its row out with
+     * {@link Log#packRow(String, List)} - the packer puts a segment on the head's line
+     * when it fits there and starts a continuation only for the overflow, so a short
+     * head does not spend a whole line on the client it names.
+     *
+     * @param tunnelId the tunnel label, may be null
+     * @param peerB32 the client's base32 address, may be null
+     * @return the {@code key: value} segments, mutable, empty when nothing is known
+     * @since 0.9.72+
+     */
+    static List<String> clientSegmentList(String tunnelId, String peerB32) {
+        List<String> rv = new ArrayList<>(2);
+        if (tunnelId != null && !tunnelId.isEmpty()) {rv.add("Tunnel: " + tunnelId);}
+        if (peerB32 != null && !peerB32.isEmpty()) {
+            rv.add("Client: " + HttpHeaderFormatter.shortB32(peerB32));
+        }
+        return rv;
     }
 
     /**
@@ -3362,21 +3379,23 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
         }
 
         /**
-         * <p>The request's URL as a {@code \n* } continuation line, for the DEBUG
-         * lines that report a request and then end.
+         * <p>The request's URL as a {@code key: value} segment, for the DEBUG rows
+         * that report a request and then end.
          * <p>A request line is long enough that a same-bullet suffix pushes an
-         * already-full line well past the house limit, so where nothing follows it
-         * the URL earns its own bullet. It is never appended to a label that is
-         * interpolated mid-message: the transfer names in {@link Sender} are used
-         * inside {@code "\n* Direction: " + name + " * After: …"} and inside an
-         * IOException message, and a URL welded in there puts the consequence
-         * after the URL and runs the line to 183 characters.
+         * already-full line well past the house limit, so the URL goes to
+         * {@link Log#packRow} as its own segment and the packer gives it the line it
+         * needs. It is never appended to a label that is interpolated mid-message:
+         * the transfer names in {@link Sender} are used inside
+         * {@code " * Direction: " + name + " * After: …"} and inside an IOException
+         * message, and a URL welded in there puts the consequence after the URL and
+         * runs the line to 183 characters.
          *
          * @param req the request line
-         * @return the path after the method on its own bullet, empty if malformed
+         * @return the path after the method as a labelled segment, null when there is
+         *         nothing to name
          */
-        private static String urlSuffix(String req) {
-            return req != null && !req.isEmpty() && !req.equals("Unknown request") ? "\n* URL: " + req : "";
+        private static String urlSegment(String req) {
+            return req != null && !req.isEmpty() && !req.equals("Unknown request") ? "URL: " + req : null;
         }
 
         /**
@@ -3634,9 +3653,10 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 // not a server fault - the 105 lines this made in one run were all
                 // "EOF reached before the end of the headers"
                 if (_log.shouldDebug()) {
-                    _log.debug("[HTTPServer] Error compressing -> " + DataHelper.messageOf(ioe) +
-                               clientContinuation(_tunnelId, _clientB32) +
-                               urlSuffix(req));
+                    List<String> segs = clientSegmentList(_tunnelId, _clientB32);
+                    segs.add(urlSegment(req));
+                    _log.debug(Log.packRow("[HTTPServer] Error compressing -> " +
+                                           DataHelper.messageOf(ioe), segs));
                 }
                 ioex = ioe;
                 _keepalive = false;
@@ -3801,8 +3821,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 i2pReset = status == I2PSocketException.STATUS_CONNECTION_RESET;
                 if (i2pReset) {
                     if (_log.shouldDebug()) {
-                        _log.debug("[HTTPServer] Received I2P RESET -> Resetting the local socket" +
-                                  urlSuffix(req));
+                        _log.debug(Log.packRow("[HTTPServer] Received I2P RESET -> Resetting the local socket",
+                                               urlSegment(req)));
                     }
                     try {_webserver.setSoLinger(true, 0);}
                     catch (IOException ioe) { /* ignored */ }
@@ -3813,8 +3833,8 @@ public class I2PTunnelHTTPServer extends I2PTunnelServer {
                 boolean sockReset = msg != null && msg.contains("reset");
                 if (sockReset) {
                     if (_log.shouldDebug()) {
-                        _log.debug("[HTTPServer] Received socket RESET -> Resetting the I2P socket" +
-                                  urlSuffix(req));
+                        _log.debug(Log.packRow("[HTTPServer] Received socket RESET -> Resetting the I2P socket",
+                                               urlSegment(req)));
                     }
                     try {_browser.reset();}
                     catch (IOException ioe) { /* ignored */ }

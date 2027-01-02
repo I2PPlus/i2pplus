@@ -20,6 +20,7 @@ import net.i2p.data.Base64;
 import net.i2p.data.DataHelper;
 import net.i2p.data.Destination;
 import net.i2p.util.EventDispatcher;
+import net.i2p.util.Log;
 import net.i2p.util.PortMapper;
 
 import java.nio.charset.StandardCharsets;
@@ -288,11 +289,12 @@ public class I2PTunnelConnectClient extends I2PTunnelHTTPClientBase implements R
                     targetRequest = host;
 
                     if (_log.shouldDebug()) {
-                        _log.debug(getPrefix(requestId) + "Parsed the proxy request -> " + method +
-                                   ' ' + targetRequest + " * Port: " + remotePort +
-                                   "\n* Destination: " + HttpHeaderFormatter.shortValue(destination) +
-                                   "\n* WWW proxy: " + usingWWWProxy + " * Internal outproxy: " +
-                                   usingInternalOutproxy);
+                        _log.debug(Log.packRow(getPrefix(requestId) +
+                                               "Parsed the proxy request -> " + method + ' ' + targetRequest,
+                                               "Port: " + remotePort,
+                                               "Destination: " + HttpHeaderFormatter.shortValue(destination),
+                                               "WWW proxy: " + usingWWWProxy,
+                                               "Internal outproxy: " + usingInternalOutproxy));
                     }
                 } else if (line.toLowerCase(Locale.US).startsWith("proxy-authorization: ")) {
                     // strip Proxy-Authenticate from the response in HTTPResponseOutputStream

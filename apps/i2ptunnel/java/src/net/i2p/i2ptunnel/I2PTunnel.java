@@ -2055,8 +2055,10 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
                 d = session.lookupDest(name);
             } catch (I2PSessionException ise) {
                 if (log.shouldWarn())
-                    log.warn("Looking up destination through router failed -> Returning none" +
-                             "\n* Destination: " + name + Log.errorWords(ise));
+                    log.warn(Log.packRow("Looking up destination through router failed" +
+                                         " -> Returning none",
+                                         "Destination: " + name,
+                                         Log.errorSegment(ise)));
             } finally {
                 if (session != null) {
                     try { session.destroySession(); } catch (I2PSessionException ise) { /* ignored */ }

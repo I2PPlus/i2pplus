@@ -2580,8 +2580,9 @@ public class I2PTunnelHTTPClient extends I2PTunnelHTTPClientBase implements Runn
             if (keepalive && hrunner != null && !hrunner.getKeepAliveSocket()) {
                 if (_log.shouldInfo() &&
                     hrunner.getKeepAliveDropReason() != HTTPResponseOutputStream.KEEPALIVE_KEPT)
-                    _log.info("Browser connection not reused -> " + hrunner.keepAliveDropWords() +
-                              " * Destination: " + destForLog(host, remotePort));
+                    _log.info(Log.packRow("Browser connection not reused -> " +
+                                          hrunner.keepAliveDropWords(),
+                                          "Destination: " + destForLog(host, remotePort)));
                 break;
             }
             // The old I2P socket was closed, null it out so we'll get a new one
