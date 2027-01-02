@@ -156,7 +156,9 @@ class SAMHandlerFactory {
                 throw new SAMException("BUG! (in handler instantiation)");
             }
         } catch (IOException e) {
-            log.error("Error creating the handler for version " + verMajor + "\n* Error: " + DataHelper.messageOf(e));
+            log.error(Log.packRow("Creating the SAM handler failed -> The handler was not created",
+                                  "Version: " + verMajor,
+                                  Log.errorSegment(e)));
             throw new SAMException("IOException caught during SAM handler instantiation");
         }
         if (authenticated) {
