@@ -4961,7 +4961,8 @@ public class TunnelPool {
             toRemove.add(info);
             toPrune--;
             if (_log.shouldDebug()) {
-                _log.debug(toString() + " -> Scheduling early expiry for excess tunnel: " + gwId);
+                _log.debug(toString() + " -> Scheduling early expiry for an excess tunnel" +
+                           " * Tunnel ID: " + gwId);
             }
         }
         return toPrune;
@@ -5298,9 +5299,11 @@ public class TunnelPool {
                     toRemove.add(info);
                     failedRemoved++;
                     if (_log.shouldDebug()) {
-                        _log.debug(toString() + " -> Scheduling early expiry for failed tunnel: " +
-                                   cfg.getReceiveTunnelId(0) + " (stagger +" + DataHelper.formatDuration(stagger) + ", " +
-                                   (maxFailedRemove - failedRemoved) + " remaining)");
+                        _log.debug(Log.packRow(toString() +
+                                               " -> Scheduling early expiry for a failed tunnel",
+                                               "Tunnel ID: " + cfg.getReceiveTunnelId(0),
+                                               "Stagger: " + DataHelper.formatDuration(stagger),
+                                               "Remaining: " + (maxFailedRemove - failedRemoved)));
                     }
                 }
             }
@@ -6300,8 +6303,9 @@ public class TunnelPool {
         // tunnels - which is how a whole LeaseSet went out carrying one tunnel.
         int contributed = goodTunnels.size() + (selection.zeroHop != null ? 1 : 0);
         if (leases.size() < contributed && _log.shouldWarn()) {
-            _log.warn(toString() + "\n* BUG: LeaseSet kept " + leases.size() + " of "
-                     + contributed + " tunnels -> A lease was dropped during assembly");
+            _log.warn(Log.packRow(toString() +
+                                   " -> BUG: A lease was dropped during LeaseSet assembly",
+                                   "Leases kept: " + leases.size() + " of " + contributed + " tunnels"));
         }
         if (!leases.isEmpty()) {
             _hasGoodLeaseSet = true;
@@ -9748,11 +9752,16 @@ public class TunnelPool {
         // Keep the best tunnels in the reserve, remove the rest
         if (toRemove.size() > toPrune) {toRemove = keepBestReserve(toRemove, toPrune);}
         if (_log.shouldInfo()) {
-            String boost = _consecutiveEmergencies > 0 ?
-                " * Dynamic target: " + Math.min(target + _consecutiveEmergencies, target + MAX_EMERGENCY_BOOST) : "";
-            _log.info(toString() + " -> Pruning " + toRemove.size() + " non-GOOD tunnels" +
-                      "\n* Good tunnels: " + goodCount + " * Kept as " + reserveReason() + ": " + reserve +
-                      " * Tunnels left: " + (goodCount + reserve) + boost);
+            _log.info(Log.packRow(toString() + " -> Pruning " + toRemove.size() +
+                                   " non-GOOD tunnels",
+                                   "Good tunnels: " + goodCount,
+                                   "Kept as " + reserveReason() + ": " + reserve,
+                                   "Tunnels left: " + (goodCount + reserve),
+                                   _consecutiveEmergencies > 0
+                                       ? "Dynamic target: " +
+                                         Math.min(target + _consecutiveEmergencies,
+                                                  target + MAX_EMERGENCY_BOOST)
+                                       : null));
         }
         removeTunnelsBatch(toRemove);
         // Refresh LeaseSet after batch removal (normally done per-tunnel in removeTunnel).

@@ -2230,8 +2230,8 @@ public class TunnelPoolManager implements TunnelManagerFacade {
             _context.statManager().addRateData("tunnel.slowTunnelsInUseKept", keptInUse);
             if (_log.shouldInfo()) {
                 _log.info("Replacing slow tunnels -> Kept " + keptInUse + " slow " +
-                          (keptInUse == 1 ? "tunnel" : "tunnels") + " in place for a transfer" +
-                          "\n* Window: " + DataHelper.formatDuration(pruneDelay));
+                          (keptInUse == 1 ? "tunnel" : "tunnels") +
+                          " in place for a transfer * Window: " + DataHelper.formatDuration(pruneDelay));
             }
         }
         return didRemove;

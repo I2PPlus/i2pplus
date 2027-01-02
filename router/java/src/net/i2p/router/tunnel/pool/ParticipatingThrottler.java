@@ -643,8 +643,7 @@ public class ParticipatingThrottler {
             if (shouldDisconnect) {context.simpleTimer2().addEvent(new Disconnector(h, version), 11*60*1000L);}
             if (!isBanned && _log.shouldWarn()) {
                 _log.warn("Banning Router [" + h.toShortBase64() + "] for 24h ->" +
-                          " Compressible RouterInfo below 0.9.57" +
-                          "\n* Version: " + version);
+                          " Compressible RouterInfo below 0.9.57 * Version: " + version);
             }
             String ipPort = TransportImpl.getRouterIPPort(ri);
             String banReason = "Compressible RouterInfo & older than 0.9.57";

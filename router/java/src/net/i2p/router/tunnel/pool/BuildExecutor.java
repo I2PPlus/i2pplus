@@ -5194,11 +5194,14 @@ public class BuildExecutor implements Runnable {
 
                 if (noInboundOrOutbound) {
                     if (_log.shouldDebug()) {
-                        _log.debug("No inbound or outbound tunnels -> Free tunnels: " + freeTunnelCount
-                                  + " * Outbound tunnels: " + outboundTunnelCount
-                                  + "\n* Manager: " + (mgr != null ? "present" : "absent")
-                                  + " * Building map: " + _currentlyBuildingMap.size() + " entries"
-                                  + "\n* Allowed: " + allowed + " * Wanted: " + wanted.size());
+                        _log.debug(Log.packRow("No inbound or outbound tunnels" +
+                                               " -> Reporting what the pool has",
+                                               "Free tunnels: " + freeTunnelCount,
+                                               "Outbound tunnels: " + outboundTunnelCount,
+                                               "Manager: " + (mgr != null ? "present" : "absent"),
+                                               "Building map: " + _currentlyBuildingMap.size() + " entries",
+                                               "Allowed: " + allowed,
+                                               "Wanted: " + wanted.size()));
                     }
                     // Kickstart inbound/outbound tunnels if missing to avoid stall
                     if (mgr != null) {
