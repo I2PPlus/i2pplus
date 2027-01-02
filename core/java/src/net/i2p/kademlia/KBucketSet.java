@@ -195,7 +195,8 @@ public class KBucketSet<T extends SimpleDataStructure> {
             }
         } else {
             if (_log.shouldInfo()) {
-                _log.info("Failed to add peer to DHT bucket -> Probably us: " + peer);
+                _log.info("Failed to add peer to DHT bucket -> Probably us: [" +
+                          peer.toBase64().substring(0, 6) + "]");
             }
             return false;
         }
