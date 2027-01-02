@@ -693,11 +693,12 @@ public abstract class TransportImpl implements Transport {
         long allTime = now - msg.getCreated();
         if (allTime > 5000 && debug) {
             // new Date(sendTime) was a duration formatted as a calendar date
-            _log.debug("[" + style + "] Slow send completed -> " + (sendSuccessful ? "Succeeded" : "Failed")
-                       + "\n* From preparation to completion: " + DataHelper.formatDuration(allTime)
-                       + durationClause("Send", sendTime)
-                       + " * Failed transports: " + msg.getFailedTransports()
-                       + (sendSuccessful ? " * Succeeded on: " + style : ""));
+            _log.debug(Log.packRow("[" + style + "] Slow send completed -> " +
+                                   (sendSuccessful ? "Succeeded" : "Failed"),
+                                   "From preparation to completion: " +
+                                       DataHelper.formatDuration(allTime),
+                                   durationSegment("Send", sendTime),
+                                   "Failed transports: " + msg.getFailedTransports()));
         }
         if (allTime > 60000 && sendSuccessful && _log.shouldWarn()) {
             Hash to = msg.getTarget().getIdentity().calculateHash();
@@ -919,7 +920,21 @@ public abstract class TransportImpl implements Transport {
      * @since 0.9.72+
      */
     static String durationClause(String label, long duration) {
-        return duration >= 0 ? " * " + label + ": " + DataHelper.formatDuration(duration) : "";
+        return duration >= 0 ? " * " + durationSegment(label, duration) : "";
+    }
+
+    /**
+     * <p>The same measurement as {@link #durationClause}, as a {@link Log#packRow}
+     * segment: no leading separator, and null when there is no duration to name,
+     * which the packer skips.
+     *
+     * @param label the segment key, in the house prose form
+     * @param duration the interval in ms, or -1 when unknown
+     * @return the segment, or null when the measurement was never taken
+     * @since 0.9.72+
+     */
+    static String durationSegment(String label, long duration) {
+        return duration >= 0 ? label + ": " + DataHelper.formatDuration(duration) : null;
     }
 
     /**

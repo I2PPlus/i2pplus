@@ -2374,10 +2374,11 @@ public int getEstimatedRTT(Hash peer) {
         if (_log.shouldInfo())
             // an unset old host or hostname config is the normal auto state,
             // so those segments are left out rather than logged as null
-            _log.info("NTCP host check ->" +
-                      (isBlank(ohost) ? "" : " Old host: " + ohost) +
-                      (isBlank(name) ? "" : " * Config host: " + name) +
-                      " * Auto enabled: " + enabled + " * SSU OK: " + ssuOK);
+            _log.info(Log.packRow("NTCP host check -> Deciding the host to advertise",
+                                  isBlank(ohost) ? null : "Old host: " + ohost,
+                                  isBlank(name) ? null : "Config host: " + name,
+                                  "Auto enabled: " + enabled,
+                                  "SSU OK: " + ssuOK));
         if (wantsAutoHost(enabled, ssuOK)) {
             if (!ssuOK) {
                 if (_log.shouldWarn())

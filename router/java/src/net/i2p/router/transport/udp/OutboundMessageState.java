@@ -572,12 +572,10 @@ class OutboundMessageState implements CDPQEntry {
             }
             _pushCount++;
             if (_log.shouldDebug()) {
-                String detail = fragmentDetail();
-                if (detail.isEmpty()) {
-                    _log.debug("Pushed " + rv + " fragments -> " + messageTag());
-                } else {
-                    _log.debug("Pushed " + rv + " fragments -> " + messageTag() + "\n* " + detail);
-                }
+                // The packer drops an empty segment, so a message with no
+                // fragment detail to report is the same row as one with it.
+                _log.debug(Log.packRow("Pushed " + rv + " fragments -> " + messageTag(),
+                                       fragmentDetail()));
             }
         } else {
             if (_log.shouldDebug())

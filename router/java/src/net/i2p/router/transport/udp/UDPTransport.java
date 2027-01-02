@@ -2576,9 +2576,10 @@ public class UDPTransport extends TransportImpl {
                             if (count == 0 || sinceSelected > 2*60*1000) {
                                 // Rate limit to prevent rapid churn after transition to firewalled or at startup
                                 if (_log.shouldWarn())
-                                    _log.warn("Rebuilding the external address -> Selecting new introducer"
-                                              + (count <= 1 ? "" : "s (" + count + ")")
-                                              + "\n* Peer: " + peer.toShortString());
+                                    _log.warn(Log.packRow("Rebuilding the external address" +
+                                                          " -> Selecting a new introducer" +
+                                                          (count <= 1 ? "" : "s (" + count + ')'),
+                                                          "Peer: " + peer.toShortString()));
                                 rebuildExternalAddress(ipv6);
                             }
                         }
@@ -3286,7 +3287,7 @@ public class UDPTransport extends TransportImpl {
                 // peer is waaaay idle, drop the con and queue it up as a new con
                 dropPeer(peer, false, "proactive reconnection");
                 msg.timestamp("peer is really idle, dropping con and reestablishing");
-                if (_log.shouldDebug()) {_log.debug("Proactive reestablish to " + to);}
+                if (_log.shouldDebug()) {_log.debug("Proactive reestablish to [" + to.toShortBase64() + ']');}
                 _establisher.establish(msg);
                 _context.statManager().addRateData("udp.proactiveReestablish", now-lastSend, now-peer.getKeyEstablishedTime());
                 return;
@@ -3296,7 +3297,7 @@ public class UDPTransport extends TransportImpl {
             _fragments.add(msg);
         } else {
             if (_log.shouldDebug())
-                _log.debug("Establish new connection to " + to);
+                _log.debug("Establish new connection to [" + to.toShortBase64() + ']');
             msg.timestamp("Establishing a new connection");
             _establisher.establish(msg);
         }
