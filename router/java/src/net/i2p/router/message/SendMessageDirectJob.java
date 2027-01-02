@@ -179,14 +179,51 @@ public class SendMessageDirectJob extends JobImpl {
         return m.getClass().getSimpleName();
     }
 
+    /**
+     * <p>The row for a send whose message aged out before the job ran.
+     * <p>No "message" after the type name. Every I2NP message class is named for what
+     * it is, so the live rows read {@code DatabaseSearchReplyMessage message} - the
+     * word repeating the tail of the value beside it - on 374 of them in one 7h
+     * window.
+     *
+     * @param typeName the message type, from {@link #messageTypeName()}
+     * @param targetTag the peer in the bracketed six-character form the console
+     *                  linkifier parses
+     * @param expiredMs how far past its own deadline the message was when the job
+     *                  ran, in ms
+     * @return the row, on one line, never null
+     * @since 0.9.72+
+     */
+    static String timeoutRow(String typeName, String targetTag, long expiredMs) {
+        return "Timed out sending " + typeName + " to [" + targetTag + "] -> Expired " +
+               DataHelper.formatDuration(expiredMs) + " ago";
+    }
+
+    /**
+     * <p>The row for a send that asked the netdb for the peer and got nothing back.
+     * <p>The search time goes through the duration formatter. The row printed the raw
+     * millisecond difference, which reads as a count of nothing and put a four-digit
+     * number where a duration belongs.
+     *
+     * @param targetTag the peer in the bracketed six-character form
+     * @param typeName the message type that could not be sent
+     * @param searchMs how long the lookup had run when it was given up on, in ms
+     * @return the row, packed onto as few lines as the column holds, never null
+     * @since 0.9.72+
+     */
+    static String notFoundRow(String targetTag, String typeName, long searchMs) {
+        return Log.packRow("Unable to find router [" + targetTag + "] -> Not sent",
+                           "Message: " + typeName,
+                           "Searched: " + DataHelper.formatDuration(searchMs));
+    }
+
     public void runJob() {
         long now = getContext().clock().now();
 
         if (_expiration < now) {
             if (_log.shouldWarn()) {
-                _log.warn("Timed out sending " + messageTypeName() + " message to [" +
-                          _targetHash.toShortBase64() + "] -> Expired " +
-                          DataHelper.formatDuration(now - _expiration) + " ago");
+                _log.warn(timeoutRow(messageTypeName(), _targetHash.toShortBase64(),
+                                     now - _expiration));
                 if (_log.shouldDebug())
                     _log.debug("Message details:" + _message);
             }
@@ -215,9 +252,8 @@ public class SendMessageDirectJob extends JobImpl {
                     _alreadySearched = true;
                 } else {
                     if (_log.shouldInfo()) {
-                        _log.info("Unable to find router [" + _targetHash.toShortBase64() +
-                                  "] to send " + messageTypeName() + " message to after searching for " +
-                                  (getContext().clock().now()-_searchOn) + "ms");
+                        _log.info(notFoundRow(_targetHash.toShortBase64(), messageTypeName(),
+                                              getContext().clock().now() - _searchOn));
                         if (_log.shouldDebug())
                             _log.debug("Message details:" + _message);
                     }
