@@ -1067,7 +1067,9 @@ public class POP3MailBox implements NewMailListener {
             i++;
             if (!foo.startsWith("+OK")) {
                 if (_log.shouldDebug()) {
-                    _log.debug("POP3 reply " + i + " of " + cmds.size() + " rejected\n* Response: " + foo.trim());
+                    _log.debug(Log.packRow("POP3 reply rejected -> Marking the command as failed",
+                                           "Reply: " + i + " of " + cmds.size(),
+                                           "Response: " + foo.trim()));
                 }
                 if (result) {lastError = foo;} // actually the first error, for better info to the user
                 result = false;
