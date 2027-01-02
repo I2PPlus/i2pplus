@@ -1774,7 +1774,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                     int newuid = Integer.parseInt(a.getValue());
                     if (newuid != uid) {
                         if (_log.shouldDebug())
-                            _log.debug("Updating UID from " + uid + " to " + newuid + " for " + fp);
+                            _log.debug(Log.packRow("Updating the pinhole UID from " + uid +
+                                                   " to " + newuid,
+                                                   "Forward: " + forwardLabel(fp)));
                         fp.setUID(newuid);
                     }
                 } catch (NumberFormatException nfe) { /* ignored */ }
@@ -2104,9 +2106,13 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                                 keep = exp > now;
                                 if (_log.shouldDebug()) {
                                     if (keep)
-                                           _log.debug("Deprecated address not expired, continue forwarding: " + v6port);
+                                           _log.debug(Log.packRow("Deprecated address not expired" +
+                                                                  " -> Continuing the forward",
+                                                                  "Forward: " + forwardLabel(v6port)));
                                     else
-                                           _log.debug("Deprecated address expired, stop forwarding: " + v6port);
+                                           _log.debug(Log.packRow("Deprecated address expired" +
+                                                                  " -> Stopping the forward",
+                                                                  "Forward: " + forwardLabel(v6port)));
                                 }
                             } else {
                                 try {
@@ -2116,7 +2122,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                                         v6port.setExpiration(now + 24*60*60*1000L);
                                         keep = true;
                                         if (_log.shouldWarn())
-                                            _log.warn("Address now deprecated, continue forwarding for 24h: " + v6port);
+                                            _log.warn(Log.packRow("Address now deprecated" +
+                                                                  " -> Continuing the forward for 24h",
+                                                                  "Forward: " + forwardLabel(v6port)));
                                     }
                                 } catch (UnknownHostException uhe) { /* ignored */ }
                             }
@@ -2162,6 +2170,26 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
         if(p == ForwardPort.PROTOCOL_TCP_IPV4)
             return "TCP";
         return "?";
+    }
+
+    /**
+     * <p>The port mapping a log row names: the protocol and the external port, and
+     * for an IPv6 forward the address the mapping sits on.
+     * <p>The full {@code ForwardPort} rendering adds the service name, the pinhole
+     * UID and an absolute expiry, and those columns put the five forwarding rows at
+     * 110 to 128 characters - past the end of the log page - with an epoch stamp no
+     * reader can turn into an age.
+     *
+     * @param port the mapping to name
+     * @return the label for a log row, never null
+     * @since 0.9.72+
+     */
+    private static String forwardLabel(ForwardPort port) {
+        String proto = protoToString(port.protocol);
+        if (port.isIP6)
+            return "IPv6 " + proto + " forward on " + ((IPv6ForwardPort) port).getIP() +
+                   ':' + port.portNumber;
+        return proto + " forward on port " + port.portNumber;
     }
 
     /** <p>The UPnP operation thread numbers, harvested back when an operation finishes. */
@@ -2242,7 +2270,9 @@ public class UPnP extends ControlPoint implements DeviceChangeListener, EventLis
                     IPv6ForwardPort v6port = (IPv6ForwardPort) port;
                     if (v6port.getExpiration() > 0) {
                         if (_log.shouldDebug())
-                            _log.debug("Not reporting result for deprecated " + v6port + " - " + fps.reasonString);
+                            _log.debug(Log.packRow("Not reporting a result for a deprecated forward" +
+                                                   " -> " + fps.reasonString,
+                                                   "Forward: " + forwardLabel(v6port)));
                         continue;
                     }
                 }
