@@ -257,8 +257,9 @@ public class I2PTunnel extends EventDispatcherImpl implements Logging {
             case NOGUI:  // --nogui
                 gui = false;
                 if (_log.shouldWarn())
-                    _log.warn(getPrefix() + "The `-nogui' option of I2PTunnel is deprecated.\n"
-                          + "Use `-cli', `-nocli' (aka `-wait') or `-die' instead.");
+                    _log.warn(getPrefix() + "The `-nogui' option of I2PTunnel is deprecated"
+                          + " -> Use one of these instead"
+                          + "\n* `-cli', `-nocli' (aka `-wait') or `-die'");
 
             // fall through
             case 'c':  // -c, -cli, --cli
