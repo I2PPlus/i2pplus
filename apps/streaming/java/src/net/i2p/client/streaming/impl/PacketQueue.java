@@ -570,9 +570,9 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
                  // means depends on the connection - see softFailureResendsNow().
                  final boolean connectPhase = con.getHighestAckedThrough() < 0;
                  _log.warnThrottled("statusBestEffortFail",
-                                    statusRow("Best-effort delivery failed" +
-                                              (connectPhase ? "Retransmit scheduled"
-                                                            : "Left to the retransmit timer"),
+                                    statusRow("Best-effort delivery failed",
+                                              connectPhase ? "Retransmit scheduled"
+                                                           : "Left to the retransmit timer",
                                               status, msgId, con.shortLabel()));
                  _messageStatusMap.remove(id);
                  if (softFailureResendsNow(status, connectPhase)) {
@@ -778,8 +778,30 @@ class PacketQueue implements SendMessageStatusListener, Closeable {
      * @since 0.9.72+
      */
     static String statusRow(String head, int status, long msgId, String connection) {
+        return statusRow(head, statusWords(status), status, msgId, connection);
+    }
+
+    /**
+     * <p>The same row with the outcome written by the caller in place of the words the
+     * status code maps to. A report whose head already names the status - the
+     * best-effort failure row says which kind it is - would otherwise print the same
+     * phrase twice in one row, once in the head and once as the first segment.
+     *
+     * @param head the finding up to the arrow, never null
+     * @param outcome what this router did about the status, as the segment after the
+     *                arrow, never null
+     * @param status the status code the router reported, as defined in
+     *               {@link MessageStatusMessage}
+     * @param msgId the message the router reported on
+     * @param connection the connection labelled as {@code Connection.shortLabel()}
+     *                   renders it, null when no connection is known
+     * @return the row, packed onto as few lines as the column holds, never null
+     * @since 0.9.72+
+     */
+    static String statusRow(String head, String outcome, int status, long msgId,
+                            String connection) {
         List<String> segs = new ArrayList<>(4);
-        segs.add(statusWords(status));
+        segs.add(outcome);
         segs.add("Status: " + status);
         segs.add("MsgID: " + msgId);
         if (connection != null && !connection.isEmpty())

@@ -97,4 +97,23 @@ public class PacketQueueStatusRowTest {
             assertTrue(line + " is " + line.length() + " cols", line.length() <= 100);
         }
     }
+
+    /**
+     * <p>A report whose head already names the status does not say it twice. The live
+     * best-effort row ran its two head halves together as {@code "failedRetransmit
+     * scheduled"} and then repeated the same phrase as the first segment; the outcome now
+     * sits after the arrow and the status phrase appears once.
+     */
+    @Test
+    public void theOutcomeReplacesTheStatusWords() {
+        String row = PacketQueue.statusRow("Best-effort delivery failed",
+                                           "Retransmit scheduled",
+                                           MessageStatusMessage.STATUS_SEND_BEST_EFFORT_FAILURE,
+                                           7L, null);
+        assertEquals(row, 1, row.split("\n").length);
+        assertTrue(row, row.startsWith("Best-effort delivery failed -> "));
+        assertTrue(row, row.contains("Retransmit scheduled"));
+        assertEquals(row, 1, row.split("Best-effort delivery", -1).length - 1);
+        assertTrue(row, row.endsWith(" * MsgID: 7"));
+    }
 }
