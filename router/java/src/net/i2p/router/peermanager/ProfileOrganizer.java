@@ -3051,18 +3051,18 @@ public class ProfileOrganizer {
 
             // Step 9: Log and record stats
             if (_log.shouldInfo()) {
-                // Fallback additions are the event; zero is the norm and stays
-                // out of the line so the three tier counts fit one row.
-                String fastExtra = added > 0 ? " (fallback +" + added + ')' : "";
-                String capExtra = highCapAdded > 0 ? " (fallback +" + highCapAdded + ')' : "";
-                _log.info("Profiles reorganized -> Expired " + expiredCount + " profiles" +
-                          " * Retained: " + profileCount +
-                          "\n* Capacity score: " + num(_thresholdCapacityValue) +
-                          " * Speed score: " + num(_thresholdSpeedValue) +
-                          " * Integration score: " + num(_thresholdIntegrationValue) +
-                          "\n* Fast peers: " + _fastPeers.size() + fastExtra +
-                          " * High-capacity peers: " + _highCapacityPeers.size() + capExtra +
-                          " * Quality peers: " + qualityCount);
+                // Fallback additions are the event; zero is the norm, so the
+                // segment is left off rather than printed as "via fallback: 0".
+                _log.info(Log.packRow("Profiles reorganized -> Expired " + expiredCount + " profiles",
+                                      "Retained: " + profileCount,
+                                      "Capacity score: " + num(_thresholdCapacityValue),
+                                      "Speed score: " + num(_thresholdSpeedValue),
+                                      "Integration score: " + num(_thresholdIntegrationValue),
+                                      "Fast peers: " + _fastPeers.size(),
+                                      added > 0 ? "Fast via fallback: " + added : null,
+                                      "High-capacity peers: " + _highCapacityPeers.size(),
+                                      highCapAdded > 0 ? "High capacity via fallback: " + highCapAdded : null,
+                                      "Quality peers: " + qualityCount));
             }
 
             long total = System.currentTimeMillis() - start;
