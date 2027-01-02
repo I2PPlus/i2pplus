@@ -2780,10 +2780,11 @@ void noteEstablishmentRtt(int rttMs) {
                     FloodfillNetworkDatabaseFacade fndf = (FloodfillNetworkDatabaseFacade) _context.netDb();
                     if (isNewerOrNew(old, ri) && fndf.floodConditional(ri)) {
                         if (_log.shouldDebug())
-                            _log.debug("Flooded the RouterInfo: " + h);
+                            _log.debug("Flooded the RouterInfo for [" + h.toShortBase64() + ']');
                     } else {
                         if (_log.shouldInfo())
-                            _log.info("Flood request but we didn't: " + h);
+                            _log.info("Flood requested but not sent for RouterInfo [" +
+                                      h.toShortBase64() + ']');
                     }
                 }
             } catch (IllegalArgumentException iae) {

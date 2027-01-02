@@ -3201,7 +3201,7 @@ public class EstablishmentManager {
                 OutboundEstablishState2.IntroState istate = state2.getIntroState(h);
                 if (istate == INTRO_STATE_INIT) {
                     if (_log.shouldDebug())
-                        _log.debug("[SSU] Looking up Introducer " + h + " for " + state);
+                        _log.debug("[SSU] Looking up Introducer [" + h.toShortBase64() + "] for " + state);
                     istate = INTRO_STATE_LOOKUP_SENT;
                     state2.setIntroState(h, istate);
                     // No success job: the reply is handled by the next

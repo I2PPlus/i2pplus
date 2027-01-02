@@ -135,15 +135,17 @@ public class AliasedTunnelPool extends TunnelPool {
         NetworkDatabaseFacade ndb = _context.clientNetDb(primary);
         if (!(ndb instanceof FloodfillNetworkDatabaseFacade)) {
             if (_log.shouldWarn())
-                _log.warn("No FloodfillNetworkDatabaseFacade " + ndb + " for " + primary +
-                          " to copy LeaseSet from");
+                _log.warn("No FloodfillNetworkDatabaseFacade " + ndb + " for destination [" +
+                          primary.toShortBase32() + "] to copy LeaseSet from");
             return null;
         }
         FloodfillNetworkDatabaseFacade db = (FloodfillNetworkDatabaseFacade) ndb;
         LeaseSet ls =  db.lookupLeaseSetLocally(primary);
         if (ls == null) {
             if (_log.shouldWarn())
-                _log.warn("No primary LeaseSet " + primary + " to copy for " + getSettings().getDestination() + " in Db " + db);
+                _log.warn("No primary LeaseSet for destination [" + primary.toShortBase32() +
+                      "] to copy for [" + getSettings().getDestination().toShortBase32() +
+                      "] in Db " + db);
             return null;
         }
         // copy and cap lease end dates

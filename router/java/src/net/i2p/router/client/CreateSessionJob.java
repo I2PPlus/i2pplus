@@ -47,7 +47,9 @@ class CreateSessionJob extends JobImpl {
 
     public void runJob() {
         Hash dest = _config.getDestination().calculateHash();
-        if (_log.shouldInfo()) {_log.info("Requesting LeaseSet for destination: " + dest);}
+        if (_log.shouldInfo()) {
+            _log.info("Requesting LeaseSet for destination [" + dest.toShortBase32() + ']');
+        }
         ClientTunnelSettings settings = new ClientTunnelSettings(dest);
         Properties props = new Properties();
 
