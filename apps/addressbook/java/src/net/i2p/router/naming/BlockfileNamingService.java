@@ -218,11 +218,11 @@ public class BlockfileNamingService extends DummyNamingService {
                     if (context.isRouterContext())
                         _log.logAlways(Log.WARN, "The hosts database was not closed cleanly or is still open by another process");
                     else
-                        _log.logAlways(Log.WARN, "The hosts database is possibly in use by another process, perhaps the router? " +
-                                       "The database is not designed for simultaneous access by multiple processes.\n" +
-                                       "If you are using clients outside the router JVM, consider using the hosts.txt " +
-                                       "naming service with " +
-                                       "i2p.naming.impl=net.i2p.client.naming.HostsTxtNamingService");
+                        _log.logAlways(Log.WARN, "The hosts database may be in use by another process" +
+                                       " -> Not designed for simultaneous access" +
+                                       "\n* If you use clients outside the router JVM, use the hosts.txt " +
+                                       "naming service" +
+                                       "\n* Set i2p.naming.impl=net.i2p.client.naming.HostsTxtNamingService");
                 }
             } catch (IOException ioe) {
                 if (raf != null) {
