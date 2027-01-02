@@ -1541,8 +1541,10 @@ class ClientConnectionRunner {
                                + " * Session: " + _sessId);
                 } else {
                     _log.warnThrottled("client-status-queue-full",
-                                       "Sending the delivery status update failed -> " + DataHelper.messageOf(ime)
-                                       + "\n* Message: " + _messageId + " * Retrying in " + delay + "ms");
+                                       Log.packRow("Sending the delivery status update failed -> " +
+                                                   DataHelper.messageOf(ime),
+                                                   "Message: " + _messageId,
+                                                   "Retrying in: " + DataHelper.formatDuration(delay)));
                 }
             }
         }

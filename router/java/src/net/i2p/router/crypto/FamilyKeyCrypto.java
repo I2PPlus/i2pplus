@@ -513,8 +513,9 @@ public class FamilyKeyCrypto {
             rv = Result.BAD_SIG;
             _negativeCache.put(h, rv);
             if (_log.shouldInfo())
-                _log.info("Family signature rejected for " + name + " belonging to [" + h.toShortBase64() + "]" +
-                          "\n* Signature: " + ssig);
+                _log.info(Log.packRow("Family signature rejected for " + name +
+                                      " belonging to [" + h.toShortBase64() + ']',
+                                      "Signature: " + ssig));
         }
         return rv;
     }

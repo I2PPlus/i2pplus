@@ -2819,15 +2819,21 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                     _log.warn("Dispatch failed -> Gateway missing or expired, trying another outbound tunnel * To: " + _toString);
                 }
                 if (_log.shouldDebug()) {
-                    _log.debug("Dispatch failed -> Reporting what was chosen for " + _toString +
-                               "\n* Outbound tunnel ID: " +
-                               (_outTunnel != null ? _outTunnel.getSendTunnelId(0) : "none") +
-                               " * Lease tunnel ID: " +
-                               (_lease != null ? _lease.getTunnelId() : "none") +
-                               " * Message size: " + (_msg != null ? _msg.getMessageSize() : 0) + " bytes" +
-                               "\n* Lease gateway: " +
-                               (_lease != null ? "[" + _lease.getGateway().toShortBase64() + "]" : "none") +
-                               (_lease != null ? _lease.toString() : "\n* No lease"));
+                    // The lease's expiry is the usual reason a dispatch fails, so it
+                    // is on the row beside the ids it belongs to.
+                    _log.debug(Log.packRow("Dispatch failed -> Reporting what was chosen",
+                                           "To: " + _toString,
+                                           "Outbound tunnel ID: " +
+                                               (_outTunnel != null ? _outTunnel.getSendTunnelId(0) : "none"),
+                                           "Lease tunnel ID: " +
+                                               (_lease != null ? _lease.getTunnelId() : "none"),
+                                           "Lease gateway: " +
+                                               (_lease != null ? "[" + _lease.getGateway().toShortBase64() + ']'
+                                                : "none"),
+                                           _lease != null ?
+                                               "Lease expires: " + DataHelper.formatTime(_lease.getEndTime()) : null,
+                                           "Message size: " +
+                                               (_msg != null ? _msg.getMessageSize() : 0) + " bytes"));
                 }
                 TunnelInfo failover = selectOutboundTunnel(_to);
                 if (failover != null && !failover.equals(_outTunnel)) {
@@ -3232,9 +3238,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
         }
         if (_log.shouldDebug()) {
             String lsInfo = _leaseSet != null ?
-                ("LS [" + _leaseSet.getHash().toShortBase32() + "]" +
-                 " leases=" + _leaseSet.getLeaseCount() +
-                 " current=" + _leaseSet.isCurrent(Router.LEASE_FUDGE_FACTOR)) :
+                ("LeaseSet: [" + _leaseSet.getHash().toShortBase32() + "]" +
+                 " * Leases: " + _leaseSet.getLeaseCount() +
+                 " * Current: " + _leaseSet.isCurrent(Router.LEASE_FUDGE_FACTOR)) :
                 null;
             if (!statusToString.isEmpty() && !statusToString.equals("Unknown status")) {
                 // LS-not-found is routine (cooldown, negative cache) — demote to info;
@@ -3243,9 +3249,9 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
                 // gets the status message.
                 int level = (status == MessageStatusMessage.STATUS_SEND_FAILURE_NO_LEASESET)
                     ? Log.INFO : Log.DEBUG;
-                _log.log(level, "Send FAIL to " + _toString + " after " +
-                          sendTime + "ms -> " + statusToString +
-                          (lsInfo != null ? "\n* " + lsInfo : ""));
+                _log.log(level, Log.packRow("Send FAIL to " + _toString + " after " +
+                                            sendTime + "ms -> " + statusToString,
+                                            lsInfo));
             } else {
                 _log.debug("Send FAIL to " + _toString + " after " + sendTime +
                            "ms (status " + status + ")");
@@ -3280,8 +3286,10 @@ public class OutboundClientMessageOneShotJob extends JobImpl {
             if (nudgeKey != null) {
                 int nudged = getContext().tunnelManager().ensurePoolsFor(nudgeKey);
                 if (nudged == 0 && _log.shouldDebug()) {
-                    _log.debug("Starvation nudge for status " + status +
-                               " found no local pools for client " + nudgeKey);
+                    _log.debug(Log.packRow("Starvation nudge found no local pools" +
+                                           " -> Leaving the pools as they are",
+                                           "Failure: " + statusToString,
+                                           "Client: [" + nudgeKey.toShortBase32() + ']'));
                 }
             }
         }

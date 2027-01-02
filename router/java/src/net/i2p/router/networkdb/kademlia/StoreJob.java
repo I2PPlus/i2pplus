@@ -265,8 +265,10 @@ abstract class StoreJob extends JobImpl {
                     int peerTimeout = _facade.getPeerTimeout(peer);
                     if (_log.shouldInfo()) {
                         int attempts = _state.getAttemptedCount() + 1;
-                        _log.info("Sending key [" + _state.getTarget().toShortBase32() + "] " +
-                                   (attempts > 1 ? "(Attempt: " + attempts + ")" : "") + "\n* To: " + closestHashes);
+                        _log.info(Log.packRow("Sending key [" + _state.getTarget().toShortBase32() +
+                                              "] -> Storing it on the closest peers",
+                                              attempts > 1 ? "Attempt: " + attempts : null,
+                                              "To: " + closestHashes));
                     }
                     _state.addPending(peer);
                     sendStore((RouterInfo)ds, peerTimeout);
