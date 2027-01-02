@@ -217,7 +217,8 @@ public class ExploreJob extends SearchJob {
             }
         } else {
             if (_log.shouldDebug()) {
-                _log.debug("Direct exploratory DbLookupMessage to [" + ident.calculateHash().toShortBase64() + "]\n*" + msg);
+                _log.debug("Direct exploratory DbLookupMessage -> To: [" +
+                           ident.calculateHash().toShortBase64() + "] * Message: " + msg);
             }
             outMsg = msg;
         }

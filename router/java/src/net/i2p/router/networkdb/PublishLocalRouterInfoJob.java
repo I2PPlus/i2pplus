@@ -130,8 +130,8 @@ public class PublishLocalRouterInfoJob extends JobImpl {
                     _log.info("Republishing early -> Addresses, costs or caps have changed"
                               + "\n* Old caps: " + oldRI.getCapabilities()
                               + " * New caps: " + newcaps
-                              + "\nOLD:\n" +
-                              oldAddrs + "\nNEW:\n" + newAddrs);
+                              + "\n* Old addresses: " + oldAddrs
+                              + "\n* New addresses: " + newAddrs);
             }
             ri.setPublished(getContext().clock().now());
             Properties stats = getContext().statPublisher().publishStatistics();

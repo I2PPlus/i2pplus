@@ -581,12 +581,12 @@ public class FamilyKeyCrypto {
                 _context.router().saveConfig(changes, null);
 
             _log.logAlways(Log.INFO, "Created new private key for netdb family \"" + _fname +
-                           "\" in keystore: " + ks.getAbsolutePath() + "\n" +
-                           "Copy the keystore to the other routers in the family,\n" +
-                           "and add the following entries to their router.config file:\n" +
-                           PROP_FAMILY_NAME + '=' + _fname + '\n' +
-                           PROP_KEYSTORE_PASSWORD + '=' + KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD + '\n' +
-                           PROP_KEY_PASSWORD + '=' + keyPassword);
+                           "\" -> Keystore: " + ks.getAbsolutePath() +
+                           "\n* Copy the keystore to the other routers in the family" +
+                           "\n* Add these entries to their router.config file:" +
+                           "\n* " + PROP_FAMILY_NAME + '=' + _fname +
+                           "\n* " + PROP_KEYSTORE_PASSWORD + '=' + KeyStoreUtil.DEFAULT_KEYSTORE_PASSWORD +
+                           "\n* " + PROP_KEY_PASSWORD + '=' + keyPassword);
 
         X509Certificate cert = (X509Certificate) rv[2];
         exportCert(cert);
@@ -608,10 +608,10 @@ public class FamilyKeyCrypto {
             boolean success = CertUtil.saveCert(cert, out);
             if (success) {
                 _log.logAlways(Log.INFO, "Created new public key certificate for NetDb Family \"" + _fname +
-                           "\" in file: " + out.getAbsolutePath() + "\n" +
-                           "The certificate will be associated with your router identity.\n" +
-                           "Copy the certificate to the directory $I2P/" + CERT_DIR + " for each of the other routers in the Family.\n" +
-                           "Give this certificate to an I2P developer for inclusion in the next I2P release.");
+                           "\" -> File: " + out.getAbsolutePath() +
+                           "\n* The certificate is associated with your router identity" +
+                           "\n* Copy it to the directory $I2P/" + CERT_DIR + " on each other router in the family" +
+                           "\n* Give it to an I2P developer for inclusion in the next release");
             } else {
                 _log.error("Saving the family key certificate failed");
             }
@@ -635,9 +635,10 @@ public class FamilyKeyCrypto {
             boolean success = CertUtil.saveCRL(crl, out);
             if (success) {
                 _log.logAlways(Log.INFO, "Created certificate revocation list (CRL) for NetDb Family \"" + _fname +
-                           "\" in file: " + out.getAbsolutePath() + "\n" +
-                           "Back up the keystore and CRL files and keep them secure.\n" +
-                           "If your private key is ever compromised, give the CRL to an I2P developer for publication.");
+                           "\" -> File: " + out.getAbsolutePath() +
+                           "\n* Back up the keystore and CRL files and keep them secure" +
+                           "\n* If the private key is ever compromised, give the CRL to an I2P developer " +
+                           "for publication");
             } else {
                 _log.error("Saving the family key CRL failed");
             }

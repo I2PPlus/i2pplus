@@ -1348,7 +1348,7 @@ class JobQueueScaler implements Runnable {
                             if (delayOnly)
                                 info.append(" * Send delay only");
                             _log.info("Scaling up immediately -> Runners: " + activeRunners + '/' + maxRunners +
-                                      " * Ready jobs: " + readyJobs + "\n*" + info.substring(3));
+                                      " * Ready jobs: " + readyJobs + "\n* " + info.substring(3));
                         }
                     }
                 } else {
