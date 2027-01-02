@@ -1,6 +1,8 @@
 package net.i2p.router;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -1317,38 +1319,43 @@ class JobQueueScaler implements Runnable {
                             _context.statManager().addRateData("jobQueue.scaleStepCapped", 1);
                         }
                         if (_log.shouldInfo()) {
-                            // The continuation line carries the level each signal
-                            // was measured against, then the signals that fired,
-                            // joined with the house separator.
-                            StringBuilder info = new StringBuilder(128);
-                            info.append(" * Lag threshold: ").append(lagThreshold).append("ms");
+                            // Each signal that fired is its own segment, beside the
+                            // level it was measured against; the packer decides how
+                            // many lines the breakdown needs.
+                            List<String> signals = new ArrayList<>(10);
+                            signals.add("Ready jobs: " + readyJobs);
+                            signals.add("Lag threshold: " + lagThreshold + "ms");
                             if (criticalLag)
-                                info.append(" * Critical lag: ").append(maxLag).append("ms");
+                                signals.add("Critical lag: " + maxLag + "ms");
                             if (criticalSlowJobs)
-                                info.append(" * Active job duration: ").append(activeJobMaxDuration).append("ms");
-                            if (hasTrendSignal)
-                                info.append(" * Queue growth: ").append(queueGrowth)
-                                    .append(" * Send wait delta: ").append(delayDelta);
+                                signals.add("Active job duration: " + activeJobMaxDuration + "ms");
+                            if (hasTrendSignal) {
+                                signals.add("Queue growth: " + queueGrowth);
+                                signals.add("Send wait delta: " + delayDelta);
+                            }
                             if (jobsBeingDropped)
-                                info.append(" * Jobs dropped: ").append(droppedJobs);
+                                signals.add("Jobs dropped: " + droppedJobs);
                             if (testJobsDominant)
-                                info.append(" * Test jobs: ").append(testJobCount)
-                                    .append(" (").append(testJobCount * 100 / Math.max(activeRunners, 1))
-                                    .append("% of runners)");
-                            if (suppressNormal && emergencyNow)
-                                info.append(" * Emergency override * CPU: ").append(cpuLoad).append('%')
-                                    .append(" * GC pause: ").append(gcPause).append("ms");
-                            if (capStep)
+                                signals.add("Test jobs: " + testJobCount + " (" +
+                                            testJobCount * 100 / Math.max(activeRunners, 1) +
+                                            "% of runners)");
+                            if (suppressNormal && emergencyNow) {
+                                signals.add("Emergency override");
+                                signals.add("CPU: " + cpuLoad + '%');
+                                signals.add("GC pause: " + gcPause + "ms");
+                            }
+                            if (capStep) {
                                 if (networkCongested)
-                                    info.append(" * Step capped by congestion");
+                                    signals.add("Step capped by congestion");
                                 if (bandwidthQueued)
-                                    info.append(" * Step capped by bandwidth queue");
+                                    signals.add("Step capped by bandwidth queue");
                                 if (buildRequestsRejected)
-                                    info.append(" * Full step, tunnel requests refused");
+                                    signals.add("Full step, tunnel requests refused");
+                            }
                             if (delayOnly)
-                                info.append(" * Send delay only");
-                            _log.info("Scaling up immediately -> Runners: " + activeRunners + '/' + maxRunners +
-                                      " * Ready jobs: " + readyJobs + "\n* " + info.substring(3));
+                                signals.add("Send delay only");
+                            _log.info(Log.packRow("Scaling up immediately -> Runners: " + activeRunners +
+                                                  '/' + maxRunners, signals));
                         }
                     }
                 } else {
