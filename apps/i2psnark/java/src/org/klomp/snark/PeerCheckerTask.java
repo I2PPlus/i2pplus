@@ -296,10 +296,10 @@ class PeerCheckerTask implements Runnable {
                     removed.add(peer);
                 } else if (overBWLimitChoke) {
                     if (_log.shouldDebug())
-                        _log.debug("Choking " + SnarkLogFormatter.peer(peer)
-                                   + " -> Over the upload limit"
-                                   + "\n* From this peer: " + upload + " bytes"
-                                   + " * Total: " + uploaded + " bytes");
+                        _log.debug(Log.packRow("Choking " + SnarkLogFormatter.peer(peer) +
+                                               " -> Over the upload limit",
+                                               "From this peer: " + upload + " bytes",
+                                               "Total: " + uploaded + " bytes"));
                     peer.setChoking(true);
                     uploaders--;
                     interestedUploaders--;

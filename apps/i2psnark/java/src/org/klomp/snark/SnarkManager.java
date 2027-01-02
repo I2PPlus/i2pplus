@@ -6974,7 +6974,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                 } catch (Snark.RouterException e) {
                     addMessage(
                             _t("Error: Could not add torrent: {0}", name) + ": " + e.getMessage());
-                    _log.error("Unable to add torrent: " + name + "\n* Reason: " + DataHelper.messageOf(e));
+                    _log.error(Log.packRow("Unable to add torrent -> Aborting the load pass",
+                                           "Torrent: " + name,
+                                           "Reason: " + DataHelper.messageOf(e)));
                     // fatal: abort the pass. Returning here skips the cleanup of
                     // torrents whose files are gone, and an empty list tells the
                     // caller to skip autostart for this cycle.
@@ -6982,7 +6984,9 @@ public class SnarkManager implements CompleteListener, ClientApp, DisconnectList
                 } catch (RuntimeException e) {
                     addMessage(
                             _t("Error: Could not add torrent: {0}", name) + ": " + e.getMessage());
-                    _log.error("Unable to add torrent: " + name + "\n* Reason: " + DataHelper.messageOf(e));
+                    _log.error(Log.packRow("Unable to add torrent -> Disabling the torrent file",
+                                           "Torrent: " + name,
+                                           "Reason: " + DataHelper.messageOf(e)));
                     disableTorrentFile(name);
                 }
                 if (ok) {
