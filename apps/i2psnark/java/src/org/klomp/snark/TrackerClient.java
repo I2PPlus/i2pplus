@@ -90,6 +90,12 @@ public class TrackerClient implements Runnable {
     private static final String NOT_REGISTERED_3 = "torrent unauthorised"; // vuze
     /** <p>Error when the tracker returns an HTML page instead of data. */
     private static final String ERROR_GOT_HTML = "received html (invalid response)"; // fake return
+    /**
+     * <p>Error for an announce or scrape whose fetch returned nothing. The fetcher
+     * logs why a fetch failed, so this is the one announce failure that is already
+     * in the log - see {@link #reportedByFetcher(IOException)}.
+     */
+    static final String ERROR_NO_RESPONSE = "No response from ";
 
     /** <p>BEP 48 scrape path segment. */
     private static final String SCRAPE = "scrape";
@@ -1616,6 +1622,22 @@ public class TrackerClient implements Runnable {
                                                            : "Tracker: not named");
     }
 
+    /**
+     * <p>Did the fetcher already report this announce failure? A fetch that ends with
+     * no response is logged by the fetcher with the host, the reason, the path and the
+     * attempt counts, so the announce row for the same failure is a repeat of a row
+     * the operator already has. A tracker that answers - badly, slowly, with HTML - is
+     * not the fetcher's finding, and stays a warning of its own.
+     *
+     * @param ioe the failure the announce threw, never null
+     * @return whether the fetcher's own row already names this failure
+     * @since 0.9.72+
+     */
+    static boolean reportedByFetcher(IOException ioe) {
+        String msg = ioe.getMessage();
+        return msg != null && msg.startsWith(ERROR_NO_RESPONSE);
+    }
+
 
     /**
      * <p>Whether a tracker problem means this tracker will never accept the torrent,
@@ -1993,15 +2015,24 @@ public class TrackerClient implements Runnable {
                     // refused connection and "no tunnel available" are all just
                     // "Error communicating with tracker", which is no help at all
                     // when the failure is that every tracker is failing at once.
-                    if (_log.shouldWarn()) {
+                    if (reportedByFetcher(ioe)) {
+                        // EepGet wrote why the fetch failed, at WARN, with the host, the
+                        // reason, the path and the attempt counts. A second row naming
+                        // the same tracker repeats it: one live router wrote both rows
+                        // for each of 366 failed announces in 7h. It stays at DEBUG for
+                        // anyone tracing one announce end to end.
+                        if (_log.shouldDebug()) {
+                            _log.debug(communicateFailureRow(trackerHost(tr.announce),
+                                                             trackerFailure(tr.announce, ioe)));
+                        }
+                    } else if (_log.shouldWarn()) {
                         // One line. The cause is the fact - a read timeout, a
                         // refused connection and "no tunnel available" all read
                         // the same without it - and the tracker's own name is cut
                         // from the cause, which already names it. Throttled as a
                         // backstop; a tracker outage is per-announce.
-                        String host = trackerHost(tr.announce);
                         _log.warnThrottled("tracker-communicate",
-                                           communicateFailureRow(host,
+                                           communicateFailureRow(trackerHost(tr.announce),
                                                                  trackerFailure(tr.announce, ioe)));
                     }
                     tr.trackerProblems = ioe.getMessage();
@@ -2923,7 +2954,7 @@ public class TrackerClient implements Runnable {
         // (about 40 bytes per torrent), so allow up to 128K; only very large trackers exceed it
         byte[] fetched = _util.get(url, true, 1, 256, 128 * 1024, snark.getInfoHash());
         if (fetched == null || fetched.length == 0) {
-            throw new IOException("No response from " + tr.host);
+            throw new IOException(ERROR_NO_RESPONSE + tr.host);
         }
         // The HTML check only works if we didn't exceed the maxium fetch size specified in get(),
         // otherwise we already threw an IOE.
@@ -3121,7 +3152,7 @@ public class TrackerClient implements Runnable {
                         small ? 1024 : 32 * 1024,
                         snark.getInfoHash());
         if (fetched == null) {
-            throw new IOException("No response from " + tr.host);
+            throw new IOException(ERROR_NO_RESPONSE + tr.host);
         }
         if (fetched.length == 0) {
             throw new IOException("No data from " + tr.host);

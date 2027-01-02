@@ -1,5 +1,7 @@
 package org.klomp.snark;
 
+import java.io.IOException;
+
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -84,5 +86,24 @@ public class TrackerCommunicateRowTest {
         assertTrue(row, row.contains("Tracker: not named"));
         assertFalse("a double space: " + row, row.contains("  "));
         assertFalse(row, TrackerClient.communicateFailureRow(null, "Timeout").contains("  "));
+    }
+
+    /**
+     * <p>A fetch that came back with nothing is the fetcher's finding, and it writes its
+     * own warning for it: the live log carried both rows for each of 366 failed
+     * announces in 7h, one naming the reason and one naming only "No response". A
+     * tracker that answered - badly, or with an empty body - is our finding, and keeps
+     * its own warning.
+     */
+    @Test
+    public void onlyAFailedFetchIsAlreadyReported() {
+        assertTrue("the fetcher wrote this one: ",
+                   TrackerClient.reportedByFetcher(new IOException("No response from tracker.x.i2p")));
+        assertFalse("a tracker refusal is ours",
+                    TrackerClient.reportedByFetcher(new IOException("tracker.x.i2p response: denied")));
+        assertFalse("an empty body is ours",
+                    TrackerClient.reportedByFetcher(new IOException("No data from tracker.x.i2p")));
+        assertFalse("no message, no claim",
+                    TrackerClient.reportedByFetcher(new IOException()));
     }
 }

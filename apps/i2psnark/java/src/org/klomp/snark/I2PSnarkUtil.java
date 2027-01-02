@@ -1949,8 +1949,10 @@ public class I2PSnarkUtil implements DisconnectListener, DestCache {
             return true;
         } else {
             if (_log.shouldInfo())
-                _log.info("Fetch timed out (" + DataHelper.formatDuration(timeout)
-                          + ") -> " + fetchTarget(url));
+                _log.info(Log.packRow("Fetch ended without success" +
+                                      " -> The fetcher's own row names the reason",
+                                      "Budget: " + DataHelper.formatDuration(timeout),
+                                      fetchTarget(url)));
             return false;
         }
     }
