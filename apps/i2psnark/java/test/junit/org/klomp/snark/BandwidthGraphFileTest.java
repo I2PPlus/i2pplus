@@ -220,4 +220,19 @@ public class BandwidthGraphFileTest {
         msg = BandwidthGraph.failMessage(f, new IOException());
         assertTrue(msg.contains("IOException"));
     }
+
+    /**
+     * <p>A FileSystemException carries the path it failed on in its own message, and
+     * the row printed that path twice — {@code -> /path/x.dat: Operation not
+     * permitted * File: /path/x.dat}, 122 columns for one fact. The path is named
+     * once, wherever the exception put it.
+     */
+    @Test
+    public void testPathIsNotPrintedTwice() {
+        File f = new File(_dir, "i2p-snark-bandwidth.dat");
+        String path = f.getAbsolutePath();
+        String msg = BandwidthGraph.failMessage(f, new IOException(path + ": Operation not permitted"));
+        assertEquals("Bandwidth graph flush failed -> " + path + ": Operation not permitted", msg);
+        assertEquals("one path in the row: " + msg, path.length(), msg.length() - msg.replace(path, "").length());
+    }
 }

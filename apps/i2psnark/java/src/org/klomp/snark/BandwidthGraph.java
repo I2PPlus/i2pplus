@@ -413,11 +413,14 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
 
     /**
      * <p>One log line describing a persistence failure. No stack trace: an
-     * access-denied write says nothing beyond the path, which is printed too.
+     * access-denied write says nothing beyond the path.
+     * <p>The path is printed once. A {@code FileSystemException} message already
+     * names the file it failed on, and repeating it after the reason spends the
+     * columns the row has for the reason.
      *
      * @param file the file the flush tried to write
      * @param ioe the failure to describe
-     * @return the message, naming the reason and then the file
+     * @return the message, naming the reason and the file it failed on once
      * @since 0.9.72+
      */
     static String failMessage(File file, IOException ioe) {
@@ -429,6 +432,8 @@ public class BandwidthGraph extends SimpleTimer2.TimedEvent {
         } else {
             reason = ioe.getClass().getSimpleName();
         }
-        return "Bandwidth graph flush failed -> " + reason + " * File: " + file.getAbsolutePath();
+        String path = file.getAbsolutePath();
+        return reason.contains(path) ? "Bandwidth graph flush failed -> " + reason
+                                     : "Bandwidth graph flush failed -> " + reason + " * File: " + path;
     }
 }
