@@ -428,10 +428,16 @@ public class PluginStarter implements Runnable {
             if(ctx.router().getWhenStarted() > pluginUpdate.lastModified()) {
                 if (!FileUtil.extractZip(pluginUpdate, pluginDir)) {
                     pluginUpdate.delete();
-                    String foo = "Plugin '" + appName + "' failed to update! File '" + pluginUpdate +"' deleted. You may need to remove and install the plugin again.";
-                    log.error(foo);
+                    // The path is what the reader can act on, and it is long enough
+                    // to push the row off the page on its own, so the packer gives
+                    // it a line of its own.
+                    log.error(Log.packRow("Plugin '" + appName + "' update could not be extracted" +
+                                          " -> Deleted the update and disabled the plugin",
+                                          "Update file: " + pluginUpdate));
                     disablePlugin(appName);
-                    throw new Exception(foo);
+                    throw new Exception("Plugin '" + appName + "' failed to update, file '" +
+                                        pluginUpdate + "' deleted. You may need to remove and " +
+                                        "install the plugin again.");
                 } else {
                     pluginUpdate.delete();
                     if (log.shouldInfo())
@@ -1156,8 +1162,10 @@ public class PluginStarter implements Runnable {
                 event.cancel();
             } catch (Throwable t) {
                 if (log.shouldWarn())
-                    log.warn("Cancelling a queued client failed -> The client may still start" +
-                             "\n* Plugin: " + pluginName + Log.errorWords(t));
+                    log.warn(Log.packRow("Cancelling a queued client failed" +
+                                         " -> The client may still start",
+                                         "Plugin: " + pluginName,
+                                         Log.errorSegment(t)));
             }
         }
         pending.clear();

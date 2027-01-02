@@ -359,6 +359,18 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
     public String checkAvailable(UpdateType type, long maxWait) {return checkAvailable(type, "", maxWait);}
 
     /**
+     * <p>Records the checker that returned work, before that work is started.
+     * <p>Both blocking entry points start the task the same way, and the row is
+     * the only trace of which registration a hosted update actually ran on.
+     *
+     * @param r the checker registration whose task is about to start
+     * @since 0.9.72+
+     */
+    private void logCheckerStarted(RegisteredChecker r) {
+        if (_log.shouldInfo()) {_log.info("Starting the update check -> " + r);}
+    }
+
+    /**
      * <p>Is an update available?
      * Blocking.
      * An available update may still have a constraint or lack sources.
@@ -382,7 +394,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                 synchronized(_activeCheckers) {
                     t = r.checker.check(type, r.method, id, current, maxWait);
                     if (t != null) {
-                         if (_log.shouldInfo()) {_log.info("Starting " + r);}
+                        logCheckerStarted(r);
                         _activeCheckers.add(t);
                         t.start();
                     }
@@ -423,7 +435,7 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                 synchronized(_activeCheckers) {
                     UpdateTask t = r.checker.check(type, r.method, id, current, DEFAULT_CHECK_TIME);
                     if (t != null) {
-                         if (_log.shouldInfo()) {_log.info("Starting " + r);}
+                        logCheckerStarted(r);
                         _activeCheckers.add(t);
                         t.start();
                         break;
@@ -741,20 +753,22 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
                     if (t != null) {
                         // race window here
                         //  store the remaining ones for retrying
-                        if (_log.shouldInfo()) {_log.info("Starting " + r);}
+                        if (_log.shouldInfo()) {_log.info("Starting the update -> " + r);}
                         _downloaders.put(t, toTry);
                         t.start();
                         return t;
                     } else {
                         if (_log.shouldWarn()) {
-                            _log.warn("Updater refused: " + r + " for " + meth + ' ' + e.getValue());
+                            _log.warn(Log.packRow("Update source refused -> Trying the next one",
+                                                  "Updater: " + r,
+                                                  "Sources: " + e.getValue().size()));
                         }
                     }
                 }
             }
-            if (_log.shouldWarn()) {_log.warn("Nothing left to try for: " + r);}
+            if (_log.shouldWarn()) {_log.warn("No update source left to try -> Last tried: " + r);}
         }
-        if (_log.shouldWarn()) {_log.warn("Nothing left to try for: " + ui);}
+        if (_log.shouldWarn()) {_log.warn("The update has no source left -> " + ui);}
         return null;
     }
 
@@ -1865,10 +1879,14 @@ public class ConsoleUpdateManager implements UpdateManager, RouterApp {
 
         /**
          * <p>Identifies the updater class, type, method and priority for logging.
+         * <p>The simple class name, not the fully-qualified one: three rows in this
+         * file name this registration, and the package prefix is the same on every
+         * one of them while pushing the refusal row past the log page.
          */
         @Override
         public String toString() {
-            return "RegisteredUpdater " + updater.getClass().getName() + " for " + type + " (" + method + ") @ priority " + priority;
+            return updater.getClass().getSimpleName() + ' ' + type + ' ' + method +
+                   " priority " + priority;
         }
     }
 

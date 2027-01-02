@@ -73,10 +73,12 @@ public class XMLParser extends JaxpParser {
 
         if (_log.shouldDebug()) {
             String val = domNodeValue != null ?
-                         " text: \"" + domNodeValue.replace("\n", "\\n").replace("\r", "\\r") + '"' :
-                         "";
-            _log.debug("XML element at depth " + rank + " -> " + domNodeName + val +
-                       "\n* Type: " + domNodeType + " * Attributes: " + arrrsLen);
+                         "Text: \"" + domNodeValue.replace("\n", "\\n").replace("\r", "\\r") + '"' :
+                         null;
+            _log.debug(Log.packRow("XML element at depth " + rank + " -> " + domNodeName,
+                                   "Type: " + domNodeType,
+                                   "Attributes: " + arrrsLen,
+                                   val));
         }
 
         // I2P -

@@ -174,9 +174,10 @@ class NewsFetcher extends UpdateRunner {
             String newsHost = _currentURI.getHost().substring(0,6) + "...b32.i2p";
 
             if (_log.shouldDebug()) {
-                _log.debug("Fetching the news feed -> Language: " + Translate.getLanguage(_context) +
-                    " * Last modified: " + (_lastModified != null ? _lastModified : "never") +
-                    "\n* URL: " + newsURL);
+                _log.debug(Log.packRow("Fetching the news feed -> Reporting what is being asked for",
+                        "Language: " + Translate.getLanguage(_context),
+                        "Last modified: " + (_lastModified != null ? _lastModified : "never"),
+                        "URL: " + newsURL));
             }
 
             if (_tempFile.exists()) {_tempFile.delete();}
