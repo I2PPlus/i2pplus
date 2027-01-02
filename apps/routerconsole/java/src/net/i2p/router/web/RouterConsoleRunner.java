@@ -880,11 +880,12 @@ public class RouterConsoleRunner implements RouterApp {
             if (error) {
                 String port = (_listenPort != null) ? _listenPort : ((_sslListenPort != null) ? _sslListenPort : Integer.toString(DEFAULT_LISTEN_PORT));
                 if (_log.shouldWarn())
-                    _log.warn("Error starting one or more listeners of the Router Console server.\n" +
-                              "If your console is still accessible at http://127.0.0.1:" + port + "/,\n" +
-                              "this may be a problem only with binding to the IPV6 address ::1.\n" +
-                              "If so, you may ignore this error, or remove the\n" +
-                              "\"::1,\" in the \"clientApp.0.args\" line of the clients.config file.");
+                    _log.warn("Starting the Router Console listeners failed -> A connector " +
+                              "could not bind" +
+                              "\n* Check: http://127.0.0.1:" + port + "/" +
+                              "\n* If the console is reachable there, only the IPv6 loopback ::1 failed" +
+                              "\n* To fix it, remove the \"::1,\" in the \"clientApp.0.args\" line of " +
+                              "clients.config");
             }
         }
     }
