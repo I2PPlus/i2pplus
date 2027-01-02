@@ -66,15 +66,15 @@ public class BuildExpiryReportTest {
     /**
      * <p>The measured row. A pool nickname is free text the operator chose, and the report
      * was joined by hand: "Inbound build expired unanswered -&gt; Pool: I2P INTERNAL PROXY 6
-     * * Tunnel length: 4 hops * Gateway: The remote peer" ran 113 columns before the asked
-     * peer was even reached, and 73 rows of one 78-minute window ran 104 to 113. The packer
-     * breaks between segments and never inside a value, so the longest nickname in the ring
-     * keeps the report's shape and nothing is cut.
+     * * Tunnel length: 4 hops" ran 113 columns before the asked peer was even reached, and
+     * 73 rows of one 78-minute window ran 104 to 113. The packer breaks between segments and
+     * never inside a value, so the longest nickname in the ring keeps the report's shape and
+     * nothing is cut.
      */
     @Test
     public void testALongPoolNameStaysInsideThePage() {
         String row = BuildExecutor.expiredBuildRow(true, "I2P INTERNAL PROXY 6", 4,
-                                                   "The remote peer", hash(11), null);
+                                                   hash(11), null);
         for (String line : row.split("\n")) {
             assertTrue("line runs " + line.length() + " chars: " + line, line.length() <= 100);
         }
@@ -84,16 +84,16 @@ public class BuildExpiryReportTest {
 
     /**
      * <p>The longest nickname in a live ring - 77 characters of free text the operator chose
-     * - is cut to what the head's line has room for, so the tunnel length, the gateway and
-     * the peer we asked stay on the row instead of past the page. The cut is marked, and the
-     * budget is the constant rather than a number counted for this fixture.
+     * - is cut to what the head's line has room for, so the tunnel length and the peer we
+     * asked stay on the row instead of past the page. The cut is marked, and the budget is
+     * the constant rather than a number counted for this fixture.
      */
     @Test
     public void testAnOverlongPoolNameIsCutToTheHeadBudget() {
         String nickname = "I2PSnark - Young_A.,_Yung _M.Malicious_cryptography_ Exposing_cryptovirology";
         assertTrue("the fixture is longer than the measured one: " + nickname.length(),
                    nickname.length() > BuildExecutor.POOL_NAME_LIMIT);
-        String row = BuildExecutor.expiredBuildRow(false, nickname, 3, "Us", hash(31), null);
+        String row = BuildExecutor.expiredBuildRow(false, nickname, 3, hash(31), null);
         String[] lines = row.split("\n");
         assertEquals(row, 2, lines.length);
         for (String line : lines) {
@@ -101,7 +101,7 @@ public class BuildExpiryReportTest {
         }
         assertTrue("the cut is marked: " + lines[0], lines[0].endsWith(TRUNCATION));
         assertTrue("the rest of the row is intact: " + lines[1],
-                   lines[1].contains("Tunnel length: 3 hops") && lines[1].contains("Gateway: Us") &&
+                   lines[1].contains("Tunnel length: 3 hops") &&
                    lines[1].contains("Asked: ["));
     }
 
@@ -114,11 +114,11 @@ public class BuildExpiryReportTest {
      */
     @Test
     public void testAShortReportStaysOnOneLine() {
-        String row = BuildExecutor.expiredBuildRow(false, null, 3, "Us", null, null);
+        String row = BuildExecutor.expiredBuildRow(false, null, 3, null, null);
         assertEquals("one line: " + row, 1, row.split("\n").length);
         assertEquals("the direction leads and the pool is labelled: " + row,
                      "Outbound build expired unanswered -> Pool: Exploratory" +
-                     " * Tunnel length: 3 hops * Gateway: Us", row);
+                     " * Tunnel length: 3 hops", row);
     }
 
     /**
@@ -127,7 +127,7 @@ public class BuildExpiryReportTest {
      */
     @Test
     public void testUnknownLengthAndUnsetIdSayNothingExtra() {
-        String row = BuildExecutor.expiredBuildRow(true, "ZzzOT", 0, "Unknown", null, null);
+        String row = BuildExecutor.expiredBuildRow(true, "ZzzOT", 0, null, null);
         assertTrue("the length is named as unknown: " + row,
                    row.contains("Tunnel length: unknown"));
         assertFalse("no bare zero for the length: " + row, row.contains("length: 0"));

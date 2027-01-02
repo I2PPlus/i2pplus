@@ -2,7 +2,6 @@ package net.i2p.router.tunnel.pool;
 
 import net.i2p.I2PAppContext;
 import net.i2p.data.Hash;
-import net.i2p.router.tunnel.TunnelCreatorConfig;
 import net.i2p.util.Clock;
 
 import org.junit.Test;
@@ -10,8 +9,6 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * <p>Pins the tunnel-pool log entries to the house style the router log audit
@@ -96,23 +93,31 @@ public class TunnelLogFormatTest {
         assertWithinLimit(ExpireJob.expirationLine(4989139629878557547L, now + 600000L, now + 1200000L, now));
         assertWithinLimit(TunnelPoolManager.noPoolLine(true, hash(2)));
         assertWithinLimit(TunnelPool.noPeersSelectedLine("[abcdefgh]", false));
-        assertWithinLimit("Outbound build expired unanswered -> Exploratory * 3 hops * Gateway: " +
-                          BuildExecutor.gatewayRole(config(true), 3));
+        assertWithinLimit(BuildExecutor.expiredBuildRow(false, null, 3, hash(7), null));
     }
 
     /**
-     * <p>The expired-build entry names the gateway's role, not a hop index. The
-     * index was always derivable from the direction and the length printed
-     * beside it, and for an outbound tunnel it named our own hop - an identity
-     * in a log a reader can act on nothing about.
+     * <p>The expired-build row carries no gateway segment. Which end has to relay the
+     * request follows from the direction on the head - this router is the gateway of its
+     * own outbound tunnels, the peer of an inbound one - so the segment could only ever
+     * print the word already in front of the arrow. The old row spent 18 columns on it
+     * across 394 rows of one 7h window, and the hop index before it was derivable the same
+     * way.
      */
     @Test
-    public void expiredBuildNamesTheGatewayRoleNotAHopIndex() {
-        assertEquals("Us", BuildExecutor.gatewayRole(config(false), 3));
-        assertEquals("The remote peer", BuildExecutor.gatewayRole(config(true), 3));
-        // An unknown length cannot place the gateway at all.
-        assertEquals("Unknown", BuildExecutor.gatewayRole(config(false), 0));
-        assertEquals("Unknown", BuildExecutor.gatewayRole(config(true), -1));
+    public void expiredBuildRowSaysTheDirectionOnce() {
+        String out = BuildExecutor.expiredBuildRow(false, "ZzzOT", 4, hash(3), null);
+        String in = BuildExecutor.expiredBuildRow(true, "ZzzOT", 4, hash(3), null);
+        assertFalse("no gateway segment: " + out, out.contains("Gateway"));
+        assertFalse("no gateway segment: " + in, in.contains("Gateway"));
+        assertTrue("the direction is the head: " + out,
+                   out.startsWith("Outbound build expired unanswered -> "));
+        assertTrue("the direction is the head: " + in,
+                   in.startsWith("Inbound build expired unanswered -> "));
+        // An unknown length is said once, by the length segment.
+        String unknown = BuildExecutor.expiredBuildRow(false, "ZzzOT", 0, null, null);
+        assertTrue("the length says it: " + unknown, unknown.contains("Tunnel length: unknown"));
+        assertFalse("and nothing repeats it: " + unknown, unknown.contains("Unknown length"));
     }
 
     /**
@@ -219,18 +224,6 @@ public class TunnelLogFormatTest {
     @Test
     public void pastCapWindowIsWideEnoughToCarryMoreThanOneBuild() {
         assertTrue(TunnelPool.PAST_CAP_LOG_INTERVAL_MS >= 5 * 60 * 1000L);
-    }
-
-    /**
-     * <p>A config with its direction fixed, for the gateway-role cases.
-     *
-     * @param inbound the direction to report
-     * @return a config that answers {@code isInbound()} with that direction
-     */
-    private static TunnelCreatorConfig config(boolean inbound) {
-        TunnelCreatorConfig cfg = mock(TunnelCreatorConfig.class);
-        when(cfg.isInbound()).thenReturn(inbound);
-        return cfg;
     }
 
     /**

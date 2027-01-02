@@ -3853,8 +3853,7 @@ public class BuildExecutor implements Runnable {
         int length = cfg.getLength();
         if (_log.shouldWarn())
             _log.warn(expiredBuildRow(cfg.isInbound(), cfg.getDestinationNickname(), length,
-                                      gatewayRole(cfg, length), contactedHop(cfg),
-                                      requestMsgIdSegment(cfg)));
+                                      contactedHop(cfg), requestMsgIdSegment(cfg)));
     }
 
     /**
@@ -3876,27 +3875,31 @@ public class BuildExecutor implements Runnable {
      * <p>The WARN row for a build that got no reply, laid out by the shared packer.
      * <p>The row was joined by hand, and the one part of it the operator chose is the
      * longest: a pool nickname is free text. "Inbound build expired unanswered -&gt; Pool:
-     * I2P INTERNAL PROXY 6 * Tunnel length: 4 hops * Gateway: The remote peer" ran 113
-     * columns on 73 rows of one 78-minute window, before the asked peer was even reached.
-     * Hand-joining assumes the parts are short; the packer breaks between segments and never
-     * inside a value, so the row keeps its shape at any nickname.
+     * I2P INTERNAL PROXY 6 * Tunnel length: 4 hops" ran 113 columns on 73 rows of one
+     * 78-minute window, before the asked peer was even reached. Hand-joining assumes the
+     * parts are short; the packer breaks between segments and never inside a value, so the
+     * row keeps its shape at any nickname.
+     * <p>No gateway segment. Which end of the tunnel has to relay the request follows from
+     * the direction already on the head - this router is the gateway of its own outbound
+     * tunnels, the peer is the gateway of an inbound one - so a {@code Gateway:} value
+     * could only repeat the word in front of the arrow. 394 rows of one 7h window spent
+     * 18 columns each on it. A length this router cannot name is said by
+     * {@link #hopSegment}.
      *
      * @param inbound true for a build of one of our own inbound tunnels
      * @param nickname the pool's nickname, null for an exploratory build
      * @param length the configured tunnel length including this router, 0 or less when
      *               unknown
-     * @param gateway who had to relay the request, from {@link #gatewayRole}
      * @param asked the peer the request was dispatched to, null when there was none
      * @param msgIdSegment the request's I2NP message ID segment, null when unset
      * @return the row, every line inside the log page
      * @since 0.9.72+
      */
     static String expiredBuildRow(boolean inbound, String nickname, int length,
-                                  String gateway, Hash asked, String msgIdSegment) {
+                                  Hash asked, String msgIdSegment) {
         return Log.packRow((inbound ? "Inbound" : "Outbound") +
                            " build expired unanswered -> " + poolSegment(nickname),
                            hopSegment(length),
-                           "Gateway: " + gateway,
                            askedPeerSegment(asked),
                            msgIdSegment);
     }
@@ -3984,25 +3987,6 @@ public class BuildExecutor implements Runnable {
     static String askedPeerSegment(Hash asked) {
         if (asked == null) {return "";}
         return "Asked: [" + asked.toShortBase64() + ']';
-    }
-
-    /**
-     * <p>Who the gateway of an expired build is, in words.
-     * <p>The hop index this replaces was always derivable from the direction and
-     * the length printed beside it - {@code 0} for outbound, {@code length - 1}
-     * for inbound - so it carried no fact, and for an outbound tunnel it named
-     * our own hop, since we are the gateway of our own client tunnels. Naming
-     * the role instead says who had to relay the request, and keeps our own
-     * position out of the log.
-     *
-     * @param cfg the expired build's config
-     * @param length the tunnel length, 0 or less when unknown
-     * @return a capitalized value for a {@code Gateway: } segment, never null
-     * @since 0.9.72+
-     */
-    static String gatewayRole(TunnelCreatorConfig cfg, int length) {
-        if (length <= 0) {return "Unknown";}
-        return cfg.isInbound() ? "The remote peer" : "Us";
     }
 
     /**
