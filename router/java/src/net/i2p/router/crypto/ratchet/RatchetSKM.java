@@ -578,12 +578,17 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     boolean registerTimer(PublicKey target, Destination d, SimpleTimer2.TimedEvent timer) {
         OutboundSession sess = getSession(target);
         if (sess == null) {
-            if (_log.shouldWarn()) {
-                _log.warn(ackTimerMissRow(keyTypeTag(target),
-                                          target.fingerprint(),
-                                          d != null ?
-                                          "[" + d.calculateHash().toShortBase32() + "]" :
-                                          null));
+            // DEBUG, not WARN: every caller reaches this only after the same missing
+            // session was already reported for the same key, so a warning here is a
+            // second row for one event. A live router wrote 127 pairs of these in
+            // 7h — "Ratchet ACK request dropped" and this row, same millisecond,
+            // same key — 508 rendered lines for 127 events.
+            if (_log.shouldDebug()) {
+                _log.debug(ackTimerMissRow(keyTypeTag(target),
+                                           target.fingerprint(),
+                                           d != null ?
+                                           "[" + d.calculateHash().toShortBase32() + "]" :
+                                           null));
             }
             return false;
         }
@@ -591,7 +596,10 @@ public class RatchetSKM extends SessionKeyManager implements SessionTagListener 
     }
 
     /**
-     * <p>The row for an ACK timer that found no session to attach to.
+     * <p>The row for an ACK timer that found no session to attach to. It is a DEBUG
+     * detail: the call that got here warned about the same missing session for the
+     * same key a moment earlier, and a second warning for one event spends the
+     * viewport on a repeat.
      * <p>The key is written as its type and an eight-character tag rather than as
      * {@link PublicKey#toString()}: that form carries its own arrow and brackets, so
      * concatenating it wrote a second arrow into the middle of the row and put a
