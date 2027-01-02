@@ -263,8 +263,9 @@ class BuildMessageProcessor {
                     // For ECIES routers, this is relatively common due to old routers that don't
                     // check enc type sending us ElG requests
                     if (log.shouldWarn())
-                        log.warn("Build record rejected (" + DataHelper.messageOf(dfe) + ") -> Trying the next record" +
-                                 " * MsgID: " + msg.getUniqueId());
+                        log.warn(Log.packRow("Build record rejected -> Trying the next record",
+                                             "Failure: " + DataHelper.messageOf(dfe),
+                                             "MsgID: " + msg.getUniqueId()));
                     // on the microscopic chance that there's another router
                     // out there with the same first 16 bytes, go around again
                 }

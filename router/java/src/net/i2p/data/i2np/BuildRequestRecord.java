@@ -682,13 +682,13 @@ public class BuildRequestRecord {
 
             // fast MSB check for key < 2^255
             if ((encrypted[PEER_SIZE + EC_LEN - 1] & 0x80) != 0)
-                throw new DataFormatException("Bad Public Key -> Decryption failure");
+                throw new DataFormatException("Bad public key, decryption failure");
             // i2pd 0.9.46/47 bug, treating us like type 1
             if (DataHelper.eq(ourKey.toPublic().getData(), 0, encrypted, PEER_SIZE, EC_LEN))
-                throw new DataFormatException("Our Public Key -> Decryption failure (i2pd 0.9.46/47 bug?)");
+                throw new DataFormatException("Our own public key in the record, likely an i2pd 0.9.46/47 bug");
             // very old i2pd bug?
             if (DataHelper.eq(NULL_KEY, 0, encrypted, PEER_SIZE, EC_LEN))
-                throw new DataFormatException("Null Public Key -> Decryption failure (ancient i2pd bug?)");
+                throw new DataFormatException("Null public key in the record, likely an ancient i2pd bug");
             HandshakeState state = null;
             try {
                 KeyFactory kf = TEST ? TESTKF : ctx.commSystem().getXDHFactory();
