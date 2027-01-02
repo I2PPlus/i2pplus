@@ -481,8 +481,10 @@ class ConnectionPacketHandler {
             int reduced = Math.max(10, current / 2);
             if (reduced < current) {
                 _log.infoThrottled("streaming-flush-delay-reduce",
-                                   con.shortLabel() + " -> Interactive profile, cutting flush delay"
-                                   + "\n* Passive flush delay: " + current + "ms -> " + reduced + "ms");
+                                   Log.packRow(con.shortLabel() +
+                                               " -> Interactive profile, cutting the flush delay",
+                                               "Passive flush delay: " + current + "ms",
+                                               "Cut to: " + reduced + "ms"));
                 os.setPassiveFlushDelay(reduced);
             }
         }

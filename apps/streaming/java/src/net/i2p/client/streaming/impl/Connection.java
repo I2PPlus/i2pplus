@@ -10306,15 +10306,16 @@ synchronized boolean checkRetransmitStall() {
                     }
 
                     if (_log.shouldInfo()) {
-                        // The packet's own segments go on the window's line, not a
-                        // third one: formatAsString(false) opens its own "\n* "
-                        // continuation, which put the window on one line and the
-                        // flags, payload size and NACK count on another, for a row
-                        // that fits two. formatInline() joins them instead.
-                        _log.info(shortLabel() + " -> Network congestion, resending packet" +
-                                  "\n* Window packets: " + newWindowSize + " to " +
-                                  _options.getWindowSize() +
-                                  _packet.formatInline());
+                        // The packet's own segments go on the same row as the window:
+                        // formatAsString(false) opens its own "\n* " continuation, which
+                        // put the window on one line and the flags, payload size and
+                        // NACK count on another. formatInline() joins them instead, and
+                        // the packer decides how many lines the row needs.
+                        StringBuilder packet = _packet.formatInline();
+                        _log.info(Log.packRow(shortLabel() + " -> Network congestion, resending packet",
+                                              "Window packets: " + newWindowSize + " to " +
+                                                  _options.getWindowSize(),
+                                              packet.length() > 3 ? packet.substring(3) : null));
                     }
                     windowAdjusted();
                 }

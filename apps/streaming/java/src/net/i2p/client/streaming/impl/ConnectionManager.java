@@ -3280,7 +3280,8 @@ class ConnectionManager {
             Reason why = shouldRejectConnection(ping);
             if (why != null) {
                 if ((!_defaultOptions.getDisableRejectLogging()) || _log.shouldWarn())
-                    _log.logAlways(Log.WARN, "Dropping ping: " + why + "\n* From: [" + dest.calculateHash().toShortBase32() + "]");
+                    _log.logAlways(Log.WARN, Log.packRow("Dropping ping -> " + why,
+                                                         "From: [" + dest.calculateHash().toShortBase32() + ']'));
                 return false;
             }
         } else {

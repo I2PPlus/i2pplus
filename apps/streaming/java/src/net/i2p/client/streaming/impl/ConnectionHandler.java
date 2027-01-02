@@ -1517,8 +1517,9 @@ class ConnectionHandler {
             // The client's connect timeout (default 60s) gives plenty of
             // time for the server to drain its accept queue.
             _log.warnThrottled("streaming-syn-queue-full",
-                               "SYN queue full -> Reset sent to the client" +
-                               " * Queued: " + _synQueue.size() + " SYNs * " + synQueueLimitText(max));
+                               Log.packRow("SYN queue full -> Reset sent to the client",
+                                           "Queued: " + _synQueue.size() + " SYNs",
+                                           synQueueLimitText(max)));
             sendReset(packet);
             // Ours to release - the offer failed, so no accept worker will
             // ever pick this packet up.
