@@ -14,7 +14,6 @@ import net.i2p.data.i2np.GarlicMessage;
 import net.i2p.data.i2np.I2NPMessage;
 import net.i2p.data.i2np.OutboundTunnelBuildReplyMessage;
 import net.i2p.data.i2np.TunnelBuildReplyMessage;
-import net.i2p.util.Log;
 import net.i2p.data.i2np.VariableTunnelBuildReplyMessage;
 import net.i2p.data.router.RouterInfo;
 import net.i2p.router.ClientMessage;
@@ -23,6 +22,7 @@ import net.i2p.router.TunnelInfo;
 import net.i2p.router.TunnelPoolSettings;
 import net.i2p.router.message.GarlicMessageReceiver;
 import net.i2p.router.networkdb.kademlia.FloodfillNetworkDatabaseFacade;
+import net.i2p.router.util.PeerLogFormatter;
 import net.i2p.util.Log;
 import net.i2p.util.RandomSource;
 
@@ -64,7 +64,11 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                            " [ " + _client.toShortBase32() + "] " +
                            "\n* InboundMessageDistributor with tunnel pool settings: " + clienttps);
             }
-            _clientNickname = nickname;
+            // A torrent client names its pool after the torrent, and this router
+            // has seen a 78-character one push a delivery row to 232 columns. The
+            // cap is the formatter's, applied here once, so every row this class
+            // writes about the tunnel is sized.
+            _clientNickname = PeerLogFormatter.nickname(nickname);
             _msgIDBloomXor = clienttps != null ? clienttps.getMsgIdBloomXor()
                                                : RandomSource.getInstance().nextLong(I2NPMessage.MAX_ID_VALUE);
         } else {
@@ -94,10 +98,10 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
      */
     public void distribute(I2NPMessage msg, Hash target, TunnelId tunnel) {
         if (_log.shouldDebug()) {
-            _log.debug("Distributing an inbound message -> Client: " + _clientNickname +
-                          " [" + ((_client != null) ? _client.toShortBase32() : "NULL") + "]" +
-                          "\n* Router: [" + target.toShortBase64() + "] * Tunnel: " + tunnel +
-                          " * Message: " + msg);
+            _log.debug("Distributing an inbound message -> Tunnel: " +
+                       tunnelLabel(_clientNickname, _client) +
+                       "\n* Router: [" + target.toShortBase64() + "] * Tunnel ID: " + tunnel +
+                       " * Message: " + msg);
         }
         int type = msg.getType();
 
@@ -144,12 +148,11 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         _context.statManager().addRateData("tunnel.dropDangerousClientTunnelMessage", 1, type);
                         if (_log.shouldError()) {
                             _log.errorThrottled("imd-ls-reply-token-client-tunnel",
-                                                "Dropping a LeaseSet DatabaseStore with a reply token ->" +
-                                                " It came down a client tunnel" +
-                                                "\n* Key: [" +
-                                                dsm.getKey().toShortBase32() + "]" +
-                                                " * Destination: [" + _client.toShortBase32() + "]" +
-                                                " * MsgID: " + msg.getUniqueId());
+                                                clientTunnelDropRow("Dropping a LeaseSet DatabaseStore" +
+                                                                    " with a reply token",
+                                                                    "No reply down a client tunnel",
+                                                                    _clientNickname, msg.getUniqueId(),
+                                                                    dsm.getKey().toShortBase32()));
                         }
                         return;
                     } else {
@@ -174,9 +177,9 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                     _context.statManager().addRateData("tunnel.dropDangerousClientTunnelMessage", 1, type);
                     if (_log.shouldError()) {
                         _log.errorThrottled("imd-drop-client-tunnel-message",
-                                            "Dropping a message that must not come down a client tunnel -> Type: " + type +
-                                            "\n* MsgID: " + msg.getUniqueId() +
-                                            " * Destination: [" + _client.toShortBase32() + "]");
+                                            forbiddenTypeDropRow(I2NPMessage.typeName(type),
+                                                                 _clientNickname,
+                                                                 msg.getUniqueId()));
                     }
                     return;
 
@@ -242,9 +245,10 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
             TunnelInfo out = _context.tunnelManager().selectOutboundTunnel(_client, target);
             if (out == null) {
                 if (_log.shouldInfo()) {
-                    _log.info("No outbound tunnel to send the client message for [" +
-                              (_client != null ? _client.toShortBase32() : "null") + "] -> Type: " +
-                              msg.getType() + " * MsgID: " + msg.getUniqueId());
+                    _log.info(Log.packRow("No outbound tunnel to send a client message out" +
+                                          " -> Type: " + I2NPMessage.typeName(msg.getType()),
+                                          "Tunnel: " + tunnelLabel(_clientNickname, _client),
+                                          "MsgID: " + msg.getUniqueId()));
                 }
                 return;
             }
@@ -363,9 +367,12 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
 
     /**
      * <p>The tunnel a clove came down, in words a reader can use: the client's
-     * nickname and destination hash for a client tunnel, "Exploratory" for one of
-     * our own. The stored nickname for an exploratory distributor is the internal
-     * marker "NULL/EXPL", which reads as a failure.
+     * nickname for a client tunnel, "Exploratory" for one of our own. The stored
+     * nickname for an exploratory distributor is the internal marker "NULL/EXPL",
+     * which reads as a failure.
+     * <p>The tunnel's destination hash is left out. For a client tunnel it is one
+     * of our own destinations - a permanent identifier of ours, in a log anyone
+     * with console access can read - and the nickname already names the tunnel.
      *
      * @param nickname the tunnel's stored nickname
      * @param client the client whose tunnel it was, null for an exploratory tunnel
@@ -373,7 +380,49 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
      * @since 0.9.72+
      */
     static String tunnelLabel(String nickname, Hash client) {
-        return client != null ? nickname + " [" + client.toShortBase32() + "]" : "Exploratory";
+        return client != null ? nickname : "Exploratory";
+    }
+
+    /**
+     * <p>The row for a message this router drops because it had no business coming
+     * down a client tunnel - a RouterInfo store, a LeaseSet store carrying a reply
+     * token, or a message type a client tunnel never carries.
+     * <p>The tunnel is named, not hashed: its destination hash is one of ours, and
+     * the nickname already says which pool the message arrived on. The key is
+     * bracketed because it is a hash the console linkifier can resolve.
+     *
+     * @param finding what is being dropped, up to the arrow
+     * @param outcome what makes it wrong, or the message's type, after the arrow
+     * @param nickname the tunnel's stored nickname
+     * @param msgId the message's unique ID, for correlating with other rows
+     * @param key the netdb key the store carries, unbracketed, null when the message
+     *            carries none
+     * @return the row, packed onto as few lines as the column allows, never null
+     * @since 0.9.72+
+     */
+    static String clientTunnelDropRow(String finding, String outcome, String nickname,
+                                      long msgId, String key) {
+        String head = finding + " -> " + outcome;
+        return key != null ? Log.packRow(head, "Key: [" + key + ']', "Tunnel: " + nickname,
+                                         "MsgID: " + msgId)
+                           : Log.packRow(head, "Tunnel: " + nickname, "MsgID: " + msgId);
+    }
+
+    /**
+     * <p>The drop row for a message type that has no business arriving down a client
+     * tunnel, reached from two paths - the message as it arrived, and one unwrapped
+     * from a garlic clove. Both write the same finding, so it is written once here.
+     *
+     * @param typeName the message's type in words, as {@code I2NPMessage.typeName}
+     *                 renders it
+     * @param nickname the tunnel's stored nickname
+     * @param msgId the message's unique ID, for correlating with other rows
+     * @return the row, packed onto as few lines as the column allows, never null
+     * @since 0.9.72+
+     */
+    static String forbiddenTypeDropRow(String typeName, String nickname, long msgId) {
+        return clientTunnelDropRow("Dropping a message that must not come down a client tunnel",
+                                   "Type: " + typeName, nickname, msgId, null);
     }
 
     /**
@@ -421,9 +470,6 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                             dsm.setReplyToken(0);
                             dsm.setReplyTunnel(null);
                             dsm.setReplyGateway(null);
-                            // toShortBase32() is cached on the Hash; toString().substring() built a
-                            // full base32 of the key plus a copy, on every message, for one log line
-                            String truncDest = _client != null ? _client.toShortBase32() : "";
 
                             if (dsm.getEntry().isLeaseSet()) {
                                 // Case 1:
@@ -454,11 +500,11 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                                                                        DatabaseStoreMessage.MESSAGE_TYPE);
                                     if (_log.shouldError()) {
                                         _log.errorThrottled("imd-ri-down-client-tunnel",
-                                                            "Dropping a RouterInfo DatabaseStore message" +
-                                                            " -> It came down a client tunnel" +
-                                                            "\n* Key: [" + dsm.getKey().toShortBase32() + "]" +
-                                                            " * Destination: [" + truncDest + "]" +
-                                                            " * MsgID: " + dsm.getUniqueId());
+                                                            clientTunnelDropRow("Dropping a RouterInfo"
+                                                                        + " DatabaseStore message",
+                                                                        "It came down a client tunnel",
+                                                                        _clientNickname, dsm.getUniqueId(),
+                                                                        dsm.getKey().toShortBase32()));
                                     }
                                     return;
                                 }
@@ -506,10 +552,9 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                                 _context.statManager().addRateData("tunnel.dropDangerousClientTunnelMessage", 1, data.getType());
                                 if (_log.shouldError()) {
                                     _log.errorThrottled("imd-garlic-drop-client-tunnel-message",
-                                                        "Dropping a message that must not come down a client tunnel -> Type: " +
-                                                        OutboundTunnelEndpoint.typeName(data) +
-                                                        "\n* MsgID: " + data.getUniqueId() +
-                                                        " * Destination: [" + _client.toShortBase32() + "]");
+                                                        forbiddenTypeDropRow(
+                                                                OutboundTunnelEndpoint.typeName(data),
+                                                                _clientNickname, data.getUniqueId()));
                                 }
                             } else {
                                 if (_log.shouldError()) {
@@ -534,7 +579,8 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         }
                     } else if (_client != null && _client.equals(to)) {
                         if (_log.shouldDebug()) {
-                            _log.debug("Received data message for client [" + _client.toShortBase32() + "]");
+                            _log.debug("Data message for this tunnel's own destination" +
+                                       " -> Tunnel: " + _clientNickname);
                         }
                         DataMessage dm = (DataMessage)data;
                         Payload payload = new Payload();
@@ -547,8 +593,9 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                         if (tgt != null && _client.equals(tgt.getAliasOf())) {
                             // same as above, just different log
                             if (_log.shouldDebug()) {
-                                _log.debug("Received data message for client [" + _client.toShortBase32() +
-                                           "] targeting Shared Client destination [" + to.toShortBase32() + ']');
+                                _log.debug(Log.packRow("Data message for a shared client tunnel" +
+                                                       " -> Target: [" + to.toShortBase32() + ']',
+                                                       "Tunnel: " + _clientNickname));
                             }
                             DataMessage dm = (DataMessage)data;
                             Payload payload = new Payload();
@@ -564,15 +611,15 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                             // outlived the tunnel it advertised, but the line
                             // cannot prove that, and it cannot name the sender
                             // either - an inbound tunnel does not carry one. The
-                            // nickname says which of our pools it arrived on, which
-                            // the hash alone does not, and both hashes are the
-                            // base32 form the console linkifier parses. Throttled,
+                            // nickname says which of our pools it arrived on; the
+                            // tunnel's own destination hash is one of ours, so it
+                            // stays out of a log a browser can read. Throttled,
                             // because one sender flushed 136 of these in 55 seconds.
                             _log.warnThrottled("imd-wrong-target",
-                                               "Data message for " + _clientNickname +
-                                               " [" + _client.toShortBase32() + ']' +
-                                               " -> Wrong target: [" + to.toShortBase32() + ']' +
-                                               " * MsgID: " + data.getUniqueId());
+                                               Log.packRow("Data message -> Wrong target: [" +
+                                                           to.toShortBase32() + ']',
+                                                           "Tunnel: " + _clientNickname,
+                                                           "MsgID: " + data.getUniqueId()));
                         }
                     } else {
                         // Same drop on an exploratory inbound tunnel: the message
@@ -591,12 +638,11 @@ class InboundMessageDistributor implements GarlicMessageReceiver.CloveReceiver {
                 // Targeted messages are usually dropped, but it is safe to
                 // allow distribute() to evaluate the message.
                 if (_log.shouldInfo())
-                    _log.info("Clove targeted [" + instructions.getRouter().toShortBase64() +
-                              "] -> Handling it recursively to prevent leakage" +
-                              "\n* Tunnel ID: " + instructions.getTunnelId() +
-                              " * Message: " + data.getClass().getSimpleName() +
-                              ((_client != null) ? " * Client: " + _clientNickname +
-                                                   " [" + _client.toShortBase32() + ']' : ""));
+                    _log.info(Log.packRow("Clove targeted [" + instructions.getRouter().toShortBase64() +
+                                          "] -> Handling it recursively to prevent leakage",
+                                          "Tunnel ID: " + instructions.getTunnelId(),
+                                          "Message: " + data.getClass().getSimpleName(),
+                                          "Tunnel: " + tunnelLabel(_clientNickname, _client)));
                 distribute(data, instructions.getRouter(), instructions.getTunnelId());
                 return;
 

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import net.i2p.data.Hash;
+import net.i2p.router.util.PeerLogFormatter;
 
 /**
  * <p>What the inbound message distributor says about a clove it unwraps.
@@ -52,7 +53,7 @@ public class InboundMessageDistributorLineTest {
         assertTrue(line, line.startsWith("LeaseSet DatabaseStore received" +
                                          " -> Queued it so a pending lookup can match it"));
         assertTrue(line, line.contains("* Key: [" + KEY.toShortBase32() + "]"));
-        assertTrue(line, line.contains("* Tunnel: ZzzOT [" + CLIENT.toShortBase32() + "]"));
+        assertTrue(line, line.contains("* Tunnel: ZzzOT"));
         assertEquals(8, KEY.toShortBase32().length());
     }
 
@@ -80,31 +81,91 @@ public class InboundMessageDistributorLineTest {
         assertTrue(ri, ri.startsWith("RouterInfo DatabaseStore received" +
                                      " -> Queued it so a pending lookup can match it"));
         assertTrue(ri, ri.contains("* Key: [" + KEY.toShortBase32() + "]"));
-        assertTrue(ri, ri.contains("* Tunnel: ZzzOT [" + CLIENT.toShortBase32() + "]"));
+        assertTrue(ri, ri.contains("* Tunnel: ZzzOT"));
         assertFalse(ls.equals(ri));
     }
 
     /**
      * <p>The brackets on these lines are only ever around hashes - a message id or
-     * a type in brackets reads as a broken link in the console log view.
+     * a type in brackets reads as a broken link in the console log view. Only the
+     * stored key is bracketed now: the tunnel's own destination is one of ours and
+     * is not printed at all.
      */
     @Test
     public void onlyHashesAreBracketed() {
         String line = InboundMessageDistributor.routerInfoStoreLine(KEY, "ZzzOT", CLIENT);
-        assertEquals(2, line.length() - line.replace("[", "").length());
-        assertEquals(2, line.length() - line.replace("]", "").length());
+        assertEquals(1, line.length() - line.replace("[", "").length());
+        assertEquals(1, line.length() - line.replace("]", "").length());
         assertFalse(line, line.contains("[MsgID"));
         assertFalse(line, line.contains("[Tunnel"));
     }
 
     /**
-     * <p>The tunnel label is one value, not a label with a hash glued to it without
-     * a separator, so the linkifier sees the hash on its own.
+     * <p>The tunnel label is the tunnel's name and nothing else. For a client tunnel
+     * the destination hash beside it was one of our own - a permanent identifier of
+     * ours in a log anyone with console access can read - and the nickname already
+     * names the tunnel, so the label carries no hash to linkify.
      */
     @Test
-    public void theTunnelLabelSeparatesTheNicknameFromTheHash() {
-        assertEquals("ZzzOT [" + CLIENT.toShortBase32() + "]",
-                     InboundMessageDistributor.tunnelLabel("ZzzOT", CLIENT));
+    public void theTunnelLabelNamesTheTunnelAndCarriesNoHash() {
+        assertEquals("ZzzOT", InboundMessageDistributor.tunnelLabel("ZzzOT", CLIENT));
         assertEquals("Exploratory", InboundMessageDistributor.tunnelLabel("NULL/EXPL", null));
+        String line = InboundMessageDistributor.garlicLeaseSetLine(KEY, "ZzzOT", CLIENT);
+        assertFalse(line, line.contains(CLIENT.toShortBase32()));
+    }
+
+    /**
+     * <p>A store dropped off a client tunnel names the key it carried, the tunnel it
+     * came down and the message, and the arrow points at the reason rather than at a
+     * value. The live row spent three lines and put our own destination hash where
+     * the tunnel's name belongs.
+     */
+    @Test
+    public void aDroppedStoreNamesTheKeyTheTunnelAndTheReason() {
+        String row = InboundMessageDistributor.clientTunnelDropRow(
+                "Dropping a RouterInfo DatabaseStore message", "It came down a client tunnel",
+                "ZzzOT", 4157278641L, KEY.toShortBase32());
+        assertTrue(row, row.startsWith("Dropping a RouterInfo DatabaseStore message" +
+                                       " -> It came down a client tunnel"));
+        assertTrue(row, row.contains("* Key: [" + KEY.toShortBase32() + "]"));
+        assertTrue(row, row.contains("* Tunnel: ZzzOT"));
+        assertTrue(row, row.contains("* MsgID: 4157278641"));
+    }
+
+    /**
+     * <p>A dropped message type carries no netdb key, and the row says nothing about
+     * one - an empty segment is clutter, and the packer would spend columns on it.
+     */
+    @Test
+    public void aDropWithNoKeyCarriesNoKeySegment() {
+        String row = InboundMessageDistributor.forbiddenTypeDropRow(
+                "DatabaseSearchReply", "ZzzOT", 7L);
+        assertFalse(row, row.contains("Key:"));
+        assertFalse(row, row.contains(" * *"));
+        assertTrue(row, row.contains("Type: DatabaseSearchReply"));
+    }
+
+    /**
+     * <p>The worst case the cap allows - a 32-character pool nickname and the longest
+     * type name this class writes - still fits the log page, on two lines at most. The
+     * live row this replaces rendered at 232 columns because nothing bounded the name.
+     */
+    @Test
+    public void theWidestDropRowStillFitsThePage() {
+        String nick = fill(PeerLogFormatter.NICKNAME_MAX, 'n');
+        String row = InboundMessageDistributor.forbiddenTypeDropRow(
+                "VariableTunnelBuildReply", nick, 4157278641L);
+        String[] lines = row.split("\n");
+        assertTrue(row, lines.length <= 2);
+        for (String line : lines) {
+            assertTrue(line + " is " + line.length() + " cols", line.length() <= 100);
+        }
+    }
+
+    /** <p>A string of {@code n} copies of {@code c}, for a value at the cap.</p> */
+    private static String fill(int n, char c) {
+        StringBuilder sb = new StringBuilder(n);
+        for (int i = 0; i < n; i++) {sb.append(c);}
+        return sb.toString();
     }
 }
